@@ -95,7 +95,7 @@ import {createWeaponPoisonResistance,pendingWeaponPoisonResistance,validateWeapo
 import {prepareDiseaseExposure,prepareDiseaseProfile,prepareDiseaseOnset,prepareDiseaseCourse} from './src/integration/hmk-disease-course.js?v=94.153';
 import {skillSecondaryRoutines,skillSecondaryRoutineById,skillSecondaryRoutineEligible} from './src/integration/hmk-skill-secondary-routines.js?v=94.005';
 import {SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES,specialSecondaryById,resolveSpecialSR} from './src/integration/hmk-special-secondary-routines.js?v=94.178';
-import {applyRecordedSpecialOutcome,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence} from './src/integration/hmk-special-outcome-commit.js?v=94.178';
+import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence} from './src/integration/hmk-special-outcome-commit.js?v=94.179';
 import {applyTalismanBestowal,projectTalismanStatus,validateTalismanEvidence,activeShamanSkillModifier,reconcileTalismanPossession} from './src/integration/hmk-shaman-talisman-state.js';
 import {HMK_OPPOSED_ACTIONS,opposedActionOptions,opposedPairIsPrinted,resolveOpposedDefenderMastery} from './src/integration/hmk-opposed-skill-pairs.js';
 import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from './src/integration/hmk-skill-narrative.js';
@@ -260,7 +260,7 @@ import {isTravelEpisodeReceipt} from './src/integration/hmk-episode-calendar-sco
 import {passiveWeatherResistance,verifyPassiveWeatherResistance} from './src/integration/hmk-weather-passive-93820.js';
 import {validateEquipmentTimeInventory93844} from './src/integration/hmk-equipment-time-work-93844.js';
 import {applyEquipmentDamage93845} from './src/integration/hmk-equipment-gm-93845.js';
-import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.174';
+import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.179';
 import {episodeEncounterSurprise,episodeEncounterDistance,episodeHazardFollowup,episodeTrackingFollowup,episodeAnimalScentTracking93936,episodeWeatherExposure,episodeWeatherFatigueUnits,episodeLightIntervals,EPISODE_DAYLIGHT_HOURS,DEVIATION_COMPASS_LABELS} from './src/integration/hmk-episode-travel-detail.js?v=94.160';
 import {truncateEpisodeBeforeEncounter} from './src/integration/hmk-episode-event-pause.js';
 import {TREK_ENCOUNTER_GM_FORMAT,encounterGMResolution,validateEncounterGMJournal,assertEncounterGMAppendOnly} from './src/integration/hmk-trekking-encounter-gm.js';
@@ -302,7 +302,7 @@ import {footpadSkillEvidence,footpadMastery} from './src/integration/hmk-alchemy
 import {footpadAcousticState,createFootpadAcousticObservation,validateFootpadAcousticJournal,assertFootpadAcousticAppendOnly} from './src/integration/hmk-alchemy-footpad-acoustics.js';
 import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
-import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits} from './src/integration/hmk-alchemy-airtap.js?v=94.176';
+import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
 import {soulcloakStatus,createSoulcloakDefence,validateSoulcloakJournal,assertSoulcloakAppendOnly} from './src/integration/hmk-alchemy-soulcloak.js?v=94.174';
 import {elixirBreathSources,activeElixirBreathAreas,createElixirBreath,validateElixirBreathJournal,assertElixirBreathAppendOnly} from './src/integration/hmk-alchemy-exsiccation.js?v=94.174';
 import {applyAlchemyExsiccationAural,createExsiccationProfusionIll,applyExsiccationProfusionAural,validateExsiccationProfusionJournal,assertExsiccationProfusionAppendOnly} from './src/integration/hmk-alchemy-imbibing.js?v=94.174';
@@ -424,7 +424,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.178';
+const APP_VERSION='94.179';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -32874,6 +32874,10 @@ function episodePreviewFromForm(form,clock){
  }
  const walkingHandlerIds=occupancy?.walkingMemberIds||
   (mountedPassenger93816?.handlerPosition==='leading'?[mountedPassenger93816.handlerId]:[]);
+ const drover=episodeDroverRequirement93851(v);
+ const enduranceRoles=kind==='travel'?episodeEnduranceRoles({memberIds:members,conveyance:v.conveyance,
+  droverId:drover.actorId,animalIds:drover.animals,walkingHandlerIds,occupancy,
+  mountedTransport:mountedPassenger93816,transportedMemberIds:v.transportedMemberIds}):null;
  const hasOtherMounts=['cart','wagon'].includes(v.conveyance)&&riderLoads.length>0;
  const encByActor=kind==='travel'?episodePartyLoad(members,v.conveyance,v,occupancy):{};
  const walking=v.conveyance==='foot'?members:walkingHandlerIds;
@@ -32953,7 +32957,7 @@ function episodePreviewFromForm(form,clock){
   doubleTime:!!v.doubleTime,loadBypass:!!v.loadBypass,dunesSlow:!!v.dunesSlow,
   encByActor,forcedBearing,waitingForComplication,
   trackingBearingPolicy:waitingForComplication?null:EPISODE_TRACKING_BEARING_POLICY_93904,
-  walkingHandlerIds,mixedPacePolicy:walkingHandlerIds.length||hasOtherMounts?EPISODE_MIXED_PACE_93945:null,hasOtherMounts,
+  walkingHandlerIds,enduranceRoles,mixedPacePolicy:walkingHandlerIds.length||hasOtherMounts?EPISODE_MIXED_PACE_93945:null,hasOtherMounts,
   previousDistanceFraction:lastTimeEpisodeDistanceFraction(data.journal,campaignKey(clock),clock.minute,kind==='travel'?members:null),
   encounterLightMinutes:lightMinutes,inactiveByActor,transportedMemberIds:kind==='travel'?(v.transportedMemberIds||[]):[]});
  if(Object.keys(unusedEndDice93868).length)result.unusedEndDice93868={
@@ -33236,7 +33240,7 @@ function episodePreviewFromForm(form,clock){
   const begin=clock.minute+(result.travelDelay?.applied??0);
   if(!airtap||!movement||actor.endNotRequired||airtap.untilMinute<=begin)return actor;
   const movementFatigueUnits=airtapTravelUnits(actor,{minutes:movement,begin,airtap,
-   onFoot:v.conveyance==='foot'||walkingHandlerIds.includes(actor.id)});
+   onFoot:v.conveyance==='foot'||walkingHandlerIds.includes(actor.id),role:result.enduranceRoles?.[actor.id]});
   const units=actor.carryIn+movementFatigueUnits;
   return {...actor,airtap,movementFatigueUnits,rate:movementFatigueUnits/movement,
    delta:Math.floor(units/240),carryOut:units%240};
@@ -37389,6 +37393,7 @@ document.addEventListener('submit',e=>{
   const members=result.memberIds.map(id=>character(id));
   let sharedWindowMarker=null,sharedGroupMarker=null;
   const applyCurrent=()=>{
+   if(result.kind==='travel')assertNoSpecialTrekkingOverlap(data.journal,campaignKey(clock),result);
    // Any committed health state below belongs to existing non-accident
    // legacy branches. Accidents have NO in-episode health write.
    if(shelterClosures.length)data.journal.push(...shelterClosures);
@@ -37403,7 +37408,7 @@ document.addEventListener('submit',e=>{
     const input=form.elements.namedItem('end_'+a.id);
     const origin=input?.dataset.episodeGenerated===input?.value?'cryptographic-software-die':'manual';
     const evidence=commitExpeditionFatigue(c,{kind:'travel',accrual:a.delta,durationMinutes:result.minutes,
-     rolls:a.endNotRequired?[]:(a.hourlyEndSR||[{roll:a.roll,tn:a.sr.tn,success:a.sr.success}]),sourcePages:[62,145,146,150],mode:v.doubleTime?(v.conveyance==='foot'?'double-walk':'double-drover'):(v.conveyance==='foot'?'walk':v.conveyance==='mount'?'ride':'drive')},result.endMinute,
+     rolls:a.endNotRequired?[]:(a.hourlyEndSR||[{roll:a.roll,tn:a.sr.tn,success:a.sr.success}]),sourcePages:[62,145,146,150],mode:v.doubleTime?(result.enduranceRoles?.[a.id]==='walker'?'double-walk':'double-drover'):(result.enduranceRoles?.[a.id]==='rider'?'ride':result.enduranceRoles?.[a.id]==='driver'?'drive':'walk')},result.endMinute,
      a.endNotRequired?(a.endNotRequired.reason==='equipment-delay'?'gm-complication-no-travel':a.endNotRequired.reason==='transported'?'gm-confirmed-transport-no-end':'gm-inactive-no-end-roll'):origin,sourceId+':'+a.id);
     return {...a,origin:a.endNotRequired?'not-performed-medical':origin,before,after:evidence.finalFatigue};
    });
