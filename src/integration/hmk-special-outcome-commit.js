@@ -103,6 +103,12 @@ export function validatePhysicalFatiguePeriod({document,actor,minute,routineId})
  ensure(!document.journal.some(row=>row.calendarCampaignId===campaignId&&row.characterId===actor.id&&
   row.specialOutcomeProof?.routineId===routineId&&row.campaignMinute>minute-duration&&row.campaignMinute<=minute),
   'Pro tuto činnost už je v překrývajícím se období zapsaná únava.');
+ if(['fatigue-swimming','fatigue-slow-swim'].includes(routineId))ensure(!document.journal.some(row=>
+  row.characterId===actor.id&&row.calendarCampaignId===campaignId&&
+  row.skillTestProof?.type==='skill-swimming-aftermath'&&
+  row.skillTestProof.report?.swimmingFatigue&&
+  row.campaignMinute>minute-duration&&row.campaignMinute<=minute),
+  'Za toto období už je plavání zaúčtováno z hlavního Swimming testu.');
  if(routineId==='fatigue-climbing')ensure(!document.journal.some(row=>
   row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.skillTestProof?.climbingFatigue&&
   row.campaignMinute>minute-duration&&row.campaignMinute<=minute),

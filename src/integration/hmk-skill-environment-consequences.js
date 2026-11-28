@@ -55,18 +55,38 @@ export function previewSwimmingDanger({actor,inventory,original,water='inland',w
   sinks:automaticSink||adjustedSV<0,treads:!automaticSink&&adjustedSV===0,
   swimFeet:automaticSink||adjustedSV<=0?0:adjustedSV>=10?300:[0,80,100,120,140,160,180,200,230,260][adjustedSV]};
 }
+/** Swimming advances by one resolved minute. Slow pace is available at SV 1+. */
+export function swimmingMinutePlan(swim,{pace,previousSlowMinutes=0}={}){
+ if(swim.swimFeet===0)return null;
+ req(['fast','slow'].includes(pace),'Vyberte rychlé nebo pomalé tempo plavání.');
+ req(integer(previousSlowMinutes,0,59),'Neplatný stav pomalého plavání.');
+ const slow=pace==='slow',minutes=slow?previousSlowMinutes+1:0;
+ const due=!slow||minutes===60;
+ return {pace,slowMinutes:minutes%60,due,feet:slow?Math.floor(swim.swimFeet/2):swim.swimFeet,
+  fullRateFeet:swim.swimFeet,base:due?(slow?5:5+swim.ordinaryENC):0};
+}
 /** An observed submerged/rescue interval must close before committing. More than
  * 5-second rounds of capacity requires actual Will d100, and the lethal grace
  * period requires the *real* death d10. Never automatically invent drowning.
  */
 export function prepareSwimmingConsequence({actor,inventory,state,sourceId,round=1,original,water,windForce,
  soakedClothingENC,roundsWithoutAir=0,rescued=true,willD100=null,deathD10=null,
- enduranceD100=null,airtap=null,gmConfirmed=false}={}){
+ enduranceD100=null,pace=null,previousSlowMinutes=0,fatigueD10=null,fatigueOrigin=null,adjustMovementFatigue=null,airtap=null,gmConfirmed=false}={}){
  const {id,state:s}=base(state,actor,sourceId,round,'swimming',gmConfirmed);
  const swim=previewSwimmingDanger({actor,inventory,original,water,windForce,soakedClothingENC});
  req(integer(roundsWithoutAir,0,20000),'Doba bez vzduchu musí být doložena v pětisekundových kolech');
  req(rescued===true||rescued===false,'Doložte, zda postava získala přístup ke vzduchu');
- let winded=0,capacity=null,deathAfter=null,recovery=null,will=null,asphyxia='none';
+ const plan=swimmingMinutePlan(swim,{pace,previousSlowMinutes});
+ req(plan?.due?integer(fatigueD10,1,10):fatigueD10===null,'Endurance SR d10 patří právě k dokončenému období plavání.');
+ const tn=plan?.due?indexOf(skillML(actor,'Endurance')):null;
+ const success=plan?.due?fatigueD10<=tn:null;
+ const accrual=Math.max(0,(plan?.base??0)-(success?5:0));
+ const adjustment=plan?.due&&adjustMovementFatigue?adjustMovementFatigue(accrual,plan.pace==='slow'?60:1):null;
+ const added=adjustment?.added??accrual;
+ req(integer(added,0,accrual),'Neplatná úprava PF při plavání.');
+ const swimmingFatigue=plan?{...plan,added,tn,roll:fatigueD10,origin:fatigueOrigin,success,...(adjustment?{adjustment}:{})}:null;
+ if(plan)swim.swimFeet=plan.feet;
+ let winded=plan?.pace==='fast'?added:0,capacity=null,deathAfter=null,recovery=null,will=null,asphyxia='none';
  if(swim.sinks)req(s.shock==='NONE'&&!s.extendedShock&&!s.coma?.active,'Aktivní Shock/Coma vyžaduje samostatnou autoritativní proceduru; nelze jej přepsat Asphyxia');
  if(!swim.sinks){req(roundsWithoutAir===0&&willD100===null&&deathD10===null&&enduranceD100===null,
   'Bez potopení nelze vytvářet umělý interval bez vzduchu');}
@@ -111,7 +131,8 @@ export function prepareSwimmingConsequence({actor,inventory,state,sourceId,round
   }
  }
  if(winded)s.fatigue.windedness+=winded;
- const report={swim,asphyxia,...(airtap&&swim.sinks?{airtap}:{}),roundsWithoutAir,capacity,deathAfter,will,recovery,windednessAdded:winded,
+ if(plan?.pace==='slow')s.fatigue.weariness+=added;
+ const report={swim,asphyxia,...(airtap&&swim.sinks?{airtap}:{}),roundsWithoutAir,capacity,deathAfter,will,recovery,windednessAdded:winded,...(swimmingFatigue?{swimmingFatigue,wearinessAdded:plan.pace==='slow'?added:0}:{}),
   proof:{originalRoll:original.roll,willD100,deathD10,enduranceD100},rulePages:[86,183,169]};
  return {state:append(s,id,round,'skill-swimming-consequence',{sourceId,...report}),report};
 }
