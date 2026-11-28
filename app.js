@@ -13,7 +13,7 @@ import {copySource,resolveScriptCopy,copyStars,copySettlement,copyRecords,findCo
 import {WRITING_LANGUAGES,writingScripts,WRITING_PAGES,writingPageSpread,writingVariation,writingPlannedMinutes,writingIsText,validWritingPlan,writingFixedSubject,writingRollSkills,rewriteBaseline,rewriteAllowed,resolveAuthoredScribing} from './src/integration/hmk-scribing-work.js?v=94.006';
 import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury} from './src/rules/healing.js';
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
-import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.180';
+import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.181';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
 import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.118';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
@@ -54,7 +54,7 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.180';
+import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.181';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -95,8 +95,8 @@ import {createWeaponPoisonResistance,pendingWeaponPoisonResistance,validateWeapo
 import {prepareDiseaseExposure,prepareDiseaseProfile,prepareDiseaseOnset,prepareDiseaseCourse} from './src/integration/hmk-disease-course.js?v=94.153';
 import {skillSecondaryRoutines,skillSecondaryRoutineById,skillSecondaryRoutineEligible} from './src/integration/hmk-skill-secondary-routines.js?v=94.005';
 import {SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES,specialSecondaryById,resolveSpecialSR} from './src/integration/hmk-special-secondary-routines.js?v=94.178';
-import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence} from './src/integration/hmk-special-outcome-commit.js?v=94.180';
-import {applyTalismanBestowal,projectTalismanStatus,dueTalismanExtensions,validateTalismanEvidence,activeShamanSkillModifier,reconcileTalismanPossession} from './src/integration/hmk-shaman-talisman-state.js?v=94.180';
+import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence} from './src/integration/hmk-special-outcome-commit.js?v=94.181';
+import {applyTalismanBestowal,projectTalismanStatus,dueTalismanExtensions,validateTalismanEvidence,activeShamanSkillModifier,reconcileTalismanPossession} from './src/integration/hmk-shaman-talisman-state.js?v=94.181';
 import {HMK_OPPOSED_ACTIONS,opposedActionOptions,opposedPairIsPrinted,resolveOpposedDefenderMastery} from './src/integration/hmk-opposed-skill-pairs.js';
 import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from './src/integration/hmk-skill-narrative.js';
 import {automaticSkillContext} from './src/integration/hmk-skill-auto-context.js?v=94.158';
@@ -236,7 +236,7 @@ import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automati
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
-import {availableSpellAuralRecoveries,persistSpellAuralRecovery} from './src/integration/hmk-spell-aural-recovery.js?v=94.169';
+import {availableSpellAuralRecoveries,persistSpellAuralRecovery} from './src/integration/hmk-spell-aural-recovery.js?v=94.181';
 import {pendingTranscendenceWill,createTranscendenceWill,applyTranscendenceWill,requireTranscendenceWillGMTimeMayAdvance,validateTranscendenceWillJournal,assertTranscendenceWillAppendOnly} from './src/integration/hmk-herbal-transcendence-will.js';
 import {availableSpellPsycheRecoveries,persistSpellPsycheRecoverySchedule,persistSpellPsycheRecoveryRoll} from './src/integration/hmk-spell-psyche-recovery.js';
 import {pendingSpellPsycheManifestations,persistSpellPsycheManifestation} from './src/integration/hmk-spell-psyche-manifestation.js';
@@ -347,7 +347,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.136';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.158';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.181';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -424,7 +424,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.180';
+const APP_VERSION='94.181';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -19961,6 +19961,8 @@ function hskSpecialPreviewPrimary93917(form){
  }
  const priest=character(form.elements.namedItem('specialPriest')?.value);
  if(!priest)throw Error('Vyberte vedoucího kněze nebo šamana.');
+ if(routine.id==='astral-rite-member'&&priest.hmk?.arcane?.auralShockLevels>0)
+  throw Error('Šaman nemůže provést Trance během Aural Shock.');
  const name=form.elements.namedItem('specialRitual')?.value;
  if(!name)throw Error('Vedoucí postava nemá doložený Ritual nebo Trance.');
  const mastery=skillActorMastery(priest,name),ctx=skillAutoFor(priest,name);
@@ -20022,6 +20024,8 @@ function hskSpecialRun(form){
  if(kind==='divine'||routine.id==='astral-rite-member'){
   priest=character(form.elements.namedItem('specialPriest')?.value);
   if(!priest)throw Error('Vyberte vedoucí postavu');
+  if(routine.id==='astral-rite-member'&&priest.hmk?.arcane?.auralShockLevels>0)
+   throw Error('Šaman nemůže provést Trance během Aural Shock.');
   const primaryName=form.elements.namedItem('specialRitual')?.value;
   if(!primaryName)throw Error('Vedoucí postava neovládá vyžadovanou dovednost '+(kind==='divine'?'Ritual':'Trance'));
   const ml=skillActorMastery(priest,primaryName),ctx=skillAutoFor(priest,primaryName);
@@ -20068,10 +20072,10 @@ function hskSpecialRun(form){
  const moralityDifference=routine.id==='festival-style'?Number(moralityField):0;
  if(!Number.isSafeInteger(moralityDifference)||moralityDifference<0||moralityDifference>20)throw Error('Nesprávná odchylka MOR');
  let criticalBenedictionPenalty=0,criticalWill=null;
- if(kind==='divine'&&primaryResult?.level==='CF'){
+ if((kind==='divine'||routine.id==='astral-rite-member')&&primaryResult?.level==='CF'){
   const will=skillActorMastery(priest,'Will'),ctx=skillAutoFor(priest,'Will');
   criticalWill=skillResolvedResult({mastery:will,form,dieKey:'specialWillRoll',condition:ctx.condition,trauma:ctx.trauma}).result;
-  criticalBenedictionPenalty=['F','CF'].includes(criticalWill.level)?-1:0;
+  if(kind==='divine')criticalBenedictionPenalty=['F','CF'].includes(criticalWill.level)?-1:0;
  }
  const count=kind==='divine'?(routine.id==='festival-style'?Math.max(0,stars-moralityDifference):stars):
   (routine.id==='astral-rite-member'&&!['S','CS'].includes(primaryResult?.level)?0:outsider&&['astral-rite-member','astral-talisman'].includes(routine.id)?2:1);
@@ -20109,7 +20113,8 @@ function hskSpecialRun(form){
  if(routine.id==='arcane-sensitivity')explanation+=outcome.success?
   ' Postava neurčitě vnímá arkánní energii poblíž.':' Postava nic nezaznamenala.';
  if(kind==='recovery')explanation+=' Výsledná obnova weariness: '+outcome.wearinessRecovered+'.';
- if(criticalWill)explanation+=' Ritual CF: následný Will d100 '+criticalWill.roll+' → '+criticalWill.level+'; úprava Benediction Modifier '+criticalBenedictionPenalty+'.';
+ if(criticalWill)explanation+=' '+(kind==='divine'?'Ritual':'Trance')+' CF: následný Will d100 '+criticalWill.roll+' → '+criticalWill.level+
+  (kind==='divine'?' · úprava Benediction Modifier '+criticalBenedictionPenalty: ' · bez Spirit SR účastníků')+'.';
  if(routine.id==='astral-rite-member')explanation+=' '+modifierDetails+'; bonus +2 TN pouze při Trance CS.';
  const body=routine.name+' · HMK '+routine.page+'\nSR '+routine.skill+' ML '+secondaryML+' → TN '+outcome.tn+'; hody '+(outcome.rolls.join(', ')||'žádné')+'; úspěchy '+outcome.successes+'\n'+explanation;
  return {body,proof:{type:'special-secondary-roll',actorId:actor.id,priestId:priest?.id??null,routineId:routine.id,routineName:routine.name,page:routine.page,skill:routine.skill,secondaryML,stars,style:styleInfo?.name??null,primaryResult,criticalWill,outcome,explanation,...witnesses,physicalDice:rolls.map((value,i)=>({faces:10,value,source:confirmed?.[i]?.source||'entered-number'})),campaignMinute:data.campaignClock?.minute??null,sourcePages:[62,routine.page]}};
@@ -20533,6 +20538,8 @@ document.addEventListener('submit',event=>{
   const v=Object.fromEntries(new FormData(f)),sourceId=v.sourceId;
   const source=data.journal.find(x=>x.id===sourceId);
   if(!source||source.characterId!==selected)throw Error('Aktivní postava neodpovídá původnímu SR.');
+  if(source.skillTestProof?.routineId==='astral-rite-member'&&combatActorLocked93725(source.skillTestProof.priestId))
+   throw Error('Následek u šamana v Initiative řeší Combat.');
   const subjects=[...new FormData(f).getAll('subjects')].map(String);
   const result=applyRecordedSpecialOutcome({document:data,sourceId,commitId:uuid(),gmConfirmed:v.gmConfirmed==='yes',
    attestedPeriod:v.attestedPeriod==='yes',ceremonyName:v.ceremonyName||'',ceremonyLevel:v.ceremonyLevel||'',subjects,
