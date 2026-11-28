@@ -424,7 +424,8 @@ for(const [routine,minutes,kind] of [
 }
 assert.equal(exercise('fatigue-walk',minute+60).effect.delta,9);
 assert.equal(exercise('fatigue-swimming',airEffect.untilMinute+1).effect.delta,10);
-for(const routine of ['digging','melee','astral','summoning','sleep']){
+assert.throws(()=>exercise('fatigue-sleep',minute+5),/Nedostatek spánku/);
+for(const routine of ['digging','melee','astral','summoning']){
  assert.equal(exercise('fatigue-'+routine,minute+5).effect.airtapFatigue,undefined,routine);
 }
 
