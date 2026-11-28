@@ -36,6 +36,18 @@ function travelEndChecks(entry,actorId){
  });
 }
 
+function energyRiteChecks(entry,actorId){
+ if(entry.characterId!==actorId)return [];
+ const proof=entry.energyRiteProof;
+ if(proof?.kind==='rite')return [
+  {entry,name:'Trance',result:proof.trance,sv:proof.trance.sv,stars:proof.stars},
+  ...(proof.will?[{entry,name:'Will',result:proof.will,sv:null,stars:null,order:1}]:[]),
+ ];
+ if(proof?.kind!=='oracle'||!proof.outsider)return [];
+ return proof.rolls.map(({spirit},order)=>({entry,name:'Spirit',die:'d10',sv:null,stars:null,order,
+  result:{roll:spirit.value,eml:proof.spiritIndex,level:spirit.value<=proof.spiritIndex?'S':'F'}}));
+}
+
 export function characterLogbookSkillChecks(journal,actorId){
  const travelIds=new Set();
  const checks=[];
@@ -51,7 +63,7 @@ export function characterLogbookSkillChecks(journal,actorId){
   }
   const check=journalSkillCheck(entry,actorId);
   if(check)checks.push(check);
-  checks.push(...travelEndChecks(entry,actorId));
+  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId));
  }
  for(const check of checks){
   const {entry}=check;

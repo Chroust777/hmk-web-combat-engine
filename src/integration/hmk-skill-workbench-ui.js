@@ -1,3 +1,4 @@
+import {energyRitePowers,energyRiteChoices,energyRiteFatePoints} from './hmk-energy-spirit-rite.js?v=94.187';
 import {fishingCatchCandidate} from './hmk-fishing-catch-548.js';
 import {animalTrainingCandidate} from './hmk-animal-training-548.js';
 import {engineeringDesignCandidate,ENGINEERING_DESIGN_DAYS} from './hmk-engineering-design-548.js?v=94.007';
@@ -10,7 +11,7 @@ import {skillLoadEvidenceHTML,skillLoadModifierDisplay} from './hmk-skill-load-e
 import {skillSecondaryRoutines,skillSecondaryRoutineEligible} from './hmk-skill-secondary-routines.js';
 import {specialSecondaryById,SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES} from './hmk-special-secondary-routines.js?v=94.185';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
-import {activeDoctrineModifier,sharedDivineBenedictions} from './hmk-special-outcome-commit.js?v=94.186';
+import {activeDoctrineModifier,sharedDivineBenedictions} from './hmk-special-outcome-commit.js?v=94.187';
 import {activeShamanSkillModifier,dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.182';
 import {darkvisionSkillEvidence} from './hmk-alchemy-darkvision-skill.js';
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,6 +64,34 @@ function armourDecision(prefix,{actor=null,journal=[],minute=null,campaignId=nul
  const hasSensory=sequelae.some(x=>x.active&&['deafness','blindness'].includes(x.condition));
  return `${hasSensory?`<details class="hsk-sensory-rules"><summary>Smyslové výjimky · hluchota / slepota (jen u postižené postavy)</summary><div class="hsk-form-grid hsk-sensory-grid"><label>Sluchový základ PER/Awareness (jen při hluchotě)<select name="sensoryBasis${prefix}"><option value="">— GM určí, když je postava hluchá —</option><option value="hearing">Ano · test vyžaduje sluch → automatické CF (bez d100)</option><option value="other">Ne · test používá jiný smysl</option></select></label><label>Slepota: proveditelnost testu s DEX / AGL ve Skill Base<select name="blindnessDecision${prefix}"><option value="">— GM rozhodne, jen u slepé postavy —</option><option value="possible">Proveditelné · postih −40 EML (HMK 184)</option><option value="impossible">Nemožné · nehází se</option></select></label><label>Slepota: PER/Awareness používá zrak?<select name="visionBasis${prefix}"><option value="">— GM určí, jen u slepé postavy —</option><option value="sight">Ano · zrak je nezbytný, test nemožný</option><option value="other">Ne · založeno na jiném smyslu</option></select></label></div></details>`:''}<div class="hsk-form-grid"><label>GM situační modifier EML (±)<input name="gmModifier${prefix}" type="number" min="-1000" max="1000" step="1" placeholder="0"></label><label>Důvod GM modifikátoru<input name="gmReason${prefix}" type="text" maxlength="160" placeholder="Např. počasí, terén, okolnosti"></label></div>${darkvisionRelevant?`<details class="hsk-gm-controls"><summary>Darkvision · zrakový kontext (HMK 269–271)</summary><p class="tiny muted">Při aktivním Darkvision nebo neléčeném CF je rozhodnutí GM povinné. Citlivost na světlo platí jen pro činnost využívající zrak v jasném/přímém světle. Vidění v úplné tmě je omezeno aktuální AS × 5 stop; bez automatického bonusu k EML.</p><div class="hsk-form-grid"><label>Činnost skutečně používá zrak?<select name="darkvisionSense${prefix}"><option value="">— GM potvrdí, pokud postava má Darkvision / CF —</option><option value="sight">Ano, zrakový test</option><option value="non-sight">Ne, činnost není zraková</option></select></label><label>Osvětlení cíle / činnosti<select name="darkvisionLight${prefix}"><option value="">— GM potvrdí u zrakového testu —</option><option value="pitch-black">Úplná tma</option><option value="dim-shadow">Stín / šero</option><option value="bright">Jasné / přímé světlo</option></select></label><label>Vzdálenost cíle v úplné tmě (ft)<input name="darkvisionDistance${prefix}" type="number" min="0" max="100000" step="1" placeholder="povinné při Darkvision ve tmě"></label></div></details>`:''}<details class="hsk-gm-controls"><summary>Výjimka při nedoloženém zbrojním postihu (jen pokud je nutná)</summary><p class="tiny muted">Známé ENC, Bulk a PER postihy (HMK 112, 117, 160) se přebírají z autoritativního vybavení automaticky. Tuto výjimku otevřete pouze při nedoloženém pravidlovém údaji. Nesprávné vrstvení zde neopravujte skrytým potvrzením; nejprve upravte vybavení v Arsenal & Gear. Při chybějícím přesném postihu nesmí výsledek předstírat plné pravidlové ověření.</p><label class="hsk-check"><input type="checkbox" name="gearConfirmed${prefix}">Potvrzuji rozhodnutí GM u neověřených zbrojních postihů</label><div class="hsk-form-grid"><label>Upravené ENC podle GM<input type="number" name="gmENC${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném ENC"></label><label>Bulk postih – absolutní hodnota<input type="number" name="gmBulk${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném Bulk"></label><label>PER zbrojní postih – absolutní hodnota<input type="number" name="gmPer${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném PER"></label></div></details>`;}
 
+function energyRitePanel(roster,actor,journal,minute,campaignId){
+ const powers=energyRitePowers(actor);
+ const trance=availableMasteries(actor).find(x=>x.name==='Trance');
+ const rites=energyRiteChoices(journal,actor,minute,campaignId);
+ const performed=journal.find(row=>row.calendarCampaignId===campaignId&&row.campaignMinute===minute&&
+  row.characterId===actor.id&&row.energyRiteProof?.kind==='rite');
+ const rollField=(name,faces)=>`<input type="number" name="${name}" min="1" max="${faces}" step="1">`;
+ const forms=rites.map(row=>{
+  const proof=row.energyRiteProof;
+  const leader=roster.find(c=>c.id===row.characterId)?.name||'Šaman';
+  const spirit=availableMasteries(actor).find(x=>x.name==='Spirit');
+  const outsider=row.characterId!==actor.id;
+  return `<form data-hmk-energy-oracle data-energy-stars="${proof.stars}" data-energy-spirit-index="${spirit?.index??0}"><h5>${E(leader)} · ${E(proof.subject)} · ${proof.stars}★</h5>
+  <input type="hidden" name="riteId" value="${E(row.id)}">
+  ${outsider?`<label class="hsk-check"><input type="checkbox" name="outsider"> Outsider · Spirit SR d10 proti Indexu ${spirit?.index??0} pro každou hvězdu</label>`:''}
+  ${Array.from({length:proof.stars},(_,i)=>`<label>Spirit SR ${i+1}${rollField('energySpirit'+i,10)}</label><label>Orakulární d10 ${i+1}${rollField('energyOracle'+i,10)}</label>`).join('')}
+  <button type="submit">${outsider?'Potvrdit účast a zapsat věštbu':'Zapsat věštbu šamana'}</button></form>`;
+ }).join('');
+ return `<section class="hsk-special-commits" data-hmk-gm-only><h4>Energy Spirit Rite · HMK str. 300, 305</h4>
+ <p>Každá hvězda Trance SV dává šamanovi a každému účastníkovi jeden orakulární d10. Outsider k němu nejprve potřebuje úspěšný Spirit SR. Výsledek d10 vyšší než aktuální Fate Points postavy přidává bod i nad 5. Při další Energy věštbě v období 30 dnů se připisuje jen rozdíl nad předchozí nejvyšší Energy věštbu.</p>
+ ${performed?`<p>${E(performed.body)}</p>`:powers.length&&trance&&!actor.hmk?.arcane?.auralShockLevels?`<form data-hmk-energy-rite>
+ <label>Uložená Energy Spirit Power<select name="powerIndex">${powers.map(x=>`<option value="${x.index}">${E(x.subject)} · Anima III</option>`).join('')}</select></label>
+ <p class="tiny">Trance ML ${trance.ml} · předepsaná doba obřadu ${15-trance.index} h. Kalendář před zápisem nastavte na konec obřadu.</p>
+ <label>Trance d100${rollField('energyTrance',100)}</label><label>Will d100 při Trance CF${rollField('energyWill',100)}</label>
+ <button type="submit">Potvrdit dokončení obřadu a zapsat Trance</button></form>` : '<p class="tiny muted">K vedení obřadu je potřeba Trance a uložená Anima III Energy Spirit Power. Trance během Aural Shock není dostupný.</p>'}
+ ${forms?`<h5>Věštby dostupné pro ${E(actor.name)} · aktuálně ${energyRiteFatePoints(actor)} FP</h5>${forms}`:''}</section>`;
+}
+
 function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],campaignId=null){
  const categories={fatigue:'Únava · HMK 149, 176',recovery:'Regenerace únavy',astral:'Astrální sekvence',arcane:'Arkánní zvláštní hody',divine:'Náboženské obřady'};
  const options=Object.entries(categories).map(([category,title])=>'<optgroup label="'+E(title)+'">'+SPECIAL_SECONDARY_ROLLS.filter(r=>r.family===category&&!['arcane-elixir-will','fatigue-sleep'].includes(r.id)).map(r=>'<option value="'+E(r.id)+'">'+E(r.name)+' · str. '+r.page+'</option>').join('')+'</optgroup>').join('');
@@ -111,7 +140,7 @@ function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],camp
  <div class="hsk-form-grid" data-special-talisman hidden><label>Talisman na konci období<select name="specialTalismanItem"><option value="">— vyber talisman —</option>${dueTalismans.map(t=>`<option value="${E(t.itemId)}">${E(inventory.find(i=>i.id===t.itemId)?.snapshot?.name||t.itemId)} · ${E(t.family)} ${E(t.subject)}</option>`).join('')}</select></label></div>
  <div class="hsk-form-grid" data-special-sensitivity hidden><label>Vzdálenost od zdroje při vstupu do dosahu (ft)<input name="sensitivityDistance" type="number" min="0" step="any"></label><label class="hsk-check"><input type="checkbox" name="sensitivityConfirmed"> GM potvrzuje, že se postava právě přiblížila ke zdroji arkánní energie.</label></div>
  <div class="hsk-form-grid" data-special-festival hidden><label class="hsk-check"><input type="checkbox" name="specialSolitaryPrayer"> Solitary Prayer místo společného Festivalu</label><p class="tiny muted" data-special-solitary-will hidden></p><label>Odchylka od nejbližší Orthodox MOR podle náboženství<input name="moralityDifference" type="number" min="0" max="20" step="1" placeholder="povinné, pokud není v profilu doloženo"></label></div>
- <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}</details>`;
+ <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}</details>`;
 }
 /** An SV by itself does not catch fish: p.71 requires independent physical
  * conditions d100 and 0/2/4 catch d10 rolls, plus an attested 4h interval.

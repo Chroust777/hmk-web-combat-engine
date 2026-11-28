@@ -250,18 +250,7 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
     'Trance CF vyžaduje odpovídající potvrzený Will d100.');
    const shock=trance==='CF'?(will.level==='CF'?3:will.level==='F'?2:0):0;
    if(shock){
-    const state=shaman.hmk.healthState??initialCombatState();
-    validateCombatState(state);
-    ensure(state.shock!=='KIA'&&state.fatigue.otherWeakness+shock*5<=99999,'Aural Shock šamana nelze uložit.');
-    const eventId='shaman-rite-aural:'+commitId;
-    state.fatigue.otherWeakness+=shock*5;
-    state.events.push({id:eventId,type:'hmk-shaman-rite-aural',round:Math.max(1,state.lastRound||1),
-     details:{auralShock:shock,tranceLevel:trance,willLevel:will.level,sourceEventId:sourceId}});
-    validateCombatState(state);
-    shaman.hmk.healthState=state;
-    shaman.hmk.arcane??={};shaman.hmk.arcane.auralShockLevels=shock;
-    next.campaignClock=anchorCampaignOrigin(next.campaignClock,{kind:'aural',characterId:shaman.id,
-     episodeId:eventId,eventId:'aural-anchor:'+commitId,gmConfirmed:true});
+    applyShamanRiteAuralShock(next,shaman,{shock,trance,will,sourceId,commitId});
    }
    detail='Trance '+trance+': Rite se nezdařil.'+(will?' Will '+will.level+'.':'')+
     (shock?' Šaman '+shaman.name+': Aural Shock +'+shock+', Weakness +'+shock*5+'.':'');
@@ -348,4 +337,19 @@ export function validateSpecialEffectEvidence(document){
   }
  }
  return true;
+}
+
+export function applyShamanRiteAuralShock(next,shaman,{shock,trance,will,sourceId,commitId}){
+ const state=shaman.hmk.healthState??initialCombatState();
+ validateCombatState(state);
+ ensure(state.shock!=='KIA'&&state.fatigue.otherWeakness+shock*5<=99999,'Aural Shock šamana nelze uložit.');
+ const eventId='shaman-rite-aural:'+commitId;
+ state.fatigue.otherWeakness+=shock*5;
+ state.events.push({id:eventId,type:'hmk-shaman-rite-aural',round:Math.max(1,state.lastRound||1),
+  details:{auralShock:shock,tranceLevel:trance,willLevel:will.level,sourceEventId:sourceId}});
+ validateCombatState(state);
+ shaman.hmk.healthState=state;
+ shaman.hmk.arcane??={};shaman.hmk.arcane.auralShockLevels=shock;
+ next.campaignClock=anchorCampaignOrigin(next.campaignClock,{kind:'aural',characterId:shaman.id,
+  episodeId:eventId,eventId:'aural-anchor:'+commitId,gmConfirmed:true});
 }

@@ -6,10 +6,11 @@
 import {writingPageSpread} from './hmk-scribing-work.js?v=94.006';
 import {successLevel} from '../rules/tests.js';
 import {groupConfirmedDieControls93928} from './hmk-confirmed-dice-ui-93928.js?v=94.118';
-const SELECTOR='form[data-skill-critical-form],form[data-hmk-fishing-catch],form[data-herb-assess],form[data-herb-complete],form[data-weather-blood-start],'+
+const SELECTOR='form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-skill-critical-form],form[data-hmk-fishing-catch],form[data-herb-assess],form[data-herb-complete],form[data-weather-blood-start],'+
  'form[data-skill-cold-shock],form[data-weather-shock-followup],form[data-alchemy-finish],form[data-weather-trauma-course],form[data-weather-blood-complete],'+
  'form[data-faerie-roll],form[data-hmk-engineering-design],form[data-shipwright-roll],form[data-construction-roll],form[data-fletching-finish="roll"],form[data-brew-start],form[data-brew-wine],form[data-jewelcraft-work],form[data-writing-spread],form[data-script-reading]:not([data-script-reading="done"]),form[data-script-copy="test"],form[data-hmk-scribing-work],form[data-parallel-cold-reroll],form[data-parallel-cold-course],.hmk-weather-care form#hmk-frost-amputation-form';
 const SELECTIONS={
+ energyRite:['powerIndex'],energyOracle:['outsider'],
  faerie:['consecration','craftSkill','bow','armourArticleId'],
  design:['edifice','randomizeTime'],writingSpread:['scope','writingRewrite','writingPurpose','writingIntent','writingPagesRandom','writingTimeRandom'],
  shipwright:[],construction:[],
@@ -23,15 +24,17 @@ const SELECTIONS={
  trauma:['restfulShelter','arcaneBonus','physicianStars'],
  alchemy:[],brewStart:['scope'],brewWine:['workshopTN'],jewelcraft:['jewelTime'],reading:['sourceId','condition','timeStars','exchanged','useCreativity'],copy:[],writing:['timeStars','subjectSkill']
 };
-const title={faerie:'Faeriecraft · potvrzení hodů',design:'Engineering · Design Roll',writingSpread:'Writing · rozptyl dle HMK 132',shipwright:'Shipwright · HMK 84',construction:'Construction Roll · HMK 78, 91',fletching:'Výroba · potvrzení hodů',brewStart:'Brewing · doba zrání',brewWine:'Brewing · cena vína',jewelcraft:'Jewelcraft · doba výroby',reading:'Reading · potvrzení hodů',copy:'Opis · potvrzení d100',writing:'Insight a Scribing · HMK 83, 132',skillFollowup:'Navazující Skill Test',fishing:'Fishing · Conditions a Catch',herbs:'Byliny · potence a rozpad',herbShelf:'Herblore · trvanlivost',
+const title={energyRite:'Energy Spirit Rite · Trance',energyOracle:'Energy Spirit Rite · věštba',faerie:'Faeriecraft · potvrzení hodů',design:'Engineering · Design Roll',writingSpread:'Writing · rozptyl dle HMK 132',shipwright:'Shipwright · HMK 84',construction:'Construction Roll · HMK 78, 91',fletching:'Výroba · potvrzení hodů',brewStart:'Brewing · doba zrání',brewWine:'Brewing · cena vína',jewelcraft:'Jewelcraft · doba výroby',reading:'Reading · potvrzení hodů',copy:'Opis · potvrzení d100',writing:'Insight a Scribing · HMK 83, 132',skillFollowup:'Navazující Skill Test',fishing:'Fishing · Conditions a Catch',herbs:'Byliny · potence a rozpad',herbShelf:'Herblore · trvanlivost',
  frost:'Frost Amputation · hody v pořadí',bloodComplete:'Blood Stoppage a případný Blood Loss',blood:'Blood Stoppage · obvazy',shock:'Shock a případná Coma',immersion:'Cold Water Shock',trauma:'Extended Shock / Coma · Course Rolls',alchemy:'Alchemy · povinné navazující hody'};
 const value=(form,name)=>form.elements.namedItem(name)?.value||'';
 const die=(n,max)=>/^\d+$/.test(String(n).trim())&&Number.isSafeInteger(Number(n))&&Number(n)>=1&&Number(n)<=max;
 const stageKey=(step)=>step.key;
-function kindOf(form){if(form.matches('[data-faerie-roll]'))return 'faerie';if(form.matches('[data-hmk-engineering-design]'))return 'design';if(form.matches('[data-writing-spread]'))return 'writingSpread';if(form.matches('[data-shipwright-roll]'))return 'shipwright';if(form.matches('[data-construction-roll]'))return 'construction';if(form.matches('[data-fletching-finish]'))return 'fletching';if(form.matches('[data-brew-start]'))return 'brewStart';if(form.matches('[data-brew-wine]'))return 'brewWine';if(form.matches('[data-jewelcraft-work]'))return 'jewelcraft';if(form.matches('[data-script-reading]'))return 'reading';if(form.matches('[data-script-copy]'))return 'copy';if(form.matches('[data-hmk-scribing-work]'))return 'writing';return form.matches('[data-skill-critical-form]')?'skillFollowup':form.id==='hmk-frost-amputation-form'?'frost':form.matches('[data-weather-blood-complete]')?'bloodComplete':form.matches('[data-hmk-fishing-catch]')?'fishing':
+function kindOf(form){if(form.matches('[data-hmk-energy-rite]'))return 'energyRite';if(form.matches('[data-hmk-energy-oracle]'))return 'energyOracle';if(form.matches('[data-faerie-roll]'))return 'faerie';if(form.matches('[data-hmk-engineering-design]'))return 'design';if(form.matches('[data-writing-spread]'))return 'writingSpread';if(form.matches('[data-shipwright-roll]'))return 'shipwright';if(form.matches('[data-construction-roll]'))return 'construction';if(form.matches('[data-fletching-finish]'))return 'fletching';if(form.matches('[data-brew-start]'))return 'brewStart';if(form.matches('[data-brew-wine]'))return 'brewWine';if(form.matches('[data-jewelcraft-work]'))return 'jewelcraft';if(form.matches('[data-script-reading]'))return 'reading';if(form.matches('[data-script-copy]'))return 'copy';if(form.matches('[data-hmk-scribing-work]'))return 'writing';return form.matches('[data-skill-critical-form]')?'skillFollowup':form.id==='hmk-frost-amputation-form'?'frost':form.matches('[data-weather-blood-complete]')?'bloodComplete':form.matches('[data-hmk-fishing-catch]')?'fishing':
  form.matches('[data-herb-complete]')?'herbShelf':form.matches('[data-herb-assess]')?'herbs':form.matches('[data-weather-blood-start]')?'blood':
  form.matches('[data-skill-cold-shock]')?'immersion':form.matches('[data-weather-shock-followup],[data-parallel-cold-reroll]')?'shock':form.matches('[data-weather-trauma-course],[data-parallel-cold-course]')?'trauma':'alchemy';}
 function fieldsOf(form,kind){
+ if(kind==='energyRite')return ['energyTrance','energyWill'];
+ if(kind==='energyOracle')return [...form.querySelectorAll('input[name^="energy"]')].map(field=>field.name);
  if(kind==='faerie')return ['spiritRoll','sacredRoll','craftRoll','spiritDie','willRoll'].filter(name=>form.elements.namedItem(name));
  if(kind==='writingSpread')return ['writingPageDie','writingTimeDie'];
  if(kind==='design')return ['designD10','timeD3A','timeD3B'];
@@ -61,10 +64,23 @@ function needsGMComaHR(form){
  return ['immersion','alchemy'].includes(form.dataset.shockComaMode)&&form.dataset.shockComaReady==='yes'&&
   die(value(form,'roll'),100)&&Number.isFinite(eml)&&successLevel(Number(value(form,'roll')),eml)===0;
 }
-function stepsFor(form,kind){
+function stepsFor(form,kind,previewEnergy){
  const result=[];
  const add=(key,faces,label,fieldName=key,seq=null)=>result.push({key,faces,label,fieldName,seq});
- if(kind==='faerie'){
+ if(kind==='energyRite'){
+  add('energyTrance',100,'Trance d100');
+  if(die(value(form,'energyTrance'),100)&&previewEnergy?.(form))add('energyWill',100,'Trance CF · Will d100');
+ }else if(kind==='energyOracle'){
+  const count=Number(form.dataset.energyStars),outsider=form.elements.namedItem('outsider')?.checked;
+  for(let i=0;i<count;i++){
+   const spirit='energySpirit'+i;
+   if(outsider){
+    add(spirit,10,'Spirit SR d10 '+(i+1)+'/'+count);
+    if(!die(value(form,spirit),10)||Number(value(form,spirit))>Number(form.dataset.energySpiritIndex))continue;
+   }
+   add('energyOracle'+i,10,'Orakulární d10 '+(i+1)+'/'+count);
+  }
+ }else if(kind==='faerie'){
   if(form.elements.namedItem('spiritRoll'))add('spiritRoll',100,'Spirit Success Value d100');
   if(Number(value(form,'consecration'))>0)add('sacredRoll',10,'Siemist Sacred Ground d10');
   if(form.elements.namedItem('willRoll'))add('willRoll',100,'Will d100');
@@ -291,7 +307,7 @@ function decorateImmersion(form,rollDie){
  refresh();
 }
 /** Add one UI queue per source form. Returns the number of new queues. */
-export function decorateConfirmedNoncombatChains93918(root,rollDie){
+export function decorateConfirmedNoncombatChains93918(root,rollDie,previewEnergy){
  if(!root||typeof rollDie!=='function')return 0;
  let decorated=0;
  for(const form of root.querySelectorAll(SELECTOR)){
@@ -347,11 +363,12 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie){
   groupConfirmedDieControls93928(input,gen,accept);
   submit.before(wrapper);
   const accepted=new Map();let generated=null;
+  const energy=kind==='energyRite'||kind==='energyOracle';
   const mustHaveSteps=kind==='frost'||kind==='bloodComplete';
   const comaHR=kind==='shock'?form.elements.namedItem('immersionComaHR'):null;
   comaHR?.closest('label')?.classList.add('hmk-chain-hidden-field-93918');
   function syncUnderlying(){
-   const steps=stepsFor(form,kind),activeKeys=new Set(steps.map(stageKey));
+   const steps=stepsFor(form,kind,previewEnergy),activeKeys=new Set(steps.map(stageKey));
    for(const name of allNames){
     const field=sources.get(name);if(!field)continue;
     let literal='';
@@ -376,10 +393,10 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie){
      field.dataset.hmkAutoDice=literal;}
    }
   }
-  function pending(){return stepsFor(form,kind).find(step=>!accepted.has(step.key)||
+  function pending(){return stepsFor(form,kind,previewEnergy).find(step=>!accepted.has(step.key)||
    !die(accepted.get(step.key).value,step.faces));}
   function repaint(){
-   const steps=stepsFor(form,kind),next=pending();
+   const steps=stepsFor(form,kind,previewEnergy),next=pending();
    const showHR=!!comaHR&&needsGMComaHR(form),waitHR=showHR&&!die(comaHR.value,20);
    const done=!next&&!waitHR;
    const missingTechnique=kind==='skillFollowup'&&form.dataset.requiresFollowRoll==='yes'&&!value(form,'technique')||
@@ -399,10 +416,12 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie){
      const details=strength.closest('details');if(details){details.hidden=!needsStrength||strength.readOnly;if(!details.hidden)details.open=true;}
     }
    }
-   wrapper.hidden=!steps.length;wrapper.classList.toggle('hmk-chain-complete-93918',done);
+   wrapper.hidden=!steps.length;
+   wrapper.classList.toggle('hmk-chain-complete-93918',done);
+   wrapper.classList.toggle('hmk-chain-idle-93918',energy&&!accepted.size&&!input.value);
    const position=next?steps.findIndex(x=>x.key===next.key):steps.length;
-   prompt.textContent=waitHR?'ČERVENÝ AKTIVNÍ KROK · Nejprve určete počáteční Coma HR podle rozhodnutí GM.':next?'ČERVENÝ AKTIVNÍ KROK '+(position+1)+'/'+steps.length+
-    ' · '+next.label+' · potvrďte každou kostku samostatně.':
+   prompt.textContent=waitHR?'ČERVENÝ AKTIVNÍ KROK · Nejprve určete počáteční Coma HR podle rozhodnutí GM.':next?(energy?'':'ČERVENÝ AKTIVNÍ KROK ')+(position+1)+'/'+steps.length+
+    ' · '+next.label+(energy?'':' · potvrďte každou kostku samostatně.'):
     'Všechny právě požadované kostky jsou jednotlivě potvrzeny.';
    input.max=String(next?.faces||100);input.disabled=!next;gen.disabled=!next;
    accept.disabled=!next||!die(input.value,next?.faces||0);
@@ -441,7 +460,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie){
   const guard=event=>{
    if(event.target!==form)return;
    syncUnderlying();const step=pending();
-   if(!step&&mustHaveSteps&&!stepsFor(form,kind).length){
+   if(!step&&mustHaveSteps&&!stepsFor(form,kind,previewEnergy).length){
     event.preventDefault();event.stopImmediatePropagation();return;
    }
    if(comaHR&&needsGMComaHR(form)&&!die(comaHR.value,20)){
