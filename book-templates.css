@@ -6344,7 +6344,7 @@ main.content :is(.hc-provision-quiet,.hc-provision-actions-caption,
   margin:11px 0!important;padding:10px!important;border:1px solid rgba(120,82,40,.34)!important;
   border-radius:4px!important;background:rgba(251,234,202,.32)!important;
 }
-.content-sheet .journal-book--skills .hsk-sv-choice-block-595 label{display:grid!important;gap:4px!important;min-width:0!important;font-weight:700!important}
+.content-sheet .journal-book--skills .hsk-sv-choice-block-595 label{display:grid!important;gap:4px!important;min-width:0!important}
 .content-sheet .journal-book--skills .hsk-sv-choice-block-595 select{width:100%!important;min-width:0!important;max-width:100%!important}
 .content-sheet .journal-book--skills .hsk-sv-choice-block-595 button{justify-self:start!important;max-width:100%!important;white-space:normal!important}
 .content-sheet .journal-book--skills .hsk-sv-project-note-595{margin:10px 0!important;padding:9px 11px!important;border-left:3px solid #946c3e!important;background:rgba(221,193,151,.33)!important;font:13px/1.45 Georgia,serif!important}

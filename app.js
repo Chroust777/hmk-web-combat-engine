@@ -428,7 +428,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.194';
+const APP_VERSION='94.195';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -7084,22 +7084,14 @@ function skillSVPicker595(actor){
  const c=skillSVChoice595?.actorId===actor?.id?skillSVChoice595:null;
  const skills=actor?availableMasteries(actor):[];
  const choices=[...TIMED_PROJECT_CHOICES].sort((a,b)=>a[1].localeCompare(b[1],'cs'));
- const selectFace='<button type="button"><selectedcontent></selectedcontent><span class="hsk-sv-option-preview" aria-hidden="true"></span></button>';
  return `<section class="hsk-sv-picker-595" aria-label="Výběr konkrétního Success Value">
   <h3>Success Value · vyberte postup</h3>
   <p class="tiny">Výběr zde neprovádí žádný hod ani zápis do kalendáře. Každý postup má vlastní správné vstupy; formulář se zobrazí až po stisknutí tlačítka.</p>
-  <div class="hsk-sv-choice-block-595"><label>Časované projekty<select data-hmk-sv-choice-type="timed">${selectFace}${choices.map(([v,label])=>`<option value="${esc(v)}" ${c?.kind==='timed'&&c.value===v?'selected':''}>${esc(projectRuleOptionText(label))}</option>`).join('')}</select></label><button type="button" class="secondary" data-hmk-sv-open-595="timed">Otevřít časovaný projekt</button></div>
-  <div class="hsk-sv-choice-block-595"><label>Ostatní Success Value<select data-hmk-sv-choice-type="ordinary">${selectFace}${skills.map(x=>`<option value="${esc(x.name)}" ${c?.kind==='ordinary'&&c.value===x.name?'selected':''}>${esc(x.name)} · ML ${x.ml}</option>`).join('')}</select></label><button type="button" class="secondary" data-hmk-sv-open-595="ordinary" ${skills.length?'':'disabled'}>Otevřít Success Value test</button></div>
+  <div class="hsk-sv-choice-block-595"><label>Časované projekty<select data-hmk-sv-choice-type="timed">${choices.map(([v,label])=>`<option value="${esc(v)}" ${c?.kind==='timed'&&c.value===v?'selected':''}>${esc(projectRuleOptionText(label))}</option>`).join('')}</select></label><button type="button" class="secondary" data-hmk-sv-open-595="timed">Otevřít časovaný projekt</button></div>
+  <div class="hsk-sv-choice-block-595"><label>Ostatní Success Value<select data-hmk-sv-choice-type="ordinary">${skills.map(x=>`<option value="${esc(x.name)}" ${c?.kind==='ordinary'&&c.value===x.name?'selected':''}>${esc(x.name)} · ML ${x.ml}</option>`).join('')}</select></label><button type="button" class="secondary" data-hmk-sv-open-595="ordinary" ${skills.length?'':'disabled'}>Otevřít Success Value test</button></div>
   ${c?`<p class="tiny hsk-sv-choice-status-595">Vybráno: ${esc(c.kind==='timed'?'Časovaný projekt · '+(choices.find(x=>x[0]===c.value)?.[1]||c.value):'Běžný Success Value · '+c.value)}.</p>`:''}
  </section>`;
 }
-document.addEventListener('focusin',event=>{
- const option=event.target;
- if(!(option instanceof HTMLOptionElement))return;
- const select=option.closest('.hsk-sv-picker-595 select[data-hmk-sv-choice-type]:open');
- const preview=select?.querySelector('.hsk-sv-option-preview');
- if(preview)preview.textContent=option.textContent;
-});
 function applySelectedSV595(root){
  if(view!=='skills'||activeSkillTab!=='value')return;
  const choice=skillSVChoice595?.actorId===selected?skillSVChoice595:null;
