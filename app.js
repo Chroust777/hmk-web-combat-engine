@@ -435,7 +435,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.208';
+const APP_VERSION='94.209';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -15713,17 +15713,78 @@ document.addEventListener('submit',event=>{
   const title=mode==='horizontal'?'Jumping · vodorovný skok':'Jumping · svislý dosah rukou';
   const summary=`${title}: ${number(calculation.distance)} stop. SV ${result.sv} · Full Move ${movement.full} stop · zbývající pohyb ${number(calculation.remaining)} stop`+
    (mode==='horizontal'?` · bonus za rozběh +${calculation.bonus} stop.`:'.');
+  const distanceId=uuid();
   if(!mutate(()=>{
    if(data.journal.some(row=>row.skillTestProof?.type==='jumping-distance'&&row.skillTestProof.sourceId===sourceId))
     throw Error('Výpočet tohoto skoku už byl uložen.');
-   data.journal.push({id:uuid(),characterId:actor.id,title,body:summary,createdAt:stamp(),
+   data.journal.push({id:distanceId,characterId:actor.id,title,body:summary,createdAt:stamp(),
     calendarCampaignId:data.campaignClock?campaignKey(data.campaignClock):null,
     campaignMinute:data.campaignClock?.minute??null,
     skillTestProof:{type:'jumping-distance',sourceId,actorId:actor.id,sourcePage:77,rate,calculation}});
   }))throw Error('Skok nebyl uložen.');
   const receipt=document.createElement('p');receipt.className='notice';receipt.role='status';receipt.textContent=summary;
   if(form.isConnected)form.replaceWith(receipt);else document.querySelector('main')?.prepend(receipt);
+  const next=hskJumpingGraspForm(data.journal.find(row=>row.id===distanceId),actor.id);
+  if(next)receipt.insertAdjacentHTML('afterend',next);
  }catch(error){out.textContent=error.message;}
+},true);
+function jumpingGraspSource(row,actorId){
+ const proof=row?.skillTestProof,reach=proof?.calculation?.distance;
+ if(!proof||row.characterId!==actorId||proof.actorId!==actorId||proof.type!=='jumping-distance'||
+  proof.calculation?.mode!=='vertical'||!Number.isFinite(reach)||reach<=0||
+  (row.calendarCampaignId??null)!==(data.campaignClock?campaignKey(data.campaignClock):null)||
+  data.journal.some(entry=>entry.skillTestProof?.type==='jumping-grasp'&&entry.skillTestProof.sourceId===row.id))return null;
+ return proof;
+}
+function hskJumpingGraspForm(row,actorId){
+ const source=jumpingGraspSource(row,actorId);
+ if(!source)return '';
+ const reach=source.calculation.distance;
+ return `<form class="hsk-climb-fall" data-jumping-grasp>
+ <input type="hidden" name="sourceId" value="${esc(row.id)}">
+ <h4>Jumping · volitelný DEX při uchopení · HMK 77</h4>
+ <p>Maximální dosah ${esc(reach.toLocaleString('cs-CZ',{maximumFractionDigits:6}))} stop. Formulář použijte, pokud GM vyžaduje hod na uchopení.</p>
+ <label>Co chce postava uchopit<input name="object" type="text" maxlength="160" required></label>
+ <label>Výška předmětu (stopy)<input name="targetHeight" type="number" min="0" max="${reach}" step="any" required></label>
+ <label>DEX d100 <span class="hmk-confirmed-dice-row"><input name="roll" type="number" min="1" max="100" step="1" required>
+ <button type="button" class="secondary hc-small" data-hmk-general-auto-die="true" data-hmk-die-faces="100">⚄ d100</button></span></label>
+ <button type="submit">Potvrdit DEX</button><output role="status" aria-live="polite"></output></form>`;
+}
+document.addEventListener('submit',async event=>{
+ const form=event.target;if(!form?.matches?.('[data-jumping-grasp]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const out=form.querySelector('output'),submit=form.querySelector('button[type=submit]');
+ if(submit.disabled)return;
+ try{
+  const fields=new FormData(form),actor=character(selected),sourceId=fields.get('sourceId');
+  const source=jumpingGraspSource(data.journal.find(row=>row.id===sourceId),actor?.id);
+  if(!source)throw Error('Chybí původní uložený svislý skok nebo už byl jeho DEX vyhodnocen.');
+  if(combatActorLocked93725(actor.id))throw Error('Pohyb v aktivním Combatu se vyhodnocuje v bojovém pořadí.');
+  const object=String(fields.get('object')??'').trim(),raw=fields.get('targetHeight'),height=Number(raw);
+  if(!object||object.length>160||!raw||!Number.isFinite(height)||height<0||height>source.calculation.distance)
+   throw Error('Doložte předmět v dosahu potvrzeného skoku.');
+  const skill='Dexterity',mastery=skillActorMastery(actor,skill),ctx=skillAutoFor(actor,skill);
+  const {result,die}=skillResolvedResult({mastery,form,dieKey:'roll',condition:ctx.condition,trauma:ctx.trauma});
+  const rollOrigin=form.elements.namedItem('roll').dataset.hmkAutoDice===String(die.roll)?'cryptographic-software-die':die.origin;
+  const clock=data.campaignClock;
+  submit.disabled=true;
+  const fate=await hmkOfferFate93866({actor,skill,original:result,uiHost:form});
+  if(fate?.cancelled||!form.isConnected||selected!==actor.id||data.campaignClock!==clock)return;
+  const finalResult=fate?fateSkillResult93866(result,fate):result;
+  const grasped=['S','CS'].includes(finalResult.level);
+  const summary=`${object} · DEX ${result.roll===null?'bez hodu':'d100 '+result.roll} → ${finalResult.level} · ${grasped?'uchopeno':'neuchopeno'}.`;
+  if(!mutate(()=>{
+   if(!jumpingGraspSource(data.journal.find(row=>row.id===sourceId),actor.id))throw Error('DEX tohoto skoku už byl potvrzen.');
+   if(fate)hmkApplyFateReceipt93866(fate,actor.id);
+   data.journal.push({id:uuid(),characterId:actor.id,title:'Jumping · uchopení předmětu',body:summary,createdAt:stamp(),
+    calendarCampaignId:clock?campaignKey(clock):null,campaignMinute:clock?.minute??null,
+    skillTestProof:{type:'jumping-grasp',sourceId,actorId:actor.id,sourcePage:77,object,targetHeight:height,reach:source.calculation.distance,
+     skill,result:finalResult,rollOrigin,grasped,fate}});
+  }))throw Error('DEX nebyl uložen.');
+  const receipt=document.createElement('p');receipt.className='notice';receipt.role='status';receipt.textContent=summary;
+  if(form.isConnected)form.replaceWith(receipt);else document.querySelector('main')?.prepend(receipt);
+ }catch(error){out.textContent=error.message;}
+ finally{submit.disabled=false;}
 },true);
 function hskFollowupContext(proof,original){
  if(proof?.type==='secondary-mastery-value-test')return {climbingMode:'difficult',
@@ -17339,7 +17400,7 @@ function hskPendingSkillPhysicalConsequences(actorId,{includeWeather=true}={}){
  const unresolved=data.journal.filter(x=>x.skillTestProof&&
   (x.characterId===actorId||x.skillTestProof.opponentId===actorId)&&
   !['critical-followup','climbing-falling','skill-physical-consequence','special-secondary-roll'].includes(x.skillTestProof.type));
- const originalForms=unresolved.map(x=>hskCriticalNextHTML(x.id,x.skillTestProof,{actorId})+hskJumpingDistanceForm(x,actorId)+hskBalanceNervesHTML(x.id,x.skillTestProof,{actorId})).join('');
+ const originalForms=unresolved.map(x=>hskCriticalNextHTML(x.id,x.skillTestProof,{actorId})+hskJumpingDistanceForm(x,actorId)+hskJumpingGraspForm(x,actorId)+hskBalanceNervesHTML(x.id,x.skillTestProof,{actorId})).join('');
  const confirmedAccidents=data.journal.filter(x=>x.characterId===actorId&&
   x.calendarEpisodeSkillLink?.field==='orientationProofId'&&
   data.journal.some(j=>j.calendarCampaignId===x.calendarCampaignId&&
@@ -21530,7 +21591,7 @@ async function hmkOfferFate93866(args={}){
  // its own form, NOT to the inactive Skill Tests result or a stale Calendar
  // return bar. Those nodes often exist in the DOM while hidden, causing the
  // Fate decision to be appended invisibly and leaving Agility unconfirmed.
- const explicitHost=args.uiHost?.isConnected&&args.uiHost.matches?.('form[data-skill-physical-impact],form[data-skill-cold-shock]')?args.uiHost:null;
+ const explicitHost=args.uiHost?.isConnected&&args.uiHost.matches?.('form[data-skill-physical-impact],form[data-skill-cold-shock],form[data-jumping-grasp]')?args.uiHost:null;
  const returnBar=document.querySelector('.hc-episode-skill-return-inline');
  const form=document.activeElement?.closest?.('form')||
   document.querySelector('#skill-value-form:not([hidden]),#skill-secondary-form:not([hidden]),#skill-assistance-form:not([hidden])');
