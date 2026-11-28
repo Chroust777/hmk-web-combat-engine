@@ -428,7 +428,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.190';
+const APP_VERSION='94.191';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -24018,7 +24018,7 @@ function linkedMedicalAgendaEvent(actor,kind,source){
  return [...agenda.all,...agenda.unknown].find(x=>x.characterId===actor.id&&x.kind===kind&&
   (!source||source===(x.sourceId||x.woundId)))||null;
 }
-function openNoncombatHealthTerm(actor,event,{healerId}={}){
+function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  const state=persistentStateOf(actor),clock=data.campaignClock;
  if(!noncombatHealthDestination(event,state))return false;
  const kind=event.kind,source=event.sourceId||event.woundId||'';
@@ -24057,7 +24057,12 @@ function openNoncombatHealthTerm(actor,event,{healerId}={}){
    formReady?'. Pokračujte ve zvýrazněném kroku.':'. '+(event.reason||'Formulář ještě není dostupný. Zkontrolujte předchozí zdravotní povinnosti a čas v Kalendáři.'));
  const focusedForm=highlighted?.closest('form')||document.activeElement?.closest('form');
  if(formReady&&focusedForm&&chapter.contains(focusedForm)){focusedForm.prepend(box);return true;}
- chapter.prepend(box);
+ const woundRow=future&&!formReady&&actionWoundId&&[...chapter.querySelectorAll('[data-gm-wound-row]')]
+  .find(row=>row.dataset.gmWoundRow===actionWoundId);
+ const actions=woundRow?.querySelector('[data-wound-medical-actions]');
+ if(actions){
+  woundRow.querySelector('[data-wound-next-message]').textContent=box.textContent;
+ }else chapter.prepend(box);
  if(formReady)return true;
  if(future){
   const existing=[...chapter.querySelectorAll('[data-medical-next-kind]')].find(button=>
@@ -24068,7 +24073,8 @@ function openNoncombatHealthTerm(actor,event,{healerId}={}){
    next.type='button';next.textContent='Posunout čas k této kontrole';
    next.dataset.medicalNextMinute=String(event.minute);next.dataset.medicalNextActor=actor.id;
    next.dataset.medicalNextKind=kind;next.dataset.medicalNextSource=source;
-   box.after(next);
+   if(actions)actions.append(next);
+   else box.after(next);
   }
   for(let parent=next.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
   next.classList.add('hmk-medical-required-target');
@@ -28764,7 +28770,7 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
    mayChoose?(healers.length?'Otevřít Treatment':'Otevřít postup bez dostupného léčitele'):
    live.extendedShock?'Přejít k Extended Shock Course':'Pokračovat ke zdravotnímu kroku';
   const action=!deceased&&(upcoming||(!blood&&(!w.healing||w.bleeding||w.healing?.nextHealingDay!=null||w.healing?.infected)))?
-   `<button type="button" data-wound-treatment="${esc(w.id)}">${labelText}</button>`:'';
+   `<div class="hmk-wound-medical-actions" data-wound-medical-actions><button type="button" data-wound-treatment="${esc(w.id)}">${labelText}</button></div>`:'';
   return `<article class="panel" data-gm-wound-row="${esc(w.id)}"><div class="list-row"><div><b>${esc(label(w))}</b>
    <div class="tiny muted">${esc(items.details.join(' · ')||'Bez dalších doložených termínů')}</div><p data-wound-next-message role="status"></p></div>
    <button type="button" class="danger" data-gm-select-wound="${esc(w.id)}" ${allowed?'':'disabled'}>Odstranit ránu (GM)</button></div>
@@ -28904,7 +28910,7 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
  const scheduled=nextOf(kind,source);
  const event=scheduled||{kind,sourceId:source};
  const inHealth=noncombatHealthDestination(event,state);
- if(inHealth&&openNoncombatHealthTerm(actor,event,{healerId}))return;
+ if(inHealth&&openNoncombatHealthTerm(actor,event,{healerId,actionWoundId:w.id}))return;
  // A travel wound may be blocked by another unresolved wound or course.
  // Show that blocker without adding the patient to an encounter.
  if(weather&&!inHealth){
@@ -28925,7 +28931,9 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
  const rows=[...document.querySelectorAll('[data-gm-wound-row]')];
  const row=rows.find(el=>el.dataset.gmWoundRow===(kind==='injury-mishap'?mishap.woundId:source))||
   rows.find(el=>el.dataset.gmWoundRow===w.id);
- const targetPanel=row||(stablePatient?document.querySelector('[data-stable-health-patient]'):null);
+ const actionRow=rows.find(el=>el.dataset.gmWoundRow===w.id);
+ const actions=actionRow?.querySelector('[data-wound-medical-actions]');
+ const targetPanel=actions||row||(stablePatient?document.querySelector('[data-stable-health-patient]'):null);
  const message=row?.querySelector('[data-wound-next-message]');
  let canBeginStoppage=false;
  if(kind==='bleeding'&&inHealth&&clock&&scheduled?.minute===clock.minute+5){
@@ -28942,7 +28950,8 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
     next=document.createElement('button');next.type='button';
     next.textContent=kind==='extended-shock'?'Posunout čas k Extended Shock Course':'Posunout čas k této kontrole';
     next.dataset.medicalNextMinute=String(scheduled.minute);next.dataset.medicalNextActor=actor.id;next.dataset.medicalNextWound=w.id;
-    if(message)message.after(next);
+    if(actions)actions.append(next);
+    else if(message)message.after(next);
     else{next.textContent+=' · '+term;targetPanel.prepend(next);}
    }
    next.classList.add('hmk-medical-required-target');next.focus();next.scrollIntoView({block:'center'});
