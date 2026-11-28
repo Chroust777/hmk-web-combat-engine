@@ -1,5 +1,6 @@
 /** HMK 271. Airtap doubles held breath and halves movement fatigue. */
 import {activeAdditionalTemporary} from './hmk-alchemy-imbibing.js?v=94.174';
+import {trekkingDoubleTimeBase} from './hmk-calendar-expedition.js?v=94.179';
 import {campaignKey} from './hmk-calendar-multi-campaign.js';
 
 export function campaignAirtapEvidence(journal,clock,actor,minute=clock?.minute){
@@ -41,13 +42,14 @@ export function airtapEvidence({journal,campaignId,minute,actorId,auralShockLeve
  return {useId:source.useId,finishId:source.finishId,fromMinute:minute,untilMinute:source.state.nextDueMinute,sourcePage:271};
 }
 
-export function airtapTravelUnits(actor,{minutes,begin,onFoot,airtap}){
+export function airtapTravelUnits(actor,{minutes,begin,onFoot,role=null,airtap}){
  const dice=actor.hourlyEndSR;
  const rate=(actor.extraFatigue??0)+(actor.duneFatigue??0);
  const protectedMinutes=airtap?Math.max(0,Math.min(minutes,airtap.untilMinute-begin)):0;
+ const hourlyBase=trekkingDoubleTimeBase(role,onFoot);
  const base=count=>dice?
   dice.reduce((units,roll,i)=>units+Math.min(60,Math.max(0,count-60*i))*4*
-   Math.max(0,(onFoot?10:5)-(roll.success?5:0)),0):
+   Math.max(0,hourlyBase-(roll.success?5:0)),0):
   count*(actor.sr?.success?0:5);
  return base(minutes)+minutes*rate-(base(protectedMinutes)+protectedMinutes*rate)/2;
 }

@@ -1,4 +1,4 @@
-import {airtapEvidence,airtapTravelUnits} from './hmk-alchemy-airtap.js?v=94.174';
+import {airtapEvidence,airtapTravelUnits} from './hmk-alchemy-airtap.js?v=94.179';
 import {travelOccupancy93956,travelOccupancyContext93956} from './hmk-mixed-transport-93859.js';
 import {verifyPassiveWeatherResistance} from './hmk-weather-passive-93820.js';
 import {validateEquipmentTimeWork93844, EQUIPMENT_TIME_POLICY_93844} from './hmk-equipment-time-work-93844.js';
@@ -11,7 +11,7 @@ import {validateSharedTimeWindowJournal93767,assertSharedEpisodeOverlaps93768} f
 import {trekMovement,trekMovementTableRow,trekWeatherDay,trekWeatherWatch,trekHazards} from './hmk-trekking-routine.js';
 import {pcShelteredStayAt} from './hmk-pc-sheltered-stay-93730.js';
 import {coldCatalogRule} from './hmk-cold-gear-93740.js';
-import {expeditionSecondaryRoll} from './hmk-calendar-expedition.js';
+import {expeditionSecondaryRoll,trekkingDoubleTimeBase} from './hmk-calendar-expedition.js?v=94.179';
 import {createOrienteeringContext,adjustedOrienteeringSV} from './hmk-trekking-orienteering.js';
 import {allocateTrekModes} from './hmk-trekking-correction.js';
 import {assertOrienteeringModes} from './hmk-trekking-orienteering.js';
@@ -72,12 +72,29 @@ export function slowestEpisodeConveyance(topography,terrain,conveyance,hasWalker
  must(types.every(type=>rates[type]>0),'Smíšená doprava: zvolte terén průchodný pro všechny způsoby dopravy.');
  return types.reduce((slowest,type)=>rates[type]<=rates[slowest]?type:slowest);
 }
+// HMK 141, 149: leading an animal still uses foot conveyance, but the
+// person handling it gets the drover's Double Time accrual.
+export function episodeEnduranceRoles({memberIds,conveyance,droverId,animalIds=[],walkingHandlerIds=[],
+ occupancy=null,mountedTransport=null,transportedMemberIds=[]}){
+ const riders=new Set(occupancy?.riders?.map(row=>row.riderId)??[]);
+ if(mountedTransport?.handlerPosition==='mounted')riders.add(mountedTransport.handlerId);
+ const leading=new Set(occupancy?.handlers?.map(row=>row.handlerId)??[]);
+ if(mountedTransport?.handlerPosition==='leading')leading.add(mountedTransport.handlerId);
+ if(conveyance==='foot'&&animalIds.length)leading.add(droverId);
+ const wheeled=['cart','wagon'].includes(conveyance);
+ return Object.fromEntries(memberIds.map(id=>[id,transportedMemberIds.includes(id)?'transported':
+  riders.has(id)?'rider':leading.has(id)?'drover':wheeled&&id===droverId?'driver':
+  (conveyance==='foot'||walkingHandlerIds.includes(id)?'walker':'passenger')]));
+}
+const usesRidingTN=(role,onFoot,conveyance)=>role?['rider','driver'].includes(role):
+ !onFoot&&['mount','cart','wagon'].includes(conveyance);
+
 export function calculateTimeEpisode({minute,minutes,kind='travel',topography='flat',terrain='paved-road',conveyance='foot',
  progress=0,bearing=0,extraSlow=0,wearied=false,injured=false,loaded=false,continuousPrecipitation=false,progressD10=[],directionD10=[],
  enduranceByActor={},endRollByActor={},memberIds=[],weather=null,encounterRoll=null,encounterEnviron='rural',
  encounterResolved=false,encounterNight=false,encounterPercentile=null,encounterSubPercentile=null,previousCarry={},mapScale=DEFAULT_EPISODE_MAP_SCALE,forcedWeatherRoll=false,
  survivalCriticalFailure=false,survivalD10=null,doubleTime=false,loadBypass=false,encByActor={},dunesSlow=false,
-  forcedBearing=0,trackingBearingPolicy=null,previousDistanceFraction=0,encounterLightMinutes=null,movementMinutes=null,inactiveByActor={},transportedMemberIds=[],walkingHandlerIds=[],waitingForComplication=false,mixedPacePolicy=null,hasOtherMounts=false}={}){
+  forcedBearing=0,trackingBearingPolicy=null,previousDistanceFraction=0,encounterLightMinutes=null,movementMinutes=null,inactiveByActor={},transportedMemberIds=[],walkingHandlerIds=[],waitingForComplication=false,mixedPacePolicy=null,hasOtherMounts=false,enduranceRoles=null}={}){
  must(trackingBearingPolicy===null||trackingBearingPolicy===EPISODE_TRACKING_BEARING_POLICY_93904,
   'Neznámá pravidlová verze Tracking CF Bearing.');
  must(whole(minute,0,1e9)&&whole(minutes,1,10080)&&minute+minutes<=1e9,'Epizoda potřebuje 1–10 080 skutečných minut.');
@@ -92,6 +109,10 @@ export function calculateTimeEpisode({minute,minutes,kind='travel',topography='f
  must(Array.isArray(walkingHandlerIds)&&new Set(walkingHandlerIds).size===walkingHandlerIds.length&&
   walkingHandlerIds.every(id=>memberIds.includes(id)&&!transportedMemberIds.includes(id)),
   'Vedení koně pěšky musí patřit aktivnímu členovi této cestovní skupiny.');
+ if(enduranceRoles!==null)must(kind==='travel'&&Object.keys(enduranceRoles).length===memberIds.length&&memberIds.every(id=>
+  ['transported','rider','driver','drover','walker','passenger'].includes(enduranceRoles[id])&&
+  (enduranceRoles[id]==='transported')===transportedMemberIds.includes(id)),
+  'Endurance potřebuje doložené role všech účastníků.');
  must(whole(mapScale,100,10000000),'Neplatné měřítko mapy');
  const slow=extraSlow+Number(wearied)+Number(injured)+Number(continuousPrecipitation)+Number(dunesSlow);
  must(whole(extraSlow,0,20)&&whole(progress,0,10)&&whole(bearing,0,20)&&whole(forcedBearing,0,1)&&
@@ -179,10 +200,10 @@ export function calculateTimeEpisode({minute,minutes,kind='travel',topography='f
     throw error;
    }
    const srs=rolls.map(roll=>expeditionSecondaryRoll({endurance:end,roll,
-    riding:!onFoot&&(conveyance==='mount'||conveyance==='cart'||conveyance==='wagon')}));
+    riding:usesRidingTN(enduranceRoles?.[id],onFoot,conveyance)}));
    const baseUnits=doubleTime?srs.reduce((total,sr,i)=>{
     const inHour=Math.min(60,Math.max(0,activeMinutes-60*i));
-    const base=onFoot?10:5;
+    const base=trekkingDoubleTimeBase(enduranceRoles?.[id],onFoot);
     // Fatigue is accrued in 1/240-point units; 60 minutes * 4 = one hour.
     return total+inHour*4*Math.max(0,base-(sr.success?5:0));
    },0):activeMinutes*(srs[0].success?0:5);
@@ -209,6 +230,7 @@ export function calculateTimeEpisode({minute,minutes,kind='travel',topography='f
   encounterRoll===null?null:{roll:encounterRoll,tn:target,night:encounterNight,found:encounterRoll<=target,
   resolved:!!encounterResolved};
  return {format:EPISODE_FORMAT,startMinute:minute,endMinute:minute+minutes,minutes,kind,
+  ...(enduranceRoles?{enduranceRoles}:{}),
   ...(walkingHandlerIds.length?{walkingHandlerIds:[...walkingHandlerIds]}:{}),
   ...(mixedPacePolicy?{mixedPacePolicy}:{}),
   memberIds:[...memberIds],...(transportedMemberIds.length?{transportedMemberIds:[...transportedMemberIds]}:{}),terrain,topography,conveyance,mapScale,motion,
@@ -1353,7 +1375,7 @@ export function validateTimeEpisodes(journal=[]){
     const minutes=actor.earlyIncapacity?.activeMovementMinutes??e.movementMinutes??e.minutes;
     const begin=e.startMinute+(e.travelDelay?.applied??0);
     const expected=airtapTravelUnits(actor,{minutes,begin,
-     onFoot:e.conveyance==='foot'||(e.walkingHandlerIds||[]).includes(actor.id),airtap:canonical});
+     onFoot:e.conveyance==='foot'||(e.walkingHandlerIds||[]).includes(actor.id),role:e.enduranceRoles?.[actor.id],airtap:canonical});
     const total=actor.carryIn+expected+(actor.weatherFatigueUnits??0);
     must(!actor.endNotRequired&&minutes>0&&JSON.stringify(actor.airtap)===JSON.stringify(canonical)&&
      actor.movementFatigueUnits===expected&&actor.delta===Math.floor(total/240)&&actor.carryOut===total%240,
@@ -1363,18 +1385,34 @@ export function validateTimeEpisodes(journal=[]){
   // New Double Time receipts are strictly backed by ONE independent END SR
   // for each real hour, not a reused watch-wide roll (HMK 150).
   // Keep older pre-93.663 receipts readable without inventing missing dice.
+  if(e.enduranceRoles!==undefined){
+   const settings=e.settings??{},droverId=e.travelOccupancy93956?.primaryDroverId??
+    (e.memberIds.includes(settings.droverActorId)?settings.droverActorId:settings.guideId);
+   const roles=episodeEnduranceRoles({memberIds:e.memberIds,conveyance:e.conveyance,droverId,
+    animalIds:[...(settings.stableAnimalIds??[]),...(settings.animalIds??[])],
+    walkingHandlerIds:e.walkingHandlerIds,occupancy:e.travelOccupancy93956,
+    mountedTransport:e.transportProof?.mount,transportedMemberIds:e.transportedMemberIds});
+   must(e.kind==='travel'&&e.enduranceRoles&&Object.keys(e.enduranceRoles).length===e.memberIds.length&&
+    e.memberIds.every(id=>roles[id]===e.enduranceRoles[id]),'Historické role pro Endurance neodpovídají cestě.');
+   for(const a of e.actors||[])if(!a.endNotRequired){
+    const tn=Math.floor(a.endurance/2)+(usesRidingTN(roles[a.id])?2:0);
+    must(a.sr?.tn===tn&&a.sr.success===(a.roll<=tn),'Endurance TN neodpovídá skutečné cestovní roli.');
+   }
+  }
   if(e.kind==='travel'&&e.endSRMode==='hourly-verified-v93.663'){
    must(e.doubleTime===true,'Hourly END audit: pouze pro Double Time.');
    for(const a of e.actors||[]){
     if(a.endNotRequired){must(a.movementFatigueUnits===0&&a.hourlyEndSR===undefined,
      'Hourly END audit: po ztrátě schopnosti pohybu není další hod.');continue;}
     const active=a.earlyIncapacity?.activeMovementMinutes??e.movementMinutes??e.minutes;
+    const onFoot=e.conveyance==='foot'||(e.walkingHandlerIds||[]).includes(a.id);
+    const role=e.enduranceRoles?.[a.id];
     must(Array.isArray(a.hourlyEndSR)&&a.hourlyEndSR.length===Math.ceil(active/60)&&
      a.hourlyEndSR.every(r=>whole(r.roll,1,10)&&r.tn===Math.floor(a.endurance/2)+
-      (['mount','wagon','cart'].includes(e.conveyance)&&!(e.walkingHandlerIds||[]).includes(a.id)?2:0)&&r.success===(r.roll<=r.tn)),
+      (usesRidingTN(role,onFoot,e.conveyance)?2:0)&&r.success===(r.roll<=r.tn)),
      'Hourly END audit: chybí samostatné a doložené hodinové hody.');
     const expected=a.hourlyEndSR.reduce((n,r,i)=>n+Math.min(60,Math.max(0,active-60*i))*4*
-     Math.max(0,(e.conveyance==='foot'||(e.walkingHandlerIds||[]).includes(a.id)?10:5)-(r.success?5:0)),0)+
+     Math.max(0,trekkingDoubleTimeBase(role,onFoot)-(r.success?5:0)),0)+
      active*(a.extraFatigue+a.duneFatigue);
     must((a.airtap||a.movementFatigueUnits===expected)&&a.roll===a.hourlyEndSR[0]?.roll,
      'Hourly END audit: skutečná hodinová únava neodpovídá dokladům.');

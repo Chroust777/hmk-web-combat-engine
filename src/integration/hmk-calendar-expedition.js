@@ -29,6 +29,9 @@ export function expeditionDiceSubmission({kind,rawValues,generated=null,duration
    generated.rolls.length===count&&generated.rolls.every((n,i)=>n===rolls[i]);
  return {rolls,origin:software?'cryptographic-software-die':'manual'};
 }
+export function trekkingDoubleTimeBase(role,onFoot){
+ return (role?role==='walker':onFoot)?10:5;
+}
 export function expeditionSecondaryRoll({endurance,roll,riding=false}={}){
  assert(whole(endurance,0,50)&&whole(roll,1,10),'END SR vyžaduje potvrzené END a hod d10');
  const tn=Math.floor(endurance/2)+(riding?2:0);
@@ -41,7 +44,7 @@ export function expeditionWatchFatigue({mode='walk',endurance,rolls,modifiedENC=
  assert(whole(durationMinutes,1,240),'Cesta může trvat 1–240 minut');
  assert(Array.isArray(rolls)&&rolls.length===(mode.startsWith('double-')?Math.ceil(durationMinutes/60):1),'Počet hodů END SR neodpovídá počtu časových intervalů');
  const riding=mode==='ride'||mode==='drive',double=mode.startsWith('double-');
- const base=double?(mode==='double-drover'?5:10):5;
+ const base=double?trekkingDoubleTimeBase(mode==='double-drover'?'drover':'walker'):5;
  // HMK p.145/149: ignoring a foot Loaded Mode costs +10 Weariness
  // per FULL 10 ENC for the entire WATCH.  This still applies when the
  // traveller undertakes Double Time: four hourly END SRs do not multiply

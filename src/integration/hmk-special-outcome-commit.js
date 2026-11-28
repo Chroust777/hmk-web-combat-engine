@@ -4,8 +4,9 @@
  * Creation-derived hmk.religiousStatus and hmk.mysteries are never modified.
  */
 import {initialCombatState,applyConfirmedFatigue} from './persistent-combat-state.js';
+import {campaignKey} from './hmk-calendar-multi-campaign.js';
 import {DAY_MINUTES} from './hmk-campaign-calendar.js';
-import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.176';
+import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.179';
 import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
 
@@ -16,6 +17,31 @@ export const YEAR=360*DAY_MINUTES;
 export const MONTH=30*DAY_MINUTES;
 const auralEvents=c=>(c?.hmk?.healthState?.events||[]).filter(e=>['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural'].includes(e.type)&&Number(e.details?.auralShock)>0).length;
 
+const trekRoutines=new Set(['fatigue-walk','fatigue-riding','fatigue-double-walk','fatigue-double-drover']);
+const overlapping=(a,b)=>a.start<a.end&&b.start<b.end&&a.start<b.end&&b.start<a.end;
+function trekkingSRWindow(routineId,minute){
+ if(!trekRoutines.has(routineId)||!Number.isSafeInteger(minute))return null;
+ return {start:Math.max(0,minute-specialSecondaryById(routineId).movementMinutes),end:minute};
+}
+export function trekkingMovementWindow(episode,actor){
+ const start=episode.startMinute+(episode.travelDelay?.applied??0);
+ const minutes=actor.endNotRequired?0:actor.earlyIncapacity?.activeMovementMinutes??
+  episode.movementMinutes??episode.minutes;
+ return {start,end:Math.min(episode.endMinute,actor.earlyIncapacity?.minute??Infinity,start+minutes)};
+}
+export function assertNoSpecialTrekkingOverlap(journal,campaignId,episode){
+ const sources=new Map(journal.map(row=>[row.id,row]));
+ for(const row of journal){
+  const receipt=row.specialOutcomeProof;
+  const source=receipt&&sources.get(receipt.sourceId);
+  if((row.calendarCampaignId??source?.calendarCampaignId)!==campaignId)continue;
+  const window=trekkingSRWindow(receipt?.routineId,receipt?.minute);
+  if(!window)continue;
+  const actor=episode.actors.find(a=>a.id===receipt.actorId);
+  ensure(!actor||!overlapping(window,trekkingMovementWindow(episode,actor)),
+   'Cestovní úsek se překrývá s již zapsanou únavou ze situačního Trekking SR.');
+ }
+}
 function religionOf(c){
  const h=c?.hmk||{};
  const from=h.startingDoctrine?.religion;
@@ -60,6 +86,8 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
  ensure(!document.journal.some(j=>j.id===commitId||j.specialOutcomeProof?.sourceId===sourceId),'Následek tohoto Secondary Roll už byl zapsán');
  ensure(proof.campaignMinute==null||proof.campaignMinute===document.campaignClock.minute,
   'Od původního hodu se změnil čas kampaně. Starý SR nelze použít na nové období.');
+ const campaignId=campaignKey(document.campaignClock);
+ ensure(!source.calendarCampaignId||source.calendarCampaignId===campaignId,'Původní hod patří do jiné kampaně.');
  const next=structuredClone(document),actor=next.characters.find(c=>c.id===proof.actorId);
  ensure(actor,'Postava původního SR už není aktivní');
  actor.hmk??={};const h=actor.hmk;
@@ -70,6 +98,13 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
   const state=h.healthState??initialCombatState();
   const winded=['fatigue-climbing','fatigue-digging','fatigue-melee','fatigue-full-run','fatigue-sprint','fatigue-swimming'].includes(id);
   const kind=winded?'windedness':'weariness';
+  const window=trekkingSRWindow(id,minute);
+  if(window)ensure(!next.journal.some(row=>{
+   const episode=row.calendarTimeEpisode;
+   if(row.calendarCampaignId!==campaignId||episode?.kind!=='travel')return false;
+   const traveler=episode.actors?.find(a=>a.id===actor.id);
+   return traveler&&overlapping(window,trekkingMovementWindow(episode,traveler));
+  }),'Za tento úsek už Cestování vyhodnotilo Endurance. Únavu nelze zapsat podruhé.');
   const recovery=outcome.kind==='recovery';
   const amount=recovery?outcome.wearinessRecovered:outcome.accrual;
   ensure(recovery?[5,10].includes(amount):W(amount,0,500)&&amount%5===0,
@@ -176,7 +211,7 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
   throw Error('Pro tuto činnost zatím nelze bezpečně vytvořit automatický trvalý účinek: '+id+'. Původní hod zůstává v deníku.');
  }
  next.journal.push({id:commitId,characterId:actor.id,title:`HMK · potvrzený následek ${source.title}`,body:detail,
-  createdAt:new Date().toISOString(),specialOutcomeProof:{sourceId,actorId:actor.id,routineId:id,
+  createdAt:new Date().toISOString(),calendarCampaignId:campaignId,campaignMinute:minute,specialOutcomeProof:{sourceId,actorId:actor.id,routineId:id,
    family:effect.family,minute,gmConfirmed:true,details:effect}});
  return {document:next,detail,effect};
 }
