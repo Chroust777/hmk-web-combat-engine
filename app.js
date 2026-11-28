@@ -67,9 +67,9 @@ import {effectiveMasteryLevel} from './src/rules/tests.js';
 import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.203';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
-import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
+import {composeTravelChronicle,chronicleRollStories} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
 import {chronicleCases,chronicleLanguage,knownChronicleCase} from './src/integration/hmk-chronicle-novel-93961.js?v=94.043';
-import {CHRONICLE_NOVEL_LAYOUT,chroniclePresentationSnapshot,validateChroniclePresentation93889,assertChroniclePresentationAppendOnly93889,recordChroniclePresentation93889,campaignChronicleEpisodeEdit,campaignChronicleEventText,recordCampaignChronicleEdit} from './src/integration/hmk-chronicle-presentation-93889.js?v=93.962';
+import {CHRONICLE_NOVEL_LAYOUT,chroniclePresentationSnapshot,validateChroniclePresentation93889,assertChroniclePresentationAppendOnly93889,recordChroniclePresentation93889,recordCampaignChronicleEdit} from './src/integration/hmk-chronicle-presentation-93889.js?v=93.962';
 import {historyBelongsToCharacter,historyDisplayTitle,groupHistoryByCharacter} from './src/integration/hmk-opposed-history-555.js';
 import {SKILL_CHECK_LEVELS,characterLogbookSkillChecks,summarizeLogbookSkillChecks} from './src/integration/hmk-logbook-skill-stats.js?v=94.197';
 import {skillLoadEvidenceHTML,skillLoadModifierDisplay} from './src/integration/hmk-skill-load-evidence.js';
@@ -434,7 +434,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.205';
+const APP_VERSION='94.206';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -495,7 +495,7 @@ function restoreUiRoute(route){
   const changed=route.calendarKey!==null&&route.calendarKey!==campaignKey(data.campaignClock);
   calendarLanding=changed?true:!!route.calendarLanding;
   calendarCreating=changed?false:!!route.calendarCreating;
-  activeCalendarSection=changed||route.calendarSection==='craft'?'overview':route.calendarSection||'overview';
+  activeCalendarSection=!changed&&CALENDAR_SECTIONS.some(([id])=>id===route.calendarSection)?route.calendarSection:'overview';
   if(activeCalendarSection==='provisions'){provisionScope=!changed&&route.provisionScope==='party'?'party':'person';
    provisionGuideActorId=!changed?route.provisionActorId:null;provisionGuideRoute=!changed?route.provisionRoute||'have':'have';}
   calendarUI=!changed&&route.calendarUI&&data.campaignClock?{
@@ -1955,7 +1955,7 @@ function syncWeatherCarePanel(){
 let calendarUI=null; // Presentation state only, never stored in character/campaign evidence.
 let activeCalendarSection='overview';
 let provisionGuideActorId=null,provisionGuideRoute='have',provisionScope='person';
-const CALENDAR_SECTIONS=[['overview','Přehled a čas'],['travel','Cestování a činnosti'],['chronicle','Kronika epizod'],['provisions','Zásoby a výživa'],['administration','Správa a audit']];
+const CALENDAR_SECTIONS=[['overview','Přehled a čas'],['travel','Cestování a činnosti'],['provisions','Zásoby a výživa'],['administration','Správa a audit']];
 function provisionLastDayLabel(last){
  if(!last)return 'Bez uzavřeného nutričního dne';
  const label=x=>x.status==='full'?'plná':x.status==='half'?'poloviční':x.status==='none'?'žádná':'částečná';
@@ -3928,7 +3928,7 @@ function timeEpisodePageHTML(clock,participants){
   <p>Nejde o pravidlové přeskočení splatných zdravotních kontrol. Ty je stále nutné vyřešit v původním modulu. Tento bezpečný únik nikdy nevytváří falešné zdravotní doklady.</p>
   <label class="hc-check"><input type="checkbox" data-episode-emergency-confirm> Rozumím: zahodit rozpracované Cestování bez zápisu a bez posunu času.</label>
   <button type="button" class="hc-episode-emergency-reset secondary" data-episode-emergency-reset disabled>Zrušit celou rozpracovanou epizodu</button>
- </details><details class="hc-episode-result-details"><summary>Podrobný pravidlový výpočet a hody</summary><div data-episode-preview><p>Zvolte činnost, čas a podmínky; zde se objeví skutečná vypočtená vzdálenost a únavové podklady. Výsledek se uloží až po potvrzení.</p></div></details>${latestSuppliesHTML}<div class="hc-episode-latest"><h4>Poslední dokončená epizoda</h4>${latest?`<p><strong>${esc(displayCampaignMinute(latest.startMinute))}–${esc(displayCampaignMinute(latest.endMinute))}</strong> · ${esc(latest.kind)} · ${latest.minutes} min · ${latest.distanceMeters} m</p><p>${esc(latest.narrative||'Záznam uložen.')}</p>${latest.trekWatchfulness?`<p><b>Stalking / Vigilance:</b> ${esc(latest.trekWatchfulness.effective)} · Stalking ${latest.orientation?.modes?.stalking||0}, Vigilance ${latest.orientation?.modes?.vigilance||0}. ${latest.trackingMemory?'Tracking má vlastní doložený výsledek.':'Bez dalšího fiktivního hodu Tracking.'}</p>`:''}`:'<p>Zatím žádná. Historické doklady zůstávají zachované v původním deníku.</p>'}<button type="button" class="secondary" data-episode-chronicle>Přejít do kroniky ↗</button></div></aside></div>
+ </details><details class="hc-episode-result-details"><summary>Podrobný pravidlový výpočet a hody</summary><div data-episode-preview><p>Zvolte činnost, čas a podmínky; zde se objeví skutečná vypočtená vzdálenost a únavové podklady. Výsledek se uloží až po potvrzení.</p></div></details>${latestSuppliesHTML}<div class="hc-episode-latest"><h4>Poslední dokončená epizoda</h4>${latest?`<p><strong>${esc(displayCampaignMinute(latest.startMinute))}–${esc(displayCampaignMinute(latest.endMinute))}</strong> · ${esc(latest.kind)} · ${latest.minutes} min · ${latest.distanceMeters} m</p><p>${esc(latest.narrative||'Záznam uložen.')}</p>${latest.trekWatchfulness?`<p><b>Stalking / Vigilance:</b> ${esc(latest.trekWatchfulness.effective)} · Stalking ${latest.orientation?.modes?.stalking||0}, Vigilance ${latest.orientation?.modes?.vigilance||0}. ${latest.trackingMemory?'Tracking má vlastní doložený výsledek.':'Bez dalšího fiktivního hodu Tracking.'}</p>`:''}`:'<p>Zatím žádná. Historické doklady zůstávají zachované v původním deníku.</p>'}</div></aside></div>
  ${old.length?`<details class="hc-episode-legacy"><summary>Předchozí rozběhnuté činnosti (${old.length}) · původní evidence</summary><p class="hc-hint">Staré činnosti zůstávají platné. Před novou epizodou je případně přerušte podle původního pravidlového postupu, aby se nepřekrývaly.</p>${old.map(r=>`<p>${esc(r.calendarActivityProof.name)} · ${esc(displayCampaignMinute(r.calendarActivityProof.startMinute))}–${esc(displayCampaignMinute(r.calendarActivityProof.endMinute))}</p>`).join('')}</details>`:''}
  </section>`;
 }
@@ -4120,126 +4120,6 @@ function chronicleWeather954(episode,cid){
  });
  return [weather,hourlyText,wind.join(' / ')].filter(Boolean).join(' · ');
 }
-const chronicleDayByCampaign=new Map();
-function activeCampaignChronicle(){
- return view==='calendar'&&activeCalendarSection==='chronicle'&&data.campaignClock;
-}
-function chronicleEventFields(text={}){
- return `<label>Název<input required name="title" maxlength="160" value="${esc(text.title||'')}"></label>
-  <label>Místo<input name="place" maxlength="160" value="${esc(text.place||'')}"></label>
-  <label>Co se stalo<textarea name="note" rows="4" maxlength="2000" required>${esc(text.note||'')}</textarea></label>`;
-}
-function timeEpisodeChronicleHTML(clock){
- const cid=campaignKey(clock),source=chronicleEvidence951(clock),{name}=source;
- const rows=episodeTimeline(data.journal,cid);
- const journal=data.journal.filter(row=>row.calendarCampaignId===cid);
- const legacy=journal.filter(row=>row.calendarTrekProof&&!row.calendarTimeEpisode);
- const chapters=campaignBookChapters953(rows,gmCalendarAgenda(clock),journal,legacy);
- const participants=ids=>new Intl.ListFormat('cs').format(ids.map(name));
- const clockLabel=(minute)=>displayCampaignMinute(minute).split(' · ').at(-1);
- const roles=p=>personalEpisodeRoles(p,name,source.animalKind,displayCampaignMinute,source.language);
- const roleList=p=>`<ul class="hc-book-roles" aria-label="Účastníci">${roles(p).map(role=>`<li>${esc(role)}</li>`).join('')}</ul>`;
- const paragraphs=(value)=>String(value||'').trim().split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
- const chapterDay=items=>String(Math.floor(items[0].minute/CALENDAR_DAY_MINUTES));
- const dayLabel=minute=>clock.trOrigin?formatTRDate(campaignTRDate(clock,minute)):displayCampaignMinute(minute).split(' · ')[0];
- const requestedDay=chronicleDayByCampaign.get(cid)||'';
- const selectedDay=chapters.some(items=>chapterDay(items)===requestedDay)?requestedDay:'';
- const filter=`<label>Herní den<select data-chronicle-day><option value="">Všechny dny</option>
-  ${chapters.map(items=>{const key=chapterDay(items);return `<option value="${key}" ${key===selectedDay?'selected':''}>${esc(dayLabel(items[0].minute))}</option>`;}).join('')}
- </select></label>`;
- const sections=chapters.filter(items=>!selectedDay||chapterDay(items)===selectedDay).map((items,i)=>{
-  const minute=items[0].minute;
-  const day=dayLabel(minute);
-  const weather=[...new Set(items.flatMap(item=>{
-   const p=item.row?.calendarTimeEpisode||item.row?.calendarTrekProof;
-   const label=chronicleWeather954(p,cid);
-   return label?[p.area?`${p.area} — ${label}`:label]:[];
-  }))];
-  const body=items.map(item=>{
-   const time=`<time>${esc(clockLabel(item.minute))}</time>`;
-   if(item.type==='event'){
-    const p=item.plan,text=campaignChronicleEventText(data,cid,p);
-    return `<article class="hc-book-scene hc-book-event"><header>${time}<h4>${esc(text.title)}</h4></header>
-     ${text.place||p.characterId?`<p class="hc-book-meta">${[text.place,p.characterId&&name(p.characterId)].filter(Boolean).map(esc).join(' · ')}</p>`:''}
-     ${paragraphs(text.note)}
-     <button type="button" class="secondary hc-small" data-chronicle-event-edit="${esc(p.id)}">Upravit událost</button></article>`;
-   }
-   if(item.type==='encounter'){
-    const {record,note,episode,timeKnown}=item;
-    const outcome=record.nonhostile===true?'Výprava se setkala s protistranou v pokoji.':
-     record.surprise?.decision==='ambush'?'Setkání přešlo v přepadení.':'Během této epizody došlo k setkání.';
-    return `<article class="hc-book-scene hc-book-event"><header>${timeKnown?time:`<time>${esc(clockLabel(episode.startMinute))}–${esc(clockLabel(episode.endMinute))}</time>`}<h4>Setkání během epizody</h4></header>
-     <p class="hc-book-meta">${esc(participants(episode.memberIds))}${episode.area?' · '+esc(episode.area):''}</p><p>${outcome}</p>${paragraphs(note)}</article>`;
-   }
-   if(item.type==='legacy'){
-    const row=item.row,p=row.calendarTrekProof;
-    return `<article class="hc-book-scene"><header>${time}<h4>${esc(p.area||'Dřívější putování')}</h4></header>
-     <p class="hc-book-meta">${esc(participants(p.partyModes?.memberIds||[row.characterId].filter(Boolean)))}</p>
-     <p>Výprava putuje krajem${p.area?' zvaným „'+esc(p.area)+'“':''}.</p></article>`;
-   }
-   const entry=item.row,p=entry.calendarTimeEpisode;
-   const presentation=campaignChronicleEpisodeEdit(data,cid,entry.id);
-   const story=chronicleParagraphs951(clock,entry,presentation,source);
-   const title=[personalEpisodeActivities(p),p.area].filter(Boolean).join(' · ');
-   const weather=chronicleWeather954(p,cid);
-   return `<article class="hc-book-scene"><header><time>${esc(clockLabel(p.startMinute))}–${esc(clockLabel(p.endMinute))}</time><h4>${esc(title)}</h4></header>
-    ${weather?`<p class="hc-episode-weather">${esc(weather)}</p>`:''}
-    ${roleList(p)}
-    <div class="hc-personal-episode__story hc-personal-episode__story--integrated">${chronicleNarrativeHTML953(entry,story,name,presentation.paragraphs)}</div>
-    ${paragraphs(p.narrative)}
-    <button type="button" class="secondary hc-small" data-chronicle-book-edit="${esc(entry.id)}">Upravit vyprávění</button></article>`;
-  }).join('');
-  return `<details class="hc-book-day" data-chronicle-book-day="${chapterDay(items)}" ${i===0?'open':''}><summary><strong>${esc(day)}</strong>${weather.length?`<span class="hc-episode-weather">${weather.map(esc).join(' / ')}</span>`:''}</summary>${body}</details>`;
- }).join('');
- return `<section class="panel hc-campaign-book"><h3>Kronika epizod</h3>
-  <div class="hc-book-filter">${filter}</div>
-  <details class="hc-book-compose"><summary>Zapsat událost do kroniky</summary><form data-chronicle-event-form>
-   ${chronicleEventFields()}
-   <button type="submit">Zapsat · ${esc(dayLabel(clock.minute))} · ${esc(clockLabel(clock.minute))}</button>
-   <output role="status"></output>
-  </form></details>
-  ${sections||'<p>Kronika čeká na první dokončenou epizodu nebo zapsanou událost.</p>'}</section>`;
-}
-function revealCampaignChronicleDay(minute){
- const day=String(Math.floor(minute/CALENDAR_DAY_MINUTES));
- const chapter=document.querySelector(`[data-chronicle-book-day="${day}"]`);
- if(chapter)chapter.open=true;
-}
-document.addEventListener('change',event=>{
- if(!event.target?.matches('[data-chronicle-day]')||!activeCampaignChronicle())return;
- chronicleDayByCampaign.set(campaignKey(data.campaignClock),event.target.value);
- render();
- document.querySelector('[data-chronicle-day]')?.focus();
-},true);
-document.addEventListener('submit',event=>{
- const form=event.target;
- if(!form?.matches?.('[data-chronicle-event-form]'))return;
- event.preventDefault();event.stopImmediatePropagation();
- const clock=activeCampaignChronicle();
- if(!clock)return;
- const fields=new FormData(form);
- const out=form.querySelector('output');
- const title=String(fields.get('title')||'').trim(),note=String(fields.get('note')||'').trim(),place=String(fields.get('place')||'').trim();
- if(!title||!note){out.textContent='Vyplňte název a průběh události.';return;}
- const cid=campaignKey(clock),planId=String(fields.get('planId')||'');
- try{
-  if(planId){
-   const plan=gmCalendarAgenda(clock).find(row=>row.id===planId&&row.status==='resolved');
-   if(!plan){out.textContent='Událost už není v kronice.';return;}
-   if(mutate(()=>recordCampaignChronicleEdit(data,{id:uuid(),campaignId:cid,createdAt:stamp(),planId,eventText:{title,note,place}}))){
-    overlay=null;render();revealCampaignChronicleDay(plan.dueMinute);
-   }
-   return;
-  }
-  const id=uuid(),minute=clock.minute;
-  const next=addGMCalendarPlan(clock,{id,eventId:uuid(),title,note,place,minute,confirmed:true});
-  if(mutate(()=>{data.campaignClock=completeGMCalendarPlan(next,{id:uuid(),planId:id,confirmed:true});})){
-   const filter=chronicleDayByCampaign.get(cid);
-   if(filter){chronicleDayByCampaign.set(cid,String(Math.floor(minute/CALENDAR_DAY_MINUTES)));render();}
-   revealCampaignChronicleDay(minute);
-  }
- }catch(error){out.textContent=error.message;}
-},true);
 const projectRulePages=String.raw`\d+(?:[–—-]\d+)?(?:,\s*\d+(?:[–—-]\d+)?)*`;
 const projectRuleReference=new RegExp(String.raw`(?:\(HMK\s+(?:str\.\s*)?(${projectRulePages})\)|(?:\s*·\s*)?\bHMK\s+(?:str\.\s*)?(${projectRulePages})\b)`,'gu');
 function projectRuleOptionText(text){
@@ -5276,7 +5156,6 @@ function campaignCalendarView(){
  const overviewHTML=`${extendedAlchemyAgenda}${healingAgenda}${deferredHealthHTML}${moraleCalendarHTML}${independentCriticalHTML}${concurrentMedicalProceduresHTML()}${board}${timedSkillPending590}${forecastHTML}${unknownFallNotice}${preparedTrekHTML}<section class="panel hc-calendar"><h3>Posun času GM</h3><p class="hc-hint">Čas mění výhradně GM. Spotřeba potravy a vody se uzavře teprve s ověřeným uplynutím 24 hodin.</p><form id="campaign-advance-form"><div class="field-grid">${field('days','Uplynulé celé dny',0,'number')}${field('hours','Další hodiny',0,'number')}${field('minutes','Další minuty',0,'number')}${field('reason','Důvod posunu času (GM)','odpočinek')}</div><button type="submit">Posunout čas (bez hodů)</button></form></section>`;
  const calendarPage=activeCalendarSection==='overview'?`${trekDailyWeatherFormHTML(clock)}${overviewHTML}`:
   activeCalendarSection==='travel'?`${timeEpisodePageHTML(clock,provisionParticipants)}${wildernessHTML}${activeHMKActivities(data.journal,clock).length?interruptionsHTML:''}`:
-  activeCalendarSection==='chronicle'?timeEpisodeChronicleHTML(clock):
   activeCalendarSection==='provisions'?`${provisionScopeTabsHTML()}${provisionScope==='party'?`${partyProvisionWizardHTML(provisionParticipants,clock,{supplyHTML,nutritionHTML,activityNeedsHTML})}`:`${provisionGuideHTML(provisionParticipants)}${personalProvisionRulebookHTML(provisionParticipants.find(c=>c.id===provisionGuideActorId)||provisionParticipants[0],dailyPolicyMap,upcomingConditions,dayPlans,clock)}`}`:
   `${membersHTML}${legacyOriginPanel}<details class="hc-advanced" open><summary>Pokročilé potvrzování počátků HMK procedur, časový audit a původní formulář posunu</summary><h2>Autoritativní evidence HMK</h2><section class="panel"><h3>${esc(clock.label||'Kampaň')} · ${esc(displayCampaignMinute(clock.minute))}</h3><p class="muted">Jediný potvrzený čas v minutách. Kola boje zůstávají oddělená. Čas potvrzuje GM. Podporované hody lze provést kryptografickým generátorem nebo zadat ručně; pravidlové vyhodnocení ukládá původní modul.</p>
  <p class="tiny">Přes nevyřešený doložený termín nelze přeskočit. Neznámé historické počátky jsou označeny a nelze je automaticky dopočítat.</p></section>
@@ -30169,9 +30048,9 @@ function revealChronicleAfterMutation93889(episodeId,{restoring=false}={}){
 }
 // Narrative editing is presentation-only: confirmed test receipts, travel time,
 // wounds, encounter outcomes, role assignments and GM rule consequences stay immutable.
-function chronicleEditorHTML(actorId,source,{campaign=false}={}){
+function chronicleEditorHTML(actorId,source){
  const clock=data.campaignClock,context=chronicleEvidence951(clock),{name}=context;
- const presentation=campaign?campaignChronicleEpisodeEdit(data,campaignKey(clock),source.id):chroniclePresentationSnapshot(data,actorId,source.id,campaignKey(clock));
+ const presentation=chroniclePresentationSnapshot(data,actorId,source.id,campaignKey(clock));
  const {beats}=chronicleParagraphs951(clock,source,presentation,context);
  const saved=presentation.paragraphs||[];
  const fields=beats.map((beat,i)=>{
@@ -30181,48 +30060,16 @@ function chronicleEditorHTML(actorId,source,{campaign=false}={}){
     beat.injuries?.length?'Potvrzené zranění nelze přepsat':`Odstavec ${i+1}`;
   return `<fieldset class="hc-chronicle-edit-beat"><legend>${label}</legend><label>Text před výsledkem<textarea name="beat_${i}_before" maxlength="1800" rows="2">${esc(text('before'))}</textarea></label><p class="hc-hint">Pravidlový doklad uprostřed odstavce zůstane automaticky zachován.</p><label>Text po výsledku<textarea name="beat_${i}_after" maxlength="1800" rows="2">${esc(text('after'))}</textarea></label></fieldset>`;
  }).join('');
- return `<div class="editor-backdrop"><section class="panel editor-dialog hc-chronicle-editor" role="dialog" aria-modal="true" aria-labelledby="chronicle-editor-title"><h2 id="chronicle-editor-title">Upravit vyprávění · ${campaign?'Společná kronika':esc(name(actorId))}</h2><p>Vyprávění je společné pro Kroniku epizod, zápisníky účastníků a Historii GM.</p><form id="hmk-chronicle-edit-form" ${campaign?'data-campaign-chronicle-edit':''}><input type="hidden" name="actorId" value="${esc(actorId)}"><input type="hidden" name="episodeId" value="${esc(source.id)}">${fields}<div class="actions"><button type="submit">Uložit vyprávění</button><button type="button" class="secondary" data-chronicle-cancel>Zrušit</button></div></form></section></div>`;
+ return `<div class="editor-backdrop"><section class="panel editor-dialog hc-chronicle-editor" role="dialog" aria-modal="true" aria-labelledby="chronicle-editor-title"><h2 id="chronicle-editor-title">Upravit vyprávění · ${esc(name(actorId))}</h2><p>Vyprávění je společné pro Kroniku epizod, zápisníky účastníků a Historii GM.</p><form id="hmk-chronicle-edit-form"><input type="hidden" name="actorId" value="${esc(actorId)}"><input type="hidden" name="episodeId" value="${esc(source.id)}">${fields}<div class="actions"><button type="submit">Uložit vyprávění</button><button type="button" class="secondary" data-chronicle-cancel>Zrušit</button></div></form></section></div>`;
 }
 document.addEventListener('click',e=>{
- const clock=activeCampaignChronicle();
- const episodeButton=e.target.closest?.('[data-chronicle-book-edit]');
- const planButton=e.target.closest?.('[data-chronicle-event-edit]');
- if(clock&&(episodeButton||planButton)){
-  e.preventDefault();e.stopImmediatePropagation();
-  const cid=campaignKey(clock);
-  if(episodeButton){
-   const source=episodeTimeline(data.journal,cid).find(row=>row.id===episodeButton.dataset.chronicleBookEdit);
-   if(!source)return;
-   overlay=chronicleEditorHTML('',source,{campaign:true});render();revealCampaignChronicleDay(source.calendarTimeEpisode.startMinute);
-  }else{
-   const plan=gmCalendarAgenda(clock).find(row=>row.id===planButton.dataset.chronicleEventEdit&&row.status==='resolved');
-   if(!plan)return;
-   const text=campaignChronicleEventText(data,cid,plan);
-   overlay=`<div class="editor-backdrop"><section class="panel editor-dialog hc-chronicle-editor" role="dialog" aria-modal="true" aria-labelledby="chronicle-event-title">
-    <h2 id="chronicle-event-title">Upravit událost v kronice</h2><form data-chronicle-event-form>
-     <input type="hidden" name="planId" value="${esc(plan.id)}">${chronicleEventFields(text)}
-     <div class="actions"><button type="submit">Uložit událost</button><button type="button" class="secondary" data-chronicle-cancel>Zrušit</button></div><output role="status"></output>
-    </form></section></div>`;
-   render();revealCampaignChronicleDay(plan.dueMinute);
-  }
-  return;
- }
  const cancel=e.target.closest?.('[data-chronicle-cancel]');
- const eventForm=cancel?.closest('[data-chronicle-event-form]');
- if(clock&&eventForm){
-  e.preventDefault();e.stopImmediatePropagation();
-  const plan=gmCalendarAgenda(clock).find(row=>row.id===eventForm.elements.namedItem('planId')?.value);
-  overlay=null;render();if(plan)revealCampaignChronicleDay(plan.dueMinute);return;
- }
  const editForm=cancel?.closest('#hmk-chronicle-edit-form');
  if(editForm){
   e.preventDefault();e.stopImmediatePropagation();
   const episodeId=editForm.elements.namedItem('episodeId').value;
   overlay=null;render();
-  if(editForm.hasAttribute('data-campaign-chronicle-edit')){
-   const row=episodeTimeline(data.journal,campaignKey(clock)).find(entry=>entry.id===episodeId);
-   if(row)revealCampaignChronicleDay(row.calendarTimeEpisode.startMinute);
-  }else revealChronicleAfterMutation93889(episodeId);
+  revealChronicleAfterMutation93889(episodeId);
   return;
  }
  const b=e.target.closest?.('[data-chronicle-edit],[data-chronicle-hide],[data-chronicle-restore]');if(!b)return;
@@ -30289,22 +30136,18 @@ document.addEventListener('submit',e=>{
  if(form?.id!=='hmk-chronicle-edit-form')return;
  e.preventDefault();e.stopImmediatePropagation();
  const fd=new FormData(form),actorId=String(fd.get('actorId')||''),episodeId=String(fd.get('episodeId')||'');
- const campaign=form.hasAttribute('data-campaign-chronicle-edit');
- if(campaign&&!activeCampaignChronicle())return;
- const cid=campaignKey(data.campaignClock);
- const source=episodeTimeline(data.journal,cid,campaign?null:actorId).find(row=>row.id===episodeId);
- if(!campaign&&!actorId)return;
+ if(!actorId)return;
+ const clock=data.campaignClock,cid=campaignKey(clock),context=chronicleEvidence951(clock);
+ const source=episodeTimeline(data.journal,cid,actorId).find(row=>row.id===episodeId);
  if(!source)return alert('Zdroj cestovního zápisu již není dostupný.');
- const clock=data.campaignClock,context=chronicleEvidence951(clock);
- const presentation=campaign?campaignChronicleEpisodeEdit(data,cid,source.id):chroniclePresentationSnapshot(data,actorId,source.id,campaignKey(clock));
+ const presentation=chroniclePresentationSnapshot(data,actorId,source.id,cid);
  const {layout,beats}=chronicleParagraphs951(clock,source,presentation,context);
  const paragraphs=beats.map((beat,i)=>beat.text?{text:String(fd.get(`beat_${i}_text`)??'')}:
   {before:String(fd.get(`beat_${i}_before`)??''),after:String(fd.get(`beat_${i}_after`)??'')});
  const changes={id:uuid(),actorId,episodeId,campaignId:cid,createdAt:stamp(),paragraphs,layout:layout??null,shared:true};
  if(mutate(()=>recordCampaignChronicleEdit(data,changes))){
   overlay=null;render();
-  if(campaign)revealCampaignChronicleDay(source.calendarTimeEpisode.startMinute);
-  else revealChronicleAfterMutation93889(episodeId);
+  revealChronicleAfterMutation93889(episodeId);
  }
 },true);
 
@@ -37853,9 +37696,8 @@ document.addEventListener('click',e=>{
  }catch(error){notice=error.message;alert('Aktualizace Stáje: '+error.message);}
 },true);
 document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-episode-nav],[data-episode-chronicle]');if(!b)return;
+ const b=e.target.closest?.('[data-episode-nav]');if(!b)return;
  e.preventDefault();
- if(b.hasAttribute('data-episode-chronicle')){view='calendar';calendarLanding=false;activeCalendarSection='chronicle';render();return;}
  const form=b.closest('.hc-episode-shell')?.querySelector('#hmk-time-episode-form')||document.querySelector('#hmk-time-episode-form');
  if(form){timeEpisodeDraft=episodeFormSnapshot(form);selected=timeEpisodeDraft.guideId;}
  if(b.dataset.episodeNav==='inventory'){
