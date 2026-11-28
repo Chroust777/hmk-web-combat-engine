@@ -48,6 +48,18 @@ function energyRiteChecks(entry,actorId){
   result:{roll:spirit.value,eml:proof.spiritIndex,level:spirit.value<=proof.spiritIndex?'S':'F'}}));
 }
 
+function ivashuSkillChecks(entry,actorId){
+ if(entry.characterId!==actorId)return [];
+ const p=entry.ivashuHailing;
+ if(p?.kind==='attempt')return [
+  {entry,name:'Ritual (Ilvîr)',result:p.ritual,sv:p.sv,stars:p.stars},
+  {entry,name:'Creativity',die:'d10',sv:null,stars:null,order:1,
+   result:{roll:p.creativity,eml:p.creativityTN,level:p.creativity<=p.creativityTN?'S':'F'}},
+ ];
+ if(p?.kind==='control')return [{entry,name:'Language (Ivashi)',result:p.language,sv:null,stars:null}];
+ return [];
+}
+
 export function characterLogbookSkillChecks(journal,actorId){
  const travelIds=new Set();
  const checks=[];
@@ -63,7 +75,7 @@ export function characterLogbookSkillChecks(journal,actorId){
   }
   const check=journalSkillCheck(entry,actorId);
   if(check)checks.push(check);
-  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId));
+  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId),...ivashuSkillChecks(entry,actorId));
  }
  for(const check of checks){
   const {entry}=check;
