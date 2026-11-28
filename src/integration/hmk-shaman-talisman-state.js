@@ -11,7 +11,7 @@ const whole=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const levels=['CF','F','S','CS'];
 function mastery(c,name){return availableMasteries(c).find(x=>x.name===name);}
 const auralEvents=c=>(c?.hmk?.healthState?.events||[]).filter(e=>
- ['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural'].includes(e.type)&&Number(e.details?.auralShock)>0).length;
+ ['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural'].includes(e.type)&&Number(e.details?.auralShock)>0).length;
 const talismanOwned=(item,recipientId)=>item&&item.characterId===recipientId&&item.quantity===1&&
  ['carried','main_hand','off_hand'].includes(item.slot||'none');
 export function reconcileTalismanPossession(before,next){

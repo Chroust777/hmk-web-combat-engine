@@ -267,7 +267,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
  function refresh(){
   const r=routine();if(!r)return;
   const primaryNeeded=!!needsPrimary(r),p=preview();
-  const willNeeded=r.family==='divine'&&p?.level==='CF';
+  const willNeeded=(r.family==='divine'||r.id==='astral-rite-member')&&p?.level==='CF';
   let count=null;
   if(!primaryNeeded||p){
    if(r.family==='divine'){

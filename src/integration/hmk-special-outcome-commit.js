@@ -3,12 +3,13 @@
  * immutable journal proof to persistent Fatigue / time-bound live effects.
  * Creation-derived hmk.religiousStatus and hmk.mysteries are never modified.
  */
-import {initialCombatState,applyConfirmedFatigue} from './persistent-combat-state.js';
+import {initialCombatState,applyConfirmedFatigue,validateCombatState} from './persistent-combat-state.js';
 import {campaignKey} from './hmk-calendar-multi-campaign.js';
-import {DAY_MINUTES} from './hmk-campaign-calendar.js';
+import {DAY_MINUTES,anchorCampaignOrigin} from './hmk-campaign-calendar.js';
 import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.179';
 import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
-import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.180';
+import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.181';
+import {successLevel} from '../rules/tests.js';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
 
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg);};
@@ -16,7 +17,7 @@ const W=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const astralName=(power)=>[power?.family,power?.subject].filter(Boolean).join(' · ');
 export const YEAR=360*DAY_MINUTES;
 export const MONTH=30*DAY_MINUTES;
-const auralEvents=c=>(c?.hmk?.healthState?.events||[]).filter(e=>['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural'].includes(e.type)&&Number(e.details?.auralShock)>0).length;
+const auralEvents=c=>(c?.hmk?.healthState?.events||[]).filter(e=>['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural'].includes(e.type)&&Number(e.details?.auralShock)>0).length;
 
 const trekRoutines=new Set(['fatigue-walk','fatigue-riding','fatigue-double-walk','fatigue-double-drover']);
 const overlapping=(a,b)=>a.start<a.end&&b.start<b.end&&a.start<b.end&&b.start<a.end;
@@ -183,11 +184,40 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
    'Tento Rite vyžaduje uloženou Anima III Ancestor/Totem sílu. Energy Rite má vlastní Success Value a samostatnou proceduru.');
   ensure(!(shaman.hmk?.liveEffects?.lostSpiritPowers||[]).includes(powerIndex)&&
    !(shaman.hmk?.arcane?.auralShockLevels>0),'Shaman nesmí použít ztracenou sílu ani vykonávat Trance během Aural Shock.');
-  ensure(proof.primaryResult?.level==='S'||proof.primaryResult?.level==='CS',
-   'Úspěšná shamanic Rite musí mít skutečný potvrzený Trance S/CS. Trance CF vyžaduje nejprve Will a Aural Shock.');
-  active.rites??=[];
-  if(outcome.success){
-   ensure(!(active.rites||[]).some(r=>r.until>minute&&r.family===pow.family&&
+  const trance=proof.primaryResult?.level;
+  ensure(['S','CS','F','CF'].includes(trance),'Shamanic Rite vyžaduje doložený Trance.');
+  if(trance==='F'||trance==='CF'){
+   ensure(outcome.success===false&&outcome.rolls?.length===0,'Po neúspěšném Trance účastníci nehází Spirit SR.');
+   ensure(!next.journal.some(row=>row.calendarCampaignId===campaignId&&
+    row.specialOutcomeProof?.minute===minute&&row.specialOutcomeProof?.details?.kind==='rite-performance-failure'&&
+    row.specialOutcomeProof.details.shamanId===shaman.id),
+    'Následek neúspěšného Trance tohoto šamana je v této minutě už zapsán.');
+   const will=proof.criticalWill;
+   if(trance==='CF')ensure(W(will?.roll,1,100)&&W(will?.eml,0,100)&&W(will.traumaSLPenalty??0,0,1)&&
+    ['CF','F','S','CS'][Math.max(0,successLevel(will.roll,will.eml)-(will.traumaSLPenalty??0))]===will.level,
+    'Trance CF vyžaduje odpovídající potvrzený Will d100.');
+   const shock=trance==='CF'?(will.level==='CF'?3:will.level==='F'?2:0):0;
+   if(shock){
+    const state=shaman.hmk.healthState??initialCombatState();
+    validateCombatState(state);
+    ensure(state.shock!=='KIA'&&state.fatigue.otherWeakness+shock*5<=99999,'Aural Shock šamana nelze uložit.');
+    const eventId='shaman-rite-aural:'+commitId;
+    state.fatigue.otherWeakness+=shock*5;
+    state.events.push({id:eventId,type:'hmk-shaman-rite-aural',round:Math.max(1,state.lastRound||1),
+     details:{auralShock:shock,tranceLevel:trance,willLevel:will.level,sourceEventId:sourceId}});
+    validateCombatState(state);
+    shaman.hmk.healthState=state;
+    shaman.hmk.arcane??={};shaman.hmk.arcane.auralShockLevels=shock;
+    next.campaignClock=anchorCampaignOrigin(next.campaignClock,{kind:'aural',characterId:shaman.id,
+     episodeId:eventId,eventId:'aural-anchor:'+commitId,gmConfirmed:true});
+   }
+   detail='Trance '+trance+': Rite se nezdařil.'+(will?' Will '+will.level+'.':'')+
+    (shock?' Šaman '+shaman.name+': Aural Shock +'+shock+', Weakness +'+shock*5+'.':'');
+   effect={family:'astral',kind:'rite-performance-failure',success:false,shamanId:shaman.id,powerIndex,
+    tranceLevel:trance,willLevel:will?.level??null,auralShock:shock};
+  }else if(outcome.success){
+   active.rites??=[];
+   ensure(!active.rites.some(r=>r.until>minute&&r.family===pow.family&&
     (pow.family==='Totem'||r.subject===pow.subject)),
     'Stejný Ancestor Rite pro tuto dovednost nebo další Totem Rite již působí.');
    const rite={sourceId,from:minute,until:minute+MONTH,shamanId:shaman.id,powerIndex,

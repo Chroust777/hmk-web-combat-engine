@@ -19,7 +19,6 @@ function validateCandidate(document,characterId){
  const person=document?.characters?.find(c=>c.id===characterId);
  check(person&&document.characters.filter(c=>c.id===characterId).length===1,
   'Aural Recovery: postava není jednoznačně doložena');
- const shamanOrigin=person.hmk?.healthState?.events?.some(e=>e.type==='hmk-shaman-talisman-aural'&&whole(e.details?.auralShock,1,6));
  // Shamanic bestowals take place outside combat; unlike spell-origin recovery,
  // an explicit active encounter is not a prerequisite for one-game-day recovery.
  const seq=document?.combatRuntime?.sequence?validateEncounterSequence(document.combatRuntime.sequence):
@@ -35,7 +34,7 @@ function validateCandidate(document,characterId){
   !arc.astralState&&!arc.spiritState&&!arc.possessed,
   'Aural Recovery: nevyřešené mentální povinnosti / spirit-astral souběh');
  // We only resolve cases with a committed spell-origin causal event.
- check(state.events.some(e=>['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&
+ check(state.events.some(e=>['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&
   whole(e.details?.auralShock,1,6)),
   'Aural Recovery: není doložen původ Aural Shock ze Spellfire ani Shaman Trance CF');
  const wil=person.hmk?.attributes?.wil;

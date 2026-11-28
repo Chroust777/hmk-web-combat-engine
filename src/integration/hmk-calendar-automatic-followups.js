@@ -197,7 +197,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
      unknown.push({characterId:c.id,name:c.name,kind:'aural-recovery',
       description:'Aural Shock Recovery – další den',reason:'Starší úspěšný hod nemá doloženou minutu kampaně'});
     }else{
-     const next=Number.isSafeInteger(last)?prior.campaignMinute+DAY:origin.minute+DAY;
+     const next=(Number.isSafeInteger(last)?Math.max(origin.minute,prior.campaignMinute):origin.minute)+DAY;
      push(c,'aural-recovery','aural',`Aural Shock Recovery – Will d100 (HMK 190)`,next,'combat');
     }
    }else unknown.push({characterId:c.id,name:c.name,kind:'aural-recovery',
