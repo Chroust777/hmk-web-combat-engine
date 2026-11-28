@@ -477,3 +477,21 @@ const mountedSaved=persistMountedSharedMove({stage:mountedStage,plan:mountedPlan
 assert.equal(mountedSaved.ok,true);
 assert.equal(JSON.parse(stored).journal.at(-1).combatProof.doubleMoveProof.airtapFatigue.added,8);
 console.log('PASS Airtap: all movement SR, confirmed mounted sprint, rider isolation, expiry, and mounted storage');
+
+const restingActor=structuredClone(clean);
+restingActor.hmk.healthState.fatigue.weariness=3;
+const sleepSource={id:'sleep-check',characterId:actorId,title:'Endurance po spánku',skillTestProof:{
+ type:'special-secondary-roll',actorId,campaignMinute:minute,routineId:'recovery-no-bedroll',
+ outcome:{kind:'recovery',wearinessRecovered:5}
+}};
+const recoveryArgs={document:{characters:[restingActor],campaignClock:clock,journal:[sleepSource]},
+ sourceId:sleepSource.id,commitId:'sleep-recovery',gmConfirmed:true,attestedPeriod:true};
+const rested=applyRecordedSpecialOutcome(recoveryArgs);
+assert.equal(rested.effect.delta,-3);
+assert.equal(rested.document.characters[0].hmk.healthState.fatigue.weariness,0);
+assert.equal(restingActor.hmk.healthState.fatigue.weariness,3);
+assert.throws(()=>applyRecordedSpecialOutcome({...recoveryArgs,document:rested.document}),/už byl zapsán/);
+const invalidRecovery=structuredClone(recoveryArgs);
+invalidRecovery.document.journal[0].skillTestProof.outcome.wearinessRecovered=15;
+assert.throws(()=>applyRecordedSpecialOutcome(invalidRecovery),/Neověřený/);
+console.log('PASS Situational SR: recovery removes remaining non-multiple-of-five Weariness and rejects invalid award / duplicate');
