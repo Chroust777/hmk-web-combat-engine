@@ -1,3 +1,4 @@
+import {mediumRemainingRounds} from './hmk-medium-invocation.js?v=94.197';
 import {knowsView,viewRounds} from './hmk-view-spell.js?v=94.190';
 import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus} from './hmk-ambient-energy.js?v=94.189';
 import {IVASHU_SPECIES,IVASHU_PROXIMITIES,ivashuCleric,ivashuAssistants,awaitingIvashu,ivashuControlSource,ivashuControlWindow} from './hmk-ivashu-hailing.js?v=94.188';
@@ -202,6 +203,32 @@ function viewSpellPanel(actor,journal,minute,campaignId,members=[]){
  <button type="submit">Potvrdit Spellfire pro ${E(actor.name)}</button></form></details>`:''}
  ${rolls}${latest?`<p class="tiny">${E(latest.body)}</p>`:''}</section>`;
 }
+function mediumInvocationPanel(actor,journal,minute,campaignId){
+ if(!actor||!campaignId)return '';
+ const mastery=availableMasteries(actor).find(x=>['Talent (Medium)','Medium'].includes(x.name));
+ const history=journal.filter(row=>row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.mediumInvocationProof);
+ if(!mastery&&!history.length)return '';
+ const active=history.flatMap(row=>{
+  const phases=mediumRemainingRounds(row,minute);
+  return phases.length?[`<p data-medium-active>Účinek v této minutě · kola ${phases.join(', ')} · ${E(row.mediumInvocationProof.locale)}. Postava zůstává ve svém těle. V místní astrální oblasti může použít Spirit Sensing, Communing a Conflict. Ve fyzickém světě může přerušovaně mluvit a házet Awareness s postihem −40.</p>`]:[];
+ }).join('');
+ const last=history.at(-1)?.mediumInvocationProof;
+ const latest=last?`<p data-medium-receipt>Poslední vyvolání · ${E(last.level)} · d100 (${last.invocation.roll}) proti EML ${last.eml}${last.misfire?' · Talent Misfire d100 ('+last.misfire.roll+')':''} · Windedness +${last.windedness} · Aural Shock +${last.auralShock}${last.duration?' · trvání '+last.duration+' kol':''}.</p>`:'';
+ const conflict=history.filter(row=>row.mediumInvocationProof.hostileShade).slice(-5).reverse().map(row=>
+  `<p data-medium-conflict>Crucial Misfire · nepřátelský stín zahájil Spirit Conflict v oblasti ${E(row.mediumInvocationProof.locale)}. Vyhodnocení vede GM podle HMK str. 296.</p>`).join('');
+ const reason=!mastery||mastery.ml<20?'Aktivní Medium vyžaduje ML 20+.':
+  actor.hmk?.arcane?.auralShockLevels>0?'Aural Shock brání vyvolání Medium.':
+  minute<10?'V Kalendáři ještě nemohla uplynout desetiminutová seance.':'';
+ return `<details data-medium-panel data-hmk-gm-only><summary>Medium · aktivní seance · HMK 259–260, 262</summary>
+ ${latest}${active}${conflict}${reason?`<p>${reason}</p>`:`<form data-hmk-medium-invocation>
+ <p>Talent Medium · ML ${mastery.ml} · TI ${Math.floor(mastery.ml/10)}. Zapište hod po deseti minutách nepřerušeného soustředění, až Kalendář ukazuje minutu dokončení.</p>
+ <div class="hsk-form-grid"><label>Místní astrální oblast<input name="mediumLocale" maxlength="120" required></label>
+ <label>Kolo dokončení v této minutě<select name="mediumPhase">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></label>
+ <input name="mediumInvocationRoll" type="number" min="1" max="100" step="1"><input name="mediumMisfire" type="number" min="1" max="100" step="1"></div>
+ <label class="hsk-check"><input name="mediumNoise" type="checkbox"> Hlasitý hluk při vyvolání (−10 EML)</label>
+ <label class="hsk-check"><input name="mediumSeance" type="checkbox" required> GM potvrzuje deset minut nepřerušeného soustředění v této oblasti</label>
+ <button type="submit">Uložit vyvolání Medium</button></form>`}</details>`;
+}
 function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],campaignId=null,ivashuContext=null){
  const categories={fatigue:'Únava · HMK 149, 176',recovery:'Regenerace únavy',astral:'Astrální sekvence',arcane:'Arkánní zvláštní hody',divine:'Náboženské obřady'};
  const options=Object.entries(categories).map(([category,title])=>'<optgroup label="'+E(title)+'">'+SPECIAL_SECONDARY_ROLLS.filter(r=>r.family===category&&!['arcane-elixir-will','fatigue-sleep'].includes(r.id)).map(r=>'<option value="'+E(r.id)+'">'+E(r.name)+' · str. '+r.page+'</option>').join('')+'</optgroup>').join('');
@@ -256,7 +283,7 @@ function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],camp
  </div>
  <div class="hsk-form-grid" data-special-sensitivity hidden><label>Vzdálenost od zdroje při vstupu do dosahu (ft)<input name="sensitivityDistance" type="number" min="0" step="any"></label><label class="hsk-check"><input type="checkbox" name="sensitivityConfirmed"> GM potvrzuje, že se postava právě přiblížila ke zdroji arkánní energie.</label></div>
  <div class="hsk-form-grid" data-special-festival hidden><label class="hsk-check"><input type="checkbox" name="specialSolitaryPrayer"> Solitary Prayer místo společného Festivalu</label><p class="tiny muted" data-special-solitary-will hidden></p><label>Odchylka od nejbližší Orthodox MOR podle náboženství<input name="moralityDifference" type="number" min="0" max="20" step="1" placeholder="povinné, pokud není v profilu doloženo"></label></div>
- <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}${ivashuHailingPanel(actor,journal,minute,campaignId,ivashuContext)}${ambientEnergyPanel(actor,journal,minute,campaignId)}${viewSpellPanel(actor,journal,minute,campaignId,ivashuContext?.members)}</details>`;
+ <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}${ivashuHailingPanel(actor,journal,minute,campaignId,ivashuContext)}${ambientEnergyPanel(actor,journal,minute,campaignId)}${viewSpellPanel(actor,journal,minute,campaignId,ivashuContext?.members)}${mediumInvocationPanel(actor,journal,minute,campaignId)}</details>`;
 }
 /** An SV by itself does not catch fish: p.71 requires independent physical
  * conditions d100 and 0/2/4 catch d10 rolls, plus an attested 4h interval.

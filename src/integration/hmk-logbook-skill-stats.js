@@ -71,6 +71,11 @@ function energyWieldingChecks(entry,actorId){
   ...(p.will?[{entry,name:'Will',result:p.will,sv:null,stars:null,order:2}]:[]),
  ];
 }
+function mediumInvocationCheck(entry,actorId){
+ const p=entry.mediumInvocationProof;
+ if(entry.characterId!==actorId||!p)return [];
+ return [{entry,name:'Talent (Medium)',result:{roll:p.invocation.roll,eml:p.eml,level:p.level},sv:null,stars:null}];
+}
 export function characterLogbookSkillChecks(journal,actorId){
  const travelIds=new Set();
  const checks=[];
@@ -86,7 +91,7 @@ export function characterLogbookSkillChecks(journal,actorId){
   }
   const check=journalSkillCheck(entry,actorId);
   if(check)checks.push(check);
-  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId),...ivashuSkillChecks(entry,actorId),...energyWieldingChecks(entry,actorId));
+  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId),...ivashuSkillChecks(entry,actorId),...energyWieldingChecks(entry,actorId),...mediumInvocationCheck(entry,actorId));
  }
  for(const check of checks){
   const {entry}=check;

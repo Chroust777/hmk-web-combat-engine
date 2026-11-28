@@ -3,9 +3,10 @@
  * CF adds PSY1 with a mandatory separate trait choice; S/CS reduce Aural Shock
  * by 1/2 and its own weakness by 5/10. Does not elapse time automatically.
  * Never directly writes storage: uses the shared full-document CAS checkpoint.
- * Supports verified spell-origin or witnessed Shaman Trance CF Aural Shock.
+ * Supports documented Aural Shock from spell, talent and other registered sources.
  * Undated or uncommitted sources remain fail-closed.
  */
+import {MEDIUM_AURAL_EVENT} from './hmk-medium-invocation.js?v=94.197';
 import {successLevel,SL} from '../rules/tests.js';
 import {auralShockRecovery} from '../rules/mental-trauma.js';
 import {validateCombatState} from './persistent-combat-state.js';
@@ -34,9 +35,9 @@ function validateCandidate(document,characterId){
   !arc.astralState&&!arc.spiritState&&!arc.possessed,
   'Aural Recovery: nevyřešené mentální povinnosti / spirit-astral souběh');
  // We only resolve cases with a committed spell-origin causal event.
- check(state.events.some(e=>['hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&
+ check(state.events.some(e=>[MEDIUM_AURAL_EVENT,'hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&
   whole(e.details?.auralShock,1,6)),
-  'Aural Recovery: není doložen původ Aural Shock ze Spellfire ani Shaman Trance CF');
+  'Aural Recovery: není doložen původ Aural Shock z podporovaného zdroje');
  const wil=person.hmk?.attributes?.wil;
  check(whole(wil,1,40),'Aural Recovery: chybí skutečný Will attribute');
  const earlier=state.events.filter(e=>e.type==='hmk-aural-shock-recovery');
@@ -81,7 +82,8 @@ export function persistSpellAuralRecovery({document,characterId,eventId,gameDay,
   s.morale.psycheStress+=outcome.psycheStressGained;
   a.pendingPsycheTraitChoice={sourceEventId:eventId,levels:outcome.psycheStressGained};
  }
- const details={source:'verified-spell-shaman-or-astral-origin-aural-shock',gameDay,willAttribute:willEML/5,
+ const details={source:state.events.filter(e=>e.details?.auralShock>0).at(-1)?.type===MEDIUM_AURAL_EVENT?
+  'verified-medium-talent-origin-aural-shock':'verified-spell-shaman-or-astral-origin-aural-shock',gameDay,willAttribute:willEML/5,
   willEML,physicalD100:d100,successLevel:resultName[sl],before:arc.auralShockLevels,
   after:outcome.levels,auralWeaknessRemoved:delta*5,
   psycheStressGained:outcome.psycheStressGained,psycheTraitChoicePending:!!outcome.psycheStressGained,
