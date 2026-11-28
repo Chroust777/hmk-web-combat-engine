@@ -64,12 +64,15 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
   const state=h.healthState??initialCombatState();
   const winded=['fatigue-climbing','fatigue-digging','fatigue-melee','fatigue-full-run','fatigue-sprint','fatigue-swimming'].includes(id);
   const kind=winded?'windedness':'weariness';
-  const max=outcome.kind==='recovery'?Math.min(state.fatigue.weariness,outcome.wearinessRecovered):outcome.accrual;
-  ensure(W(max,0,500)&&max%5===0,'Neověřený přírůstek/obnova Fatigue');
+  const recovery=outcome.kind==='recovery';
+  const amount=recovery?outcome.wearinessRecovered:outcome.accrual;
+  ensure(recovery?[5,10].includes(amount):W(amount,0,500)&&amount%5===0,
+   'Neověřený přírůstek/obnova Fatigue');
+  const max=recovery?Math.min(state.fatigue.weariness,amount):amount;
   const movementMinutes=specialSecondaryById(id)?.movementMinutes;
   const airtapFatigue=outcome.kind==='fatigue'&&movementMinutes!==undefined?
    airtapPeriodFatigue(next.journal,next.campaignClock,actor,max,movementMinutes):null;
-  const delta=outcome.kind==='recovery'?-max:(airtapFatigue?.added??max);
+  const delta=recovery?-max:(airtapFatigue?.added??max);
   // A single period cannot be charged repeatedly against re-rolled d10 on the same campaign minute.
   ensure(!next.journal.some(j=>j.specialOutcomeProof?.actorId===actor.id&&
    j.specialOutcomeProof?.minute===minute&&['fatigue','recovery'].includes(j.specialOutcomeProof?.family)),

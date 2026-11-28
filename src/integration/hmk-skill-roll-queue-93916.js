@@ -131,9 +131,8 @@ export function decorateSkillWorkbenchRolls93916(root,secureDie,skipPrimary=()=>
     entry.accept.hidden=!on;
    }
    reset.hidden=![...state.values()].some(x=>x.accepted!==null);
-   if(now){const index=list.indexOf(now.field)+1;
-    message.textContent=(rollingStarted?'ČERVENÝ AKTIVNÍ HOD ':'Hod ')+index+'/'+list.length+' · '+now.field.name+' · d'+values[now.field.name]+' · Generovat hod nebo ručně zadat číslo → Vložit hodnotu.';
-   }else if(form.dataset.hmkWritingWaiting)message.textContent='Hody budou dostupné v termínu vybraného projektu.';
+   if(now)message.textContent='';
+   else if(form.dataset.hmkWritingWaiting)message.textContent='Hody budou dostupné v termínu vybraného projektu.';
    else if(list.length)message.textContent='Všechny požadované hody potvrzené · lze použít původní Vyhodnotit.';
    else message.textContent='Tato situace nevyžaduje další kostku · rozhodne původní pravidlové vyhodnocení.';
   }
@@ -212,6 +211,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
  stage.append(heading,diceHolder,reset);submit.before(stage);
  const state={primary:null,will:null,dice:[],preview:null,previewError:'',complete:false};
  form.__hmkSpecialStage93917=state;
+ let rollingStarted=false;
  const valid=(field,faces)=>specialWhole(field,faces);
  const source=field=>field?.dataset.hmkAutoDice===String(field?.value)?'cryptographic-software-die':'entered-number';
  const routine=()=>specialSecondaryById(form.elements.namedItem('specialRoutine')?.value);
@@ -236,7 +236,11 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   groupConfirmedDieControls93928(input,generate,accept);
   const entry={input,label,generate,accept,accepted:null,source:null};
   state.dice.push(entry);
-  input.addEventListener('input',()=>{if(entry.accepted!==input.value){entry.accepted=null;entry.source=null;}refresh();});
+  input.addEventListener('input',()=>{
+   rollingStarted=true;
+   if(entry.accepted!==input.value){entry.accepted=null;entry.source=null;}
+   refresh();
+  });
   generate.addEventListener('click',()=>{
    if(generate.disabled)return;
    try{input.value=String(secureDie(10));input.dataset.hmkAutoDice=input.value;
@@ -285,7 +289,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   const active= pendingPrimary?primary:pendingWill?will:pendingDie?.input||null;
   for(const [field,needed,accepted] of [[primary,primaryNeeded,state.primary],[will,willNeeded,state.will]]){
    const label=field.closest('label');const current=field===active,done=needed&&accepted===field.value&&valid(field,100);
-   label.hidden=!needed;label.classList.toggle('hmk-simple-current-93915',current);
+   label.hidden=!needed;label.classList.toggle('hmk-simple-current-93915',current&&rollingStarted);
    label.classList.toggle('hmk-simple-done-93915',done);
    field.readOnly=!current;field.disabled=!needed;
    const generate=field.nextElementSibling;
@@ -294,7 +298,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
    if(accept){accept.hidden=!needed;accept.disabled=!current||!valid(field,100);}
   }
   for(const die of state.dice){const current=die.input===active,done=die.accepted===die.input.value&&valid(die.input,10);
-   die.label.classList.toggle('hmk-simple-current-93915',current);die.label.classList.toggle('hmk-simple-done-93915',done);
+   die.label.classList.toggle('hmk-simple-current-93915',current&&rollingStarted);die.label.classList.toggle('hmk-simple-done-93915',done);
    die.input.readOnly=!current;die.generate.disabled=!current;die.accept.disabled=!current||!valid(die.input,10);
   }
   const ready=!active&&count!==null&&(!primaryNeeded||!!p)&&(!willNeeded||state.will===will.value);
@@ -305,15 +309,9 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
    form.__hmkSpecialDieSources93917=state.dice.map(d=>({faces:10,value:Number(d.accepted),source:d.source}));
   }else {raw.value='';delete raw.dataset.hmkAutoDice;form.__hmkSpecialDieSources93917=[];}
   reset.hidden=!(state.primary||state.will||state.dice.some(d=>d.accepted!==null));
-  heading.textContent=active?'ČERVENÝ AKTIVNÍ HOD · '+
-   (active===primary?'primární Ritual / Trance d100':active===will?'následný Will d100':
-    ('Secondary d10 '+(state.dice.indexOf(pendingDie)+1)+'/'+state.dice.length))+
-   ' · Generovat nebo zadat hodnotu → Vložit hodnotu.':
-   state.previewError?'Primární hod není pravidlově ověřitelný: '+state.previewError:
-   count===null?'Nejdřív potvrďte primární hod / odchylku MOR; počet d10 nelze odhadnout.':
+  heading.textContent=state.previewError?'Primární hod není pravidlově ověřitelný: '+state.previewError:
    ready?(count?'Všechny povinné kostky jsou jednotlivě potvrzeny.':'Výsledek primárního hodu nevyžaduje žádné další d10.'):
-   'Potvrďte předepsané hody před uložením.';
-  if(state.previewError&&active===primary)heading.textContent+=' Ověření: '+state.previewError;
+   !active&&count===null?'Uveďte odchylku MOR, aby se určil počet d10.':'';
  }
  function addAccept(field){
   const label=field.closest('label');const button=document.createElement('button');button.type='button';
@@ -330,17 +328,20 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
    if(next)next.focus({preventScroll:true});
   });
   field.addEventListener('input',()=>{
+   rollingStarted=true;
    if(field===primary&&state.primary!==field.value){state.primary=null;state.will=null;wipeDice();}
    if(field===will&&state.will!==field.value){state.will=null;wipeDice();}
    refresh();
   });
  }
  addAccept(primary);addAccept(will);
- reset.addEventListener('click',()=>{resetAll();refresh();const first=form.querySelector('.hmk-simple-current-93915 input');first?.focus({preventScroll:true});});
+ reset.addEventListener('click',()=>{resetAll();rollingStarted=true;refresh();const first=form.querySelector('.hmk-simple-current-93915 input');first?.focus({preventScroll:true});});
  form.addEventListener('change',event=>{
   if(event.target===primary||event.target===will||event.target.matches('[data-hmk-special-dice-93917]')||
    event.target.name?.startsWith('specialDieStep'))return;
-  if(['specialRoutine','specialPriest','specialRitual'].includes(event.target.name))resetAll();
+  if(['specialRoutine','specialPriest','specialRitual'].includes(event.target.name)){
+   rollingStarted=false;resetAll();
+  }
   else if(['specialStyle','specialOutsider','moralityDifference'].includes(event.target.name))wipeDice();
   queueMicrotask(refresh);
  });
@@ -348,7 +349,8 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   if(event.target!==form)return;
   refresh();
   if(!state.complete){event.preventDefault();event.stopImmediatePropagation();
-   heading.textContent='Uložení pozastaveno: nejprve potvrďte červený povinný hod.';
+   rollingStarted=true;refresh();
+   heading.textContent='Nejprve potvrďte povinný hod.';
    form.querySelector('.hmk-simple-current-93915 input')?.focus({preventScroll:true});}
  };
  window.addEventListener('submit',submitGate,true);
