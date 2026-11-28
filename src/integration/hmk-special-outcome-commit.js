@@ -7,7 +7,7 @@ import {initialCombatState,applyConfirmedFatigue,validateCombatState} from './pe
 import {campaignKey} from './hmk-calendar-multi-campaign.js';
 import {DAY_MINUTES,anchorCampaignOrigin} from './hmk-campaign-calendar.js';
 import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.179';
-import {resolveSpecialSR,specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
+import {resolveSpecialSR,specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.185';
 import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.182';
 import {successLevel} from '../rules/tests.js';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
@@ -133,6 +133,7 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
    ensure(checked.renewedFaith===outcome.renewedFaith,'Renewed Faith musí odpovídat hodům tohoto účastníka.');
   }
  }
+ ensure(id!=='fatigue-sleep','Zapište celé období v Nebezpečí → Nedostatek spánku, kde se současně vyhodnotí Psyche Stress.');
  if(outcome.kind==='fatigue'||outcome.kind==='recovery'){
   ensure(!actor.hmk.injuries?.length||actor.hmk.healthState,'Starší rány nejsou převedeny do Combat State');
   const state=h.healthState??initialCombatState();

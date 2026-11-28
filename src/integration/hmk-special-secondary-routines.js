@@ -11,8 +11,8 @@ export const SPECIAL_SECONDARY_ROLLS=Object.freeze([
  {id:'fatigue-full-run',family:'fatigue',movementMinutes:5,name:'Běh (Full Move) – 5 minut',page:176,skill:'Endurance',base:'PF',period:'5 minut'},
  {id:'fatigue-sprint',family:'fatigue',movementMinutes:0,name:'Sprint (Double Move) – 5 sekund',page:176,skill:'Endurance',base:'PF',period:'5 sekund'},
  {id:'fatigue-swimming',family:'fatigue',movementMinutes:1,name:'Plavání – 1 minuta',page:176,skill:'Endurance',base:'PF',period:'1 minuta'},
- {id:'fatigue-astral',family:'fatigue',name:'Návrat z astrální cesty',page:176,skill:'Endurance',base:'variable',period:'při návratu',description:'Weariness 0–20 určuje konkrétní astrální sekvence; úspěch END SR sníží přírůstek o 5.'},
- {id:'fatigue-summoning',family:'fatigue',name:'Summoning – únava po kouzlu',page:176,skill:'Endurance',base:'variable',period:'za kouzlo',description:'Weariness 5–20 dle konkrétního kouzla; úspěch END SR sníží o 5.'},
+ {id:'fatigue-astral',family:'fatigue',name:'Návrat z astrální cesty',page:176,skill:'Endurance',base:'variable',minBase:0,maxBase:20,period:'při návratu',description:'Weariness 0–20 určuje konkrétní astrální sekvence; úspěch END SR sníží přírůstek o 5.'},
+ {id:'fatigue-summoning',family:'fatigue',name:'Summoning – únava po kouzlu',page:176,skill:'Endurance',base:'variable',minBase:5,maxBase:20,period:'za kouzlo',description:'Weariness 5–20 dle konkrétního kouzla; úspěch END SR sníží o 5.'},
  {id:'fatigue-sleep',family:'fatigue',name:'Spánková deprivace – 24 hodin',page:176,skill:'Endurance',base:15,period:'24 hodin',description:'END SR snižuje 15 weariness o 5, nepopírá účinek spánkové deprivace.'},
  {id:'fatigue-slow-swim',family:'fatigue',movementMinutes:60,name:'Pomalé plavání – 1 hodina',page:176,skill:'Endurance',base:5,period:'1 hodina'},
  {id:'fatigue-walk',family:'fatigue',movementMinutes:240,name:'Chůze / trekking – 4 hodiny',page:149,skill:'Endurance',base:5,period:'4 hodiny (1 watch)'},
@@ -44,7 +44,9 @@ export function resolveSpecialSR({routine,secondaryML,rolls,stars=0,baseFatigue=
  const tn=index+adjust,successes=rolls.filter(n=>n<=tn).length;
  if(routine.family==='fatigue'){
   const base=routine.base==='PF'||routine.base==='variable'?baseFatigue:routine.base;
-  if(!Number.isSafeInteger(base)||base<0||base>500||base%5!==0)throw Error('Nelze doložit únavu za dané období');
+  if(!Number.isSafeInteger(base)||base<(routine.minBase??0)||base>(routine.maxBase??500)||base%5!==0)
+   throw Error(routine.base==='variable'?'Únava před hodem musí být '+routine.minBase+'–'+routine.maxBase+' v krocích po 5.':
+    'Nelze doložit únavu za dané období');
   if(rolls.length!==1)throw Error('Únava vyžaduje jediný END SR za období');
   return {kind:'fatigue',tn,index,rolls,successes,base,accrual:Math.max(0,base-(successes?5:0)),reduction:successes?Math.min(5,base):0};
  }
