@@ -1,4 +1,4 @@
-import {isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=93.988';
+import {isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.202';
 
 const woundCareKinds=new Set(['treatment','frost-amputation','healing','infection','grim','bleeding','injury-morale','injury-mishap']);
 const shockKinds=new Set(['weather-shock','shock-followup','blood-shock']);
@@ -6,6 +6,7 @@ const bloodEvents=new Set(['travel-blood-loss','travel-blood-stoppage','blood-lo
 
 export function noncombatHealthDestination(event,state){
  const kind=event?.kind;
+ if(kind==='asphyxia'&&state?.asphyxiaComaPending?.active)return true;
  if(['weather-shock','weather-course','weather-skin','weather-onset','concurrent-treatment'].includes(kind))return true;
  const woundCare=woundCareKinds.has(kind),shock=shockKinds.has(kind),trauma=kind==='extended-shock'||kind==='coma';
  if(!(woundCare||shock||trauma||kind==='blood-loss'))return false;

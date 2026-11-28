@@ -3,8 +3,8 @@
  * actual impairment but does not own its original Weather tests or treatment.
  * HMK v1.2 pp. 167–170, 177–182, 185.
  */
-export const MEDICAL_ORIGIN=Object.freeze({WEATHER:'travel-weather',TRAVEL:'travel-accident',FALL:'skill-fall',ALCHEMY:'alchemy-dissolution',COMBAT:'combat',GM:'gm-confirmed'});
-export const isNoncombatMedicalOrigin=origin=>origin===MEDICAL_ORIGIN.WEATHER||origin===MEDICAL_ORIGIN.TRAVEL||origin===MEDICAL_ORIGIN.FALL||origin===MEDICAL_ORIGIN.ALCHEMY||origin===MEDICAL_ORIGIN.GM||origin==='gm-health';
+export const MEDICAL_ORIGIN=Object.freeze({WEATHER:'travel-weather',TRAVEL:'travel-accident',FALL:'skill-fall',ALCHEMY:'alchemy-dissolution',ASPHYXIA:'swimming-asphyxia',COMBAT:'combat',GM:'gm-confirmed'});
+export const isNoncombatMedicalOrigin=origin=>origin===MEDICAL_ORIGIN.WEATHER||origin===MEDICAL_ORIGIN.TRAVEL||origin===MEDICAL_ORIGIN.FALL||origin===MEDICAL_ORIGIN.ALCHEMY||origin===MEDICAL_ORIGIN.ASPHYXIA||origin===MEDICAL_ORIGIN.GM||origin==='gm-health';
 
 // Older alchemy saves recorded the real minute and Aural anchor already, but
 // the pending Shock roll was untagged. Only recover a directly witnessed origin.

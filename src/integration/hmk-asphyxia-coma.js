@@ -36,7 +36,9 @@ export function resolvePendingAsphyxiaComa({state,round,eventId,initialComaHR,fi
  assert(s.events.some(e=>e.id===pending.sourceEventId&&
  (e.type==='mundane-smoke-asphyxia-complete'||e.type==='skill-swimming-consequence')),
   'Chybí autoritativní původní Asphyxia CF událost');
- s.coma={active:true,hr:initialComaHR,elapsedDays:0,nextCourseDays:firstCourseD10};
+ const dated=s.extendedShock.domain?{domain:s.extendedShock.domain,sourceId:s.extendedShock.sourceId,
+  originMinute:s.extendedShock.originMinute}:{};
+ s.coma={active:true,hr:initialComaHR,elapsedDays:0,nextCourseDays:firstCourseD10,...dated};
  s.asphyxiaComaPending=null;s.lastRound=round;
  const proof={sourceEventId:pending.sourceEventId,sourceKind:pending.sourceKind,
   actualEnduranceD100:pending.enduranceD100,actualEnduranceEML:pending.enduranceEML,

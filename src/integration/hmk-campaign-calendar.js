@@ -1,6 +1,6 @@
 import {deceasedCalendarActors} from './hmk-calendar-deceased.js';
-import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.110';
-import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock} from './hmk-medical-origin.js?v=93.988';
+import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.202';
+import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock} from './hmk-medical-origin.js?v=94.202';
 import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentProceduresAppendOnly,concurrentTreatmentBlockers,concurrentTreatmentBlockerText} from './hmk-concurrent-procedures.js';
 /**
  * HMK v1.2 p.178–182: absolute campaign-time *evidence*, not an alternative
@@ -238,12 +238,12 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
      kind:'weather-shock',sourceId:q.sourceId,
      description:q.phase==='after-all-bleeding-stopped'?'Blood Loss Shock Reroll – ihned po zastavení všech Bleederů':q.domain==='gm-health'?(q.kind==='UNC'?'GM Shock Reroll – po 10 skutečných minutách':'GM Shock Reroll – po následující skutečné akci'):
       (q.domain===MEDICAL_ORIGIN.ALCHEMY?'Alchemy · zotavení ze '+q.kind+' po Crucial Dissolution':
-       q.domain==='skill-fall'?'Shock Reroll po pádu':'Cestovní Shock Reroll')+(q.kind==='UNC'?' – po 10 minutách':(q.domain===MEDICAL_ORIGIN.ALCHEMY&&q.kind==='INC'?' – GM potvrdí konec příštího tahu':' – GM potvrdí další skutečnou akci')),
+       q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení':q.domain==='skill-fall'?'Shock Reroll po pádu':'Cestovní Shock Reroll')+(q.kind==='UNC'?' – po 10 minutách':(q.domain===MEDICAL_ORIGIN.ALCHEMY&&q.kind==='INC'?' – GM potvrdí konec příštího tahu':' – GM potvrdí další skutečnou akci')),
      minute:dueMinute,anchorMinute:q.originMinute,status:dueMinute<=clock.minute?'due':'future'});
    }
   }else if(pendingReroll)unknown.push({characterId:c.id,name:c.name,kind:'shock-followup',
    description:'Povinný Shock Reroll v bojové časové ose',reason:'Před posunem času dokončete Shock Follow-up'});
-  if(s.extendedShock){add(c,'extended-shock','Extended Shock Course (4 h)',s.extendedShock.elapsedHours+4,null,'hours',isNoncombatMedicalOrigin(s.extendedShock.domain)?{route:'hazards',originDomain:s.extendedShock.domain}:{});}
+  if(s.extendedShock&&!s.asphyxiaComaPending){add(c,'extended-shock','Extended Shock Course (4 h)',s.extendedShock.elapsedHours+4,null,'hours',isNoncombatMedicalOrigin(s.extendedShock.domain)?{route:'hazards',originDomain:s.extendedShock.domain}:{});}
   if(s.coma?.active&&s.coma.nextCourseDays!=null){add(c,'coma','Coma Course (d10 dní)',s.coma.elapsedDays+s.coma.nextCourseDays,null,'days',isNoncombatMedicalOrigin(s.coma.domain)?{route:'hazards',originDomain:s.coma.domain}:{});}
   // Each independent immersion retains its own witnessed due time. Neither
   // the primary Extended Shock nor another patient's Calendar is replaced.

@@ -6,6 +6,7 @@ import {resolveCombatantLoad} from './combatant-load.js';
 import {availableMasteries} from './hmk-skill-test-engine.js';
 import {validateCombatState,combatFatigueTotals} from './persistent-combat-state.js';
 import {asphyxiaCapacity,asphyxiaDeathCountdown,asphyxiaAfterRelease} from '../rules/ailments.js';
+import {MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.202';
 import {markPendingAsphyxiaComa} from './hmk-asphyxia-coma.js';
 import {successLevel,successValue,SL,indexOf} from '../rules/tests.js';
 import {applyAggravationShockSR,aggravationChecksForAction} from '../rules/healing.js';
@@ -30,27 +31,33 @@ function base(state,actor,sourceId,round,kind,gmConfirmed){
  return {id,state:structuredClone(state)};
 }
 const append=(s,id,round,type,details)=>{s.events.push({id,type,round,details});s.lastRound=round;validateCombatState(s);return s};
-/** Re-evaluates the *same original physical d100* using the p.86 swimming ENC.
- * Clothing allowance is an explicit witnessed choice: no undocumented wet mass is guessed.
- * All other original modifiers remain, using its recorded unclamped rawEML.
- */
-export function previewSwimmingDanger({actor,inventory,original,water='inland',windForce=0,soakedClothingENC=null}={}){
- req(actor?.id&&Array.isArray(inventory)&&original&&integer(original.roll,1,100)&&
-  integer(original.rawEML,-1000,1000)&&integer(original.ml,1,1000),'Chybí původní fyzický Swimming d100 a raw EML');
- req(Object.hasOwn(seas,water)&&integer(windForce,0,4),'Neznámá voda nebo vítr');
+/** HMK 86: test wet ENC before any d100 is offered. */
+export function swimmingLoadContext({actor,inventory,ordinaryRawEML,soakedClothingENC}={}){
+ req(integer(ordinaryRawEML,-1000,1000),'Chybí neomezené EML před Swimming ENC.');
  req([0,10,20].includes(soakedClothingENC),'GM musí doložit zvláštní ENC mokrého oděvu 0 / 10 / 20');
  const load=resolveCombatantLoad({character:actor,inventory});
  req(load.encReady&&load.bulkReady&&load.ready&&!load.prohibitedOutfit&&Number.isInteger(load.baseENC)&&
   Number.isInteger(load.modifiedENC),'Pro Swimming nelze určit přesné ENC: ověřte vrstvy a váhu');
- const swimmerENC=Math.max(0,load.baseENC*4+soakedClothingENC+load.strengthModifier);
- const swimRawEML=original.rawEML+load.modifiedENC-swimmerENC;
- // p.86: Swimming EML below zero means automatic sinking, even without a d100.
- const automaticSink=swimRawEML<0;
- const sl=automaticSink?null:successLevel(original.roll,swimRawEML);
- const actualSV=automaticSink?null:successValue({ml:original.ml,sl,extra:original.svExtra??0});
+ const swimmingENC=Math.max(0,load.baseENC*4+soakedClothingENC+load.strengthModifier);
+ const swimRawEML=ordinaryRawEML+load.modifiedENC-swimmingENC;
+ return {ordinaryRawEML,swimRawEML,ordinaryENC:load.modifiedENC,swimmingENC,baseENC:load.baseENC,
+  soakedClothingENC,automaticSink:swimRawEML<0};
+}
+/** A new Swimming test carries the wet ENC witnessed before the roll. Older
+ * receipts still use the original dry-to-wet evaluation path. */
+export function previewSwimmingDanger({actor,inventory,original,water='inland',windForce=0,soakedClothingENC=null}={}){
+ req(actor?.id&&Array.isArray(inventory)&&integer(original?.ml,1,1000),'Chybí původní Swimming ML a EML');
+ req(Object.hasOwn(seas,water)&&integer(windForce,0,4),'Neznámá voda nebo vítr');
+ const context=original.swimmingTest??swimmingLoadContext({actor,inventory,ordinaryRawEML:original.rawEML,soakedClothingENC});
+ const {swimRawEML,automaticSink}=context;
+ req(original.swimmingTest&&automaticSink?original.roll===null:integer(original.roll,1,100),
+  'Swimming vyžaduje doložené automatické potopení bez hodu, nebo původní fyzický d100.');
+ const sl=automaticSink?null:original.swimmingTest?original.sl:successLevel(original.roll,swimRawEML);
+ req(automaticSink||integer(sl,SL.CF,SL.CS),'Chybí potvrzený výsledek Swimming.');
+ const actualSV=automaticSink?null:original.swimmingTest?original.sv:successValue({ml:original.ml,sl,extra:original.svExtra??0});
+ req(automaticSink||Number.isSafeInteger(actualSV),'Chybí potvrzené Swimming SV.');
  const adjustedSV=automaticSink?null:actualSV+seas[water][windForce];
- return {sourcePage:86,swimRawEML,ordinaryRawEML:original.rawEML,ordinaryENC:load.modifiedENC,
-  swimmingENC:swimmerENC,baseENC:load.baseENC,soakedClothingENC,water,windForce,
+ return {sourcePage:86,...context,water,windForce,
   actualSV,adjustedSV,level:sl===null?'automatic-sink':outcomes[sl],automaticSink,
   sinks:automaticSink||adjustedSV<0,treads:!automaticSink&&adjustedSV===0,
   swimFeet:automaticSink||adjustedSV<=0?0:adjustedSV>=10?300:[0,80,100,120,140,160,180,200,230,260][adjustedSV]};
@@ -71,7 +78,7 @@ export function swimmingMinutePlan(swim,{pace,previousSlowMinutes=0}={}){
  */
 export function prepareSwimmingConsequence({actor,inventory,state,sourceId,round=1,original,water,windForce,
  soakedClothingENC,roundsWithoutAir=0,rescued=true,willD100=null,deathD10=null,
- enduranceD100=null,pace=null,previousSlowMinutes=0,fatigueD10=null,fatigueOrigin=null,adjustMovementFatigue=null,airtap=null,gmConfirmed=false}={}){
+ enduranceD100=null,pace=null,previousSlowMinutes=0,fatigueD10=null,fatigueOrigin=null,adjustMovementFatigue=null,airtap=null,originMinute=null,gmConfirmed=false}={}){
  const {id,state:s}=base(state,actor,sourceId,round,'swimming',gmConfirmed);
  const swim=previewSwimmingDanger({actor,inventory,original,water,windForce,soakedClothingENC});
  req(integer(roundsWithoutAir,0,20000),'Doba bez vzduchu musí být doložena v pětisekundových kolech');
@@ -129,6 +136,11 @@ export function prepareSwimmingConsequence({actor,inventory,state,sourceId,round
    req(rescued===true,'Potopení stále pokračuje; nelze uzavřít bez skutečného vynoření');
    asphyxia='rescued-conscious';
   }
+ }
+ if(integer(originMinute,0,1e9)){
+  const origin={domain:MEDICAL_ORIGIN.ASPHYXIA,sourceId:id,originMinute};
+  if(asphyxia==='stunned')Object.assign(s.shockFollowup,origin);
+  if(['extended-shock','coma-pending-gm-initial-hr'].includes(asphyxia))Object.assign(s.extendedShock,origin);
  }
  if(winded)s.fatigue.windedness+=winded;
  if(plan?.pace==='slow')s.fatigue.weariness+=added;

@@ -64,7 +64,7 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.200';
+import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.202';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -88,7 +88,7 @@ import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingF
 import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.118';
 import {prepareSkillPhysicalInjury} from './src/integration/hmk-skill-physical-consequences.js?v=94.118';
 import {accidentAgilityML93864,inspectAccidentAgility93864,validateAccidentAgilityStage93864,ACCIDENT_AGILITY_STAGE_FORMAT_93864} from './src/integration/hmk-accident-agility-gate-93864.js';
-import {swimmingMinutePlan,previewSwimmingDanger,prepareSwimmingConsequence,prepareSeriousInjuryAggravation} from './src/integration/hmk-skill-environment-consequences.js?v=94.201';
+import {swimmingLoadContext,swimmingMinutePlan,previewSwimmingDanger,prepareSwimmingConsequence,prepareSeriousInjuryAggravation} from './src/integration/hmk-skill-environment-consequences.js?v=94.202';
 import {asphyxiaCapacity,asphyxiaDeathCountdown} from './src/rules/ailments.js';
 import {successValue as swimmingWillSuccessValue} from './src/rules/tests.js';
 import {prepareTrekkingWeatherTest,startTrekkingWeatherExposureTreatment,advanceTrekkingWeatherExposure,resolveBalmExposureRecovery,resolveBalmTraumaCourse,resolveBalmBloodLossRecovery,resolveBalmInjuryRecovery,knowsExposureBalm} from './src/integration/hmk-weather-hazard-aftermath.js?v=94.160';
@@ -240,7 +240,7 @@ import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/in
 import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
-import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.110';
+import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.202';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
 import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.199';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
@@ -357,7 +357,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.136';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.199';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.202';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -375,7 +375,7 @@ import {bloodCohortRef,validateGuidedBloodCohort} from './src/integration/hmk-gu
 import {guidedMoraleReactionReadiness,resolveGuidedMoraleReaction} from './src/integration/hmk-guided-morale-reaction.js';
 import {guidedRallyReadiness,resolveGuidedRally,resolveGuidedRallyReaction} from './src/integration/hmk-guided-rally.js';
 import {registerGuidedCohesion,groupCohesionDue,assessGuidedCohesion,recordGuidedFunctionalVanquished} from './src/integration/hmk-guided-group-cohesion.js';
-import {recordConfirmedSurrenderRelease} from './src/integration/persistent-combat-state.js?v=94.158';
+import {recordConfirmedSurrenderRelease} from './src/integration/persistent-combat-state.js?v=94.202';
 import {SPECIAL_MORALE_KINDS,registerSpecialMorale,dueSpecialMorale,resolveSpecialMorale} from './src/integration/hmk-guided-special-morale.js';
 import {createGuidedAttackJourney,guidedAttackRequirement,submitGuidedAttackDie,chooseGuidedAttack,submitGuidedAttackFact,advanceGuidedAttack,completeGuidedAttack} from './src/integration/hmk-guided-attack-journey.js';
 import {createGuidedMeleeMishapFollowup,guidedMeleeMishapFollowupRequirement,chooseGuidedMeleeMishapTechnique,submitGuidedMeleeMishapDie,advanceGuidedMeleeMishapFollowup,completeGuidedMeleeMishapFollowup} from './src/integration/hmk-guided-melee-mishap-followup.js';
@@ -396,17 +396,17 @@ import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chro
 import {SL,successLevel} from './src/rules/tests.js';
 import {createLiveGuidedMelee,createLiveGuidedMissile,createLiveGuidedDeadlyMelee} from './src/integration/hmk-guided-live-attack-inputs.js';
 import {verifiedDeadlyHelplessReason} from './src/integration/hmk-deadly-attack.js';
-import {resolvePendingAsphyxiaComa} from './src/integration/hmk-asphyxia-coma.js';
+import {resolvePendingAsphyxiaComa} from './src/integration/hmk-asphyxia-coma.js?v=94.202';
 import {markDeadlyAimStart,verifiedDeadlyAim} from './src/integration/hmk-deadly-aim.js';
 import {applyConfirmedWeaponWQ,applyConfirmedAreaStrike,applyConfirmedMountedControl,applyConfirmedMountedCharge} from './src/integration/hmk-combat-aftereffects.js';
 import {qualityImpactPenalty} from './src/rules/weapon-damage.js';
 import {riderImpactAtRound} from './src/rules/mounted.js';
-import {medicalOriginOfWound,medicalWounds,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,verifiedAlchemyComa} from './src/integration/hmk-medical-origin.js?v=93.988';
+import {medicalOriginOfWound,medicalWounds,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,verifiedAlchemyComa} from './src/integration/hmk-medical-origin.js?v=94.202';
 import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOverrideEvidence} from './src/integration/hmk-gm-health-override.js?v=94.116';
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
 import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js';
 import {activeFearSources} from './src/integration/hmk-concurrent-fear.js';
-import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.158';
+import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.202';
 // v60: Bundled domain contract constructors; the 3-file deployment is self-contained.
 /** HMK domain contracts. Runtime objects are plain JSON-serialisable data. */
 const SCHEMA_VERSION = 1;
@@ -434,7 +434,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.201';
+const APP_VERSION='94.202';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -15166,6 +15166,7 @@ document.addEventListener('click',e=>{
  const info=document.createElement('p');info.className='tiny muted';info.textContent='Pouhý výběr a otevření nic neukládá. Proveďte skutečný hod a potvrďte příslušné tlačítko ve formuláři.';
  display.append(caption,info,form);
  form.hidden=false;
+ if(form.matches('[data-skill-swimming-aftermath]'))hmkGuideSwimmingAftermath(form);
 },true);
 
 let npcShelterBootstrapAttempt93802=null;
@@ -15656,12 +15657,31 @@ function skillHasLinkedWorkflow972(){
  return !!(episodeOpenActorRequest(selected)||pendingTrekHandoff||pendingTrackingAwarenessId||
   pendingStableAnimalcraftId||pendingCalendarGMTest);
 }
+function isSwimmingSV(form){
+ return form?.id==='skill-value-form'&&form.elements.namedItem('primary')?.value==='Swimming'&&!skillHasLinkedWorkflow972();
+}
+function swimmingSVContext(form,actor,mastery,ctx,secs){
+ const wet=form.elements.namedItem('swimmingWetENC').value;
+ if(wet==='')throw Error('Vyberte skutečně mokrý oděv před hodem Swimming.');
+ mastery??=skillActorMastery(actor,'Swimming');
+ ctx??=skillAutoFor(actor,'Swimming',form,'A');
+ secs??=hskValidatedSecondaries(actor,hskFields(form,'A'));
+ const helpers=hskSVHelpers93818(form,'Swimming');
+ const assistance=Math.min(10,helpers.filter(x=>x.mastery.ml*2>=mastery.ml).reduce((sum,x)=>sum+x.mastery.index,0));
+ const ordinaryRawEML=mastery.ml+ctx.condition.modifier+ctx.trauma.modifier+hskGMModifier(form,'A')+
+  secs.reduce((sum,x)=>sum+x.modifier,0)+assistance;
+ return swimmingLoadContext({actor,inventory:data.inventory,ordinaryRawEML,soakedClothingENC:Number(wet)});
+}
 function skillPrimaryNeedsNoDie950(form,name){
  if(!['skill-value-form','skill-secondary-form','skill-assistance-form'].includes(form.id))return false;
  const side=name==='rollB'?'B':'A';
  const actor=side==='B'?character(form.elements.namedItem('opponentId')?.value):character(selected);
  const skill=form.elements.namedItem(side==='B'?'opponentSkill':'primary')?.value;
  if(!actor||!skill)return false;
+ if(side==='A'&&isSwimmingSV(form)){
+  try{if(swimmingSVContext(form,actor).automaticSink)return true;}
+  catch{return true;}
+ }
  try{
   const {condition,trauma}=skillAutoFor(actor,skill,form,side);
   return !!(condition?.deafnessForcedCF||trauma?.injury?.forcedCF);
@@ -15699,6 +15719,7 @@ function hskVerdictSide(label,who,result,sr,range=null){
 }
 function hskResultRichHTML(proof,body){
  if(!proof)return '<p>'+esc(body)+'</p>';
+ if(proof.a?.swimmingTest?.automaticSink)return '<section class="hsk-verdict"><h3>Automatické potopení · HMK 86</h3><p>'+esc(body)+'</p></section>';
  if(proof.type==='special-secondary-roll')return '<section class="hsk-verdict"><h3>'+esc(proof.routineName)+'</h3><div class="hsk-verdict-grid">'+
   hskVerdictMetric('Zdroj HMK','str. '+proof.page)+
   (proof.routineId==='astral-recovery'&&proof.primaryResult?
@@ -16257,17 +16278,18 @@ function hskSkillPhysicalImpactForm(entry){
 function hskSkillEnvironmentFollowup(entry){
  const proof=entry?.skillTestProof,primary=proof?.a||proof?.result;
  const skill=proof?.skills?.[0]||proof?.skill;
- if(skill!=='Swimming'||!primary||!Number.isInteger(primary.roll)||!Number.isInteger(primary.rawEML)||
+ if(skill!=='Swimming'||!primary||(!Number.isInteger(primary.roll)&&!primary.swimmingTest?.automaticSink)||!Number.isInteger(primary.rawEML)||
   !['secondary-mastery-value-test','secondary-mastery-test','assistance-success-test'].includes(proof.type))return '';
  if(data.journal.some(x=>x.skillTestProof?.type==='skill-swimming-aftermath'&&x.skillTestProof.sourceId===entry.id))return '';
  return `<form class="hsk-climb-fall" data-skill-swimming-aftermath>
  <input type="hidden" name="sourceId" value="${esc(entry.id)}">
  <h4>Swimming · voda, vítr a Asphyxia · HMK str. 86, 183</h4>
- <p>Vezme se původní d100, avšak EML se přepočte se čtyřnásobným základním ENC a potvrzenou zátěží mokrého oděvu. Upravená SV určí, zda postava plave, šlape vodu nebo se potápí. Při utonutí se použije Will, doba bez vzduchu a případně Endurance / Shock Reroll. <strong>Nezadávej další Swimming d100.</strong></p>
+ <p>${primary.swimmingTest?.automaticSink?'Swimming EML je záporné a postava se potopila bez hodu. Zadejte skutečný průběh Asphyxia.':primary.swimmingTest?'Původní d100 už používá Swimming EML. Vyberte vodu a vítr, které upraví SV.':'Vezme se původní d100, avšak EML se přepočte se čtyřnásobným základním ENC a potvrzenou zátěží mokrého oděvu. Upravená SV určí, zda postava plave, šlape vodu nebo se potápí. Při utonutí se použije Will, doba bez vzduchu a případně Endurance / Shock Reroll. <strong>Nezadávej další Swimming d100.</strong>'}</p>
  <div class="field-grid">
  <label>Voda / vzdálenost od pobřeží<select name="water"><option value="inland">Vnitrozemí nebo do 1 league</option><option value="near">Otevřené moře 1–5 league</option><option value="mid">Otevřené moře 6–19 league</option><option value="far">Otevřené moře 20+ league</option></select></label>
  <label>Wind Force (0–4)<input type="number" name="windForce" min="0" max="4" value="0" required></label>
- <label>Mokrý oděv – Swimming ENC<select name="soakedClothingENC"><option value="">— GM musí potvrdit —</option><option value="0">0 · bez uvedeného oděvního kompletu</option><option value="10">10 · Clothing Suit</option><option value="20">20 · Heavy Clothing Suit</option></select></label>
+ ${primary.swimmingTest?`<input type="hidden" name="soakedClothingENC" value="${primary.swimmingTest.soakedClothingENC}">
+ <p>Mokrý oděv · ENC ${primary.swimmingTest.soakedClothingENC} z původního vyhodnocení.</p>`:`<label>Mokrý oděv – Swimming ENC<select name="soakedClothingENC"><option value="">— GM musí potvrdit —</option><option value="0">0 · bez uvedeného oděvního kompletu</option><option value="10">10 · Clothing Suit</option><option value="20">20 · Heavy Clothing Suit</option></select></label>`}
  <label data-swimming-stage="pace" hidden>Tempo plavání<select name="pace" disabled>
   <option value="">Vyberte tempo…</option><option value="fast">Rychlé · plná vzdálenost</option><option value="slow">Pomalé · poloviční vzdálenost</option></select></label>
  <label data-swimming-stage="swimFatigueD10" hidden>Endurance SR d10 · únava za plavání<span class="hmk-inline-die-controls">
@@ -17197,9 +17219,10 @@ function hskWeatherShockFollowup(actorId){
  const grim=state.events.some(e=>e.id===q.sourceId&&e.type==='grim-wound-shock');
  const alchemy=q.domain===MEDICAL_ORIGIN.ALCHEMY,alchemyComa=verifiedAlchemyComa(state,q);
  const alchemyInc=alchemy&&q.kind==='INC';
- const pages=alchemy?'169, 267':'169, 185';
- return `<section class="panel wide hmk-weather-shock-followup"><h3>${alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
- <p class="hc-hint">Samostatný Shock Reroll po ${alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
+ const asphyxia=q.domain===MEDICAL_ORIGIN.ASPHYXIA;
+ const pages=alchemy?'169, 267':asphyxia?'169, 183':'169, 185';
+ return `<section class="panel wide hmk-weather-shock-followup"><h3>${asphyxia?'Asphyxia':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
+ <p class="hc-hint">Samostatný Shock Reroll po ${asphyxia?'dušení':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
  <p>Shock ML ${esc(String(shockML??'nedoloženo'))} · Fatigue ${fatigue} · ${q.kind==='STN'?'bez dalšího −20':'−20 při INC/UNC'} · EML ${esc(String(Number.isInteger(shockML)?eml:'nedoloženo'))}</p>
  <form data-weather-shock-followup data-shock-eml="${esc(String(Number.isFinite(eml)?eml:''))}" data-shock-coma-ready="${(comaCause.ready||immersionComa||alchemyComa)&&canRoll?'yes':'no'}" data-shock-coma-mode="${immersionComa?'immersion':alchemyComa?'alchemy':'injury'}"><input type="hidden" name="sourceId" value="${esc(q.sourceId)}">
  <label>Skutečný Shock d100<input name="roll" type="number" min="1" max="100" required ${canRoll?'':'disabled title="Shock ještě není splatný nebo chybí ověřená ML"'}></label>
@@ -17850,12 +17873,13 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
    const selection=details?.querySelector('[name="specialRoutine"]');
    if(selection){selection.value=proof.routineId;hskSpecialRefresh(selection.form);}
   }
+  for(const swimForm of output.querySelectorAll('[data-skill-swimming-aftermath]'))hmkGuideSwimmingAftermath(swimForm);
   enrichAnimalTrainingForms(output);
   output.scrollIntoView({block:'nearest',behavior:'smooth'});
  }
  if(['success-value-test','success-value-specific','secondary-mastery-value-test'].includes(proof?.type)){
   const summary=document.getElementById('hsk-value-summary');if(summary){const r=proof.result;
-   summary.textContent='SV '+r.sv+' · '+r.svTier.label+' · '+(r.svTier.stars?'★'.repeat(Math.min(10,r.svTier.stars)):'—')+' · Success '+r.level;}}
+   summary.textContent=r.swimmingTest?.automaticSink?'Automatické potopení · EML '+r.eml+' · bez d100':'SV '+r.sv+' · '+r.svTier.label+' · '+(r.svTier.stars?'★'.repeat(Math.min(10,r.svTier.stars)):'—')+' · Success '+r.level;}}
  if(proof?.comparison?.persuasionTie&&view==='skills'){
   // HMK p.138: all persuasion ties, even F/F or CF/CF, must be broken.
   // The receipt has already been committed; re-render exposes the required
@@ -18823,7 +18847,7 @@ document.addEventListener('submit',event=>{
   const saved=data.journal.find(x=>x.id===sourceId),proof=saved?.skillTestProof;
   const actor=character(proof?.actorId),original=proof?.a||proof?.result;
   if(!actor||actor.id!==saved?.characterId||(proof.skills?.[0]||proof.skill)!=='Swimming'||
-   !original||!Number.isInteger(original.roll))throw Error('Chybí ověřený původní Swimming d100');
+   !original||(!Number.isInteger(original.roll)&&!original.swimmingTest?.automaticSink))throw Error('Chybí původní Swimming d100 nebo doložené automatické potopení');
   if(data.journal.some(x=>x.skillTestProof?.type==='skill-swimming-aftermath'&&x.skillTestProof.sourceId===sourceId))throw Error('Následek již byl zapsán');
   if(combatActorLocked93725(actor.id))throw Error('Stav účastníka boje patří do Combat pořadí');
   // Never evaluate a typed/generated but unconfirmed downstream die.
@@ -18843,7 +18867,7 @@ document.addEventListener('submit',event=>{
   const fatigueField=form.elements.namedItem('swimFatigueD10');
   const report=prepareSwimmingConsequence({actor,inventory:data.inventory,state:persistentStateOf(actor),sourceId,
    original,round:Math.max(1,combatClock.round||1,persistentStateOf(actor).lastRound||0),
-   pace,previousSlowMinutes:context.previousSlowMinutes,fatigueD10:opt('swimFatigueD10'),
+   originMinute:context.minute,pace,previousSlowMinutes:context.previousSlowMinutes,fatigueD10:opt('swimFatigueD10'),
    fatigueOrigin:fatigueField.disabled?null:fatigueField.dataset.hmkAutoDice===fatigueField.value?'software':'manual',
    adjustMovementFatigue:(amount,minutes)=>airtapPeriodFatigue(data.journal,data.campaignClock,actor,amount,minutes),
    water:field('water'),windForce:Number(field('windForce')),soakedClothingENC:Number(field('soakedClothingENC')),
@@ -18859,7 +18883,7 @@ document.addEventListener('submit',event=>{
   if(!mutate(()=>{if(data.journal.some(x=>x.skillTestProof?.type==='skill-swimming-aftermath'&&x.skillTestProof.sourceId===sourceId))throw Error('Duplicitní následek');
    synchronizeCombatInjuries(actor,report.state);
    data.journal.push({id:uuid(),characterId:actor.id,title:'Swimming / Asphyxia · HMK 86, 176, 183',
-    body:'Původní d100 '+original.roll+' · upravená SV '+(proofReport.swim.adjustedSV??'automatické potopení')+
+    body:(original.roll===null?'Automatické potopení bez d100':'Původní d100 '+original.roll+' · upravená SV '+(proofReport.swim.adjustedSV??'automatické potopení'))+
      ' · Swimming ENC '+proofReport.swim.swimmingENC+' · '+proofReport.asphyxia+
      ' · '+movement+fatigueSummary+(proofReport.swim.sinks?' · Windedness +'+proofReport.windednessAdded:''),
     calendarCampaignId:context.campaignId,campaignMinute:context.minute,createdAt:stamp(),
@@ -19146,7 +19170,7 @@ document.addEventListener('submit',event=>{
    synchronizeCombatInjuries(actor,result.state);
    logCalendarCombatResolution(actor,result.state,'weather-'+kind);
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:campaignKey(clock),
-    campaignMinute:clock.minute,createdAt:stamp(),title:(course.domain===MEDICAL_ORIGIN.ALCHEMY?'Alchemy · ':'Weather ')+kind+' Course · HMK 179',
+    campaignMinute:clock.minute,createdAt:stamp(),title:(course.domain===MEDICAL_ORIGIN.ASPHYXIA?'Asphyxia · ':course.domain===MEDICAL_ORIGIN.ALCHEMY?'Alchemy · ':'Weather ')+kind+' Course · HMK 179',
     body:'Zdroj '+sourceId+' · skutečný d100 '+roll+' · HR '+course.hr+' → '+(kind==='coma'?result.hr:result.nextHR),
     skillTestProof:{type:'weather-trauma-course',kind,sourceId,originalEventId:eventId,
      actorId:actor.id,roll,confirmedMinute:clock.minute}});
@@ -19449,7 +19473,7 @@ document.addEventListener('submit',event=>{
    if(data.campaignClock.minute!==clock.minute||campaignKey(data.campaignClock)!==campaignKey(clock))throw Error('Mezitím se změnil Kalendář');
    synchronizeCombatInjuries(actor,outcome.state);
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:campaignKey(clock),campaignMinute:clock.minute,
-    title:(alchemy?'Alchemy · zotavení ze '+q.kind+' · HMK 169, 267':q.domain==='gm-health'?'GM Shock Reroll · HMK 169':q.domain==='skill-fall'?'Shock Reroll po pádu · HMK 169':'Weather Shock Reroll · HMK 169, 185'),createdAt:stamp(),
+    title:(alchemy?'Alchemy · zotavení ze '+q.kind+' · HMK 169, 267':q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení · HMK 169, 183':q.domain==='gm-health'?'GM Shock Reroll · HMK 169':q.domain==='skill-fall'?'Shock Reroll po pádu · HMK 169':'Weather Shock Reroll · HMK 169, 185'),createdAt:stamp(),
     body:'Původní '+q.kind+' · ML '+ml+' · EML '+eml+' · d100 '+roll+' → '+sl+
      ' · nový Shock '+outcome.state.shock+'; žádný dodatečný posun Kalendáře.',
     skillTestProof:{type:'weather-shock-recovery',sourceId,originalEventId:id,actorId:actor.id,
@@ -20616,7 +20640,11 @@ function hskPreviewFor(form,person,field,side){
   const mastery=footpad?.modifier?footpadMastery(baseMastery,footpad):baseMastery;
   const helpers=form.id==='skill-assistance-form'?skillAssistantMLs(form,mastery.name):form.id==='skill-value-form'?hskSVHelpers93818(form,mastery.name):[];
   const assist=Math.min(10,helpers.filter(x=>x.mastery.ml*2>=mastery.ml).reduce((total,x)=>total+x.mastery.index,0));
-  node.innerHTML=hskTrace(person,mastery,ctx,secs,assist,hskGMModifier(form,side));
+  if(side==='A'&&isSwimmingSV(form)){
+   const swim=swimmingSVContext(form,person,mastery,ctx,secs);
+   node.textContent='Swimming ENC '+swim.swimmingENC+' · EML '+swim.swimRawEML+
+    (swim.automaticSink?' · Automatické potopení, bez d100.':' · Připraveno k hodu d100.');
+  }else node.innerHTML=hskTrace(person,mastery,ctx,secs,assist,hskGMModifier(form,side));
  }catch(err){node.innerHTML='<div class="hsk-calculation hsk-unready"><b>Pravidlová kontrola:</b> '+esc(err.message)+'<p class="tiny muted">Test není zrušen: lze vyřešit stav v inventáři, nebo doložit rozhodnutí GM pro chybějící hodnoty ENC / Bulk / PER. Nedoložený postih nelze automaticky považovat za nulu.</p></div>';}
 }
 /** A Charm test is NOT necessarily seduction: only the selected printed
@@ -20700,6 +20728,11 @@ function refreshSkillAutoPreview(form){
  if(form?.id==='skill-value-form')refreshEngineeringSecondary(form);
  if(!['skill-secondary-form','skill-value-form','skill-assistance-form'].includes(form?.id))return;
  const actor=character(selected);if(!actor)return;
+ const swimmingField=form.elements.namedItem('swimmingWetENC');
+ if(swimmingField){
+  swimmingField.disabled=!isSwimmingSV(form);
+  swimmingField.closest('label').hidden=swimmingField.disabled;
+ }
  for(const label of form.querySelectorAll('[data-medium-awareness-phase]')){
   const side=label.dataset.mediumAwarenessPhase;
   const skill=form.elements.namedItem(side==='A'?'primary':'opponentSkill')?.value??'';
@@ -21620,8 +21653,10 @@ function hskResolveSide({person,form,side,helpers=[]}){
   auralShockLevels:person.hmk?.arcane?.auralShockLevels??0,
   silenceConfirmed:false}):null;
  const effectiveMastery=footpad?footpadMastery(mastery,footpad):mastery;
+ const swim=side==='A'&&isSwimmingSV(form)?swimmingSVContext(form,person,mastery,ctx,secs):null;
  const resolved=skillResolvedResult({mastery:effectiveMastery,form,dieKey:'roll'+side,condition:ctx.condition,trauma:ctx.trauma,
-  secondaryMLs:secs.map(x=>x.ml),assistants:helpers.map(x=>x.mastery.ml),gmModifier:hskGMModifier(form,side)});
+  secondaryMLs:secs.map(x=>x.ml),assistants:helpers.map(x=>x.mastery.ml),gmModifier:hskGMModifier(form,side)+(swim?swim.ordinaryENC-swim.swimmingENC:0)});
+ if(swim)resolved.result.swimmingTest=swim;
  const die=resolved.die,raw=hskApplySRResult(resolved.result,sr);
  const erudition=data.campaignClock?eruditionSkillEvidence({journal:data.journal,campaignId:campaignKey(data.campaignClock),
   minute:data.campaignClock.minute,actorId:person.id,skill:info.primary,
@@ -21634,6 +21669,9 @@ function hskResolveSide({person,form,side,helpers=[]}){
  return {person,mastery,secs,ctx,die,result,sr,erudition,footpad,consequence,info,helpers,emlRange:criticalEMLRange(result,ctx)};
 }
 function hskResultText(side,{person,mastery,secs,ctx,die,result,sr}){
+ if(result.swimmingTest)return side+' · '+person.name+' / Swimming ML '+mastery.ml+
+  ' · mokré ENC '+result.swimmingTest.swimmingENC+' · EML '+result.eml+
+  '\nPrimární d100 ('+result.roll+') → '+result.level;
  const breakdown='ML '+mastery.ml+secs.map(x=>' '+hskSigned(x.modifier)+' '+x.name+(x.proxy?' ('+x.proxy.actorName+' ML '+x.ml+')':'')).join('')+
   ctx.breakdown.map(x=>' '+hskSigned(x.value)+' '+x.label).join('')+' '+hskSigned(Number.isSafeInteger(result.gmModifier)?result.gmModifier-ctx.modifier:0)+' GM situace';
  const warnings=(ctx.armourWarnings.length?'\nGM výbava: '+ctx.armourWarnings.join('; '):'')+(ctx.armourIsProvisional?'\nPŘEDBĚŽNÝ výsledek: '+ctx.provisionalArmour.join('; '):'');
@@ -21724,6 +21762,20 @@ document.addEventListener('submit',async event=>{
  const slot=form.id==='skill-value-form'?'hsk-result-value':form.id==='skill-assistance-form'?'hsk-result-assistance':'hsk-result-secondary';
  try{
   const actor=character(selected);if(!actor)throw Error('Postava není otevřená');
+  if(isSwimmingSV(form)){
+   const swim=swimmingSVContext(form,actor);
+   if(swim.automaticSink){
+    if(form.elements.namedItem('rollA').value)throw Error('Při záporném Swimming EML se d100 nehází.');
+    const mastery=skillActorMastery(actor,'Swimming');
+    const result={ml:mastery.ml,index:mastery.index,roll:null,rawEML:swim.swimRawEML,eml:swim.swimRawEML,
+     level:'automatic-sink',sv:null,svTier:{stars:0,label:'Automatické potopení'},swimmingTest:swim};
+    recordSkillEvidence('Swimming · automatické potopení',
+     'Swimming EML '+swim.swimRawEML+' po započtení mokrého ENC '+swim.swimmingENC+
+     '. Podle HMK 86 následuje potopení bez hodu d100.',
+     {type:'secondary-mastery-value-test',actorId:actor.id,skills:['Swimming'],a:result,result,rollOrigins:[]},slot);
+    return;
+   }
+  }
   if(form.id==='skill-assistance-form'){
    const v=Object.fromEntries(new FormData(form)),primary=skillActorMastery(actor,v.primary),helpers=skillAssistantMLs(form,v.primary);
    const checks=helpers.map(x=>({name:x.actor.name,ml:x.mastery.ml,index:x.mastery.index,eligible:x.mastery.ml*2>=primary.ml}));
@@ -24966,6 +25018,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
  let form=null;
  const s=actor.hmk?.healthState,attrs=actor.hmk?.attributes||{};
  switch(kind){
+ case 'asphyxia':form=document.querySelector('form[data-hmk-asphyxia-coma-ruling]');break;
  case 'injury-morale':{
   if(hskIsEnvironmentalWound(actor,sourceId)){form=q('form[data-weather-injury-morale]').find(f=>f.elements.namedItem('woundId')?.value===sourceId)||null;break;}
   // Calendar must open the AUTHORITATIVE sequential Combat executor. The
@@ -25173,7 +25226,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
   const weatherOnsetTarget=kind==='weather-onset'?(
    form.querySelector('input:is([name="d6_1"],[name="d6_2"],[name="d6_3"],[name="enduranceD100"]):not(:disabled):not([readonly])')||
    form.querySelector('button[type="submit"]:not(:disabled)')):null;
-  const rollInput=weatherOnsetTarget||(writingCritical?form.querySelector('[data-hmk-chain-value-93918]:not([disabled])'):null)||
+  const rollInput=(kind==='asphyxia'?form.elements.namedItem('initialHR'):null)||weatherOnsetTarget||(writingCritical?form.querySelector('[data-hmk-chain-value-93918]:not([disabled])'):null)||
    (careTarget?.type!=='hidden'?careTarget:null)||
    ((kind==='skill-critical'||kind==='skill-injury')?
     form.querySelector('select:is([name="activity"],[name="itemId"],[name="targetId"]):not([disabled]),input[name="impactDie"]:not([disabled])'):null)||
@@ -25200,7 +25253,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
   // Calendar/Travel rule links must land on the REAL original input and
   // visibly mark it, not merely open a whole module without a target.
-  if(['treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
+  if(['asphyxia','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
    for(const old of document.querySelectorAll('.hmk-medical-required-target'))old.classList.remove('hmk-medical-required-target');
    if(!rollInput.matches('[data-hmk-chain-value-93918]')&&
      !(weatherOnsetTarget===rollInput&&rollInput.closest('label')?.classList.contains('hmk-simple-current-93915')))

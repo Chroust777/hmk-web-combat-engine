@@ -1,4 +1,4 @@
-import {isNoncombatMedicalOrigin,verifiedAlchemyComa} from './hmk-medical-origin.js?v=93.988';
+import {isNoncombatMedicalOrigin,verifiedAlchemyComa} from './hmk-medical-origin.js?v=94.202';
 import {hasBraveFearSource} from './hmk-concurrent-fear.js';
 import {validateParallelColdShocks} from './hmk-parallel-cold-shock.js';
 /** HârnMaster: Roleplaying in the World of Kèthîra, printed pp.168–169, 176–178.
