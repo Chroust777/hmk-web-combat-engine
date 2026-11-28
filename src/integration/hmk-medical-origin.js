@@ -3,8 +3,8 @@
  * actual impairment but does not own its original Weather tests or treatment.
  * HMK v1.2 pp. 167–170, 177–182, 185.
  */
-export const MEDICAL_ORIGIN=Object.freeze({WEATHER:'travel-weather',TRAVEL:'travel-accident',FALL:'skill-fall',ALCHEMY:'alchemy-dissolution',ASPHYXIA:'swimming-asphyxia',COMBAT:'combat',GM:'gm-confirmed'});
-export const isNoncombatMedicalOrigin=origin=>origin===MEDICAL_ORIGIN.WEATHER||origin===MEDICAL_ORIGIN.TRAVEL||origin===MEDICAL_ORIGIN.FALL||origin===MEDICAL_ORIGIN.ALCHEMY||origin===MEDICAL_ORIGIN.ASPHYXIA||origin===MEDICAL_ORIGIN.GM||origin==='gm-health';
+export const MEDICAL_ORIGIN=Object.freeze({WEATHER:'travel-weather',TRAVEL:'travel-accident',FALL:'skill-fall',FISHING:'skill-fishing',ALCHEMY:'alchemy-dissolution',ASPHYXIA:'swimming-asphyxia',COMBAT:'combat',GM:'gm-confirmed'});
+export const isNoncombatMedicalOrigin=origin=>origin===MEDICAL_ORIGIN.WEATHER||origin===MEDICAL_ORIGIN.TRAVEL||origin===MEDICAL_ORIGIN.FALL||origin===MEDICAL_ORIGIN.FISHING||origin===MEDICAL_ORIGIN.ALCHEMY||origin===MEDICAL_ORIGIN.ASPHYXIA||origin===MEDICAL_ORIGIN.GM||origin==='gm-health';
 
 // Older alchemy saves recorded the real minute and Aural anchor already, but
 // the pending Shock roll was untagged. Only recover a directly witnessed origin.
@@ -39,13 +39,16 @@ export function medicalOriginOfWound(wound,events=[]){
  if(wound.originDomain===MEDICAL_ORIGIN.FALL&&original?.type==='skill-fall-injury'&&
   original.details?.domain===MEDICAL_ORIGIN.FALL&&original.details?.sourceId===original.id&&
   original.details?.woundId===wound.id)return MEDICAL_ORIGIN.FALL;
+ if(wound.originDomain===MEDICAL_ORIGIN.FISHING&&original?.type==='skill-fishing-injury'&&
+  original.id===`skill-injury:fishing-cf:${original.details?.sourceId}`&&
+  original.details?.domain===MEDICAL_ORIGIN.FISHING&&original.details?.woundId===wound.id)return MEDICAL_ORIGIN.FISHING;
  if(wound.originDomain===MEDICAL_ORIGIN.COMBAT&&original?.type==='confirmed-hit')return MEDICAL_ORIGIN.COMBAT;
  // The linked source event must precede the new wound; this also rejects cycles.
  if(wound.fromInfectedWoundId&&original?.type==='infection-amputation-treatment'&&
     original.details?.newWoundId===wound.id&&original.details?.woundId===wound.fromInfectedWoundId){
   const priorEvents=events.slice(0,events.indexOf(original));
   const source=priorEvents.find(e=>e.details?.woundId===wound.fromInfectedWoundId&&
-   ['gm-health-wound-create','travel-accident-injury','travel-weather-injury','skill-fall-injury'].includes(e.type));
+   ['gm-health-wound-create','travel-accident-injury','travel-weather-injury','skill-fall-injury','skill-fishing-injury'].includes(e.type));
   if(source)return medicalOriginOfWound({id:wound.fromInfectedWoundId,originEventId:source.id,originDomain:source.details.domain??
    (source.type==='gm-health-wound-create'?MEDICAL_ORIGIN.GM:undefined)},priorEvents);
  }

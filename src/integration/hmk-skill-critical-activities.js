@@ -62,6 +62,9 @@ export function criticalFollowupPlan(skill,activity,original,context){
  if(r.mode==='animal-training')return {...r,requiresRoll:false,detail:'HMK 65: již provedená Animal Training Routine (6 měsíců při ~1 hodině denně) s CF prodlužuje výcvik o skutečný d3 měsíců. Potvrďte zvíře, výcvik a fyzický d3; přesný den dokončení vyžaduje skutečný kalendářní plán.'};
  if(r.mode==='hazard')return {...r,requiresRoll:false,detail:'CF Trekking: vyhodnoťte Survival Hazard d10 (1–3 Equipment, 4–6 Accident, 7–10 Complication). Accident vyžaduje Agility test náhodně určené postavy a při neúspěchu skutečné zranění d6+4b.'};
  if(r.mode==='lock')return {...r,requiresRoll:false,detail:'CF: zámek se neotevře; další pokusy mají kumulativní postih −20 ML. Bez dalšího d100.'};
+ if(r.mode==='split-fishing')return {...r,requiresRoll:true,test:t,
+  detail:cf0?'Fishing CF0: test Dexterity. F poškodí nebo ztratí výbavu, CF vyvolá náhodné zranění d10e.':
+   'Fishing CF5: test Agility. F poškodí nebo ztratí výbavu, CF vyvolá náhodné zranění d10e.'};
  return {...r,requiresRoll:true,test:t,detail:t==='Fumble'?'Test Dexterity nebo doložené Legerdemain.':t==='Stumble'?'Test Agility nebo doložené Acrobatics.':`Následuje test ${t}.`};
 }
 export function criticalFollowupResult(plan,roll,eml){
@@ -76,7 +79,7 @@ export function criticalFollowupResult(plan,roll,eml){
  case 'acro-gymnastics':effect='Postava spadne prone.';break;
  case 'climb-easy':case 'climb-difficult':effect=sl<SL.S?'Následný Mishap selhal: postava padá; případné zranění se určí podle pravidel pádu, str. 67.':'Mishap odvrácen; základní Climbing CF se tím nemění.';break;
  case 'jumping-sv':effect=sl<SL.S?'Stumble selhal: postava klopýtla před skokem; pokud následoval pád z výšky nad 5 stop, je nutná Falling Routine str.67.':'Stumble úspěšný: skok může pokračovat vyhodnocením SV.';break;
- case 'fishing-sv':effect=sl===SL.CF?'Následné CF: ztráta/poškození vybavení a náhodné zranění d10e Impact; pokračujte povinnou Injury Sequence.':sl===SL.F?'Vybavení je ztraceno nebo poškozeno.':'Vybavení uchráněno, původní Fishing CF trvá.';break;
+ case 'fishing-sv':effect=sl===SL.CF?'Následné CF: náhodné zranění d10e Impact; pokračujte povinnou Injury Sequence.':sl===SL.F?'Vybavení je ztraceno nebo poškozeno.':'Vybavení uchráněno, původní Fishing CF trvá.';break;
  case 'writing-routine':effect=sl===SL.CF?'Dokončení práce trvá o 100 % déle.':sl===SL.F?'Dokončení práce trvá o 50 % déle.':'Bez dodatečného časového postihu.';break;
  default:effect='Následek podle pravidla činnosti';
  }

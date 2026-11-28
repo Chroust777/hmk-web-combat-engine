@@ -9,7 +9,7 @@ import {previewVerifiedMountedAnimalTrauma} from './hmk-mounted-live-animal-fall
 import {resolveLiveCombatArmour} from './live-combat-armour.js';
 import {resolveCombatantLoad} from './combatant-load.js';
 import {projectLiveInjuries} from './live-injury-impairment.js';
-import {applyConfirmedHit,combatFatigueTotals,validateCombatState} from './persistent-combat-state.js';
+import {applyConfirmedHit,combatFatigueTotals,validateCombatState} from './persistent-combat-state.js?v=94.204';
 import {injuryFromEffectiveImpact,compoundInjury,compoundCompatible,bleedingEligibleForInjury} from '../rules/injury.js';
 import {calculateShockState,applyShockState,SHOCK_STATE} from '../rules/shock.js';
 import {hmkHumanLocationSymbols,hmkAnimalLocationSymbols} from './injury-special-hmk.js';

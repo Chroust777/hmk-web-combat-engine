@@ -26,7 +26,7 @@ const assert=require('node:assert/strict');
  assert.equal(damaged.inventory.length,1);assert.match(damaged.inventory[0].condition,/poškozeno/);
  assert.equal(damaged.journal.length,3);assert.equal(damaged.journal.at(-1).skillTestProof.outcome,'damaged');
  assert.equal(damaged.inventory[0].currentWQ,undefined,'no fabricated WQ');
- for(const level of ['S','CS']){
+ for(const level of ['CF','S','CS']){
   const safe=initial();safe.journal[1].skillTestProof.result.level=level;
   assert.equal(fishingGearDue(safe.journal,safe.journal[1]),false);
   assert.throws(()=>commitFishingGear(safe,opts));

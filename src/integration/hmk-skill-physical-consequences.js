@@ -4,11 +4,11 @@
  */
 import {prepareAnimalSurvivalAccident} from './hmk-skill-animal-survival-539.js?v=94.118';
 import {fateEligibility93866,fateEML93866,fateRoll93866} from './hmk-fate-routine-93866.js';
-import {humanLocation,woundFromFall} from './hmk-mounted-fall-injury-join.js?v=94.118';
+import {humanLocation,woundFromFall} from './hmk-mounted-fall-injury-join.js?v=94.204';
 import {resolveLiveCombatArmour} from './live-combat-armour.js';
 import {resolveCombatantLoad} from './combatant-load.js';
 import {projectLiveInjuries} from './live-injury-impairment.js';
-import {combatFatigueTotals,validateCombatState} from './persistent-combat-state.js';
+import {combatFatigueTotals,validateCombatState} from './persistent-combat-state.js?v=94.204';
 import {successLevel} from '../rules/tests.js';
 import {availableMasteries} from './hmk-skill-test-engine.js';
 const must=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -90,10 +90,12 @@ export function prepareSkillPhysicalInjury({kind,actor,inventory,state,sourceId,
   dieEvidence('impactDie',limit,impactDie),dieEvidence('zoneD10',10,zoneD10),dieEvidence('locationD10',10,locationD10),
   ...((shockD100==null)?[]:[dieEvidence('shockD100',100,shockD100)]),
   ...((compoundD10==null)?[]:[dieEvidence('compoundD10',10,compoundD10)]));
+ const injuryOrigin=kind==='survival-accident'?'travel-accident':
+  Number.isSafeInteger(originMinute)?'skill-fishing':'combat';
  const applied=woundFromFall({state,character:actor,round,timelineId:'skill:'+sourceId,eventId:evt,
   bodyKind:'human',aspect,location:loc.location,side:loc.side,locationShock:loc.locationShock,
   strikeImpact:impact,AV:armour.armourValue,shockRoll:shockD100,compoundD10,physicalDice:dice,fateShockProof,
-  ...(kind==='survival-accident'?{injuryOrigin:'travel-accident',originMinute,medicalSourceId:sourceId}:{})});
+  injuryOrigin,originMinute,medicalSourceId:sourceId});
  const next=structuredClone(applied.state);
  next.events.push({id:evt+':complete',type:'skill-physical-consequence',round,details:{kind,sourceId,
   impact,aspect,location:loc.location,side:loc.side,armourValue:armour.armourValue,

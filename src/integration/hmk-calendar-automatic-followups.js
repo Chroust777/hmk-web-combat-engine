@@ -5,14 +5,14 @@ import {isWorkshopCraft,WORKSHOP_CRAFT_PROJECTS} from './hmk-fletching-work.js?v
  * Skill Test. Calendar date is authoritative; combat rounds are not minutes.
  * HMK v1.2 pp.62,67,71,148,169,175–190.
  */
-import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-activities.js?v=94.005';
+import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-activities.js?v=94.204';
 import {trekkingOutstandingCases} from './hmk-trekking-followups.js';
 import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
-import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js';
+import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.204';
 import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.203';
 import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js';
-import {fishingGearDue} from './hmk-fishing-cf-gear-538.js';
+import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.204';
 import {projectedVerifiedMalnutritionHealingMinute} from './hmk-nutrition-days.js';
 import {MILLING_PROJECTS,writingProjectState} from './hmk-skill-timed-work-591.js?v=94.018';
 import {copySource,findCopyStages} from './hmk-script-copy.js?v=94.006';
@@ -302,7 +302,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
    }else if((p.activity==='fishing-sv'&&p.result?.level==='CF')||p.activity==='trek-survival-hazard'){
     if(!physicalResolved){
      const actor=characters.find(c=>c.id===p.actorId);
-     if(actor)push(actor,'skill-injury',e.id,'Následek Skill CF – dokončit přes původní Skill Test (HMK 71,148)',e.campaignMinute,'skills');
+     if(actor)push(actor,'skill-injury',e.id,p.activity==='fishing-sv'?'Fishing – vyhodnotit náhodné zranění d10e (HMK 71)':'Survival CF – dokončit přes původní Skill Test (HMK 148)',e.campaignMinute,'skills');
     }
    }
    continue;

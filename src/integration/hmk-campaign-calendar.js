@@ -1,6 +1,6 @@
 import {deceasedCalendarActors} from './hmk-calendar-deceased.js';
-import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.203';
-import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock} from './hmk-medical-origin.js?v=94.202';
+import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.204';
+import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock} from './hmk-medical-origin.js?v=94.204';
 import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentProceduresAppendOnly,concurrentTreatmentBlockers,concurrentTreatmentBlockerText} from './hmk-concurrent-procedures.js';
 /**
  * HMK v1.2 p.178–182: absolute campaign-time *evidence*, not an alternative
@@ -9,7 +9,7 @@ import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentPr
  * unsupported Kèthîran month/calendar names or real-world timezone.
  */
 import {validateCalendarPlans,nextGMBlockingEvent,assertCalendarPlansAppendOnly} from './hmk-calendar-planner.js?v=94.140';
-import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.203';
+import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.204';
 import {calendarMoraleProjection} from './hmk-calendar-morale-93891.js';
 import {projectedCalendarJournal} from './hmk-calendar-campaign-lifecycle.js';
 import {automaticAilmentOnset} from './hmk-calendar-automatic-onsets.js';
@@ -238,7 +238,7 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
      kind:'weather-shock',sourceId:q.sourceId,
      description:q.phase==='after-all-bleeding-stopped'?'Blood Loss Shock Reroll – ihned po zastavení všech Bleederů':q.domain==='gm-health'?(q.kind==='UNC'?'GM Shock Reroll – po 10 skutečných minutách':'GM Shock Reroll – po následující skutečné akci'):
       (q.domain===MEDICAL_ORIGIN.ALCHEMY?'Alchemy · zotavení ze '+q.kind+' po Crucial Dissolution':
-       q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení':q.domain==='skill-fall'?'Shock Reroll po pádu':'Cestovní Shock Reroll')+(q.kind==='UNC'?' – po 10 minutách':(q.domain===MEDICAL_ORIGIN.ALCHEMY&&q.kind==='INC'?' – GM potvrdí konec příštího tahu':' – GM potvrdí další skutečnou akci')),
+       q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po zranění při rybolovu':q.domain==='skill-fall'?'Shock Reroll po pádu':'Cestovní Shock Reroll')+(q.kind==='UNC'?' – po 10 minutách':(q.domain===MEDICAL_ORIGIN.ALCHEMY&&q.kind==='INC'?' – GM potvrdí konec příštího tahu':' – GM potvrdí další skutečnou akci')),
      minute:dueMinute,anchorMinute:q.originMinute,status:dueMinute<=clock.minute?'due':'future'});
    }
   }else if(pendingReroll)unknown.push({characterId:c.id,name:c.name,kind:'shock-followup',

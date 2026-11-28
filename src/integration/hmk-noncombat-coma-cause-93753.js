@@ -2,7 +2,7 @@
  * A travel hazard can never provide fictitious Location Shock / IL inputs.
  * Read only; uses original shared healthState and its immutable injury event.
  */
-import {MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=93.982';
+import {MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.204';
 import {verifiedHumanLocationShock} from './hmk-weather-trauma-completion.js';
 import {verifiedMountedAnimalAnatomy} from './hmk-mounted-live-animal-falling.js';
 const unavailable=reason=>({ready:false,reason});
@@ -20,9 +20,10 @@ export function verifiedNoncombatComaCause({actor,state,shockFollowup}={}){
    return {ready:true,locationShock,injuryLevel,woundId,sourceEventId:grim.id,initialHR};
   return unavailable('Grim Wound nemá doložený Location Shock nebo IL pro Coma.');
  }
- if(![MEDICAL_ORIGIN.TRAVEL,MEDICAL_ORIGIN.FALL].includes(q.domain))
+ if(![MEDICAL_ORIGIN.TRAVEL,MEDICAL_ORIGIN.FALL,MEDICAL_ORIGIN.FISHING].includes(q.domain))
   return unavailable('Původní klimatický Shock nemá doložené vyvolávající anatomické zranění: Location Shock a IL nelze odhadovat.');
- const type=q.domain===MEDICAL_ORIGIN.FALL?'skill-fall-injury':'travel-accident-injury';
+ const type=q.domain===MEDICAL_ORIGIN.FALL?'skill-fall-injury':
+  q.domain===MEDICAL_ORIGIN.FISHING?'skill-fishing-injury':'travel-accident-injury';
  const matches=(state.events||[]).filter(e=>e?.type===type&&e.details?.sourceId===q.sourceId&&e.details?.domain===q.domain&&e.details?.targetId===actor.id&&typeof e.details.woundId==='string');
  if(matches.length!==1)return unavailable('Chybí právě jedna doložená původní událost zranění.');
  const event=matches[0];

@@ -1,6 +1,6 @@
 /** Fishing Critical Failure (HMK v1.2 p.71): consequences of the follow-up
  * Dexterity/Agility test. Loss/damage is NOT implied on follow-up S/CS.
- * Physical injury on CF is separate and requires the existing Injury Sequence.
+ * A follow-up CF uses the Injury Sequence instead of a gear disposition.
  * The printed rule does not prescribe WQ loss or a particular affected item.
  */
 import {recordInventoryDisposition} from './hmk-inventory-disposition.js';
@@ -9,13 +9,13 @@ const campaignKey=clock=>clock?.campaignId||`legacy:${clock?.events?.[0]?.id||''
 export function fishingGearDue(journal,followup){
  const p=followup?.skillTestProof;
  return p?.type==='critical-followup'&&p.skill==='Fishing'&&p.activity==='fishing-sv'&&
-   ['F','CF'].includes(p.result?.level)&&
+   p.result?.level==='F'&&
    !(journal||[]).some(x=>x.skillTestProof?.type==='fishing-gear-consequence'&&x.skillTestProof.sourceId===followup.id);
 }
 export function commitFishingGear(db,{sourceId,actorId,itemId,outcome,reason,eventId,dispositionId,createdAt,confirmedByGM}={}){
  must(db&&Array.isArray(db.inventory)&&Array.isArray(db.journal)&&Array.isArray(db.characters),'Chybí autoritativní inventář a historie');
  const source=db.journal.find(x=>x.id===sourceId),p=source?.skillTestProof;
- must(fishingGearDue(db.journal,source),'Tento rybářský F/CF následek není otevřen nebo už byl zapsán');
+ must(fishingGearDue(db.journal,source),'Tento následek rybářského F není otevřen nebo už byl zapsán');
  must(p.actorId===actorId&&source.characterId===actorId,'Předmět musí patřit skutečné postavě původního Fishing Testu');
  const origin=db.journal.find(x=>x.id===p.originId)?.skillTestProof;
  const originalSkill=p.side==='B'?origin?.skills?.[1]:origin?.skills?.[0]||origin?.skill;
