@@ -6,7 +6,7 @@
 import {initialCombatState,applyConfirmedFatigue} from './persistent-combat-state.js';
 import {DAY_MINUTES} from './hmk-campaign-calendar.js';
 import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.176';
-import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.176';
+import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
 
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg);};
@@ -40,6 +40,12 @@ export function activeSpecialEffects(actor,minute){
 export function activeDoctrineModifier(actor,skill,minute){
  const b=activeSpecialEffects(actor,minute).blessing;
  return b&&b.subjects.includes(skill)?b.bonus:0;
+}
+export function spiritRecoveryOrigin(actor){
+ const hmk=actor?.hmk;
+ if(hmk?.arcane?.auralShockLevels!==0)return null;
+ return hmk.healthState?.events?.findLast(event=>event.type==='hmk-aural-shock-recovery'&&
+  event.details?.before>0&&event.details.after===0)?.id??null;
 }
 /** A one-time proof receipt prevents reroll re-application and supports replay audit. */
 export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfirmed=false,
@@ -116,15 +122,21 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
   effect={family:'divine',kind:'ceremony',faith,bonus,maxPiety,subjects:[...subjects],until:active.blessing.until};
  }else if(id==='astral-recovery'){
   const powers=h.startingSpiritPowers?.powers??[];
+  const recoveryId=spiritRecoveryOrigin(actor);
+  ensure(recoveryId&&proof.auralRecoverySourceId===recoveryId,'Chybí odpovídající dokončené zotavení z Aural Shock.');
+  ensure(proof.spiritPowerIndex===spiritPowerIndex&&W(proof.primaryResult?.roll,1,100)&&
+   ['S','CS','F','CF'].includes(proof.primaryResult?.level)&&outcome.success===['S','CS'].includes(proof.primaryResult.level),
+   'K této síle chybí potvrzený Spirit d100.');
   ensure(W(spiritPowerIndex,0,powers.length-1),'Vyberte konkrétní uloženou Spirit Power ze seznamu postavy.');
   ensure(Array.isArray(powers)&&powers.length,'Postava nemá doložené uložené Spirit Powers');
   active.spiritChecks??=[];active.lostSpiritPowers??=[];
-  ensure(!active.spiritChecks.some(x=>x.powerIndex===spiritPowerIndex),
-   'Pro tuto Spirit Power už byl zotavovací SR zapsán; nové úložiště vyžaduje novou doloženou astrální cestu.');
-  active.spiritChecks.push({sourceId,powerIndex:spiritPowerIndex,minute,success:!!outcome.success});
+  ensure(!active.lostSpiritPowers.includes(spiritPowerIndex)&&
+   !active.spiritChecks.some(x=>x.powerIndex===spiritPowerIndex&&x.recoveryId===recoveryId),
+   'Síla byla ztracena nebo už má Spirit test pro toto zotavení.');
+  active.spiritChecks.push({sourceId,recoveryId,powerIndex:spiritPowerIndex,minute,success:outcome.success});
   if(!outcome.success)active.lostSpiritPowers.push(spiritPowerIndex);
   detail=`${astralName(powers[spiritPowerIndex])}: ${outcome.success?'uložená síla zachována':'uložená síla ztracena; nové získání vyžaduje astrální cestu'}.`;
-  effect={family:'astral',kind:'spirit-recovery',powerIndex:spiritPowerIndex,success:!!outcome.success};
+  effect={family:'astral',kind:'spirit-recovery',recoveryId,powerIndex:spiritPowerIndex,success:outcome.success};
  }else if(id==='astral-rite-member'){
   const shaman=next.characters.find(c=>c.id===proof.priestId);
   ensure(shaman&&shaman.id!==actor.id,'Shamanic Rite: účastník nesmí být sám vedoucí šaman.');
@@ -203,10 +215,15 @@ export function validateSpecialEffectEvidence(document){
    const checked=new Set(),powers=c.hmk?.startingSpiritPowers?.powers||[];
    ensure(Array.isArray(h.spiritChecks)&&Array.isArray(h.lostSpiritPowers||[]),'Neplatný seznam uložených Spirit Powers');
    for(const x of h.spiritChecks){
-    ensure(W(x.powerIndex,0,powers.length-1)&&!checked.has(x.powerIndex)&&
-     typeof x.success==='boolean'&&past.get(x.sourceId)?.skillTestProof?.routineId==='astral-recovery',
-     'Zotavovací Spirit SR neodpovídá uložené síle');
-    checked.add(x.powerIndex);
+    const proof=past.get(x.sourceId)?.skillTestProof;
+    const key=JSON.stringify([x.recoveryId??null,x.powerIndex]);
+    ensure(W(x.powerIndex,0,powers.length-1)&&!checked.has(key)&&
+     typeof x.success==='boolean'&&proof?.routineId==='astral-recovery',
+     'Zotavovací Spirit test neodpovídá uložené síle');
+    if(x.recoveryId)ensure(proof.actorId===c.id&&proof.auralRecoverySourceId===x.recoveryId&&
+     proof.spiritPowerIndex===x.powerIndex&&proof.outcome?.success===x.success&&W(proof.primaryResult?.roll,1,100),
+     'Spirit d100 nemá shodnou sílu a původ zotavení.');
+    checked.add(key);
    }
    ensure((h.lostSpiritPowers||[]).every(index=>h.spiritChecks.some(x=>x.powerIndex===index&&x.success===false)),
     'Ztracené síly musí vycházet z neúspěšného Spirit SR');

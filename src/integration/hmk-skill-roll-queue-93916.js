@@ -1,4 +1,4 @@
-import {specialSecondaryById} from './hmk-special-secondary-routines.js';
+import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
 import {groupConfirmedDieControls93928} from './hmk-confirmed-dice-ui-93928.js';
 /** HMK v93.916 · rule-aware, noncombat Skill Workbench roll confirmation.
  * Only decorates Skill Tests. Never calculates an HMK result, writes a receipt,
@@ -215,7 +215,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
  const valid=(field,faces)=>specialWhole(field,faces);
  const source=field=>field?.dataset.hmkAutoDice===String(field?.value)?'cryptographic-software-die':'entered-number';
  const routine=()=>specialSecondaryById(form.elements.namedItem('specialRoutine')?.value);
- const needsPrimary=r=>r&&(r.family==='divine'||r.id==='astral-rite-member');
+ const needsPrimary=r=>r&&(r.family==='divine'||r.id==='astral-rite-member'||r.id==='astral-recovery');
  const resetAll=()=>{
   state.primary=null;state.will=null;state.dice=[];state.preview=null;state.previewError='';
   primary.value='';will.value='';delete primary.dataset.hmkAutoDice;delete will.dataset.hmkAutoDice;
@@ -260,7 +260,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   try{
    const result=previewPrimary(form);
    if(!result||!['CF','F','S','CS'].includes(result.level)||!Number.isSafeInteger(result.stars))
-    throw Error('Chybí ověřený výsledek původního Ritual/Trance.');
+    throw Error('Chybí ověřený výsledek primárního d100.');
    state.preview=result;return result;
   }catch(err){state.previewError=String(err?.message||err);return null;}
  }
@@ -276,7 +276,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
     else {const delta=r.id==='festival-style'?Number(val):0;
      count=Number.isSafeInteger(delta)&&delta>=0&&delta<=20?
       (r.id==='festival-style'?Math.max(0,p.stars-delta):p.stars):null;}
-   }else if(r.id==='astral-rite-member'&&!['S','CS'].includes(p?.level))count=0;
+   }else if(r.id==='astral-recovery'||r.id==='astral-rite-member'&&!['S','CS'].includes(p?.level))count=0;
    else count=(form.elements.namedItem('specialOutsider')?.checked&&['astral-rite-member','astral-talisman'].includes(r.id))?2:1;
   }
   const pendingPrimary=primaryNeeded&&(state.primary!==primary.value||!valid(primary,100)||!p);
@@ -310,7 +310,8 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   }else {raw.value='';delete raw.dataset.hmkAutoDice;form.__hmkSpecialDieSources93917=[];}
   reset.hidden=!(state.primary||state.will||state.dice.some(d=>d.accepted!==null));
   heading.textContent=state.previewError?'Primární hod není pravidlově ověřitelný: '+state.previewError:
-   ready?(count?'Všechny povinné kostky jsou jednotlivě potvrzeny.':'Výsledek primárního hodu nevyžaduje žádné další d10.'):
+   ready?(r.id==='astral-recovery'?'Spirit d100 je potvrzený.':
+    count?'Všechny povinné kostky jsou jednotlivě potvrzeny.':'Výsledek primárního hodu nevyžaduje žádné další d10.'):
    !active&&count===null?'Uveďte odchylku MOR, aby se určil počet d10.':'';
  }
  function addAccept(field){
@@ -339,7 +340,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
  form.addEventListener('change',event=>{
   if(event.target===primary||event.target===will||event.target.matches('[data-hmk-special-dice-93917]')||
    event.target.name?.startsWith('specialDieStep'))return;
-  if(['specialRoutine','specialPriest','specialRitual'].includes(event.target.name)){
+  if(['specialRoutine','specialPriest','specialRitual','specialRecoveryPower'].includes(event.target.name)){
    rollingStarted=false;resetAll();
   }
   else if(['specialStyle','specialOutsider','moralityDifference'].includes(event.target.name))wipeDice();
