@@ -1,3 +1,4 @@
+import {knowsView,viewRounds} from './hmk-view-spell.js?v=94.190';
 import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus} from './hmk-ambient-energy.js?v=94.189';
 import {IVASHU_SPECIES,IVASHU_PROXIMITIES,ivashuCleric,ivashuAssistants,awaitingIvashu,ivashuControlSource,ivashuControlWindow} from './hmk-ivashu-hailing.js?v=94.188';
 import {energyRitePowers,energyRiteChoices,energyRiteFatePoints} from './hmk-energy-spirit-rite.js?v=94.187';
@@ -168,6 +169,39 @@ function ambientEnergyPanel(actor,journal,minute,campaignId){
  ${last?`<p class="tiny"><strong>Poslední vyhodnocení</strong> · ${E(last.body)}</p>`:''}</section>`;
 }
 
+function viewSpellPanel(actor,journal,minute,campaignId,members=[]){
+ if(!members.some(c=>c.id===actor.id))return '';
+ const casters=members.filter(knowsView);
+ const rows=journal.filter(row=>row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.viewSpellProof);
+ const rolls=rows.filter(row=>row.viewSpellProof.kind==='cast').map(row=>{
+  const p=row.viewSpellProof,rounds=viewRounds(rows,row,minute);
+  if(!rounds.length)return '';
+  return `<form data-hmk-view-round data-view-extended="${p.extended?'yes':'no'}">
+   <input type="hidden" name="viewSource" value="${E(row.id)}">
+   <p><strong>${E(p.point)}</strong> · ${p.distance} stop · TN ${p.si} · ${p.extended?'prodloužený':'základní'} dosah</p>
+   <label>Kolo účinku v aktuální minutě<select name="viewRound">${rounds.map(round=>`<option value="${round}">${round} / ${p.si}</option>`).join('')}</select></label>
+   <label class="hsk-check"><input type="checkbox" name="viewObscurity"> Ve výhledu je průsvitná mlha, dým nebo prach</label>
+   <label>Prodloužený dosah d10<input type="number" name="viewRangeD10"></label>
+   <label>Průsvitná překážka d10<input type="number" name="viewObscurityD10"></label>
+   <button type="submit">Potvrdit výhled v tomto kole</button></form>`;
+ }).join('');
+ if(!casters.length&&!rows.length)return '';
+ const latest=rows.findLast(row=>row.viewSpellProof.kind==='round');
+ return `<section class="hsk-special-commits" data-hmk-gm-only><h4>View · Lyáhvi III · HMK str. 236</h4>
+ <p>Na prodloužený dosah od SI 7 a při průsvitné překážce se hází samostatné View SR proti SI sesilatele. Každý požadovaný hod musí uspět, aby byl v daném kole jasný výhled.</p>
+ ${casters.length?`<details><summary>Zapsat doložený Spellfire</summary><form data-hmk-view-cast>
+ <p class="tiny">Zapište výsledek již odehraného seslání v aktuální minutě. Pro View SR potvrďte známé kouzlo, skutečný bod v přímé viditelnosti a původní hodnoty Spellfire.</p>
+ <div class="hsk-form-grid"><label>Sesilatel<select name="viewCaster">${casters.map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('')}</select></label>
+ <label>Spell ML<input type="number" name="viewML" min="10" max="1000" required></label>
+ <label>Casting EML<input type="number" name="viewEML" min="-1000" max="1000" required></label>
+ <label>Spellfire d100<input type="number" name="viewCastingD100"></label>
+ <label>Vzdálenost bodu ve stopách<input type="number" name="viewDistance" min="0.1" step="any" required></label>
+ <label>Bod v přímé viditelnosti<input name="viewPoint" minlength="2" maxlength="120" required></label>
+ <label>Kolo Spellfire v aktuální herní minutě<select name="viewPhase">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></label></div>
+ <label class="hsk-check"><input name="viewTouch" type="checkbox"> Sesilatel se při seslání dotýká jiného pozorovatele (SI 8+)</label>
+ <button type="submit">Potvrdit Spellfire pro ${E(actor.name)}</button></form></details>`:''}
+ ${rolls}${latest?`<p class="tiny">${E(latest.body)}</p>`:''}</section>`;
+}
 function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],campaignId=null,ivashuContext=null){
  const categories={fatigue:'Únava · HMK 149, 176',recovery:'Regenerace únavy',astral:'Astrální sekvence',arcane:'Arkánní zvláštní hody',divine:'Náboženské obřady'};
  const options=Object.entries(categories).map(([category,title])=>'<optgroup label="'+E(title)+'">'+SPECIAL_SECONDARY_ROLLS.filter(r=>r.family===category&&!['arcane-elixir-will','fatigue-sleep'].includes(r.id)).map(r=>'<option value="'+E(r.id)+'">'+E(r.name)+' · str. '+r.page+'</option>').join('')+'</optgroup>').join('');
@@ -216,7 +250,7 @@ function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],camp
  <div class="hsk-form-grid" data-special-talisman hidden><label>Talisman na konci období<select name="specialTalismanItem"><option value="">— vyber talisman —</option>${dueTalismans.map(t=>`<option value="${E(t.itemId)}">${E(inventory.find(i=>i.id===t.itemId)?.snapshot?.name||t.itemId)} · ${E(t.family)} ${E(t.subject)}</option>`).join('')}</select></label></div>
  <div class="hsk-form-grid" data-special-sensitivity hidden><label>Vzdálenost od zdroje při vstupu do dosahu (ft)<input name="sensitivityDistance" type="number" min="0" step="any"></label><label class="hsk-check"><input type="checkbox" name="sensitivityConfirmed"> GM potvrzuje, že se postava právě přiblížila ke zdroji arkánní energie.</label></div>
  <div class="hsk-form-grid" data-special-festival hidden><label class="hsk-check"><input type="checkbox" name="specialSolitaryPrayer"> Solitary Prayer místo společného Festivalu</label><p class="tiny muted" data-special-solitary-will hidden></p><label>Odchylka od nejbližší Orthodox MOR podle náboženství<input name="moralityDifference" type="number" min="0" max="20" step="1" placeholder="povinné, pokud není v profilu doloženo"></label></div>
- <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}${ivashuHailingPanel(actor,journal,minute,campaignId,ivashuContext)}${ambientEnergyPanel(actor,journal,minute,campaignId)}</details>`;
+ <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}${ivashuHailingPanel(actor,journal,minute,campaignId,ivashuContext)}${ambientEnergyPanel(actor,journal,minute,campaignId)}${viewSpellPanel(actor,journal,minute,campaignId,ivashuContext?.members)}</details>`;
 }
 /** An SV by itself does not catch fish: p.71 requires independent physical
  * conditions d100 and 0/2/4 catch d10 rolls, plus an attested 4h interval.
