@@ -5,7 +5,7 @@
 import {availableMasteries} from './hmk-skill-test-engine.js';
 import {successLevel} from '../rules/tests.js';
 import {initialCombatState,validateCombatState} from './persistent-combat-state.js';
-import {DAY_MINUTES} from './hmk-campaign-calendar.js';
+import {DAY_MINUTES,anchorCampaignOrigin} from './hmk-campaign-calendar.js';
 const ok=(x,m)=>{if(!x)throw Error(m);};
 const whole=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const levels=['CF','F','S','CS'];
@@ -44,6 +44,12 @@ export function projectTalismanStatus({recipient,inventory=[],minute}={}){
   return {...t,owned,effective:owned&&elapsed!==null&&elapsed<t.until&&t.active!==false&&auralEvents(recipient)<=t.auralEventCount&&!(t.missingSince!=null&&elapsed-t.missingSince>=DAY_MINUTES),
    reason:!owned?'Předmět není v držení příjemce':elapsed===null?'Chybí potvrzený kalendář':elapsed>=t.until?'Vypršelo období; vyžaduje Spirit SR':t.active===false||auralEvents(recipient)>t.auralEventCount?'Účinek ukončen Aural Shock / ztrátou držení':'Aktivní'};
  });
+}
+export function dueTalismanExtensions(recipient,inventory,minute){
+ if(!whole(minute,0,1e9))return [];
+ return projectTalismanStatus({recipient,inventory,minute}).filter(t=>
+  t.until===minute&&t.owned&&t.active!==false&&auralEvents(recipient)<=t.auralEventCount&&
+  !(t.missingSince!=null&&minute-t.missingSince>=DAY_MINUTES));
 }
 export function applyTalismanBestowal({document,shamanId,recipientId,itemId,powerIndex,eventId,
  tranceRoll,tranceEML,willRoll=null,willEML=null,gmConfirmed=false,ritualElapsed=false,recipientWilling=false}={}){
@@ -119,6 +125,8 @@ export function applyTalismanBestowal({document,shamanId,recipientId,itemId,powe
    combat.events.push({id:'shaman-aural:'+eventId,type:'hmk-shaman-talisman-aural',round:Math.max(1,combat.lastRound||1),
     details:{auralShock:shock,tranceLevel,willLevel,sourceEventId:eventId}});
    nextShaman.hmk.healthState=combat;validateCombatState(combat);
+   next.campaignClock=anchorCampaignOrigin(next.campaignClock,{kind:'aural',characterId:shamanId,
+    episodeId:eventId,eventId:'aural-anchor:'+eventId,gmConfirmed:true});
   }
  }
  next.journal.push({id:eventId,characterId:shamanId,createdAt:new Date().toISOString(),

@@ -343,7 +343,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   if(['specialRoutine','specialPriest','specialRitual','specialRecoveryPower'].includes(event.target.name)){
    rollingStarted=false;resetAll();
   }
-  else if(['specialStyle','specialOutsider','moralityDifference'].includes(event.target.name))wipeDice();
+  else if(['specialStyle','specialOutsider','moralityDifference','specialTalismanItem','sensitivityDistance','sensitivityConfirmed'].includes(event.target.name))wipeDice();
   queueMicrotask(refresh);
  });
  const submitGate=event=>{

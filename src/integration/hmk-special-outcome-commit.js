@@ -8,6 +8,7 @@ import {campaignKey} from './hmk-calendar-multi-campaign.js';
 import {DAY_MINUTES} from './hmk-campaign-calendar.js';
 import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.179';
 import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
+import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.180';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
 
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg);};
@@ -200,10 +201,10 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
   }
  }else if(id==='astral-talisman'){
   // An extension SR cannot establish a talisman out of thin air: a valid Trance bestowal is prerequisite.
-  const current=(active.talismans||[]).find(t=>t.itemId===talismanItemId&&t.recipientId===actor.id&&t.until===minute&&t.active!==false);
-  ensure(current,'Nenalezen aktivní talisman přesně na konci doloženého období. Nejdřív je nutný samostatný úspěšný Trance Bestowal.');
-  ensure(next.inventory.some(x=>x.id===talismanItemId&&x.characterId===actor.id&&x.quantity===1),
-   'Předmět není v držení příjemce talismanu.');
+  const due=dueTalismanExtensions(actor,next.inventory,minute).find(t=>
+   t.itemId===talismanItemId&&t.sourceId===proof.talismanGrantId&&proof.talismanItemId===talismanItemId);
+  ensure(due,'Spirit d10 musí patřit k původně vybranému talismanu v držení příjemce a na konci jeho období.');
+  const current=active.talismans.find(t=>t.sourceId===due.sourceId);
   if(outcome.success){current.until+=current.periodDays*DAY_MINUTES;detail=`Talisman prodloužen o ${current.periodDays} dní.`;}
   else{current.active=false;detail='Spirit SR neúspěšný; talisman pozbyl účinku.';}
   effect={family:'astral',kind:'talisman-extension',itemId:talismanItemId,grantSourceId:current.sourceId,success:!!outcome.success,until:current.until};
