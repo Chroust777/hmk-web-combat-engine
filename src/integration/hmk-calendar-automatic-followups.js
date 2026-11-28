@@ -10,6 +10,7 @@ import {trekkingOutstandingCases} from './hmk-trekking-followups.js';
 import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js';
+import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.203';
 import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js';
 import {fishingGearDue} from './hmk-fishing-cf-gear-538.js';
 import {projectedVerifiedMalnutritionHealingMinute} from './hmk-nutrition-days.js';
@@ -60,6 +61,10 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
  }
  for(const c of characters){
   const s=c?.hmk?.healthState; if(s?.shock==='KIA')continue;
+  const swimming=swimmingMinuteEvidence(journal,c.id,clock.campaignId||`legacy:${clock.events?.[0]?.id||''}`,clock.minute);
+  if(swimming.primary&&!swimming.completed)
+   push(c,'swimming-aftermath',swimming.primary.id,'Swimming – uzavřít pohyb nebo Asphyxia (HMK 86, 183)',clock.minute,'skills');
+
   // HMK pp.184–186: nutrition is an ailment in persistent Combat State.
   // Its first onset is based on explicit sole-source 24h ration proofs.
   // Advance and Healing dice are NEVER inferred from the time alone.

@@ -31,6 +31,16 @@ function base(state,actor,sourceId,round,kind,gmConfirmed){
  return {id,state:structuredClone(state)};
 }
 const append=(s,id,round,type,details)=>{s.events.push({id,type,round,details});s.lastRound=round;validateCombatState(s);return s};
+export function swimmingMinuteEvidence(journal,actorId,campaignId,minute){
+ const rows=journal.filter(row=>row.characterId===actorId&&row.calendarCampaignId===campaignId&&row.campaignMinute===minute);
+ const completed=rows.find(row=>row.skillTestProof?.type==='skill-swimming-aftermath'||
+  ['fatigue-swimming','fatigue-slow-swim'].includes(row.specialOutcomeProof?.routineId));
+ const primary=rows.find(row=>{
+  const proof=row.skillTestProof;
+  return (proof?.skills?.[0]||proof?.skill)==='Swimming'&&!!(proof.a||proof.result)?.swimmingTest;
+ });
+ return {primary,completed};
+}
 /** HMK 86: test wet ENC before any d100 is offered. */
 export function swimmingLoadContext({actor,inventory,ordinaryRawEML,soakedClothingENC}={}){
  req(integer(ordinaryRawEML,-1000,1000),'Chybí neomezené EML před Swimming ENC.');

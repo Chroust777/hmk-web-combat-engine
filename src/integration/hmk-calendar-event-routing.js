@@ -47,7 +47,7 @@ export function calendarEventDestination(event){
   case 'coma':case 'extended-shock':case 'aural-recovery':case 'psyche-manifestation':
   case 'psyche-interval':case 'psyche-recovery':return 'healing';
   case 'trek-survival':case 'trek-drover-test':case 'trek-direction-hazard':case 'trek-weather-hazard':
-  case 'skill-critical':case 'skill-fall':case 'skill-injury':case 'talisman-period':return 'skills';
+  case 'swimming-aftermath':case 'skill-critical':case 'skill-fall':case 'skill-injury':case 'talisman-period':return 'skills';
   default:return 'combat';
  }
 }
