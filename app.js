@@ -1,3 +1,4 @@
+import {IVASHU_SPECIES,IVASHI,ivashuCleric,ivashuAssistants,hailingStars,ivashuHailAttempt,awaitingIvashu,ivashuArrival,ivashuControlSource,ivashuControlWindow,ivashuOpposed,ivashuControl,validateIvashuJournal,assertIvashuAppendOnly} from './src/integration/hmk-ivashu-hailing.js?v=94.188';
 import {recordEnergyRite,recordEnergyOracle,validateEnergyRiteJournal,assertEnergyRiteAppendOnly} from './src/integration/hmk-energy-spirit-rite.js?v=94.187';
 import {deceasedCalendarActors,livingPersonalCalendarSources} from './src/integration/hmk-calendar-deceased.js';
 import {installChat} from './src/ui/chat.js?v=94.106';
@@ -16,7 +17,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.186';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.187';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.188';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -55,14 +56,14 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.187';
+import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.188';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
 import {chronicleCases,chronicleLanguage,knownChronicleCase} from './src/integration/hmk-chronicle-novel-93961.js?v=94.043';
 import {CHRONICLE_NOVEL_LAYOUT,chroniclePresentationSnapshot,validateChroniclePresentation93889,assertChroniclePresentationAppendOnly93889,recordChroniclePresentation93889,campaignChronicleEpisodeEdit,campaignChronicleEventText,recordCampaignChronicleEdit} from './src/integration/hmk-chronicle-presentation-93889.js?v=93.962';
 import {historyBelongsToCharacter,historyDisplayTitle,groupHistoryByCharacter} from './src/integration/hmk-opposed-history-555.js';
-import {SKILL_CHECK_LEVELS,characterLogbookSkillChecks,summarizeLogbookSkillChecks} from './src/integration/hmk-logbook-skill-stats.js?v=94.187';
+import {SKILL_CHECK_LEVELS,characterLogbookSkillChecks,summarizeLogbookSkillChecks} from './src/integration/hmk-logbook-skill-stats.js?v=94.188';
 import {skillLoadEvidenceHTML,skillLoadModifierDisplay} from './src/integration/hmk-skill-load-evidence.js';
 import {criticalActivities,skillFollowupActivities,skillFailureGuidance,criticalFollowupPlan,criticalFollowupResult,criticalEMLRange} from './src/integration/hmk-skill-critical-activities.js?v=94.005';
 import {balanceNervesCandidate,resolveBalanceNerves} from './src/integration/hmk-skill-balance-547.js';
@@ -425,7 +426,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.187';
+const APP_VERSION='94.188';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -743,7 +744,7 @@ function validate(d){
  validateAlchemyExaminations(d?.journal||[]);
  assertAlchemyStartingDoses(d);
  const rawJournal=d.journal||[];
- validateEnergyRiteJournal(rawJournal);
+ validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);
  validateTimberWork(rawJournal);
  validateTravelWind(rawJournal);
  validateDalmorvrinRepairLinks(rawJournal);
@@ -1256,7 +1257,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
   for(const old of previous.journal.filter(j=>j.calendarFishingWork93910||j.calendarFishingCancel93910||j.calendarTrappingStart93908||j.calendarTrappingWork93909||j.calendarTrappingCancel93909||j.calendarTrappingSV93908||j.skillTestProof?.type==='trapping-result'||['hmk-wild-catch-carry-93908-v1',WILD_FRESH_CARRY_93912].includes(j.calendarForagingCarry?.format)||j.calendarCatchSpoilage93912||j.calendarCatchSaltStart93912||j.calendarCatchSaltFinish93912||j.calendarForagingCarryDiscard?.format==='hmk-wild-catch-discard-93908-v1')){
    const updated=data.journal.find(j=>j.id===old.id);if(!updated||JSON.stringify(updated)!==JSON.stringify(old))
     throw Error('Trapping / úlovek: potvrzený historický doklad nelze změnit.');
-  }assertEnergyRiteAppendOnly(previous.journal,data.journal);
+  }assertEnergyRiteAppendOnly(previous.journal,data.journal);assertIvashuAppendOnly(previous.journal,data.journal);
   assertProjectCancellationsAppendOnly(previous.journal,data.journal);assertHerbalJournalAppendOnly(previous.journal,data.journal);assertMundaneHerbalAppendOnly(previous.journal,data.journal);assertAlchemyAppendOnly(previous.journal,data.journal);assertAlchemyDecayAppendOnly(previous.journal,data.journal);assertAlchemyVialAppendOnly(previous.journal,data.journal);assertAlchemyAcidAppendOnly(previous.journal,data.journal);assertAlchemyAppliedObjectAppendOnly(previous.journal,data.journal);assertAcidWeaponAppendOnly(previous.journal,data.journal);assertAcidArmourAppendOnly(previous.journal,data.journal);assertAcidFleshAppendOnly(previous.journal,data.journal);assertAcidThrownAppendOnly(previous.journal,data.journal);assertAlchemyAreaAppendOnly(previous.journal,data.journal);assertAlchemyImbibingAppendOnly(previous.journal,data.journal);assertEgosightTouchAppendOnly(previous.journal,data.journal);assertVerityRevealAppendOnly(previous.journal,data.journal);assertVerityProfusionAppendOnly(previous.journal,data.journal);assertEgosightProfusionAppendOnly(previous.journal,data.journal);assertFootpadAcousticAppendOnly(previous.journal,data.journal);assertDarkvisionProfusionAppendOnly(previous.journal,data.journal);assertEruditionProfusionAppendOnly(previous.journal,data.journal);assertFootpadProfusionAppendOnly(previous.journal,data.journal);assertDarkvisionHealingAppendOnly(previous.journal,data.journal);assertHerbVialAppendOnly(previous.journal,data.journal);assertHerbAdministrationAppendOnly(previous.journal,data.journal);assertHallucinogenicAppendOnly(previous.journal,data.journal);assertTranscendenceWillAppendOnly(previous.journal||[],data.journal||[]);assertHerbalPoisonExposureAppendOnly(previous.journal,data.journal);assertGreatPoisonAppendOnly(previous.journal,data.journal);assertHerbWeaponPasteAppendOnly(previous.journal,data.journal);assertWeaponPoisonResistanceAppendOnly(previous.journal,data.journal);assertStimulantInitiativeAppendOnly(previous.journal,data.journal);assertEmeticShockAppendOnly(previous.journal,data.journal);assertParalyticEnduranceAppendOnly(previous.journal,data.journal);assertSoporificAppendOnly(previous.journal,data.journal);assertPhysicalRationAppendOnly(previous.journal,data.journal);assertChestTransferAppendOnly(previous.journal,data.journal);assertInventoryDispositionAppendOnly(previous.journal,data.journal);assertWaterAppendOnly(previous.journal,data.journal);if(campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))assertWaterBacking(previous,data,campaignKey(data.campaignClock));assertPhysicalRationBacking(previous,data);assertTimeEpisodeAppendOnly(previous.journal,data.journal);assertTrekDayAppendOnly(previous.journal,data.journal);assertTrekDailyWeatherAppendOnly(previous.journal,data.journal);assertWeatherVoidAppendOnly(previous.journal,data.journal);assertWeatherShiftAppendOnly(previous.journal,data.journal);assertEncounterGMAppendOnly(previous.journal,data.journal);assertEpisodeEncounterGMAppendOnly93902(previous.journal,data.journal);assertDirectionGMAppendOnly(previous.journal,data.journal);assertNutritionJournalAppendOnly(previous.journal,data.journal);assertAssistedIntakeAppendOnly(previous.journal,data.journal);assertNutritionAnimalAppendOnly(previous.journal,data.journal);assertNutritionActivityAppendOnly(previous.journal,data.journal);assertMalnutritionMedicalAppendOnly(previous.journal,data.journal);const campaignSwitched=!!previous.campaignClock&&!!data.campaignClock&&campaignKey(previous.campaignClock)!==campaignKey(data.campaignClock);if(!campaignSwitched){synchronizeAutomaticCalendarOrigins(previous,data);annotateNewCalendarRolls(previous,data,calendarDiceWitness);reconcileTalismanPossession(previous,data);}
   if(!episodeSkillStaging){
    if(campaignSwitched)projectAlchemyDormancy(data);
@@ -7146,7 +7147,7 @@ function skillWorkbenchView(){
  const choice=skillSVChoice595?.actorId===actor.id&&activeSkillTab==='value'?skillSVChoice595:null;
  const nextKind=choice?.kind==='timed'?choice.value:choice?.kind==='ordinary'?choice.value.toLowerCase():pendingStableAnimalcraftId?'animal':null;
  const followup=nextKind==='animal'||nextKind==='animalcraft'?'animal':nextKind==='fishing'?'fishing':nextKind==='engineering'?'engineering':'none';
- const workbench=skillWorkbenchHTML(actor,people,data.inventory,data.journal,activeSkillTab,data.campaignClock?.minute??null,campaignKey(data.campaignClock),followup);
+ const workbench=skillWorkbenchHTML(actor,people,data.inventory,data.journal,activeSkillTab,data.campaignClock?.minute??null,campaignKey(data.campaignClock),followup,activeSkillTab==='situational'?ivashuWorkbenchContext():null);
  return journalChapterShell('Skills','Skill testy a výpočty vybrané postavy; skutečná nebezpečí a jejich následky se řeší výhradně v jejím deníku.',episodeSkillReturnBelowResultHTML(workbench+trappingResultNextHTML93908(data.journal,actor.id,campaignKey(data.campaignClock))),`journal-book--skills`);
 }
 function charactersView(){
@@ -10983,6 +10984,14 @@ function bestiaryEncounterPanel({combat=false,stableOnly=false,ownerId=null}={})
  const stable=animals.filter(x=>x.spec.bestiaryId&&(!ownerId||x.ownerId===ownerId));
  const groups=[...new Set(BESTIARY_ENTRIES_564.map(x=>x.group))];
  const opts=groups.map(g=>`<optgroup label="${esc(g)}">${BESTIARY_ENTRIES_564.filter(p=>p.group===g).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · HMK ${p.page}${p.generation==='variable'?' · GM generuje podle tabulky':''}</option>`).join('')}</optgroup>`).join('');
+ const ivashuControlNotes=active.map(beast=>{
+  const row=ivashuControlWindow(data.journal,cid,beast.id,clock.minute);
+  if(!row)return '';
+  const p=row.ivashuHailing,controller=character(row.characterId)?.name||'kněz';
+  const result=p.outcome.winner==='a'?'pod kontrolou postavy '+controller+' · příkaz v Ivashi trvá jednu akci':
+   'odolává kontrole · '+p.outcome.stars+'★ k posouzení agresivity';
+  return '<p class="hc-hint"><strong>'+esc(beast.name)+'</strong> · '+esc(result)+' · do '+esc(displayCampaignMinute(p.until))+'</p>';
+ }).join('');
  const stableCombatLoad=active.filter(x=>x.ownerAnimalId).map(x=>{
   const owned=verifiedLivestock(data,cid).find(a=>a.id===x.ownerAnimalId&&a.ownerId===x.ownerId);
   if(!owned)return '';
@@ -10999,7 +11008,7 @@ function bestiaryEncounterPanel({combat=false,stableOnly=false,ownerId=null}={})
  const table=active.length?`<div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Účastník</th><th>Druh / varianta</th><th>STR / END / AGL / PER</th><th>Move</th><th>Pravidlový podklad</th><th>Akce</th></tr></thead><tbody>${active.map(x=>{const p=x.profile||{},a=p.attributes||{},status=bestiaryEncounterStatus564(x),enc=combatStableEncumbrance586(x,cid),move=Number.isFinite(p.move)?Math.max(0,p.move-enc):null;return `<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(p.name||'neznámý')}</td><td>${[a.str,a.end,a.agl,a.per].map(v=>v??'—').join(' / ')}</td><td>${move??'—'}${enc?' (po ENC '+enc+')':''}</td><td>str. ${p.page??'—'} · ${x.ownerAnimalId?'stáj':'dočasný'} · ${status.profiled?'základní statistiky':'generace dle příslušné tabulky'}${x.gmNotes?' · GM: '+esc(x.gmNotes):''}</td><td><label>Výsledek GM<select data-hmk-beast-departure-outcome="${esc(x.id)}"><option value="">— zvolit výsledek GM —</option>${Object.entries(BESTIARY_DEPARTURE_OUTCOMES_93760).map(([value,label])=>`<option value="${value}">${esc(label)}</option>`).join('')}</select></label><button type="button" class="hc-small secondary" data-hmk-beast-dismiss="${esc(x.id)}" ${combatInitiativeSequence?'disabled title="Ukončete nejprve Initiative"':''}>Ukončit účast</button></td></tr>`}).join('')}</tbody></table></div>`:'<p>V této kampani nejsou zařazeni žádní dočasní tvorové.</p>';
  return `<section class="panel hmk-bestiary-roster" id="hmk-bestiary-encounter"><h3>${combat?'Bestiář · účastníci encounteru':'Generátor dočasných tvorů'}</h3>
  <p class="hc-hint">Vytvoření samostatného dočasného tvora <strong>není</strong> založením PC/NPC. Dočasný protivník nemá povinné Healing ani Shock termíny v kalendáři; po potvrzení konce účasti je jeho zdravotní historie zmrazená. Skutečná stájová zvířata mají nezávislý autoritativní Health State.  Základní statistiky a všechny originální tabulky jsou dostupné v Bestiáři. Náhodné generování speciálních variant vyžaduje skutečné hody dle originálu; aplikace si je nevymýšlí. Výběr neprovádí útok ani nezakládá zranění.</p>
- ${stableCombatLoad}${table}${dalmorvrinStatus}${archived}
+ ${stableCombatLoad}${ivashuControlNotes}${table}${dalmorvrinStatus}${archived}
  ${active.length?bestiaryHealthPanel567(active,cid,clock?.minute??null):''}
  ${clock&&(!stableOnly||stable.length)?`<form data-hmk-beast-spawn class="hc-fields hmk-bestiary-generator" id="hmk-bestiary-generator"><label>Zdroj účastníka<select name="source">${stableOnly?'':'<option value="new">Nový dočasný tvor</option>'}${stable.map(a=>`<option value="stable:${esc(a.id)}">Vlastněné zvíře · ${esc(a.name)} (${esc(a.spec.name)})</option>`).join('')}</select></label>
  <label>Druh / příklad z bestiáře<select name="templateId">${opts}</select></label>
@@ -14414,7 +14423,7 @@ function enhanceHMKDiceFields(){
  const app=document.getElementById('app');if(!app)return;
  const legal=new Set([4,6,8,10,12,20,30,100]);
  for(const input of app.querySelectorAll('form input[type="number"]')){
-  if(input.closest('form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-episode-encounter-gm-93902],form[data-skill-weather-skin],form[data-climbing-fall-form],.hmk-special-stage-93917')||input.nextElementSibling?.dataset?.hmkGeneralAutoDie==='true'||(input.disabled&&!input.dataset.hmkDiceWhenEnabled)||input.readOnly||input.closest('#campaign-expedition-form')||input.closest('.hc-calendar-recovery-die')||input.closest('[data-episode-medical-rolls]'))continue;
+  if(input.closest('form[data-hmk-ivashu-attempt],form[data-hmk-ivashu-arrival],form[data-hmk-ivashu-control],form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-episode-encounter-gm-93902],form[data-skill-weather-skin],form[data-climbing-fall-form],.hmk-special-stage-93917')||input.nextElementSibling?.dataset?.hmkGeneralAutoDie==='true'||(input.disabled&&!input.dataset.hmkDiceWhenEnabled)||input.readOnly||input.closest('#campaign-expedition-form')||input.closest('.hc-calendar-recovery-die')||input.closest('[data-episode-medical-rolls]'))continue;
   const label=input.closest('label');if(!label)continue;
   if(label.querySelector('[data-episode-die],[data-hmk-skill-auto-die-93916]'))continue; // A dedicated episode dX generator is already present.
   // Existing dedicated generators already know each rule's roll provenance.
@@ -15306,7 +15315,7 @@ function render(){
  decorateSimpleNoncombatRolls93915(app,secureHMKDie);
  for(const form of app.querySelectorAll('.hmk-weather-care #hmk-frost-amputation-form'))syncWeatherHealerFields(form);
  decorateEpisodeEncounter93949(app,secureHMKDie,form=>episodeEncounterGMFormReceipt93949(form,'observe'));
- decorateConfirmedNoncombatChains93918(app,secureHMKDie,previewEnergyRiteWill);decorateTalismanDice93919(app,secureHMKDie,(form,roll)=>{const shaman=character(selected);if(!shaman)return false;try{const mastery=skillActorMastery(shaman,'Trance'),ctx=skillAutoFor(shaman,'Trance');return skillResolvedResult({mastery,form,dieKey:'talismanTranceRoll',condition:ctx.condition,trauma:ctx.trauma}).result.level==='CF';}catch{return false;}});
+ decorateConfirmedNoncombatChains93918(app,secureHMKDie,riteDicePreview);decorateTalismanDice93919(app,secureHMKDie,(form,roll)=>{const shaman=character(selected);if(!shaman)return false;try{const mastery=skillActorMastery(shaman,'Trance'),ctx=skillAutoFor(shaman,'Trance');return skillResolvedResult({mastery,form,dieKey:'talismanTranceRoll',condition:ctx.condition,trauma:ctx.trauma}).result.level==='CF';}catch{return false;}});
  syncWeatherCarePanel();
  initializeTimeEpisodeForm(app.querySelector('#hmk-time-episode-form'));
  scheduleStableAutoMigration93861();
@@ -15319,14 +15328,14 @@ const skillFollowupObserver=new MutationObserver(records=>{
  if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(
   node.matches?.('form,section,div,fieldset,label,input')||
   node.querySelector?.('form[data-hmk-animal-training],form[data-skill-critical-form],input[type=number]')))))
-   {const root=document.getElementById('app');enrichAnimalTrainingForms(root);decorateSkillContinuationHelp(root);updateFollowupDiceGuides(root);decorateTimedSkillProject591(root);hskHydrateAccidentAgility93864(root);enhanceHMKDiceFields();decorateSkillWorkbenchRolls93916(root,secureHMKDie,skillPrimaryNeedsNoDie950,skillHasLinkedWorkflow972);decorateSpecialSecondaryRolls93917(root,secureHMKDie,hskSpecialPreviewPrimary93917);decorateSimpleNoncombatRolls93915(root,secureHMKDie);decorateConfirmedNoncombatChains93918(root,secureHMKDie,previewEnergyRiteWill);decorateTalismanDice93919(root,secureHMKDie,(form,roll)=>{const shaman=character(selected);if(!shaman)return false;try{const mastery=skillActorMastery(shaman,'Trance'),ctx=skillAutoFor(shaman,'Trance');return skillResolvedResult({mastery,form,dieKey:'talismanTranceRoll',condition:ctx.condition,trauma:ctx.trauma}).result.level==='CF';}catch{return false;}});syncWeatherCarePanel();hideVisibleTechnicalUUIDs(root);decorateHumanJSONReferences(root);}
+   {const root=document.getElementById('app');enrichAnimalTrainingForms(root);decorateSkillContinuationHelp(root);updateFollowupDiceGuides(root);decorateTimedSkillProject591(root);hskHydrateAccidentAgility93864(root);enhanceHMKDiceFields();decorateSkillWorkbenchRolls93916(root,secureHMKDie,skillPrimaryNeedsNoDie950,skillHasLinkedWorkflow972);decorateSpecialSecondaryRolls93917(root,secureHMKDie,hskSpecialPreviewPrimary93917);decorateSimpleNoncombatRolls93915(root,secureHMKDie);decorateConfirmedNoncombatChains93918(root,secureHMKDie,riteDicePreview);decorateTalismanDice93919(root,secureHMKDie,(form,roll)=>{const shaman=character(selected);if(!shaman)return false;try{const mastery=skillActorMastery(shaman,'Trance'),ctx=skillAutoFor(shaman,'Trance');return skillResolvedResult({mastery,form,dieKey:'talismanTranceRoll',condition:ctx.condition,trauma:ctx.trauma}).result.level==='CF';}catch{return false;}});syncWeatherCarePanel();hideVisibleTechnicalUUIDs(root);decorateHumanJSONReferences(root);}
 });
 skillFollowupObserver.observe(document.getElementById('app'),{subtree:true,childList:true});
 // Closed noncombat chapters are decorated only when opened, never in Combat.
 document.addEventListener('toggle',event=>{
  if(event.target instanceof HTMLDetailsElement&&event.target.open){
   const root=document.getElementById('app');
-  if(root){enhanceHMKDiceFields();decorateSkillWorkbenchRolls93916(root,secureHMKDie,skillPrimaryNeedsNoDie950,skillHasLinkedWorkflow972);decorateSpecialSecondaryRolls93917(root,secureHMKDie,hskSpecialPreviewPrimary93917);decorateSimpleNoncombatRolls93915(root,secureHMKDie);decorateConfirmedNoncombatChains93918(root,secureHMKDie,previewEnergyRiteWill);decorateTalismanDice93919(root,secureHMKDie,(form,roll)=>{const shaman=character(selected);if(!shaman)return false;try{const mastery=skillActorMastery(shaman,'Trance'),ctx=skillAutoFor(shaman,'Trance');return skillResolvedResult({mastery,form,dieKey:'talismanTranceRoll',condition:ctx.condition,trauma:ctx.trauma}).result.level==='CF';}catch{return false;}});}
+  if(root){enhanceHMKDiceFields();decorateSkillWorkbenchRolls93916(root,secureHMKDie,skillPrimaryNeedsNoDie950,skillHasLinkedWorkflow972);decorateSpecialSecondaryRolls93917(root,secureHMKDie,hskSpecialPreviewPrimary93917);decorateSimpleNoncombatRolls93915(root,secureHMKDie);decorateConfirmedNoncombatChains93918(root,secureHMKDie,riteDicePreview);decorateTalismanDice93919(root,secureHMKDie,(form,roll)=>{const shaman=character(selected);if(!shaman)return false;try{const mastery=skillActorMastery(shaman,'Trance'),ctx=skillAutoFor(shaman,'Trance');return skillResolvedResult({mastery,form,dieKey:'talismanTranceRoll',condition:ctx.condition,trauma:ctx.trauma}).result.level==='CF';}catch{return false;}});}
  }
 },true);
 // v93.783: a Secondary Roll can become usable WITHOUT a render or added DOM
@@ -20571,12 +20580,127 @@ document.addEventListener('change',e=>{
  if(form?.id==='hsk-special-sr-form'&&['specialRoutine','specialPriest','specialDivineSource','specialSolitaryPrayer'].includes(e.target.name))hskSpecialRefresh(form);
 },true);
 
-function energyRiteTest(actor,form,skill,dieKey){
- const mastery=skillActorMastery(actor,skill),ctx=skillAutoFor(actor,skill);
- if(ctx.armourIsProvisional)throw Error('Pro '+skill+' je nutné ověřené EML.');
- const result=skillResolvedResult({mastery,form,dieKey,condition:ctx.condition,trauma:ctx.trauma}).result;
- const field=form.elements.namedItem(dieKey);
+function ivashuWorkbenchContext(){
+ const clock=data.campaignClock;
+ if(!clock)return null;
+ const campaignId=campaignKey(clock);
+ const ids=new Set(IVASHU_SPECIES.map(x=>x.id));
+ return {members:calendarMemberIds(clock,registryCharacters93813(data.characters)),targets:
+  encounterBeastHistory(data,campaignId).filter(x=>ids.has(x.templateId)&&x.active&&x.campaignMinute<=clock.minute&&
+   animalHealthProjection567(data.journal,campaignId,x.id).shock!=='killed')};
+}
+function confirmedRiteSkillTest(actor,form,mastery,name,params={}){
+ const ctx=skillAutoFor(actor,mastery.name);
+ if(ctx.armourIsProvisional)throw Error('Pro '+mastery.name+' je nutné ověřené EML.');
+ const field=form.elements.namedItem(name);
+ const result=skillResolvedResult({mastery,form,dieKey:name,condition:ctx.condition,trauma:ctx.trauma,...params}).result;
+ if(result.roll==null)throw Error('Tento test vyžaduje řádně provedený fyzický hod.');
  return {...result,rollOrigin:field.dataset.hmkAutoDice===field.value?'software':'manual'};
+}
+function ivashuRitualEvidence(actor,form,minute,members){
+ const profile=ivashuCleric(actor,minute);
+ if(!profile.qualified||!profile.ritual||profile.piety<1)throw Error('Volání vyžaduje Ilvîrův Circle III nebo vyšší, Ivashi a alespoň 1 Piety.');
+ const eligible=ivashuAssistants(members,actor,profile.ritual.ml);
+ const chosen=new FormData(form).getAll('ivashuAssistant');
+ const assistants=chosen.map(id=>eligible.find(x=>x.id===id));
+ if(assistants.some(x=>!x||combatActorLocked93725(x.id))||new Set(chosen).size!==chosen.length)
+  throw Error('Pomocník musí být přítomný, dostupný a mít ověřené Ritual ML.');
+ const languageML=profile.language.ml;
+ const ritual=confirmedRiteSkillTest(actor,form,profile.ritual,'ivashuRitual',{secondaryMLs:[languageML],assistants:assistants.map(x=>x.ml)});
+ const creativity=skillDie(form,'ivashuCreativity',10).roll;
+ const creativityTN=availableMasteries(actor).find(x=>x.name==='Creativity')?.index??0;
+ return {ritual,languageML,assistants:assistants.map(({id,ml})=>({id,ml})),piety:profile.piety,creativity,creativityTN};
+}
+function ivashuControlEvidence(actor,form,minute,campaignId,targets){
+ const profile=ivashuCleric(actor,minute);
+ if(!profile.qualified)throw Error('Control Test vyžaduje Ilvîrův Circle III nebo vyšší a Ivashi.');
+ const targetId=form.elements.namedItem('creatureId').value,target=targets.find(x=>x.id===targetId);
+ if(!target||combatActorLocked93725(targetId))throw Error('Vyberte skutečného živého Ívashù mimo Initiative.');
+ if(ivashuControlWindow(data.journal,campaignId,targetId,minute))throw Error('Dosavadní kontrola nebo odolnost stále trvá.');
+ const sourceId=ivashuControlSource(data.journal,actor.id,campaignId,targetId);
+ const command=skillActorMastery(actor,'Command');
+ // Older profiles can store the mastered language without the creation-era language catalogue.
+ const speaker=actor.hmk.creation?actor:{...actor,hmk:{...actor.hmk,regionalLanguages:[...(actor.hmk.regionalLanguages||[]),'Ivashi']}};
+ const language=confirmedRiteSkillTest(speaker,form,{...profile.language,name:IVASHI},'ivashuLanguage',
+  {gmModifier:sourceId?0:-20,secondaryMLs:[command.ml]});
+ const wil=target.profile.attributes?.wil??Number(form.elements.namedItem('creatureWill')?.value);
+ if(!Number.isSafeInteger(wil)||wil<1||wil>40)throw Error('Potvrďte skutečný Will tvora.');
+ const willField=form.elements.namedItem('ivashuWill');
+ const will=resolveSkillTest({ml:wil*5,roll:skillDie(form,'ivashuWill',100).roll});
+ return {targetId,target,sourceId,language,will:{...will,rollOrigin:willField.dataset.hmkAutoDice===willField.value?'software':'manual'}};
+}
+function confirmedIvashuDice(form,name){
+ return form.elements.namedItem(name).value.split(',').filter(Boolean).map(Number);
+}
+const riteDicePreview={
+ energyWill:previewEnergyRiteWill,
+ hailingStars(form){
+  try{
+   const actor=character(selected),clock=data.campaignClock;
+   const proof=ivashuRitualEvidence(actor,form,clock.minute,calendarMemberIds(clock,registryCharacters93813(data.characters)));
+   return hailingStars(proof.ritual,proof.creativity,proof.creativityTN);
+  }catch{return 0;}
+ },
+ ivashuTie(form){
+  try{
+   const clock=data.campaignClock;
+   const p=ivashuControlEvidence(character(selected),form,clock.minute,campaignKey(clock),ivashuWorkbenchContext().targets);
+   return ivashuOpposed(p.language,p.will,[]).needsFinalD10===true;
+  }catch{return false;}
+ },
+};
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form?.matches?.('[data-hmk-ivashu-attempt],[data-hmk-ivashu-arrival],[data-hmk-ivashu-control]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ try{
+  const clock=data.campaignClock,actor=character(selected),context=ivashuWorkbenchContext();
+  if(!isGameMasterActive()||!clock||!actor||!context.members.some(c=>c.id===actor.id)||actor.hmk?.healthState?.shock==='KIA'||combatActorLocked93725(actor.id))
+   throw Error('Zapisuje přihlášený GM pro živou postavu aktuální kampaně mimo Initiative.');
+  const minute=clock.minute,campaignId=campaignKey(clock),v=Object.fromEntries(new FormData(form));
+  const base={id:uuid(),characterId:actor.id,calendarCampaignId:campaignId,campaignMinute:minute,createdAt:stamp()};
+  if(form.matches('[data-hmk-ivashu-attempt]')){
+   const ritual=ivashuRitualEvidence(actor,form,minute,context.members);
+   const proof=ivashuHailAttempt(data.journal,{actorId:actor.id,campaignId,minute},
+    {...ritual,area:v.area,proximity:v.proximity,hailing:confirmedIvashuDice(form,'ivashuHailDice')});
+   const body='Ritual '+proof.ritual.level+' · SV '+proof.sv+' · '+proof.stars+'★ · Hailing TN '+proof.tn+' · úspěchy '+proof.successes+'/'+proof.stars+
+    '. Piety '+proof.pietyBefore+' → '+proof.pietyAfter+'.';
+   if(mutate(()=>{
+    actor.hmk.liveEffects??={};
+    actor.hmk.liveEffects.currentPiety=proof.pietyAfter;
+    data.journal.push({...base,title:'Hailing Ívashù · '+proof.area,body,ivashuHailing:proof});
+   }))alert(body);
+  }else if(form.matches('[data-hmk-ivashu-arrival]')){
+   if(combatInitiativeSequence||data.combatRuntime?.sequence?.active)throw Error('Příchod do soupisky zapište mimo Initiative.');
+   const source=awaitingIvashu(data.journal,actor.id,minute,campaignId).find(r=>r.id===v.sourceId);
+   if(!source)throw Error('Původní úspěšné volání už nemá nevyřízený příchod.');
+   const species=IVASHU_SPECIES.find(x=>x.id===v.species);
+   if(!species)throw Error('Vyberte skutečný druh Ívashù.');
+   const successes=source.ivashuHailing.successes,dice=confirmedIvashuDice(form,'ivashuGroupDice');
+   const count=v.group==='solitary'?1:v.group==='per-success'?successes:dice.reduce((sum,n)=>sum+n,0);
+   if(!Number.isSafeInteger(count)||count<1||count>30)throw Error('Počet příchozích neodpovídá HMK.');
+   const ids=Array.from({length:count},()=>uuid()),name=v.name?.trim()||species.name;
+   const proof=ivashuArrival({sourceId:source.id,successes,species:species.id,group:v.group,dice,ids});
+   const creatures=ids.map((id,i)=>{
+    const beast=createBespokeEncounterProof564({id,templateId:species.id,name:count===1?name:name+' '+(i+1),campaignId,campaignMinute:minute});
+    return {...base,id:uuid(),characterId:null,title:'Bestiář · příchod do encounteru: '+beast.name,body:'Ívashù přivolaný obřadem · HMK str. 372.',
+     bestiaryEncounter:{...beast,action:'create'}};
+   });
+   mutate(()=>data.journal.push({...base,title:'Hailing Ívashù · příchod',body:count+' × '+name,ivashuHailing:proof},...creatures));
+  }else{
+   const {target,...contest}=ivashuControlEvidence(actor,form,minute,campaignId,context.targets);
+   const dice=confirmedIvashuDice(form,'ivashuTieDice'),ties=[];
+   for(let i=0;i<dice.length;i+=2)ties.push(dice.slice(i,i+2));
+   const proof=ivashuControl({...contest,ties,minute});
+   const body=proof.outcome.winner==='a'?'Kontrola po dobu '+proof.outcome.stars+' min. Příkaz v Ivashi trvá jednu akci.':
+    proof.outcome.winner==='b'?'Ívashù odolává jeden den. Míra agresivity podle povahy tvora a výsledku '+proof.outcome.stars+'★.':'Oba testy selhaly.';
+   if(mutate(()=>data.journal.push({...base,title:'Control Test · '+target.name,body,ivashuHailing:proof})))alert(body);
+  }
+ }catch(error){alert('Hailing Ívashù · '+error.message);}
+},true);
+
+function energyRiteTest(actor,form,skill,dieKey){
+ return confirmedRiteSkillTest(actor,form,skillActorMastery(actor,skill),dieKey);
 }
 function previewEnergyRiteWill(form){
  try{return energyRiteTest(character(selected),form,'Trance','energyTrance').level==='CF';}
