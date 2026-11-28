@@ -8,7 +8,7 @@ import {campaignKey} from './hmk-calendar-multi-campaign.js';
 import {DAY_MINUTES,anchorCampaignOrigin} from './hmk-campaign-calendar.js';
 import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.179';
 import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
-import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.181';
+import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.182';
 import {successLevel} from '../rules/tests.js';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
 

@@ -42,7 +42,9 @@ export function projectTalismanStatus({recipient,inventory=[],minute}={}){
   const owned=inventory.some(x=>x.id===t.itemId&&talismanOwned(x,recipient.id));
   const elapsed=whole(minute,0,1e9)?minute:null;
   return {...t,owned,effective:owned&&elapsed!==null&&elapsed<t.until&&t.active!==false&&auralEvents(recipient)<=t.auralEventCount&&!(t.missingSince!=null&&elapsed-t.missingSince>=DAY_MINUTES),
-   reason:!owned?'Předmět není v držení příjemce':elapsed===null?'Chybí potvrzený kalendář':elapsed>=t.until?'Vypršelo období; vyžaduje Spirit SR':t.active===false||auralEvents(recipient)>t.auralEventCount?'Účinek ukončen Aural Shock / ztrátou držení':'Aktivní'};
+   reason:t.active===false||auralEvents(recipient)>t.auralEventCount?'Účinek skončil':
+    !owned?'Předmět není v držení příjemce':elapsed===null?'Chybí potvrzený kalendář':
+    elapsed>=t.until?'Vypršelo období; vyžaduje Spirit SR':'Aktivní'};
  });
 }
 export function dueTalismanExtensions(recipient,inventory,minute){
@@ -76,7 +78,9 @@ export function applyTalismanBestowal({document,shamanId,recipientId,itemId,powe
  const old=recipient.hmk?.liveEffects||{};
  ok(!(old.talismanLockouts||[]).some(x=>x.until>minute),
   'Příjemce musí po neúspěšném bestowalu počkat 30 dní.');
- const concurrent=projectTalismanStatus({recipient,inventory:document.inventory,minute}).filter(t=>t.effective);
+ const concurrent=projectTalismanStatus({recipient,inventory:document.inventory,minute}).filter(t=>
+  t.active!==false&&minute<=t.until&&auralEvents(recipient)<=t.auralEventCount&&
+  (t.missingSince==null||minute-t.missingSince<DAY_MINUTES));
  ok(!concurrent.some(t=>t.itemId===itemId),'Předmět již obsahuje aktivní talisman.');
  ok(!(power.family==='Totem'&&concurrent.some(t=>t.family==='Totem')),
   'Na jednoho příjemce lze současně bestowovat jen jeden Totem Talisman.');

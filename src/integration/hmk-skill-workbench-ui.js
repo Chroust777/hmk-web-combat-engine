@@ -11,7 +11,7 @@ import {skillSecondaryRoutines,skillSecondaryRoutineEligible} from './hmk-skill-
 import {specialSecondaryById,SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES} from './hmk-special-secondary-routines.js?v=94.178';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
 import {activeDoctrineModifier} from './hmk-special-outcome-commit.js';
-import {activeShamanSkillModifier,dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.181';
+import {activeShamanSkillModifier,dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.182';
 import {darkvisionSkillEvidence} from './hmk-alchemy-darkvision-skill.js';
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stars=n=>n>0?'★'.repeat(Math.min(10,n)):'—';

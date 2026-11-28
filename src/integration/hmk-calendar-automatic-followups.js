@@ -78,9 +78,11 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   for(const talisman of c.hmk?.liveEffects?.talismans??[]){
    if(talisman.active===false||!Number.isSafeInteger(talisman.until)||
      talisman.until<0||!talisman.itemId)continue;
+   const possessionLossMinute=safe(talisman.missingSince)?talisman.missingSince+DAY:null;
    push(c,'talisman-period',talisman.itemId,
     'Talisman – Spirit SR při konci období (HMK 300; outsider 2 úspěchy)',
-    talisman.until,'skills',{sourceId:talisman.itemId});
+    talisman.until,'skills',{sourceId:talisman.itemId,
+     ...(possessionLossMinute===null?{}:{possessionLossMinute})});
   }
   // Mental-trauma recovery is independently valid without an encounter/combat state.
   // The wound and environmental branches below need actual combat evidence.

@@ -9,7 +9,7 @@ import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentPr
  * unsupported Kèthîran month/calendar names or real-world timezone.
  */
 import {validateCalendarPlans,nextGMBlockingEvent,assertCalendarPlansAppendOnly} from './hmk-calendar-planner.js?v=94.140';
-import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.181';
+import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.182';
 import {calendarMoraleProjection} from './hmk-calendar-morale-93891.js';
 import {projectedCalendarJournal} from './hmk-calendar-campaign-lifecycle.js';
 import {automaticAilmentOnset} from './hmk-calendar-automatic-onsets.js';
@@ -520,6 +520,10 @@ export function advanceCampaignCalendar(clock,{deltaMinutes,eventId,reason,gmCon
  const blockers=[];
  for(const event of agenda.all){
   if(event.requiresAction===false||event.minute>=nextMinute)continue;
+  // The item remains out of the recipient's possession during this advance.
+  // Once that absence reaches a full day, there is no extension roll to make.
+  if(event.kind==='talisman-period'&&Number.isSafeInteger(event.possessionLossMinute)&&
+    event.possessionLossMinute<=nextMinute)continue;
   const automatic=automaticAilmentOnset(event,characters);
   if(automatic){
    if(automatic.nextCourseMinute<nextMinute){
