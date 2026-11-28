@@ -73,7 +73,7 @@ import {CHRONICLE_NOVEL_LAYOUT,chroniclePresentationSnapshot,validateChroniclePr
 import {historyBelongsToCharacter,historyDisplayTitle,groupHistoryByCharacter} from './src/integration/hmk-opposed-history-555.js';
 import {SKILL_CHECK_LEVELS,characterLogbookSkillChecks,summarizeLogbookSkillChecks} from './src/integration/hmk-logbook-skill-stats.js?v=94.197';
 import {skillLoadEvidenceHTML,skillLoadModifierDisplay} from './src/integration/hmk-skill-load-evidence.js';
-import {criticalActivities,skillFollowupActivities,skillFailureGuidance,criticalFollowupPlan,criticalFollowupResult,criticalEMLRange} from './src/integration/hmk-skill-critical-activities.js?v=94.204';
+import {criticalActivities,skillFollowupActivities,skillFailureGuidance,criticalFollowupPlan,criticalFollowupResult,criticalEMLRange} from './src/integration/hmk-skill-critical-activities.js?v=94.205';
 import {balanceNervesCandidate,resolveBalanceNerves} from './src/integration/hmk-skill-balance-547.js';
 import {fishingCatchCandidate,resolveFishingCatch} from './src/integration/hmk-fishing-catch-548.js';
 import {FISH_START_V2,fishingStart93910,fishingProgress93910,fishingWork93910,fishingCancel93910,fishingSVLink93910,validateFishingTime93910} from './src/integration/hmk-fishing-time-93910.js?v=93.910';
@@ -117,7 +117,7 @@ import {applyInventoryItemEdit,transferInventoryItem} from './src/integration/hm
 import {equipmentUnusable,equipmentUsable} from './src/integration/hmk-equipment-serviceability.js';
 import {previewOptimalOutfit,applyOptimalOutfit,previewUndressOutfit,undressOutfit} from './src/integration/hmk-outfit-optimizer.js';
 import {recordInventoryDisposition,validateInventoryDispositionJournal,assertInventoryDispositionAppendOnly} from './src/integration/hmk-inventory-disposition.js';
-import {fishingGearDue,commitFishingGear} from './src/integration/hmk-fishing-cf-gear-538.js?v=94.204';
+import {fishingHasCarriedGear,fishingGearDue,commitFishingGear} from './src/integration/hmk-fishing-cf-gear-538.js?v=94.205';
 import {moveInventoryChest,chestRows,validateChestTransferJournal,assertChestTransferAppendOnly} from './src/integration/hmk-inventory-chest.js';
 import {applyInventoryBatch,previewChestOutfit,applyChestOutfit} from './src/integration/hmk-inventory-batch-522.js';
 import {applyInventorySale} from './src/integration/hmk-inventory-sale-523.js';
@@ -242,7 +242,7 @@ import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from '.
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.204';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.204';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.205';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -357,7 +357,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.136';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.204';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.205';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -434,7 +434,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.204';
+const APP_VERSION='94.205';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -16094,13 +16094,15 @@ function hskClimbingFallForm(entry){
   !['climb-easy','climb-difficult','acro-balance','jumping-sv'].includes(proof.activity)||
   !['CF','F'].includes(proof.result?.level))return '';
  if(data.journal.some(x=>x.skillTestProof?.type==='climbing-falling'&&x.skillTestProof.sourceId===entry.id))return '';
- return `<div class="hsk-fall-choice"><form class="hsk-climb-fall" data-climbing-short-fall>
+ const jumping=proof.activity==='jumping-sv';
+ return `<div class="hsk-fall-choice"><form class="hsk-climb-fall" data-climbing-short-fall ${jumping?'data-jumping-fall':''}>
  <input type="hidden" name="sourceId" value="${esc(entry.id)}">
  <h4>Krátký pád do 5 stop · bez Injury Sequence</h4>
  <p>HMK str. 67 předepisuje výpočet zranění až pro pády <strong>nad 5 stop</strong>. Potvrď skutečnou výšku a polohu postavy; nevytváří se smyšlené zranění.</p>
  <div class="field-grid"><label>Výška (0–5 stop)<input name="heightFt" type="number" min="0" max="5" required></label>
- <label>Po dopadu je postava<select name="prone"><option value="yes">Prone – leží</option><option value="no">Stojí – GM potvrzeno</option></select></label></div>
- <button type="submit">Uzavřít krátký pád bez zranění</button><output role="status" aria-live="polite"></output></form>
+ ${jumping?'<p>Po neúspěšném Stumble před skokem postava leží (HMK 161).</p>':'<label>Po dopadu je postava<select name="prone"><option value="yes">Prone – leží</option><option value="no">Stojí – GM potvrzeno</option></select></label>'}</div>
+ <button type="submit">Uzavřít krátký pád bez zranění</button>
+ ${jumping?'<button type="button" class="secondary" data-open-jumping-long-fall>Pád nad 5 stop · otevřít Falling Routine</button>':''}<output role="status" aria-live="polite"></output></form>
  <form class="hsk-climb-fall" data-climbing-fall-form>
  <input type="hidden" name="sourceId" value="${esc(entry.id)}">
  <h4>Neuzavřený pád z ${esc(proof.skill)} · HMK str. 67</h4>
@@ -16126,16 +16128,18 @@ function hskClimbingFallForm(entry){
 function hskFishingGearForm(entry){
  if(!fishingGearDue(data.journal,entry))return '';
  const p=entry.skillTestProof,actor=character(p.actorId);if(!actor)return '';
+ const noGear=!fishingHasCarriedGear(data.inventory,actor.id);
  const available=data.inventory.filter(x=>x.characterId===actor.id&&x.slot!=='chest'&&x.quantity===1&&
   !data.journal.some(j=>j.calendarInventoryRationStock?.itemId===x.id||j.calendarInventoryWaterFill?.itemId===x.id));
  return `<form class="hsk-climb-fall hsk-required-followup" data-skill-fishing-gear>
  <input type="hidden" name="sourceId" value="${esc(entry.id)}">
  <h4>Fishing CF · ${esc(p.result.level)} → ztráta/poškození výbavy (HMK s. 71)</h4>
- <p>Následný ${esc(p.technique||'Dexterity/Agility')} d100 ${esc(p.result.roll)} / EML ${esc(p.result.eml)} skončil ${esc(p.result.level)}. GM určí skutečně zasažený kus.</p>
- <div class="field-grid"><label>Poškozený nebo ztracený kus<select name="itemId" required><option value="">— vyberte konkrétní předmět —</option>${available.map(i=>`<option value="${esc(i.id)}">${esc(i.snapshot.name)}</option>`).join('')}</select></label>
- <label>Materiální následek<select name="outcome" required><option value="">— vyberte —</option><option value="lost">Ztracen / vyřazen</option><option value="damaged">Poškozen / ponechán</option></select></label>
- <label>Skutečný druh poškození / okolnosti ztráty<input name="reason" maxlength="240" minlength="2" required placeholder="GM popíše událost"></label></div>
- <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje předmět a fyzický následek</label>
+ <p>Následný ${esc(p.technique||'Dexterity/Agility')} d100 ${esc(p.result.roll)} / EML ${esc(p.result.eml)} skončil ${esc(p.result.level)}.</p>
+ ${noGear?`<input type="hidden" name="outcome" value="no-gear">
+ <p>Postava nenese žádnou evidovanou výbavu. GM potvrdí, že při rybolovu skutečně neměla výbavu, kterou bylo možné ztratit nebo poškodit.</p>`:`<div class="field-grid"><label>Poškozený nebo ztracený kus<select name="itemId" required><option value="">— vyberte konkrétní předmět —</option>${available.map(i=>`<option value="${esc(i.id)}">${esc(i.snapshot.name)}</option>`).join('')}</select></label>
+ <label>Materiální následek<select name="outcome" required><option value="">— vyberte —</option><option value="lost">Ztracen / vyřazen</option><option value="damaged">Poškozen / ponechán</option></select></label></div>`}
+ <label>${noGear?'Okolnosti rybolovu bez výbavy':'Skutečný druh poškození / okolnosti ztráty'}<input name="reason" maxlength="240" minlength="2" required placeholder="GM popíše událost"></label>
+ <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje skutečné okolnosti a následek</label>
  <p class="tiny">HMK neurčuje konkrétní WQ nebo AV postih: poškození je zaznamenáno jako stav inventárního kusu, mechanický postih musí potvrdit GM.</p>
  <button type="submit">Zapsat materiální následek Fishing CF</button><output role="status" aria-live="polite"></output></form>`;
 }
@@ -18074,18 +18078,29 @@ document.addEventListener('submit',event=>{
    writingExtension={format:'hmk-writing-cf-delay-p132-v1',scope,
     completionTimeMultiplier:factor,requiresOriginalCalendarPlan:true,sourcePage:132};
   }
-  const explanation=plan.requiresRoll?result.effect:plan.detail;
+  const jumping=plan.id==='jumping-sv';
+  const jumpingResolution=jumping?{mayLeap:['S','CS'].includes(result.level),sv:null}:null;
+  if(jumpingResolution?.mayLeap){
+   if(!Number.isSafeInteger(old.sv))throw Error('Chybí původní Jumping SV.');
+   jumpingResolution.sv=old.sv;
+  }
+  const explanation=(plan.requiresRoll?result.effect:plan.detail)+
+   (jumpingResolution?.mayLeap?' Původní SV '+jumpingResolution.sv+'.':'');
   const body='Následek '+skill+' · '+plan.label+' (HMK '+plan.page+')'+(result?'\n'+technique+' d100 '+result.roll+' / EML '+result.eml+' → '+result.level:'')+'\n'+explanation+(provisional?'\nVýsledek následného testu předběžný kvůli neověřenému zatížení.':'')+
    (trainingExtension?'\nAnimal Training · '+trainingExtension.animalName+'; d3 '+trainingExtension.dieD3+' → +'+trainingExtension.additionalMonths+' měsíce; celkem '+trainingExtension.totalMonths+' měsíců; kalendářní datum musí potvrdit GM.':'')+
    (writingExtension?'\nWriting '+writingExtension.scope+'; podle Will '+(writingExtension.completionTimeMultiplier*100)+' % původního pracovního času; skutečné kalendářní dokončení se musí přepočítat z původního plánu.':'');
   const appended={type:'critical-followup',actorId:actor.id,originId,side,skill,activity:plan.id,page:plan.page,technique,result,effect:explanation,preliminaryArmour:provisional,originalRoll:old.roll,originalLevel:old.level,
-   ...(trainingExtension?{trainingExtension}:{}),...(writingExtension?{writingExtension}:{})};
+   ...(trainingExtension?{trainingExtension}:{}),...(writingExtension?{writingExtension}:{}),
+   ...(jumpingResolution?{jumpingResolution}:{})};
   if(!mutate(()=>{
-   if(plan.id==='acro-gymnastics'||(plan.id==='acro-gymnastics-failure'&&['F','CF'].includes(result?.level))){
+   if(plan.id==='acro-gymnastics'||(plan.id==='acro-gymnastics-failure'&&['F','CF'].includes(result?.level))||
+    (jumpingResolution&&!jumpingResolution.mayLeap)){
     if(combatActorLocked93725(actor.id))throw Error('Prone účastníka boje se zapisuje přes Combat');
     const state=structuredClone(persistentStateOf(actor));
     state.posture.prone=true;
-    state.events.push({id:'skill-prone:'+originId+':'+side,type:'skill-acrobatics-prone',round:Math.max(1,combatClock.round||1,state.lastRound||0),details:{originId,side,rulePage:64}});
+    if(state.shock==='KIA')throw Error('Mrtvé postavě nelze zapsat Stumble.');
+    state.events.push({id:'skill-prone:'+originId+':'+side,type:jumping?'skill-jumping-prone':'skill-acrobatics-prone',
+     round:Math.max(1,combatClock.round||1,state.lastRound||0),details:{originId,side,rulePage:jumping?161:64}});
     validateCombatState(state);synchronizeCombatInjuries(actor,state);
    }
    data.journal.push({id:uuid(),characterId:actor.id,title:'Následek '+old.level+' · '+skill,body,createdAt:stamp(),
@@ -18105,10 +18120,11 @@ document.addEventListener('submit',event=>{
   const val=n=>form.elements.namedItem(n)?.value?.trim()||'';
   const source=data.journal.find(x=>x.id===val('sourceId'));
   if(!source||source.skillTestProof?.actorId!==selected)throw Error('Následek nepatří otevřené postavě');
-  for(const n of ['itemId','outcome','reason'])if(!val(n)){hskHighlightRequired(form,n,'Vyplňte nebo vyberte povinnou hodnotu.');return;}
+  const outcome=val('outcome');
+  for(const n of (outcome==='no-gear'?['reason']:['itemId','outcome','reason']))if(!val(n)){hskHighlightRequired(form,n,'Vyplňte nebo vyberte povinnou hodnotu.');return;}
   if(!form.elements.namedItem('gmConfirmed').checked){hskHighlightRequired(form,'gmConfirmed','GM musí potvrdit výsledek.');return;}
-  const updated=commitFishingGear(data,{sourceId:source.id,actorId:selected,itemId:val('itemId'),outcome:val('outcome'),
-   reason:val('reason'),confirmedByGM:true,eventId:uuid(),dispositionId:uuid(),createdAt:stamp()});
+  const updated=commitFishingGear(data,{sourceId:source.id,actorId:selected,itemId:val('itemId'),outcome,
+   reason:val('reason'),confirmedByGM:true,eventId:uuid(),dispositionId:outcome==='lost'?uuid():null,createdAt:stamp()});
   if(!mutate(()=>{data.inventory=updated.inventory;data.journal=updated.journal;}))throw Error('Zápis se nepodařilo uložit');
   render();
  }catch(err){if(out)out.textContent='Fishing materiální následek nebyl uložen: '+err.message;}
@@ -18246,6 +18262,22 @@ document.addEventListener('click',event=>{
  const next=hskClimbingFallGuide(form);
  (next.active||form.querySelector(next.complete?'button[type="submit"]':'[data-climb-fall-add]:not([disabled])'))?.focus();
 },true);
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-open-jumping-long-fall]');if(!button)return;
+ const sourceId=button.form.elements.namedItem('sourceId').value;
+ const form=[...document.querySelectorAll('form[data-climbing-fall-form]')].find(x=>
+  x.elements.namedItem('sourceId')?.value===sourceId);
+ if(!form)return;
+ const choice=document.querySelector('[data-hmk-followup-choice-598]');
+ const entry=form.getAttribute('data-hmk-followup-entry-598');
+ if(choice&&entry!==null){
+  choice.value=entry;
+  choice.dispatchEvent(new Event('change',{bubbles:true}));
+  document.querySelector('[data-hmk-followup-open-598]')?.click();
+ }
+ const height=form.elements.namedItem('heightFt');
+ height.scrollIntoView({block:'center'});height.focus({preventScroll:true});
+},true);
 document.addEventListener('submit',event=>{
  const form=event.target;if(!form?.matches?.('[data-climbing-short-fall]'))return;
  event.preventDefault();event.stopImmediatePropagation();const out=form.querySelector('output');
@@ -18257,7 +18289,7 @@ document.addEventListener('submit',event=>{
   if(combatActorLocked93725(actor.id))throw Error('Pád účastníka boje se řeší v Combat pořadí');
   const fall=prepareShortClimbingFall({actor,state:persistentStateOf(actor),
    fallHeightFt:Number(form.elements.namedItem('heightFt').value),originSkill:proof.skill,
-   prone:form.elements.namedItem('prone').value==='yes',
+   prone:proof.activity==='jumping-sv'||form.elements.namedItem('prone')?.value==='yes',
    round:Math.max(1,combatClock.round||1,persistentStateOf(actor).lastRound||0),
    eventId:'climbing-fall:'+sourceId,timelineId:'skill-falling:'+sourceId,
    gmConfirmed:true});
@@ -25149,7 +25181,9 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
   }
   form=byHidden('form[data-skill-swimming-aftermath]');break;
  }
- case 'skill-fall':form=byHidden('form[data-climbing-fall-form]')||byHidden('form[data-climbing-short-fall]');break;
+ case 'skill-fall':
+  form=byHidden('form[data-jumping-fall]')||byHidden('form[data-climbing-fall-form]')||byHidden('form[data-climbing-short-fall]');
+  break;
  case 'skill-injury':form=byHidden('form[data-skill-fishing-gear]')||byHidden('form[data-skill-physical-impact]');break;
  case 'writing-retry':
   selected=actor.id;view='skills';activeSkillTab='value';skillSVChoice595={actorId:actor.id,kind:'timed',value:'writing'};render();
@@ -25266,7 +25300,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
   const rollInput=swimmingTarget||(kind==='asphyxia'?form.elements.namedItem('initialHR'):null)||weatherOnsetTarget||(writingCritical?form.querySelector('[data-hmk-chain-value-93918]:not([disabled])'):null)||
    (careTarget?.type!=='hidden'?careTarget:null)||
    ((kind==='skill-critical'||kind==='skill-injury')?
-    form.querySelector('select:is([name="activity"],[name="itemId"],[name="targetId"]):not([disabled]),input[name="impactDie"]:not([disabled])'):null)||
+    form.querySelector('select:is([name="activity"],[name="itemId"],[name="targetId"]):not([disabled]),input[name="impactDie"]:not([disabled]),[data-skill-fishing-gear] input[name="reason"]'):null)||
    (['frost-amputation','coma','extended-shock','weather-shock'].includes(kind)?
     form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),[name="immersionComaHR"]:not([disabled])'):null)||
    (kind==='weather-skin'?skinTarget:
@@ -25290,7 +25324,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
   // Calendar/Travel rule links must land on the REAL original input and
   // visibly mark it, not merely open a whole module without a target.
-  if(['swimming-aftermath','asphyxia','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
+  if(['skill-fall','swimming-aftermath','asphyxia','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
    for(const old of document.querySelectorAll('.hmk-medical-required-target'))old.classList.remove('hmk-medical-required-target');
    if(!rollInput.matches('[data-hmk-chain-value-93918]')&&
      !(weatherOnsetTarget===rollInput&&rollInput.closest('label')?.classList.contains('hmk-simple-current-93915')))
@@ -25741,7 +25775,8 @@ document.addEventListener('click',e=>{
   const event=linkedMedicalAgendaEvent(target,kind,source)||{kind,sourceId:source,elapsedMinutes:t.dataset.calElapsed};
   if(openNoncombatHealthTerm(target,event))return;
   selected=target.id;const destination=t.dataset.calDestination||'notes';
-  if(t.dataset.calKind==='skill-fall'){activeSheetSection='status';view='sheet';}
+  const jumpingFall=kind==='skill-fall'&&data.journal.some(row=>row.id===source&&row.skillTestProof?.activity==='jumping-sv');
+  if(kind==='skill-fall'&&!jumpingFall){activeSheetSection='status';view='sheet';}
   else if(destination==='combat'||destination==='healing'){if(!combatInitiativeSequence)encounterSelection.add(target.id);view='encounter';}
   else if(destination==='skills'){view='skills';
    if(t.dataset.calKind==='skill-critical'||t.dataset.calKind==='skill-injury'||t.dataset.calKind==='skill-fall'||t.dataset.calKind==='swimming-aftermath')

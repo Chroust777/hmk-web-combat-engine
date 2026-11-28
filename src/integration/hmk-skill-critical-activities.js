@@ -78,7 +78,7 @@ export function criticalFollowupResult(plan,roll,eml){
  case 'acro-balance':effect=sl<SL.S?'Postava spadne.':sl===SL.S?'Příští tah obnovuje rovnováhu, nepohybuje se.':'Rovnováha udržena bez dalšího následku.';break;
  case 'acro-gymnastics':effect='Postava spadne prone.';break;
  case 'climb-easy':case 'climb-difficult':effect=sl<SL.S?'Následný Mishap selhal: postava padá; případné zranění se určí podle pravidel pádu, str. 67.':'Mishap odvrácen; základní Climbing CF se tím nemění.';break;
- case 'jumping-sv':effect=sl<SL.S?'Stumble selhal: postava klopýtla před skokem; pokud následoval pád z výšky nad 5 stop, je nutná Falling Routine str.67.':'Stumble úspěšný: skok může pokračovat vyhodnocením SV.';break;
+ case 'jumping-sv':effect=sl<SL.S?'Stumble F/CF: postava před odrazem spadne prone. Skok se neprovede. Pád nad 5 stop pokračuje Falling Routine (HMK 67).':'Stumble S/CS: skok pokračuje s původním Jumping SV.';break;
  case 'fishing-sv':effect=sl===SL.CF?'Následné CF: náhodné zranění d10e Impact; pokračujte povinnou Injury Sequence.':sl===SL.F?'Vybavení je ztraceno nebo poškozeno.':'Vybavení uchráněno, původní Fishing CF trvá.';break;
  case 'writing-routine':effect=sl===SL.CF?'Dokončení práce trvá o 100 % déle.':sl===SL.F?'Dokončení práce trvá o 50 % déle.':'Bez dodatečného časového postihu.';break;
  default:effect='Následek podle pravidla činnosti';

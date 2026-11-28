@@ -6,6 +6,9 @@
 import {recordInventoryDisposition} from './hmk-inventory-disposition.js';
 const must=(ok,msg)=>{if(!ok)throw Error(msg)};
 const campaignKey=clock=>clock?.campaignId||`legacy:${clock?.events?.[0]?.id||''}`;
+export function fishingHasCarriedGear(inventory,actorId){
+ return inventory.some(item=>item.characterId===actorId&&item.slot!=='chest'&&item.quantity>0);
+}
 export function fishingGearDue(journal,followup){
  const p=followup?.skillTestProof;
  return p?.type==='critical-followup'&&p.skill==='Fishing'&&p.activity==='fishing-sv'&&
@@ -23,22 +26,26 @@ export function commitFishingGear(db,{sourceId,actorId,itemId,outcome,reason,eve
  const originalActor=p.side==='B'?origin?.opponentId:origin?.actorId;
  must(origin&&originalSkill==='Fishing'&&originalResult?.level==='CF'&&
   originalActor===actorId,'Chybí ověřený původní Fishing CF u zasažené postavy');
- must(['lost','damaged'].includes(outcome),'GM musí vybrat ztrátu nebo poškození');
- must(typeof reason==='string'&&reason.trim().length>=2&&reason.trim().length<=240,'Doplňte skutečný popis ztráty nebo poškození (2–240 znaků)');
- must(confirmedByGM===true,'GM musí potvrdit konkrétní fyzické vybavení a následek');
+ must(['lost','damaged','no-gear'].includes(outcome),'GM musí potvrdit skutečný následek pro výbavu');
+ must(typeof reason==='string'&&reason.trim().length>=2&&reason.trim().length<=240,'Doplňte skutečné okolnosti (2–240 znaků)');
+ must(confirmedByGM===true,'GM musí potvrdit skutečný následek pro výbavu');
  must(db.campaignClock&&campaignKey(db.campaignClock)===source.calendarCampaignId&&
    source.calendarCampaignId===campaignKey(db.campaignClock)&&
    Number.isSafeInteger(db.campaignClock.minute)&&db.campaignClock.minute>=0&&
    (db.campaignClock.characterIds??db.characters.map(c=>c.id)).includes(actorId),
   'Následek patří k otevřené kampani a jejímu původnímu členovi');
- must(typeof eventId==='string'&&eventId&&typeof dispositionId==='string'&&dispositionId&&
-  eventId!==dispositionId&&typeof createdAt==='string'&&createdAt,'Chybí identita dokladu');
+ must(typeof eventId==='string'&&eventId&&(outcome!=='lost'||typeof dispositionId==='string'&&dispositionId&&eventId!==dispositionId)&&
+  typeof createdAt==='string'&&createdAt,'Chybí identita dokladu');
  must(!db.journal.some(x=>[eventId,dispositionId].includes(x.id)),'Duplicitní identita dokladu');
- const item=db.inventory.find(x=>x.id===itemId&&x.characterId===actorId);
- must(item&&item.snapshot&&item.slot!=='chest','GM musí vybrat fyzický předmět u účastníka, nikoliv z truhly');
- const protectedStock=db.journal.some(x=>x.calendarInventoryRationStock?.itemId===itemId||x.calendarInventoryWaterFill?.itemId===itemId);
- must(!protectedStock,'Výbava vázaná na vodu nebo potraviny vyžaduje samostatný zásobovací odpis');
  must(!db.combatRuntime?.sequence?.active,'Během Initiative je nutná řízená bojová akce');
+ const item=outcome==='no-gear'?null:db.inventory.find(x=>x.id===itemId&&x.characterId===actorId);
+ if(outcome==='no-gear'){
+  must(!itemId&&!fishingHasCarriedGear(db.inventory,actorId),'Bez výbavy lze uzavřít jen rybáře, který žádný kus nenese');
+ }else{
+  must(item?.snapshot&&item.slot!=='chest','GM musí vybrat fyzický předmět u účastníka, nikoliv z truhly');
+  const protectedStock=db.journal.some(x=>x.calendarInventoryRationStock?.itemId===itemId||x.calendarInventoryWaterFill?.itemId===itemId);
+  must(!protectedStock,'Výbava vázaná na vodu nebo potraviny vyžaduje samostatný zásobovací odpis');
+ }
  let next;
  if(outcome==='lost'){
   must(Number.isSafeInteger(item.quantity)&&item.quantity===1,'Automatická ztráta vyžaduje jediný konkrétní kus (množství 1)');
@@ -46,20 +53,22 @@ export function commitFishingGear(db,{sourceId,actorId,itemId,outcome,reason,eve
    confirmedByGM:true,eventId:dispositionId,createdAt,campaignId:campaignKey(db.campaignClock),minute:db.campaignClock.minute});
  }else{
   next=structuredClone(db);
-  const target=next.inventory.find(x=>x.id===itemId);
-  target.condition=[String(item.condition||'').trim(),`Fishing CF · poškozeno: ${reason.trim()}`].filter(Boolean).join(' | ');
-  // No invented WQ, material or armour protection penalty: GM must assess.
+  if(outcome==='damaged'){
+   const target=next.inventory.find(x=>x.id===itemId);
+   target.condition=[String(item.condition||'').trim(),`Fishing CF · poškozeno: ${reason.trim()}`].filter(Boolean).join(' | ');
+  }
  }
- const proof={type:'fishing-gear-consequence',sourceId,actorId,itemId,itemName:item.snapshot.name,
+ const description=outcome==='no-gear'?'bez nesené výbavy':outcome==='lost'?'ztráta výbavy':'poškození výbavy';
+ const proof={type:'fishing-gear-consequence',sourceId,actorId,itemId:item?.id??null,itemName:item?.snapshot.name??null,
   originalFollowupLevel:p.result.level,followupRoll:p.result.roll,followupEML:p.result.eml,
-  outcome,reason:reason.trim(),conditionBefore:item.condition||'',
+  outcome,reason:reason.trim(),conditionBefore:item?.condition||'',
   conditionAfter:outcome==='damaged'?next.inventory.find(x=>x.id===itemId)?.condition:null,
   dispositionId:outcome==='lost'?dispositionId:null,sourcePage:71,gmConfirmed:true};
  next.journal.push({id:eventId,characterId:actorId,createdAt,
   calendarCampaignId:campaignKey(db.campaignClock),campaignMinute:db.campaignClock.minute,
-  title:'Fishing CF · '+(outcome==='lost'?'ztráta':'poškození')+' výbavy',
+  title:'Fishing CF · '+description,
   body:`HMK s. 71 · Fishing CF → ${p.technique} d100 ${p.result.roll} / EML ${p.result.eml} = ${p.result.level}\n`+
-   `${item.snapshot.name}: ${outcome==='lost'?'ztráta':'poškození'} · ${reason.trim()}`+
+   `${item?item.snapshot.name+': ':''}${description} · ${reason.trim()}`+
    (outcome==='damaged'?'\nRozsah mechanického poškození / WQ není pravidlem určen; posoudí GM.':''),
   skillTestProof:proof});
  return next;

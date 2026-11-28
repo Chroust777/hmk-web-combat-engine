@@ -31,6 +31,16 @@ const assert=require('node:assert/strict');
   assert.equal(fishingGearDue(safe.journal,safe.journal[1]),false);
   assert.throws(()=>commitFishingGear(safe,opts));
  }
+ const bare=initial();
+ bare.inventory=[];
+ const noGear={...opts,itemId:null,outcome:'no-gear',reason:'Fishing bare-handed with no equipment',dispositionId:null};
+ const closed=commitFishingGear(bare,noGear);
+ assert.deepEqual(closed.inventory,[]);
+ assert.equal(closed.journal.length,3,'one receipt, no inventory disposition');
+ assert.equal(closed.journal.at(-1).skillTestProof.itemId,null);
+ assert.equal(fishingGearDue(closed.journal,bare.journal[1]),false);
+ assert.throws(()=>commitFishingGear(initial(),noGear),'carried gear prevents no-gear bypass');
+ assert.throws(()=>commitFishingGear(closed,noGear),'duplicate');
  const tamper=initial();tamper.journal[0].skillTestProof.result.level='S';assert.throws(()=>commitFishingGear(tamper,opts));
  const opposition=initial();opposition.journal[0].skillTestProof={type:'opposed-success-test',skills:['Awareness','Fishing'],actorId:'OTHER',opponentId:'A',a:{level:'S',roll:24},b:{level:'CF',roll:90}};
  opposition.journal[1].skillTestProof.side='B';

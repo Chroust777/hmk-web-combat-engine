@@ -5,14 +5,14 @@ import {isWorkshopCraft,WORKSHOP_CRAFT_PROJECTS} from './hmk-fletching-work.js?v
  * Skill Test. Calendar date is authoritative; combat rounds are not minutes.
  * HMK v1.2 pp.62,67,71,148,169,175–190.
  */
-import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-activities.js?v=94.204';
+import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-activities.js?v=94.205';
 import {trekkingOutstandingCases} from './hmk-trekking-followups.js';
 import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.204';
 import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.203';
 import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js';
-import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.204';
+import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.205';
 import {projectedVerifiedMalnutritionHealingMinute} from './hmk-nutrition-days.js';
 import {MILLING_PROJECTS,writingProjectState} from './hmk-skill-timed-work-591.js?v=94.018';
 import {copySource,findCopyStages} from './hmk-script-copy.js?v=94.006';
@@ -298,7 +298,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
    const physicalResolved=journal.some(z=>z.skillTestProof?.type==='skill-physical-consequence'&&z.skillTestProof.sourceId===e.id);
    if(fishingGearDue(journal,e)&&!physicalResolved){
     const actor=characters.find(c=>c.id===p.actorId);
-    if(actor)push(actor,'skill-injury',e.id,'Fishing CF – doložit ztrátu nebo poškození výbavy (HMK 71)',e.campaignMinute,'skills');
+    if(actor)push(actor,'skill-injury',e.id,'Fishing · následné F – vyřešit nesenou výbavu (HMK 71)',e.campaignMinute,'skills');
    }else if((p.activity==='fishing-sv'&&p.result?.level==='CF')||p.activity==='trek-survival-hazard'){
     if(!physicalResolved){
      const actor=characters.find(c=>c.id===p.actorId);
