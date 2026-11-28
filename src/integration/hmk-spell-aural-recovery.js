@@ -1,4 +1,4 @@
-import {MEDIUM_SHADE_AURAL_EVENT} from './hmk-medium-shade-conflict.js?v=94.198';
+import {MEDIUM_SHADE_AURAL_EVENT} from './hmk-medium-shade-conflict.js?v=94.199';
 /** HMK Kethira v1.2, p.190: aural shock recovery after one verified game day.
  * A single physical GM Will d100, no fatigue or impairment penalty.
  * CF adds PSY1 with a mandatory separate trait choice; S/CS reduce Aural Shock
@@ -7,7 +7,7 @@ import {MEDIUM_SHADE_AURAL_EVENT} from './hmk-medium-shade-conflict.js?v=94.198'
  * Supports documented Aural Shock from spell, talent and other registered sources.
  * Undated or uncommitted sources remain fail-closed.
  */
-import {MEDIUM_AURAL_EVENT} from './hmk-medium-invocation.js?v=94.198';
+import {MEDIUM_AURAL_EVENT} from './hmk-medium-invocation.js?v=94.199';
 import {successLevel,SL} from '../rules/tests.js';
 import {auralShockRecovery} from '../rules/mental-trauma.js';
 import {validateCombatState} from './persistent-combat-state.js';
@@ -33,7 +33,7 @@ function validateCandidate(document,characterId){
   whole(state.fatigue.otherWeakness,5*arc.auralShockLevels,99999),
   'Aural Recovery: neplatné úrovně či současná Aural Weakness');
  check(!arc.pendingPsycheTraitChoice&&!arc.activeMisfireWarp&&
-  !arc.astralState&&!arc.spiritState&&!arc.possessed,
+  !arc.astralState&&!arc.spiritState&&(!arc.possessed||typeof arc.mediumPossessionId==='string'),
   'Aural Recovery: nevyřešené mentální povinnosti / spirit-astral souběh');
  // We only resolve cases with a committed spell-origin causal event.
  check(state.events.some(e=>[MEDIUM_AURAL_EVENT,MEDIUM_SHADE_AURAL_EVENT,'hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&

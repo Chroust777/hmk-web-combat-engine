@@ -3,7 +3,7 @@ import { SL, opposed } from './tests.js';
 const valid=sl=>[SL.CF,SL.F,SL.S,SL.CS].includes(sl);
 export function nativeSoulDefenceSL(sl,{nativeSoul=false}={}){
   if(!valid(sl)) throw new RangeError('Valid Spirit success level required');
-  return nativeSoul?Math.min(SL.CS,sl+1):sl;
+  return nativeSoul?sl+1:sl;
 }
 /** p296 Spirit Conflict: tied successes break; tied failures do nothing. */
 export function spiritConflict({attacker,defender,defenderNativeSoul=false,finalD10Attacker=null,finalD10Defender=null,loserKind=null}={}){

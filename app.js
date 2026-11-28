@@ -1,5 +1,7 @@
-import {MEDIUM_SHADE_AURAL_EVENT,mediumShadeExchange,validateMediumShadeJournal,assertMediumShadeAppendOnly} from './src/integration/hmk-medium-shade-conflict.js?v=94.198';
-import {MEDIUM_AURAL_EVENT,mediumInvocationLevel,mediumInvocation,validateMediumJournal,assertMediumAppendOnly} from './src/integration/hmk-medium-invocation.js?v=94.198';
+import {persistSpellPsycheTraitChoice,SPELL_PSYCHE_TRAITS} from './src/integration/hmk-spell-psyche-trait-choice.js';
+import {assertMediumConflictAppendOnly,mediumConflictStep,mediumConflictTurns,resolveMediumConflictTurn,validateMediumConflictJournal} from './src/integration/hmk-medium-conflict-turns.js?v=94.199';
+import {MEDIUM_SHADE_AURAL_EVENT,mediumShadeExchange,validateMediumShadeJournal,assertMediumShadeAppendOnly} from './src/integration/hmk-medium-shade-conflict.js?v=94.199';
+import {MEDIUM_AURAL_EVENT,mediumAwarenessPhases,mediumInvocationLevel,mediumInvocation,validateMediumJournal,assertMediumAppendOnly} from './src/integration/hmk-medium-invocation.js?v=94.199';
 import {concentrationInterruptionReason} from './src/integration/encounter-turn-sequence.js';
 import {recordViewCast,recordViewRound,validateViewJournal,assertViewAppendOnly} from './src/integration/hmk-view-spell.js?v=94.190';
 import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus,energyWieldingLevel,recordEnergyWielding,validateEnergyWieldingJournal,assertEnergyWieldingAppendOnly} from './src/integration/hmk-ambient-energy.js?v=94.189';
@@ -22,7 +24,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.196';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.198';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.199';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -61,7 +63,7 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.198';
+import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.199';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -239,11 +241,11 @@ import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from '.
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.110';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.018';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.199';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
-import {availableSpellAuralRecoveries,persistSpellAuralRecovery} from './src/integration/hmk-spell-aural-recovery.js?v=94.198';
+import {availableSpellAuralRecoveries,persistSpellAuralRecovery} from './src/integration/hmk-spell-aural-recovery.js?v=94.199';
 import {pendingTranscendenceWill,createTranscendenceWill,applyTranscendenceWill,requireTranscendenceWillGMTimeMayAdvance,validateTranscendenceWillJournal,assertTranscendenceWillAppendOnly} from './src/integration/hmk-herbal-transcendence-will.js';
 import {availableSpellPsycheRecoveries,persistSpellPsycheRecoverySchedule,persistSpellPsycheRecoveryRoll} from './src/integration/hmk-spell-psyche-recovery.js';
 import {pendingSpellPsycheManifestations,persistSpellPsycheManifestation} from './src/integration/hmk-spell-psyche-manifestation.js';
@@ -354,7 +356,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.136';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.182';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.199';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -431,7 +433,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.198';
+const APP_VERSION='94.199';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -749,7 +751,7 @@ function validate(d){
  validateAlchemyExaminations(d?.journal||[]);
  assertAlchemyStartingDoses(d);
  const rawJournal=d.journal||[];
- validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);validateEnergyWieldingJournal(rawJournal);validateViewJournal(rawJournal);validateMediumJournal(rawJournal);validateMediumShadeJournal(rawJournal);
+ validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);validateEnergyWieldingJournal(rawJournal);validateViewJournal(rawJournal);validateMediumJournal(rawJournal);validateMediumShadeJournal(rawJournal);validateMediumConflictJournal(rawJournal);
  validateTimberWork(rawJournal);
  validateTravelWind(rawJournal);
  validateDalmorvrinRepairLinks(rawJournal);
@@ -1262,7 +1264,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
   for(const old of previous.journal.filter(j=>j.calendarFishingWork93910||j.calendarFishingCancel93910||j.calendarTrappingStart93908||j.calendarTrappingWork93909||j.calendarTrappingCancel93909||j.calendarTrappingSV93908||j.skillTestProof?.type==='trapping-result'||['hmk-wild-catch-carry-93908-v1',WILD_FRESH_CARRY_93912].includes(j.calendarForagingCarry?.format)||j.calendarCatchSpoilage93912||j.calendarCatchSaltStart93912||j.calendarCatchSaltFinish93912||j.calendarForagingCarryDiscard?.format==='hmk-wild-catch-discard-93908-v1')){
    const updated=data.journal.find(j=>j.id===old.id);if(!updated||JSON.stringify(updated)!==JSON.stringify(old))
     throw Error('Trapping / úlovek: potvrzený historický doklad nelze změnit.');
-  }assertEnergyRiteAppendOnly(previous.journal,data.journal);assertIvashuAppendOnly(previous.journal,data.journal);assertEnergyWieldingAppendOnly(previous.journal,data.journal);assertViewAppendOnly(previous.journal,data.journal);assertMediumAppendOnly(previous.journal,data.journal);assertMediumShadeAppendOnly(previous.journal,data.journal);
+  }assertEnergyRiteAppendOnly(previous.journal,data.journal);assertIvashuAppendOnly(previous.journal,data.journal);assertEnergyWieldingAppendOnly(previous.journal,data.journal);assertViewAppendOnly(previous.journal,data.journal);assertMediumAppendOnly(previous.journal,data.journal);assertMediumShadeAppendOnly(previous.journal,data.journal);assertMediumConflictAppendOnly(previous.journal,data.journal);
   assertProjectCancellationsAppendOnly(previous.journal,data.journal);assertHerbalJournalAppendOnly(previous.journal,data.journal);assertMundaneHerbalAppendOnly(previous.journal,data.journal);assertAlchemyAppendOnly(previous.journal,data.journal);assertAlchemyDecayAppendOnly(previous.journal,data.journal);assertAlchemyVialAppendOnly(previous.journal,data.journal);assertAlchemyAcidAppendOnly(previous.journal,data.journal);assertAlchemyAppliedObjectAppendOnly(previous.journal,data.journal);assertAcidWeaponAppendOnly(previous.journal,data.journal);assertAcidArmourAppendOnly(previous.journal,data.journal);assertAcidFleshAppendOnly(previous.journal,data.journal);assertAcidThrownAppendOnly(previous.journal,data.journal);assertAlchemyAreaAppendOnly(previous.journal,data.journal);assertAlchemyImbibingAppendOnly(previous.journal,data.journal);assertEgosightTouchAppendOnly(previous.journal,data.journal);assertVerityRevealAppendOnly(previous.journal,data.journal);assertVerityProfusionAppendOnly(previous.journal,data.journal);assertEgosightProfusionAppendOnly(previous.journal,data.journal);assertFootpadAcousticAppendOnly(previous.journal,data.journal);assertDarkvisionProfusionAppendOnly(previous.journal,data.journal);assertEruditionProfusionAppendOnly(previous.journal,data.journal);assertFootpadProfusionAppendOnly(previous.journal,data.journal);assertDarkvisionHealingAppendOnly(previous.journal,data.journal);assertHerbVialAppendOnly(previous.journal,data.journal);assertHerbAdministrationAppendOnly(previous.journal,data.journal);assertHallucinogenicAppendOnly(previous.journal,data.journal);assertTranscendenceWillAppendOnly(previous.journal||[],data.journal||[]);assertHerbalPoisonExposureAppendOnly(previous.journal,data.journal);assertGreatPoisonAppendOnly(previous.journal,data.journal);assertHerbWeaponPasteAppendOnly(previous.journal,data.journal);assertWeaponPoisonResistanceAppendOnly(previous.journal,data.journal);assertStimulantInitiativeAppendOnly(previous.journal,data.journal);assertEmeticShockAppendOnly(previous.journal,data.journal);assertParalyticEnduranceAppendOnly(previous.journal,data.journal);assertSoporificAppendOnly(previous.journal,data.journal);assertPhysicalRationAppendOnly(previous.journal,data.journal);assertChestTransferAppendOnly(previous.journal,data.journal);assertInventoryDispositionAppendOnly(previous.journal,data.journal);assertWaterAppendOnly(previous.journal,data.journal);if(campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))assertWaterBacking(previous,data,campaignKey(data.campaignClock));assertPhysicalRationBacking(previous,data);assertTimeEpisodeAppendOnly(previous.journal,data.journal);assertTrekDayAppendOnly(previous.journal,data.journal);assertTrekDailyWeatherAppendOnly(previous.journal,data.journal);assertWeatherVoidAppendOnly(previous.journal,data.journal);assertWeatherShiftAppendOnly(previous.journal,data.journal);assertEncounterGMAppendOnly(previous.journal,data.journal);assertEpisodeEncounterGMAppendOnly93902(previous.journal,data.journal);assertDirectionGMAppendOnly(previous.journal,data.journal);assertNutritionJournalAppendOnly(previous.journal,data.journal);assertAssistedIntakeAppendOnly(previous.journal,data.journal);assertNutritionAnimalAppendOnly(previous.journal,data.journal);assertNutritionActivityAppendOnly(previous.journal,data.journal);assertMalnutritionMedicalAppendOnly(previous.journal,data.journal);const campaignSwitched=!!previous.campaignClock&&!!data.campaignClock&&campaignKey(previous.campaignClock)!==campaignKey(data.campaignClock);if(!campaignSwitched){synchronizeAutomaticCalendarOrigins(previous,data);annotateNewCalendarRolls(previous,data,calendarDiceWitness);reconcileTalismanPossession(previous,data);}
   if(!episodeSkillStaging){
    if(campaignSwitched)projectAlchemyDormancy(data);
@@ -14291,6 +14293,21 @@ function hmkTemporalRecoveryPanel(chars){
  const due=campaignCalendarAgenda(data.campaignClock,data.characters,data.journal,data.inventory).due;
  const ids=new Set(chars.map(c=>c.id));
  const pending=[];
+ for(const actor of chars){
+  const possession=mediumPossessionCalendarHTML(actor,data.journal,data.campaignClock.minute,campaignKey(data.campaignClock));
+  if(possession)pending.push(possession);
+ }
+ for(const actor of chars){
+  const source=mediumPsycheSource(actor);
+  if(!source)continue;
+  pending.push(`<form data-hmk-medium-psyche-choice class="hc-recovery-form" data-hmk-gm-only>
+   <h4>${esc(actor.name)} · Medium · Psyche Trait (HMK 188–190)</h4>
+   <input type="hidden" name="characterId" value="${esc(actor.id)}">
+   <input type="hidden" name="sourceEventId" value="${esc(source.sourceEventId)}">
+   <label>Trait za ${source.levels} Psyche Stress<select name="trait" required>
+   <option value="">Vyberte…</option>${SPELL_PSYCHE_TRAITS.map(trait=>`<option>${esc(trait)}</option>`).join('')}</select></label>
+   <button type="submit">Potvrdit Psyche Trait</button><output role="status" aria-live="polite"></output></form>`);
+ }
  for(const entry of pendingSpellPsycheManifestations(data))if(ids.has(entry.characterId)&&due.some(x=>x.kind==='psyche-manifestation'&&x.characterId===entry.characterId&&x.trait===entry.trait)){
   pending.push(`<form data-hmk-calendar-psyche-manifestation class="hc-recovery-form"><h4>${esc(entry.name)} · Psyche ${esc(entry.trait)} · HMK 188</h4><input type="hidden" name="characterId" value="${esc(entry.characterId)}"><input type="hidden" name="trait" value="${esc(entry.trait)}"><p>Uplynulo přibližně deset minut od doloženého traumatu. Nástup projevu nemá hod kostkou; přímá změna se uloží do původního Psyche State.</p><button type="submit">Zapsat nástup Psyche Traitu</button><output role="status" aria-live="polite"></output></form>`);
  }
@@ -15575,6 +15592,21 @@ function skillAutoFor(actor,name,form=null,prefix='A'){
   gearPolicy:field('gearConfirmed')?.checked?'gm':'advisory',
   manualENC:value('gmENC'),manualBulk:value('gmBulk'),manualPerception:value('gmPer'),
   sensoryBasis:value('sensoryBasis'),blindnessDecision:value('blindnessDecision'),visionBasis:value('visionBasis')});
+ const clock=data.campaignClock;
+ if(clock&&/^Awareness(?:\s*\(|\s*:|$)/i.test(name)){
+  const phases=mediumAwarenessPhases(data.journal,{actorId:actor.id,campaignId:campaignKey(clock),minute:clock.minute});
+  if(phases.length){
+   const phase=value('mediumAwarenessPhase');
+   if(form&&phases.length<12&&!/^(?:[1-9]|1[0-2])$/.test(phase??''))
+    throw Error('Medium · určete pětisekundové kolo fyzického Awareness v této minutě.');
+   if(phases.length===12||phases.includes(Number(phase))){
+    ctx.condition.modifier-=40;
+    ctx.modifier-=40;
+    ctx.breakdown.push({label:'Medium · fyzické Awareness (HMK 262)',value:-40,source:'medium-physical-awareness'});
+    ctx.condition.mediumAwareness={modifier:-40,minute:clock.minute,phase:phase?Number(phase):null};
+   }
+  }
+ }
  const shamanBoost=activeShamanSkillModifier({actor,skill:name,minute:data.campaignClock?.minute,inventory:data.inventory});
  if(shamanBoost){ctx.condition.modifier+=shamanBoost;ctx.modifier+=shamanBoost;
   ctx.breakdown.push({label:'Ancestor Rite/Talisman · overlapping MB',value:shamanBoost,source:'confirmed-shaman-rite-talisman-p302'});}
@@ -20574,6 +20606,16 @@ function refreshSkillAutoPreview(form){
  if(form?.id==='skill-value-form')refreshEngineeringSecondary(form);
  if(!['skill-secondary-form','skill-value-form','skill-assistance-form'].includes(form?.id))return;
  const actor=character(selected);if(!actor)return;
+ for(const label of form.querySelectorAll('[data-medium-awareness-phase]')){
+  const side=label.dataset.mediumAwarenessPhase;
+  const skill=form.elements.namedItem(side==='A'?'primary':'opponentSkill')?.value??'';
+  const person=side==='A'?actor:character(form.elements.namedItem('opponentId')?.value);
+  const clock=data.campaignClock;
+  const phases=person&&clock&&/^Awareness(?:\s*\(|\s*:|$)/i.test(skill)?
+   mediumAwarenessPhases(data.journal,{actorId:person.id,campaignId:campaignKey(clock),minute:clock.minute}):[];
+  label.hidden=!phases.length||phases.length===12;
+  if(label.hidden)label.querySelector('select').value='';
+ }
  hskPreviewFor(form,actor,'primary','A');
  hskRefreshSRTarget(form,actor,'A');
  if(form.id==='skill-value-form'){
@@ -20729,7 +20771,7 @@ document.addEventListener('submit',event=>{
   if(!isGameMasterActive()||!actor||!clock||!calendarMemberIds(clock,data.characters).some(c=>c.id===actor.id)||
    combatActorLocked93725(actor.id))throw Error('Seanci zapisuje GM pro postavu z aktuální kampaně mimo Initiative.');
   const state=structuredClone(persistentStateOf(actor));
-  if(concentrationInterruptionReason(state)||actor.hmk?.arcane?.auralShockLevels>0)
+  if(concentrationInterruptionReason(state)||actor.hmk?.arcane?.possessed||actor.hmk?.arcane?.auralShockLevels>0)
    throw Error('Aktuální stav postavy brání soustředění nebo vyvolání Medium.');
   const proof=mediumInvocation(mediumInvocationEvidence(form,actor,state));
   const id=uuid(),eventId='medium:'+id;
@@ -20812,6 +20854,114 @@ document.addEventListener('submit',event=>{
  }
 },true);
 
+function mediumPsycheSource(actor){
+ const choice=actor?.hmk?.arcane?.pendingPsycheTraitChoice;
+ if(!choice)return null;
+ const source=data.journal.find(row=>row.characterId===actor.id&&row.combatProof?.sourceEventId===choice.sourceEventId&&
+  (row.combatProof?.actionKind==='medium-possession-stress'||row.combatProof?.source==='verified-medium-talent-origin-aural-shock'));
+ return source?choice:null;
+}
+
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form?.matches?.('[data-hmk-medium-psyche-choice]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ try{
+  const fields=new FormData(form),actor=character(fields.get('characterId')),clock=data.campaignClock;
+  const choice=mediumPsycheSource(actor);
+  if(!choice||choice.sourceEventId!==fields.get('sourceEventId')||!clock||!isGameMasterActive()||
+   !calendarMemberIds(clock,data.characters).some(c=>c.id===actor.id)||combatActorLocked93725(actor.id)||storageReadOnly)
+   throw Error('Volba Psyche Traitu vyžaduje aktuální doložené trauma média v této kampani.');
+  const result=persistSpellPsycheTraitChoice({document:data,characterId:actor.id,sourceEventId:choice.sourceEventId,
+   trait:fields.get('trait'),gmConfirmed:true,storage:cloudStorage,key:STORAGE,baseline:storageBaseline});
+  if(!result.ok||!result.document)throw Error('Volba Psyche Traitu se neuložila.');
+  data=validate(result.document);storageBaseline=result.serialized;render();
+ }catch(error){form.querySelector('output').textContent=error.message;}
+},true);
+
+function mediumConflictFormEvidence(form,{preview=false}={}){
+ const field=name=>form.elements.namedItem(name),value=name=>field(name)?.value??'';
+ const clock=data.campaignClock,actor=character(value('characterId'));
+ if(!isGameMasterActive()||!clock||!actor||!calendarMemberIds(clock,data.characters).some(c=>c.id===actor.id)||
+  combatActorLocked93725(actor.id))throw Error('Střet zapisuje GM v aktuální kampani mimo Initiative.');
+ const opening=data.journal.find(row=>row.id===value('openingId')&&row.characterId===actor.id&&
+  row.calendarCampaignId===campaignKey(clock)&&row.mediumShadeProof);
+ if(!opening)throw Error('Chybí úvodní výměna tohoto střetu.');
+ const rows=mediumConflictTurns(data.journal,opening),previous=mediumConflictStep(opening,rows);
+ if((rows.at(-1)?.id??opening.id)!==value('after'))throw Error('Tah už byl vyhodnocen. Otevřete aktuální záznam.');
+ const action=value('action'),choice=value('choice'),arc=actor.hmk.arcane;
+ const aural=arc?.auralShockLevels??0;
+ if(actor.hmk.healthState?.shock==='KIA'&&!(action==='release'&&choice==='death'))
+  throw Error('Mrtvá postava může pouze zaznamenat konec Possession.');
+ if(action==='possession'&&choice==='accept'&&(arc?.possessed||!aural||arc?.astralState||arc?.spiritState))
+  throw Error('Possession vyžaduje tělo tohoto média s právě rozpuštěnou duší.');
+ if(action==='release'&&choice==='death'&&actor.hmk.healthState?.shock!=='KIA')
+  throw Error('Smrt těla musí být nejprve zapsána do stavu postavy.');
+ if(['schedule','recover','attack'].includes(action)&&arc?.pendingPsycheTraitChoice)
+  throw Error('Nejprve zvolte Psyche Trait v Kalendáři.');
+ const die=(name,faces)=>value(name).trim()?{roll:skillDie(form,name,faces).roll,
+  origin:field(name).dataset.hmkAutoDice===value(name)?'software':'manual'}:null;
+ const recoveryFrom=action==='schedule'?
+  (rows.at(-1)?.mediumConflictProof.input.action==='recover'?previous.minute:data.journal.findLast(row=>row.characterId===actor.id&&row.combatProof?.actionKind==='aural-shock-recovery'&&
+   row.combatProof.after===0&&row.campaignMinute>=previous.minute)?.campaignMinute??null):null;
+ const localDie=action==='schedule'||action==='recover'?{
+  roll:skillDie(form,'die',action==='schedule'?6:100).roll,
+  origin:calendarRecoveryGenerated.get(form)?.value===Number(value('die'))?'software':'manual'}:null;
+ const ties=value('conflictTies').split(',').filter(Boolean).map((roll,index)=>({
+  roll:Number(roll),origin:field('conflictTies')?.dataset.hmkChainOrigins?.split(',')[index]==='software'?'software':'manual'}));
+ const input={minute:clock.minute,phase:Number(value('phase')),action,choice,note:value('note').trim(),aural,recoveryFrom,
+  willML:action==='recover'?(actor.hmk.attributes.wil??0)*5:null,
+  mediumML:action==='attack'&&aural===0?skillActorMastery(actor,'Spirit').ml:null,
+  modifier:action==='attack'&&aural===0?-combatFatigueTotals(persistentStateOf(actor)).total:0,
+  shadeDie:action==='attack'?die('conflictShadeDie',100):null,
+  mediumDie:action==='attack'?die('conflictMediumDie',100):localDie,ties};
+ return {opening,actor,clock,proof:{openingId:opening.id,...resolveMediumConflictTurn(previous,input,{preview})}};
+}
+
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form?.matches?.('[data-hmk-medium-turn]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ try{
+  const {opening,actor,clock,proof}=mediumConflictFormEvidence(form);
+  const id=uuid(),eventId='medium-turn:'+id;
+  const row={id,characterId:actor.id,calendarCampaignId:opening.calendarCampaignId,campaignMinute:clock.minute,
+   createdAt:stamp(),title:proof.input.action==='recover'?'Medium · Possession Recovery':'Medium · Spirit Conflict',
+   body:'Kolo '+proof.input.phase+' · '+proof.summary,mediumConflictProof:proof,
+   ...(proof.psycheStress?{combatProof:{actionKind:'medium-possession-stress',sourceEventId:eventId,
+    psycheStressGained:proof.psycheStress}}:{})};
+  const state=structuredClone(persistentStateOf(actor));
+  state.fatigue.windedness+=proof.windedness;
+  state.fatigue.otherWeakness+=proof.auralShock*5;
+  state.morale.psycheStress+=proof.psycheStress;
+  state.events.push({id:eventId,type:proof.auralShock?MEDIUM_SHADE_AURAL_EVENT:'hmk-medium-conflict-turn',
+   round:Math.max(1,state.lastRound),details:{openingId:opening.id,windedness:proof.windedness,
+    auralShock:proof.auralShock,psycheStress:proof.psycheStress,dissolutionDays:proof.dissolutionDays}});
+  validateCombatState(state);
+  const saved=mutate(()=>{
+   const person=character(actor.id);
+   person.hmk.healthState=state;
+   const arc=person.hmk.arcane??={};
+   arc.auralShockLevels=(arc.auralShockLevels??0)+proof.auralShock;
+   if(proof.auralShock)data.campaignClock=anchorCampaignOrigin(data.campaignClock,{kind:'aural',characterId:actor.id,
+    episodeId:eventId,eventId:'aural-anchor:'+id,gmConfirmed:true});
+   if(proof.psycheStress)arc.pendingPsycheTraitChoice={sourceEventId:eventId,levels:proof.psycheStress};
+   if(proof.input.action==='possession'&&proof.input.choice==='accept'){
+    arc.possessed=true;
+    arc.mediumPossessionId=opening.id;
+   }
+   if(proof.next.step==='closed'&&arc.mediumPossessionId===opening.id){
+    delete arc.possessed;
+    delete arc.mediumPossessionId;
+   }
+   data.journal.push(row);
+  });
+  if(saved)document.querySelector('[data-medium-panel]')?.setAttribute('open','');
+ }catch(error){
+  form.querySelector('output').textContent=error.message;
+ }
+},true);
+
 function energyWieldingDice(actor,form,context){
  const get=name=>form.elements.namedItem(name).value;
  const origin=name=>{
@@ -20875,6 +21025,9 @@ document.addEventListener('submit',event=>{
  }catch(error){alert('Energy Wielding · '+error.message);}
 },true);
 const riteDicePreview={
+ mediumConflictTie(form){
+  try{return mediumConflictFormEvidence(form,{preview:true}).proof.tieDiceNeeded??0;}catch{return 0;}
+ },
  mediumMisfire(form){
   try{
    const actor=character(selected);
@@ -24881,6 +25034,12 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
  case 'weather-skin':form=byHidden('form[data-skill-weather-skin]');break;
  case 'sleep-deprivation':form=q('form[data-hmk-sleepless-day]')[0]||null;break;
  case 'psyche-manifestation':form=q('form[data-hmk-calendar-psyche-manifestation]').find(f=>f.elements.namedItem('characterId')?.value===actor.id&&encodeURIComponent(f.elements.namedItem('trait')?.value||'')===sourceId.split(':')[0]);break;
+ case 'psyche-choice':form=q('form[data-hmk-medium-psyche-choice]').find(f=>f.elements.namedItem('characterId')?.value===actor.id);break;
+ case 'possession-interval':case 'possession-recovery':{
+  const stage=kind==='possession-interval'?'schedule':'recover';
+  form=q(`form[data-medium-turn-kind="${stage}"]`).find(f=>f.elements.namedItem('characterId')?.value===actor.id&&f.elements.namedItem('after')?.value===sourceId);
+  break;
+ }
  case 'aural-recovery':form=q('form[data-hmk-calendar-aural-recovery]').find(f=>f.elements.namedItem('characterId')?.value===actor.id);break;
  case 'psyche-interval':case 'psyche-recovery':form=q(kind==='psyche-interval'?'form[data-hmk-calendar-psyche-schedule]':'form[data-hmk-calendar-psyche-roll]').find(f=>f.elements.namedItem('characterId')?.value===actor.id&&(!sourceId||encodeURIComponent(f.elements.namedItem('trait')?.value||'')===sourceId.split(':')[0]));break;
  default:break;
@@ -24932,7 +25091,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
     form.querySelector('input[name="roll"]:not([type="hidden"])')||form.querySelector('button[type="submit"]')):
    kind==='injury-mishap'?(form.querySelector('input[name="roll"]:not([type="hidden"])')||form.querySelector('button[type="submit"]')):
    kind==='bleeding'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="physicianRoll"]:not([type="hidden"]),select[name="healerId"],input[name="strengthRoll"]')||form.querySelector('button[type="submit"]')):
-   kind==='aural-recovery'?form.elements.namedItem('die'):
+   ['aural-recovery','possession-interval','possession-recovery'].includes(kind)?form.elements.namedItem('die'):
    kind==='writing-retry'?form.elements.namedItem('rollA'):
    kind==='shipwright-project'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="timePct"]')||form.querySelector('button[type="submit"]')):
    ['faeriecraft-project','engineering-project'].includes(kind)?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name=rollA]:not([disabled])')||form.querySelector('button[type=submit]')):
@@ -24947,7 +25106,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
   // Calendar/Travel rule links must land on the REAL original input and
   // visibly mark it, not merely open a whole module without a target.
-  if(['treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
+  if(['treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
    for(const old of document.querySelectorAll('.hmk-medical-required-target'))old.classList.remove('hmk-medical-required-target');
    if(!rollInput.matches('[data-hmk-chain-value-93918]')&&
      !(weatherOnsetTarget===rollInput&&rollInput.closest('label')?.classList.contains('hmk-simple-current-93915')))
@@ -25016,7 +25175,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    field.focus({preventScroll:true});
   }
   notice='Otevřen autoritativní '+choice+' test pro hlídku '+sourceId+'. Výsledek se uloží s vazbou na její konkrétní čas a kampaň.';
- }else if(['skill-fall','skill-critical','skill-injury','weather-onset','weather-course','weather-skin','treatment','healing','injury-morale','injury-mishap','infection','grim','poison','disease','psyche-recovery','psyche-interval','psyche-manifestation','aural-recovery','talisman-period','blood-shock','shock-followup','bleeding','blood-loss','coma','extended-shock','asphyxia','sleep-deprivation','psyche-choice'].includes(kind)){
+ }else if(['skill-fall','skill-critical','skill-injury','weather-onset','weather-course','weather-skin','treatment','healing','injury-morale','injury-mishap','infection','grim','poison','disease','psyche-recovery','psyche-interval','psyche-manifestation','aural-recovery','possession-interval','possession-recovery','talisman-period','blood-shock','shock-followup','bleeding','blood-loss','coma','extended-shock','asphyxia','sleep-deprivation','psyche-choice'].includes(kind)){
   const msg='Kalendář otevřel příslušnou oblast postavy '+actor.name+', ale pro tuto událost není v aktuálním stavu dostupný autoritativní pravidlový formulář. Žádný hod nebyl proveden; zkontrolujte předchozí povinnosti.';
   notice=msg;const area=document.querySelector('main.content');if(area){const warning=document.createElement('p');warning.className='notice';warning.setAttribute('role','status');warning.textContent=msg;area.prepend(warning);}
  }else{

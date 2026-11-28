@@ -1,7 +1,7 @@
 /** HMK pp. 60, 190, 262, 296–297, 396. First exchange provoked by Medium's Crucial Misfire. */
 import {SL,effectiveMasteryLevel,successLevel} from '../rules/tests.js';
-import {spiritConflict} from '../rules/spirit-conflict.js';
-import {mediumStartPhase} from './hmk-medium-invocation.js?v=94.198';
+import {spiritConflict} from '../rules/spirit-conflict.js?v=94.199';
+import {mediumStartPhase} from './hmk-medium-invocation.js?v=94.199';
 
 export const MEDIUM_SHADE_AURAL_EVENT='hmk-medium-shade-aural';
 const check=(value,message)=>{if(!value)throw Error(message);};

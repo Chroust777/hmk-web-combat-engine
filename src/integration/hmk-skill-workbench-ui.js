@@ -1,4 +1,5 @@
-import {MEDIUM_ROUND_PHASES,mediumRemainingRounds,mediumStartPhase} from './hmk-medium-invocation.js?v=94.198';
+import {mediumConflictStep,mediumConflictTurns} from './hmk-medium-conflict-turns.js?v=94.199';
+import {MEDIUM_ROUND_PHASES,mediumRemainingRounds,mediumStartPhase} from './hmk-medium-invocation.js?v=94.199';
 import {knowsView,viewRounds} from './hmk-view-spell.js?v=94.190';
 import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus} from './hmk-ambient-energy.js?v=94.189';
 import {IVASHU_SPECIES,IVASHU_PROXIMITIES,ivashuCleric,ivashuAssistants,awaitingIvashu,ivashuControlSource,ivashuControlWindow} from './hmk-ivashu-hailing.js?v=94.188';
@@ -66,7 +67,13 @@ function armourDecision(prefix,{actor=null,journal=[],minute=null,campaignId=nul
  const darkvisionRelevant=!!(actor&&Number.isSafeInteger(minute)&&campaignId&&darkvisionSkillEvidence({journal,campaignId,minute,actorId:actor.id}));
  const sequelae=actor?.hmk?.healthState?.ailmentSequelae||[];
  const hasSensory=sequelae.some(x=>x.active&&['deafness','blindness'].includes(x.condition));
- return `${hasSensory?`<details class="hsk-sensory-rules"><summary>Smyslové výjimky · hluchota / slepota (jen u postižené postavy)</summary><div class="hsk-form-grid hsk-sensory-grid"><label>Sluchový základ PER/Awareness (jen při hluchotě)<select name="sensoryBasis${prefix}"><option value="">— GM určí, když je postava hluchá —</option><option value="hearing">Ano · test vyžaduje sluch → automatické CF (bez d100)</option><option value="other">Ne · test používá jiný smysl</option></select></label><label>Slepota: proveditelnost testu s DEX / AGL ve Skill Base<select name="blindnessDecision${prefix}"><option value="">— GM rozhodne, jen u slepé postavy —</option><option value="possible">Proveditelné · postih −40 EML (HMK 184)</option><option value="impossible">Nemožné · nehází se</option></select></label><label>Slepota: PER/Awareness používá zrak?<select name="visionBasis${prefix}"><option value="">— GM určí, jen u slepé postavy —</option><option value="sight">Ano · zrak je nezbytný, test nemožný</option><option value="other">Ne · založeno na jiném smyslu</option></select></label></div></details>`:''}<div class="hsk-form-grid"><label>GM situační modifier EML (±)<input name="gmModifier${prefix}" type="number" min="-1000" max="1000" step="1" placeholder="0"></label><label>Důvod GM modifikátoru<input name="gmReason${prefix}" type="text" maxlength="160" placeholder="Např. počasí, terén, okolnosti"></label></div>${darkvisionRelevant?`<details class="hsk-gm-controls"><summary>Darkvision · zrakový kontext (HMK 269–271)</summary><p class="tiny muted">Při aktivním Darkvision nebo neléčeném CF je rozhodnutí GM povinné. Citlivost na světlo platí jen pro činnost využívající zrak v jasném/přímém světle. Vidění v úplné tmě je omezeno aktuální AS × 5 stop; bez automatického bonusu k EML.</p><div class="hsk-form-grid"><label>Činnost skutečně používá zrak?<select name="darkvisionSense${prefix}"><option value="">— GM potvrdí, pokud postava má Darkvision / CF —</option><option value="sight">Ano, zrakový test</option><option value="non-sight">Ne, činnost není zraková</option></select></label><label>Osvětlení cíle / činnosti<select name="darkvisionLight${prefix}"><option value="">— GM potvrdí u zrakového testu —</option><option value="pitch-black">Úplná tma</option><option value="dim-shadow">Stín / šero</option><option value="bright">Jasné / přímé světlo</option></select></label><label>Vzdálenost cíle v úplné tmě (ft)<input name="darkvisionDistance${prefix}" type="number" min="0" max="100000" step="1" placeholder="povinné při Darkvision ve tmě"></label></div></details>`:''}<details class="hsk-gm-controls"><summary>Výjimka při nedoloženém zbrojním postihu (jen pokud je nutná)</summary><p class="tiny muted">Známé ENC, Bulk a PER postihy (HMK 112, 117, 160) se přebírají z autoritativního vybavení automaticky. Tuto výjimku otevřete pouze při nedoloženém pravidlovém údaji. Nesprávné vrstvení zde neopravujte skrytým potvrzením; nejprve upravte vybavení v Arsenal & Gear. Při chybějícím přesném postihu nesmí výsledek předstírat plné pravidlové ověření.</p><label class="hsk-check"><input type="checkbox" name="gearConfirmed${prefix}">Potvrzuji rozhodnutí GM u neověřených zbrojních postihů</label><div class="hsk-form-grid"><label>Upravené ENC podle GM<input type="number" name="gmENC${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném ENC"></label><label>Bulk postih – absolutní hodnota<input type="number" name="gmBulk${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném Bulk"></label><label>PER zbrojní postih – absolutní hodnota<input type="number" name="gmPer${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném PER"></label></div></details>`;}
+ const phases=Number.isSafeInteger(minute)&&campaignId?new Set(journal
+  .filter(row=>row.calendarCampaignId===campaignId&&(prefix==='B'||row.characterId===actor?.id))
+  .flatMap(row=>mediumRemainingRounds(row,minute))):new Set();
+ const phaseSelection=phases.size?`<label data-medium-awareness-phase="${prefix}">Fyzické Awareness · kolo v minutě (Medium)
+  <select name="mediumAwarenessPhase${prefix}"><option value="">Vyberte kolo …</option>
+  ${MEDIUM_ROUND_PHASES.map(n=>`<option>${n}</option>`).join('')}</select></label>`:'';
+ return `${phaseSelection}${hasSensory?`<details class="hsk-sensory-rules"><summary>Smyslové výjimky · hluchota / slepota (jen u postižené postavy)</summary><div class="hsk-form-grid hsk-sensory-grid"><label>Sluchový základ PER/Awareness (jen při hluchotě)<select name="sensoryBasis${prefix}"><option value="">— GM určí, když je postava hluchá —</option><option value="hearing">Ano · test vyžaduje sluch → automatické CF (bez d100)</option><option value="other">Ne · test používá jiný smysl</option></select></label><label>Slepota: proveditelnost testu s DEX / AGL ve Skill Base<select name="blindnessDecision${prefix}"><option value="">— GM rozhodne, jen u slepé postavy —</option><option value="possible">Proveditelné · postih −40 EML (HMK 184)</option><option value="impossible">Nemožné · nehází se</option></select></label><label>Slepota: PER/Awareness používá zrak?<select name="visionBasis${prefix}"><option value="">— GM určí, jen u slepé postavy —</option><option value="sight">Ano · zrak je nezbytný, test nemožný</option><option value="other">Ne · založeno na jiném smyslu</option></select></label></div></details>`:''}<div class="hsk-form-grid"><label>GM situační modifier EML (±)<input name="gmModifier${prefix}" type="number" min="-1000" max="1000" step="1" placeholder="0"></label><label>Důvod GM modifikátoru<input name="gmReason${prefix}" type="text" maxlength="160" placeholder="Např. počasí, terén, okolnosti"></label></div>${darkvisionRelevant?`<details class="hsk-gm-controls"><summary>Darkvision · zrakový kontext (HMK 269–271)</summary><p class="tiny muted">Při aktivním Darkvision nebo neléčeném CF je rozhodnutí GM povinné. Citlivost na světlo platí jen pro činnost využívající zrak v jasném/přímém světle. Vidění v úplné tmě je omezeno aktuální AS × 5 stop; bez automatického bonusu k EML.</p><div class="hsk-form-grid"><label>Činnost skutečně používá zrak?<select name="darkvisionSense${prefix}"><option value="">— GM potvrdí, pokud postava má Darkvision / CF —</option><option value="sight">Ano, zrakový test</option><option value="non-sight">Ne, činnost není zraková</option></select></label><label>Osvětlení cíle / činnosti<select name="darkvisionLight${prefix}"><option value="">— GM potvrdí u zrakového testu —</option><option value="pitch-black">Úplná tma</option><option value="dim-shadow">Stín / šero</option><option value="bright">Jasné / přímé světlo</option></select></label><label>Vzdálenost cíle v úplné tmě (ft)<input name="darkvisionDistance${prefix}" type="number" min="0" max="100000" step="1" placeholder="povinné při Darkvision ve tmě"></label></div></details>`:''}<details class="hsk-gm-controls"><summary>Výjimka při nedoloženém zbrojním postihu (jen pokud je nutná)</summary><p class="tiny muted">Známé ENC, Bulk a PER postihy (HMK 112, 117, 160) se přebírají z autoritativního vybavení automaticky. Tuto výjimku otevřete pouze při nedoloženém pravidlovém údaji. Nesprávné vrstvení zde neopravujte skrytým potvrzením; nejprve upravte vybavení v Arsenal & Gear. Při chybějícím přesném postihu nesmí výsledek předstírat plné pravidlové ověření.</p><label class="hsk-check"><input type="checkbox" name="gearConfirmed${prefix}">Potvrzuji rozhodnutí GM u neověřených zbrojních postihů</label><div class="hsk-form-grid"><label>Upravené ENC podle GM<input type="number" name="gmENC${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném ENC"></label><label>Bulk postih – absolutní hodnota<input type="number" name="gmBulk${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném Bulk"></label><label>PER zbrojní postih – absolutní hodnota<input type="number" name="gmPer${prefix}" min="0" max="500" step="5" placeholder="jen při neověřeném PER"></label></div></details>`;}
 
 function energyRitePanel(roster,actor,journal,minute,campaignId){
  const powers=energyRitePowers(actor);
@@ -203,15 +210,89 @@ function viewSpellPanel(actor,journal,minute,campaignId,members=[]){
  <button type="submit">Potvrdit Spellfire pro ${E(actor.name)}</button></form></details>`:''}
  ${rolls}${latest?`<p class="tiny">${E(latest.body)}</p>`:''}</section>`;
 }
-function mediumShadePanel(source,exchange,minute){
+function mediumTurnForm(actor,opening,rows,step,minute,action,fields){
+ const earliest=step.side==='shade'&&step.step==='turn'?step.phase+1:step.phase;
+ const phases=step.step==='decision'?[step.phase]:MEDIUM_ROUND_PHASES.filter(phase=>minute>step.minute||phase>=earliest);
+ if(!phases.length)return '<p>Další tah je v následující minutě kampaně.</p>';
+ const submit={attack:'Uložit výměnu Spirit Conflict',turn:'Uložit tah',possession:'Potvrdit rozhodnutí o Possession',
+  release:'Ukončit Possession',schedule:'Uložit termín podle d6',recover:'Uložit Possession Recovery'}[action];
+ const aural=actor.hmk?.arcane?.auralShockLevels??0;
+ return `<form data-hmk-medium-turn data-medium-turn-kind="${action}" data-medium-aural="${aural}" class="hc-recovery-form">
+  <input type="hidden" name="characterId" value="${E(actor.id)}">
+  <input type="hidden" name="openingId" value="${E(opening.id)}">
+  <input type="hidden" name="after" value="${E(rows.at(-1)?.id??opening.id)}">
+  ${action==='turn'?'':`<input type="hidden" name="action" value="${action}">`}
+  ${['attack','turn','recover'].includes(action)?`<label>Pětisekundové kolo <select name="phase">${phases.map(n=>`<option>${n}</option>`).join('')}</select></label>`:
+   `<input type="hidden" name="phase" value="${phases[0]}">`}
+  ${fields}<button type="submit">${submit}</button><output role="status" aria-live="polite"></output></form>`;
+}
+const mediumPossessionDie=faces=>`<div class="hc-calendar-recovery-die"><label>${faces===6?'Interval Possession Recovery d6':'Will d100'}
+ <input name="die" type="number" min="1" max="${faces}" step="1" required></label>
+ <button type="button" data-hmk-recovery-generate="${faces}">⚄ Vygenerovat d${faces}</button></div>`;
+const mediumNote=label=>`<label>${label}<input name="note" maxlength="200"></label>`;
+
+function mediumConflictContinuation(actor,opening,journal,minute,calendar=false){
+ const rows=mediumConflictTurns(journal,opening),step=mediumConflictStep(opening,rows);
+ if(minute<step.minute)return '';
+ const last=rows.at(-1)?.mediumConflictProof;
+ const receipt=last?`<p data-medium-turn-receipt>${E(rows.at(-1).body)}</p>`:'';
+ const form=(action,fields)=>mediumTurnForm(actor,opening,rows,step,minute,action,fields);
+ const aural=actor.hmk?.arcane?.auralShockLevels??0;
+ const psyche=actor.hmk?.arcane?.pendingPsycheTraitChoice;
+ const possessed=['possessed','waiting'].includes(step.step)||step.step==='turn'&&step.recovery;
+ const death=actor.hmk?.healthState?.shock==='KIA';
+ if(calendar&&!possessed)return '';
+ if(possessed&&actor.hmk?.arcane?.mediumPossessionId!==opening.id)return '';
+ const release=possessed?form('release',`<label>Důvod <select name="choice" required>
+  <option value="">Vyberte…</option><option value="withdraw">Stín dobrovolně opustil tělo</option>
+  <option value="exorcised">Doložený výsledek vyhnání stínu</option>${death?'<option value="death">Smrt těla</option>':''}
+  </select></label>${mediumNote('Okolnosti podle GM')}`):'';
+ if(death)return possessed?receipt+release:receipt;
+ if(step.step==='closed')return receipt;
+ if(step.step==='decision')return receipt+form('possession',`<p>Stín rozpustil duši média ve stejné astrální oblasti. Possession může zvolit v tomto tahu.</p>
+  <label>Rozhodnutí <select name="choice" required><option value="">Vyberte…</option>
+  ${minute===step.minute?'<option value="accept">Stín převezme kontrolu nad tělem</option>':''}
+  <option value="decline">Stín nevyužije Possession</option></select></label>`);
+ if(possessed&&step.step!=='turn'){
+  const heading=`<p data-medium-possessed>${E(step.shade)} ovládá tělo · osobnost média je mute.</p>`;
+  const recovery=aural>0?'<p>Nejprve dokončete denní Aural Shock Recovery v Kalendáři.</p>':
+   psyche?'<p>Nejprve uzavřete volbu Psyche Traitu v Kalendáři.</p>':
+   step.step==='possessed'?form('schedule',mediumPossessionDie(6)):minute<step.dueMinute?
+   `<p>Will d100 bude splatný ${step.dueMinute-minute} herních minut od aktuálního času.</p>`:
+   form('recover',mediumPossessionDie(100));
+  return receipt+heading+recovery+release;
+ }
+ if(calendar)return receipt+'<p>Probuzené médium pokračuje v Skill Tests → Situační → Medium.</p>'+release;
+ const side=step.side==='shade'?step.shade:actor.name;
+ const awaitingFirstRecoveryAttack=step.recovery&&!step.recoveryStarted;
+ const attack=step.side==='shade'||step.recovery;
+ const alternate=awaitingFirstRecoveryAttack?'':form('turn',`<label>Akce <select name="action">
+  <option value="pass">Pass</option>
+  ${step.recovery?'':step.side==='shade'?'<option value="spirit">Jiná astrální akce stínu</option>':'<option value="physical">Fyzická akce média</option>'}
+  ${step.recovery?'':'<option value="separate">Ukončit střet po rozchodu</option>'}
+  </select></label>${mediumNote('Provedená akce nebo důvod ukončení')}`);
+ return receipt+`<p data-medium-next-turn>Na tahu · ${E(side)}${step.bonus?' · Spirit média +20 (Critical Possession Recovery)':''}.</p>`+
+  (attack?form('attack',`<p>${aural?'Aural Shock vynucuje CF média bez hodu.':
+   step.side==='shade'?'Médium se brání ve vlastním těle a získá +1 SL.':'Médium útočí bez obranného bonusu +1 SL.'}</p>
+   <input name="conflictShadeDie"><input name="conflictMediumDie"><input name="conflictTies">`):'')+alternate+release;
+}
+
+export function mediumPossessionCalendarHTML(actor,journal,minute,campaignId){
+ const id=actor.hmk?.arcane?.mediumPossessionId;
+ const opening=id&&journal.find(row=>row.id===id&&row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.mediumShadeProof);
+ return opening?`<section data-medium-calendar-possession><h4>${E(actor.name)} · Possession Recovery (HMK 190)</h4>
+  ${mediumConflictContinuation(actor,opening,journal,minute,true)}</section>`:'';
+}
+
+function mediumShadePanel(source,exchange,minute,actor,journal){
  const p=source.mediumInvocationProof;
  const summary=`<p>Crucial Misfire · stín zahájil Spirit Conflict v oblasti ${E(p.locale)} · kolo ${mediumStartPhase(p)}.</p>`;
  if(exchange){
   const x=exchange.mediumShadeProof;
-  const outcome=x.stars?`Stín vyhrál za ${x.stars} ★ · Aural Shock +${x.auralShock}. O případné Possession na stejném tahu rozhoduje GM podle HMK str. 297.`:
-   'Bez vítěze. Pokud stín podnikne další útok, vede další výměnu GM podle HMK str. 296.';
   return `<section data-medium-conflict>${summary}<p data-medium-shade-receipt>${E(x.shade)} · d100 (${x.roll}) proti EML ${x.eml} ·
-   ${E(x.shadeLevel)} proti F obránce · Windedness média +${x.windedness}. ${E(outcome)}</p></section>`;
+   ${E(x.shadeLevel)} proti F obránce · Windedness média +${x.windedness}.
+   ${x.stars?`Stín vyhrál za ${x.stars} ★ · Aural Shock +${x.auralShock}.`:'Bez vítěze.'}</p>
+   ${mediumConflictContinuation(actor,exchange,journal,minute)}</section>`;
  }
  if(minute!==source.campaignMinute)return `<section data-medium-conflict>${summary}<p>Úvodní výměna patří k minutě, kdy nastal Misfire. Výsledek staršího střetu řeší GM.</p></section>`;
  return `<section class="hsk-special-commits" data-medium-conflict>${summary}<form data-hmk-medium-shade>
@@ -238,8 +319,9 @@ function mediumInvocationPanel(actor,journal,minute,campaignId){
  const exchanges=new Map(journal.filter(row=>row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.mediumShadeProof)
   .map(row=>[row.mediumShadeProof.sourceId,row]));
  const conflict=history.filter(row=>row.mediumInvocationProof.hostileShade).slice(-5).reverse()
-  .map(row=>mediumShadePanel(row,exchanges.get(row.id),minute)).join('');
+  .map(row=>mediumShadePanel(row,exchanges.get(row.id),minute,actor,journal)).join('');
  const reason=!mastery||mastery.ml<20?'Aktivní Medium vyžaduje ML 20+.':
+  actor.hmk?.arcane?.possessed?'Possession brání médiu samostatně jednat.':
   actor.hmk?.arcane?.auralShockLevels>0?'Aural Shock brání vyvolání Medium.':
   minute<10?'V Kalendáři ještě nemohla uplynout desetiminutová seance.':'';
  return `<details data-medium-panel data-hmk-gm-only><summary>Medium · aktivní seance · HMK 259–260, 262</summary>

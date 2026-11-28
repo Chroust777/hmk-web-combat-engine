@@ -1,3 +1,4 @@
+import {mediumConflictStep,mediumConflictTurns} from './hmk-medium-conflict-turns.js?v=94.199';
 import {isWorkshopCraft,WORKSHOP_CRAFT_PROJECTS} from './hmk-fletching-work.js?v=94.012';
 /** Automatic HMK follow-up discovery. No dice, no guessed physical context.
  * Every obligation is derived from an actual persistent state or a committed
@@ -204,6 +205,18 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
     }
    }else unknown.push({characterId:c.id,name:c.name,kind:'aural-recovery',
     description:'Aural Shock Recovery',reason:'Chybí doložený okamžik vzniku Aural Shock'});
+  }
+  const possession=arc?.mediumPossessionId&&journal.find(row=>row.id===arc.mediumPossessionId&&row.characterId===c.id&&
+   row.calendarCampaignId===(clock.campaignId||`legacy:${clock.events?.[0]?.id||''}`)&&row.mediumShadeProof);
+  if(possession&&!arc.auralShockLevels&&!arc.pendingPsycheTraitChoice){
+   const rows=mediumConflictTurns(journal,possession),step=mediumConflictStep(possession,rows);
+   const last=rows.at(-1);
+   if(step.step==='waiting')push(c,'possession-recovery',last.id,'Possession Recovery · Will d100 (HMK 190)',step.dueMinute,'combat');
+   if(step.step==='possessed'){
+    const origin=last.mediumConflictProof.input.action==='recover'?last:journal.findLast(row=>row.characterId===c.id&&
+     row.combatProof?.actionKind==='aural-shock-recovery'&&row.combatProof.after===0&&row.campaignMinute>=step.minute);
+    if(origin)push(c,'possession-interval',last.id,'Possession Recovery · interval d6 (HMK 190)',origin.campaignMinute,'combat');
+   }
   }
   for(const t of arc?.psycheTraumas??[]){
    if(t.recovered===true)continue;

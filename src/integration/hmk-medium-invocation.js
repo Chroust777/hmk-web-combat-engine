@@ -63,3 +63,12 @@ export function assertMediumAppendOnly(before,after){
  const next=new Map(after.filter(row=>row.mediumInvocationProof).map(row=>[row.id,row]));
  check(before.every(row=>!row.mediumInvocationProof||same(row,next.get(row.id))),'Potvrzené Medium nelze přepsat.');
 }
+
+export function mediumAwarenessPhases(journal,{actorId,campaignId,minute}){
+ const phases=new Set();
+ for(const row of journal){
+  if(row.characterId!==actorId||row.calendarCampaignId!==campaignId)continue;
+  for(const phase of mediumRemainingRounds(row,minute))phases.add(phase);
+ }
+ return [...phases].sort((a,b)=>a-b);
+}
