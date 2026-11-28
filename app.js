@@ -75,7 +75,7 @@ import {SKILL_CHECK_LEVELS,characterLogbookSkillChecks,summarizeLogbookSkillChec
 import {skillLoadEvidenceHTML,skillLoadModifierDisplay} from './src/integration/hmk-skill-load-evidence.js';
 import {jumpingDistance} from './src/integration/hmk-jumping-distance.js?v=94.207';
 import {criticalActivities,skillFollowupActivities,skillFailureGuidance,criticalFollowupPlan,criticalFollowupResult,criticalEMLRange} from './src/integration/hmk-skill-critical-activities.js?v=94.205';
-import {balanceNervesCandidate,resolveBalanceNerves} from './src/integration/hmk-skill-balance-547.js';
+import {balanceWidthOutcome} from './src/integration/hmk-skill-balance-547.js?v=94.210';
 import {fishingCatchCandidate,resolveFishingCatch} from './src/integration/hmk-fishing-catch-548.js';
 import {FISH_START_V2,fishingStart93910,fishingProgress93910,fishingWork93910,fishingCancel93910,fishingSVLink93910,validateFishingTime93910} from './src/integration/hmk-fishing-time-93910.js?v=93.910';
 import {trappingStart93908,trappingStart93909,trappingProgress93909,trappingWork93909,trappingCancel93909,trappingSVLink93909,trappingResult93908,validateTrappingJournal93908} from './src/integration/hmk-trapping-93908.js?v=93.909';
@@ -435,7 +435,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.209';
+const APP_VERSION='94.210';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -15048,7 +15048,7 @@ document.addEventListener('click',e=>{
  const caption=document.createElement('h3');caption.textContent=choice.selectedOptions[0]?.textContent||'Navazující hod';
  const info=document.createElement('p');info.className='tiny muted';info.textContent='Pouhý výběr a otevření nic neukládá. Proveďte skutečný hod a potvrďte příslušné tlačítko ve formuláři.';
  display.append(caption);
- if(!form.matches('[data-jumping-distance]'))display.append(info);
+ if(!form.matches('[data-jumping-distance],[data-skill-balance-movement]'))display.append(info);
  display.append(form);
  form.hidden=false;
  if(form.matches('[data-skill-swimming-aftermath]'))hmkGuideSwimmingAftermath(form);
@@ -16039,50 +16039,89 @@ document.addEventListener('submit',event=>{
   f.querySelector('button[type=submit]').disabled=true;
  }catch(e){if(out)out.textContent='Design Roll nebyl potvrzen: '+e.message;}
 },true);
-/** HMK 64: SV 3–4 Balance has a special Will chain even when the
- * primary Acrobatics roll succeeded. The GM must certify the actual activity. */
-function hskBalanceNervesHTML(originalId,proof,{actorId=null}={}){
- const source=balanceNervesCandidate(proof);
- if(!source||!originalId||(actorId!==null&&source.actorId!==actorId)||
-   data.journal.some(x=>x.skillTestProof?.type==='balance-nerves-will'&&x.skillTestProof.originId===originalId))return '';
- const lower=source.skill==='Acrobatics'?1:4,upper=source.skill==='Acrobatics'?3:6;
- return '<form class="hsk-critical-next" data-skill-balance-nerves><input type="hidden" name="origin" value="'+esc(originalId)+'">'+
- '<h4>Balance SV '+source.sv+' → Will · HMK str. 64</h4><p>Jen pokud tento původní SV opravdu vznikl při udržování rovnováhy (ne při gymnastice). Úspěšný Will umožní pohyb za 1 hvězdu (5 stop, nejvýše polovina Move), neúspěšný Will pohyb neumožní. Žádný pohyb se automaticky neprovede.</p>'+
- '<label>Skutečná šířka cesty v palcích ('+lower+'–'+upper+')<input type="number" name="width" min="'+lower+'" max="'+upper+'" step="1" required></label>'+
- '<label><input type="checkbox" name="balanceConfirmed" required> GM potvrzuje, že původní hod patřil k Balance</label>'+
- (source.skill==='Acrobatics'?'<label><input type="checkbox" name="widthPenaltyConfirmed" required> Původní výsledné SV už zahrnuje −1 za každý palec šířky pod 4</label>':'')+
- '<label>Will – skutečný fyzický d100<input type="number" name="willRoll" min="1" max="100" step="1" required></label>'+
- '<button type="submit">Vyhodnotit a doložit Will</button><output role="status" aria-live="polite"></output></form>';
+/** Balance uses the original Success Value, then applies the actual width. */
+function balanceMovementSource(row,actorId){
+ const p=row?.skillTestProof,skill=p?.skills?.[0]||p?.skill,result=p?.a||p?.result;
+ if(p?.type!=='secondary-mastery-value-test'||p.actorId!==actorId||row.characterId!==actorId||
+  !['Acrobatics','Agility'].includes(skill)||!Number.isSafeInteger(result?.sv)||result.forcedCF||row.calendarEpisodeSkillLink||
+  (row.calendarCampaignId??null)!==(data.campaignClock?campaignKey(data.campaignClock):null)||
+  data.journal.some(entry=>['balance-nerves-will','balance-movement'].includes(entry.skillTestProof?.type)&&
+   entry.skillTestProof.originId===row.id))return null;
+ const follow=data.journal.find(entry=>entry.skillTestProof?.type==='critical-followup'&&
+  entry.skillTestProof.actorId===actorId&&entry.skillTestProof.originId===row.id)?.skillTestProof;
+ if(result.level==='CF'&&(follow?.activity!=='acro-balance'||!['S','CS'].includes(follow.result?.level)))return null;
+ if(result.level==='F'&&skill==='Acrobatics'&&follow?.activity!=='acro-balance-failure')return null;
+ return {skill,result,nextTurnNoMove:follow?.activity==='acro-balance'&&follow.result?.level==='S'};
 }
-document.addEventListener('submit',event=>{
- const f=event.target;if(!f?.matches?.('[data-skill-balance-nerves]'))return;
+function hskBalanceMovementForm(row,actorId){
+ const source=balanceMovementSource(row,actorId);
+ if(!source)return '';
+ const acrobatics=source.skill==='Acrobatics',min=acrobatics?1:4,max=acrobatics?3:6;
+ return `<form class="hsk-critical-next" data-skill-balance-movement>
+ <input type="hidden" name="origin" value="${esc(row.id)}">
+ <h4>Balance · ${source.skill} SV ${source.result.sv} · HMK 64</h4>
+ <p>Vyhodnoťte pouze skutečný pohyb po úzké cestě. U Acrobatics se odečte jeden bod SV za každý palec pod čtyři.</p>
+ <label>Šířka cesty (${min}–${max} palců)<input type="number" name="width" min="${min}" max="${max}" step="1" required></label>
+ <p data-balance-preview role="status"></p>
+ <div data-balance-will hidden style="display:none">
+ <label>Will d100 <span class="hmk-confirmed-dice-row"><input type="number" name="willRoll" min="1" max="100" step="1" disabled>
+ <button type="button" class="secondary hc-small" data-hmk-general-auto-die="true" data-hmk-die-faces="100">⚄ d100</button></span></label></div>
+ <button type="submit">Potvrdit výsledek Balance</button><output role="status" aria-live="polite"></output></form>`;
+}
+document.addEventListener('input',event=>{
+ const width=event.target;
+ if(!width?.matches?.('[data-skill-balance-movement] [name="width"]'))return;
+ const form=width.form,origin=form.elements.namedItem('origin').value;
+ const source=balanceMovementSource(data.journal.find(row=>row.id===origin),selected);
+ const result=source&&width.checkValidity()?balanceWidthOutcome(source.skill,source.result.sv,Number(width.value)):null;
+ const needed=!!result?.needsWill,group=form.querySelector('[data-balance-will]'),will=form.elements.namedItem('willRoll');
+ group.hidden=!needed;group.style.display=needed?'':'none';will.disabled=!needed;will.required=needed;
+ will.value='';delete will.dataset.hmkAutoDice;
+ form.querySelector('[data-balance-preview]').textContent=result?
+  'Upravené SV '+result.adjustedSV+(needed?' · potvrďte Will d100.':result.stars?' · pohyb za '+result.stars+' hvězd.':' · pohyb 0 stop.'):'';
+},true);
+document.addEventListener('submit',async event=>{
+ const form=event.target;if(!form?.matches?.('[data-skill-balance-movement]'))return;
  event.preventDefault();event.stopImmediatePropagation();
- const output=f.querySelector('output');
+ const output=form.querySelector('output'),submit=form.querySelector('button[type="submit"]');
+ if(submit.disabled)return;
  try{
-  const originId=f.elements.namedItem('origin')?.value,original=data.journal.find(j=>j.id===originId);
-  const proof=original?.skillTestProof,source=balanceNervesCandidate(proof),actor=character(source?.actorId);
-  if(!source||!actor||actor.id!==selected||original.characterId!==actor.id)throw Error('Následný Will musí vyhodnotit původní postava.');
-  if(data.journal.some(j=>j.skillTestProof?.type==='balance-nerves-will'&&j.skillTestProof.originId===originId))throw Error('Balance Will byl již vyhodnocen.');
-  const mastery=skillActorMastery(actor,'Will'),ctx=skillAutoFor(actor,'Will');
-  if(ctx.condition?.applicability?.kind==='provisional-unresolved'||ctx.trauma?.unresolved)throw Error('Will EML je zatím neověřené.');
-  const modifier=(ctx.condition?.modifier||0)+(ctx.trauma?.modifier||0);
-  const raw=f.elements.namedItem('willRoll')?.value.trim();
-  if(!raw||!/^\d+$/.test(raw))throw Error('Zadejte skutečný fyzický d100.');
-  const result=resolveBalanceNerves({proof,originId,actorId:actor.id,
-   widthInches:Number(f.elements.namedItem('width').value),
-   activityConfirmed:f.elements.namedItem('balanceConfirmed').checked,
-   widthPenaltyConfirmed:!!f.elements.namedItem('widthPenaltyConfirmed')?.checked,
-   willML:mastery.ml,willEML:mastery.ml+modifier,willRoll:Number(raw)});
-  const body='HMK 64 · '+result.skill+' Balance · šířka '+result.widthInches+' palců · původní SV '+result.sourceSV+
-   '\nWill ML '+result.will.ml+' / EML '+result.will.eml+'; fyzický d100 '+result.will.roll+' → '+result.will.level+
-   '\nPohyb za '+result.moveStars+' hvězdu/hvězdy ('+result.moveFeetBeforeHalfMoveCap+' stop před omezením poloviny Move). Pohyb nebyl automaticky proveden.';
-  if(!mutate(()=>data.journal.push({id:uuid(),characterId:actor.id,title:'Balance · Will po SV '+source.sv,
-   body,createdAt:stamp(),calendarCampaignId:original.calendarCampaignId||null,
-   campaignMinute:Number.isSafeInteger(data.campaignClock?.minute)?data.campaignClock.minute:original.campaignMinute??null,
-   skillTestProof:result})))throw Error('Zápis následného Will nebyl potvrzen');
-  if(output)output.textContent=body;
-  f.querySelector('button[type="submit"]').disabled=true;
- }catch(error){if(output)output.textContent='Následný Will nebyl zapsán: '+error.message;}
+  const originId=form.elements.namedItem('origin').value,original=data.journal.find(row=>row.id===originId);
+  const actor=character(selected),source=balanceMovementSource(original,actor?.id),clock=data.campaignClock;
+  if(!source||!actor||combatActorLocked93725(actor.id))throw Error('Chybí způsobilá postava nebo původní Balance SV.');
+  const widthInches=Number(form.elements.namedItem('width').value);
+  const adjusted=balanceWidthOutcome(source.skill,source.result.sv,widthInches);
+  const movement=currentCharacterMovement(actor,resolveCombatantLoad({character:actor,inventory:data.inventory}));
+  if(!movement?.ready)throw Error('Chybí doložené Half Move postavy.');
+  const halfMove=persistentStateOf(actor).posture.prone?0:movement.half;
+  let stars=adjusted.stars,will=null,fate=null;
+  submit.disabled=true;
+  if(adjusted.needsWill){
+   const skill='Will',mastery=skillActorMastery(actor,skill),ctx=skillAutoFor(actor,skill);
+   const {result,die}=skillResolvedResult({mastery,form,dieKey:'willRoll',condition:ctx.condition,trauma:ctx.trauma});
+   const rollOrigin=form.elements.namedItem('willRoll').dataset.hmkAutoDice===String(die.roll)?'cryptographic-software-die':die.origin;
+   fate=await hmkOfferFate93866({actor,skill,original:result,uiHost:form});
+   if(fate?.cancelled||!form.isConnected||selected!==actor.id||data.campaignClock!==clock)return;
+   will={...(fate?fateSkillResult93866(result,fate):result),rollOrigin};
+   stars=['S','CS'].includes(will.level)?1:0;
+  }
+  const moveFeet=Math.min(5*stars,halfMove);
+  const body=`Šířka ${widthInches} palců · SV ${source.result.sv} → ${adjusted.adjustedSV}`+
+   (will?` · Will d100 ${will.roll} → ${will.level}`:'')+
+   ` · dostupný pohyb ${moveFeet} stop (Half Move ${halfMove}).`+
+   (source.nextTurnNoMove?' Příští tah postava obnovuje rovnováhu bez pohybu.':'');
+  if(!mutate(()=>{
+   if(!balanceMovementSource(original,actor.id))throw Error('Balance tohoto hodu už byl potvrzen.');
+   if(fate)hmkApplyFateReceipt93866(fate,actor.id);
+   data.journal.push({id:uuid(),characterId:actor.id,title:'Balance · pohyb na úzké cestě',body,createdAt:stamp(),
+    calendarCampaignId:clock?campaignKey(clock):null,campaignMinute:clock?.minute??null,
+    skillTestProof:{type:'balance-movement',originId,actorId:actor.id,skill:source.skill,widthInches,sourceSV:source.result.sv,
+     ...adjusted,moveStars:stars,halfMove,moveFeet,will,fate,nextTurnNoMove:source.nextTurnNoMove,sourcePage:64}});
+  }))throw Error('Balance nebyl uložen.');
+  const receipt=document.createElement('p');receipt.className='notice';receipt.role='status';receipt.textContent=body;
+  if(form.isConnected)form.replaceWith(receipt);else document.querySelector('main')?.prepend(receipt);
+ }catch(error){output.textContent=error.message;}
+ finally{submit.disabled=false;}
 },true);
 const fallDice982=Object.freeze({
  zoneD10:[10,'ZD · tělesná zóna'],locationD10:[10,'LD · lokalita'],impactD10:[10,'Impact'],
@@ -17400,7 +17439,7 @@ function hskPendingSkillPhysicalConsequences(actorId,{includeWeather=true}={}){
  const unresolved=data.journal.filter(x=>x.skillTestProof&&
   (x.characterId===actorId||x.skillTestProof.opponentId===actorId)&&
   !['critical-followup','climbing-falling','skill-physical-consequence','special-secondary-roll'].includes(x.skillTestProof.type));
- const originalForms=unresolved.map(x=>hskCriticalNextHTML(x.id,x.skillTestProof,{actorId})+hskJumpingDistanceForm(x,actorId)+hskJumpingGraspForm(x,actorId)+hskBalanceNervesHTML(x.id,x.skillTestProof,{actorId})).join('');
+ const originalForms=unresolved.map(x=>hskCriticalNextHTML(x.id,x.skillTestProof,{actorId})+hskJumpingDistanceForm(x,actorId)+hskJumpingGraspForm(x,actorId)+hskBalanceMovementForm(x,actorId)).join('');
  const confirmedAccidents=data.journal.filter(x=>x.characterId===actorId&&
   x.calendarEpisodeSkillLink?.field==='orientationProofId'&&
   data.journal.some(j=>j.calendarCampaignId===x.calendarCampaignId&&
@@ -17902,7 +17941,7 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   }
   const episodeRibbon=document.querySelector('.hc-episode-skill-handoff');
   if(episodeRibbon)episodeRibbon.outerHTML=episodeSkillReturnBannerHTML();
-  output.innerHTML=hskResultRichHTML(savedProof,body)+hskJumpingDistanceForm(savedRow,selected)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceNervesHTML(savedId,proof,{actorId:selected})+skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup({id:savedId,skillTestProof:proof})+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
+  output.innerHTML=hskResultRichHTML(savedProof,body)+hskJumpingDistanceForm(savedRow,selected)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceMovementForm(savedRow,selected)+skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup({id:savedId,skillTestProof:proof})+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
   if(proof?.type==='special-secondary-roll'){
    const details=output.closest('details');if(details)details.open=true;
    const selection=details?.querySelector('[name="specialRoutine"]');
@@ -18128,18 +18167,20 @@ document.addEventListener('submit',event=>{
   }))throw Error('Navazující záznam nebyl potvrzen');
   const restoredSlot=proof.type==='secondary-mastery-value-test'?'hsk-result-value':proof.type==='assistance-success-test'?'hsk-result-assistance':'hsk-result-secondary';
   const refreshed=document.getElementById(restoredSlot);
-  if(refreshed){const committed=data.journal.find(x=>x.skillTestProof?.type==='critical-followup'&&x.skillTestProof.originId===originId&&x.skillTestProof.side===side);refreshed.innerHTML=hskResultRichHTML(proof,original.body)+'<section class="hsk-verdict-section hsk-critical-resolved"><h4>Následný hod · uložený výsledek</h4><p>'+esc(body).replaceAll('\n','<br>')+'</p></section>'+(committed?hskJumpingDistanceForm(original,actor.id)+hskClimbingFallForm(committed)+hskFishingGearForm(committed)+hskSkillPhysicalImpactForm(committed):'');}
-  if(jumpingResolution?.mayLeap&&view==='skills'&&activeSkillTab==='followups'){
-   const next=[...document.querySelectorAll('form[data-jumping-distance][data-hmk-followup-entry-598]')].find(form=>
-    form.elements.namedItem('sourceId').value===originId);
+  if(refreshed){const committed=data.journal.find(x=>x.skillTestProof?.type==='critical-followup'&&x.skillTestProof.originId===originId&&x.skillTestProof.side===side);refreshed.innerHTML=hskResultRichHTML(proof,original.body)+'<section class="hsk-verdict-section hsk-critical-resolved"><h4>Následný hod · uložený výsledek</h4><p>'+esc(body).replaceAll('\n','<br>')+'</p></section>'+(committed?hskJumpingDistanceForm(original,actor.id)+hskBalanceMovementForm(original,actor.id)+hskClimbingFallForm(committed)+hskFishingGearForm(committed)+hskSkillPhysicalImpactForm(committed):'');}
+  const balanceReady=plan.id==='acro-balance-failure'||plan.id==='acro-balance'&&['S','CS'].includes(result?.level);
+  if((jumpingResolution?.mayLeap||balanceReady)&&view==='skills'&&activeSkillTab==='followups'){
+   const selector=balanceReady?'[data-skill-balance-movement]':'[data-jumping-distance]';
+   const next=[...document.querySelectorAll('form'+selector+'[data-hmk-followup-entry-598]')].find(form=>
+    form.elements.namedItem(balanceReady?'origin':'sourceId').value===originId);
    const choice=document.querySelector('[data-hmk-followup-choice-598]');
    if(next&&choice){
     choice.value=next.getAttribute('data-hmk-followup-entry-598');
     choice.dispatchEvent(new Event('change',{bubbles:true}));
     document.querySelector('[data-hmk-followup-open-598]')?.click();
-    const mode=next.elements.namedItem('mode');
-    mode.closest('label').classList.add('hmk-medical-required-target');
-    mode.focus();
+    const field=next.elements.namedItem(balanceReady?'width':'mode');
+    field.closest('label').classList.add('hmk-medical-required-target');
+    field.focus();
    }
   }
  }catch(error){output.textContent='Následek nebyl uložen: '+error.message;}
@@ -21591,7 +21632,7 @@ async function hmkOfferFate93866(args={}){
  // its own form, NOT to the inactive Skill Tests result or a stale Calendar
  // return bar. Those nodes often exist in the DOM while hidden, causing the
  // Fate decision to be appended invisibly and leaving Agility unconfirmed.
- const explicitHost=args.uiHost?.isConnected&&args.uiHost.matches?.('form[data-skill-physical-impact],form[data-skill-cold-shock],form[data-jumping-grasp]')?args.uiHost:null;
+ const explicitHost=args.uiHost?.isConnected&&args.uiHost.matches?.('form[data-skill-physical-impact],form[data-skill-cold-shock],form[data-jumping-grasp],form[data-skill-balance-movement]')?args.uiHost:null;
  const returnBar=document.querySelector('.hc-episode-skill-return-inline');
  const form=document.activeElement?.closest?.('form')||
   document.querySelector('#skill-value-form:not([hidden]),#skill-secondary-form:not([hidden]),#skill-assistance-form:not([hidden])');

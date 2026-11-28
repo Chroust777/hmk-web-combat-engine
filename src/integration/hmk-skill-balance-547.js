@@ -30,3 +30,15 @@ export function resolveBalanceNerves({proof,originId,actorId,widthInches,activit
   moveStars:passed?1:0,moveFeetBeforeHalfMoveCap:passed?5:0,
   movementCommitted:false,originalTestModified:false,sourcePage:64};
 }
+
+/** The original SV stays untouched. Apply physical width before choosing a branch. */
+export function balanceWidthOutcome(skill,originalSV,widthInches){
+ const acrobatics=skill==='Acrobatics';
+ fail((acrobatics||skill==='Agility')&&Number.isSafeInteger(originalSV),'Chybí původní Balance SV.');
+ const min=acrobatics?1:4,max=acrobatics?3:6;
+ fail(integer(widthInches,min,max),skill+' vyžaduje šířku cesty '+min+'–'+max+' palců (HMK 64).');
+ const widthPenalty=acrobatics?4-widthInches:0;
+ const adjustedSV=originalSV-widthPenalty;
+ return {widthPenalty,adjustedSV,needsWill:adjustedSV===3||adjustedSV===4,
+  stars:Math.max(0,Math.min(5,adjustedSV-4))};
+}
