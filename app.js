@@ -73,6 +73,7 @@ import {CHRONICLE_NOVEL_LAYOUT,chroniclePresentationSnapshot,validateChroniclePr
 import {historyBelongsToCharacter,historyDisplayTitle,groupHistoryByCharacter} from './src/integration/hmk-opposed-history-555.js';
 import {SKILL_CHECK_LEVELS,characterLogbookSkillChecks,summarizeLogbookSkillChecks} from './src/integration/hmk-logbook-skill-stats.js?v=94.197';
 import {skillLoadEvidenceHTML,skillLoadModifierDisplay} from './src/integration/hmk-skill-load-evidence.js';
+import {jumpingDistance} from './src/integration/hmk-jumping-distance.js?v=94.207';
 import {criticalActivities,skillFollowupActivities,skillFailureGuidance,criticalFollowupPlan,criticalFollowupResult,criticalEMLRange} from './src/integration/hmk-skill-critical-activities.js?v=94.205';
 import {balanceNervesCandidate,resolveBalanceNerves} from './src/integration/hmk-skill-balance-547.js';
 import {fishingCatchCandidate,resolveFishingCatch} from './src/integration/hmk-fishing-catch-548.js';
@@ -434,7 +435,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.206';
+const APP_VERSION='94.207';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -8475,17 +8476,20 @@ function renderCardGrid(cards,help={}){
 }
 /** Same canonical Move pipeline as Chronicle Spread; no dummy ENC or invented
  * movement. The inventory display remains a read-only projection. */
-function inventoryEffectiveMove591(c,load){
+function currentCharacterMovement(c,load){
  try{
   const a=c?.hmk?.attributes||{},h=c?.hmk||{};
-  if(!Number.isFinite(a.agl)||!Number.isFinite(a.str))return '—';
+  if(!Number.isFinite(a.agl)||!Number.isFinite(a.str))return null;
   const move=baseMove({agility:a.agl,strength:a.str,folk:String(h.folk||'').toLowerCase().includes('kuzhai')?'kuzhai':'human-sized'});
   const state=persistentStateOf(c),fatigue=combatFatigueTotals(state).total;
   const injury=(state.wounds||[]).some(w=>!w.healed)?projectInjuredMovement({state,round:combatClock.round,timelineId:combatInjuryTimelineId}):{ready:true,impairment:0,blocked:false};
   const narcotic=data.campaignClock?narcoticEvidence({journal:data.journal,campaignId:campaignKey(data.campaignClock),minute:data.campaignClock.minute,targetId:c.id}):{movePenalty:0};
-  const result=projectChronicleMovement({baseMove:move.move,load,fatigue,injury,shock:state.shock,narcoticPenalty:narcotic.movePenalty});
-  return result.ready?result.effective:'—';
- }catch{return '—';}
+  return projectChronicleMovement({baseMove:move.move,load,fatigue,injury,shock:state.shock,narcoticPenalty:narcotic.movePenalty});
+ }catch{return null;}
+}
+function inventoryEffectiveMove591(c,load){
+ const result=currentCharacterMovement(c,load);
+ return result?.ready?result.effective:'—';
 }
 // Historical Equipment F receipts stay immutable. A legacy item may display
 // its unresolved state, but time/work is not reconstructed from later travels.
@@ -15043,7 +15047,9 @@ document.addEventListener('click',e=>{
  display.replaceChildren();
  const caption=document.createElement('h3');caption.textContent=choice.selectedOptions[0]?.textContent||'Navazující hod';
  const info=document.createElement('p');info.className='tiny muted';info.textContent='Pouhý výběr a otevření nic neukládá. Proveďte skutečný hod a potvrďte příslušné tlačítko ve formuláři.';
- display.append(caption,info,form);
+ display.append(caption);
+ if(!form.matches('[data-jumping-distance]'))display.append(info);
+ display.append(form);
  form.hidden=false;
  if(form.matches('[data-skill-swimming-aftermath]'))hmkGuideSwimmingAftermath(form);
 },true);
@@ -15647,6 +15653,78 @@ function hskResultRichHTML(proof,body){
  if(proof.gmNarrative)html+='<section class="hsk-verdict-section hsk-verdict-narrative"><h4>Vyprávění pro GM</h4><p>'+esc(proof.gmNarrative)+'</p></section>';
  return html+'</div>';
 }
+function jumpingDistanceSource(original,actorId){
+ const proof=original?.skillTestProof,result=proof?.a||proof?.result;
+ if(proof?.type!=='secondary-mastery-value-test'||(proof.skills?.[0]||proof.skill)!=='Jumping'||
+  proof.actorId!==actorId||!Number.isSafeInteger(result?.sv)||result.forcedCF||original.calendarEpisodeSkillLink||
+  original.calendarCampaignId&&original.calendarCampaignId!==campaignKey(data.campaignClock))return null;
+ if(result.level==='CF'){
+  const stumble=data.journal.find(row=>row.skillTestProof?.type==='critical-followup'&&
+   row.skillTestProof.originId===original.id&&row.skillTestProof.actorId===actorId&&row.skillTestProof.activity==='jumping-sv')?.skillTestProof;
+  if(!['S','CS'].includes(stumble?.result?.level))return null;
+ }else if(!['F','S','CS'].includes(result.level))return null;
+ return result;
+}
+function hskJumpingDistanceForm(original,actorId){
+ const result=jumpingDistanceSource(original,actorId),actor=character(actorId);
+ if(!result||!actor||data.journal.some(row=>row.skillTestProof?.type==='jumping-distance'&&
+  row.skillTestProof.sourceId===original.id))return '';
+ const height=String(actor.hmk?.height||'').match(/^(\d+(?:\.\d+)?) in$/)?.[1]||'';
+ return `<form class="hsk-climb-fall" data-jumping-distance>
+ <input type="hidden" name="sourceId" value="${esc(original.id)}">
+ <h4>Jumping · vzdálenost a dosah · HMK 77, 160</h4>
+ <p>Původní d100 ${esc(result.roll)} · SV ${result.sv}. Použije se dostupný pohyb v tahu skoku.</p>
+ <div class="field-grid"><label>Způsob skoku<select name="mode"><option value="horizontal">Vodorovný skok</option><option value="vertical">Svislý dosah rukou</option></select></label>
+ <label>Pohyb v tahu<select name="rate"><option value="half">Half Move</option><option value="full" selected>Full Move</option><option value="double">Double Move</option></select></label>
+ <label>Ostatní pohyb v témže tahu (stopy)<input name="otherMove" type="number" min="0" step="any" value="0" required></label>
+ <label data-jumping-run-up>Rozběh v témže tahu (stopy)<input name="runUp" type="number" min="0" step="any" value="0" required></label>
+ <label data-jumping-height hidden style="display:none">Výška postavy (palce)<input name="heightIn" type="number" min="1" step="any" value="${esc(height)}" disabled></label></div>
+ <button type="submit">Vypočítat a uložit skok</button><output role="status" aria-live="polite"></output></form>`;
+}
+document.addEventListener('change',event=>{
+ const form=event.target?.closest?.('[data-jumping-distance]');
+ if(!form||event.target.name!=='mode')return;
+ const vertical=event.target.value==='vertical';
+ for(const [key,hidden] of [['run-up',vertical],['height',!vertical]]){
+  const label=form.querySelector('[data-jumping-'+key+']');
+  label.hidden=hidden;label.style.display=hidden?'none':'';
+ }
+ form.elements.namedItem('runUp').disabled=vertical;
+ form.elements.namedItem('heightIn').disabled=!vertical;
+ form.elements.namedItem('heightIn').required=vertical;
+},true);
+document.addEventListener('submit',event=>{
+ const form=event.target;if(!form?.matches?.('[data-jumping-distance]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const out=form.querySelector('output');
+ try{
+  const fields=new FormData(form),sourceId=fields.get('sourceId'),actor=character(selected);
+  const original=data.journal.find(row=>row.id===sourceId),result=jumpingDistanceSource(original,actor?.id);
+  if(!result||!actor)throw Error('Chybí původní Jumping SV nebo úspěšný Stumble.');
+  if(combatActorLocked93725(actor.id))throw Error('Pohyb v aktivním Combatu se vyhodnocuje v bojovém pořadí.');
+  const state=persistentStateOf(actor);
+  const movement=currentCharacterMovement(actor,resolveCombatantLoad({character:actor,inventory:data.inventory}));
+  if(!movement?.ready||movement.blocked||state.posture.prone)throw Error('Chybí dostupný pohyb postavy pro skok.');
+  const mode=fields.get('mode'),rate=fields.get('rate');
+  const calculation=jumpingDistance({sv:result.sv,mode,fullMove:movement.full,
+   turnMove:['half','full','double'].includes(rate)?movement[rate]:null,
+   runUp:Number(fields.get('runUp')??0),otherMove:Number(fields.get('otherMove')),heightIn:Number(fields.get('heightIn'))});
+  const number=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:6});
+  const title=mode==='horizontal'?'Jumping · vodorovný skok':'Jumping · svislý dosah rukou';
+  const summary=`${title}: ${number(calculation.distance)} stop. SV ${result.sv} · Full Move ${movement.full} stop · zbývající pohyb ${number(calculation.remaining)} stop`+
+   (mode==='horizontal'?` · bonus za rozběh +${calculation.bonus} stop.`:'.');
+  if(!mutate(()=>{
+   if(data.journal.some(row=>row.skillTestProof?.type==='jumping-distance'&&row.skillTestProof.sourceId===sourceId))
+    throw Error('Výpočet tohoto skoku už byl uložen.');
+   data.journal.push({id:uuid(),characterId:actor.id,title,body:summary,createdAt:stamp(),
+    calendarCampaignId:data.campaignClock?campaignKey(data.campaignClock):null,
+    campaignMinute:data.campaignClock?.minute??null,
+    skillTestProof:{type:'jumping-distance',sourceId,actorId:actor.id,sourcePage:77,rate,calculation}});
+  }))throw Error('Skok nebyl uložen.');
+  const receipt=document.createElement('p');receipt.className='notice';receipt.role='status';receipt.textContent=summary;
+  if(form.isConnected)form.replaceWith(receipt);else document.querySelector('main')?.prepend(receipt);
+ }catch(error){out.textContent=error.message;}
+},true);
 function hskFollowupContext(proof,original){
  if(proof?.type==='secondary-mastery-value-test')return {climbingMode:'difficult',
   writingPoetics:original?.calendarSkillProjectSV591?.kind==='writing'&&proof.secondaryRollResult?.routineId==='writing-poetics'};
@@ -17261,7 +17339,7 @@ function hskPendingSkillPhysicalConsequences(actorId,{includeWeather=true}={}){
  const unresolved=data.journal.filter(x=>x.skillTestProof&&
   (x.characterId===actorId||x.skillTestProof.opponentId===actorId)&&
   !['critical-followup','climbing-falling','skill-physical-consequence','special-secondary-roll'].includes(x.skillTestProof.type));
- const originalForms=unresolved.map(x=>hskCriticalNextHTML(x.id,x.skillTestProof,{actorId})+hskBalanceNervesHTML(x.id,x.skillTestProof,{actorId})).join('');
+ const originalForms=unresolved.map(x=>hskCriticalNextHTML(x.id,x.skillTestProof,{actorId})+hskJumpingDistanceForm(x,actorId)+hskBalanceNervesHTML(x.id,x.skillTestProof,{actorId})).join('');
  const confirmedAccidents=data.journal.filter(x=>x.characterId===actorId&&
   x.calendarEpisodeSkillLink?.field==='orientationProofId'&&
   data.journal.some(j=>j.calendarCampaignId===x.calendarCampaignId&&
@@ -17763,7 +17841,7 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   }
   const episodeRibbon=document.querySelector('.hc-episode-skill-handoff');
   if(episodeRibbon)episodeRibbon.outerHTML=episodeSkillReturnBannerHTML();
-  output.innerHTML=hskResultRichHTML(savedProof,body)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceNervesHTML(savedId,proof,{actorId:selected})+skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup({id:savedId,skillTestProof:proof})+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
+  output.innerHTML=hskResultRichHTML(savedProof,body)+hskJumpingDistanceForm(savedRow,selected)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceNervesHTML(savedId,proof,{actorId:selected})+skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup({id:savedId,skillTestProof:proof})+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
   if(proof?.type==='special-secondary-roll'){
    const details=output.closest('details');if(details)details.open=true;
    const selection=details?.querySelector('[name="specialRoutine"]');
@@ -17989,7 +18067,20 @@ document.addEventListener('submit',event=>{
   }))throw Error('Navazující záznam nebyl potvrzen');
   const restoredSlot=proof.type==='secondary-mastery-value-test'?'hsk-result-value':proof.type==='assistance-success-test'?'hsk-result-assistance':'hsk-result-secondary';
   const refreshed=document.getElementById(restoredSlot);
-  if(refreshed){const committed=data.journal.find(x=>x.skillTestProof?.type==='critical-followup'&&x.skillTestProof.originId===originId&&x.skillTestProof.side===side);refreshed.innerHTML=hskResultRichHTML(proof,original.body)+'<section class="hsk-verdict-section hsk-critical-resolved"><h4>Následný hod · uložený výsledek</h4><p>'+esc(body).replaceAll('\n','<br>')+'</p></section>'+(committed?hskClimbingFallForm(committed)+hskFishingGearForm(committed)+hskSkillPhysicalImpactForm(committed):'');}
+  if(refreshed){const committed=data.journal.find(x=>x.skillTestProof?.type==='critical-followup'&&x.skillTestProof.originId===originId&&x.skillTestProof.side===side);refreshed.innerHTML=hskResultRichHTML(proof,original.body)+'<section class="hsk-verdict-section hsk-critical-resolved"><h4>Následný hod · uložený výsledek</h4><p>'+esc(body).replaceAll('\n','<br>')+'</p></section>'+(committed?hskJumpingDistanceForm(original,actor.id)+hskClimbingFallForm(committed)+hskFishingGearForm(committed)+hskSkillPhysicalImpactForm(committed):'');}
+  if(jumpingResolution?.mayLeap&&view==='skills'&&activeSkillTab==='followups'){
+   const next=[...document.querySelectorAll('form[data-jumping-distance][data-hmk-followup-entry-598]')].find(form=>
+    form.elements.namedItem('sourceId').value===originId);
+   const choice=document.querySelector('[data-hmk-followup-choice-598]');
+   if(next&&choice){
+    choice.value=next.getAttribute('data-hmk-followup-entry-598');
+    choice.dispatchEvent(new Event('change',{bubbles:true}));
+    document.querySelector('[data-hmk-followup-open-598]')?.click();
+    const mode=next.elements.namedItem('mode');
+    mode.closest('label').classList.add('hmk-medical-required-target');
+    mode.focus();
+   }
+  }
  }catch(error){output.textContent='Následek nebyl uložen: '+error.message;}
 },true);
 document.addEventListener('submit',event=>{
