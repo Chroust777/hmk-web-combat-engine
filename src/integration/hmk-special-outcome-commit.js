@@ -7,8 +7,9 @@ import {initialCombatState,applyConfirmedFatigue,validateCombatState} from './pe
 import {campaignKey} from './hmk-calendar-multi-campaign.js';
 import {DAY_MINUTES,anchorCampaignOrigin} from './hmk-campaign-calendar.js';
 import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.179';
-import {resolveSpecialSR,specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.185';
+import {resolveSpecialSR,specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.200';
 import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.182';
+import {ROUNDS_PER_MINUTE} from '../state/scheduler.js';
 import {successLevel} from '../rules/tests.js';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
 
@@ -93,6 +94,42 @@ export function spiritRecoveryOrigin(actor){
  return hmk.healthState?.events?.findLast(event=>event.type==='hmk-aural-shock-recovery'&&
   event.details?.before>0&&event.details.after===0)?.id??null;
 }
+export function validatePhysicalFatiguePeriod({document,actor,minute,routineId}){
+ const periods={'fatigue-climbing':5,'fatigue-digging':5,'fatigue-melee':5,
+  'fatigue-full-run':5,'fatigue-swimming':1,'fatigue-slow-swim':60};
+ const duration=periods[routineId];
+ if(duration===undefined)return;
+ const campaignId=campaignKey(document.campaignClock);
+ ensure(!document.journal.some(row=>row.calendarCampaignId===campaignId&&row.characterId===actor.id&&
+  row.specialOutcomeProof?.routineId===routineId&&row.campaignMinute>minute-duration&&row.campaignMinute<=minute),
+  'Pro tuto činnost už je v překrývajícím se období zapsaná únava.');
+ if(routineId==='fatigue-climbing')ensure(!document.journal.some(row=>
+  row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.skillTestProof?.climbingFatigue&&
+  row.campaignMinute>minute-duration&&row.campaignMinute<=minute),
+  'Za toto období už náročné lezení zapsalo Windedness po jednotlivých minutách.');
+}
+
+export function validateUnbeddedSleepPeriod({document,actor,minute}){
+ const start=Math.max(0,minute-480);
+ const expedition=actor.hmk?.expedition;
+ const lastClaim=expedition?.claims?.lastEightHour;
+ const minuteRecovery=expedition?.minuteRecovery?.sleep;
+ const campaignId=campaignKey(document.campaignClock);
+ const lastSpecial=document.journal.findLast(row=>row.calendarCampaignId===campaignId&&
+  row.specialOutcomeProof?.actorId===actor.id&&row.specialOutcomeProof.routineId==='recovery-no-bedroll');
+ const lastSpecialStart=lastSpecial?Math.max(0,lastSpecial.specialOutcomeProof.minute-480):null;
+ for(const previous of [lastClaim,minuteRecovery?.windowStart,lastSpecialStart]){
+  ensure(!W(previous,0,1e9)||start-previous>=DAY_MINUTES,
+   'Obnova za osmihodinový spánek už byla využita v tomto 24hodinovém období.');
+ }
+ // A completed sleep-deprivation episode may already have removed weariness
+ // without recording an expedition claim.
+ ensure(!document.journal.some(row=>row.calendarCampaignId===campaignId&&row.characterId===actor.id&&
+  row.combatProof?.actionKind==='hmk-sleep-deprivation-sleep'&&row.campaignMinute>minute-DAY_MINUTES&&
+  row.campaignMinute<=minute),'Obnova Weariness za osmihodinový spánek už byla zaznamenána u nedostatku spánku.');
+ return start;
+}
+
 /** A one-time proof receipt prevents reroll re-application and supports replay audit. */
 export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfirmed=false,
   ceremonyName='',ceremonyLevel='',subjects=[],spiritPowerIndex=null,talismanItemId='',
@@ -146,7 +183,11 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
    const traveler=episode.actors?.find(a=>a.id===actor.id);
    return traveler&&overlapping(window,trekkingMovementWindow(episode,traveler));
   }),'Za tento úsek už Cestování vyhodnotilo Endurance. Únavu nelze zapsat podruhé.');
+  validatePhysicalFatiguePeriod({document:next,actor,minute,routineId:id});
   const recovery=outcome.kind==='recovery';
+  const sleepStart=id==='recovery-no-bedroll'?validateUnbeddedSleepPeriod({document:next,actor,minute}):null;
+  const sprintRound=id==='fatigue-sprint'?(proof.physicalFatigueRound??null):null;
+  ensure(sprintRound===null||W(sprintRound,1,ROUNDS_PER_MINUTE),'Sprint vyžaduje platné pětisekundové kolo.');
   const amount=recovery?outcome.wearinessRecovered:outcome.accrual;
   ensure(recovery?[5,10].includes(amount):W(amount,0,500)&&amount%5===0,
    'Neověřený přírůstek/obnova Fatigue');
@@ -155,14 +196,26 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
   const airtapFatigue=outcome.kind==='fatigue'&&movementMinutes!==undefined?
    airtapPeriodFatigue(next.journal,next.campaignClock,actor,max,movementMinutes):null;
   const delta=recovery?-max:(airtapFatigue?.added??max);
-  // A single period cannot be charged repeatedly against re-rolled d10 on the same campaign minute.
-  ensure(!next.journal.some(j=>j.specialOutcomeProof?.actorId===actor.id&&
-   j.specialOutcomeProof?.minute===minute&&['fatigue','recovery'].includes(j.specialOutcomeProof?.family)),
-   'Ve stejném okamžiku kampaně již byla zapsána Fatigue/Recovery. Posuňte potvrzený čas, nikoli další d10.');
+  // A minute may hold multiple independent sprint rounds. Historical sprint
+  // receipts have no round evidence and still occupy their entire minute.
+  ensure(!next.journal.some(row=>{
+   const claim=row.specialOutcomeProof;
+   if(row.calendarCampaignId&&row.calendarCampaignId!==campaignId||claim?.actorId!==actor.id||
+    claim.minute!==minute||!['fatigue','recovery'].includes(claim.family))return false;
+   return !(sprintRound!==null&&claim.routineId==='fatigue-sprint'&&
+    W(claim.details?.roundInMinute,1,ROUNDS_PER_MINUTE)&&claim.details.roundInMinute!==sprintRound);
+  }), 'V tomto čase už je zapsaná Fatigue nebo Recovery. U sprintu lze zapsat jen jeden následek v témže kole.');
   const updated=applyConfirmedFatigue({state,round:Math.max(1,state.lastRound||1),eventId:'special:'+sourceId,kind,delta});
   h.healthState=updated.state;
   detail=`${kind} ${delta>=0?'+':''}${delta}; celkem ${Object.values(updated.state.fatigue).reduce((a,b)=>a+b,0)+updated.state.bloodLoss.weaknessFatigue}`;
   effect={family:outcome.kind,kind,delta};
+  if(sprintRound!==null)effect.roundInMinute=sprintRound;
+  if(sleepStart!==null){
+   const expedition=h.expedition??={};
+   (expedition.claims??={}).lastEightHour=sleepStart;
+   (expedition.minuteRecovery??={}).sleep={windowStart:sleepStart,credited:15,carry:0};
+   effect.sleepStartMinute=sleepStart;
+  }
   if(airtapFatigue){
    effect.airtapFatigue=airtapFatigue;
    detail+=`. Airtap: +${delta} místo +${max}`;

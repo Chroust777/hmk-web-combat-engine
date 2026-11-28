@@ -1,3 +1,4 @@
+import {ROUNDS_PER_MINUTE} from './src/state/scheduler.js';
 import {persistSpellPsycheTraitChoice,SPELL_PSYCHE_TRAITS} from './src/integration/hmk-spell-psyche-trait-choice.js';
 import {assertMediumConflictAppendOnly,mediumConflictStep,mediumConflictTurns,resolveMediumConflictTurn,validateMediumConflictJournal} from './src/integration/hmk-medium-conflict-turns.js?v=94.199';
 import {MEDIUM_SHADE_AURAL_EVENT,mediumShadeExchange,validateMediumShadeJournal,assertMediumShadeAppendOnly} from './src/integration/hmk-medium-shade-conflict.js?v=94.199';
@@ -22,7 +23,7 @@ import {copySource,resolveScriptCopy,copyStars,copySettlement,copyRecords,findCo
 import {WRITING_LANGUAGES,writingScripts,WRITING_PAGES,writingPageSpread,writingVariation,writingPlannedMinutes,writingIsText,validWritingPlan,writingFixedSubject,writingRollSkills,rewriteBaseline,rewriteAllowed,resolveAuthoredScribing} from './src/integration/hmk-scribing-work.js?v=94.006';
 import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury} from './src/rules/healing.js';
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
-import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.196';
+import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.200';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
 import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.199';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
@@ -63,7 +64,7 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.199';
+import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.200';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -103,8 +104,8 @@ import {createHerbWeaponPaste,createHerbWeaponPasteHit,createHerbWeaponPasteDisc
 import {createWeaponPoisonResistance,pendingWeaponPoisonResistance,validateWeaponPoisonResistanceJournal,assertWeaponPoisonResistanceAppendOnly,requireWeaponPoisonResistanceRoundMayAdvance,requireWeaponPoisonResistanceGMTimeMayAdvance} from './src/integration/hmk-herbal-weapon-resistance.js';
 import {prepareDiseaseExposure,prepareDiseaseProfile,prepareDiseaseOnset,prepareDiseaseCourse} from './src/integration/hmk-disease-course.js?v=94.153';
 import {skillSecondaryRoutines,skillSecondaryRoutineById,skillSecondaryRoutineEligible} from './src/integration/hmk-skill-secondary-routines.js?v=94.005';
-import {SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES,specialSecondaryById,resolveSpecialSR} from './src/integration/hmk-special-secondary-routines.js?v=94.196';
-import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence,sharedDivineBenedictions,applyShamanRiteAuralShock} from './src/integration/hmk-special-outcome-commit.js?v=94.189';
+import {SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES,specialSecondaryById,resolveSpecialSR} from './src/integration/hmk-special-secondary-routines.js?v=94.200';
+import {validatePhysicalFatiguePeriod,validateUnbeddedSleepPeriod,applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence,sharedDivineBenedictions,applyShamanRiteAuralShock} from './src/integration/hmk-special-outcome-commit.js?v=94.200';
 import {applyTalismanBestowal,projectTalismanStatus,dueTalismanExtensions,validateTalismanEvidence,activeShamanSkillModifier,reconcileTalismanPossession} from './src/integration/hmk-shaman-talisman-state.js?v=94.182';
 import {HMK_OPPOSED_ACTIONS,opposedActionOptions,opposedPairIsPrinted,resolveOpposedDefenderMastery} from './src/integration/hmk-opposed-skill-pairs.js';
 import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from './src/integration/hmk-skill-narrative.js';
@@ -433,7 +434,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.199';
+const APP_VERSION='94.200';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -15720,6 +15721,7 @@ function hskResultRichHTML(proof,body){
    hskVerdictMetric('Rozhodující kritérium',proof.method==='higher-d100'?'Vyšší d100':proof.method==='higher-ml'?'Vyšší ML':'Rozhodující d10')+'</div></section>';
  }else{
   html+=hskVerdictSide('Postava',actor?.name,a,proof.secondaryRollResult,proof.emlRangeA);
+  if(proof.climbingFatigue)html+='<p class="hsk-verdict-footnote">PF '+esc(proof.climbingFatigue.pf)+' · uložená Windedness +'+esc(proof.climbingFatigue.added)+' za minutu lezení (HMK 67).</p>';
   if(b)html+=hskVerdictSide('Oponent',opponent?.name,b,proof.secondaryRollResultB,proof.emlRangeB);
   let winner='—',stars=0,summary='';
   if(comparison){winner=comparison.winner==='a'?actor?.name:comparison.winner==='b'?opponent?.name:comparison.bothFailed?'Nikdo (oba neuspěli)':'Remíza';stars=comparison.stars||0;
@@ -17712,7 +17714,26 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   if(ceramicProject?.kind==='mineralogy'){
    body+='\nMineralogy · '+(ceramicProject.mineralogyQuantity??1)+' ks · TN '+(proof.a??proof.result).sv+' pro d10.';
   }
-  const recordedProof=animalSVSource?{...proof,animalTrainingSV590:animalSVSource}:proof;
+  let climbingFatigue=null;
+  const clock=data.campaignClock,climber=character(selected),endurance=proof.secondaryRollResult;
+  if(endurance?.routineId==='climbing-difficult'&&!explicitEpisodeLink&&!link&&clock&&
+   calendarMemberIds(clock,data.characters).some(person=>person.id===selected)){
+   if(combatActorLocked93725(selected))throw Error('Náročné lezení během Initiative vyhodnoťte v Combat.');
+   const campaignId=campaignKey(clock),minute=clock.minute;
+   if(data.journal.some(row=>row.characterId===selected&&row.calendarCampaignId===campaignId&&
+    row.campaignMinute===minute&&(row.skillTestProof?.climbingFatigue||row.specialOutcomeProof?.routineId==='fatigue-climbing')))
+    throw Error('Za tuto minutu lezení už je únavový následek uložený.');
+   const load=resolveCombatantLoad({character:climber,inventory:activeRationInventory()});
+   if(!load.encReady)throw Error('Náročné lezení: pro výpočet PF chybí ověřená Encumbrance.');
+   const pf=load.personalFatiguePerPeriod,added=Math.max(0,pf-(endurance.success?5:0));
+   const state=persistentStateOf(climber);
+   climber.hmk.healthState=applyConfirmedFatigue({state,round:Math.max(1,state.lastRound),eventId:'climbing-fatigue:'+savedId,
+    kind:'windedness',delta:added}).state;
+   climbingFatigue={pf,added,minute};
+   body+='\nNáročné lezení · PF '+pf+' · Windedness +'+added+' za 1 minutu (HMK 67).';
+  }
+  const recordedProof=climbingFatigue?{...proof,climbingFatigue}:
+   animalSVSource?{...proof,animalTrainingSV590:animalSVSource}:proof;
   data.journal.push({id:savedId,characterId:selected,title,body,createdAt:stamp(),skillTestProof:recordedProof,
     ...(explicitEpisodeLink?{calendarEpisodeSkillLink:explicitEpisodeLink}:
       !gmLink&&!link&&!timedId&&!trackingAwareness&&!fishingLink&&data.campaignClock?
@@ -17818,7 +17839,7 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   }
   const episodeRibbon=document.querySelector('.hc-episode-skill-handoff');
   if(episodeRibbon)episodeRibbon.outerHTML=episodeSkillReturnBannerHTML();
-  output.innerHTML=hskResultRichHTML(proof,body)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceNervesHTML(savedId,proof,{actorId:selected})+skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup({id:savedId,skillTestProof:proof})+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
+  output.innerHTML=hskResultRichHTML(savedProof,body)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceNervesHTML(savedId,proof,{actorId:selected})+skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup({id:savedId,skillTestProof:proof})+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
   if(proof?.type==='special-secondary-roll'){
    const details=output.closest('details');if(details)details.open=true;
    const selection=details?.querySelector('[name="specialRoutine"]');
@@ -20090,6 +20111,8 @@ function hskSpecialRefresh(form){
  row('[data-special-talisman]',routine.id==='astral-talisman');
  row('[data-special-medium]',routine.id==='arcane-medium-passive');
  row('[data-special-sensitivity]',routine.id==='arcane-sensitivity');
+ row('[data-special-unbedded-sleep]',routine.id==='recovery-no-bedroll');
+ row('[data-special-sprint]',routine.id==='fatigue-sprint');
  row('[data-special-festival]',routine.id==='festival-style');
  const label=form.querySelector('[data-special-description]');
  if(label)label.textContent='HMK str. '+routine.page+' · '+(solitary?'Festival slavený individuální modlitbou.':routine.description||'Úspěšný SR sníží přírůstek únavy o 5; primární test tím není zrušen.')+
@@ -20223,12 +20246,28 @@ function hskSpecialRun(form){
  const count=kind==='divine'?(routine.id==='festival-style'?Math.max(0,stars-moralityDifference):sharedCeremony?0:stars):
   (routine.id==='astral-rite-member'&&!['S','CS'].includes(primaryResult?.level)?0:outsider&&['astral-rite-member','astral-talisman'].includes(routine.id)?2:1);
  let fatigue=null;
- if(routine.id==='recovery-no-bedroll'){
-  const bedroll=data.inventory.some(x=>x.characterId===actor.id&&x.quantity>0&&
-   /\bbedroll\b/i.test(x.snapshot?.name||'')&&['carried','none'].includes(x.slot));
-  if(bedroll)throw Error('Postava vlastní bedroll. Tento Endurance SR je určen jen pro spánek bez bedrollu (HMK str. 120); zvláštní věta o těžkém bedrollu se v tisku překrývá a nesmí být automaticky domýšlena.');
+ if(['recovery-no-bedroll','fatigue-sprint'].includes(routine.id)){
+  const clock=data.campaignClock,campaignId=campaignKey(clock);
+  if(!clock||!calendarMemberIds(clock,data.characters).some(person=>person.id===actor.id))
+   throw Error('Vyberte postavu aktivní kampaně a nastavte Kalendář na konec činnosti.');
+  if(combatActorLocked93725(actor.id))throw Error('Únavu účastníka během Initiative řeší Combat.');
+  const sprint=routine.id==='fatigue-sprint';
+  const round=sprint?Number(form.elements.namedItem('physicalFatigueRound').value):null;
+  if(sprint){
+   if(!Number.isInteger(round)||round<1||round>ROUNDS_PER_MINUTE)throw Error('Vyberte pětisekundové kolo sprintu.');
+   witnesses.physicalFatigueRound=round;
+  }else{
+   if(clock.minute<480||!form.elements.namedItem('unbeddedSleep').checked)
+    throw Error('Potvrďte dokončených osm hodin skutečného spánku bez použitého bedrollu.');
+   validateUnbeddedSleepPeriod({document:data,actor,minute:clock.minute});
+  }
+  if(data.journal.some(row=>row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.campaignMinute===clock.minute&&
+   row.skillTestProof?.routineId===routine.id&&(!sprint||row.skillTestProof.physicalFatigueRound==null||
+    row.skillTestProof.physicalFatigueRound===round)))
+   throw Error('Pro tuto činnost už je v tomto čase uložený Endurance hod.');
  }
  if(kind==='fatigue'){
+  if(data.campaignClock)validatePhysicalFatiguePeriod({document:data,actor,minute:data.campaignClock.minute,routineId:routine.id});
   if(routine.base==='PF'){
    const load=resolveCombatantLoad({character:actor,inventory:activeRationInventory()});
    if(!load.encReady||!load.bulkReady||load.issues.length)throw Error('PF nelze stanovit: '+(load.issues.join('; ')||'chybí ověřené zatížení'));
@@ -20262,7 +20301,7 @@ function hskSpecialRun(form){
   (routine.id==='ceremony-style'?' · úprava Benediction Modifier '+criticalBenedictionPenalty:kind==='divine'?'':' · bez Spirit SR účastníků')+'.';
  if(routine.id==='astral-rite-member')explanation+=' '+modifierDetails+'; bonus +2 TN pouze při Trance CS.';
  const routineName=solitary?'Festival – Solitary Prayer':routine.name;
- const body=routineName+' · HMK '+routine.page+'\nSR '+(solitary?'Will':routine.skill)+' ML '+secondaryML+' → TN '+outcome.tn+(sharedCeremony?'; převzaté hody kněze ':'; hody ')+(outcome.rolls.join(', ')||'žádné')+'; úspěchy '+outcome.successes+'\n'+explanation;
+ const body=routineName+' · HMK '+routine.page+(witnesses.physicalFatigueRound?' · kolo '+witnesses.physicalFatigueRound:'')+'\nSR '+(solitary?'Will':routine.skill)+' ML '+secondaryML+' → TN '+outcome.tn+(sharedCeremony?'; převzaté hody kněze ':'; hody ')+(outcome.rolls.join(', ')||'žádné')+'; úspěchy '+outcome.successes+'\n'+explanation;
  return {body,proof:{type:'special-secondary-roll',actorId:actor.id,priestId:priest?.id??null,routineId:routine.id,routineName,page:routine.page,skill:solitary?'Will':routine.skill,secondaryML,stars,style:styleInfo?.name??null,primaryResult,criticalWill,outcome,explanation,...witnesses,...(shared?{sharedBenedictionId:shared.id,moralityDifference}:solitary?{solitaryPrayer:true,moralityDifference}:{}),physicalDice:rolls.map((value,i)=>({faces:10,value,source:confirmed?.[i]?.source||'entered-number'})),campaignMinute:data.campaignClock?.minute??null,sourcePages:[62,routine.page]}};
 }
 function hskFletchingProjectiles(form,side){

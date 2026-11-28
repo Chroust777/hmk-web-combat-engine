@@ -1,3 +1,4 @@
+import {ROUNDS_PER_MINUTE} from '../state/scheduler.js';
 import {mediumConflictStep,mediumConflictTurns} from './hmk-medium-conflict-turns.js?v=94.199';
 import {MEDIUM_ROUND_PHASES,mediumRemainingRounds,mediumStartPhase} from './hmk-medium-invocation.js?v=94.199';
 import {knowsView,viewRounds} from './hmk-view-spell.js?v=94.190';
@@ -14,9 +15,9 @@ import {availableMasteries,canResolveOpposedTie} from './hmk-skill-test-engine.j
 import {automaticSkillContext} from './hmk-skill-auto-context.js?v=93.979';
 import {skillLoadEvidenceHTML,skillLoadModifierDisplay} from './hmk-skill-load-evidence.js';
 import {skillSecondaryRoutines,skillSecondaryRoutineEligible} from './hmk-skill-secondary-routines.js';
-import {specialSecondaryById,SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES} from './hmk-special-secondary-routines.js?v=94.196';
+import {specialSecondaryById,SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES} from './hmk-special-secondary-routines.js?v=94.200';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
-import {activeDoctrineModifier,sharedDivineBenedictions} from './hmk-special-outcome-commit.js?v=94.187';
+import {activeDoctrineModifier,sharedDivineBenedictions} from './hmk-special-outcome-commit.js?v=94.200';
 import {activeShamanSkillModifier,dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.182';
 import {darkvisionSkillEvidence} from './hmk-alchemy-darkvision-skill.js';
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -387,6 +388,11 @@ function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],camp
   <label class="hsk-check"><input name="mediumActiveSoul" type="checkbox"> Postava je ve fyzickém světě a právě vstoupila do dosahu aktivní duše v duchovním světě</label>
  </div>
  <div class="hsk-form-grid" data-special-sensitivity hidden><label>Vzdálenost od zdroje při vstupu do dosahu (ft)<input name="sensitivityDistance" type="number" min="0" step="any"></label><label class="hsk-check"><input type="checkbox" name="sensitivityConfirmed"> GM potvrzuje, že se postava právě přiblížila ke zdroji arkánní energie.</label></div>
+ <div data-special-unbedded-sleep hidden><label class="hsk-check"><input type="checkbox" name="unbeddedSleep">
+  Postava právě dokončila 8 hodin spánku bez použitého bedrollu.</label></div>
+ <div data-special-sprint hidden><label>Pětisekundové kolo sprintu v aktuální minutě
+  <select name="physicalFatigueRound"><option value="">Vyberte kolo…</option>${Array.from({length:ROUNDS_PER_MINUTE},(_,i)=>`<option>${i+1}</option>`).join('')}</select>
+ </label></div>
  <div class="hsk-form-grid" data-special-festival hidden><label class="hsk-check"><input type="checkbox" name="specialSolitaryPrayer"> Solitary Prayer místo společného Festivalu</label><p class="tiny muted" data-special-solitary-will hidden></p><label>Odchylka od nejbližší Orthodox MOR podle náboženství<input name="moralityDifference" type="number" min="0" max="20" step="1" placeholder="povinné, pokud není v profilu doloženo"></label></div>
  <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}${ivashuHailingPanel(actor,journal,minute,campaignId,ivashuContext)}${ambientEnergyPanel(actor,journal,minute,campaignId)}${viewSpellPanel(actor,journal,minute,campaignId,ivashuContext?.members)}${mediumInvocationPanel(actor,journal,minute,campaignId)}</details>`;
 }
