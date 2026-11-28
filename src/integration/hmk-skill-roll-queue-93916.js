@@ -1,4 +1,4 @@
-import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
+import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.196';
 import {groupConfirmedDieControls93928} from './hmk-confirmed-dice-ui-93928.js';
 /** HMK v93.916 · rule-aware, noncombat Skill Workbench roll confirmation.
  * Only decorates Skill Tests. Never calculates an HMK result, writes a receipt,
