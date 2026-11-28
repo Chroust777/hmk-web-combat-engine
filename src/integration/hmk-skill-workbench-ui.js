@@ -1,3 +1,4 @@
+import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus} from './hmk-ambient-energy.js?v=94.189';
 import {IVASHU_SPECIES,IVASHU_PROXIMITIES,ivashuCleric,ivashuAssistants,awaitingIvashu,ivashuControlSource,ivashuControlWindow} from './hmk-ivashu-hailing.js?v=94.188';
 import {energyRitePowers,energyRiteChoices,energyRiteFatePoints} from './hmk-energy-spirit-rite.js?v=94.187';
 import {fishingCatchCandidate} from './hmk-fishing-catch-548.js';
@@ -138,6 +139,35 @@ function ivashuHailingPanel(actor,journal,minute,campaignId,context){
  </section>`;
 }
 
+function ambientEnergyPanel(actor,journal,minute,campaignId){
+ const profile=energyWieldingProfile(actor);
+ const context={actorId:actor.id,campaignId,minute};
+ const ready=profile.qualified&&Number.isSafeInteger(minute)&&!actor.hmk?.arcane?.auralShockLevels;
+ const ambient=profile.spirit&&profile.free>=2;
+ const stored=profile.trance?profile.stored:[];
+ const diceField=name=>`<input type="number" name="${name}">`;
+ const last=journal.findLast(row=>row.characterId===actor.id&&row.calendarCampaignId===campaignId&&
+  row.campaignMinute<=minute&&row.ambientEnergyProof);
+ return `<section class="hsk-special-commits" data-hmk-gm-only><h4>Energy Wielding · Ambient Field · HMK str. 305, 398</h4>
+ <p>V Ambient Field se po deseti minutách uvnitř pole hází Spirit d100 a Trance SR d10. Neúspěšný SR sníží výsledek Spirit o jednu úroveň. Anima I/II/III vyžaduje 2/4/6 volných bodů Spirit Indexu. Síla se ihned použije.</p>
+ ${profile.qualified?`<p class="tiny">Spirit Index ${profile.spirit?.index??0} · uložená zátěž ${profile.burden} · volné body ${profile.free} · Trance TN ${profile.trance?.index??0}</p>`:''}
+ ${ready&&(ambient||stored.length)?`<form data-hmk-ambient-energy data-ambient-trained="${profile.trance?'yes':'no'}">
+ <div class="hsk-form-grid"><label>Zdroj síly<select name="energySource">
+  <option value="ambient" ${ambient?'':'disabled'}>Ambient Field</option>
+  ${stored.map(p=>`<option value="stored:${p.index}" data-element="${E(p.subject)}" data-anima="${p.anima}">Uložená síla · ${E(p.subject)} · Anima ${p.anima}</option>`).join('')}</select></label>
+ <label>Účinek<select name="energyUse">${Object.entries(ENERGY_USES).map(([name,power])=>`<option value="${name}" data-element="${power.element}" data-help="${E(power.help)}" data-bonus="${energyWieldingBonus(journal,context,power.element)?'20':'0'}">${power.element} · ${name}</option>`).join('')}</select></label>
+ <label data-ambient-only>Úroveň a cena<select name="ambientAnima">${[1,2,3].map(level=>`<option value="${level}" ${level*2>profile.free?'disabled':''}>Anima ${level} · ${level*2} bodů</option>`).join('')}</select></label>
+ <label data-ambient-only>Konkrétní Ambient Field<input name="ambientField" minlength="2" maxlength="120"></label>
+ <label>Konkrétní cíl nebo oblast účinku<input name="energyTarget" required minlength="2" maxlength="120"></label></div>
+ <p class="tiny muted" data-energy-help></p>
+ <label>Energy Wielding d100${diceField('energyWieldingD100')}</label>
+ <label>Trance SR d10${diceField('energyTranceD10')}</label><label>Will d100${diceField('energyFailureWill')}</label>
+ <label data-ambient-manifestation hidden>Doložené okamžité použití síly<textarea name="energyManifestation" minlength="3" maxlength="500" rows="2" disabled></textarea></label>
+ <button type="submit">Potvrdit 10 minut a zapsat účinek hodu</button></form>`:
+ '<p class="tiny muted">Volání vyžaduje použitelného šamana v kampani. Pro Ambient Field jsou potřeba nejméně dva volné body Spirit Indexu.</p>'}
+ ${last?`<p class="tiny"><strong>Poslední vyhodnocení</strong> · ${E(last.body)}</p>`:''}</section>`;
+}
+
 function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],campaignId=null,ivashuContext=null){
  const categories={fatigue:'Únava · HMK 149, 176',recovery:'Regenerace únavy',astral:'Astrální sekvence',arcane:'Arkánní zvláštní hody',divine:'Náboženské obřady'};
  const options=Object.entries(categories).map(([category,title])=>'<optgroup label="'+E(title)+'">'+SPECIAL_SECONDARY_ROLLS.filter(r=>r.family===category&&!['arcane-elixir-will','fatigue-sleep'].includes(r.id)).map(r=>'<option value="'+E(r.id)+'">'+E(r.name)+' · str. '+r.page+'</option>').join('')+'</optgroup>').join('');
@@ -186,7 +216,7 @@ function specialSRPanel(roster,selected,journal=[],minute=null,inventory=[],camp
  <div class="hsk-form-grid" data-special-talisman hidden><label>Talisman na konci období<select name="specialTalismanItem"><option value="">— vyber talisman —</option>${dueTalismans.map(t=>`<option value="${E(t.itemId)}">${E(inventory.find(i=>i.id===t.itemId)?.snapshot?.name||t.itemId)} · ${E(t.family)} ${E(t.subject)}</option>`).join('')}</select></label></div>
  <div class="hsk-form-grid" data-special-sensitivity hidden><label>Vzdálenost od zdroje při vstupu do dosahu (ft)<input name="sensitivityDistance" type="number" min="0" step="any"></label><label class="hsk-check"><input type="checkbox" name="sensitivityConfirmed"> GM potvrzuje, že se postava právě přiblížila ke zdroji arkánní energie.</label></div>
  <div class="hsk-form-grid" data-special-festival hidden><label class="hsk-check"><input type="checkbox" name="specialSolitaryPrayer"> Solitary Prayer místo společného Festivalu</label><p class="tiny muted" data-special-solitary-will hidden></p><label>Odchylka od nejbližší Orthodox MOR podle náboženství<input name="moralityDifference" type="number" min="0" max="20" step="1" placeholder="povinné, pokud není v profilu doloženo"></label></div>
- <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}${ivashuHailingPanel(actor,journal,minute,campaignId,ivashuContext)}</details>`;
+ <p class="tiny muted" data-special-description aria-live="polite"></p><button type="submit">Vyhodnotit zvláštní Secondary Roll</button></form><div id="hsk-special-result" role="status" aria-live="polite"></div><section class="hsk-special-commits"><h4>Čekající následky · oddělený potvrzený zápis</h4><p class="tiny muted">Po hodu se zde objeví převod do trvalého stavu. Vyžaduje potvrzený Kalendář, správnou postavu a nelze jej provést dvakrát. Když není doložen cíl/čas, výsledek zůstane pouze v deníku.</p>${specialCommitUI||'<p class="tiny muted">Žádný dosud neuzavřený SR.</p>'}</section>${talismanPanel}${energyRitePanel(roster,actor,journal,minute,campaignId)}${ivashuHailingPanel(actor,journal,minute,campaignId,ivashuContext)}${ambientEnergyPanel(actor,journal,minute,campaignId)}</details>`;
 }
 /** An SV by itself does not catch fish: p.71 requires independent physical
  * conditions d100 and 0/2/4 catch d10 rolls, plus an attested 4h interval.

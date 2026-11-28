@@ -339,14 +339,15 @@ export function validateSpecialEffectEvidence(document){
  return true;
 }
 
-export function applyShamanRiteAuralShock(next,shaman,{shock,trance,will,sourceId,commitId}){
+export function applyShamanRiteAuralShock(next,shaman,{shock,trance,will,sourceId,commitId,energyWielding=false}){
  const state=shaman.hmk.healthState??initialCombatState();
  validateCombatState(state);
  ensure(state.shock!=='KIA'&&state.fatigue.otherWeakness+shock*5<=99999,'Aural Shock šamana nelze uložit.');
  const eventId='shaman-rite-aural:'+commitId;
  state.fatigue.otherWeakness+=shock*5;
  state.events.push({id:eventId,type:'hmk-shaman-rite-aural',round:Math.max(1,state.lastRound||1),
-  details:{auralShock:shock,tranceLevel:trance,willLevel:will.level,sourceEventId:sourceId}});
+  details:{auralShock:shock,...(energyWielding?{energyWieldingLevel:trance}:{tranceLevel:trance}),
+   willLevel:will.level,sourceEventId:sourceId}});
  validateCombatState(state);
  shaman.hmk.healthState=state;
  shaman.hmk.arcane??={};shaman.hmk.arcane.auralShockLevels=shock;

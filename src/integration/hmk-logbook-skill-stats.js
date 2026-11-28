@@ -60,6 +60,17 @@ function ivashuSkillChecks(entry,actorId){
  return [];
 }
 
+function energyWieldingChecks(entry,actorId){
+ const p=entry.ambientEnergyProof;
+ if(entry.characterId!==actorId||!p)return [];
+ const name=p.mode==='ambient'?'Spirit':'Trance';
+ return [
+  {entry,name,result:{...p.primary,level:p.level},sv:null,stars:null},
+  ...(p.secondary?.roll!=null?[{entry,name:'Trance',die:'d10',sv:null,stars:null,order:1,
+   result:{roll:p.secondary.roll,eml:p.secondary.tn,level:p.secondary.roll<=p.secondary.tn?'S':'F'}}]:[]),
+  ...(p.will?[{entry,name:'Will',result:p.will,sv:null,stars:null,order:2}]:[]),
+ ];
+}
 export function characterLogbookSkillChecks(journal,actorId){
  const travelIds=new Set();
  const checks=[];
@@ -75,7 +86,7 @@ export function characterLogbookSkillChecks(journal,actorId){
   }
   const check=journalSkillCheck(entry,actorId);
   if(check)checks.push(check);
-  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId),...ivashuSkillChecks(entry,actorId));
+  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId),...ivashuSkillChecks(entry,actorId),...energyWieldingChecks(entry,actorId));
  }
  for(const check of checks){
   const {entry}=check;
