@@ -435,7 +435,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.207';
+const APP_VERSION='94.208';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -24492,11 +24492,15 @@ function linkedMedicalAgendaEvent(actor,kind,source){
 }
 function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  const state=persistentStateOf(actor),clock=data.campaignClock;
- if(!noncombatHealthDestination(event,state))return false;
  const kind=event.kind,source=event.sourceId||event.woundId||'';
+ const future=Number.isSafeInteger(event.minute)&&event.minute>clock?.minute;
+ const noncombat=noncombatHealthDestination(event,state);
+ const woundId=actionWoundId||event.woundId||
+  (kind==='injury-mishap'?state.mishaps?.find(m=>m.id===source)?.woundId:source);
+ const wound=future&&state.wounds.find(w=>w.id===woundId&&!w.healed);
+ if(!noncombat&&!wound)return false;
  overlay=null;
  const destination=isStableAnimalProfile93813(actor)?'Stáj → Zdraví':'Zdraví & Expozice';
- const future=Number.isSafeInteger(event.minute)&&event.minute>clock?.minute;
  const label=event.description||'Navazující zdravotní kontrola';
  if(kind==='concurrent-treatment'){
   const op=openConcurrentProcedures(clock).find(x=>x.characterId===actor.id&&
@@ -24508,7 +24512,9 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
   if(step)weatherCareActiveSection=step;
  }
  openHealthPatient952(actor);
- const chapter=document.querySelector('[data-stable-health-patient]')||document.querySelector('.journal-book--hazards');
+ const chapter=isStableAnimalProfile93813(actor)?
+  [...document.querySelectorAll('[data-stable-health-patient]')].find(el=>el.dataset.stableHealthPatient===actor.id):
+  document.querySelector('.journal-book--hazards');
  const exposureForm=kind==='weather-course'&&chapter&&
   [...chapter.querySelectorAll('form[data-skill-weather-course]')].find(form=>
    form.elements.namedItem('sourceId')?.value===source);
@@ -24518,7 +24524,7 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  // A Bleeder may be prepared five minutes before the check.
  if(currentShockForm)
   formReady=focusCalendarRuleAction(actor,'extended-shock',currentShockForm.elements.namedItem('sourceId')?.value);
- else if(!future||(kind==='bleeding'&&event.minute===clock.minute+5))
+ else if(noncombat&&(!future||(kind==='bleeding'&&event.minute===clock.minute+5)))
   formReady=focusCalendarRuleAction(actor,kind,source,event.elapsedMinutes,{healerId});
  if(!chapter)return true;
  const highlighted=chapter.querySelector('.hmk-medical-required-target');
@@ -24529,15 +24535,16 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
    formReady?'. Pokračujte ve zvýrazněném kroku.':'. '+(event.reason||'Formulář ještě není dostupný. Zkontrolujte předchozí zdravotní povinnosti a čas v Kalendáři.'));
  const focusedForm=highlighted?.closest('form')||document.activeElement?.closest('form');
  if(formReady&&focusedForm&&chapter.contains(focusedForm)){focusedForm.prepend(box);return true;}
- const woundRow=future&&!formReady&&actionWoundId&&[...chapter.querySelectorAll('[data-gm-wound-row]')]
-  .find(row=>row.dataset.gmWoundRow===actionWoundId);
+ const woundRow=wound&&!formReady&&[...chapter.querySelectorAll('[data-gm-wound-row]')]
+  .find(row=>row.dataset.gmWoundRow===wound.id);
  const actions=woundRow?.querySelector('[data-wound-medical-actions]');
- if(actions){
-  woundRow.querySelector('[data-wound-next-message]').textContent=box.textContent;
- }else chapter.prepend(box);
+ const message=woundRow?.querySelector('[data-wound-next-message]');
+ if(message)message.textContent=box.textContent;
+ else if(woundRow)woundRow.append(box);
+ else chapter.prepend(box);
  if(formReady)return true;
  if(future){
-  const existing=[...chapter.querySelectorAll('[data-medical-next-kind]')].find(button=>
+  const existing=[...(woundRow||chapter).querySelectorAll('[data-medical-next-kind]')].find(button=>
    button.dataset.medicalNextKind===kind&&button.dataset.medicalNextSource===source&&
    button.dataset.medicalNextActor===actor.id&&Number(button.dataset.medicalNextMinute)===event.minute);
   const next=existing||document.createElement('button');
@@ -24545,8 +24552,9 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
    next.type='button';next.textContent='Posunout čas k této kontrole';
    next.dataset.medicalNextMinute=String(event.minute);next.dataset.medicalNextActor=actor.id;
    next.dataset.medicalNextKind=kind;next.dataset.medicalNextSource=source;
+   if(wound)next.dataset.medicalNextWound=wound.id;
    if(actions)actions.append(next);
-   else box.after(next);
+   else (message||box).after(next);
   }
   for(let parent=next.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
   next.classList.add('hmk-medical-required-target');
@@ -28146,7 +28154,8 @@ document.addEventListener('click',e=>{
    else if(actor&&button.dataset.medicalNextKind){
     const kind=button.dataset.medicalNextKind,source=button.dataset.medicalNextSource;
     const event=linkedMedicalAgendaEvent(actor,kind,source);
-    if(event)openNoncombatHealthTerm(actor,event);
+    if(event)openNoncombatHealthTerm(actor,event,{actionWoundId:woundId});
+    else if(woundId)openWoundMedicalStep(actor,woundId);
     else openHealthPatient952(actor);
    }else if(actor)openWoundMedicalStep(actor,woundId);
   }
