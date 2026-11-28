@@ -7,7 +7,7 @@ import {initialCombatState,applyConfirmedFatigue,validateCombatState} from './pe
 import {campaignKey} from './hmk-calendar-multi-campaign.js';
 import {DAY_MINUTES,anchorCampaignOrigin} from './hmk-campaign-calendar.js';
 import {airtapPeriodFatigue} from './hmk-alchemy-airtap.js?v=94.179';
-import {specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
+import {resolveSpecialSR,specialSecondaryById} from './hmk-special-secondary-routines.js?v=94.178';
 import {dueTalismanExtensions} from './hmk-shaman-talisman-state.js?v=94.182';
 import {successLevel} from '../rules/tests.js';
 import {doctrineChoices} from './hmk-creation-doctrine.js';
@@ -49,6 +49,24 @@ function religionOf(c){
  const from=h.startingDoctrine?.religion;
  const skill=h.religiousStatus?.ritualSkill||'';
  return from||(skill.startsWith('Ritual (')?skill.slice(8,-1):'');
+}
+export function sharedDivineBenedictions(journal,{actor,minute,campaignId}){
+ const faith=religionOf(actor);
+ if(!faith||!campaignId||!Number.isSafeInteger(minute))return [];
+ const inService=row=>row.calendarCampaignId===campaignId&&row.campaignMinute===minute;
+ const sources=new Map(journal.filter(inService).map(row=>[row.id,row]));
+ return journal.flatMap(row=>{
+  const receipt=row.specialOutcomeProof;
+  if(!receipt?.gmConfirmed||receipt.minute!==minute||receipt.details?.faith!==faith||!inService(row))return [];
+  const source=sources.get(receipt.sourceId),proof=source?.skillTestProof;
+  if(proof?.type!=='special-secondary-roll'||proof.sharedBenedictionId||proof.campaignMinute!==minute||
+   proof.actorId!==source.characterId||proof.actorId!==receipt.actorId||proof.actorId===actor.id||
+   proof.routineId!==receipt.routineId||!proof.priestId||!proof.primaryResult||
+   proof.outcome?.kind!=='divine'||!['ceremony-style','festival-style'].includes(proof.routineId))return [];
+  const details=receipt.details;
+  if(proof.routineId==='ceremony-style'&&(!details.ceremonyName||!['Low','Mid','High'].includes(details.ceremonyLevel)))return [];
+  return [{id:source.id,proof,details}];
+ });
 }
 export function activeSpecialEffects(actor,minute){
  const h=actor?.hmk?.liveEffects||{}, t=W(minute,0,1e9)?minute:null;
@@ -95,6 +113,26 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
  actor.hmk??={};const h=actor.hmk;
  h.liveEffects??={};const active=h.liveEffects, minute=next.campaignClock.minute;
  const outcome=proof.outcome,id=proof.routineId;let detail='',effect={};
+ if(proof.sharedBenedictionId){
+  const shared=sharedDivineBenedictions(document.journal,{actor,minute,campaignId}).find(x=>x.id===proof.sharedBenedictionId);
+  ensure(shared&&shared.proof.routineId===id,'Původní potvrzená Benediction pro tento obřad už není dostupná.');
+  ensure(!document.journal.some(row=>row.specialOutcomeProof?.actorId===actor.id&&
+   row.specialOutcomeProof?.sharedBenedictionId===shared.id),'Tento účastník už má následek tohoto obřadu zapsaný.');
+  const leader=shared.proof;
+  ensure(proof.priestId===leader.priestId&&proof.stars===leader.stars&&proof.secondaryML===leader.secondaryML&&
+   proof.style===leader.style&&proof.primaryResult?.ml===leader.primaryResult.ml&&proof.primaryResult?.roll===leader.primaryResult.roll&&
+   proof.primaryResult?.level===leader.primaryResult.level,'Změnil se původní hod vedoucího obřadu.');
+  if(id==='ceremony-style'){
+   ceremonyName=shared.details.ceremonyName;ceremonyLevel=shared.details.ceremonyLevel;
+   ensure(outcome.benedictionModifier===leader.outcome.benedictionModifier&&proof.physicalDice?.length===0,
+    'Ceremony musí převzít původní Benediction Modifier kněze.');
+  }else{
+   ensure(W(proof.moralityDifference,0,20),'Chybí odchylka MOR účastníka Festivalu.');
+   const checked=resolveSpecialSR({routine:specialSecondaryById(id),secondaryML:leader.secondaryML,stars:leader.stars,
+    rolls:outcome.rolls,moralityDifference:proof.moralityDifference});
+   ensure(checked.renewedFaith===outcome.renewedFaith,'Renewed Faith musí odpovídat hodům tohoto účastníka.');
+  }
+ }
  if(outcome.kind==='fatigue'||outcome.kind==='recovery'){
   ensure(!actor.hmk.injuries?.length||actor.hmk.healthState,'Starší rány nejsou převedeny do Combat State');
   const state=h.healthState??initialCombatState();
@@ -156,7 +194,7 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
   active.blessing={sourceId,key,faith,from:minute,until:minute+MONTH,bonus,subjects:[...subjects],maxPiety};
   active.currentPiety=maxPiety;
   detail=`Blessing +${bonus} na ${subjects.join(', ')||'žádné Doctrine Subjects'}; Piety obnoveno na ${maxPiety}, do ${active.blessing.until} (30 dní).`;
-  effect={family:'divine',kind:'ceremony',faith,bonus,maxPiety,subjects:[...subjects],until:active.blessing.until};
+  effect={family:'divine',kind:'ceremony',faith,ceremonyName:ceremonyName.trim(),ceremonyLevel,bonus,maxPiety,subjects:[...subjects],until:active.blessing.until};
  }else if(id==='astral-recovery'){
   const powers=h.startingSpiritPowers?.powers??[];
   const recoveryId=spiritRecoveryOrigin(actor);
@@ -243,7 +281,7 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
  }
  next.journal.push({id:commitId,characterId:actor.id,title:`HMK · potvrzený následek ${source.title}`,body:detail,
   createdAt:new Date().toISOString(),calendarCampaignId:campaignId,campaignMinute:minute,specialOutcomeProof:{sourceId,actorId:actor.id,routineId:id,
-   family:effect.family,minute,gmConfirmed:true,details:effect}});
+   family:effect.family,minute,gmConfirmed:true,details:effect,...(proof.sharedBenedictionId?{sharedBenedictionId:proof.sharedBenedictionId}:{})}});
  return {document:next,detail,effect};
 }
 

@@ -253,10 +253,10 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
    const next=stage.querySelector('.hmk-simple-current-93915 input');if(next)next.focus({preventScroll:true});
   });
  };
- function preview(){
+ function preview(shared){
   const r=routine();state.previewError='';state.preview=null;
   if(!needsPrimary(r))return null;
-  if(!valid(primary,100)||state.primary!==primary.value)return null;
+  if(!shared&&(!valid(primary,100)||state.primary!==primary.value))return null;
   try{
    const result=previewPrimary(form);
    if(!result||!['CF','F','S','CS'].includes(result.level)||!Number.isSafeInteger(result.stars))
@@ -266,11 +266,13 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
  }
  function refresh(){
   const r=routine();if(!r)return;
-  const primaryNeeded=!!needsPrimary(r),p=preview();
-  const willNeeded=(r.family==='divine'||r.id==='astral-rite-member')&&p?.level==='CF';
+  const shared=r.family==='divine'&&!!form.elements.namedItem('specialDivineSource')?.value;
+  const primaryNeeded=!!needsPrimary(r)&&!shared,p=preview(shared);
+  const willNeeded=!shared&&(r.family==='divine'||r.id==='astral-rite-member')&&p?.level==='CF';
   let count=null;
-  if(!primaryNeeded||p){
-   if(r.family==='divine'){
+  if(shared?!!p:!primaryNeeded||!!p){
+   if(shared&&r.id==='ceremony-style')count=0;
+   else if(r.family==='divine'){
     const val=form.elements.namedItem('moralityDifference')?.value?.trim();
     if(r.id==='festival-style'&&val==='')count=null;
     else {const delta=r.id==='festival-style'?Number(val):0;
@@ -311,6 +313,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   reset.hidden=!(state.primary||state.will||state.dice.some(d=>d.accepted!==null));
   heading.textContent=state.previewError?'Primární hod není pravidlově ověřitelný: '+state.previewError:
    ready?(r.id==='astral-recovery'?'Spirit d100 je potvrzený.':
+    shared&&r.id==='ceremony-style'?'Benediction tohoto obřadu je převzata.':
     count?'Všechny povinné kostky jsou jednotlivě potvrzeny.':'Výsledek primárního hodu nevyžaduje žádné další d10.'):
    !active&&count===null?'Uveďte odchylku MOR, aby se určil počet d10.':'';
  }
@@ -336,14 +339,17 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
   });
  }
  addAccept(primary);addAccept(will);
+ form.elements.namedItem('moralityDifference')?.addEventListener('input',()=>{
+  wipeDice();refresh();
+ });
  reset.addEventListener('click',()=>{resetAll();rollingStarted=true;refresh();const first=form.querySelector('.hmk-simple-current-93915 input');first?.focus({preventScroll:true});});
  form.addEventListener('change',event=>{
   if(event.target===primary||event.target===will||event.target.matches('[data-hmk-special-dice-93917]')||
    event.target.name?.startsWith('specialDieStep'))return;
-  if(['specialRoutine','specialPriest','specialRitual','specialRecoveryPower'].includes(event.target.name)){
+  if(['specialRoutine','specialPriest','specialRitual','specialRecoveryPower','specialDivineSource'].includes(event.target.name)){
    rollingStarted=false;resetAll();
   }
-  else if(['specialStyle','specialOutsider','moralityDifference','specialTalismanItem','sensitivityDistance','sensitivityConfirmed'].includes(event.target.name))wipeDice();
+  else if(['specialStyle','specialOutsider','specialTalismanItem','sensitivityDistance','sensitivityConfirmed'].includes(event.target.name))wipeDice();
   queueMicrotask(refresh);
  });
  const submitGate=event=>{
