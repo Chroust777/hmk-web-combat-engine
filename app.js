@@ -54,7 +54,7 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.183';
+import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.185';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -94,8 +94,8 @@ import {createHerbWeaponPaste,createHerbWeaponPasteHit,createHerbWeaponPasteDisc
 import {createWeaponPoisonResistance,pendingWeaponPoisonResistance,validateWeaponPoisonResistanceJournal,assertWeaponPoisonResistanceAppendOnly,requireWeaponPoisonResistanceRoundMayAdvance,requireWeaponPoisonResistanceGMTimeMayAdvance} from './src/integration/hmk-herbal-weapon-resistance.js';
 import {prepareDiseaseExposure,prepareDiseaseProfile,prepareDiseaseOnset,prepareDiseaseCourse} from './src/integration/hmk-disease-course.js?v=94.153';
 import {skillSecondaryRoutines,skillSecondaryRoutineById,skillSecondaryRoutineEligible} from './src/integration/hmk-skill-secondary-routines.js?v=94.005';
-import {SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES,specialSecondaryById,resolveSpecialSR} from './src/integration/hmk-special-secondary-routines.js?v=94.178';
-import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence,sharedDivineBenedictions} from './src/integration/hmk-special-outcome-commit.js?v=94.183';
+import {SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES,specialSecondaryById,resolveSpecialSR} from './src/integration/hmk-special-secondary-routines.js?v=94.185';
+import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence,sharedDivineBenedictions} from './src/integration/hmk-special-outcome-commit.js?v=94.185';
 import {applyTalismanBestowal,projectTalismanStatus,dueTalismanExtensions,validateTalismanEvidence,activeShamanSkillModifier,reconcileTalismanPossession} from './src/integration/hmk-shaman-talisman-state.js?v=94.182';
 import {HMK_OPPOSED_ACTIONS,opposedActionOptions,opposedPairIsPrinted,resolveOpposedDefenderMastery} from './src/integration/hmk-opposed-skill-pairs.js';
 import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from './src/integration/hmk-skill-narrative.js';
@@ -424,7 +424,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.184';
+const APP_VERSION='94.185';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -19930,10 +19930,21 @@ document.addEventListener('click',event=>{
  const actor=character(selected);
  if(actor)openCharacterCraft(actor,'special-alchemy');
 },true);
+document.addEventListener('click',event=>{
+ if(!event.target.closest?.('[data-hsk-sleep-deprivation]')||!character(selected))return;
+ hazardComposer={actorId:selected,kind:'sleep'};
+ activeSheetSection='hazards';view='sheet';render();
+ const form=document.querySelector('form[data-hmk-sleepless-day]');
+ if(form){
+  form.closest('details').open=true;
+  form.scrollIntoView({block:'center'});
+ }
+},true);
 function hskSpecialSelectedInfo(form){
  const routine=specialSecondaryById(form.elements.namedItem('specialRoutine')?.value);
  if(!routine)throw Error('Vyberte existující zvláštní činnost HMK');
  if(routine.id==='arcane-elixir-will')throw Error('Will SR patří k doloženému Preparation CF konkrétního elixíru v Kalendáři.');
+ if(routine.id==='fatigue-sleep')throw Error('Hod za dobu bez spánku patří do Nebezpečí → Nedostatek spánku.');
  return routine;
 }
 function hskSpiritRecoveryTest(form,actor){
@@ -19984,7 +19995,13 @@ function hskSpecialPreviewPrimary93917(form){
 function hskSpecialRefresh(form){
  const routine=hskSpecialSelectedInfo(form),kind=routine.family;
  const row=(selector,on)=>{const el=form.querySelector(selector);if(el)el.hidden=!on;};
- row('[data-special-period]',kind==='fatigue'&&routine.base==='variable');
+ const variable=routine.base==='variable',base=form.elements.namedItem('baseFatigue');
+ row('[data-special-period]',variable);
+ base.disabled=!variable;
+ if(variable){
+  base.min=routine.minBase;base.max=routine.maxBase;
+  base.placeholder=routine.minBase+'–'+routine.maxBase+' po 5';
+ }
  const recovery=routine.id==='astral-recovery',rite=routine.id==='astral-rite-member';
  row('[data-special-divine]',kind==='divine'||rite||recovery);
  const source=form.elements.namedItem('specialDivineSource');
