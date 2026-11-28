@@ -346,7 +346,7 @@ export function decorateSpecialSecondaryRolls93917(root,secureDie,previewPrimary
  form.addEventListener('change',event=>{
   if(event.target===primary||event.target===will||event.target.matches('[data-hmk-special-dice-93917]')||
    event.target.name?.startsWith('specialDieStep'))return;
-  if(['specialRoutine','specialPriest','specialRitual','specialRecoveryPower','specialDivineSource'].includes(event.target.name)){
+  if(['specialRoutine','specialPriest','specialRitual','specialRecoveryPower','specialDivineSource','specialSolitaryPrayer'].includes(event.target.name)){
    rollingStarted=false;resetAll();
   }
   else if(['specialStyle','specialOutsider','specialTalismanItem','sensitivityDistance','sensitivityConfirmed'].includes(event.target.name))wipeDice();

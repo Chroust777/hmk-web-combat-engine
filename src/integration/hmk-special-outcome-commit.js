@@ -59,7 +59,7 @@ export function sharedDivineBenedictions(journal,{actor,minute,campaignId}){
   const receipt=row.specialOutcomeProof;
   if(!receipt?.gmConfirmed||receipt.minute!==minute||receipt.details?.faith!==faith||!inService(row))return [];
   const source=sources.get(receipt.sourceId),proof=source?.skillTestProof;
-  if(proof?.type!=='special-secondary-roll'||proof.sharedBenedictionId||proof.campaignMinute!==minute||
+  if(proof?.type!=='special-secondary-roll'||proof.sharedBenedictionId||proof.solitaryPrayer||proof.campaignMinute!==minute||
    proof.actorId!==source.characterId||proof.actorId!==receipt.actorId||proof.actorId===actor.id||
    proof.routineId!==receipt.routineId||!proof.priestId||!proof.primaryResult||
    proof.outcome?.kind!=='divine'||!['ceremony-style','festival-style'].includes(proof.routineId))return [];
@@ -170,11 +170,24 @@ export function applyRecordedSpecialOutcome({document,sourceId,commitId,gmConfir
  }else if(id==='festival-style'){
   const faith=religionOf(actor),priest=next.characters.find(c=>c.id===proof.priestId);
   ensure(faith&&faith===religionOf(priest),'Festival vyžaduje doložené shodné náboženství účastníka i vedoucího.');
+  if(proof.solitaryPrayer){
+   ensure(proof.priestId===actor.id&&!proof.sharedBenedictionId&&proof.style==='Will'&&
+    proof.stars===proof.primaryResult?.svTier?.stars,'Solitary Prayer vyžaduje vlastní Ritual a vlastní Will.');
+   const checked=resolveSpecialSR({routine:specialSecondaryById(id),secondaryML:proof.secondaryML,stars:proof.stars,
+    rolls:outcome.rolls,moralityDifference:proof.moralityDifference});
+   ensure(checked.tn===outcome.tn&&checked.renewedFaith===outcome.renewedFaith,
+    'Renewed Faith musí odpovídat doloženým Will d10.');
+   ensure(!document.journal.some(row=>row.calendarCampaignId===campaignId&&row.specialOutcomeProof?.routineId===id&&
+    row.specialOutcomeProof?.actorId===actor.id&&row.specialOutcomeProof?.minute===minute),
+    'Výsledek Festivalu pro tuto postavu již byl v této minutě potvrzen.');
+  }else ensure(!document.journal.some(row=>row.calendarCampaignId===campaignId&&row.specialOutcomeProof?.routineId===id&&
+   row.specialOutcomeProof?.details?.solitaryPrayer&&row.specialOutcomeProof.actorId===actor.id&&row.specialOutcomeProof.minute===minute),
+   'Samostatný Festival pro tuto postavu již byl v této minutě potvrzen.');
   if(outcome.renewedFaith){
    active.festival={sourceId,faith,from:minute,until:minute+YEAR};
    detail=`Renewed Faith: +1 maximální Piety do ${active.festival.until} (360 dní); bonus se nikdy nesčítá.`;
   }else detail='Festival neudělil Renewed Faith; trvalé hodnoty zůstávají beze změny.';
-  effect={family:'divine',kind:'festival',faith,renewedFaith:!!outcome.renewedFaith,until:active.festival?.until??null};
+  effect={family:'divine',kind:'festival',faith,renewedFaith:!!outcome.renewedFaith,until:active.festival?.until??null,...(proof.solitaryPrayer?{solitaryPrayer:true}:{})};
  }else if(id==='ceremony-style'){
   const faith=religionOf(actor),priest=next.characters.find(c=>c.id===proof.priestId);
   ensure(faith&&faith===religionOf(priest),'Ceremony: kněz i účastník musí mít doložené shodné náboženství.');
