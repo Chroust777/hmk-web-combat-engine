@@ -5,7 +5,7 @@ import {isWorkshopCraft,WORKSHOP_CRAFT_PROJECTS} from './hmk-fletching-work.js?v
  * Skill Test. Calendar date is authoritative; combat rounds are not minutes.
  * HMK v1.2 pp.62,67,71,148,169,175–190.
  */
-import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-activities.js?v=94.205';
+import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-activities.js?v=94.211';
 import {trekkingOutstandingCases} from './hmk-trekking-followups.js';
 import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
@@ -290,7 +290,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
       !journal.some(z=>['climbing-falling','skill-physical-consequence'].includes(z.skillTestProof?.type)&&z.skillTestProof.sourceId===e.id)){
     const actor=characters.find(c=>c.id===p.actorId);
     if(actor){
-     const activity=criticalActivities(p.skill).find(a=>a.id===p.activity);
+     const activity=criticalActivities(p.activity==='acro-balance'?'Acrobatics':p.skill).find(a=>a.id===p.activity);
      const context=[p.skill,activity?.label||p.activity,p.technique||'navazující test',p.result?.level].filter(Boolean).join(' · ');
      push(actor,'skill-fall',e.id,`Pád po ${context}: určit skutečnou výšku a dokončit Falling Routine (HMK 67)`,e.campaignMinute,'skills');
     }
@@ -311,7 +311,10 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   const sides=p.a?[{id:p.actorId,skill:p.skills?.[0],result:p.a,side:'A'},...(p.b?[{id:p.opponentId,skill:p.skills?.[1],result:p.b,side:'B'}]:[])]:[{id:p.actorId,skill:p.skill,result:p.result,side:'A'}];
   for(const x of sides){
    const writing=e.calendarSkillProjectSV591?.kind==='writing'&&x.side==='A';
-   const options=skillFollowupActivities(x.skill,x.result?.level,{writingPoetics:writing&&p.secondaryRollResult?.routineId==='writing-poetics'});
+   const options=skillFollowupActivities(x.skill,x.result?.level,{
+    writingPoetics:writing&&p.secondaryRollResult?.routineId==='writing-poetics',
+    acrobaticsContext:x.side==='A'?p.acrobaticsContext:undefined
+   });
    if(!['F','CF'].includes(x.result?.level)||x.result.forcedCF||!options.length)continue;
    // The corresponding executors require a documented routine. A generic
    // Skill Test with the same skill must not stop the campaign clock.

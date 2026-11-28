@@ -28,8 +28,11 @@ export const FAILURE_ACTIVITIES=Object.freeze({
   {id:'climb-easy-turn-failure',label:'Easy Climbing · F: neúspěch po 1 turn (bez hodu)',page:67,mode:'decision'},
   {id:'climb-difficult-failure',label:'Difficult Climbing · F: výsledek SV bez nového testu',page:67,mode:'decision'}])
 });
-export function skillFollowupActivities(skill,level,{climbingMode,writingPoetics}={}){
+export function skillFollowupActivities(skill,level,{climbingMode,writingPoetics,acrobaticsContext}={}){
+ if(skill==='Agility'&&level==='CF'&&acrobaticsContext==='agility-balance')return [CF_ACTIVITIES.Acrobatics[0]];
  const options=level==='CF'?(skill==='Creativity'&&writingPoetics?CF_ACTIVITIES.Language:criticalActivities(skill)):level==='F'?(FAILURE_ACTIVITIES[String(skill)]||[]):[];
+ if(skill==='Acrobatics'&&acrobaticsContext==='gymnastics')
+  return options.filter(option=>option.id.startsWith('acro-gymnastics'));
  if(skill!=='Climbing'||!climbingMode)return options;
  return options.filter(option=>option.id.startsWith('climb-'+climbingMode));
 }

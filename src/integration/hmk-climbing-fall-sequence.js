@@ -104,7 +104,7 @@ export function prepareClimbingFallingSequence({actor,inventory,state,fallHeight
  must(!state.events.some(x=>x.id===eventId+':complete'),'Tento pád byl již zapsán');
  must(Array.isArray(rows)&&rows.length>=1&&rows.length<=20,'Vyplňte jeden nebo více úplných pádových zásahů (nejvýše 20)');
  must(Object.hasOwn(surfaces,surface),'Povrch dopadu musí být ověřen GM');
- must(['Climbing','Acrobatics','Jumping'].includes(originSkill),'Nepovolený původ Falling Routine');
+ must(['Climbing','Acrobatics','Agility','Jumping'].includes(originSkill),'Nepovolený původ Falling Routine');
  must(originSkill==='Climbing'||slope==='sheer','Jiná činnost než Climbing nemá doloženou úpravu sklonu svahu');
  must(['sheer','steep','very-steep'].includes(slope),'Uveďte skutečný svah podle pravidla str.67');
  must(['front','rear','side'].includes(direction),'Chybí doložený směr dopadu pro výpočet zbroje');
@@ -163,7 +163,7 @@ export function prepareShortClimbingFall({actor,state,fallHeightFt,prone,round,e
  must(gmConfirmed===true&&actor?.id&&state&&die(round,9999)&&typeof eventId==='string'&&eventId&&
   typeof timelineId==='string'&&timelineId&&Number.isSafeInteger(fallHeightFt)&&fallHeightFt>=0&&fallHeightFt<=5&&typeof prone==='boolean',
   'Krátký pád musí mít skutečnou výšku do 5 stop a potvrzený postoj GM');
- must(['Climbing','Acrobatics','Jumping'].includes(originSkill),'Neplatná činnost krátkého pádu');
+ must(['Climbing','Acrobatics','Agility','Jumping'].includes(originSkill),'Neplatná činnost krátkého pádu');
  validateCombatState(state);
  const current=structuredClone(state);current.posture.prone=current.posture.prone||prone;
  must(!current.events.some(e=>e.id===eventId+':complete'),'Pád už je potvrzen');
