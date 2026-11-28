@@ -428,7 +428,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.191';
+const APP_VERSION='94.192';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -7084,11 +7084,63 @@ function skillSVPicker595(actor){
  return `<section class="hsk-sv-picker-595" aria-label="Výběr konkrétního Success Value">
   <h3>Success Value · vyberte postup</h3>
   <p class="tiny">Výběr zde neprovádí žádný hod ani zápis do kalendáře. Každý postup má vlastní správné vstupy; formulář se zobrazí až po stisknutí tlačítka.</p>
-  <div class="hsk-sv-choice-block-595"><label>Časované projekty<select data-hmk-sv-choice-type="timed">${choices.map(([v,label])=>`<option value="${v}" ${c?.kind==='timed'&&c.value===v?'selected':''}>${esc(label)}</option>`).join('')}</select></label><button type="button" class="secondary" data-hmk-sv-open-595="timed">Otevřít časovaný projekt</button></div>
+  <div class="hsk-sv-choice-block-595"><label data-timed-project-native>Časované projekty<select data-hmk-sv-choice-type="timed">${choices.map(([v,label])=>`<option value="${esc(v)}" ${c?.kind==='timed'&&c.value===v?'selected':''}>${esc(label)}</option>`).join('')}</select></label><div class="hsk-timed-project-desktop" data-timed-project-desktop hidden><strong>Časované projekty</strong><details><summary></summary></details></div><button type="button" class="secondary" data-hmk-sv-open-595="timed">Otevřít časovaný projekt</button></div>
   <div class="hsk-sv-choice-block-595"><label>Ostatní Success Value<select data-hmk-sv-choice-type="ordinary">${skills.map(x=>`<option value="${esc(x.name)}" ${c?.kind==='ordinary'&&c.value===x.name?'selected':''}>${esc(x.name)} · ML ${x.ml}</option>`).join('')}</select></label><button type="button" class="secondary" data-hmk-sv-open-595="ordinary" ${skills.length?'':'disabled'}>Otevřít Success Value test</button></div>
   ${c?`<p class="tiny hsk-sv-choice-status-595">Vybráno: ${esc(c.kind==='timed'?'Časovaný projekt · '+(choices.find(x=>x[0]===c.value)?.[1]||c.value):'Běžný Success Value · '+c.value)}.</p>`:''}
  </section>`;
 }
+const timedProjectDesktopPointer=window.matchMedia('(hover: hover) and (pointer: fine)');
+function mountTimedProjectPicker(root){
+ const picker=root.querySelector('.hsk-sv-picker-595');
+ const select=picker?.querySelector('[data-hmk-sv-choice-type="timed"]');
+ if(!select)return;
+ const native=picker.querySelector('[data-timed-project-native]');
+ const desktop=picker.querySelector('[data-timed-project-desktop]');
+ const menu=desktop.querySelector('details');
+ const summary=menu.querySelector('summary');
+ const updateLabel=()=>{
+  summary.textContent=select.selectedOptions[0]?.textContent??'Vyberte projekt';
+  summary.setAttribute('aria-label','Časované projekty · '+summary.textContent);
+ };
+ if(timedProjectDesktopPointer.matches){
+  select.size=Math.min(8,select.options.length);
+  select.setAttribute('aria-label','Časované projekty');
+  menu.append(select);
+  updateLabel();
+  native.hidden=true;
+  desktop.hidden=false;
+ }else{
+  menu.open=false;
+  select.removeAttribute('size');
+  select.removeAttribute('aria-label');
+  native.append(select);
+  native.hidden=false;
+  desktop.hidden=true;
+ }
+ if(select.dataset.timedProjectMounted)return;
+ select.dataset.timedProjectMounted='yes';
+ select.addEventListener('change',updateLabel);
+ select.addEventListener('click',event=>{
+  if(!desktop.hidden&&event.target instanceof HTMLOptionElement){
+   updateLabel();
+   menu.open=false;
+   summary.focus();
+  }
+ });
+ menu.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&menu.open||event.key==='Enter'&&event.target===select){
+   event.preventDefault();
+   updateLabel();
+   menu.open=false;
+   summary.focus();
+  }
+ });
+}
+timedProjectDesktopPointer.addEventListener('change',()=>mountTimedProjectPicker(document));
+document.addEventListener('pointerdown',event=>{
+ const menu=document.querySelector('[data-timed-project-desktop] details[open]');
+ if(menu&&!menu.contains(event.target))menu.open=false;
+});
 function applySelectedSV595(root){
  if(view!=='skills'||activeSkillTab!=='value')return;
  const choice=skillSVChoice595?.actorId===selected?skillSVChoice595:null;
@@ -15283,6 +15335,7 @@ function render(){
  hideVisibleTechnicalUUIDs(app);
  decorateHumanJSONReferences(app);
  hydrateSkillFollowupChoices598(app);
+ mountTimedProjectPicker(app);
  applySelectedSV595(app);
  enrichAnimalTrainingForms(app);
  hskUpdateFollowupTimes93881(app);
