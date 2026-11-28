@@ -13,7 +13,7 @@ import {copySource,resolveScriptCopy,copyStars,copySettlement,copyRecords,findCo
 import {WRITING_LANGUAGES,writingScripts,WRITING_PAGES,writingPageSpread,writingVariation,writingPlannedMinutes,writingIsText,validWritingPlan,writingFixedSubject,writingRollSkills,rewriteBaseline,rewriteAllowed,resolveAuthoredScribing} from './src/integration/hmk-scribing-work.js?v=94.006';
 import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury} from './src/rules/healing.js';
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
-import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.183';
+import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.186';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
 import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.118';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
@@ -54,7 +54,7 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.185';
+import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.186';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -95,7 +95,7 @@ import {createWeaponPoisonResistance,pendingWeaponPoisonResistance,validateWeapo
 import {prepareDiseaseExposure,prepareDiseaseProfile,prepareDiseaseOnset,prepareDiseaseCourse} from './src/integration/hmk-disease-course.js?v=94.153';
 import {skillSecondaryRoutines,skillSecondaryRoutineById,skillSecondaryRoutineEligible} from './src/integration/hmk-skill-secondary-routines.js?v=94.005';
 import {SPECIAL_SECONDARY_ROLLS,HMK_CEREMONY_STYLES,specialSecondaryById,resolveSpecialSR} from './src/integration/hmk-special-secondary-routines.js?v=94.185';
-import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence,sharedDivineBenedictions} from './src/integration/hmk-special-outcome-commit.js?v=94.185';
+import {applyRecordedSpecialOutcome,assertNoSpecialTrekkingOverlap,activeSpecialEffects,activeDoctrineModifier,spiritRecoveryOrigin,validateSpecialEffectEvidence,sharedDivineBenedictions} from './src/integration/hmk-special-outcome-commit.js?v=94.186';
 import {applyTalismanBestowal,projectTalismanStatus,dueTalismanExtensions,validateTalismanEvidence,activeShamanSkillModifier,reconcileTalismanPossession} from './src/integration/hmk-shaman-talisman-state.js?v=94.182';
 import {HMK_OPPOSED_ACTIONS,opposedActionOptions,opposedPairIsPrinted,resolveOpposedDefenderMastery} from './src/integration/hmk-opposed-skill-pairs.js';
 import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from './src/integration/hmk-skill-narrative.js';
@@ -424,7 +424,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.185';
+const APP_VERSION='94.186';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -19965,9 +19965,19 @@ function hskSpiritRecoveryTest(form,actor){
  const {result}=skillResolvedResult({mastery,form,dieKey:'specialPrimaryRoll',condition:ctx.condition,trauma:ctx.trauma});
  return {result,recoveryId,powerIndex,power,success:['S','CS'].includes(result.level)};
 }
+function hskSolitaryFestival(form,routine){
+ return routine.id==='festival-style'&&form.elements.namedItem('specialSolitaryPrayer')?.checked===true;
+}
+function hskSolitaryRitualName(actor){
+ const religion=actor?.hmk?.startingDoctrine?.religion;
+ return religion?'Ritual ('+religion+')':actor?.hmk?.religiousStatus?.ritualSkill;
+}
+function hskRitualLeader(form,routine){
+ return hskSolitaryFestival(form,routine)?character(selected):character(form.elements.namedItem('specialPriest')?.value);
+}
 function hskSharedDivineSource(form,routine){
  const id=form.elements.namedItem('specialDivineSource')?.value,clock=data.campaignClock;
- if(routine.family!=='divine'||!id)return null;
+ if(routine.family!=='divine'||!id||hskSolitaryFestival(form,routine))return null;
  const source=sharedDivineBenedictions(data.journal,{actor:character(selected),minute:clock?.minute,
   campaignId:clock&&campaignKey(clock)}).find(x=>x.id===id&&x.proof.routineId===routine.id);
  if(!source)throw Error('Vyberte potvrzenou Benediction stejného obřadu v aktuální minutě kampaně.');
@@ -19980,12 +19990,14 @@ function hskSpecialPreviewPrimary93917(form){
   const {result}=hskSpiritRecoveryTest(form,character(selected));
   return {level:result.level,stars:0};
  }
- const priest=character(form.elements.namedItem('specialPriest')?.value);
+ const priest=hskRitualLeader(form,routine);
  if(!priest)throw Error('Vyberte vedoucího kněze nebo šamana.');
  if(routine.id==='astral-rite-member'&&priest.hmk?.arcane?.auralShockLevels>0)
   throw Error('Šaman nemůže provést Trance během Aural Shock.');
  const name=form.elements.namedItem('specialRitual')?.value;
  if(!name)throw Error('Vedoucí postava nemá doložený Ritual nebo Trance.');
+ if(hskSolitaryFestival(form,routine)&&name!==hskSolitaryRitualName(priest))
+  throw Error('Je nutný Ritual náboženství postavy.');
  const mastery=skillActorMastery(priest,name),ctx=skillAutoFor(priest,name);
  if(ctx.armourIsProvisional||ctx.condition?.applicability?.kind==='provisional-unresolved'||ctx.trauma?.unresolved)
   throw Error('Nejprve ověřte EML vedoucí postavy.');
@@ -20004,16 +20016,22 @@ function hskSpecialRefresh(form){
  }
  const recovery=routine.id==='astral-recovery',rite=routine.id==='astral-rite-member';
  row('[data-special-divine]',kind==='divine'||rite||recovery);
- const source=form.elements.namedItem('specialDivineSource');
+ const source=form.elements.namedItem('specialDivineSource'),solitary=hskSolitaryFestival(form,routine);
  for(const option of source.options){
   if(!option.value)continue;
   option.disabled=option.hidden=option.dataset.routine!==routine.id;
  }
- if(source.selectedOptions[0]?.disabled)source.value='';
+ if(solitary||source.selectedOptions[0]?.disabled)source.value='';
  const shared=kind==='divine'&&!!source.value;
- row('[data-special-divine-source]',kind==='divine'&&[...source.options].some(o=>o.value&&!o.disabled));
+ row('[data-special-divine-source]',kind==='divine'&&!solitary&&[...source.options].some(o=>o.value&&!o.disabled));
  for(const leader of form.querySelectorAll('[data-special-leader]'))leader.hidden=recovery||shared;
- row('[data-special-style]',kind==='divine'&&!shared);
+ row('[data-special-priest]',!recovery&&!shared&&!solitary);
+ row('[data-special-style]',kind==='divine'&&!shared&&!solitary);
+ row('[data-special-solitary-will]',solitary);
+ if(solitary){
+  const will=availableMasteries(character(selected)).find(skill=>skill.name==='Will');
+  form.querySelector('[data-special-solitary-will]').textContent='Vlastní Ritual d100, pak Style d10 proti Will Indexu '+(will?.index??'—')+'. Počet d10 snižuje vlastní odchylka MOR.';
+ }
  row('[data-special-recovery]',recovery);
  form.querySelector('[data-special-primary-label]').textContent=recovery?'Spirit d100':'Primární fyzický d100 Ritual / Trance';
  row('[data-special-astral]',rite||routine.id==='astral-talisman');
@@ -20021,12 +20039,13 @@ function hskSpecialRefresh(form){
  row('[data-special-sensitivity]',routine.id==='arcane-sensitivity');
  row('[data-special-festival]',routine.id==='festival-style');
  const label=form.querySelector('[data-special-description]');
- if(label)label.textContent='HMK str. '+routine.page+' · '+(routine.description||'Úspěšný SR sníží přírůstek únavy o 5; primární test tím není zrušen.')+
+ if(label)label.textContent='HMK str. '+routine.page+' · '+(solitary?'Festival slavený individuální modlitbou.':routine.description||'Úspěšný SR sníží přírůstek únavy o 5; primární test tím není zrušen.')+
  (kind==='fatigue'?' · Období: '+routine.period+'.':'')+
  (routine.movementMinutes>0?' Před hodem nastavte kalendář na konec činnosti.':'');
- const priestBox=form.querySelector('[name=specialPriest]'),ritualSelect=form.querySelector('[name=specialRitual]');
- if(priestBox&&ritualSelect){const priest=character(priestBox.value),sk=priest?availableMasteries(priest):[];
- const allowed=sk.filter(x=>routine.id==='astral-rite-member'?x.name==='Trance':x.name==='Ritual'||x.name.startsWith('Ritual ('));
+ const ritualSelect=form.querySelector('[name=specialRitual]');
+ if(ritualSelect){const priest=hskRitualLeader(form,routine),sk=priest?availableMasteries(priest):[];
+ const allowed=sk.filter(x=>solitary?x.name===hskSolitaryRitualName(priest):
+  routine.id==='astral-rite-member'?x.name==='Trance':x.name==='Ritual'||x.name.startsWith('Ritual ('));
  ritualSelect.innerHTML=allowed.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+' · ML '+x.ml+'</option>').join('');}
 }
 function hskSpecialNumericDice(form,count){
@@ -20056,7 +20075,7 @@ function hskSpecialRun(form){
     'cryptographic-software-die':'entered-number'}],campaignMinute:data.campaignClock?.minute??null,sourcePages:[300]}};
  }
  let priest=null,primaryResult=null,styleInfo=null,stars=0,modifierDetails='',secondaryML=0,tnAdjustment=0;
- const shared=hskSharedDivineSource(form,routine),benediction=shared?.proof;
+ const shared=hskSharedDivineSource(form,routine),benediction=shared?.proof,solitary=hskSolitaryFestival(form,routine);
  if(shared){
   if(data.journal.some(row=>row.characterId===actor.id&&row.skillTestProof?.sharedBenedictionId===shared.id))
    throw Error('Pro tohoto účastníka už je výsledek obřadu v deníku.');
@@ -20066,11 +20085,13 @@ function hskSpecialRun(form){
   styleInfo={name:benediction.style,ml:secondaryML};
   modifierDetails='Převzatá Benediction kněze '+priest.name+' · d100 ('+primaryResult.roll+')';
  }else if(kind==='divine'||routine.id==='astral-rite-member'){
-  priest=character(form.elements.namedItem('specialPriest')?.value);
+  priest=hskRitualLeader(form,routine);
   if(!priest)throw Error('Vyberte vedoucí postavu');
   if(routine.id==='astral-rite-member'&&priest.hmk?.arcane?.auralShockLevels>0)
    throw Error('Šaman nemůže provést Trance během Aural Shock.');
   const primaryName=form.elements.namedItem('specialRitual')?.value;
+  if(solitary&&(!primaryName||primaryName!==hskSolitaryRitualName(priest)))
+   throw Error('Je nutný Ritual náboženství postavy.');
   if(!primaryName)throw Error('Vedoucí postava neovládá vyžadovanou dovednost '+(kind==='divine'?'Ritual':'Trance'));
   const ml=skillActorMastery(priest,primaryName),ctx=skillAutoFor(priest,primaryName);
   if(ctx.armourIsProvisional)throw Error('Nelze osvědčit EML vedoucí postavy; zbrojní vrstvy musí být doložené.');
@@ -20078,7 +20099,10 @@ function hskSpecialRun(form){
   stars=kind==='divine'?primaryResult.svTier.stars:0;
   modifierDetails='Primární '+primaryName+' ML '+ml.ml+' / EML '+primaryResult.eml+' / d100 '+primaryResult.roll+' → '+primaryResult.level+' / SV '+primaryResult.sv;
  }
- if(kind==='divine'&&!shared){
+ if(solitary){
+  styleInfo=skillActorMastery(actor,'Will');
+  secondaryML=styleInfo.ml;
+ }else if(kind==='divine'&&!shared){
   const style=HMK_CEREMONY_STYLES.find(x=>x.id===form.elements.namedItem('specialStyle')?.value);
   if(!style)throw Error('Neznámý styl obřadu');
   const names=[style.skill,style.alternate].filter(Boolean);
@@ -20149,7 +20173,7 @@ function hskSpecialRun(form){
    confirmed.some((d,i)=>d.value!==rolls[i])))throw Error('Původní potvrzené kostky se změnily.');
  const outcome=sharedCeremony?benediction.outcome:count===0&&routine.id==='astral-rite-member'?{kind:'astral',tn:Math.floor(secondaryML/10)+tnAdjustment,index:Math.floor(secondaryML/10),rolls:[],successes:0,success:false,requiresPriestSuccess:true,priestSuccessLevel:primaryResult.level}:
   resolveSpecialSR({routine,secondaryML,rolls,stars,baseFatigue:fatigue,styleTNAdjust:tnAdjustment,outsider,moralityDifference,priestSuccessLevel:primaryResult?.level,criticalBenedictionPenalty});
- let explanation=routine.description||'Úspěch Endurance SR sníží přírůstek o 5.';
+ let explanation=solitary?'Festival · Solitary Prayer: postava provedla vlastní Benediction.':routine.description||'Úspěch Endurance SR sníží přírůstek o 5.';
  if(kind==='divine')explanation+=' Použitý Style: '+styleInfo.name+' ML '+styleInfo.ml+'. '+modifierDetails+'; hvězd: '+stars+'.'+(routine.id==='festival-style'?' Renewed Faith po alespoň jednom úspěchu (+1 maximum Piety na rok).':' Každý úspěch Style SR přidává +1 k Benediction Modifier.');
  if(kind==='fatigue'){
   const timing=routine.movementMinutes!==undefined?' před započtením Airtap':'';
@@ -20159,10 +20183,11 @@ function hskSpecialRun(form){
   ' Postava neurčitě vnímá arkánní energii poblíž.':' Postava nic nezaznamenala.';
  if(kind==='recovery')explanation+=' Výsledná obnova weariness: '+outcome.wearinessRecovered+'.';
  if(criticalWill&&!shared)explanation+=' '+(kind==='divine'?'Ritual':'Trance')+' CF: následný Will d100 '+criticalWill.roll+' → '+criticalWill.level+
-  (kind==='divine'?' · úprava Benediction Modifier '+criticalBenedictionPenalty: ' · bez Spirit SR účastníků')+'.';
+  (routine.id==='ceremony-style'?' · úprava Benediction Modifier '+criticalBenedictionPenalty:kind==='divine'?'':' · bez Spirit SR účastníků')+'.';
  if(routine.id==='astral-rite-member')explanation+=' '+modifierDetails+'; bonus +2 TN pouze při Trance CS.';
- const body=routine.name+' · HMK '+routine.page+'\nSR '+routine.skill+' ML '+secondaryML+' → TN '+outcome.tn+(sharedCeremony?'; převzaté hody kněze ':'; hody ')+(outcome.rolls.join(', ')||'žádné')+'; úspěchy '+outcome.successes+'\n'+explanation;
- return {body,proof:{type:'special-secondary-roll',actorId:actor.id,priestId:priest?.id??null,routineId:routine.id,routineName:routine.name,page:routine.page,skill:routine.skill,secondaryML,stars,style:styleInfo?.name??null,primaryResult,criticalWill,outcome,explanation,...witnesses,...(shared?{sharedBenedictionId:shared.id,moralityDifference}:{}),physicalDice:rolls.map((value,i)=>({faces:10,value,source:confirmed?.[i]?.source||'entered-number'})),campaignMinute:data.campaignClock?.minute??null,sourcePages:[62,routine.page]}};
+ const routineName=solitary?'Festival – Solitary Prayer':routine.name;
+ const body=routineName+' · HMK '+routine.page+'\nSR '+(solitary?'Will':routine.skill)+' ML '+secondaryML+' → TN '+outcome.tn+(sharedCeremony?'; převzaté hody kněze ':'; hody ')+(outcome.rolls.join(', ')||'žádné')+'; úspěchy '+outcome.successes+'\n'+explanation;
+ return {body,proof:{type:'special-secondary-roll',actorId:actor.id,priestId:priest?.id??null,routineId:routine.id,routineName,page:routine.page,skill:solitary?'Will':routine.skill,secondaryML,stars,style:styleInfo?.name??null,primaryResult,criticalWill,outcome,explanation,...witnesses,...(shared?{sharedBenedictionId:shared.id,moralityDifference}:solitary?{solitaryPrayer:true,moralityDifference}:{}),physicalDice:rolls.map((value,i)=>({faces:10,value,source:confirmed?.[i]?.source||'entered-number'})),campaignMinute:data.campaignClock?.minute??null,sourcePages:[62,routine.page]}};
 }
 function hskFletchingProjectiles(form,side){
  return side==='A'&&form.id==='skill-value-form'&&form.elements.namedItem('primary')?.value==='Fletching'&&
@@ -20540,7 +20565,7 @@ document.addEventListener('focusin',e=>{
 });
 document.addEventListener('change',e=>{
  const form=e.target?.form;
- if(form?.id==='hsk-special-sr-form'&&['specialRoutine','specialPriest','specialDivineSource'].includes(e.target.name))hskSpecialRefresh(form);
+ if(form?.id==='hsk-special-sr-form'&&['specialRoutine','specialPriest','specialDivineSource','specialSolitaryPrayer'].includes(e.target.name))hskSpecialRefresh(form);
 },true);
 document.addEventListener('submit',event=>{
  const f=event.target;
