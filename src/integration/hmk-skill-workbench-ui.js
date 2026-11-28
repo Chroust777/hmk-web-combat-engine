@@ -1,4 +1,4 @@
-import {mediumRemainingRounds} from './hmk-medium-invocation.js?v=94.197';
+import {MEDIUM_ROUND_PHASES,mediumRemainingRounds,mediumStartPhase} from './hmk-medium-invocation.js?v=94.198';
 import {knowsView,viewRounds} from './hmk-view-spell.js?v=94.190';
 import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus} from './hmk-ambient-energy.js?v=94.189';
 import {IVASHU_SPECIES,IVASHU_PROXIMITIES,ivashuCleric,ivashuAssistants,awaitingIvashu,ivashuControlSource,ivashuControlWindow} from './hmk-ivashu-hailing.js?v=94.188';
@@ -198,10 +198,31 @@ function viewSpellPanel(actor,journal,minute,campaignId,members=[]){
  <label>Spellfire d100<input type="number" name="viewCastingD100"></label>
  <label>Vzdálenost bodu ve stopách<input type="number" name="viewDistance" min="0.1" step="any" required></label>
  <label>Bod v přímé viditelnosti<input name="viewPoint" minlength="2" maxlength="120" required></label>
- <label>Kolo Spellfire v aktuální herní minutě<select name="viewPhase">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></label></div>
+ <label>Kolo Spellfire v aktuální herní minutě<select name="viewPhase">${MEDIUM_ROUND_PHASES.map(n=>`<option>${n}</option>`).join('')}</select></label></div>
  <label class="hsk-check"><input name="viewTouch" type="checkbox"> Sesilatel se při seslání dotýká jiného pozorovatele (SI 8+)</label>
  <button type="submit">Potvrdit Spellfire pro ${E(actor.name)}</button></form></details>`:''}
  ${rolls}${latest?`<p class="tiny">${E(latest.body)}</p>`:''}</section>`;
+}
+function mediumShadePanel(source,exchange,minute){
+ const p=source.mediumInvocationProof;
+ const summary=`<p>Crucial Misfire · stín zahájil Spirit Conflict v oblasti ${E(p.locale)} · kolo ${mediumStartPhase(p)}.</p>`;
+ if(exchange){
+  const x=exchange.mediumShadeProof;
+  const outcome=x.stars?`Stín vyhrál za ${x.stars} ★ · Aural Shock +${x.auralShock}. O případné Possession na stejném tahu rozhoduje GM podle HMK str. 297.`:
+   'Bez vítěze. Pokud stín podnikne další útok, vede další výměnu GM podle HMK str. 296.';
+  return `<section data-medium-conflict>${summary}<p data-medium-shade-receipt>${E(x.shade)} · d100 (${x.roll}) proti EML ${x.eml} ·
+   ${E(x.shadeLevel)} proti F obránce · Windedness média +${x.windedness}. ${E(outcome)}</p></section>`;
+ }
+ if(minute!==source.campaignMinute)return `<section data-medium-conflict>${summary}<p>Úvodní výměna patří k minutě, kdy nastal Misfire. Výsledek staršího střetu řeší GM.</p></section>`;
+ return `<section class="hsk-special-commits" data-medium-conflict>${summary}<form data-hmk-medium-shade>
+  <input type="hidden" name="mediumShadeSource" value="${E(source.id)}">
+  <p>HMK str. 190, 296. Aural Shock vynutí automatický CF. Obrana ve vlastním těle ho zvýší na F. Háže pouze stín.</p>
+  <div class="hsk-form-grid"><label>Označení stínu<input name="shadeName" maxlength="100" required></label>
+  <label>Spirit ML stínu<input name="shadeML" type="number" min="1" max="1000" step="1" required></label>
+  <label>Modifikátor Spirit stínu<input name="shadeModifier" type="number" min="-100" max="100" step="1" value="0" required></label>
+  <input name="shadeRoll" type="number" min="1" max="100" step="1"></div>
+  <button type="submit">Uložit úvodní výměnu Spirit Conflict</button>
+ </form></section>`;
 }
 function mediumInvocationPanel(actor,journal,minute,campaignId){
  if(!actor||!campaignId)return '';
@@ -214,8 +235,10 @@ function mediumInvocationPanel(actor,journal,minute,campaignId){
  }).join('');
  const last=history.at(-1)?.mediumInvocationProof;
  const latest=last?`<p data-medium-receipt>Poslední vyvolání · ${E(last.level)} · d100 (${last.invocation.roll}) proti EML ${last.eml}${last.misfire?' · Talent Misfire d100 ('+last.misfire.roll+')':''} · Windedness +${last.windedness} · Aural Shock +${last.auralShock}${last.duration?' · trvání '+last.duration+' kol':''}.</p>`:'';
- const conflict=history.filter(row=>row.mediumInvocationProof.hostileShade).slice(-5).reverse().map(row=>
-  `<p data-medium-conflict>Crucial Misfire · nepřátelský stín zahájil Spirit Conflict v oblasti ${E(row.mediumInvocationProof.locale)}. Vyhodnocení vede GM podle HMK str. 296.</p>`).join('');
+ const exchanges=new Map(journal.filter(row=>row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.mediumShadeProof)
+  .map(row=>[row.mediumShadeProof.sourceId,row]));
+ const conflict=history.filter(row=>row.mediumInvocationProof.hostileShade).slice(-5).reverse()
+  .map(row=>mediumShadePanel(row,exchanges.get(row.id),minute)).join('');
  const reason=!mastery||mastery.ml<20?'Aktivní Medium vyžaduje ML 20+.':
   actor.hmk?.arcane?.auralShockLevels>0?'Aural Shock brání vyvolání Medium.':
   minute<10?'V Kalendáři ještě nemohla uplynout desetiminutová seance.':'';
@@ -223,7 +246,7 @@ function mediumInvocationPanel(actor,journal,minute,campaignId){
  ${latest}${active}${conflict}${reason?`<p>${reason}</p>`:`<form data-hmk-medium-invocation>
  <p>Talent Medium · ML ${mastery.ml} · TI ${Math.floor(mastery.ml/10)}. Zapište hod po deseti minutách nepřerušeného soustředění, až Kalendář ukazuje minutu dokončení.</p>
  <div class="hsk-form-grid"><label>Místní astrální oblast<input name="mediumLocale" maxlength="120" required></label>
- <label>Kolo dokončení v této minutě<select name="mediumPhase">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></label>
+ <label>Pětisekundové kolo v této minutě<select name="mediumPhase">${MEDIUM_ROUND_PHASES.map(n=>`<option>${n}</option>`).join('')}</select></label>
  <input name="mediumInvocationRoll" type="number" min="1" max="100" step="1"><input name="mediumMisfire" type="number" min="1" max="100" step="1"></div>
  <label class="hsk-check"><input name="mediumNoise" type="checkbox"> Hlasitý hluk při vyvolání (−10 EML)</label>
  <label class="hsk-check"><input name="mediumSeance" type="checkbox" required> GM potvrzuje deset minut nepřerušeného soustředění v této oblasti</label>

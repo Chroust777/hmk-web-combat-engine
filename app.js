@@ -1,4 +1,5 @@
-import {MEDIUM_AURAL_EVENT,mediumInvocationLevel,mediumInvocation,validateMediumJournal,assertMediumAppendOnly} from './src/integration/hmk-medium-invocation.js?v=94.197';
+import {MEDIUM_SHADE_AURAL_EVENT,mediumShadeExchange,validateMediumShadeJournal,assertMediumShadeAppendOnly} from './src/integration/hmk-medium-shade-conflict.js?v=94.198';
+import {MEDIUM_AURAL_EVENT,mediumInvocationLevel,mediumInvocation,validateMediumJournal,assertMediumAppendOnly} from './src/integration/hmk-medium-invocation.js?v=94.198';
 import {concentrationInterruptionReason} from './src/integration/encounter-turn-sequence.js';
 import {recordViewCast,recordViewRound,validateViewJournal,assertViewAppendOnly} from './src/integration/hmk-view-spell.js?v=94.190';
 import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus,energyWieldingLevel,recordEnergyWielding,validateEnergyWieldingJournal,assertEnergyWieldingAppendOnly} from './src/integration/hmk-ambient-energy.js?v=94.189';
@@ -21,7 +22,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.196';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.197';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.198';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -60,7 +61,7 @@ import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/h
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.197';
+import {skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.198';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories,campaignBookChapters953} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -242,7 +243,7 @@ import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automati
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
-import {availableSpellAuralRecoveries,persistSpellAuralRecovery} from './src/integration/hmk-spell-aural-recovery.js?v=94.197';
+import {availableSpellAuralRecoveries,persistSpellAuralRecovery} from './src/integration/hmk-spell-aural-recovery.js?v=94.198';
 import {pendingTranscendenceWill,createTranscendenceWill,applyTranscendenceWill,requireTranscendenceWillGMTimeMayAdvance,validateTranscendenceWillJournal,assertTranscendenceWillAppendOnly} from './src/integration/hmk-herbal-transcendence-will.js';
 import {availableSpellPsycheRecoveries,persistSpellPsycheRecoverySchedule,persistSpellPsycheRecoveryRoll} from './src/integration/hmk-spell-psyche-recovery.js';
 import {pendingSpellPsycheManifestations,persistSpellPsycheManifestation} from './src/integration/hmk-spell-psyche-manifestation.js';
@@ -748,7 +749,7 @@ function validate(d){
  validateAlchemyExaminations(d?.journal||[]);
  assertAlchemyStartingDoses(d);
  const rawJournal=d.journal||[];
- validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);validateEnergyWieldingJournal(rawJournal);validateViewJournal(rawJournal);validateMediumJournal(rawJournal);
+ validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);validateEnergyWieldingJournal(rawJournal);validateViewJournal(rawJournal);validateMediumJournal(rawJournal);validateMediumShadeJournal(rawJournal);
  validateTimberWork(rawJournal);
  validateTravelWind(rawJournal);
  validateDalmorvrinRepairLinks(rawJournal);
@@ -1261,7 +1262,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
   for(const old of previous.journal.filter(j=>j.calendarFishingWork93910||j.calendarFishingCancel93910||j.calendarTrappingStart93908||j.calendarTrappingWork93909||j.calendarTrappingCancel93909||j.calendarTrappingSV93908||j.skillTestProof?.type==='trapping-result'||['hmk-wild-catch-carry-93908-v1',WILD_FRESH_CARRY_93912].includes(j.calendarForagingCarry?.format)||j.calendarCatchSpoilage93912||j.calendarCatchSaltStart93912||j.calendarCatchSaltFinish93912||j.calendarForagingCarryDiscard?.format==='hmk-wild-catch-discard-93908-v1')){
    const updated=data.journal.find(j=>j.id===old.id);if(!updated||JSON.stringify(updated)!==JSON.stringify(old))
     throw Error('Trapping / úlovek: potvrzený historický doklad nelze změnit.');
-  }assertEnergyRiteAppendOnly(previous.journal,data.journal);assertIvashuAppendOnly(previous.journal,data.journal);assertEnergyWieldingAppendOnly(previous.journal,data.journal);assertViewAppendOnly(previous.journal,data.journal);assertMediumAppendOnly(previous.journal,data.journal);
+  }assertEnergyRiteAppendOnly(previous.journal,data.journal);assertIvashuAppendOnly(previous.journal,data.journal);assertEnergyWieldingAppendOnly(previous.journal,data.journal);assertViewAppendOnly(previous.journal,data.journal);assertMediumAppendOnly(previous.journal,data.journal);assertMediumShadeAppendOnly(previous.journal,data.journal);
   assertProjectCancellationsAppendOnly(previous.journal,data.journal);assertHerbalJournalAppendOnly(previous.journal,data.journal);assertMundaneHerbalAppendOnly(previous.journal,data.journal);assertAlchemyAppendOnly(previous.journal,data.journal);assertAlchemyDecayAppendOnly(previous.journal,data.journal);assertAlchemyVialAppendOnly(previous.journal,data.journal);assertAlchemyAcidAppendOnly(previous.journal,data.journal);assertAlchemyAppliedObjectAppendOnly(previous.journal,data.journal);assertAcidWeaponAppendOnly(previous.journal,data.journal);assertAcidArmourAppendOnly(previous.journal,data.journal);assertAcidFleshAppendOnly(previous.journal,data.journal);assertAcidThrownAppendOnly(previous.journal,data.journal);assertAlchemyAreaAppendOnly(previous.journal,data.journal);assertAlchemyImbibingAppendOnly(previous.journal,data.journal);assertEgosightTouchAppendOnly(previous.journal,data.journal);assertVerityRevealAppendOnly(previous.journal,data.journal);assertVerityProfusionAppendOnly(previous.journal,data.journal);assertEgosightProfusionAppendOnly(previous.journal,data.journal);assertFootpadAcousticAppendOnly(previous.journal,data.journal);assertDarkvisionProfusionAppendOnly(previous.journal,data.journal);assertEruditionProfusionAppendOnly(previous.journal,data.journal);assertFootpadProfusionAppendOnly(previous.journal,data.journal);assertDarkvisionHealingAppendOnly(previous.journal,data.journal);assertHerbVialAppendOnly(previous.journal,data.journal);assertHerbAdministrationAppendOnly(previous.journal,data.journal);assertHallucinogenicAppendOnly(previous.journal,data.journal);assertTranscendenceWillAppendOnly(previous.journal||[],data.journal||[]);assertHerbalPoisonExposureAppendOnly(previous.journal,data.journal);assertGreatPoisonAppendOnly(previous.journal,data.journal);assertHerbWeaponPasteAppendOnly(previous.journal,data.journal);assertWeaponPoisonResistanceAppendOnly(previous.journal,data.journal);assertStimulantInitiativeAppendOnly(previous.journal,data.journal);assertEmeticShockAppendOnly(previous.journal,data.journal);assertParalyticEnduranceAppendOnly(previous.journal,data.journal);assertSoporificAppendOnly(previous.journal,data.journal);assertPhysicalRationAppendOnly(previous.journal,data.journal);assertChestTransferAppendOnly(previous.journal,data.journal);assertInventoryDispositionAppendOnly(previous.journal,data.journal);assertWaterAppendOnly(previous.journal,data.journal);if(campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))assertWaterBacking(previous,data,campaignKey(data.campaignClock));assertPhysicalRationBacking(previous,data);assertTimeEpisodeAppendOnly(previous.journal,data.journal);assertTrekDayAppendOnly(previous.journal,data.journal);assertTrekDailyWeatherAppendOnly(previous.journal,data.journal);assertWeatherVoidAppendOnly(previous.journal,data.journal);assertWeatherShiftAppendOnly(previous.journal,data.journal);assertEncounterGMAppendOnly(previous.journal,data.journal);assertEpisodeEncounterGMAppendOnly93902(previous.journal,data.journal);assertDirectionGMAppendOnly(previous.journal,data.journal);assertNutritionJournalAppendOnly(previous.journal,data.journal);assertAssistedIntakeAppendOnly(previous.journal,data.journal);assertNutritionAnimalAppendOnly(previous.journal,data.journal);assertNutritionActivityAppendOnly(previous.journal,data.journal);assertMalnutritionMedicalAppendOnly(previous.journal,data.journal);const campaignSwitched=!!previous.campaignClock&&!!data.campaignClock&&campaignKey(previous.campaignClock)!==campaignKey(data.campaignClock);if(!campaignSwitched){synchronizeAutomaticCalendarOrigins(previous,data);annotateNewCalendarRolls(previous,data,calendarDiceWitness);reconcileTalismanPossession(previous,data);}
   if(!episodeSkillStaging){
    if(campaignSwitched)projectAlchemyDormancy(data);
@@ -14430,7 +14431,7 @@ function enhanceHMKDiceFields(){
  const app=document.getElementById('app');if(!app)return;
  const legal=new Set([4,6,8,10,12,20,30,100]);
  for(const input of app.querySelectorAll('form input[type="number"]')){
-  if(input.closest('form[data-hmk-medium-invocation],form[data-hmk-view-cast],form[data-hmk-view-round],form[data-hmk-ambient-energy],form[data-hmk-ivashu-attempt],form[data-hmk-ivashu-arrival],form[data-hmk-ivashu-control],form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-episode-encounter-gm-93902],form[data-skill-weather-skin],form[data-climbing-fall-form],.hmk-special-stage-93917')||input.nextElementSibling?.dataset?.hmkGeneralAutoDie==='true'||(input.disabled&&!input.dataset.hmkDiceWhenEnabled)||input.readOnly||input.closest('#campaign-expedition-form')||input.closest('.hc-calendar-recovery-die')||input.closest('[data-episode-medical-rolls]'))continue;
+  if(input.closest('form[data-hmk-medium-shade],form[data-hmk-medium-invocation],form[data-hmk-view-cast],form[data-hmk-view-round],form[data-hmk-ambient-energy],form[data-hmk-ivashu-attempt],form[data-hmk-ivashu-arrival],form[data-hmk-ivashu-control],form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-episode-encounter-gm-93902],form[data-skill-weather-skin],form[data-climbing-fall-form],.hmk-special-stage-93917')||input.nextElementSibling?.dataset?.hmkGeneralAutoDie==='true'||(input.disabled&&!input.dataset.hmkDiceWhenEnabled)||input.readOnly||input.closest('#campaign-expedition-form')||input.closest('.hc-calendar-recovery-die')||input.closest('[data-episode-medical-rolls]'))continue;
   const label=input.closest('label');if(!label)continue;
   if(label.querySelector('[data-episode-die],[data-hmk-skill-auto-die-93916]'))continue; // A dedicated episode dX generator is already present.
   // Existing dedicated generators already know each rule's roll provenance.
@@ -20715,7 +20716,7 @@ function mediumInvocationEvidence(form,actor,state){
  const mastery=availableMasteries(actor).find(x=>['Talent (Medium)','Medium'].includes(x.name));
  return {ml:mastery?.ml,fatigue:combatFatigueTotals(state).total,noise:field('mediumNoise').checked,
   seanceConfirmed:field('mediumSeance').checked,phase:Number(field('mediumPhase').value),locale:field('mediumLocale').value,
-  invocation:readDie('mediumInvocationRoll'),misfire:readDie('mediumMisfire')};
+  invocation:readDie('mediumInvocationRoll'),misfire:readDie('mediumMisfire'),roundSeconds:5};
 }
 
 document.addEventListener('submit',event=>{
@@ -20758,6 +20759,56 @@ document.addEventListener('submit',event=>{
   if(saved)document.querySelector('[data-medium-panel]')?.setAttribute('open','');
  }catch(error){
   if(output){output.textContent=error.message;}else{alert('Medium · '+error.message);}
+ }
+},true);
+
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form?.matches?.('[data-hmk-medium-shade]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const output=form.querySelector('output');
+ try{
+  const actor=character(selected),clock=data.campaignClock;
+  if(!isGameMasterActive()||!actor||!clock||!calendarMemberIds(clock,data.characters).some(c=>c.id===actor.id)||
+   combatActorLocked93725(actor.id))throw Error('Střet zapisuje GM v aktuální kampani mimo Initiative.');
+  const field=name=>form.elements.namedItem(name);
+  const source=data.journal.find(row=>row.id===field('mediumShadeSource').value&&row.characterId===actor.id&&
+   row.calendarCampaignId===campaignKey(clock)&&row.campaignMinute===clock.minute);
+  const state=structuredClone(persistentStateOf(actor));
+  const arc=actor.hmk.arcane;
+  const anchor=clock.anchors.filter(a=>a.kind==='aural'&&a.characterId===actor.id).at(-1);
+  if(!source?.mediumInvocationProof?.hostileShade||state.shock==='KIA'||arc?.possessed||arc?.astralState||arc?.spiritState||
+   anchor?.episodeId!=='medium:'+source.id||arc?.auralShockLevels!==source.mediumInvocationProof.auralShock)
+   throw Error('Úvodní výměna vyžaduje stále platný Aural Shock z tohoto Crucial Misfire a médium ve vlastním těle.');
+  const input=field('shadeRoll');
+  const proof=mediumShadeExchange(source,{shade:field('shadeName').value,
+   shadeML:Number(field('shadeML').value),modifier:Number(field('shadeModifier').value),
+   roll:skillDie(form,'shadeRoll',100).roll,origin:input.dataset.hmkAutoDice===input.value?'software':'manual'});
+  const id=uuid(),eventId='medium-shade:'+id;
+  const row={id,characterId:actor.id,calendarCampaignId:source.calendarCampaignId,campaignMinute:source.campaignMinute,
+   createdAt:stamp(),title:'Medium · Spirit Conflict',mediumShadeProof:proof,
+   body:proof.shade+' · Spirit d100 ('+proof.roll+') · '+proof.shadeLevel+' proti F média · '+proof.stars+
+    ' ★ · Windedness +'+proof.windedness+' · Aural Shock +'+proof.auralShock+'.'};
+  validateMediumShadeJournal([...data.journal,row]);
+  state.fatigue.windedness+=proof.windedness;
+  state.fatigue.otherWeakness+=proof.auralShock*5;
+  state.events.push({id:eventId,type:proof.auralShock?MEDIUM_SHADE_AURAL_EVENT:'hmk-medium-shade-fatigue',
+   round:Math.max(1,state.lastRound),details:{sourceId:source.id,windedness:proof.windedness,auralShock:proof.auralShock}});
+  validateCombatState(state);
+  const saved=mutate(()=>{
+   const committedActor=character(actor.id);
+   committedActor.hmk.healthState=state;
+   if(proof.auralShock){
+    committedActor.hmk.arcane.auralShockLevels+=proof.auralShock;
+    data.campaignClock=anchorCampaignOrigin(data.campaignClock,{kind:'aural',characterId:actor.id,episodeId:eventId,
+     eventId:'aural-anchor:'+id,gmConfirmed:true});
+   }
+   data.journal.push(row);
+  });
+  if(saved)document.querySelector('[data-medium-panel]')?.setAttribute('open','');
+ }catch(error){
+  if(output)output.textContent=error.message;
+  else alert('Spirit Conflict · '+error.message);
  }
 },true);
 

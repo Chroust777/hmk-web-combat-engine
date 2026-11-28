@@ -1,3 +1,4 @@
+import {MEDIUM_SHADE_AURAL_EVENT} from './hmk-medium-shade-conflict.js?v=94.198';
 /** HMK Kethira v1.2, p.190: aural shock recovery after one verified game day.
  * A single physical GM Will d100, no fatigue or impairment penalty.
  * CF adds PSY1 with a mandatory separate trait choice; S/CS reduce Aural Shock
@@ -6,7 +7,7 @@
  * Supports documented Aural Shock from spell, talent and other registered sources.
  * Undated or uncommitted sources remain fail-closed.
  */
-import {MEDIUM_AURAL_EVENT} from './hmk-medium-invocation.js?v=94.197';
+import {MEDIUM_AURAL_EVENT} from './hmk-medium-invocation.js?v=94.198';
 import {successLevel,SL} from '../rules/tests.js';
 import {auralShockRecovery} from '../rules/mental-trauma.js';
 import {validateCombatState} from './persistent-combat-state.js';
@@ -35,7 +36,7 @@ function validateCandidate(document,characterId){
   !arc.astralState&&!arc.spiritState&&!arc.possessed,
   'Aural Recovery: nevyřešené mentální povinnosti / spirit-astral souběh');
  // We only resolve cases with a committed spell-origin causal event.
- check(state.events.some(e=>[MEDIUM_AURAL_EVENT,'hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&
+ check(state.events.some(e=>[MEDIUM_AURAL_EVENT,MEDIUM_SHADE_AURAL_EVENT,'hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&
   whole(e.details?.auralShock,1,6)),
   'Aural Recovery: není doložen původ Aural Shock z podporovaného zdroje');
  const wil=person.hmk?.attributes?.wil;
@@ -82,7 +83,7 @@ export function persistSpellAuralRecovery({document,characterId,eventId,gameDay,
   s.morale.psycheStress+=outcome.psycheStressGained;
   a.pendingPsycheTraitChoice={sourceEventId:eventId,levels:outcome.psycheStressGained};
  }
- const details={source:state.events.filter(e=>e.details?.auralShock>0).at(-1)?.type===MEDIUM_AURAL_EVENT?
+ const details={source:[MEDIUM_AURAL_EVENT,MEDIUM_SHADE_AURAL_EVENT].includes(state.events.filter(e=>e.details?.auralShock>0).at(-1)?.type)?
   'verified-medium-talent-origin-aural-shock':'verified-spell-shaman-or-astral-origin-aural-shock',gameDay,willAttribute:willEML/5,
   willEML,physicalD100:d100,successLevel:resultName[sl],before:arc.auralShockLevels,
   after:outcome.levels,auralWeaknessRemoved:delta*5,
