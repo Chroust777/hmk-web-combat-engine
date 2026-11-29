@@ -530,6 +530,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
    catch(e){receipt.textContent='Generátor: '+String(e?.message||e);}
   });
   input.addEventListener('input',()=>{generated=null;repaint();});
+  if(kind==='faerie')form.addEventListener('hmk-faerie-recheck',repaint);
   accept.addEventListener('click',acceptNext);
   comaHR?.addEventListener('input',()=>{
    accepted.delete('initialComaD10');generated=null;input.value='';syncUnderlying();repaint();

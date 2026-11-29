@@ -27,7 +27,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.231';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.238';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.237';
+const APP_VERSION='94.238';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -6904,12 +6904,15 @@ function faerieSecondarySkills(plan){
  if(plan.armour)return plan.armour==='scale'?['Hideworking','Metalcraft']:['Metalcraft','Mineralogy'];
  return Object.values(FLETCHING_ITEMS).find(item=>item.name==='Longknife').secondary;
 }
+function faerieOriginRequirement(actor){
+ return 'Podmínka původu: Ælrhin. (Tvůj původ je '+(actor?.hmk?.folk||'dosud neurčený')+'.)';
+}
 function faeriecraftPanel(actor,{clock=data.campaignClock,preview=false}={}){
  const signed=n=>n>0?'+'+n:String(n);
  const cid=campaignKey(clock),now=clock?.minute;
  const title='<h3>Faeriecraft · HMK 93, 308</h3>';
  if(!actor||!clock)return '<section>'+title+'<p>Otevřete kalendář kampaně.</p></section>';
- if(!preview&&!isFaerieCrafter(actor))return '<section>'+title+'<p>Faeriecraft je dostupný pouze postavám původu Ælrhin.</p></section>';
+ if(!preview&&!isFaerieCrafter(actor))return '<section>'+title+'<p>'+esc(faerieOriginRequirement(actor))+'</p></section>';
  if(!preview&&!calendarMemberIds(clock,[actor]).length)return '<section>'+title+'<p>Vybraná postava musí být účastníkem kampaně.</p></section>';
  const records=projectJournal().filter(x=>x.characterId===actor.id&&x.calendarCampaignId===cid&&x.calendarFaeriecraft?.stage==='start');
  const states=records.map(x=>faerieState(projectJournal(),x.id));
@@ -6929,7 +6932,7 @@ function faeriecraftPanel(actor,{clock=data.campaignClock,preview=false}={}){
  let html='';
  if(!active){
   const linked=workshops.length&&spirit?'<h4>Zahájené dílenské zakázky v této minutě</h4>'+workshops.map(row=>
-   outer('start',row.id,'<h5>'+esc(row.calendarSkillProjectStart591.projectName)+'</h5>'+projectResourcesHTML('Klidné místo pro reverie a vybavení navázané dílenské zakázky.')+entryFields,'Zahájit reverie pro tuto zakázku',true)).join(''):'';
+   outer('start',row.id,'<h5>'+esc(row.calendarSkillProjectStart591.projectName)+'</h5>'+projectResourcesHTML(['Klidné místo pro reverie a vybavení navázané dílenské zakázky.',faerieOriginRequirement(actor)])+entryFields,'Zahájit reverie pro tuto zakázku',true)).join(''):'';
   html=linked+(!preview&&(!spirit||!crafts.length)?'<p>Postava potřebuje osvojený Spirit a odpovídající řemeslo.</p>':
    outer('start','', '<label>Řemeslo<select name="craftSkill" required><option value="">Vyberte řemeslo</option>'+crafts.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+' · ML '+x.ml+'</option>').join('')+'</select></label>'+
     '<label>Konkrétní výrobek<input name="item" required minlength="2" maxlength="120"></label>'+
@@ -6937,7 +6940,7 @@ function faeriecraftPanel(actor,{clock=data.campaignClock,preview=false}={}){
     '<fieldset data-faerie-product="hartbow" hidden disabled><legend>Hartbow</legend><label>Druh luku<select name="bow"><option value="composite">Kompozitní luk</option><option value="longbow">Longbow</option></select></label><label>Základní Draw<input name="baseDraw" type="number" min="1" max="500" required></label></fieldset>'+
     '<fieldset data-faerie-product="longknife" hidden disabled><legend>Výrobek Weaponcraft</legend><label>Druh výrobku<select name="armourArticleId"><option value="">Vagorsereq (Longknife)</option>'+FAERIE_ARMOUR_ARTICLES.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+' · '+item.properties.weightLb+' lb</option>').join('')+'</select></label></fieldset>'+
     '<p>Weaponcraft nabízí Vagorsereq (Longknife) a tři druhy kovových zbrojí. Masonry je určené pro samostatnou plastiku. Čas posouvá Kalendář.</p>'+
-    projectResourcesHTML(['Klidné místo pro reverie, nástroje a materiál pro zvolené řemeslo.','Podmínka původu: Ælrhin.'])+
+    projectResourcesHTML(['Klidné místo pro reverie, nástroje a materiál pro zvolené řemeslo.',faerieOriginRequirement(actor)])+
     (preview?'<div data-project-action-requirements></div>':'')+entryFields,
     'Potvrdit vstup do reverie a zahájit práci',true));
  }else{
@@ -8990,7 +8993,13 @@ function refreshProjectActionRequirements(form,requirements,{blocked=false}={}){
   projectActionRequirementMarkup.set(area,markup);
  }
  const button=form.querySelector('button[type="submit"]');
- if(button)button.disabled=form.dataset.projectReadOnly==='yes'||blocked||reports.some(report=>report.blocked);
+ if(!button)return;
+ const unavailable=form.dataset.projectReadOnly==='yes'||blocked||reports.some(report=>report.blocked);
+ if(form.dataset.faerieStep==='start'&&form.dataset.hmkConfirmedChain93918==='faerie'){
+  if(unavailable)button.dataset.hmkExternalDisabled93918='yes';
+  else delete button.dataset.hmkExternalDisabled93918;
+  form.dispatchEvent(new Event('hmk-faerie-recheck'));
+ }else button.disabled=unavailable;
 }
 window.addEventListener('submit',event=>{
  if(event.target.matches?.('form[data-project-read-only="yes"]')||
@@ -10349,7 +10358,7 @@ function characterProjectsChapter(actor){
    const requirements=forms[0]?.querySelector('.hmk-project-resources')?.outerHTML||'';
    procedures.push({id:kind,label:kind==='writing'?'Napsat text (HMK str. 132)':label,requirements:skills,html:forms.length?forms.map(form=>form.outerHTML).join(''):
     `${requirements}<p>Příprava nyní není dostupná.</p><button type="button" disabled>Zahájit činnost</button>`});
-   if(kind==='faeriecraft'&&!forms.length)procedures.at(-1).html=projectResourcesHTML('Způsobilá postava Ælrhin, osvojený Spirit a odpovídající řemeslo, klidné místo pro reverie a vybavení pro vybranou zakázku.')+procedures.at(-1).html;
+   if(kind==='faeriecraft'&&!forms.length)procedures.at(-1).html=projectResourcesHTML([faerieOriginRequirement(actor),'Osvojený Spirit a odpovídající řemeslo, klidné místo pro reverie a vybavení pro vybranou zakázku.'])+procedures.at(-1).html;
    for(const form of forms)form.remove();
    let quickActions='';
    if(content.querySelector('.hsk-project-pending-list')){
