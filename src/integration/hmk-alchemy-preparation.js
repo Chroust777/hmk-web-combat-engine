@@ -190,7 +190,7 @@ export function createAlchemyAbort({journal=[],campaignId,minute,actorId,startId
  return {format:ALCHEMY_ABORT_FORMAT,campaignId,minute,actorId,startId,reason:reason.trim(),
   gmConfirmed:true,result:'ruined-by-interruption',sourcePage:268};
 }
-export function createAlchemyFinish({journal=[],campaignId,minute,actorId,startId,skillId,gmContinuityConfirmed=false,augmentationD10=[],augmentationOrigins=[],
+export function createAlchemyFinish({journal=[],campaignId,minute,actorId,startId,skillId,gmContinuityConfirmed=false,augmentationSelected=null,augmentationD10=[],augmentationOrigins=[],
  cfWillML=null,cfWillD10=null,cfWillOrigin=null,dissolutionD100=null,dissolutionOrigin=null,
  crucialShockML=null,crucialShockFatigue=null,crucialShockD100=null,crucialShockOrigin=null,criticalFailure:storedCriticalFailure=null}={}){
  const src=journal.find(x=>x.id===startId&&x.calendarCampaignId===campaignId&&x.calendarAlchemyStart),start=src?.calendarAlchemyStart;
@@ -287,9 +287,11 @@ export function createAlchemyFinish({journal=[],campaignId,minute,actorId,startI
   'Will SR a Dissolution smějí následovat pouze po Alchemy CF');
  const inventModifier=start.uniqueElixir?inventionSVPenalty({journal,campaignId,actorId,startId}):0;
  const sv=r.sv+inventModifier,numberOfRolls=criticalFailure&&!criticalFailure.willSuccess?0:sv>=5?Math.min(5,sv-4):0;
- ok(Array.isArray(augmentationD10)&&augmentationD10.length===numberOfRolls&&augmentationD10.every(x=>whole(x,1,10))&&
-   Array.isArray(augmentationOrigins)&&augmentationOrigins.length===numberOfRolls&&augmentationOrigins.every(validOrigin),
-  'Alchemy: počet a původ Augmentation d10 musí odpovídat SV');
+ const selectedRolls=augmentationSelected??numberOfRolls;
+ ok(whole(selectedRolls,0,numberOfRolls),'Alchemy: počet zvolených Augmentation d10 překračuje dostupné maximum');
+ ok(Array.isArray(augmentationD10)&&augmentationD10.length===selectedRolls&&augmentationD10.every(x=>whole(x,1,10))&&
+   Array.isArray(augmentationOrigins)&&augmentationOrigins.length===selectedRolls&&augmentationOrigins.every(validOrigin),
+  'Alchemy: počet a původ potvrzených Augmentation d10 musí odpovídat zvolenému počtu');
  const augmentationSuccesses=augmentationD10.filter(x=>x<=start.workshopStars).length;
  return {format:ALCHEMY_FINISH_FORMAT,campaignId,minute,actorId,startId,skillId,elixirName:start.elixirName,
   alchemyML:r.ml,gmContinuityConfirmed:true,primaryRoll:r.roll,primaryLevel:r.level,secondaryModifiers:sm.map(x=>x.modifier),
@@ -297,7 +299,8 @@ export function createAlchemyFinish({journal=[],campaignId,minute,actorId,startI
   ...(Object.hasOwn(start,'assistantPlan')?{assistantPlan:start.assistantPlan.map(h=>({...h})),
    assistanceBonus:r.assistance}:{}),
   preparationSV:sv,...(start.uniqueElixir?{rawPreparationSV:r.sv,inventionSVModifier:inventModifier,
-   uniqueElixir:structuredClone(start.uniqueElixir)}:{}),workshopStars:start.workshopStars,augmentationD10:[...augmentationD10],
+   uniqueElixir:structuredClone(start.uniqueElixir)}:{}),workshopStars:start.workshopStars,
+  ...(augmentationSelected!==null?{augmentationSelected}:{}),augmentationD10:[...augmentationD10],
   augmentationOrigins:[...augmentationOrigins],augmentationSuccesses,
   ...(criticalFailure?{criticalFailure}:{}),result:criticalFailure&&!criticalFailure.willSuccess?'ruined-by-dissolution':sv<=2?'ruined':'completed',
   baseAS:criticalFailure&&!criticalFailure.willSuccess||sv<=2?null:6+augmentationSuccesses,

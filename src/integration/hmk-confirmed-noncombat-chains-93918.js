@@ -28,10 +28,10 @@ const SELECTIONS={
  frost:['wound','healerId'],
  bloodComplete:[],
  trauma:['restfulShelter','arcaneBonus','physicianStars'],
- alchemy:[],brewStart:['scope'],brewWine:['workshopTN'],jewelcraft:['jewelTime'],reading:['sourceId','condition','timeStars','exchanged','useCreativity'],copy:[],writing:['timeStars','subjectSkill']
+ alchemy:['augmentationSelected'],brewStart:['scope'],brewWine:['workshopTN'],jewelcraft:['jewelTime'],reading:['sourceId','condition','timeStars','exchanged','useCreativity'],copy:[],writing:['timeStars','subjectSkill']
 };
 const title={cookery:'Hod strávníka proti nevolnosti · HMK 68',mediumTurn:'Navazující Spirit Conflict',mediumShade:'Medium · Spirit Conflict',mediumInvocation:'Medium · vyvolání talentu',viewCast:'View · Spellfire',viewRound:'View · viditelnost v tomto kole',ambientEnergy:'Energy Wielding · potvrzení hodů',ivashuAttempt:'Ritual a Hailing d10',ivashuArrival:'Počet příchozích Ívashù',ivashuControl:'Kontrola Ívashù',energyRite:'Energy Spirit Rite · Trance',energyOracle:'Energy Spirit Rite · věštba',faerie:'Faeriecraft · potvrzení hodů',design:'Engineering · Design Roll',writingSpread:'Writing · rozptyl dle HMK 132',shipwright:'Shipwright · HMK 84',construction:'Construction Roll · HMK 78, 91',fletching:'Výroba · potvrzení hodů',brewStart:'Brewing · doba zrání',brewWine:'Brewing · cena vína',jewelcraft:'Jewelcraft · doba výroby',reading:'Reading · potvrzení hodů',copy:'Opis · potvrzení d100',writing:'Insight a Scribing · HMK 83, 132',skillFollowup:'Navazující Skill Test',fishing:'Fishing · Conditions a Catch',herbs:'Byliny · potence a rozpad',herbShelf:'Herblore · trvanlivost',
- frost:'Frost Amputation · hody v pořadí',bloodComplete:'Blood Stoppage a případný Blood Loss',blood:'Blood Stoppage · obvazy',shock:'Shock a případná Coma',immersion:'Cold Water Shock',trauma:'Extended Shock / Coma · Course Rolls',alchemy:'Alchemy · povinné navazující hody'};
+ frost:'Frost Amputation · hody v pořadí',bloodComplete:'Blood Stoppage a případný Blood Loss',blood:'Blood Stoppage · obvazy',shock:'Shock a případná Coma',immersion:'Cold Water Shock',trauma:'Extended Shock / Coma · Course Rolls',alchemy:'Alchemy · navazující hody'};
 const value=(form,name)=>form.elements.namedItem(name)?.value||'';
 const die=(n,max)=>/^\d+$/.test(String(n).trim())&&Number.isSafeInteger(Number(n))&&Number(n)>=1&&Number(n)<=max;
 const stageKey=(step)=>step.key;
@@ -269,6 +269,11 @@ function stepsFor(form,kind,previewRite){
  }else if(kind==='herbShelf'){
   add('shelfD6',6,'Trvanlivost d6');
  }else if(kind==='alchemy'){
+  const fields=[...form.querySelectorAll('input[name^="aug"]')];
+  const choice=form.elements.namedItem('augmentationSelected');
+  const count=choice?Number(choice.value):fields.length;
+  const addAugmentation=()=>fields.slice(0,count).forEach((field,i)=>
+   add(field.name,10,'Augmentation d10 '+(i+1)+'/'+count+' · TN '+form.dataset.alchemyWorkshopTn));
   if(form.elements.namedItem('cfWillD10')){
    add('cfWillD10',10,'CF · Will Secondary Roll d10');
    const will=Number(value(form,'cfWillD10')),index=Number(form.dataset.alchemyWillIndex);
@@ -278,11 +283,9 @@ function stepsFor(form,kind,previewRite){
      const dissolution=Number(value(form,'dissolutionD100'));
      if(die(value(form,'dissolutionD100'),100)&&dissolution%5===0)
       add('crucialShockD100',100,'Crucial Dissolution · Shock d100');
-    }else for(const f of form.querySelectorAll('input[name^="aug"]'))
-     add(f.name,10,'Úspěšný Will · Augmentation d10 · '+f.name);
+    }else addAugmentation();
    }
-  }else for(const f of form.querySelectorAll('input[name^="aug"]'))
-    add(f.name,10,'Augmentation d10 · '+f.name);
+  }else addAugmentation();
  }
  return result;
 }
@@ -501,6 +504,10 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
      const details=strength.closest('details');if(details){details.hidden=!needsStrength||strength.readOnly;if(!details.hidden)details.open=true;}
     }
    }
+   if(kind==='alchemy'){
+    const choice=form.elements.namedItem('augmentationSelected');
+    if(choice)choice.disabled=steps.some(step=>step.key.startsWith('aug')&&accepted.has(step.key));
+   }
    wrapper.hidden=!steps.length;
    wrapper.classList.toggle('hmk-chain-complete-93918',done);
    wrapper.classList.toggle('hmk-chain-idle-93918',projectDraft||(neutralStart&&!accepted.size&&!input.value));
@@ -537,6 +544,10 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
   });
   reset.addEventListener('click',()=>{clear();if(pending())input.focus({preventScroll:true});});
   form.addEventListener('change',event=>{if(SELECTIONS[kind].includes(event.target?.name)){
+    if(kind==='alchemy'){
+     generated=null;input.value='';syncUnderlying();repaint();
+     return;
+    }
     // The source rule/number of dice has changed: never reuse old proofs.
     clear();
     if(kind==='fishing'||kind==='writing'||kind==='brewStart'||kind==='writingSpread')queueMicrotask(()=>{syncUnderlying();repaint();});
