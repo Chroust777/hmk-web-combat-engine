@@ -1,3 +1,4 @@
+import {conspiracyNextStep} from './hmk-social-routines.js?v=94.214';
 import {mediumConflictStep,mediumConflictTurns} from './hmk-medium-conflict-turns.js?v=94.199';
 import {isWorkshopCraft,WORKSHOP_CRAFT_PROJECTS} from './hmk-fletching-work.js?v=94.012';
 /** Automatic HMK follow-up discovery. No dice, no guessed physical context.
@@ -10,7 +11,7 @@ import {trekkingOutstandingCases} from './hmk-trekking-followups.js';
 import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.204';
-import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.212.1';
+import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.214-boot1';
 import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js';
 import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.205';
 import {projectedVerifiedMalnutritionHealingMinute} from './hmk-nutrition-days.js';
@@ -64,6 +65,13 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   const swimming=swimmingMinuteEvidence(journal,c.id,clock.campaignId||`legacy:${clock.events?.[0]?.id||''}`,clock.minute);
   if(swimming.primary&&!swimming.completed)
    push(c,'swimming-aftermath',swimming.primary.id,'Swimming – uzavřít pohyb nebo Asphyxia (HMK 86, 183)',clock.minute,'skills');
+
+  for(const origin of journal.filter(row=>row.characterId===c.id&&row.skillTestProof?.type==='conspiracy-roll'&&
+   row.calendarCampaignId===(clock.campaignId||`legacy:${clock.events?.[0]?.id||''}`))){
+   const stage=conspiracyNextStep(journal,origin);
+   if(stage)push(c,'conspiracy-followup',origin.id,stage==='exposure'?
+    'Conspiracy · Persuasion po CF (HMK 139)':'Conspiracy · Persuasion při SV 3–4 nebo vzdát pokus (HMK 139)',origin.campaignMinute,'skills');
+  }
 
   // HMK pp.184–186: nutrition is an ailment in persistent Combat State.
   // Its first onset is based on explicit sole-source 24h ration proofs.

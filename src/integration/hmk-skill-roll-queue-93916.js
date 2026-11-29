@@ -5,7 +5,8 @@ import {groupConfirmedDieControls93928} from './hmk-confirmed-dice-ui-93928.js';
  * advances time, or changes Combat state. The original submit handler remains
  * authoritative, including its automatic-CF and untrained-SR exceptions.
  */
-const FORM_IDS=['skill-secondary-form','skill-value-form','skill-assistance-form','skill-tiebreak-form'];
+const FORM_IDS=['skill-secondary-form','skill-value-form','skill-assistance-form','skill-tiebreak-form',
+ 'skill-conspiracy-form','skill-conspiracy-persuasion-form','skill-kinship-form'];
 const WHOLE=/^[1-9][0-9]*$/;
 const controllers=new Map();
 let tabFocusInstalled=false;
@@ -174,6 +175,7 @@ export function decorateSkillWorkbenchRolls93916(root,secureDie,skipPrimary=()=>
   // Rule-specific controls update disabled/hidden without rebuilding DOM.
   dispose.observe(form,{subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
   controllers.set(id,{form,onSubmit,observer:dispose});
+  form.closest('details')?.addEventListener('toggle',refresh);
   refresh();
   // When a new workflow appears, guide the user to the only active red die.
   window.setTimeout(()=>{

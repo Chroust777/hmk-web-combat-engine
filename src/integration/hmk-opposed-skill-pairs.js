@@ -6,7 +6,7 @@
 export const HMK_OPPOSED_ACTIONS=Object.freeze({
  Charm:[['Seduction','Will',138]],
  Command:[['Authority','Will',138],['Intimidation','Initiative',138]],
- Discourse:[['Immediate persuasive argument (not the extended SV debate)','Discourse',138]],
+ Discourse:[['Krátké přesvědčování','Discourse',138],['Rozprava před rozhodčím · porovnání SV','Discourse',68,'discourse-debate']],
  Guile:[['Bluffing / lying','Intrigue',138]],
  Theatrics:[['Acting','Intrigue',138],['Disguise','Awareness',138],['Mimicry','Awareness',138]],
  Stealth:[['Alert observer','Awareness',84],['Active observer','Perception',93],['Encounter surprise: both guides Stalking','Stealth',150]],
