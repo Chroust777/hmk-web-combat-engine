@@ -29,9 +29,10 @@ function eligible(document,characterId,trait){
   state.fatigue.otherWeakness+t.psycheLevels*5<=99999,
   'Psyche Manifestation: chybí PSY nebo kapacita Weakness');
  const seq=document?.combatRuntime?.sequence;
- check(seq&&seq.active!==true&&!seq.pendingEndTurnAction&&!seq.interruptActiveId,
+ check((seq||whole(document?.campaignClock?.minute,0,1e9))&&
+  seq?.active!==true&&!seq?.pendingEndTurnAction&&!seq?.interruptActiveId,
   'Psyche Manifestation: mezidobí nesmí obejít živý tah Initiative');
- return {p,t,state,round:seq.round};
+ return {p,t,state,round:seq?.round??Math.max(1,state.lastRound||1)};
 }
 export function pendingSpellPsycheManifestations(document){
  return (document?.characters??[]).flatMap(p=>(p?.hmk?.arcane?.psycheTraumas??[]).flatMap(t=>{

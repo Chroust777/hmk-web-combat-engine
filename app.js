@@ -253,7 +253,7 @@ import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRoll
 import {availableSpellAuralRecoveries,persistSpellAuralRecovery} from './src/integration/hmk-spell-aural-recovery.js?v=94.199';
 import {pendingTranscendenceWill,createTranscendenceWill,applyTranscendenceWill,requireTranscendenceWillGMTimeMayAdvance,validateTranscendenceWillJournal,assertTranscendenceWillAppendOnly} from './src/integration/hmk-herbal-transcendence-will.js';
 import {availableSpellPsycheRecoveries,persistSpellPsycheRecoverySchedule,persistSpellPsycheRecoveryRoll} from './src/integration/hmk-spell-psyche-recovery.js';
-import {pendingSpellPsycheManifestations,persistSpellPsycheManifestation} from './src/integration/hmk-spell-psyche-manifestation.js';
+import {pendingSpellPsycheManifestations,persistSpellPsycheManifestation} from './src/integration/hmk-spell-psyche-manifestation.js?v=94.244';
 import {TR_MONTHS,campaignTRDate,formatTRDate,setCampaignTROrigin,addGMCalendarPlan,completeGMCalendarPlan,gmCalendarAgenda,CALENDAR_DAY_MINUTES} from './src/integration/hmk-calendar-planner.js?v=94.140';
 import {secureHMKDie,expeditionDiceSubmission,expeditionWatchFatigue,expeditionRestRecovery,commitExpeditionFatigue} from './src/integration/hmk-calendar-expedition.js';
 import {scheduleHMKActivity,finishDueHMKActivities,finishInterruptedHMKTravel,validateHMKActivityEvidence,assertHMKActivitiesAppendOnly,activeHMKActivities,interruptHMKActivity} from './src/integration/hmk-calendar-activities.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.243';
+const APP_VERSION='94.244';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -14717,10 +14717,10 @@ function hmkTemporalRecoveryPanel(chars){
   if(possession)pending.push(possession);
  }
  for(const actor of chars){
-  const source=mediumPsycheSource(actor);
+  const source=calendarPsycheChoiceSource(actor);
   if(!source)continue;
-  pending.push(`<form data-hmk-medium-psyche-choice class="hc-recovery-form" data-hmk-gm-only>
-   <h4>${esc(actor.name)} · Medium · Psyche Trait (HMK 188–190)</h4>
+  pending.push(`<form data-hmk-calendar-psyche-choice class="hc-recovery-form" data-hmk-gm-only>
+   <h4>${esc(actor.name)} · ${esc(source.label)} · Psyche Trait (HMK 188–190)</h4>
    <input type="hidden" name="characterId" value="${esc(actor.id)}">
    <input type="hidden" name="sourceEventId" value="${esc(source.sourceEventId)}">
    <label>Trait za ${source.levels} Psyche Stress<select name="trait" required>
@@ -21866,24 +21866,26 @@ document.addEventListener('submit',event=>{
  }
 },true);
 
-function mediumPsycheSource(actor){
+function calendarPsycheChoiceSource(actor){
  const choice=actor?.hmk?.arcane?.pendingPsycheTraitChoice;
  if(!choice)return null;
  const source=data.journal.find(row=>row.characterId===actor.id&&row.combatProof?.sourceEventId===choice.sourceEventId&&
-  (row.combatProof?.actionKind==='medium-possession-stress'||row.combatProof?.source==='verified-medium-talent-origin-aural-shock'));
- return source?choice:null;
+  (row.combatProof.actionKind==='medium-possession-stress'||
+   (row.combatProof.actionKind==='aural-shock-recovery'&&row.combatProof.psycheStressGained===choice.levels)));
+ if(!source)return null;
+ return {...choice,label:source.combatProof.actionKind==='medium-possession-stress'?'Medium':'Aural Shock Recovery'};
 }
 
 document.addEventListener('submit',event=>{
  const form=event.target;
- if(!form?.matches?.('[data-hmk-medium-psyche-choice]'))return;
+ if(!form?.matches?.('[data-hmk-calendar-psyche-choice]'))return;
  event.preventDefault();event.stopImmediatePropagation();
  try{
   const fields=new FormData(form),actor=character(fields.get('characterId')),clock=data.campaignClock;
-  const choice=mediumPsycheSource(actor);
+  const choice=calendarPsycheChoiceSource(actor);
   if(!choice||choice.sourceEventId!==fields.get('sourceEventId')||!clock||!isGameMasterActive()||
    !calendarMemberIds(clock,data.characters).some(c=>c.id===actor.id)||combatActorLocked93725(actor.id)||storageReadOnly)
-   throw Error('Volba Psyche Traitu vyžaduje aktuální doložené trauma média v této kampani.');
+   throw Error('Volba Psyche Traitu vyžaduje aktuální doložené trauma postavy v této kampani.');
   const result=persistSpellPsycheTraitChoice({document:data,characterId:actor.id,sourceEventId:choice.sourceEventId,
    trait:fields.get('trait'),gmConfirmed:true,storage:cloudStorage,key:STORAGE,baseline:storageBaseline});
   if(!result.ok||!result.document)throw Error('Volba Psyche Traitu se neuložila.');
@@ -26274,7 +26276,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
  case 'weather-skin':form=byHidden('form[data-skill-weather-skin]');break;
  case 'sleep-deprivation':form=q('form[data-hmk-sleepless-day]')[0]||null;break;
  case 'psyche-manifestation':form=q('form[data-hmk-calendar-psyche-manifestation]').find(f=>f.elements.namedItem('characterId')?.value===actor.id&&encodeURIComponent(f.elements.namedItem('trait')?.value||'')===sourceId.split(':')[0]);break;
- case 'psyche-choice':form=q('form[data-hmk-medium-psyche-choice]').find(f=>f.elements.namedItem('characterId')?.value===actor.id);break;
+ case 'psyche-choice':form=q('form[data-hmk-calendar-psyche-choice]').find(f=>f.elements.namedItem('characterId')?.value===actor.id);break;
  case 'possession-interval':case 'possession-recovery':{
   const stage=kind==='possession-interval'?'schedule':'recover';
   form=q(`form[data-medium-turn-kind="${stage}"]`).find(f=>f.elements.namedItem('characterId')?.value===actor.id&&f.elements.namedItem('after')?.value===sourceId);
@@ -26334,6 +26336,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
     form.querySelector('input[name="roll"]:not([type="hidden"])')||form.querySelector('button[type="submit"]')):
    kind==='injury-mishap'?(form.querySelector('input[name="roll"]:not([type="hidden"])')||form.querySelector('button[type="submit"]')):
    kind==='bleeding'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="physicianRoll"]:not([type="hidden"]),select[name="healerId"],input[name="strengthRoll"]')||form.querySelector('button[type="submit"]')):
+   kind==='psyche-choice'?form.elements.namedItem('trait'):
    ['aural-recovery','possession-interval','possession-recovery'].includes(kind)?form.elements.namedItem('die'):
    ['writing-quality','writing-retry'].includes(kind)?form.elements.namedItem('rollA'):
    kind==='shipwright-project'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="timePct"]')||form.querySelector('button[type="submit"]')):
@@ -26349,7 +26352,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
   // Calendar/Travel rule links must land on the REAL original input and
   // visibly mark it, not merely open a whole module without a target.
-  if(['skill-fall','swimming-aftermath','asphyxia','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-quality','writing-retry','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
+  if(['skill-fall','swimming-aftermath','asphyxia','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','psyche-choice','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-quality','writing-retry','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
    for(const old of document.querySelectorAll('.hmk-medical-required-target'))old.classList.remove('hmk-medical-required-target');
    if(!rollInput.matches('[data-hmk-chain-value-93918]')&&
      !(weatherOnsetTarget===rollInput&&rollInput.closest('label')?.classList.contains('hmk-simple-current-93915')))

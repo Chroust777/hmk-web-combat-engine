@@ -28,14 +28,15 @@ for(const c of cases){
  else{eq(out.state.shockFollowup.kind,c.state);eq(out.state.shockFollowup.timelineId,null);
   eq(out.state.shockFollowup.dueRound,c.state==='UNC'?121:2);
   ok(P.validateCombatState(out.state));
-  const tooSoon=P.shockFollowupReadiness({state:out.state,round:1,characterId:'A',actorId:'A',turnEnded:true});
-  eq(tooSoon.due,false);
+  const reroll={state:out.state,round:1,characterId:'A',actorId:'A'};
+  eq(P.shockFollowupReadiness(reroll).due,false);
   if(c.state==='UNC'){
-   eq(P.shockFollowupReadiness({state:out.state,round:1,elapsedMinutesSinceOriginal:9}).due,false);
-   eq(P.shockFollowupReadiness({state:out.state,round:1,elapsedMinutesSinceOriginal:10}).due,true);
+   eq(P.shockFollowupReadiness({...reroll,elapsedMinutesSinceOriginal:9}).due,false);
+   eq(P.shockFollowupReadiness({...reroll,elapsedMinutesSinceOriginal:10}).due,true);
   }else{
-   eq(P.shockFollowupReadiness({state:out.state,round:2,characterId:'A',actorId:'wrong',turnEnded:true}).due,false);
-   eq(P.shockFollowupReadiness({state:out.state,round:2,characterId:'A',actorId:'A',turnEnded:true}).due,true);
+   eq(P.shockFollowupReadiness({...reroll,elapsedMinutesSinceOriginal:0}).due,false);
+   eq(P.shockFollowupReadiness({...reroll,elapsedMinutesSinceOriginal:0,actorId:'wrong',turnEnded:true}).due,false);
+   eq(P.shockFollowupReadiness({...reroll,elapsedMinutesSinceOriginal:0,turnEnded:true}).due,true);
   }}
  eq(prior.shock,'NONE');eq(prior.fatigue.otherWeakness,0);
  const j=[...journal,row('finish-'+c.state,start.dueMinute,'calendarAlchemyFinish',proof)];
@@ -64,7 +65,7 @@ s.shock='STN';s.shockOriginRound=1;s.shockFollowup={kind:'STN',originRound:1,due
 fail(()=>A.applyAlchemyDissolution({state:s,proof:make(35,42,75,5),eventId:'event2'}),/nekolizního/);
 const Rec=require('../src/integration/hmk-spell-aural-recovery.js');
 const dead=A.applyAlchemyDissolution({state:P.initialCombatState(),proof:make(5,95),eventId:'death-alchemy'});
-const witness={characters:[{id:'A',name:'Dead Alchemist',hmk:{attributes:{wil:14},combatState:dead.state,arcane:dead.arcane}}]};
+const witness={characters:[{id:'A',name:'Dead Alchemist',hmk:{attributes:{wil:14},healthState:dead.state,arcane:dead.arcane}}]};
 eq(Rec.availableSpellAuralRecoveries(witness).length,0);
 const other=journal.map(r=>({...r,calendarCampaignId:'X'}));
 fail(()=>A.createAlchemyFinish({...base,journal:other,dissolutionD100:5,dissolutionOrigin:'manual',crucialShockML:65,crucialShockFatigue:5,crucialShockD100:42,crucialShockOrigin:'manual'}),/pouze přesně/);

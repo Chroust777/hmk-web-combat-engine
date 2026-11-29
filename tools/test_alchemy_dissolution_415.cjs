@@ -22,7 +22,7 @@ const s=P.initialCombatState();s.fatigue.otherWeakness=10;
 const updated=A.applyAlchemyNoncrucialDissolution({state:s,arcane:{auralShockLevels:1},proof:serious,eventId:'alchemy-event'});
 const recovery=require('../src/integration/hmk-spell-aural-recovery.js');
 eq(updated.state.fatigue.otherWeakness,25);eq(updated.arcane.auralShockLevels,4);eq(updated.state.events.at(-1).details.calendarMinute,start.dueMinute);eq(updated.state.events.at(-1).type,'hmk-alchemy-dissolution-aural');eq(s.fatigue.otherWeakness,10);
-const witness={characters:[{id:'A',name:'Alchemist',hmk:{attributes:{wil:14},combatState:updated.state,arcane:updated.arcane}}]};
+const witness={characters:[{id:'A',name:'Alchemist',hmk:{attributes:{wil:14},healthState:updated.state,arcane:updated.arcane}}]};
 yes(recovery.availableSpellAuralRecoveries(witness).some(x=>x.characterId==='A'&&x.levels===4&&x.willEML===70));
 fail(()=>A.applyAlchemyNoncrucialDissolution({state:updated.state,arcane:updated.arcane,proof:serious,eventId:'alchemy-event'}),/duplicitní/);
 fail(()=>A.applyAlchemyNoncrucialDissolution({state:s,arcane:{auralShockLevels:99},proof:serious,eventId:'alchemy-event'}),/limit/);
