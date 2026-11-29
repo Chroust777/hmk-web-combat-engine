@@ -301,7 +301,7 @@ import {createForagingCarry,createForagingCarryEat,foragedCarriedFood,projectFor
 import {createMundaneHerbalCraft,mundaneCraftCandidates,validateMundaneHerbalJournal,assertMundaneHerbalAppendOnly} from './src/integration/hmk-herbal-mundane.js';
 import {elixirHelp,elixirReference,herbalPotionHelp} from './src/integration/hmk-craft-item-help.js?v=94.174';
 import {CANONICAL_ALCHEMY_ELIXIRS,MAX_ALCHEMY_PREPARATIONS,alchemyRollBelongsToPreparation,alchemySunsignModifier,inventionSVPenalty,pendingAlchemyPreparations,createAlchemyStart,createAlchemyFinish,createAlchemyAbort,applyAlchemyDissolution,requireAlchemyGMTimeMayAdvance,validateAlchemyJournal,assertAlchemyAppendOnly} from './src/integration/hmk-alchemy-preparation.js?v=94.148';
-import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.233';
+import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.235';
 import {TIMBER_SPECIES,TIMBER_PHASES,startTimberWork,timberWork,planTimberRound,resolveTimberRound,cancelTimberWork,validateTimberWork,assertTimberWorkAppendOnly,timberHarvest} from './src/integration/hmk-timbercraft-work.js?v=94.041';
 import {alchemyDoseProof,startingDoseProofFromCharacter,assertAlchemyStartingDoses,assertAlchemyStartingDosesAppendOnly} from './src/integration/hmk-alchemy-starting-doses.js?v=94.039';
 import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExaminations,validateAlchemyExaminations,assertAlchemyExaminationsAppendOnly} from './src/integration/hmk-alchemy-examination.js?v=94.039';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.234';
+const APP_VERSION='94.235';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9584,9 +9584,34 @@ function fieldEntries(actorId,cid,task){
 }
 function dailyPerfumery(actorId,cid,minute){
  const today=row=>Math.floor(row.campaignMinute/1440)===Math.floor(minute/1440);
- const market=fieldEntries(actorId,cid,'market').find(today)?.calendarFieldCraft.result;
+ const marketEntry=fieldEntries(actorId,cid,'market').find(today);
+ const market=marketEntry?.calendarFieldCraft.result;
  const soldPence=fieldEntries(actorId,cid,'sale').filter(today).reduce((sum,row)=>sum+row.calendarFieldCraft.result.listPence,0);
- return {market,soldPence};
+ return {market,marketEntry,soldPence};
+}
+const perfumeryAmount=new Intl.NumberFormat('cs-CZ');
+function perfumeryPence(amount){return perfumeryAmount.format(amount)+' d';}
+function refreshPerfumeryForm(form){
+ if(form.dataset.projectReadOnly==='yes')return;
+ const quantity=form.elements.namedItem('quantity'),output=form.querySelector('[data-perfumery-summary]');
+ const submit=form.querySelector('button[type=submit]');
+ if(form.dataset.fieldCraft==='batch'){
+  if(!quantity.value||!quantity.validity.valid){output.textContent='';submit.disabled=true;return;}
+  const batch=perfumeryBatch(form.elements.namedItem('product').value,quantity.valueAsNumber);
+  output.textContent='Celkem '+batch.ounces+' oz · náklady '+perfumeryPence(batch.costFifths/5)+
+   ' · ceníková hodnota '+perfumeryPence(batch.listPence);
+  submit.disabled=false;
+ }else{
+  const stock=form.elements.namedItem('stock').selectedOptions[0];
+  const limit=Number(output.dataset.remaining),price=Number(stock.dataset.price);
+  const max=Math.min(Number(stock.dataset.quantity),Math.floor(limit/price),10000);
+  quantity.max=String(max);
+  quantity.disabled=max===0;
+  submit.disabled=max===0||!quantity.value||!quantity.validity.valid;
+  output.textContent=max===0?'Zbývající strop nepokryje ani jeden kus.':
+   'Dnes lze prodat až '+max+' ks · '+perfumeryPence(price)+' za kus'+
+   (quantity.value&&quantity.validity.valid?' · výnos '+perfumeryPence(price*quantity.valueAsNumber):'');
+ }
 }
 function perfumeryStock(actorId,cid){
  const batches=new Map(fieldEntries(actorId,cid,'batch').filter(row=>row.calendarFieldCraft.inventoryId)
@@ -9684,13 +9709,6 @@ function fieldCraftPanel(actor,clock,discipline){
    '<label>Srážky a oblačnost<input name="precipitation" maxlength="180" placeholder="Např. přeháňky, oblačno"></label>'+
    '<label>Vítr<input name="wind" maxlength="180" placeholder="Např. mírný vítr ze severu"></label></fieldset>',
    'Uložit předpověď'):'<p>Postava potřebuje Agriculture, Piloting, Seamanship nebo Survival.</p>'));
- const trade=dailyPerfumery(actor.id,cid,clock.minute),stock=perfumeryStock(actor.id,cid);
- const remaining=trade.market?trade.market.limitHalfPence/2-trade.soldPence:null;
- const sale=remaining===null?'<p>Nejprve určete denní prodejní kapacitu.</p>':
-  '<p>Zbývající denní strop: '+remaining+'d.</p>'+(stock.length?
-   form('sale','<label>Výrobní dávka<select name="stock">'+stock.map(({item,product})=>'<option value="'+esc(item.id)+'">'+esc(product)+' · '+item.quantity+' ks</option>').join('')+
-   '</select></label>'+number('quantity','Prodat kusů',1,10000),'Prodat za ceníkovou cenu'):
-   '<p>Postava nemá v inventáři vlastní výrobní dávku.</p>');
  let procedures=[];
  if(discipline==='Weather Lore')procedures=[forecast,work('wind','Určit regionální vítr (HMK str. 64)',
   projectResourcesHTML('Tento hod GM určí stav větru v oblasti. Předpověď postavy se vyhodnocuje zvlášť.')+
@@ -9704,14 +9722,31 @@ function fieldCraftPanel(actor,clock,discipline){
    test+'<output data-agriculture-outcome role="status" aria-live="polite"></output>'+
    '<label><span data-agriculture-note>Průběh nebo výsledek práce</span><textarea name="note" maxlength="500"></textarea></label>',
    'Uložit úkon Agriculture'):'<p>Vyžaduje Agriculture.</p><button type="button" disabled>Uložit úkon Agriculture</button>')),forecast];
- if(discipline==='Perfumery')procedures=[
-  work('batch','Příprava parfému, mýdla, oleje nebo kadidla (HMK str. 82)',
-   projectResourcesHTML('Bylinné a minerální přísady. Náklady činí 80 % ceníkové ceny. Bylinné přísady se řeší v Herblore u běžných bylinných výrobků.')+
-   form('batch',select('product','Výrobek',list(PERFUMERY_GOODS).map(name=>name))+number('quantity','Počet dávek',1,10000),
-    'Dokončit dávku a zaúčtovat náklady')),
-  work('market','Denní prodejní kapacita (HMK str. 82)',
-   projectResourcesHTML('Denní strop prodeje v pencích je počet hvězd SV × MKT². Bez MKT činí strop počet hvězd × 0,5d.')+
-   form('market',subject('Sídlo')+number('market','MKT (0 = bez MKT)',0,100)+test,'Uložit denní prodejní kapacitu')),work('sale','Prodej z inventáře (HMK str. 82)',sale)];
+ if(discipline==='Perfumery'){
+  const trade=dailyPerfumery(actor.id,cid,clock.minute),stock=perfumeryStock(actor.id,cid);
+  const marketLabel=trade.marketEntry?esc(trade.marketEntry.calendarFieldCraft.subject)+
+   ' · '+(trade.market.market?'MKT '+trade.market.market:'bez MKT')+' · denní strop '+perfumeryPence(trade.market.limitHalfPence/2):'';
+  const remaining=trade.market?Math.max(0,trade.market.limitHalfPence/2-trade.soldPence):null;
+  const sale=remaining===null?'<p>Nejprve určete denní prodejní kapacitu.</p>':
+   '<p>'+marketLabel+' · zbývá '+perfumeryPence(remaining)+'</p>'+(stock.length?
+    form('sale','<label>Výrobní dávka<select name="stock">'+stock.map(({item,product})=>'<option value="'+esc(item.id)+
+     '" data-quantity="'+item.quantity+'" data-price="'+PERFUMERY_GOODS[product][1]+'">'+esc(product)+' · '+item.quantity+' ks</option>').join('')+
+    '</select></label>'+number('quantity','Prodat kusů',1,10000)+
+    '<output data-perfumery-summary data-remaining="'+remaining+'" role="status"></output>','Prodat za ceníkovou cenu'):
+    '<p>Postava nemá v inventáři vlastní výrobní dávku.</p>');
+  procedures=[
+   work('batch','Příprava parfému, mýdla, oleje nebo kadidla (HMK str. 82)',
+    projectResourcesHTML('Bylinné a minerální přísady. Náklady činí 80 % ceníkové ceny. Bylinné přísady se řeší v Herblore u běžných bylinných výrobků.')+
+    form('batch','<label>Výrobek<select name="product">'+Object.entries(PERFUMERY_GOODS).map(([name,[ounces,price]])=>
+     '<option value="'+esc(name)+'">'+esc(name)+' · '+ounces+' oz · '+perfumeryPence(price)+'</option>').join('')+
+     '</select></label>'+number('quantity','Počet dávek',1,10000)+'<output data-perfumery-summary role="status"></output>',
+     'Dokončit dávku a zaúčtovat náklady')),
+   work('market','Denní prodejní kapacita (HMK str. 82)',
+    projectResourcesHTML('Denní strop prodeje v pencích je počet hvězd SV × MKT². Bez MKT činí strop počet hvězd × 0,5 d.')+
+    (trade.marketEntry?'<p>'+marketLabel+' · dnešní hod je uložený.</p><button type="button" disabled>Uložit denní prodejní kapacitu</button>':
+     form('market',subject('Sídlo')+number('market','MKT (1–9, 0 bez MKT)',0,9)+test,'Uložit denní prodejní kapacitu'))),
+   work('sale','Prodej z inventáře (HMK str. 82)',sale)];
+ }
  if(discipline==='Embalming')procedures=[
   work('preserve','Konzervace těla (HMK str. 69)',
    projectResourcesHTML('Pomůcky pro odpovídající pohřební postup, například alkohol, obinadla, byliny, koření nebo bavlna. Zadejte stáří těla. Pokud dosvědčujete vznik Shadow, zadejte stáří při aplikaci Shadow.')+
@@ -9769,7 +9804,7 @@ document.addEventListener('submit',event=>{
   origin:rollInput?.dataset.generated===rollInput?.value?'cryptographic-software-die':'manual'};
  const input={subject:value('subject'),note:value('note')??''};
  try{
-  let result,body,inventoryOutput=null,soldItem=null,cashChange=null,weatherSource=null,repairTargetId=null;
+  let result,body,inventoryOutput=null,soldItem=null,cashChange=null,weatherSource=null,repairTargetId=null,marketSourceId=null;
   switch(task){
    case 'batch':
     result=perfumeryBatch(value('product'),number('quantity'));
@@ -9781,13 +9816,15 @@ document.addEventListener('submit',event=>{
       slot:'carried',quantity:result.quantity,condition:'',currentWQ:null};
      cashChange=-2*result.costFifths;
     }
-    body=result.quantity+' dávek · '+result.ounces+' oz · ceník '+result.listPence+'d · náklady '+(result.costFifths/5)+'d';
+    body=result.quantity+' dávek · '+result.ounces+' oz · ceník '+perfumeryPence(result.listPence)+
+     ' · náklady '+perfumeryPence(result.costFifths/5);
     break;
    case 'market':
-    if(data.journal.some(row=>row.calendarCampaignId===campaignId&&row.characterId===actor.id&&row.calendarFieldCraft?.task==='market'&&
-     Math.floor(row.campaignMinute/1440)===Math.floor(minute/1440)))throw Error('Prodejní kapacita postavy už byla pro tento den určena.');
+    if(dailyPerfumery(actor.id,campaignId,minute).marketEntry)throw Error('Prodejní kapacita postavy už byla pro tento den určena.');
+    if(!value('market')?.trim())throw Error('Vyplňte MKT, případně 0 pro sídlo bez MKT.');
     result=perfumeryMarket(roll,number('market'));
-    body='d100 ('+result.d100+') · '+result.stars+' ★ · denní strop '+result.limitHalfPence/2+'d';
+    body=(result.market?'MKT '+result.market:'bez MKT')+' · d100 ('+result.d100+') · '+result.stars+
+     ' ★ · denní strop '+perfumeryPence(result.limitHalfPence/2);
     break;
    case 'sale':{
     const entry=perfumeryStock(actor.id,campaignId).find(row=>row.item.id===value('stock'));
@@ -9798,7 +9835,8 @@ document.addEventListener('submit',event=>{
      soldPence:trade.soldPence,limitHalfPence:trade.market.limitHalfPence});
     input.subject=result.product;
     cashChange=result.listPence*10;
-    body=result.quantity+' ks · výnos '+result.listPence+'d';
+    marketSourceId=trade.marketEntry.id;
+    body=result.quantity+' ks · '+trade.marketEntry.calendarFieldCraft.subject+' · výnos '+perfumeryPence(result.listPence);
     break;
    }
    case 'repair-plan':{
@@ -9906,8 +9944,9 @@ document.addEventListener('submit',event=>{
     else live.quantity-=result.quantity;
    }
    data.journal.push({id,calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,createdAt,
-    title:discipline+' · '+(task==='farm'?value('activity')+' · ':task==='forecast'?'Předpověď · ':task==='wind'?'Regionální vítr · ':'')+input.subject.trim(),
-    body,calendarFieldCraft:{discipline,task,result,subject:input.subject.trim(),
+    title:discipline+' · '+(task==='farm'?value('activity')+' · ':task==='forecast'?'Předpověď · ':
+     task==='wind'?'Regionální vítr · ':task==='batch'?'Výroba · ':task==='market'?'Denní strop · ':task==='sale'?'Prodej · ':'')+input.subject.trim(),
+    body,calendarFieldCraft:{discipline,task,result,subject:input.subject.trim(),...(marketSourceId?{marketSourceId}:{}),
      ...(task==='farm'?{activity:value('activity'),note:input.note.trim()}:{}),
      ...(repairTargetId?{targetId:repairTargetId}:{}),...(cash?{cash}:{}),...(inventoryOutput||soldItem?{inventoryId:(inventoryOutput??soldItem).id}:{}),
      ...(['repair-finish','repair-cancel'].includes(task)?{startId:value('startId')}:{}),...(task==='wind'?{area:input.subject.trim()}:{}),
@@ -10017,6 +10056,7 @@ document.addEventListener('input',event=>{
   refreshFieldForecast(field.form);
  if(field.matches?.('[data-field-craft="farm"] [name="d100"],[data-field-craft="farm"] [name="activity"]'))
   refreshAgricultureForm(field.form);
+ if(field.form?.matches('[data-field-craft="batch"],[data-field-craft="sale"]'))refreshPerfumeryForm(field.form);
 },true);
 document.addEventListener('submit',event=>{
  const form=event.target;
@@ -15543,6 +15583,7 @@ function render(){
  decorateTimeEpisodeExclusiveLock(app);
  for(const form of app.querySelectorAll('[data-field-craft="forecast"]'))refreshFieldForecast(form);
  for(const form of app.querySelectorAll('[data-field-craft="farm"]'))refreshAgricultureForm(form);
+ for(const form of app.querySelectorAll('[data-field-craft="batch"],[data-field-craft="sale"]'))refreshPerfumeryForm(form);
  decorateProjectDrafts(app);
  chatUI.remount();
 }

@@ -28,7 +28,7 @@ export function perfumeryBatch(product,quantity){
  return {product,quantity,ounces:ounces*quantity,listPence:retail*quantity,costFifths:4*retail*quantity};
 }
 export function perfumeryMarket(roll,market){
- check(whole(market,0,100),'MKT musí být celé číslo, 0 znamená obec bez MKT.');
+ check(whole(market,0,9),'Zadejte MKT 1–9, nebo 0 pro sídlo bez MKT.');
  const result=fieldCraftRoll(roll);
  return {...result,market,limitHalfPence:result.stars*(market?2*market**2:1)};
 }
@@ -72,8 +72,11 @@ export function fieldCashSettlement(previousTenths,changeTenths,balance){
   Number.isSafeInteger(balance)&&balance>=0,'Neplatný stav finančního vypořádání.');
  const net=previousTenths+changeTenths;
  check(balance*10+net>=0,'Postava nemá dost hotovosti na výrobní náklady.');
- const deltaPence=Math.trunc(net/10)||0;
- return {deltaPence,carryTenths:net-deltaPence*10,changeTenths};
+ const remainder=previousTenths+changeTenths%10;
+ const wholeChange=Math.trunc(changeTenths/10);
+ const wholeRemainder=Math.trunc(remainder/10);
+ const deltaPence=(wholeChange+wholeRemainder)||0;
+ return {deltaPence,carryTenths:remainder-wholeRemainder*10,changeTenths};
 }
 
 export function perfumerySale({product,quantity,onHand,limitHalfPence,soldPence}){
