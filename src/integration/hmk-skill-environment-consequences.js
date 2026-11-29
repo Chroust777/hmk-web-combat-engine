@@ -5,7 +5,7 @@
 import {resolveCombatantLoad} from './combatant-load.js';
 import {availableMasteries} from './hmk-skill-test-engine.js';
 import {validateCombatState,combatFatigueTotals} from './persistent-combat-state.js';
-import {asphyxiaCapacity,asphyxiaDeathCountdown,asphyxiaAfterRelease} from '../rules/ailments.js';
+import {asphyxiaCapacity,asphyxiaDeathCountdown} from '../rules/ailments.js';
 import {MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.202';
 import {markPendingAsphyxiaComa} from './hmk-asphyxia-coma.js';
 import {successLevel,successValue,SL,indexOf} from '../rules/tests.js';
@@ -31,14 +31,24 @@ function base(state,actor,sourceId,round,kind,gmConfirmed){
  return {id,state:structuredClone(state)};
 }
 const append=(s,id,round,type,details)=>{s.events.push({id,type,round,details});s.lastRound=round;validateCombatState(s);return s};
+export function swimmingSourceResult(row,actorId){
+ const p=row?.skillTestProof;
+ if(!p||!actorId)return null;
+ if(p.type==='opposed-success-test'){
+  if(p.actorId===actorId&&p.skills?.[0]==='Swimming'&&p.a?.swimmingTest)return p.a;
+  if(p.opponentId===actorId&&p.skills?.[1]==='Swimming'&&p.b?.swimmingTest)return p.b;
+  return null;
+ }
+ if(row.characterId!==actorId||(p.skills?.[0]||p.skill)!=='Swimming'||
+  !['secondary-mastery-value-test','secondary-mastery-test','assistance-success-test'].includes(p.type))return null;
+ return p.a||p.result;
+}
 export function swimmingMinuteEvidence(journal,actorId,campaignId,minute){
- const rows=journal.filter(row=>row.characterId===actorId&&row.calendarCampaignId===campaignId&&row.campaignMinute===minute);
- const completed=rows.find(row=>row.skillTestProof?.type==='skill-swimming-aftermath'||
-  ['fatigue-swimming','fatigue-slow-swim'].includes(row.specialOutcomeProof?.routineId));
- const primary=rows.find(row=>{
-  const proof=row.skillTestProof;
-  return (proof?.skills?.[0]||proof?.skill)==='Swimming'&&!!(proof.a||proof.result)?.swimmingTest;
- });
+ const rows=journal.filter(row=>row.calendarCampaignId===campaignId&&row.campaignMinute===minute);
+ const completed=rows.find(row=>row.characterId===actorId&&(
+  row.skillTestProof?.type==='skill-swimming-aftermath'||
+  ['fatigue-swimming','fatigue-slow-swim'].includes(row.specialOutcomeProof?.routineId)));
+ const primary=rows.find(row=>swimmingSourceResult(row,actorId)?.swimmingTest);
  return {primary,completed};
 }
 /** HMK 86: test wet ENC before any d100 is offered. */
@@ -60,7 +70,7 @@ export function previewSwimmingDanger({actor,inventory,original,water='inland',w
  req(Object.hasOwn(seas,water)&&integer(windForce,0,4),'Neznámá voda nebo vítr');
  const context=original.swimmingTest??swimmingLoadContext({actor,inventory,ordinaryRawEML:original.rawEML,soakedClothingENC});
  const {swimRawEML,automaticSink}=context;
- req(original.swimmingTest&&automaticSink?original.roll===null:integer(original.roll,1,100),
+ req(original.swimmingTest&&(automaticSink||original.forcedCF)?original.roll===null:integer(original.roll,1,100),
   'Swimming vyžaduje doložené automatické potopení bez hodu, nebo původní fyzický d100.');
  const sl=automaticSink?null:original.swimmingTest?original.sl:successLevel(original.roll,swimRawEML);
  req(automaticSink||integer(sl,SL.CF,SL.CS),'Chybí potvrzený výsledek Swimming.');
@@ -81,6 +91,15 @@ export function swimmingMinutePlan(swim,{pace,previousSlowMinutes=0}={}){
  const due=!slow||minutes===60;
  return {pace,slowMinutes:minutes%60,due,feet:slow?Math.floor(swim.swimFeet/2):swim.swimFeet,
   fullRateFeet:swim.swimFeet,base:due?(slow?5:5+swim.ordinaryENC):0};
+}
+export function swimmingBreathCapacity({actor,state,willD100,airtap=false}){
+ req(integer(willD100,1,100),'Potopení vyžaduje Will SV d100 pro délku zadržení dechu');
+ const ml=skillML(actor,'Will'),eml=ml-combatFatigueTotals(state).total;
+ const sl=successLevel(willD100,eml),sv=successValue({ml,sl});
+ const end=actor.hmk?.attributes?.end;
+ req(integer(end,1,200),'Chybí Endurance atribut pro Asphyxia');
+ const rounds=asphyxiaCapacity({endurance:end,willSV:sv,swimmingML:skillML(actor,'Swimming')}).maximumRounds;
+ return {end,capacity:Math.max(0,rounds)*(airtap?2:1),will:{ml,eml,roll:willD100,level:outcomes[sl],sv}};
 }
 /** An observed submerged/rescue interval must close before committing. More than
  * 5-second rounds of capacity requires actual Will d100, and the lethal grace
@@ -108,14 +127,9 @@ export function prepareSwimmingConsequence({actor,inventory,state,sourceId,round
  if(!swim.sinks){req(roundsWithoutAir===0&&willD100===null&&deathD10===null&&enduranceD100===null,
   'Bez potopení nelze vytvářet umělý interval bez vzduchu');}
  else{
-  req(integer(willD100,1,100),'Potopení vyžaduje původní Will SV d100 pro délku zadržení dechu');
-  const ml=skillML(actor,'Will'),eml=ml-combatFatigueTotals(s).total;
-  const sl=successLevel(willD100,eml);
-  will={ml,eml,roll:willD100,level:outcomes[sl],sv:successValue({ml,sl})};
-  const end=actor.hmk?.attributes?.end;
-  req(integer(end,1,200),'Chybí Endurance atribut pro Asphyxia');
-  capacity=asphyxiaCapacity({endurance:end,willSV:will.sv,swimmingML:skillML(actor,'Swimming')}).maximumRounds;
-  capacity=Math.max(0,capacity)*(airtap?2:1);
+  const breath=swimmingBreathCapacity({actor,state:s,willD100,airtap});
+  const {end}=breath;
+  capacity=breath.capacity;will=breath.will;
   winded=roundsWithoutAir>capacity/2?5:0;
   if(roundsWithoutAir>capacity){
    req(integer(deathD10,1,10),'Po vyčerpání dechu je povinný skutečný d10 pro smrtelnou lhůtu');
