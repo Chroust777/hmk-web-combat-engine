@@ -7,9 +7,9 @@ import {gmLanguageProof} from './hmk-gm-bonus-language.js?v=94.217';
 import {veteranRoundCount,veteranRoundsProof} from './hmk-veteran-rounds.js?v=94.217';
 import {arcaneTalentFromPhysical,parentInvokerTalentFromPhysical} from './hmk-arcane-talent.js';
 import {creationChoicesFromPhysicalDice,mergeCreationChoices} from './hmk-creation-roll-choices.js?v=94.217';
-import {eligibleAges,eligibleRealms,eligibleSocietiesForRealm,eligibleParentClasses,eligibleFamilyOccupationNames,eligibleOccupations,eligibleSkills,eligibleBackgrounds} from './hmk-creation-eligibility.js?v=94.217';
+import {eligibleAges,eligibleRealms,eligibleSocietiesForRealm,eligibleParentClasses,eligibleFamilyOccupationNames,eligibleOccupations,occupationMatchesParent,eligibleSkills,eligibleBackgrounds} from './hmk-creation-eligibility.js?v=94.220';
 import {parentOccupationFromRoll,parentTitleFromBackground} from './hmk-parent-occupation-tables.js';
-import {SCRIPTS,canonicalLanguage,languageChoices,religionChoices,validInstance,parseInstance,instanceKey,nativeLanguageDP,nativeRitualDP,foreignLanguageBoost,occupationalSpecializations,parseOccupationDistribution,nativeRitualGrants} from './hmk-skill-instances.js';
+import {SCRIPTS,canonicalLanguage,languageChoices,religionChoices,validInstance,parseInstance,instanceKey,nativeLanguageDP,nativeRitualDP,foreignLanguageBoost,occupationalSpecializations,parseOccupationDistribution,nativeRitualGrants} from './hmk-skill-instances.js?v=94.220';
 import {creationPsycheCount,creationPsycheFromPhysical} from './hmk-creation-psyche.js?v=94.217';
 import {divineAspectFromChoice} from './hmk-creation-divine-aspects.js';
 import {validateStartingSpiritPowers,validateShamanTradition} from './hmk-creation-spirit-powers.js';
@@ -1037,6 +1037,7 @@ export function applyCreationPatch(character,patch){
   }
 
   if(changed('occupation'))for(const key of ['occupationScriptChoice','occupationLanguageChoice','occupationRitualChoice','occupationLanguageDistribution','occupationScriptsDistribution','occupationSecondScriptChoice','occupationThirdScriptChoice'])if(!Object.hasOwn(patch.values??{},key))delete c.values[key];
+  const prospective={...clone,occupation:c.values.occupation,hmk:{...h,creation:c}};
   const chosenJob=OCCUPATIONS[c.values.occupation];
   // HMK pp.42–44,48: a verified occupational table is compulsory, not
   // a user-selectable GM override. Untranscribed jobs retain review mode.
@@ -1049,11 +1050,11 @@ export function applyCreationPatch(character,patch){
    if(priestReligion==='Môrgath'&&c.values.occupationScriptChoice==='Nùvesârl')throw Error('Môrgath: základní Script se nesmí zaměnit s přídavným Nùvesârl');
   }
   if(c.values.occupationAuto==='yes'&&(c.values.occupation?.startsWith('Shaman (')||c.values.occupation?.startsWith('Invoker (Tribal: '))){
-   if(!c.values.occupationRitualChoice||!religionChoices(clone).includes(c.values.occupationRitualChoice))throw Error('Shaman/Tribal Invoker: konkrétní Ritual musí být doložený v Pantheonu');
+   if(!c.values.occupationRitualChoice||!religionChoices(prospective).includes(c.values.occupationRitualChoice))throw Error('Shaman/Tribal Invoker: konkrétní Ritual musí být doložený v Pantheonu');
   }
-  if(c.values.occupationAuto==='yes'&&!isArcaneOccupationEligible(clone,c.values.occupation))throw Error('Profese vyžaduje doložené fyzicky získané Arcane Talenty a subsistenci');
+  if(c.values.occupationAuto==='yes'&&!isArcaneOccupationEligible(prospective,c.values.occupation))throw Error('Profese vyžaduje doložené fyzicky získané Arcane Talenty a subsistenci');
 
-  for(const [kind,options,field] of [['Script',SCRIPTS,'occupationScriptChoice'],['Language',languageChoices(clone),'occupationLanguageChoice'],['Ritual',religionChoices(clone),'occupationRitualChoice']]){
+  for(const [kind,options,field] of [['Script',SCRIPTS,'occupationScriptChoice'],['Language',languageChoices(prospective),'occupationLanguageChoice'],['Ritual',religionChoices(prospective),'occupationRitualChoice']]){
    const chosen=c.values[field];
    if(chosen&&(!chosenJob||!Object.keys(chosenJob.skills).some(k=>k===kind||(kind==='Language'&&k==='Native Language'))||!options.includes(chosen)))throw Error('Nepřípustná profesní specializace '+field);
   }
@@ -1081,15 +1082,15 @@ export function applyCreationPatch(character,patch){
    const raw=c.values[field];if(raw===undefined||raw==='')continue;
    if(!chosenJob||!Number.isSafeInteger(chosenJob.skills[printed]))throw Error('Profese nemá tištěný příděl '+printed+' pro vícečetné rozdělení');
    if(c.values[singularChoice])throw Error('Nelze kombinovat jednu specializaci a vícečetné rozdělení');
-   parseOccupationDistribution(clone,raw,type,chosenJob.skills[printed]);
+   parseOccupationDistribution(prospective,raw,type,chosenJob.skills[printed]);
   }
   if(changed('occupationScriptChoice')||changed('occupationLanguageChoice')||changed('occupationRitualChoice')||changed('occupationLanguageDistribution')||changed('occupationScriptsDistribution')||changed('occupationSecondScriptChoice')||changed('occupationThirdScriptChoice'))invalidateStage('Occupation Skills');
   if(chosenJob&&c.values.occupationAuto==='yes'){
-   const active=occupationalSpecializations(clone,c.values,chosenJob.skills);
-   for(const key of Object.keys(active))if(parseInstance(key)&&!validInstance(clone,key))throw Error('Specializace není povolena pro tuto postavu');
+   const active=occupationalSpecializations(prospective,c.values,chosenJob.skills);
+   for(const key of Object.keys(active))if(parseInstance(key)&&!validInstance(prospective,key))throw Error('Specializace není povolena pro tuto postavu: '+key);
   }
   if(!String(c.values.occupation??'').trim())throw Error('Určete Occupation');
-  const possible=eligibleOccupations(clone);
+  const possible=eligibleOccupations(prospective);
   if(possible.length&&!possible.includes(c.values.occupation))throw Error('Occupation není dostupná pro Parent Social Class a Society (HMK pp.35,41)');
   clone.occupation=c.values.occupation;
   if(changed('occupation')||changed('occupationAuto'))invalidateLaterSkills('Occupation Skills');
@@ -1712,7 +1713,8 @@ export function assertCreationInvariants(character){
   if(!legacyTribalRegionNeedsReview(character)&&(JSON.stringify(r)!==JSON.stringify(c.values.regionProof)||h.birthplace!==r.realm||(h.society!==r.society&&!(h.folk==='Ænarin'&&h.society==='Sináin'&&c.values.society==='Sináin'))||h.nativeLanguage!==r.nativeLanguage||JSON.stringify(h.regionalLanguages)!==JSON.stringify(r.regionalLanguages)||h.pantheon!==r.pantheon||h.harnTribe!==(r.region==='Hârn'?r.tribe:undefined)||h.alticTribe!==(r.region==='Áltôr'?r.tribe:undefined)))throw Error('Nesoulad doložené Region tabulky');
  }
  if(c.values.regionProof?.subsistence&&c.values.subsistence!==c.values.regionProof.subsistence)throw Error('Nesoulad kmenové obživy s HMK str. 29 / Appendix I');
- if(c.values.regionProof?.region==='Dalkésh'&&c.completed[11]&&h.familyOccupation&&character.occupation!==h.familyOccupation&&!(h.familyOccupation==='Weaponcrafter'&&['Weaponcrafter (Armourer)','Weaponcrafter (Bowyer)'].includes(character.occupation))&&!(h.familyOccupation==='Man-at-arms (Archer)'&&['Man-at-arms (Archer)','Man-at-arms (Archer, Slings)'].includes(character.occupation))&&!(h.familyOccupation==='Man-at-arms (Cavalry)'&&(character.occupation==='Man-at-arms (Cavalry, Melee)'||/^Man-at-arms \(Cavalry, Missile: (?:Archery|Slings|Throwing)\)$/.test(character.occupation))))throw Error('Dalkésh: Occupation musí odpovídat Parent Occupation (p.417)');
+ if(c.values.regionProof?.region==='Dalkésh'&&c.completed[11]&&h.familyOccupation&&!occupationMatchesParent(h.familyOccupation,character.occupation))
+  throw Error('Dalkésh: Occupation musí odpovídat Parent Occupation (p.417)');
  if(c.values.classRoll!==undefined&&String(c.values.classRoll).trim()&&c.completed[6]&&classFromRoll(h.society,c.values.classRoll,Number(c.values.classDie||100))!==h.socialClass)throw Error('Nesoulad Parent Class fyzického hodu');
  if(c.values.parentOccupationProof){
   const x=['Tribal','Tribal-Settled'].includes(h.society)&&h.socialClass==='Free' ? {...tribalFreeOccupation(c.values.subsistence,c.values.parentOccupationRoll),society:h.society} : parentOccupationFromRoll({society:h.society,socialClass:h.socialClass,roll:c.values.parentOccupationRoll,classRoll:c.values.classRoll,classDie:c.values.classDie??100,subRoll:c.values.parentOccupationSubRoll,specialRoll:c.values.parentOccupationSpecialRoll,convocationRoll:c.values.parentOccupationConvocationRoll,allowLegacyIncomplete:!Object.hasOwn(c.values.parentOccupationProof,"specialRoll")&&!Object.hasOwn(c.values.parentOccupationProof,"convocationRoll")});

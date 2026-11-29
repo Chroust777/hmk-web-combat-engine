@@ -5,7 +5,7 @@
  */
 import {SOCIETIES,classFromRoll,realmFromRegionRoll,regionFromD1000,tribalFreeOccupation} from './hmk-creation-tables.js';
 import {parentOccupationFromRoll} from './hmk-parent-occupation-tables.js';
-import {folkFromDie,ageFromDie,SIGN_TRAITS,backgroundFromRoll,normalizeRoll} from './hmk-character-creation.js?v=94.219';
+import {folkFromDie,ageFromDie,SIGN_TRAITS,backgroundFromRoll,normalizeRoll} from './hmk-character-creation.js?v=94.220';
 const has=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
 export function creationChoicesFromPhysicalDice(character,step,values={}){
  const h=character?.hmk??{},out={};

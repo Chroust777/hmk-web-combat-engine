@@ -8,7 +8,7 @@ import {parentPriestRitual} from './hmk-parent-priest-family.js';
 import {SOCIETY_TABLES,VERIFIED_REGIONS,regionRealmRows,regionAllowedForFolk,OCCUPATIONS,occupationVariantNames,SLAVE_VARIANTS,chieftainVariantForSubsistence,CHIEFTAIN_VARIANTS,priestReligionOf,isArcaneOccupationEligible,TRIBAL_INVOKER_VARIANTS,familyOccupationProfile,availableBackgroundSkills} from './hmk-creation-tables.js';
 import {PARENT_OCCUPATION_TABLES} from './hmk-parent-occupation-tables.js';
 import {parentShamanRitual,verifiedParentShamanVariants} from './hmk-parent-shaman-family.js';
-import {SKILL_STAGES,SKILL_DEFINITIONS} from './hmk-character-creation.js?v=94.219';
+import {SKILL_STAGES,SKILL_DEFINITIONS} from './hmk-character-creation.js?v=94.220';
 import {languageChoices,SCRIPTS,religionChoices,instanceKey,parseInstance} from './hmk-skill-instances.js';
 const uniq=a=>[...new Set(a)];
 const d100Value=n=>/^[1-9]\d{0,2}$/.test(String(n))&&Number(n)<=100;
@@ -72,6 +72,9 @@ function toJob(raw){
  if(raw==='Man-at-arms (Cavalry)')return ['Man-at-arms (Cavalry, Melee)',...['Archery','Slings','Throwing'].map(n=>`Man-at-arms (Cavalry, Missile: ${n})`)]; // printed Missile 3: concrete GM projectile choice, p.43
  if(raw==='Yeoman (Archer)'||raw==='Yeoman (Foot)'||raw==='Yeoman (Horse)')return [raw];
  return [raw];
+}
+export function occupationMatchesParent(parent,occupation){
+ return parent===occupation||toJob(parent).includes(occupation);
 }
 export function eligibleOccupations(character){
  const h=character?.hmk??{},society=h.society,cls=h.socialClass;

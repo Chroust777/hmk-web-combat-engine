@@ -9,7 +9,7 @@ import {arcaneTalentFromPhysical} from './hmk-arcane-talent.js';
 import {matchingPreliminaryClassRoll,chooseMatchingTrial} from './hmk-occupation-target-planner.js?v=94.218';
 import {parentOccupationFromRoll as verifyParentSelection} from './hmk-parent-occupation-tables.js';
 import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js?v=94.217';
-import {folkFromDie,ageFromDie,skillDefinition} from './hmk-character-creation.js?v=94.219';
+import {folkFromDie,ageFromDie,skillDefinition} from './hmk-character-creation.js?v=94.220';
 import {OCCUPATIONS,priestReligionOf,familyOccupationProfile,wealthDiceCounts} from './hmk-creation-tables.js';
 import {SCRIPTS} from './hmk-skill-instances.js';
 import {regionHarnTribeDieRequired,regionSubDieRequired,regionDialectDieRequired,regionFromD1000,classFromRoll,tribalFreeOccupation} from './hmk-creation-tables.js';
@@ -317,12 +317,17 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
    // Folk dice and native religion may both be required in the same form.
    // Select the religion BEFORE clicking Folk dice; otherwise native HTML
    // validation blocks the click despite a valid folkDice roll.
+   const chosen=new Set();
    for(const field of ['nativeRitualChoice','nativeRitualChoice2','nativeRitualChoice3']){
     const picker=form.elements.namedItem(field);
-    if(picker&&picker.disabled){picker.disabled=false;picker.required=true;}
+    if(!picker)continue;
+    if(picker.disabled){picker.disabled=false;picker.required=true;}
+    const available=opts(form,field).filter(name=>!chosen.has(name));
+    const preference=field==='nativeRitualChoice'&&profile==='covenant'?'Beóna':null;
+    const religion=available.includes(preference)?preference:pick(available,die);
+    if(!religion||!put(form,field,religion))throw Error('Chybí ověřená nabídka rodného náboženství');
+    chosen.add(religion);
    }
-   if(form.elements.namedItem('nativeRitualChoice')&&!choice(form,'nativeRitualChoice',die,profile==='covenant'?'Beóna':null))throw Error('Chybí ověřená nabídka rodného náboženství');
-   choice(form,'nativeRitualChoice2',die);choice(form,'nativeRitualChoice3',die);
    if(['Kúzhai','Sinái'].includes(inheritedFolk(character))&&!c.values.folkSkillProof){
     put(form,'folkDice',Array.from({length:h.folk==='Kúzhai'?2:4},()=>die(10)).join(','));return 'folk';
    }

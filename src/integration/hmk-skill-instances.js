@@ -188,7 +188,7 @@ export function occupationalSpecializations(character,values,occupationSkills,{f
    output[key]=(output[key]??0)+dp;continue;
   }
   // Unlike plural Scripts, singular Script must remain one distinct script.
-  const key=name==='Script'&&script?instanceKey('Script',script):name==='Scripts'&&script?instanceKey('Script',script):name==='Language'&&language?instanceKey('Language',language):name==='Native Language'&&character?.hmk?.nativeLanguage?instanceKey('Language',character.hmk.nativeLanguage):name==='Ritual'&&ritual?instanceKey('Ritual',ritual):name;
+  const key=name==='Script'&&script?instanceKey('Script',script):name==='Scripts'&&script?instanceKey('Script',script):name==='Language'&&language?instanceKey('Language',language):name==='Native Language'&&character?.hmk?.nativeLanguage?instanceKey('Language',canonicalLanguage(character.hmk.nativeLanguage)):name==='Ritual'&&ritual?instanceKey('Ritual',ritual):name;
   output[key]=(output[key]??0)+dp;
  }
  return output;
