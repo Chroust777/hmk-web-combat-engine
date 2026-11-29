@@ -1,3 +1,4 @@
+import {isUnusableBrewingSV} from './hmk-skill-crafts-600.js?v=94.224';
 import {conspiracyNextStep} from './hmk-social-routines.js?v=94.214';
 import {mediumConflictStep,mediumConflictTurns} from './hmk-medium-conflict-turns.js?v=94.199';
 import {isWorkshopCraft,WORKSHOP_CRAFT_PROJECTS} from './hmk-fletching-work.js?v=94.012';
@@ -456,8 +457,9 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
  }
  for(const row of journal){
   const batch=row.calendarSkillProjectStart591;
-  if(batch?.kind!=='brewing'||row.calendarCampaignId!==clock.campaignId||
-   !journal.some(x=>x.calendarSkillProjectSV591?.startId===row.id)||journal.some(x=>x.calendarSkillBrewReady600?.startId===row.id))continue;
+  if(batch?.kind!=='brewing'||row.calendarCampaignId!==clock.campaignId)continue;
+  const source=journal.find(x=>x.calendarSkillProjectSV591?.startId===row.id);
+  if(!source||isUnusableBrewingSV(source)||journal.some(x=>x.calendarSkillBrewReady600?.startId===row.id))continue;
   const person=characters.find(c=>c.id===row.characterId);
   if(person)push(person,'brew-mature',row.id,'Brewing · dokončit zrání '+batch.projectName,batch.craftReadyMinute,'skills',{requiresAction:false});
  }
@@ -477,7 +479,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
  }
  for(const row of journal){
   const project=row.calendarSkillProjectStart591;
-  if(!['glassworking','metalcraft','woodworking',...Object.keys(MILLING_PROJECTS)].includes(project?.kind)||row.calendarCampaignId!==clock.campaignId||
+  if(!['brewing','glassworking','metalcraft','woodworking',...Object.keys(MILLING_PROJECTS)].includes(project?.kind)||row.calendarCampaignId!==clock.campaignId||
    journal.some(x=>x.calendarSkillProjectSV591?.startId===row.id))continue;
   const person=characters.find(c=>c.id===row.characterId);
   const label=MILLING_PROJECTS[project.kind]?.label||project.kind[0].toUpperCase()+project.kind.slice(1);

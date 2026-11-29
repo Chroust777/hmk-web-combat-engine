@@ -107,6 +107,13 @@ export function confirmCraftStart600(kind,scope,startMinute,agingRolls,{exactCal
    craftAgingDays:schedule.aging?.days??null,craftReadyMinute:schedule.aging?.readyMinute??null});
 }
 
+// HMK 61, 66: an unusable batch ends with its original quality roll.
+export function isUnusableBrewingSV(row){
+ const proof=row?.skillTestProof;
+ const sv=(proof?.a??proof?.result)?.sv;
+ return row?.calendarSkillProjectSV591?.kind==='brewing'&&Number.isSafeInteger(sv)&&sv<=0;
+}
+
 /** HMK 66: wine uses the original Brewing SV's stars and the printed Workshop TN. */
 export function brewingWorkshopDice995(scope,sv){
  if(!Object.hasOwn(CRAFT_WORK_600.brewing,scope)||!Number.isSafeInteger(sv))throw Error('Brewing: chybí doložené SV nebo druh nápoje.');
