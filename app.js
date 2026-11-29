@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.241';
+const APP_VERSION='94.242';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -4485,7 +4485,8 @@ function characterCraftPanel(clock,maker,discipline){
   </select></label>
   <label>Kvalita cechovní dílny<select name="workshopStars" ${privateAvailable?'disabled':'required'}>
    <option value="">Vyberte kvalitu</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n} ★</option>`).join('')}
-  </select></label>`;
+  </select></label>
+  <label class="hc-check"><input type="checkbox" name="workshopConfirmed" required> GM potvrzuje dostupnou alchymistickou dílnu pro celou přípravu</label>`;
  };
  const alchemyAssistantFields=(actorId,alchemyML,suffix)=>{
   const options=participants.filter(person=>person.id!==actorId&&availableAlchemist(person)).map(person=>({person,ml:availableMasteries(person).find(skill=>skill.name==='Alchemy')?.ml||0})).filter(row=>row.ml>=40);
@@ -25095,9 +25096,9 @@ document.addEventListener('submit',e=>{
   if(f.matches('[data-alchemy-start]')){
    const who=character(actorId),actualML=availableMasteries(who).find(x=>x.name==='Alchemy')?.ml;
    if(!actualML||actualML!==Number(v.alchemyML))throw Error('Alchemy ML se změnilo; obnovte panel.');
-   if(view==='sheet'&&activeSheetSection==='projects'&&
-    projectQualificationStatus(projectQualifications(who),['Herblore','Mineralogy'].map(name=>projectSkill(name))).blocked)
+   if(projectQualificationStatus(projectQualifications(who),['Herblore','Mineralogy'].map(name=>projectSkill(name))).blocked)
     throw Error('Příprava vyžaduje osvojené Herblore a Mineralogy.');
+   if(!v.workshopConfirmed)throw Error('GM musí potvrdit dostupnou alchymistickou dílnu.');
    if(who.hmk?.arcane?.auralShockLevels>0||who.hmk?.healthState?.shock==='KIA')throw Error('Alchemy nelze zahájit během Aural Shock ani po smrti postavy (HMK 169,190).');
    const actualSunsign=who.hmk?.sunsign||who.hmk?.creation?.computed?.sunsign||'';
    if(v.sunsign!==actualSunsign)throw Error('Sunsign se změnil; obnovte panel.');
@@ -25133,7 +25134,7 @@ document.addEventListener('submit',e=>{
      });
      const proof=createAlchemyStart({journal:[...journal,...rows],campaignId,minute,actorId,alchemyML:actualML,
       elixirName:uniqueElixir?.title??v['elixirName'+suffix],sunsign:actualSunsign,workshopSource:v.workshopSource,
-      wealth:who.hmk?.wealth??null,workshopStars:Number(v.workshopStars),workshopConfirmed:true,
+      wealth:who.hmk?.wealth??null,workshopStars:Number(v.workshopStars),workshopConfirmed:!!v.workshopConfirmed,
       timeD6:time.map(x=>x.value),timeOrigins:time.map(x=>x.origin),uniqueElixir,assistantPlan,requireLinkedRoll:true});
      rows.push({id:uuid(),characterId:actorId,calendarCampaignId:campaignId,campaignMinute:minute,createdAt:stamp(),
       title:'Alchemy · '+(proof.uniqueElixir?'Invent':'Create')+' · zahájení · '+proof.elixirName,
