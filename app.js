@@ -246,7 +246,7 @@ import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from '.
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.204';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.225';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.227';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.225';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.227';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.226';
+const APP_VERSION='94.227';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9118,6 +9118,12 @@ document.addEventListener('submit',async event=>{
   submit.disabled=false;
  }
 },true);
+function jewelcraftResultSummary(jewel,sv){
+ const money=value=>Math.round(value*100)/100+' d';
+ const value=sv<=0?'Nepoužitelný šperk.':'prodejní hodnota '+money(jewel.saleValueD)+'.';
+ return jewel.material+' · '+jewel.ounces+' oz · '+jewel.days+' dní · základní materiál '+money(jewel.baseMaterialCostD)+
+  ' · kameny '+money(jewel.gemValueD)+' · '+value;
+}
 function characterProjectRows(actor,kinds,agenda){
  const clock=data.campaignClock,cid=campaignKey(clock),now=clock.minute;
  const own=data.journal.filter(row=>row.calendarCampaignId===cid&&row.characterId===actor.id);
@@ -9150,6 +9156,7 @@ function characterProjectRows(actor,kinds,agenda){
   const craftResult=unusableBrewing?'Nepoužitelná várka.':
    roll&&kind==='ceramics'?ceramicsQuality(roll.sv).quality:
    roll&&kind==='cookery'?cookeryResultSummary(roll.sv):
+   roll&&kind==='jewelcraft'&&timed.jewelcraft994?jewelcraftResultSummary(timed.jewelcraft994,roll.sv):
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
   const summary=roll?`Success Value ${roll.sv} · ${roll.level}${Number.isInteger(roll.roll)?` · d100 (${roll.roll})`:''}`:result?.body;
   const inventoryId=result?.calendarSkillFletching996?.inventoryId??result?.calendarSkillProjectSV591?.inventoryId??faerieReceipt?.calendarFaeriecraft.inventoryId;
@@ -17981,10 +17988,7 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
     requestId:er.id,episodeEpoch:er.episodeEpoch,field:er.field,skill:er.skill,
     actorId:er.actorId,campaignId:er.campaignId,minute:er.minute}:null;
   const jewel=timedStart?.calendarSkillProjectStart591.jewelcraft994;
-  if(jewel){
-   body+='\nJewelcraft · '+jewel.material+' · '+jewel.ounces+' oz · '+jewel.days+' dní · základní materiál '+
-    Math.round(jewel.baseMaterialCostD*100)/100+' d'+' · kameny '+Math.round(jewel.gemValueD*100)/100+' d'+' · prodejní hodnota '+Math.round(jewel.saleValueD*100)/100+' d'+'.';
-  }
+  if(jewel)body+='\nJewelcraft · '+jewelcraftResultSummary(jewel,(proof.a??proof.result).sv);
   if(timedStart?.calendarSkillProjectStart591.kind==='milling'){
    const baseline=millingBaseline(Number(timedStart.calendarSkillProjectStart591.scope));
    body+='\nMilling · roční výchozí potřeba '+baseline.bushels+' bušlů pro '+baseline.households+

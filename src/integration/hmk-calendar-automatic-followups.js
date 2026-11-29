@@ -481,7 +481,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
  }
  for(const row of journal){
   const project=row.calendarSkillProjectStart591;
-  if(!['brewing','glassworking','metalcraft','woodworking',...Object.keys(MILLING_PROJECTS)].includes(project?.kind)||row.calendarCampaignId!==clock.campaignId||
+  if(!['brewing','glassworking','jewelcraft','metalcraft','woodworking',...Object.keys(MILLING_PROJECTS)].includes(project?.kind)||row.calendarCampaignId!==clock.campaignId||
    journal.some(x=>x.calendarSkillProjectSV591?.startId===row.id))continue;
   const person=characters.find(c=>c.id===row.characterId);
   const label=MILLING_PROJECTS[project.kind]?.label||project.kind[0].toUpperCase()+project.kind.slice(1);
