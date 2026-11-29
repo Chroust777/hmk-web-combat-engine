@@ -6,11 +6,11 @@ import {inheritedFolk} from './hmk-creation-folk-rules.js?v=94.217';
  * No game-state copy or independent skill engine is maintained here.
  */
 import {arcaneTalentFromPhysical} from './hmk-arcane-talent.js';
-import {matchingPreliminaryClassRoll,chooseMatchingTrial} from './hmk-occupation-target-planner.js';
+import {matchingPreliminaryClassRoll,chooseMatchingTrial} from './hmk-occupation-target-planner.js?v=94.218';
 import {parentOccupationFromRoll as verifyParentSelection} from './hmk-parent-occupation-tables.js';
 import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js?v=94.217';
-import {SKILL_DEFINITIONS,folkFromDie,ageFromDie} from './hmk-character-creation.js?v=94.217';
-import {OCCUPATIONS,priestReligionOf,familyOccupationProfile} from './hmk-creation-tables.js';
+import {SKILL_DEFINITIONS,folkFromDie,ageFromDie} from './hmk-character-creation.js?v=94.218';
+import {OCCUPATIONS,priestReligionOf,familyOccupationProfile,wealthDiceCounts} from './hmk-creation-tables.js';
 import {SCRIPTS} from './hmk-skill-instances.js';
 import {regionHarnTribeDieRequired,regionSubDieRequired,regionDialectDieRequired,regionFromD1000,classFromRoll,tribalFreeOccupation} from './hmk-creation-tables.js';
 import {PARENT_OCCUPATION_TABLES,parentOccupationFromRoll} from './hmk-parent-occupation-tables.js';
@@ -370,9 +370,9 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   if(method==='dice'){
    const a=Number(val(form,'parentWealthDie')),b=Number(val(form,'occupationWealthDie'));
    const estr=String(h.estrangement||'').split(' ')[0];
-   const counts={Outcast:1,Unpopular:2,Accepted:3,Popular:4,Favourite:5};
-   const n=(counts[estr]||3)+1;
-   const m=(['Kúzhai','Sinái'].includes(inheritedFolk(character))||h.ageGroup==='Old'?3:h.ageGroup==='Mature'?2:1)+1;
+   const counts=wealthDiceCounts(estr,h.ageGroup,inheritedFolk(character));
+   const extra=(character.kind??'PC')==='PC'?1:0;
+   const n=counts.family+extra,m=counts.occupation+extra;
    put(form,'familyDice',a>0?Array.from({length:n},()=>die(a)).join(','):'');
    put(form,'occupationDice',b>0?Array.from({length:m},()=>die(b)).join(','):'');
   }

@@ -5,16 +5,30 @@
  * rejected preliminary candidate rolls are counted and separately recorded.
  */
 import {TARGET_WITNESSES} from './hmk-targeted-witnesses.js';
-import {OCCUPATIONS,classFromRoll,VERIFIED_REGIONS,regionAllowedForFolk,realmFromRegionSelection,realmFromRegionRoll} from './hmk-creation-tables.js';
+import {OCCUPATIONS,classFromRoll,VERIFIED_REGIONS,SOCIETY_TABLES,regionAllowedForFolk,realmFromRegionSelection,realmFromRegionRoll} from './hmk-creation-tables.js';
 import {eligibleOccupations} from './hmk-creation-eligibility.js';
 import {TALENT_NAMES} from './hmk-arcane-talent.js';
 function acceptableName(actual,request){return actual===request||actual.startsWith(request+' (')||actual.startsWith(request+':');}
+function witnessesForFolk(name,folk){
+ const recorded=TARGET_WITNESSES[name]??[];
+ if(!folk||folk==='Human')return recorded;
+ // The ordinary generation rules for humans also apply to Ænarin (p.20).
+ if(folk==='Ænarin')return recorded.filter(row=>row.folk==='Human').map(row=>({...row,folk}));
+ const region={Kúzhai:'Kúzhai (Elder Folk)',Sinái:'Ælrhin (Elder Folk)',Sidhé:'Ælrhin (Elder Folk)',
+  Malákta:'Malákta (Elder Folk)',Nâdi:'Nâdi (Elder Folk)'}[folk];
+ if(!region)return [];
+ // Appendix I p.423 is fully transcribed. Candidate class/realm pairs still
+ // have to pass the very same occupation predicate as the manual wizard.
+ return VERIFIED_REGIONS[region].flatMap(row=>
+  [...new Set(SOCIETY_TABLES[row.society].d20.map(([,socialClass])=>socialClass))]
+   .map(socialClass=>({folk,region,realm:row.realm,society:row.society,socialClass,pantheon:row.pantheon})));
+}
 export function chooseOccupationTarget(request,preferredFolk=''){
  const desired=String(request??'').trim();if(!desired)return null;
  const keys=Object.hasOwn(OCCUPATIONS,desired)?[desired]:Object.keys(OCCUPATIONS).filter(n=>acceptableName(n,desired));
  if(!keys.length)throw Error('Požadované povolání nemá katalogový profil: '+desired);
  const options=[];
- for(const name of keys)for(const w of TARGET_WITNESSES[name]??[]){
+ for(const name of keys)for(const w of witnessesForFolk(name,preferredFolk)){
   if(preferredFolk&&preferredFolk!==w.folk)continue;
   if(!regionAllowedForFolk(w.region,w.folk)||!VERIFIED_REGIONS[w.region])continue;
   // Revalidate the *selected* realm against current rules; reject stale witness.

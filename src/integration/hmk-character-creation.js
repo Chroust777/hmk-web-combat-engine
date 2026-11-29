@@ -1244,17 +1244,16 @@ export function applyCreationPatch(character,patch){
   // dice. Manual review remains only when a printed die is unavailable.
   const printedParent=printedParentWealthDie(h.familyOccupation,h.parentTitle,h.socialClass);
   const printedOwn=priestReligionOf(clone.occupation)?null:occupationWealthDie(clone.occupation,h.socialClass);
-  if((clone.kind??'PC')==='PC'){
-   delete c.values.wealthAdvantage; // prevent legacy opt-out from masquerading as a rule
+  const wealthAdvantage=(clone.kind??'PC')==='PC';
+  delete c.values.wealthAdvantage;
+  if(wealthAdvantage){
    if(printedParent!==null&&(printedOwn!==null||priestReligionOf(clone.occupation))&&!patch.wealthDice)
     throw Error('HMK p.51: u doložených PC Wealth kostek zadejte fyzické hody; Priest vyžaduje nejprve doložený Ritual ML (p.55), nikoli GM součet');
   }
   let standing;
   if(patch.wealthDice){
    const r=patch.wealthDice;const estr=String(h.estrangement??'').split(' ')[0];
-   // HMK v1.2 p.51: PC Wealth Advantage is a rule, not an arbitrary
-   // GM opt-out. Keep the pure dice evaluator configurable for NPC tools.
-   if((clone.kind??'PC')==='PC'&&r.advantage===false)throw Error('PC Wealth Advantage je podle HMK p.51 povinná');
+   if(r.advantage!==undefined&&r.advantage!==wealthAdvantage)throw Error('HMK str. 51: Wealth Advantage se uplatňuje pouze u PC');
    const parentPrintedDie=printedParentWealthDie(h.familyOccupation,h.parentTitle,h.socialClass);
    if(parentPrintedDie!==null&&Number(r.parentDie)!==parentPrintedDie)throw Error('Family Wealth musí mít tištěnou velikost kostky Parent Occupation / Noble title (p.51)');
    if(priestReligionOf(clone.occupation)){
@@ -1264,7 +1263,7 @@ export function applyCreationPatch(character,patch){
     if(Number(r.occupationDie)!==2*circle)throw Error('Priest Wealth: velikost d musí odpovídat Circle × 2 (str.51)');
    }
    const result=evaluateWealthDice({estrangement:estr,ageGroup:h.ageGroup,folk:inheritedFolk(clone),occupation:clone.occupation,
-    occupationDie:r.occupationDie,parentDie:r.parentDie,familyRolls:r.familyRolls,occupationRolls:r.occupationRolls,advantage:r.advantage!==false,socialClass:h.socialClass});
+    occupationDie:r.occupationDie,parentDie:r.parentDie,familyRolls:r.familyRolls,occupationRolls:r.occupationRolls,advantage:wealthAdvantage,socialClass:h.socialClass});
    c.values.wealth=String(result.wealth);c.values.wealthProof=result;
    c.auditEvents.push({sequence:c.auditEvents.length+1,type:'wealth-dice',familyRolls:[...result.familyRolls],occupationRolls:[...result.occupationRolls],parentDie:result.parentDie,occupationDie:result.occupationDie,advantage:result.advantage,wealth:result.wealth});
    standing=result;
@@ -1577,7 +1576,7 @@ export function assertCreationInvariants(character){
   if(h.background!=='City'||!Number.isInteger(paid)||paid<1||paid>2)throw Error('Neplatný uložený City Background Languages pool');
   parseOccupationDistribution(character,c.values.backgroundCityLanguageDistribution,'Language',3*paid);
  }
- if(c.values.familyScriptChoice!==undefined&&(h.familyOccupation===undefined||!familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence)?.skills?.Script||!SCRIPTS.includes(c.values.familyScriptChoice)))throw Error('Neplatná rodičovská Script specializace');
+ if(c.values.familyScriptChoice&&(h.familyOccupation===undefined||!familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence)?.skills?.Script||!SCRIPTS.includes(c.values.familyScriptChoice)))throw Error('Neplatná rodičovská Script specializace');
  for(const [printed,fld] of [['2nd Script','familySecondScriptChoice'],['3rd Script','familyThirdScriptChoice']]){
   const choice=c.values[fld],parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence);
   if(choice&&(!parent?.skills?.[printed]||!SCRIPTS.includes(choice)))throw Error('Neplatná uložená rodinná specializace '+printed);
