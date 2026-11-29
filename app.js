@@ -301,7 +301,7 @@ import {createForagingCarry,createForagingCarryEat,foragedCarriedFood,projectFor
 import {createMundaneHerbalCraft,mundaneCraftCandidates,validateMundaneHerbalJournal,assertMundaneHerbalAppendOnly} from './src/integration/hmk-herbal-mundane.js';
 import {elixirHelp,elixirReference,herbalPotionHelp} from './src/integration/hmk-craft-item-help.js?v=94.174';
 import {CANONICAL_ALCHEMY_ELIXIRS,MAX_ALCHEMY_PREPARATIONS,alchemyRollBelongsToPreparation,alchemySunsignModifier,inventionSVPenalty,pendingAlchemyPreparations,createAlchemyStart,createAlchemyFinish,createAlchemyAbort,applyAlchemyDissolution,requireAlchemyGMTimeMayAdvance,validateAlchemyJournal,assertAlchemyAppendOnly} from './src/integration/hmk-alchemy-preparation.js?v=94.148';
-import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.236';
+import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,embalmingShadowResistance,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.237';
 import {TIMBER_SPECIES,TIMBER_PHASES,startTimberWork,timberWork,planTimberRound,resolveTimberRound,cancelTimberWork,validateTimberWork,assertTimberWorkAppendOnly,timberHarvest} from './src/integration/hmk-timbercraft-work.js?v=94.041';
 import {alchemyDoseProof,startingDoseProofFromCharacter,assertAlchemyStartingDoses,assertAlchemyStartingDosesAppendOnly} from './src/integration/hmk-alchemy-starting-doses.js?v=94.039';
 import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExaminations,validateAlchemyExaminations,assertAlchemyExaminationsAppendOnly} from './src/integration/hmk-alchemy-examination.js?v=94.039';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.236';
+const APP_VERSION='94.237';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9678,6 +9678,45 @@ function embalmingSummary(result){
  const summary=result.thresholds.map(row=>row.phase+' '+row.days+' d').join(' · ');
  return summary+(embalmingShadowNotes[result.shadowEffect]?' · '+embalmingShadowNotes[result.shadowEffect]:'');
 }
+const embalmingResistanceNotes={
+ catatonic:'CF0 · Catatonic · bez pohybu, akcí a obrany. Další test na začátku příštího tahu.',
+ terrified:'CF5 · Terrified · prchá plným Move, pokud může. Stav odezní po 10 minutách v bezpečí.',
+ disturbed:'F · Disturbed · musí opustit dosah Stínu. Mimo jeho dosah stav odezní.',
+ resisted:'S · Odolal Stínu na jedno kolo.',
+ immune:'CS · Imunita vůči Stínu na 10 minut.'
+};
+function embalmingContactResult(form,roll,{preview=false}={}){
+ if(!form.elements.namedItem('dalmorvrin').checked||roll?.sl!=='CF')return {ready:true,text:'',proof:null};
+ const fields=form.elements,actor=character(selected),dexRoll=fields.namedItem('embalmingDexterity');
+ const penalty=combatFatigueTotals(persistentStateOf(actor)).total;
+ const origin=field=>field.dataset.generated===field.value?'cryptographic-software-die':'manual';
+ const dexterityML=actor.hmk?.attributes?.dex*5;
+ const dex=Number.isFinite(dexterityML)&&dexRoll.value&&dexRoll.validity.valid?
+  fieldCraftRoll({ml:dexterityML,penalty,d100:dexRoll.valueAsNumber,origin:origin(dexRoll)}):null;
+ const contact=dex?.sl==='F'||dex?.sl==='CF';
+ const exposure=fields.namedItem('embalmingExposure').value;
+ const sha=fields.namedItem('embalmingEffectiveSha'),spiritRoll=fields.namedItem('embalmingSpirit');
+ const spiritML=availableMasteries(actor).find(row=>row.name==='Spirit')?.ml;
+ const affected=contact&&exposure==='exposed';
+ if(preview){
+  const toggle=(name,show)=>{
+   const group=form.querySelector('[data-embalming-contact="'+name+'"]');
+   group.hidden=group.disabled=!show;
+  };
+  toggle('dexterity',true);toggle('exposure',contact);toggle('spirit',affected);
+ }
+ if(!dex)return {ready:false,text:'CF při konzervaci Dalmôrvrin · proveďte test Dexterity (HMK 381).'};
+ const text='Dexterity · EML '+dex.eml+' · d100 ('+dex.d100+') · '+dex.sl;
+ if(!contact)return {ready:true,text:text+' · bez dotyku.',proof:{dexterity:dex,contact:false}};
+ const proof={dexterity:dex,contact:true,exposure};
+ if(exposure==='out-of-range'||exposure==='own-shadow')return {ready:true,proof,text:text+
+  (exposure==='own-shadow'?' · dotyk, postava má vlastní Shadow Strength.':' · dotyk, Stín zde nemá účinek.')};
+ if(!affected||!spiritML||!sha.value||!sha.validity.valid||!spiritRoll.value||!spiritRoll.validity.valid)
+  return {ready:false,text:text+' · dotyk. Určete účinný Stín a případně proveďte Resist the Shadow (HMK 377).'};
+ const resistance=embalmingShadowResistance({spiritML,penalty,sha:sha.valueAsNumber,d100:spiritRoll.valueAsNumber,origin:origin(spiritRoll)});
+ return {ready:true,proof:{...proof,resistance},text:text+' · Spirit EML '+resistance.eml+' · d100 ('+
+  resistance.d100+') · '+embalmingResistanceNotes[resistance.outcome]+' · Shadow Stress +'+resistance.stressLevels+' SL.'};
+}
 function refreshEmbalmingForm(form){
  if(form.dataset.projectReadOnly==='yes')return;
  const fields=form.elements,submit=form.querySelector('button[type=submit]');
@@ -9701,9 +9740,15 @@ function refreshEmbalmingForm(form){
  }
  const age=fields.namedItem('age'),shadow=fields.namedItem('shadow');
  const ready=result&&age.value&&shadow.value&&age.validity.valid&&shadow.validity.valid;
+ for(const group of form.querySelectorAll('[data-embalming-contact]'))group.hidden=group.disabled=true;
+ const followup=ready?embalmingContactResult(form,result,{preview:true}):null;
+ for(const field of form.querySelectorAll('[data-embalming-contact][hidden] input,[data-embalming-contact][hidden] select')){
+  field.value='';delete field.dataset.generated;
+ }
  output.textContent=ready?'SV '+result.sv+' · '+embalmingSummary(embalmingState({
   climate:fields.namedItem('climate').value,ageDays:age.valueAsNumber,shadow:shadow.valueAsNumber,sv:result.sv})):'';
- submit.disabled=!ready;
+ form.querySelector('[data-embalming-contact-result]').textContent=followup?.text??'';
+ submit.disabled=!ready||!followup.ready;
 }
 function refreshFieldForecast(form){
  if(!form||form.dataset.projectReadOnly==='yes')return;
@@ -9788,8 +9833,18 @@ function fieldCraftPanel(actor,clock,discipline){
    projectResourcesHTML('Pomůcky pro odpovídající pohřební postup, například alkohol, obinadla, byliny, koření nebo bavlna. Zadejte stáří těla. Pokud dosvědčujete vznik Shadow, zadejte stáří při aplikaci Shadow.')+
    form('preserve',subject('Tělo')+select('climate','Podnebí',list(EMBALMING_CLIMATES))+
     '<label>Stáří těla ve dnech<input name="age" type="number" min="0" max="100000" step="any" required></label>'+
-    number('shadow','Shadow Strength (0 = žádný)',0,100)+test+
-    '<output data-embalming-outcome role="status"></output>','Uložit konzervaci a prahové doby')),
+    number('shadow','Shadow Strength (0 = žádný)',0,100)+'<label><input name="dalmorvrin" type="checkbox">Tělo je Dalmôrvrin</label>'+test+
+    '<output data-embalming-outcome role="status"></output>'+
+    '<fieldset data-embalming-contact="dexterity" hidden disabled><legend>Zabránění dotyku · HMK 381</legend>'+
+    die('embalmingDexterity','Dexterity d100',100)+'</fieldset>'+
+    '<fieldset data-embalming-contact="exposure" hidden disabled><legend>Dotyk se Stínem</legend>'+
+    '<label>Vystavení postavy<select name="embalmingExposure"><option value="">Vyberte potvrzený stav</option>'+
+    '<option value="exposed">Působí Shadow</option><option value="out-of-range">Stín tu nemá účinek</option>'+
+    '<option value="own-shadow">Postava má vlastní Shadow Strength</option></select></label></fieldset>'+
+    '<fieldset data-embalming-contact="spirit" hidden disabled><legend>Resist the Shadow · HMK 377</legend>'+
+    '<label>Účinná celková SHA po započtení světla a zdrojů<input name="embalmingEffectiveSha" type="number" min="0" required></label>'+
+    die('embalmingSpirit','Spirit d100',100)+'</fieldset><output data-embalming-contact-result role="status"></output>',
+    'Uložit konzervaci a prahové doby')),
   work('forensics','Ohledání těla (HMK str. 69)',
    projectResourcesHTML('Přístup k tělu. Hod určuje míru zjištění o příčině nebo době smrti.')+
    form('forensics',subject('Tělo')+test+'<output data-embalming-outcome role="status"></output>'+
@@ -9918,7 +9973,11 @@ document.addEventListener('submit',event=>{
    case 'preserve':{
     const rolled=fieldCraftRoll(roll);
     result={rolled,...embalmingState({climate:value('climate'),ageDays:number('age'),shadow:number('shadow'),sv:rolled.sv})};
-    body='SV '+rolled.sv+' · '+embalmingSummary(result);
+    const followup=embalmingContactResult(form,rolled);
+    if(!followup.ready)throw Error(followup.text);
+    if(form.elements.namedItem('dalmorvrin').checked)result.dalmorvrin=true;
+    if(followup.proof)result.shadowContact=followup.proof;
+    body='SV '+rolled.sv+' · '+embalmingSummary(result)+(followup.text?' · '+followup.text:'');
     break;
    }
    case 'farm':{
@@ -10086,8 +10145,9 @@ document.addEventListener('click',event=>{
  if(input.name==='d100'){
   if(input.form.matches('[data-field-craft="forecast"]'))refreshFieldForecast(input.form);
   if(input.form.matches('[data-field-craft="farm"]'))refreshAgricultureForm(input.form);
-  if(input.form.matches('[data-field-craft="preserve"],[data-field-craft="forensics"]'))refreshEmbalmingForm(input.form);
+  if(input.form.matches('[data-field-craft="forensics"]'))refreshEmbalmingForm(input.form);
  }
+ if(input.form.matches('[data-field-craft="preserve"]'))refreshEmbalmingForm(input.form);
  input.focus();
 },true);
 document.addEventListener('input',event=>{

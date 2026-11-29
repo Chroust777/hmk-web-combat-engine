@@ -67,6 +67,17 @@ export function embalmingState({climate,ageDays,shadow,sv}){
  }))};
 }
 
+export function embalmingShadowResistance({spiritML,penalty,sha,d100,origin}){
+ check(whole(spiritML,1,1000)&&whole(penalty,0,300000)&&Number.isSafeInteger(sha)&&sha>=0&&whole(d100,1,100)&&
+  ['manual','cryptographic-software-die'].includes(origin),'Doložte Spirit ML, účinnou Shadow Strength a hod d100.');
+ const eml=effectiveMasteryLevel(spiritML-penalty-5*sha);
+ const sl=Object.keys(SL).find(name=>SL[name]===successLevel(d100,eml));
+ const outcome=sl==='CF'?(d100%10===0?'catatonic':'terrified'):
+  {F:'disturbed',S:'resisted',CS:'immune'}[sl];
+ const stressLevels={catatonic:3,terrified:2,disturbed:1,resisted:0,immune:0}[outcome];
+ return {spiritML,penalty,sha,d100,origin,eml,sl,outcome,stressLevels};
+}
+
 export function fieldCashSettlement(previousTenths,changeTenths,balance){
  check(Number.isSafeInteger(previousTenths)&&Math.abs(previousTenths)<10&&Number.isSafeInteger(changeTenths)&&
   Number.isSafeInteger(balance)&&balance>=0,'Neplatný stav finančního vypořádání.');
