@@ -60,9 +60,9 @@ export function embalmingState({climate,ageDays,shadow,sv}){
  const phases=['Minimal','Slight','Partial','Most','Whole'];
  const natural=EMBALMING_CLIMATES[climate];
  const next=natural.findIndex(days=>ageDays<days);
- const shadowCanExtend=next<0?false:next<=3;
- const factor=shadowCanExtend?shadow+1:1;
- return {climate,ageDays,shadow,sv,thresholds:natural.map((days,index)=>({
+ const shadowEffect=shadow===0?'none':next===-1?'expelled':next===4?'unchanged':'extends';
+ const factor=shadowEffect==='extends'?shadow+1:1;
+ return {climate,ageDays,shadow,sv,shadowEffect,thresholds:natural.map((days,index)=>({
   phase:phases[index],days:Math.max(0,days*(index<3?factor:1)+(factor===1||index<3?sv:0))
  }))};
 }

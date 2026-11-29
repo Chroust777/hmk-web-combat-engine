@@ -301,7 +301,7 @@ import {createForagingCarry,createForagingCarryEat,foragedCarriedFood,projectFor
 import {createMundaneHerbalCraft,mundaneCraftCandidates,validateMundaneHerbalJournal,assertMundaneHerbalAppendOnly} from './src/integration/hmk-herbal-mundane.js';
 import {elixirHelp,elixirReference,herbalPotionHelp} from './src/integration/hmk-craft-item-help.js?v=94.174';
 import {CANONICAL_ALCHEMY_ELIXIRS,MAX_ALCHEMY_PREPARATIONS,alchemyRollBelongsToPreparation,alchemySunsignModifier,inventionSVPenalty,pendingAlchemyPreparations,createAlchemyStart,createAlchemyFinish,createAlchemyAbort,applyAlchemyDissolution,requireAlchemyGMTimeMayAdvance,validateAlchemyJournal,assertAlchemyAppendOnly} from './src/integration/hmk-alchemy-preparation.js?v=94.148';
-import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.235';
+import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.236';
 import {TIMBER_SPECIES,TIMBER_PHASES,startTimberWork,timberWork,planTimberRound,resolveTimberRound,cancelTimberWork,validateTimberWork,assertTimberWorkAppendOnly,timberHarvest} from './src/integration/hmk-timbercraft-work.js?v=94.041';
 import {alchemyDoseProof,startingDoseProofFromCharacter,assertAlchemyStartingDoses,assertAlchemyStartingDosesAppendOnly} from './src/integration/hmk-alchemy-starting-doses.js?v=94.039';
 import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExaminations,validateAlchemyExaminations,assertAlchemyExaminationsAppendOnly} from './src/integration/hmk-alchemy-examination.js?v=94.039';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.235';
+const APP_VERSION='94.236';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9669,6 +9669,42 @@ function refreshAgricultureForm(form){
   'EML '+result.eml+' · d100 ('+result.d100+') · '+result.sl:'';
  form.querySelector('button[type=submit]').disabled=!result;
 }
+const embalmingShadowNotes={
+ extends:'Shadow prodlužuje první tři prahy.',
+ unchanged:'Ve stupni Most Shadow rozklad neprodlužuje.',
+ expelled:'Ve stupni Whole je Shadow ihned vypuzen.'
+};
+function embalmingSummary(result){
+ const summary=result.thresholds.map(row=>row.phase+' '+row.days+' d').join(' · ');
+ return summary+(embalmingShadowNotes[result.shadowEffect]?' · '+embalmingShadowNotes[result.shadowEffect]:'');
+}
+function refreshEmbalmingForm(form){
+ if(form.dataset.projectReadOnly==='yes')return;
+ const fields=form.elements,submit=form.querySelector('button[type=submit]');
+ const output=form.querySelector('[data-embalming-outcome]');
+ if(form.dataset.fieldCraft==='repair-plan'){
+  const choice=fields.namedItem('repairTarget').selectedOptions[0],injury=fields.namedItem('injury');
+  const needsInjury=choice?.value&&choice.dataset.injury==='';
+  injury.closest('label').hidden=injury.disabled=!needsInjury;
+  injury.required=!!needsInjury;
+  output.textContent=choice?.dataset.injury?'Doloženo '+choice.dataset.injury+' zbývajících IL.':'';
+  submit.disabled=!choice?.value;
+  return;
+ }
+ const result=fieldCraftFormRoll(form,'Embalming');
+ if(form.dataset.fieldCraft==='forensics'){
+  const note=fields.namedItem('note');
+  note.closest('label').hidden=note.disabled=!result||result.sl==='CF';
+  output.textContent=result?result.sl+' · '+WEATHER_DETAIL[result.sl]+(result.sl==='CF'?' · Bez nálezu.':' · Doplňte zjištění GM.'):'';
+  submit.disabled=!result;
+  return;
+ }
+ const age=fields.namedItem('age'),shadow=fields.namedItem('shadow');
+ const ready=result&&age.value&&shadow.value&&age.validity.valid&&shadow.validity.valid;
+ output.textContent=ready?'SV '+result.sv+' · '+embalmingSummary(embalmingState({
+  climate:fields.namedItem('climate').value,ageDays:age.valueAsNumber,shadow:shadow.valueAsNumber,sv:result.sv})):'';
+ submit.disabled=!ready;
+}
 function refreshFieldForecast(form){
  if(!form||form.dataset.projectReadOnly==='yes')return;
  const level=fieldCraftFormRoll(form,form.elements.namedItem('skill').value)?.sl;
@@ -9751,16 +9787,19 @@ function fieldCraftPanel(actor,clock,discipline){
   work('preserve','Konzervace těla (HMK str. 69)',
    projectResourcesHTML('Pomůcky pro odpovídající pohřební postup, například alkohol, obinadla, byliny, koření nebo bavlna. Zadejte stáří těla. Pokud dosvědčujete vznik Shadow, zadejte stáří při aplikaci Shadow.')+
    form('preserve',subject('Tělo')+select('climate','Podnebí',list(EMBALMING_CLIMATES))+
-    number('age','Stáří těla ve dnech',0,100000)+number('shadow','Shadow Strength (0 = žádný)',0,100)+test,'Uložit konzervaci a prahové doby')),
+    '<label>Stáří těla ve dnech<input name="age" type="number" min="0" max="100000" step="any" required></label>'+
+    number('shadow','Shadow Strength (0 = žádný)',0,100)+test+
+    '<output data-embalming-outcome role="status"></output>','Uložit konzervaci a prahové doby')),
   work('forensics','Ohledání těla (HMK str. 69)',
    projectResourcesHTML('Přístup k tělu. Hod určuje míru zjištění o příčině nebo době smrti.')+
-   form('forensics',subject('Tělo')+test+observation('Zjištění GM podle výsledku'),'Uložit ohledání'))];
+   form('forensics',subject('Tělo')+test+'<output data-embalming-outcome role="status"></output>'+
+    observation('Zjištění GM podle výsledku'),'Uložit ohledání'))];
  const repairs=discipline==='Embalming'?openDalmorvrinRepairs(cid).filter(row=>row.characterId===actor.id):[];
  if(discipline==='Embalming'){
   const targets=encounterBeastHistory(data,cid).filter(row=>row.active&&row.templateId===DALMORVRIN_TEMPLATE);
   const targetOptions=targets.map(target=>{
    const state=dalmorvrinRepairState(journal,cid,target.id);
-   return '<option value="'+esc(target.id)+'" '+(state.pending||state.injury===0?'disabled':'')+'>'+esc(target.name)+
+   return '<option value="'+esc(target.id)+'" data-injury="'+(state.injury??'')+'" '+(state.pending||state.injury===0?'disabled':'')+'>'+esc(target.name)+
     (state.injury===null?' · dosud bez evidovaných IL':' · '+state.injury+' IL')+'</option>';
   }).join('');
   procedures.push(work('repair','Oprava Dalmôrvrin (HMK str. 69, 381)',
@@ -9769,7 +9808,7 @@ function fieldCraftPanel(actor,clock,discipline){
     !targets.length?'<p>Přidejte Dalmôrvrin do soupisky encounteru v Bestiáři.</p>':
     form('repair-plan','<label>Dalmôrvrin z encounteru<select name="repairTarget" required><option value="">Vybrat tvora</option>'+
      targetOptions+'</select></label>'+number('injury','Počáteční doložené IL, pokud zatím chybějí v profilu',1,1000,false)+
-     die('days','Trvání d3',3),'Naplánovat opravu'))));
+     die('days','Trvání d3',3)+'<output data-embalming-outcome role="status"></output>','Naplánovat opravu'))));
  }
  const pending=repairs.map(row=>{
   const plan=row.calendarFieldCraft.result;
@@ -9879,7 +9918,7 @@ document.addEventListener('submit',event=>{
    case 'preserve':{
     const rolled=fieldCraftRoll(roll);
     result={rolled,...embalmingState({climate:value('climate'),ageDays:number('age'),shadow:number('shadow'),sv:rolled.sv})};
-    body='SV '+rolled.sv+' · '+result.thresholds.map(row=>row.phase+' '+row.days+' d').join(' · ');
+    body='SV '+rolled.sv+' · '+embalmingSummary(result);
     break;
    }
    case 'farm':{
@@ -9945,7 +9984,8 @@ document.addEventListener('submit',event=>{
    }
    data.journal.push({id,calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,createdAt,
     title:discipline+' · '+(task==='farm'?value('activity')+' · ':task==='forecast'?'Předpověď · ':
-     task==='wind'?'Regionální vítr · ':task==='batch'?'Výroba · ':task==='market'?'Denní strop · ':task==='sale'?'Prodej · ':'')+input.subject.trim(),
+     task==='wind'?'Regionální vítr · ':task==='batch'?'Výroba · ':task==='market'?'Denní strop · ':task==='sale'?'Prodej · ':
+     task==='preserve'?'Konzervace · ':task==='forensics'?'Ohledání · ':'')+input.subject.trim(),
     body,calendarFieldCraft:{discipline,task,result,subject:input.subject.trim(),...(marketSourceId?{marketSourceId}:{}),
      ...(task==='farm'?{activity:value('activity'),note:input.note.trim()}:{}),
      ...(repairTargetId?{targetId:repairTargetId}:{}),...(cash?{cash}:{}),...(inventoryOutput||soldItem?{inventoryId:(inventoryOutput??soldItem).id}:{}),
@@ -10046,6 +10086,7 @@ document.addEventListener('click',event=>{
  if(input.name==='d100'){
   if(input.form.matches('[data-field-craft="forecast"]'))refreshFieldForecast(input.form);
   if(input.form.matches('[data-field-craft="farm"]'))refreshAgricultureForm(input.form);
+  if(input.form.matches('[data-field-craft="preserve"],[data-field-craft="forensics"]'))refreshEmbalmingForm(input.form);
  }
  input.focus();
 },true);
@@ -10057,6 +10098,8 @@ document.addEventListener('input',event=>{
  if(field.matches?.('[data-field-craft="farm"] [name="d100"],[data-field-craft="farm"] [name="activity"]'))
   refreshAgricultureForm(field.form);
  if(field.form?.matches('[data-field-craft="batch"],[data-field-craft="sale"]'))refreshPerfumeryForm(field.form);
+ if(field.form?.matches('[data-field-craft="preserve"],[data-field-craft="forensics"],[data-field-craft="repair-plan"]'))
+  refreshEmbalmingForm(field.form);
 },true);
 document.addEventListener('submit',event=>{
  const form=event.target;
@@ -15584,6 +15627,8 @@ function render(){
  for(const form of app.querySelectorAll('[data-field-craft="forecast"]'))refreshFieldForecast(form);
  for(const form of app.querySelectorAll('[data-field-craft="farm"]'))refreshAgricultureForm(form);
  for(const form of app.querySelectorAll('[data-field-craft="batch"],[data-field-craft="sale"]'))refreshPerfumeryForm(form);
+ for(const form of app.querySelectorAll('[data-field-craft="preserve"],[data-field-craft="forensics"],[data-field-craft="repair-plan"]'))
+  refreshEmbalmingForm(form);
  decorateProjectDrafts(app);
  chatUI.remount();
 }
