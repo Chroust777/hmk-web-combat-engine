@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.239';
+const APP_VERSION='94.240';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -6443,7 +6443,7 @@ function timedSkillProjectsPanel591(actor,{kind=null,clock=data.campaignClock}={
  const scopeLabel=({engineering:'Typ stavby nebo zařízení',writing:'Rozsah písemnosti',brewing:'Druh nápoje'})[kind]??'Výrobek';
  return `<section class="hsk-timed-project-591 hsk-critical-next"><h3>Časované projekty · ${esc(TIMED_SKILL_LABELS_600[kind]||'HMK')}</h3><p class="hsk-project-classification">Patří do <strong>Success Value</strong>. Vlevo se zakládá projekt a sleduje herní čas; vpravo se v běžném panelu <strong>Success Value</strong> provede jeho původní d100. Následné Design d10 / Insight d10 mají navazující doklady, nikoli druhý SV hod.</p>
  <p>Nejdříve potvrď skutečný začátek projektu v kalendáři. Případné zkrácení práce se použije pouze tam, kde to pravidla výslovně stanovují; žádný čas se nekrátí odhadem. Hod před splatností není přípustný. Celodenní termín se zpřístupní od počátku cílového herního dne; hodinová práce je přesná na minutu. Splatný projekt zůstává otevřený až do potvrzeného výsledku. Běžný Skill Test mimo projekt není blokován.</p>
- <form data-hmk-project-start-591 ${kind==='jewelcraft'?'data-jewelcraft-work':kind==='brewing'?'data-brew-start':kind==='writing'?'data-writing-spread':''} class="hsk-form-grid"><label>Činnost<select name="kind">${MILLING_PROJECTS[kind]?`<option value="${kind}">${esc(MILLING_PROJECTS[kind].label)}</option>`:kind==='writing'?'<option value="writing">Writing Routine · HMK 132</option>':kind==='drawing'?'<option value="drawing">Drawing · HMK 69</option>':kind==='cookery'?'<option value="cookery">Cookery · HMK 68</option>':kind==='glassworking'?'<option value="glassworking">Glassworking · HMK 73</option>':isWorkshopCraft(kind)?`<option value="${kind}">${esc(TIMED_SKILL_LABELS_600[kind])}</option>`:kind==='jewelcraft'?'<option value="jewelcraft">Jewelcraft · HMK 76</option>':kind==='woodworking'?'<option value="woodworking">Woodworking · HMK 91</option>':CRAFT_WORK_600[kind]?`<option value="${esc(kind)}">${esc(CRAFT_LABELS_600[kind])}</option>`:'<option value="engineering">Engineering Design · HMK 70</option>'}</select></label>
+ <form data-hmk-project-start-591 ${kind==='jewelcraft'?'data-jewelcraft-work':kind==='brewing'?'data-brew-start':kind==='writing'?'data-writing-spread':''} class="hsk-form-grid"><input type="hidden" name="kind" value="${esc(kind??'engineering')}">
  <label>${esc(nameLabel)}<input name="projectName" required minlength="2" maxlength="120" placeholder="${nameExample?esc('Např. '+nameExample):''}"></label>
  ${kind==='drawing'?'<label>Plocha v ft²<input name="scope" type="number" step="any" value="1" required></label>':
    kind==='jewelcraft'?`<fieldset><legend>Výroba šperku</legend>
@@ -6596,7 +6596,7 @@ function decorateTimedSkillProject591(root){
     preview.textContent=(milling?'Výchozí roční potřeba '+milling.bushels.toLocaleString('cs-CZ')+' bušlů'+(milling.typicalWeightLb?' · v typickém dvoře přibližně 40 000 lb':'')+'. ':'')+(cost===null?'':'Materiál '+cost.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' d · ')+'Pracovní doba '+label+'. Nejčasnější SV '+displayCampaignMinute(due)+(timing?.mode==='day'?' · termín dle herního dne (od 00:00).':' · přesný čas.')+(kind.value==='brewing'?' Zrání se doloží samostatnými skutečnými hody při zahájení; SV hodnotí kvalitu po práci.':'')+' Záznam není automatickým zaplacením materiálu ani vytvořením výrobku.';
    }
   };
-  if(!create.dataset.timedInit591){create.dataset.timedInit591='yes';kind.addEventListener('change',update);scope.addEventListener('change',update);create.elements.namedItem('craftQuantity')?.addEventListener('input',update);if(scope.tagName==='INPUT')scope.addEventListener('input',update);create.querySelector('[data-hmk-writing-plan]')?.addEventListener('change',update);create.elements.namedItem('engineeringRandomTime')?.addEventListener('change',update);create.elements.namedItem('jewelTime')?.addEventListener('change',update);create.elements.namedItem('fletchingProvider')?.addEventListener('change',update);create.elements.namedItem('leverTraining')?.addEventListener('change',update);}
+  if(!create.dataset.timedInit591){create.dataset.timedInit591='yes';scope.addEventListener('change',update);create.elements.namedItem('craftQuantity')?.addEventListener('input',update);if(scope.tagName==='INPUT')scope.addEventListener('input',update);create.querySelector('[data-hmk-writing-plan]')?.addEventListener('change',update);create.elements.namedItem('engineeringRandomTime')?.addEventListener('change',update);create.elements.namedItem('jewelTime')?.addEventListener('change',update);create.elements.namedItem('fletchingProvider')?.addEventListener('change',update);create.elements.namedItem('leverTraining')?.addEventListener('change',update);}
   update();
  }
  const primary=root.querySelector('#skill-value-form');if(!primary||!data.campaignClock||!selected)return;
@@ -10365,7 +10365,7 @@ function characterProjectsChapter(actor){
  for(const {kind,label,skill} of section?.projects||[]){
   const panel=kind==='construction'?constructionPanel(actor,clock):kind==='shipwright'?shipwrightPanel(actor,clock):
    kind==='faeriecraft'?faeriecraftPanel(actor,{clock,preview:true}):['engineering','writing',...CRAFT_TIMED_LIST_600].includes(kind)?timedSkillProjectsPanel591(actor,{kind,clock}):'';
-  const skills=['construction','writing','faeriecraft','engineering'].includes(kind)?[]:[projectSkill(skill)];
+  const skills=isWorkshopCraft(kind)||['construction','writing','faeriecraft','engineering'].includes(kind)?[]:[projectSkill(skill)];
   if(panel){
    const content=folioHTMLNodes(panel)[0];
    const forms=[...content.querySelectorAll('form[data-hmk-project-start-591],form[data-construction-project="start"],form[data-shipwright-project="start"],form[data-faerie-step="start"]')];

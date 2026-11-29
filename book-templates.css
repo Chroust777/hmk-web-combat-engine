@@ -1693,6 +1693,13 @@ main.content.content-sheet>.ledger-topline{max-width:100%;margin:0;padding:4px 1
  grid-column:1 / -1;
  min-width:0;
 }
+.folio-chapter-content form[data-jewelcraft-work] > fieldset {
+ grid-column:1 / -1;
+ min-width:0;
+ border:1px solid var(--folio-rule);
+ background:transparent;
+ box-shadow:none;
+}
 .folio-chapter-content .hmk-project-page .hmk-project-qualifications p {
  display:block;
  margin:.3rem 0;
