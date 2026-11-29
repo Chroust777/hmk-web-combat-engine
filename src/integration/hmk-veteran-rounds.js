@@ -1,3 +1,4 @@
+import {inheritedFolk} from './hmk-creation-folk-rules.js?v=94.217';
 /** HMK v1.2 p.49: Veteran Development is one source, with two separate
  * five-point rounds for Old / Ælrhin / Kúzhai, one for Mature, none for Young.
  * The printed per-round cap depends on all points gained BEFORE each round.
@@ -5,7 +6,7 @@
 export function veteranRoundCount(folk,ageGroup){return ['Kúzhai','Sinái'].includes(folk)||ageGroup==='Old'?2:ageGroup==='Mature'?1:0;}
 export function sumRound(o){return Object.values(o??{}).reduce((n,x)=>n+x,0)}
 export function veteranRoundsProof(character,rounds,definitions,stages,{complete=false,priorPoints=null}={}){
- const c=character?.hmk?.creation??{},folk=character?.hmk?.folk,age=character?.hmk?.ageGroup;
+ const c=character?.hmk?.creation??{},folk=inheritedFolk(character),age=character?.hmk?.ageGroup;
  const count=veteranRoundCount(folk,age);
  if(!Array.isArray(rounds)||rounds.length!==count)throw Error('Veteran: počet samostatných kol neodpovídá věku/Folk');
  const result={};

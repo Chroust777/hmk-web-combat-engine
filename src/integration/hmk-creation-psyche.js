@@ -4,8 +4,8 @@ export const CREATION_PSYCHE_TRAITS=Object.freeze(['Angry','Depressed','Detached
 const AGE_COUNTS=Object.freeze({Young:1,Mature:2,Old:3});
 export function creationPsycheCount(folk,ageGroup){
  if(folk==='Kúzhai'||folk==='Malákta')return 1;
- if(folk==='Sinái')return 4;
- if(folk==='Human'||folk==='Nâdi')return AGE_COUNTS[ageGroup]??null;
+ if(['Sinái','Sidhé'].includes(folk))return 4;
+ if(['Human','Ænarin','Nâdi'].includes(folk))return AGE_COUNTS[ageGroup]??null;
  // p.40 does not explicitly prescribe a starting count for these Folk.
  return null;
 }

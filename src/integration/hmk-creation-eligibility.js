@@ -1,3 +1,4 @@
+import {inheritedFolk} from './hmk-creation-folk-rules.js?v=94.217';
 import {isTribalEmhle} from './hmk-creation-special-skill-grants.js';
 import {parentPriestRitual} from './hmk-parent-priest-family.js';
 /** HMK v1.2 pp.20–21,24,26–32,41,45–49. Selection constraints, shared by
@@ -7,15 +8,15 @@ import {parentPriestRitual} from './hmk-parent-priest-family.js';
 import {SOCIETY_TABLES,VERIFIED_REGIONS,regionRealmRows,regionAllowedForFolk,OCCUPATIONS,occupationVariantNames,SLAVE_VARIANTS,chieftainVariantForSubsistence,CHIEFTAIN_VARIANTS,priestReligionOf,isArcaneOccupationEligible,TRIBAL_INVOKER_VARIANTS,familyOccupationProfile,availableBackgroundSkills} from './hmk-creation-tables.js';
 import {PARENT_OCCUPATION_TABLES} from './hmk-parent-occupation-tables.js';
 import {parentShamanRitual,verifiedParentShamanVariants} from './hmk-parent-shaman-family.js';
-import {SKILL_STAGES,SKILL_DEFINITIONS} from './hmk-character-creation.js';
+import {SKILL_STAGES,SKILL_DEFINITIONS} from './hmk-character-creation.js?v=94.217';
 import {languageChoices,SCRIPTS,religionChoices,instanceKey,parseInstance} from './hmk-skill-instances.js';
 const uniq=a=>[...new Set(a)];
 const d100Value=n=>/^[1-9]\d{0,2}$/.test(String(n))&&Number(n)<=100;
 export function eligibleAges(folk){return folk==='Kúzhai'?['Mature']:['Sinái','Sidhé'].includes(folk)?['Young']:folk==='Malákta'?['Young','Mature']:['Young','Mature','Old'];}
 export function eligibleRealms(region,{folk=null}={}){if(folk&&!regionAllowedForFolk(region,folk))return [];return uniq(regionRealmRows(region).filter(x=>!(region==='Hârn'&&x.harnElder&&folk&&!['Human','Ænarin'].includes(folk))).map(x=>x.realm));}
-export function eligibleSocietiesForRealm(region,realm){
+export function eligibleSocietiesForRealm(region,realm,folk){
  const rows=regionRealmRows(region);
- return VERIFIED_REGIONS[region]?uniq(rows.filter(r=>!realm||r.realm===realm).flatMap(r=>region==='Áltôr'&&r.alticTribal?['Tribal','Tribal-Settled']:[r.society])):null;
+ return VERIFIED_REGIONS[region]?uniq(rows.filter(r=>!realm||r.realm===realm).flatMap(r=>region==='Áltôr'&&r.alticTribal?['Tribal','Tribal-Settled']:[r.society]).concat(folk==='Ænarin'? ['Sináin']:[])):null;
 }
 export function eligibleParentClasses(society,die=100){
  const table=SOCIETY_TABLES[society==='Feudal/Imperial'?'Feudal':society];
@@ -145,7 +146,7 @@ export function eligibleSkills(character,stageName=null){
    ...SCRIPTS.map(n=>instanceKey('Script',n)),
    ...religionChoices(character).map(n=>instanceKey('Ritual',n)),
    ...new Set((c.values?.arcaneTalentProof?.generated??[]).map(n=>instanceKey('Talent',n))));
-  if(stage==='Veteran Skills'&&h.ageGroup==='Young'&&!['Kúzhai','Sinái'].includes(h.folk))pool=[];
+  if(stage==='Veteran Skills'&&h.ageGroup==='Young'&&!['Kúzhai','Sinái'].includes(inheritedFolk(character)))pool=[];
  }else if(stage==='Sunsign Skills'){
   const sign=v.sunsignProof;
   // HMK pp.47–49: Sunsign may improve Language, Script and Ritual, but
@@ -168,7 +169,7 @@ export function eligibleSkills(character,stageName=null){
  }
  // No other skill can be allocated after the stage's allowance is exhausted.
  const cap=({'Family Skills':5,'Background Skills':5,'Optional Skills':5})[stage]??
-  (stage==='Veteran Skills'?(['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0):null);
+  (stage==='Veteran Skills'?(['Kúzhai','Sinái'].includes(inheritedFolk(character))||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0):null);
  if(cap!==null&&Object.values(selected).reduce((sum,n)=>sum+n,0)>=cap)pool=pool.filter(name=>Object.prototype.hasOwnProperty.call(selected,name));
  return uniq(pool);
 }

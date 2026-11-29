@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HMK Keeper’s Ledger · v94.216</title>
+<title>HMK Keeper’s Ledger · v94.217</title>
 <link rel="stylesheet" href="./styles.css?v=94.173-alchemy-dose-border">
 <link rel="stylesheet" href="./skill-workbench.css?v=94.049-chronicle">
 <link rel="stylesheet" href="./library.css?v=94.049-chronicle">
@@ -44,7 +44,7 @@ label.hmk-care-pending{opacity:.9}
 </style>
 </head>
 <body>
-<div id="app"><main class="hmk-boot-note" role="status">Načítání HMK Keeper’s Ledger v94.216…</main></div>
+<div id="app"><main class="hmk-boot-note" role="status">Načítání HMK Keeper’s Ledger v94.217…</main></div>
 <script>
 (function(){
  var app=document.getElementById('app');
@@ -54,21 +54,21 @@ label.hmk-care-pending{opacity:.9}
   if(reported||document.querySelector('#app .shell'))return;
   reported=true;
   var msg=String(detail||'Neznámá chyba načítání.');
-  app.innerHTML='<main class="hmk-boot-note" role="alert"><h1>HMK Keeper’s Ledger se nenačetl</h1><p>Verze 94.216 nemohla spustit aplikaci. <strong>Vaše uložené postavy tím nebyly smazány.</strong></p><p><strong>Diagnostika:</strong> <code>'+esc(msg)+'</code></p><p>Zkontrolujte, že je v kořenové složce publikovaného GitHub Pages webu soubor <code>app.js</code> a podsložku <code>src/</code> společně s <code>index.html</code>. Poté obnovte stránku pomocí Ctrl+F5. V případě trvající chyby pošlete URL webu a obsah konzole prohlížeče (F12).</p></main>';
+  app.innerHTML='<main class="hmk-boot-note" role="alert"><h1>HMK Keeper’s Ledger se nenačetl</h1><p>Verze 94.217 nemohla spustit aplikaci. <strong>Vaše uložené postavy tím nebyly smazány.</strong></p><p><strong>Diagnostika:</strong> <code>'+esc(msg)+'</code></p><p>Zkontrolujte, že je v kořenové složce publikovaného GitHub Pages webu soubor <code>app.js</code> a podsložku <code>src/</code> společně s <code>index.html</code>. Poté obnovte stránku pomocí Ctrl+F5. V případě trvající chyby pošlete URL webu a obsah konzole prohlížeče (F12).</p></main>';
  };
  window.addEventListener('error',function(event){if(!document.querySelector('#app .shell'))window.__hmkBootFailure(event.message||('Nelze načíst '+(event.filename||'skript')));});
  window.addEventListener('unhandledrejection',function(event){if(!document.querySelector('#app .shell'))window.__hmkBootFailure(event.reason?.message||String(event.reason));});
  window.addEventListener('load',function(){setTimeout(function(){if(!document.querySelector('#app .shell'))window.__hmkBootFailure('Produkční aplikace se nespustila nebo nebyl načten její JavaScript.');},4000);});
 })();
 </script>
-<script type="module" src="./app.js?v=94.216-creation" onerror="window.__hmkBootFailure('HTTP chyba: chybí app.js nebo některý z importovaných modulů není dostupný na GitHub Pages.')"></script>
+<script type="module" src="./app.js?v=94.217-folk" onerror="window.__hmkBootFailure('HTTP chyba: chybí app.js nebo některý z importovaných modulů není dostupný na GitHub Pages.')"></script>
 
 <script>
 (function(){
   // v2 starts clean: older drafts could still contain checked traits from completed generations.
   const GENERATOR_KEY='hmk-ledger-generator-config-v2';
-  const CREATION_KEY='hmk-ledger-creation-draft-v1';
-  const LAST_CREATION_ID='hmk-ledger-last-creation-character-v1';
+  const CREATION_KEY='hmk-ledger-folk-draft-v1';
+  const LAST_CREATION_ID='hmk-ledger-last-folk-character-v1';
   // One-time migration: older releases saved unconfirmed input/change events
   // into sessionStorage. Never restore those abandoned pre-598 drafts.
   try{
@@ -153,15 +153,15 @@ label.hmk-care-pending{opacity:.9}
   }
   function creationDraftKey(form){
     const charId=safeGet(LAST_CREATION_ID)||'unknown';
-    const eyebrow=document.querySelector('.folio-creation-active__eyebrow')?.textContent||'';
+    const eyebrow=document.querySelector('.folio-folk-active__eyebrow')?.textContent||'';
     const step=(eyebrow.match(/Krok\s+(\d+)/)||[])[1]||'0';
-    const stage=(document.querySelector('.folio-creation-active__stage')?.textContent||'').replace(/\s+/g,' ').trim()||'-';
+    const stage=(document.querySelector('.folio-folk-active__stage')?.textContent||'').replace(/\s+/g,' ').trim()||'-';
     return [CREATION_KEY,charId,step,stage].join('::');
   }
   // Only the human-controlled wizard may persist/restore its form draft.
   // Automatic generation drives the authoritative CAS wizard and never owns
   // the cached form associated with LAST_CREATION_ID.
-  function automaticCreationActive(){return document.documentElement.hasAttribute('data-hmk-automatic-creation');}
+  function automaticCreationActive(){return document.documentElement.hasAttribute('data-hmk-automatic-folk');}
   function persistCreationDraft(form){
     if(automaticCreationActive())return;
     safeSet(creationDraftKey(form),JSON.stringify(serializeForm(form)));
@@ -172,7 +172,7 @@ label.hmk-care-pending{opacity:.9}
     // The authoritative CAS creation engine may have cleared values after a
     // changed prerequisite. Never reinsert stale session-only form fields in
     // a revision step: that would silently undo the user's invalidation.
-    const revision=document.querySelector('.folio-creation-revision-current, .folio-creation-revision-target');
+    const revision=document.querySelector('.folio-folk-revision-current, .folio-folk-revision-target');
     if(revision){
       try{sessionStorage.removeItem(creationDraftKey(form))}catch{}
       form.dataset.hmkDraftReady='1';

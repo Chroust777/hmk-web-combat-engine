@@ -1,3 +1,5 @@
+import {veteranRoundCount} from './hmk-veteran-rounds.js?v=94.217';
+import {inheritedFolk} from './hmk-creation-folk-rules.js?v=94.217';
 /** HMK Keeper's Ledger — unattended creation driver.
  * This is a user-approved AUTOMATIC dice mode, never a claimed physical roll.
  * It walks the same 14-stage validated UI/CAS handler as manual creation.
@@ -6,8 +8,8 @@
 import {arcaneTalentFromPhysical} from './hmk-arcane-talent.js';
 import {matchingPreliminaryClassRoll,chooseMatchingTrial} from './hmk-occupation-target-planner.js';
 import {parentOccupationFromRoll as verifyParentSelection} from './hmk-parent-occupation-tables.js';
-import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js';
-import {SKILL_DEFINITIONS,folkFromDie,ageFromDie} from './hmk-character-creation.js';
+import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js?v=94.217';
+import {SKILL_DEFINITIONS,folkFromDie,ageFromDie} from './hmk-character-creation.js?v=94.217';
 import {OCCUPATIONS,priestReligionOf,familyOccupationProfile} from './hmk-creation-tables.js';
 import {SCRIPTS} from './hmk-skill-instances.js';
 import {regionHarnTribeDieRequired,regionSubDieRequired,regionDialectDieRequired,regionFromD1000,classFromRoll,tribalFreeOccupation} from './hmk-creation-tables.js';
@@ -321,7 +323,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
    }
    if(form.elements.namedItem('nativeRitualChoice')&&!choice(form,'nativeRitualChoice',die,profile==='covenant'?'Beóna':null))throw Error('Chybí ověřená nabídka rodného náboženství');
    choice(form,'nativeRitualChoice2',die);choice(form,'nativeRitualChoice3',die);
-   if(['Kúzhai','Sinái'].includes(h.folk)&&!c.values.folkSkillProof){
+   if(['Kúzhai','Sinái'].includes(inheritedFolk(character))&&!c.values.folkSkillProof){
     put(form,'folkDice',Array.from({length:h.folk==='Kúzhai'?2:4},()=>die(10)).join(','));return 'folk';
    }
    return 'next';
@@ -339,12 +341,14 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   const stageName=['Folk Skills','Arcane Talent Skills','Family Skills','Background Skills','Occupation Skills','Optional Skills','Veteran Skills','Sunsign Skills'][stage];
   const allocation=c.skillDP?.[stageName]||{};
   const used=Object.values(allocation).reduce((a,b)=>a+Number(b||0),0);
-  const budget=stage===2||stage===3||stage===5?5:stage===6?(['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0):stage===7?5:0;
+  const veteranRounds=stage===6?veteranRoundCount(inheritedFolk(character),h.ageGroup):0;
+  const budget=stage===2||stage===3||stage===5?5:stage===6?veteranRounds*5:stage===7?5:0;
+  let editableAllocation=allocation;
   if(stage===6){
-   const count=['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?2:h.ageGroup==='Mature'?1:0;
    const rounds=c.values.veteranRoundProof||[];
-   let pending=0;while(pending<count&&Object.values(rounds[pending]||{}).reduce((a,b)=>a+Number(b||0),0)>=5)pending++;
-   if(pending>=count)return 'next';
+   let pending=0;while(pending<veteranRounds&&Object.values(rounds[pending]||{}).reduce((a,b)=>a+Number(b||0),0)>=5)pending++;
+   if(pending>=veteranRounds)return 'next';
+   editableAllocation=rounds[pending]||{};
    put(form,'veteranRound',String(pending+1));
   }
   if(stage===4||!skills.length||used>=budget)return 'next';
@@ -359,7 +363,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   let picked=weighted.at(-1)?.n;
   for(const e of weighted){r-=e.w;if(r<=0){picked=e.n;break}}
   if(!picked)return 'next';
-  put(form,'skillName',picked);put(form,'skillDP',Number(allocation[picked]||0)+1);return 'skill';
+  put(form,'skillName',picked);put(form,'skillDP',Number(editableAllocation[picked]||0)+1);return 'skill';
  }
  if(step===13){
   const method=val(form,'wealthMethod');
@@ -368,7 +372,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
    const estr=String(h.estrangement||'').split(' ')[0];
    const counts={Outcast:1,Unpopular:2,Accepted:3,Popular:4,Favourite:5};
    const n=(counts[estr]||3)+1;
-   const m=(['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?3:h.ageGroup==='Mature'?2:1)+1;
+   const m=(['Kúzhai','Sinái'].includes(inheritedFolk(character))||h.ageGroup==='Old'?3:h.ageGroup==='Mature'?2:1)+1;
    put(form,'familyDice',a>0?Array.from({length:n},()=>die(a)).join(','):'');
    put(form,'occupationDice',b>0?Array.from({length:m},()=>die(b)).join(','):'');
   }

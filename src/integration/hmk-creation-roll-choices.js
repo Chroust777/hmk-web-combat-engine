@@ -5,7 +5,7 @@
  */
 import {SOCIETIES,classFromRoll,realmFromRegionRoll,regionFromD1000,tribalFreeOccupation} from './hmk-creation-tables.js';
 import {parentOccupationFromRoll} from './hmk-parent-occupation-tables.js';
-import {folkFromDie,ageFromDie,SIGN_TRAITS,backgroundFromRoll,normalizeRoll} from './hmk-character-creation.js';
+import {folkFromDie,ageFromDie,SIGN_TRAITS,backgroundFromRoll,normalizeRoll} from './hmk-character-creation.js?v=94.217';
 const has=v=>v!==undefined&&v!==null&&String(v).trim()!=='';
 export function creationChoicesFromPhysicalDice(character,step,values={}){
  const h=character?.hmk??{},out={};
@@ -34,7 +34,8 @@ export function creationChoicesFromPhysicalDice(character,step,values={}){
   const region=out.birthRegion??values.birthRegion;
   if(has(values.regionRoll)){
    const r=realmFromRegionRoll(region,values.regionRoll,values.nativeLanguageRoll,values.regionSubRoll,values.nativeLanguageChoice,values.regionDialectRoll,values.regionDialectChoice,values.regionAzeriDialectChoice,values.regionCommunityChoice,values.regionTribeRoll);
-   out.birthplace=r.realm;out.society=r.society;
+   out.birthplace=r.realm;
+   out.society=h.folk==='Ænarin'&&values.society==='Sináin'?'Sináin':r.society;
   }
  }
  if(step===6&&has(values.classRoll))out.socialClass=classFromRoll(h.society,values.classRoll,Number(values.classDie||100));

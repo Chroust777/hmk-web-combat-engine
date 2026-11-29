@@ -1,13 +1,15 @@
+import {inheritedFolk} from './hmk-creation-folk-rules.js?v=94.217';
+import {secondaryModifier} from '../rules/tests.js';
 import {parentPriestRitual,allowedParentPriestVariants} from './hmk-parent-priest-family.js';
 import {parentShamanRitual,verifiedParentShamanVariants,verifyParentShamanChoice} from './hmk-parent-shaman-family.js';
-import {gmLanguageProof} from './hmk-gm-bonus-language.js';
-import {veteranRoundCount,veteranRoundsProof} from './hmk-veteran-rounds.js';
+import {gmLanguageProof} from './hmk-gm-bonus-language.js?v=94.217';
+import {veteranRoundCount,veteranRoundsProof} from './hmk-veteran-rounds.js?v=94.217';
 import {arcaneTalentFromPhysical,parentInvokerTalentFromPhysical} from './hmk-arcane-talent.js';
-import {creationChoicesFromPhysicalDice,mergeCreationChoices} from './hmk-creation-roll-choices.js';
-import {eligibleAges,eligibleRealms,eligibleSocietiesForRealm,eligibleParentClasses,eligibleFamilyOccupationNames,eligibleOccupations,eligibleSkills,eligibleBackgrounds} from './hmk-creation-eligibility.js';
+import {creationChoicesFromPhysicalDice,mergeCreationChoices} from './hmk-creation-roll-choices.js?v=94.217';
+import {eligibleAges,eligibleRealms,eligibleSocietiesForRealm,eligibleParentClasses,eligibleFamilyOccupationNames,eligibleOccupations,eligibleSkills,eligibleBackgrounds} from './hmk-creation-eligibility.js?v=94.217';
 import {parentOccupationFromRoll,parentTitleFromBackground} from './hmk-parent-occupation-tables.js';
 import {SCRIPTS,canonicalLanguage,languageChoices,religionChoices,validInstance,parseInstance,instanceKey,nativeLanguageDP,nativeRitualDP,foreignLanguageBoost,occupationalSpecializations,parseOccupationDistribution,nativeRitualGrants} from './hmk-skill-instances.js';
-import {creationPsycheCount,creationPsycheFromPhysical} from './hmk-creation-psyche.js';
+import {creationPsycheCount,creationPsycheFromPhysical} from './hmk-creation-psyche.js?v=94.217';
 import {divineAspectFromChoice} from './hmk-creation-divine-aspects.js';
 import {validateStartingSpiritPowers,validateShamanTradition} from './hmk-creation-spirit-powers.js';
 import {validateStartingElixirs} from './hmk-creation-starting-elixirs.js';
@@ -414,7 +416,7 @@ export function defaultCreation(){return {version:1,step:1,skillStage:0,values:{
 export function creationOf(character){return character?.hmk?.creation??defaultCreation()}
 export function folkFromDie(n){n=normalizeRoll(n,100);return n<=90?'Human':n<=95?'Kúzhai':n===96?'Ænarin':n<=99?'Sinái':'Sidhé'}
 export function ageFromDie(n,folk='Human'){if(folk==='Kúzhai')return 'Mature';if(folk==='Sinái'||folk==='Sidhé')return 'Young';n=normalizeRoll(n,100);return n<=35?'Young':n<=85?'Mature':'Old'}
-export function fateML(aura){if(!Number.isInteger(aura)||aura<4)return null;return 35+5*Math.floor((aura-4)/2)}
+export function fateML(aura){if(!Number.isInteger(aura)||aura<1)return null;return 50+secondaryModifier(aura*5)}
 /** v93.195 compatibility, read-only. Recognises ONLY a byte-for-byte old
  * region resolution that predated the documented Tribal p.29 subsistence and
  * Reksyni Settled subtype. Never accepts hand-edited/forged region evidence.
@@ -462,6 +464,11 @@ export function legacyParentInvokerNeedsReview(character){
  * Each field is the closest editable control for focus/highlighting, or null
  * where proof is produced by a multi-control workflow (attributes / skills).
  */
+function legacyStartingPsyche(character){
+ const h=character.hmk,c=h.creation;
+ return c.completed[14]&&c.values.elderRules!=='p20'&&['Ænarin','Sidhé'].includes(h.folk)&&
+  c.values.psycheRuleReview==='HMK p.40: počet hodů pro tento Folk není explicitní';
+}
 export function creationRevisionIssues(character){
  const c=character?.hmk?.creation;
  if(!c)return [];
@@ -518,9 +525,8 @@ export function creationRevisionIssues(character){
    [14,'graceDie','Chybí uložený Grace d20.'],
    [14,'psycheDice','Chybí uložený Psyche hod.']];
   for(const [step,field,message] of required){
-   // HMK p.40 prescribes no starting Psyche dice count for Ænarin or Sidhé.
    // Do not require a non-existent dice proof or fabricate rolls for them.
-   if(field==='psycheDice'&&creationPsycheCount(h.folk,h.ageGroup)===null)continue;
+   if(field==='psycheDice'&&(creationPsycheCount(h.folk,h.ageGroup)===null||legacyStartingPsyche(character)))continue;
    let absent=field==='creation-attr-name'?ATTRIBUTES.some(a=>!c.attributeProof?.[a])||!c.voiceProof:
     field==='occupation'?!filled(v.occupation)&&!filled(character.occupation):
     field==='graceDie'?!v.graceProof:field==='psycheDice'?!v.psycheProof:missing(field);
@@ -757,6 +763,7 @@ export function applyCreationPatch(character,patch){
    if(folkFromDie(c.values.folkRoll)!==c.values.folk)throw Error('Folk neodpovídá fyzickému d100 (p.20)');}
   h.folk=c.values.folk;
   if(changed('folk')){
+   c.values.elderRules='p20';
    if(c.values.moralityProof){c.auditEvents.push({sequence:c.auditEvents.length+1,type:'morality-proof-deactivated',reason:'Folk modifier changed'});}
    delete c.values.moralityProof;delete c.values.moralityChoice;delete h.morality;
    delete c.values.ageGroup;deactivateDependent(2,['ageRoll']);delete h.ageGroup;
@@ -838,14 +845,15 @@ export function applyCreationPatch(character,patch){
   // HMK p.24 permits selecting a birthplace directly instead of rolling;
   // if the region table is transcribed the selected realm must still belong to it.
   if(VERIFIED_REGIONS[c.values.birthRegion]&&!String(c.values.regionRoll??'').trim()&&!String(c.values.birthplace??'').trim())throw Error('Region bez fyzického d100 vyžaduje vědomou volbu Realm z Appendix I.');
+  const selectedSinain=h.folk==='Ænarin'&&c.values.society==='Sináin';
   if(VERIFIED_REGIONS[c.values.birthRegion]&&c.values.regionRoll!==undefined&&String(c.values.regionRoll).trim()){
    const r=realmFromRegionRoll(c.values.birthRegion,c.values.regionRoll,c.values.nativeLanguageRoll,c.values.regionSubRoll,c.values.nativeLanguageChoice,c.values.regionDialectRoll,c.values.regionDialectChoice,c.values.regionAzeriDialectChoice,c.values.regionCommunityChoice,c.values.regionTribeRoll);
    if(r.harnElderEvidence?.humanJarin&&!['Human','Ænarin'].includes(h.folk))throw Error('Hârn Elder Realms p.418 jsou Járin humans; Elder Folk použijí vlastní tabulky p.423');
    if(c.values.birthplace&&c.values.birthplace!==r.realm)throw Error('Birthplace neodpovídá fyzickému Region d100 (p.24)');
-   if(c.values.society&&c.values.society!==r.society)throw Error('Society neodpovídá fyzickému Region d100');
+   if(c.values.society&&c.values.society!==r.society&&!selectedSinain)throw Error('Society neodpovídá fyzickému Region d100');
    if(r.harnElderEvidence?.humanJarin&&!['Human','Ænarin'].includes(h.folk))throw Error('Hârn Elder Realms p.418 jsou Járin humans; Elder Folk použijí vlastní tabulky p.423');
    if(r.nativeLanguageOptions&&!r.languageRoll&&!r.languageChoice)throw Error('Tento Realm vyžaduje fyzický d2 pro Native Language (Appendix I, p.417)');
-   c.values.birthplace=r.realm;c.values.society=r.society;c.values.regionProof=r;
+   c.values.birthplace=r.realm;c.values.society=selectedSinain?'Sináin':r.society;c.values.regionProof=r;
    h.birthRegion=r.region;h.pantheon=r.pantheon;h.nativeLanguage=r.nativeLanguage;h.regionalLanguages=[...r.regionalLanguages];if(r.region==='Hârn'&&r.tribe)h.harnTribe=r.tribe;else delete h.harnTribe;if(r.region==='Áltôr'&&r.tribe)h.alticTribe=r.tribe;else delete h.alticTribe;
    if(r.subsistence)c.values.subsistence=r.subsistence;
    else if(previousValues.regionProof?.subsistence)delete c.values.subsistence;
@@ -853,7 +861,7 @@ export function applyCreationPatch(character,patch){
    const r=realmFromRegionSelection(c.values.birthRegion,c.values.birthplace,c.values.nativeLanguageRoll,c.values.regionSubRoll,c.values.nativeLanguageChoice,c.values.regionDialectRoll,c.values.regionDialectChoice,c.values.regionAzeriDialectChoice,c.values.regionCommunityChoice,c.values.regionTribeRoll);
    if(r.harnElderEvidence?.humanJarin&&!['Human','Ænarin'].includes(h.folk))throw Error('Hârn Elder Realms p.418 jsou Járin humans; Elder Folk použijí vlastní tabulky p.423');
    if(r.nativeLanguageOptions&&!r.languageRoll&&!r.languageChoice)throw Error('Tento Realm vyžaduje fyzický d2 pro Native Language (Appendix I, p.417)');
-   c.values.society=r.society;c.values.regionProof=r;
+   c.values.society=selectedSinain?'Sináin':r.society;c.values.regionProof=r;
    h.birthRegion=r.region;h.pantheon=r.pantheon;h.nativeLanguage=r.nativeLanguage;h.regionalLanguages=[...r.regionalLanguages];if(r.region==='Hârn'&&r.tribe)h.harnTribe=r.tribe;else delete h.harnTribe;if(r.region==='Áltôr'&&r.tribe)h.alticTribe=r.tribe;else delete h.alticTribe;
    if(r.subsistence)c.values.subsistence=r.subsistence;
    else if(previousValues.regionProof?.subsistence)delete c.values.subsistence;
@@ -978,7 +986,7 @@ export function applyCreationPatch(character,patch){
    }
    else if(ATTRIBUTES.some(key=>!c.attributeProof[key]))throw Error('Nejprve zadejte všech 12 fyzických souborů hodů d6');
    if(patch.voice){
-    const proof=evaluateVoiceDice({folk:h.folk,dice:patch.voice.dice});
+    const proof=evaluateVoiceDice({folk:inheritedFolk(clone),dice:patch.voice.dice});
     c.auditEvents.push({sequence:c.auditEvents.length+1,type:'voice-dice',rolls:[...proof.rolls],score:proof.score});
     c.voiceProof=proof;h.attributes={...(h.attributes||{}),voi:proof.score};
    }
@@ -988,7 +996,7 @@ export function applyCreationPatch(character,patch){
     if(rolls.length){
      if(rolls.length!==4||rolls.some(d=>!/^([1-6])$/.test(String(d))))throw Error('HMK p.39: Morality vyžaduje přesně čtyři d6 v rozsahu 1–6.');
      const dice=rolls.map(Number), kept=[...dice].sort((a,b)=>b-a).slice(0,3);
-     const folkMod=h.folk==='Kúzhai'?2:h.folk==='Sinái'?4:0;
+     const folkMod=h.folk==='Kúzhai'?2:inheritedFolk(clone)==='Sinái'?4:0;
      const score=kept.reduce((a,b)=>a+b,0)+folkMod;
      const old=c.values.moralityProof;
      if(!old||old.method!=='dice'||old.rolls.join(',')!==dice.join(',')){
@@ -1102,11 +1110,11 @@ export function applyCreationPatch(character,patch){
    // optional GM modes. A genuine GM choice (bonus language DP) remains.
    if(stage==='Folk Skills'&&nativeLanguageDP(clone)>0&&c.values.nativeSkillsMode!=='yes')
     throw Error('Native Language DP podle p.47 jsou povinné, nelze je vypnout');
-   if(stage==='Folk Skills'&&['Kúzhai','Sinái'].includes(h.folk)&&c.values.folkAuto!=='yes')
+   if(stage==='Folk Skills'&&['Kúzhai','Sinái'].includes(inheritedFolk(clone))&&c.values.folkAuto!=='yes')
     throw Error('Folk Skills vyžadují fyzické d10 (p.45), GM režim není náhradou');
    if(stage==='Arcane Talent Skills'&&c.values.arcaneTalentMode!=='yes')
     throw Error('Arcane Talent Possession vyžaduje fyzický d20 a případné d100 (p.40)');
-   if(stage==='Veteran Skills'&&veteranRoundCount(h.folk,h.ageGroup)>0&&c.values.veteranRoundsMode!=='yes')
+   if(stage==='Veteran Skills'&&veteranRoundCount(inheritedFolk(clone),h.ageGroup)>0&&c.values.veteranRoundsMode!=='yes')
     throw Error('Veteran Skills vyžadují samostatná kola 5 DP (p.49)');
    if(stage==='Background Skills'&&c.values.backgroundAuto!=='yes')
     throw Error('Background Skills musí použít tištěné tabulky (p.48)');
@@ -1128,7 +1136,7 @@ export function applyCreationPatch(character,patch){
     c.auditEvents.push({sequence:c.auditEvents.length+1,type:'arcane-talent-physical',d20:proof.d20,d20s:proof.familyInvoker?[...proof.d20s]:undefined,d100s:[...proof.d100s],aura:proof.aura,folk:proof.folk,ageGroup:proof.ageGroup,result:proof.result,grants:{...proof.grants}});
    }
    if(stage==='Folk Skills'&&patch.folkSkillDice){
-    const result=folkSkillsFromDice(h.folk,patch.folkSkillDice);
+    const result=folkSkillsFromDice(inheritedFolk(clone),patch.folkSkillDice);
     c.values.folkSkillProof=result;c.skillDP[stage]={...result.skills};
     c.auditEvents.push({sequence:c.auditEvents.length+1,type:'folk-skill-dice',folk:result.folk,rolls:[...result.rolls],skills:{...result.skills}});
    }
@@ -1140,7 +1148,7 @@ export function applyCreationPatch(character,patch){
     if(stage==='Optional Skills'&&dp>2&&!(/^Language \(/.test(skillName)))throw Error('Optional Skills: nejvýše 2 DP při první výuce, jinak 1 DP (p.48)');
     if(stage==='Optional Skills'&&dp>1&&parseInstance(skillName)?.type!=='Language'&&priorSkillDevelopment({...clone,hmk:{...h,creation:c}},skillName,stage)>0)throw Error('Optional Skills: již vyvinutý Skill (včetně konkrétního Script/Ritual) má limit 1 DP (p.48)');
     if(stage==='Optional Skills'&&def.group==='Esoterica'&&def.baseSM+SKILL_STAGES.slice(0,5).reduce((total,group)=>total+(c.skillDP[group]?.[skillName]??0),0)<1)throw Error('Esoterica Skill nesmí poprvé vzniknout v Optional Skills (p.48)');
-    if(stage==='Folk Skills'&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(h.folk))throw Error('Folk Skills jsou určeny fyzickými d10, nelze ručně měnit');
+    if(stage==='Folk Skills'&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(inheritedFolk(clone)))throw Error('Folk Skills jsou určeny fyzickými d10, nelze ručně měnit');
     if(stage==='Family Skills'&&['2nd Script','3rd Script'].includes(skillName)){
      const fld=skillName==='2nd Script'?'familySecondScriptChoice':'familyThirdScriptChoice';
      const choice=c.values[fld],parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence);
@@ -1161,7 +1169,7 @@ export function applyCreationPatch(character,patch){
     if(stage==='Arcane Talent Skills'&&c.values.arcaneTalentMode==='yes')throw Error('Arcane Talent DP určují fyzické d20/d100 (p.40,47), ne ruční rozdělení');
     if(stage==='Occupation Skills'&&c.values.occupationAuto==='yes')throw Error('Occupational Skills se přidělují automaticky podle p.42–44');
     if(stage==='Veteran Skills'&&c.values.veteranRoundsMode==='yes'){
-     const count=veteranRoundCount(h.folk,h.ageGroup),which=Number(patch.skillAllocation.veteranRound??c.values.veteranRound??1);
+     const count=veteranRoundCount(inheritedFolk(clone),h.ageGroup),which=Number(patch.skillAllocation.veteranRound??c.values.veteranRound??1);
      if(!count)throw Error('Young nemá Veteran DP');
      if(!Number.isSafeInteger(which)||which<1||which>count)throw Error('Veteran: neplatné číslo kola');
      const previous=c.values.veteranRoundProof??Array.from({length:count},()=>({}));
@@ -1180,7 +1188,7 @@ export function applyCreationPatch(character,patch){
    if(stage==='Background Skills'&&!availableBackgroundSkills(h.background,{folk:h.folk,viking:c.values.viking==='yes'||h.society==='Viking',emhle:isTribalEmhle(clone)}).includes(parseInstance(skillName)?.type??skillName))throw Error('Background DP mimo ověřenou tabulku');
    if(stage==='Background Skills'&&dp>2)throw Error('Background Skill může dostat nejvýše 2 DP (p.48)');
     if(stage==='Veteran Skills'){
-      const available=['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
+      const available=['Kúzhai','Sinái'].includes(inheritedFolk(clone))||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
       if(total>available)throw Error(`Veteran Skill přesahuje ${available} DP (p.49)`);
       // HMK p.49: max two DP only when this skill has no previous DP;
       // otherwise one, separately in each five-DP Veteran pool.
@@ -1209,19 +1217,19 @@ export function applyCreationPatch(character,patch){
    if(patch.advance){
       const sum=Object.values(c.skillDP[stage]??{}).reduce((n,x)=>n+x,0);
       if(stage==='Arcane Talent Skills'&&c.values.arcaneTalentMode==='yes'&&!c.values.arcaneTalentProof)throw Error('Arcane Talent: GM musí zadat fyzický d20 a případné d100 (p.40)');
-      if(stage==='Folk Skills'&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(h.folk)&&!c.values.folkSkillProof)throw Error('Povinné fyzické d10 Folk Skill hody (p.45)');
+      if(stage==='Folk Skills'&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(inheritedFolk(clone))&&!c.values.folkSkillProof)throw Error('Povinné fyzické d10 Folk Skill hody (p.45)');
       if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&sum!==5)throw Error('Family Skills musí přesně rozdělit 5 DP (p.47)');
       if(stage==='Optional Skills'&&sum!==5)throw Error('Optional Skills: přidělte přesně 5 DP (p.48)');
       if(stage==='Background Skills'&&h.background==='City'&&(c.skillDP[stage]?.Language??0)>0&&!c.values.backgroundCityLanguageDistribution)throw Error('City Background: rozdělte 3 DP na každé přidělené Language DP (p.48)');
       if(stage==='Background Skills'&&sum!==5)throw Error('Background Skills: přidělte přesně 5 DP (p.48)');
       if(stage==='Veteran Skills'&&c.values.veteranRoundsMode==='yes'){
-       const count=veteranRoundCount(h.folk,h.ageGroup);
+       const count=veteranRoundCount(inheritedFolk(clone),h.ageGroup);
        const rounds=c.values.veteranRoundProof??Array.from({length:count},()=>({}));
        const result=veteranRoundsProof({...clone,hmk:{...h,creation:c}},rounds,skillDefinition,SKILL_STAGES,{complete:true,priorPoints:name=>priorSkillDevelopment({...clone,hmk:{...h,creation:c}},name,'Veteran Skills')});
        if(JSON.stringify(result)!==JSON.stringify(c.skillDP['Veteran Skills']??{}))throw Error('Veteran: nesouhlasí souhrn obou kol');
       }
       if(stage==='Veteran Skills'){
-       const required=['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
+       const required=['Kúzhai','Sinái'].includes(inheritedFolk(clone))||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
        if(sum!==required)throw Error(`Veteran Skills: přidělte přesně ${required} DP (p.49)`);
       }
       if(stage==='Sunsign Skills'){
@@ -1255,7 +1263,7 @@ export function applyCreationPatch(character,patch){
     const circle=ritualFollowerFromML(row.ml,{clergy:true}).circle;
     if(Number(r.occupationDie)!==2*circle)throw Error('Priest Wealth: velikost d musí odpovídat Circle × 2 (str.51)');
    }
-   const result=evaluateWealthDice({estrangement:estr,ageGroup:h.ageGroup,folk:h.folk,occupation:clone.occupation,
+   const result=evaluateWealthDice({estrangement:estr,ageGroup:h.ageGroup,folk:inheritedFolk(clone),occupation:clone.occupation,
     occupationDie:r.occupationDie,parentDie:r.parentDie,familyRolls:r.familyRolls,occupationRolls:r.occupationRolls,advantage:r.advantage!==false,socialClass:h.socialClass});
    c.values.wealth=String(result.wealth);c.values.wealthProof=result;
    c.auditEvents.push({sequence:c.auditEvents.length+1,type:'wealth-dice',familyRolls:[...result.familyRolls],occupationRolls:[...result.occupationRolls],parentDie:result.parentDie,occupationDie:result.occupationDie,advantage:result.advantage,wealth:result.wealth});
@@ -1636,7 +1644,7 @@ export function assertCreationInvariants(character){
   if(!title||c.values.parentTitleProof.title!==title||c.values.parentTitleProof.name!==x.name||h.parentTitle!==title||Number(c.values.backgroundRoll)!==c.values.parentTitleProof.backgroundRoll||c.values.parentTitleProof.effectiveBackgroundRoll!==effective)throw Error('Nesoulad Noble Title s fyzickým Background hodem');
  }
  if(c.completed[13]&&c.values.wealth!==undefined&&Number(c.values.wealth)!==h.wealth)throw Error('Změněný GM Wealth');
- if(c.completed[12]&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(h.folk)&&!c.values.folkSkillProof)throw Error('Chybí fyzické Folk d10');
+ if(c.completed[12]&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(inheritedFolk(character))&&!c.values.folkSkillProof)throw Error('Chybí fyzické Folk d10');
  if(c.values.arcaneTalentProof){
   const t=c.values.arcaneTalentProof,startingAura=c.attributeProof?.aur?.score??h.attributes?.aur,
    startingCharacter={...character,hmk:{...h,attributes:{...h.attributes,aur:startingAura}}},
@@ -1653,7 +1661,7 @@ export function assertCreationInvariants(character){
  }
  if(c.completed[14]&&c.values.mysteriesCreationVersion===2){
   if((character.kind??'PC')==='PC'&&!c.values.graceProof)throw Error('Dokončená postava nemá Grace d20');
-  if((character.kind??'PC')==='PC'&&creationPsycheCount(h.folk,h.ageGroup)!==null&&!c.values.psycheProof)throw Error('Dokončená hráčská postava nemá Psyche d20');
+  if((character.kind??'PC')==='PC'&&creationPsycheCount(h.folk,h.ageGroup)!==null&&!c.values.psycheProof&&!legacyStartingPsyche(character))throw Error('Dokončená hráčská postava nemá Psyche d20');
  }
  if(h.divineGrace&&!c.values.graceProof)throw Error('Grace bez fyzického d20 důkazu');
  if(c.values.graceProof){
@@ -1685,7 +1693,7 @@ export function assertCreationInvariants(character){
   if(JSON.stringify(r)!==JSON.stringify(c.values.arcaneResearchProof)||JSON.stringify(h.startingArcaneResearch)!==JSON.stringify(r))throw Error('Změněný výpočet počátečních Arcane Research Points');
  }
  if(c.values.folkSkillProof){
-  const r=folkSkillsFromDice(h.folk,c.values.folkSkillProof.rolls);
+  const r=folkSkillsFromDice(inheritedFolk(character),c.values.folkSkillProof.rolls);
   const e=c.auditEvents.filter(x=>x.type==='folk-skill-dice').at(-1);
   if(JSON.stringify(r)!==JSON.stringify(c.values.folkSkillProof)||JSON.stringify(c.skillDP['Folk Skills']??{})!==JSON.stringify(r.skills)||!e||JSON.stringify(e.rolls)!==JSON.stringify(r.rolls))throw Error('Změněné fyzické Folk d10 důkazy');
  }
@@ -1699,7 +1707,7 @@ export function assertCreationInvariants(character){
    if(String(c.values.regionRoll??'').trim())throw Error('Neplatná vědomá volba Realm bez fyzického hodu');
    return realmFromRegionSelection(c.values.birthRegion,c.values.birthplace,c.values.nativeLanguageRoll,c.values.regionSubRoll,c.values.nativeLanguageChoice,c.values.regionDialectRoll,c.values.regionDialectChoice,c.values.regionAzeriDialectChoice,c.values.regionCommunityChoice,c.values.regionTribeRoll);
   })():realmFromRegionRoll(c.values.birthRegion,c.values.regionRoll,c.values.nativeLanguageRoll,c.values.regionSubRoll,c.values.nativeLanguageChoice,c.values.regionDialectRoll,c.values.regionDialectChoice,c.values.regionAzeriDialectChoice,c.values.regionCommunityChoice,c.values.regionTribeRoll);
-  if(!legacyTribalRegionNeedsReview(character)&&(JSON.stringify(r)!==JSON.stringify(c.values.regionProof)||h.birthplace!==r.realm||h.society!==r.society||h.nativeLanguage!==r.nativeLanguage||JSON.stringify(h.regionalLanguages)!==JSON.stringify(r.regionalLanguages)||h.pantheon!==r.pantheon||h.harnTribe!==(r.region==='Hârn'?r.tribe:undefined)||h.alticTribe!==(r.region==='Áltôr'?r.tribe:undefined)))throw Error('Nesoulad doložené Region tabulky');
+  if(!legacyTribalRegionNeedsReview(character)&&(JSON.stringify(r)!==JSON.stringify(c.values.regionProof)||h.birthplace!==r.realm||(h.society!==r.society&&!(h.folk==='Ænarin'&&h.society==='Sináin'&&c.values.society==='Sináin'))||h.nativeLanguage!==r.nativeLanguage||JSON.stringify(h.regionalLanguages)!==JSON.stringify(r.regionalLanguages)||h.pantheon!==r.pantheon||h.harnTribe!==(r.region==='Hârn'?r.tribe:undefined)||h.alticTribe!==(r.region==='Áltôr'?r.tribe:undefined)))throw Error('Nesoulad doložené Region tabulky');
  }
  if(c.values.regionProof?.subsistence&&c.values.subsistence!==c.values.regionProof.subsistence)throw Error('Nesoulad kmenové obživy s HMK str. 29 / Appendix I');
  if(c.values.regionProof?.region==='Dalkésh'&&c.completed[11]&&h.familyOccupation&&character.occupation!==h.familyOccupation&&!(h.familyOccupation==='Weaponcrafter'&&['Weaponcrafter (Armourer)','Weaponcrafter (Bowyer)'].includes(character.occupation))&&!(h.familyOccupation==='Man-at-arms (Archer)'&&['Man-at-arms (Archer)','Man-at-arms (Archer, Slings)'].includes(character.occupation))&&!(h.familyOccupation==='Man-at-arms (Cavalry)'&&(character.occupation==='Man-at-arms (Cavalry, Melee)'||/^Man-at-arms \(Cavalry, Missile: (?:Archery|Slings|Throwing)\)$/.test(character.occupation))))throw Error('Dalkésh: Occupation musí odpovídat Parent Occupation (p.417)');
@@ -1745,7 +1753,7 @@ export function assertCreationInvariants(character){
  }
  if(c.values.wealthProof){
   const v=c.values.wealthProof,estr=String(h.estrangement??'').split(' ')[0];
-  const test=evaluateWealthDice({estrangement:estr,ageGroup:h.ageGroup,folk:h.folk,occupation:character.occupation,
+  const test=evaluateWealthDice({estrangement:estr,ageGroup:h.ageGroup,folk:inheritedFolk(character),occupation:character.occupation,
    parentDie:v.parentDie,occupationDie:v.occupationDie,familyRolls:v.familyRolls,occupationRolls:v.occupationRolls,advantage:v.advantage,socialClass:h.socialClass});
   const e=c.auditEvents.filter(x=>x.type==='wealth-dice').at(-1);
   if(JSON.stringify(test)!==JSON.stringify(v)||test.wealth!==h.wealth||h.coinsPence!==test.coinsPence||h.possessionsBudgetPence!==test.possessionsPence||h.lifestyle!==test.lifestyle||!e||JSON.stringify(e.familyRolls)!==JSON.stringify(v.familyRolls)||JSON.stringify(e.occupationRolls)!==JSON.stringify(v.occupationRolls)||e.wealth!==v.wealth)throw Error('Změněný fyzický Wealth důkaz');
@@ -1833,7 +1841,7 @@ export function assertCreationInvariants(character){
    throw Error('Nesoulad uložených kostek a atributu '+name);
  }
  if(c.voiceProof){
-  const proof=evaluateVoiceDice({folk:h.folk,dice:c.voiceProof.rolls});
+  const proof=evaluateVoiceDice({folk:inheritedFolk(character),dice:c.voiceProof.rolls});
   const last=c.auditEvents.filter(e=>e.type==='voice-dice').at(-1);
   if(!last||JSON.stringify(last.rolls)!==JSON.stringify(proof.rolls)||
     JSON.stringify(c.voiceProof)!==JSON.stringify(proof)||last.score!==proof.score||h.attributes?.voi!==proof.score)
@@ -1852,7 +1860,7 @@ export function assertCreationInvariants(character){
   const result=veteranRoundsProof(character,c.values.veteranRoundProof,skillDefinition,SKILL_STAGES,{complete:!!c.completed[12],priorPoints:name=>priorSkillDevelopment(character,name,'Veteran Skills')});
   if(JSON.stringify(result)!==JSON.stringify(c.skillDP['Veteran Skills']??{}))throw Error('Veteran: změněný zdroj DP ve dvou kolech');
  }
- if(c.completed[12]&&c.values.veteranRoundsMode==='yes'&&veteranRoundCount(h.folk,h.ageGroup)>0&&!c.values.veteranRoundProof)throw Error('Veteran: chybí doklad samostatných kol');
+ if(c.completed[12]&&c.values.veteranRoundsMode==='yes'&&veteranRoundCount(inheritedFolk(character),h.ageGroup)>0&&!c.values.veteranRoundProof)throw Error('Veteran: chybí doklad samostatných kol');
  for(const [stage,allocations] of Object.entries(c.skillDP)){
   if(!SKILL_STAGES.includes(stage)||!allocations||typeof allocations!=='object'||Array.isArray(allocations))throw Error('Neplatná etapa Skill DP');
   const sum=Object.values(allocations).reduce((n,x)=>n+Number(x),0);
@@ -1878,7 +1886,7 @@ export function assertCreationInvariants(character){
   if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&!validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence),allocations))throw Error('Family DP přesahují sdílený profesní limit');
   if(['Background Skills','Optional Skills'].includes(stage)&&sum>5)throw Error('Neplatný součet pěti DP');
   if(stage==='Veteran Skills'){
-   const budget=['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
+   const budget=['Kúzhai','Sinái'].includes(inheritedFolk(character))||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
    if(sum>budget)throw Error('Neplatný Veteran DP rozpočet');
   }
   if(stage==='Sunsign Skills'){
@@ -1892,7 +1900,7 @@ export function assertCreationInvariants(character){
  if(c.completed[12]){
   if(c.values.familyAuto==='yes'&&Object.values(c.skillDP['Family Skills']??{}).reduce((n,x)=>n+x,0)!==5)throw Error('Chybí 5 Family DP');
   if(['Background Skills','Optional Skills'].some(g=>Object.values(c.skillDP[g]??{}).reduce((n,x)=>n+x,0)!==5))throw Error('Chybějících 5 Background/Optional DP');
-  const available=['Kúzhai','Sinái'].includes(h.folk)||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
+  const available=['Kúzhai','Sinái'].includes(inheritedFolk(character))||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
   if(Object.values(c.skillDP['Veteran Skills']??{}).reduce((n,x)=>n+x,0)!==available)throw Error('Neúplné Veteran DP');
   for(const {group,value} of c.values.sunsignProof.dp){
    const allocated=SKILL_DEFINITIONS.filter(d=>d.group===group).reduce((n,d)=>n+(c.skillDP['Sunsign Skills']?.[d.name]??0),0);
