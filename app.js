@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.233';
+const APP_VERSION='94.234';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9618,13 +9618,35 @@ function fieldCampaignWeather(clock,area){
  return {sourceId:shifted?.id??base.id,temperature,precipitation:words.kind,wind:wind?windDescription(wind):'',
   windSourceId:wind?.sourceId??null,windUntil:wind?.until??null};
 }
+const agricultureActivities=Object.freeze({
+ 'Pěstování a péče o plodiny':['Plodina nebo pole','Např. ozimá pšenice na Dolním poli','Průběh nebo výsledek práce'],
+ 'Pastviny, sady a les':['Pastvina, sad nebo lesní část usedlosti','Např. pastvina u potoka','Průběh péče nebo výsledek práce'],
+ 'Posouzení půdy':['Pozemek nebo půda','Např. zamokřená horní louka','Zjištění o kvalitě pozemku'],
+ 'Posouzení vybavení':['Zemědělské vybavení','Např. dřevěný pluh','Zjištění o stavu nebo kvalitě vybavení'],
+ 'Odhad hodnoty úrody':['Oceňovaná úroda','Např. sklizený ječmen','Odhad hodnoty úrody a jeho zdůvodnění']
+});
+function fieldCraftFormRoll(form,skill){
+ const actor=character(selected),die=form.elements.namedItem('d100');
+ const ml=actor&&availableMasteries(actor).find(row=>row.name===skill)?.ml;
+ if(!ml||!die.value||!die.validity.valid)return null;
+ return fieldCraftRoll({ml,penalty:combatFatigueTotals(persistentStateOf(actor)).total,
+  d100:die.valueAsNumber,origin:die.dataset.generated===die.value?'cryptographic-software-die':'manual'});
+}
+function refreshAgricultureForm(form){
+ if(!form||form.dataset.projectReadOnly==='yes')return;
+ const activity=form.elements.namedItem('activity').value;
+ const [subject,example,note]=agricultureActivities[activity];
+ form.querySelector('[data-agriculture-subject]').textContent=subject;
+ form.elements.namedItem('subject').placeholder=example;
+ form.querySelector('[data-agriculture-note]').textContent=note;
+ const result=fieldCraftFormRoll(form,'Agriculture');
+ form.querySelector('[data-agriculture-outcome]').textContent=result?
+  'EML '+result.eml+' · d100 ('+result.d100+') · '+result.sl:'';
+ form.querySelector('button[type=submit]').disabled=!result;
+}
 function refreshFieldForecast(form){
  if(!form||form.dataset.projectReadOnly==='yes')return;
- const actor=character(selected),roll=form.elements.namedItem('d100');
- const skill=form.elements.namedItem('skill').value;
- const ml=actor&&availableMasteries(actor).find(row=>row.name===skill)?.ml;
- const level=ml&&roll.value&&roll.validity.valid?fieldCraftRoll({ml,penalty:combatFatigueTotals(persistentStateOf(actor)).total,
-  d100:roll.valueAsNumber,origin:'manual'}).sl:null;
+ const level=fieldCraftFormRoll(form,form.elements.namedItem('skill').value)?.sl;
  const watches=form.querySelector('[data-forecast-watches]'),readings=form.querySelector('[data-forecast-readings]');
  watches.hidden=watches.disabled=level!=='CS';
  readings.hidden=readings.disabled=!level||level==='CF';
@@ -9677,8 +9699,11 @@ function fieldCraftPanel(actor,clock,discipline){
  if(discipline==='Agriculture')procedures=[work('farm','Práce na hospodářství (HMK str. 64)',
   projectResourcesHTML('Agriculture pokrývá pěstování, péči o pastviny, sady a lesní část usedlosti i odhad kvality půdy, vybavení nebo úrody. Pravidla na této straně neurčují univerzální dobu práce ani tabulku výnosu.')+
   '<p>Typická výměra v akrech: '+Object.entries(AGRICULTURE_ACRES).map(([name,value])=>esc(name)+' '+value).join(' · ')+'</p>'+
-  (masteries.has('Agriculture')?form('farm',select('activity','Úkon',['Pěstování a péče o plodiny','Pastviny, sady a les','Posouzení půdy','Posouzení vybavení','Odhad hodnoty úrody'])+
-   subject('Pole nebo předmět zkoumání')+test+observation('Výsledek práce nebo zjištění'),'Uložit práci'):'<p>Vyžaduje Agriculture.</p>')),forecast];
+  (masteries.has('Agriculture')?form('farm',select('activity','Úkon',list(agricultureActivities))+
+   '<label><span data-agriculture-subject>Plodina nebo pole</span><input name="subject" required maxlength="100"></label>'+
+   test+'<output data-agriculture-outcome role="status" aria-live="polite"></output>'+
+   '<label><span data-agriculture-note>Průběh nebo výsledek práce</span><textarea name="note" maxlength="500"></textarea></label>',
+   'Uložit úkon Agriculture'):'<p>Vyžaduje Agriculture.</p><button type="button" disabled>Uložit úkon Agriculture</button>')),forecast];
  if(discipline==='Perfumery')procedures=[
   work('batch','Příprava parfému, mýdla, oleje nebo kadidla (HMK str. 82)',
    projectResourcesHTML('Bylinné a minerální přísady. Náklady činí 80 % ceníkové ceny. Bylinné přísady se řeší v Herblore u běžných bylinných výrobků.')+
@@ -9819,12 +9844,18 @@ document.addEventListener('submit',event=>{
     body='SV '+rolled.sv+' · '+result.thresholds.map(row=>row.phase+' '+row.days+' d').join(' · ');
     break;
    }
-   case 'farm':
+   case 'farm':{
+    const activity=value('activity');
+    if(!Object.hasOwn(agricultureActivities,activity))throw Error('Vyberte úkon Agriculture.');
+    result=fieldCraftRoll(roll);
+    body='EML '+result.eml+' · d100 ('+result.d100+') · '+result.sl+(input.note.trim()?' · '+input.note.trim():'');
+    break;
+   }
    case 'forensics':
     result=fieldCraftRoll(roll);
-    if(task==='forensics'&&result.sl==='CF'&&input.note.trim())throw Error('Při CF nelze zapsat nález z ohledání.');
+    if(result.sl==='CF'&&input.note.trim())throw Error('Při CF nelze zapsat nález z ohledání.');
     body='EML '+result.eml+' · d100 ('+result.d100+') · '+result.sl+
-     (task==='forensics'?' · '+WEATHER_DETAIL[result.sl]:' · '+value('activity'))+(input.note.trim()?' · '+input.note.trim():'');
+     ' · '+WEATHER_DETAIL[result.sl]+(input.note.trim()?' · '+input.note.trim():'');
     break;
    case 'forecast':{
     const level=fieldCraftRoll(roll).sl;
@@ -9875,8 +9906,9 @@ document.addEventListener('submit',event=>{
     else live.quantity-=result.quantity;
    }
    data.journal.push({id,calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,createdAt,
-    title:discipline+' · '+(task==='forecast'?'Předpověď · ':task==='wind'?'Regionální vítr · ':'')+input.subject.trim(),
+    title:discipline+' · '+(task==='farm'?value('activity')+' · ':task==='forecast'?'Předpověď · ':task==='wind'?'Regionální vítr · ':'')+input.subject.trim(),
     body,calendarFieldCraft:{discipline,task,result,subject:input.subject.trim(),
+     ...(task==='farm'?{activity:value('activity'),note:input.note.trim()}:{}),
      ...(repairTargetId?{targetId:repairTargetId}:{}),...(cash?{cash}:{}),...(inventoryOutput||soldItem?{inventoryId:(inventoryOutput??soldItem).id}:{}),
      ...(['repair-finish','repair-cancel'].includes(task)?{startId:value('startId')}:{}),...(task==='wind'?{area:input.subject.trim()}:{}),
      ...(weatherSource?{weatherSourceId:weatherSource.sourceId,windSourceId:weatherSource.windSourceId}:{})}});
@@ -9972,7 +10004,10 @@ document.addEventListener('click',event=>{
  const input=button.form.elements.namedItem(button.dataset.timberDie);
  input.value=String(secureAutoDie(Number(button.dataset.faces)));
  input.dataset.generated=input.value;
- if(input.form.matches('[data-field-craft="forecast"]')&&input.name==='d100')refreshFieldForecast(input.form);
+ if(input.name==='d100'){
+  if(input.form.matches('[data-field-craft="forecast"]'))refreshFieldForecast(input.form);
+  if(input.form.matches('[data-field-craft="farm"]'))refreshAgricultureForm(input.form);
+ }
  input.focus();
 },true);
 document.addEventListener('input',event=>{
@@ -9980,6 +10015,8 @@ document.addEventListener('input',event=>{
  if(field.matches?.('[data-timbercraft] input[type="number"],[data-field-craft] input[type="number"]'))delete field.dataset.generated;
  if(field.matches?.('[data-field-craft="forecast"] [name="d100"],[data-field-craft="forecast"] [name="skill"]'))
   refreshFieldForecast(field.form);
+ if(field.matches?.('[data-field-craft="farm"] [name="d100"],[data-field-craft="farm"] [name="activity"]'))
+  refreshAgricultureForm(field.form);
 },true);
 document.addEventListener('submit',event=>{
  const form=event.target;
@@ -15505,6 +15542,7 @@ function render(){
  scheduleStableAutoMigration93861();
  decorateTimeEpisodeExclusiveLock(app);
  for(const form of app.querySelectorAll('[data-field-craft="forecast"]'))refreshFieldForecast(form);
+ for(const form of app.querySelectorAll('[data-field-craft="farm"]'))refreshAgricultureForm(form);
  decorateProjectDrafts(app);
  chatUI.remount();
 }
