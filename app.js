@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.228';
+const APP_VERSION='94.229';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -4177,9 +4177,12 @@ const projectRuleSteps={
  brewing:['Vyberte nápoj a zahajte várku podle její doby práce a požadavků na vybavení.',
   'V termínu výroby použijte Brewing Success Value. U vhodných bylin použijte příslušný postup Herblore.',
   'Vpravo sledujte zrání. Po jeho skončení dokončete várku a zkontrolujte výsledek.'],
- cookery:['Určete počet strávníků, suroviny a pomůcky.',
-  'Po uplynutí doby přípravy otevřete Cookery Success Value u projektu vpravo.',
-  'Podle výsledku zkontrolujte kvalitu připraveného jídla.'],
+ cookery:['Pojmenujte jídlo a zadejte počet strávníků. Připravte suroviny a pomůcky.',
+  'Po uplynutí doby přípravy otevřete hod Cookery u rozpracovaného jídla.',
+  'U hotového jídla zapište podávání a strávníky, pokud řešíte vliv na Persuasion nebo nevolnost.'],
+ woodworking:['Vyberte dřevěný výrobek a pojmenujte zakázku. Náhled ukáže cenu materiálu a dobu práce.',
+  'Po uplynutí doby práce otevřete hod Woodworking v Kalendáři nebo na kartě zakázky.',
+  'Na dokončené zakázce zkontrolujte kvalitu podle výsledku Success Value.'],
  breadBaking:['Zadejte doloženou dobu přípravy a pečení. Doba ani výtěžnost samotného chleba nejsou pevně dané.',
   'Po uplynutí této doby proveďte Cookery Success Value. Výsledek kvality najdete u projektu vpravo.'],
  milling:['Zadejte počet domácností, které mlýn obsluhuje.',
@@ -5844,7 +5847,7 @@ function readingRegistrationHTML(actor){
  const language=WRITING_LANGUAGES.find(name=>availableMasteries(actor).some(skill=>skill.name===name))||WRITING_LANGUAGES[0];
  return `<details><summary>Zapsat nalezenou nebo získanou předlohu</summary>
  <form class="hsk-form-grid" data-script-reading="register">
-  <label>Název předlohy<input name="bookName" maxlength="120" required></label>
+  <label>Název předlohy<input name="bookName" maxlength="120" required placeholder="Např. Kronika opatství"></label>
   <label>Druh předlohy<select name="bookFormat"><option value="missive">Dopis</option><option value="text">Text</option><option value="cipher">Šifra</option></select></label>
   <label>Jazyk předlohy<select name="bookLanguage">${WRITING_LANGUAGES.map(name=>`<option ${name===language?'selected':''}>${esc(name)}</option>`).join('')}</select></label>
   <label>Písmo předlohy<select name="bookScript">${writingScripts(language).map(name=>`<option>${esc(name)}</option>`).join('')}</select></label>
@@ -6370,13 +6373,45 @@ function timedProjectResourcesHTML(kind){
  };
  return projectResourcesHTML(descriptions[kind]||'Pracoviště, nástroje a materiál pro zvolený výrobek.');
 }
+const timedProjectNameFields={
+ engineering:['Název návrhu','Návrh malé pevnosti'],
+ writing:['Název písemnosti','Dopis správci panství'],
+ drawing:['Název kresby','Mapa okolí mlýna'],
+ milling:['Název mlýna','Mlýn u brodu'],
+ breadBaking:['Název várky chleba','Žitné bochníky pro hostinec'],
+ cookery:['Název jídla','Zeleninová polévka pro družinu'],
+ brewing:['Označení várky','Jarní várka medoviny'],
+ jewelcraft:['Název šperku','Stříbrný prsten s perlou'],
+ ceramics:['Název keramické zakázky','Sada glazovaných misek'],
+ glassworking:['Název sklářské zakázky','Vitráž do kaple'],
+ woodworking:['Název truhlářské zakázky','Vyřezávaná truhla'],
+ hideworking:['Název koženého výrobku','Kožená cestovní brašna'],
+ textilecraft:['Název textilního výrobku','Vlněná přikrývka'],
+ metalcraft:['Název kovového výrobku','Sada podkov pro stáj'],
+ mineralogy:['Označení várky','Várka nádob s páleným vápnem'],
+ lockcraft:['Název zámku nebo mechanismu','Zámek na truhlu'],
+ fletching:['Název zakázky','Sada šípů s husím peřím'],
+ slingcraft:['Název zakázky','Prak s koženým lůžkem'],
+ missileMetalcraft:['Název zakázky','Sada olověných střel do praku'],
+ weaponcraft:['Název zakázky','Zakázka pro hradní posádku'],
+ weaponWoodwork:['Název zakázky','Jasanová hůl'],
+ weaponMetalwork:['Název zakázky','Zakázka pro hradní stráž'],
+ weaponTextile:['Název sítě','Síť pro lovce'],
+ weaponHidework:['Název biče','Pletený kožený bič'],
+ armourTextile:['Název zakázky','Prošívaný kabátec'],
+ armourHide:['Název zakázky','Kožený kabátec'],
+ armourWeaponcraft:['Název zakázky','Kroužková košile']
+};
+const writingScopeLabels={missive:'Krátký dopis',tract:'Traktát',treatise:'Pojednání',disquisition:'Rozprava'};
 function timedSkillProjectsPanel591(actor,{kind=null,clock=data.campaignClock}={}){
  if(!clock)return '<section class="hsk-timed-project-591"><p>Časované projekty vyžadují aktivní kampaň s kalendářem.</p></section>';
  const now=clock.minute,pending=(data.campaignClock?pendingSkillProjects591(actor.id):[]).filter(j=>!kind||j.calendarSkillProjectStart591.kind===kind);
+ const [nameLabel,nameExample]=timedProjectNameFields[kind]??['Název projektu',''];
+ const scopeLabel=({engineering:'Typ stavby nebo zařízení',writing:'Rozsah písemnosti',brewing:'Druh nápoje'})[kind]??'Výrobek';
  return `<section class="hsk-timed-project-591 hsk-critical-next"><h3>Časované projekty · ${esc(TIMED_SKILL_LABELS_600[kind]||'HMK')}</h3><p class="hsk-project-classification">Patří do <strong>Success Value</strong>. Vlevo se zakládá projekt a sleduje herní čas; vpravo se v běžném panelu <strong>Success Value</strong> provede jeho původní d100. Následné Design d10 / Insight d10 mají navazující doklady, nikoli druhý SV hod.</p>
  <p>Nejdříve potvrď skutečný začátek projektu v kalendáři. Případné zkrácení práce se použije pouze tam, kde to pravidla výslovně stanovují; žádný čas se nekrátí odhadem. Hod před splatností není přípustný. Celodenní termín se zpřístupní od počátku cílového herního dne; hodinová práce je přesná na minutu. Splatný projekt zůstává otevřený až do potvrzeného výsledku. Běžný Skill Test mimo projekt není blokován.</p>
  <form data-hmk-project-start-591 ${kind==='jewelcraft'?'data-jewelcraft-work':kind==='brewing'?'data-brew-start':kind==='writing'?'data-writing-spread':''} class="hsk-form-grid"><label>Činnost<select name="kind">${MILLING_PROJECTS[kind]?`<option value="${kind}">${esc(MILLING_PROJECTS[kind].label)}</option>`:kind==='writing'?'<option value="writing">Writing Routine · HMK 132</option>':kind==='drawing'?'<option value="drawing">Drawing · HMK 69</option>':kind==='cookery'?'<option value="cookery">Cookery · HMK 68</option>':kind==='glassworking'?'<option value="glassworking">Glassworking · HMK 73</option>':isWorkshopCraft(kind)?`<option value="${kind}">${esc(TIMED_SKILL_LABELS_600[kind])}</option>`:kind==='jewelcraft'?'<option value="jewelcraft">Jewelcraft · HMK 76</option>':kind==='woodworking'?'<option value="woodworking">Woodworking · HMK 91</option>':CRAFT_WORK_600[kind]?`<option value="${esc(kind)}">${esc(CRAFT_LABELS_600[kind])}</option>`:'<option value="engineering">Engineering Design · HMK 70</option>'}</select></label>
- <label>Konkrétní dílo / předmět práce<input name="projectName" required minlength="2" maxlength="120" placeholder="Např. návrh malé pevnosti"></label>
+ <label>${esc(nameLabel)}<input name="projectName" required minlength="2" maxlength="120" placeholder="${nameExample?esc('Např. '+nameExample):''}"></label>
  ${kind==='drawing'?'<label>Plocha v ft²<input name="scope" type="number" step="any" value="1" required></label>':
    kind==='jewelcraft'?`<fieldset><legend>Výroba šperku</legend>
     <label>Materiál<select name="material">${Object.entries(JEWELLERY_D_PER_OZ).map(([name,n])=>`<option value="${esc(name)}">${esc(name)} · ${n} d/oz</option>`).join('')}</select></label>
@@ -6392,7 +6427,7 @@ function timedSkillProjectsPanel591(actor,{kind=null,clock=data.campaignClock}={
    kind==='milling'?'<label>Počet domácností obsluhovaných mlýnem<input name="scope" type="number" min="1" max="100000" step="1" value="20" required></label>':
    kind==='breadBaking'?'<label>Doložená doba přípravy a pečení v herních minutách<input name="scope" type="number" min="1" max="1000000" step="1" required></label>':
    kind==='cookery'?'<label>Počet strávníků<input name="scope" type="number" min="1" step="1" value="5" required></label>':
-   `<label>${isWorkshopCraft(kind)||kind==='ceramics'||kind==='mineralogy'?'Výrobek':'Rozsah nebo stavba'}<select name="scope" required>${Object.entries(ENGINEERING_DESIGN_DAYS).map(([name,days])=>`<option value="${esc(name)}">${esc(name)} · ${days} dnů</option>`).join('')}</select></label>`}
+   `<label>${esc(scopeLabel)}<select name="scope" required>${Object.entries(ENGINEERING_DESIGN_DAYS).map(([name,days])=>`<option value="${esc(name)}">${esc(name)} · ${days} dnů</option>`).join('')}</select></label>`}
  ${isWorkshopCraft(kind)?fletchingStartFields996(actor,kind):timedProjectResourcesHTML(kind)}
  ${kind==='ceramics'||kind==='mineralogy'?`<label>${kind==='ceramics'?'Počet kusů':'Počet nádob ve várce'}<input name="craftQuantity" type="number" min="1" max="${kind==='ceramics'?CERAMICS_BATCH_LIMIT:MINERALOGY_BATCH_LIMIT}" step="1" value="1" required></label>
  <p class="tiny">${kind==='ceramics'?'Všechny kusy se vyrábějí souběžně. Každý kus má samostatný hod kvality.':'Várka trvá jeden den a má jeden společný Mineralogy SV. Náklady rostou podle počtu nádob.'}</p>`:''}
@@ -6433,10 +6468,10 @@ function decorateTimedSkillProject591(root){
   const update=()=>{
    const rewriteScope=refreshWritingPlan992(create);
    const isText=create.elements.namedItem('writingIntent')?.value==='text';
-   const labels=isWorkshopCraft(kind.value)?Object.entries(FLETCHING_ITEMS).filter(([key,item])=>workshopCraftItem(kind.value,key)).map(([key,item])=>[key,item.name+' · '+item.costD+' d · '+(item.months?item.months+' měs.':item.hours+' h')]):kind.value==='writing'?Object.entries(WRITING_WORK_MINUTES_591).filter(([key])=>!isText||key!=='missive').map(([key,minutes])=>[key,minutes===10?'10 minut':minutes/1440+' dní']):CRAFT_WORK_600[kind.value]?Object.entries(CRAFT_WORK_600[kind.value]).map(([key,item])=>[key,`${item.name} · náklad ${item.costD} d · ${craftDurationText600(item)}${item.agingDice?` práce · zrání ${item.agingBaseDays?item.agingBaseDays+' + ':''}${item.agingDice}d${item.agingFaces} dní`:''}`]):TIMED_CRAFT_ITEMS_599[kind.value]?Object.entries(TIMED_CRAFT_ITEMS_599[kind.value]).map(([key,item])=>[key,`${item.name}${item.decorative?' [d]':''} · ${item.priceD} d · ${timedSkillBaseMinutes591(kind.value,key)/60} h`]):Object.entries(ENGINEERING_DESIGN_DAYS).map(([key,days])=>[key,days+' dní']);
+   const labels=isWorkshopCraft(kind.value)?Object.entries(FLETCHING_ITEMS).filter(([key,item])=>workshopCraftItem(kind.value,key)).map(([key,item])=>[key,item.name+' · '+item.costD+' d · '+(item.months?item.months+' měs.':item.hours+' h')]):kind.value==='writing'?Object.entries(WRITING_WORK_MINUTES_591).filter(([key])=>!isText||key!=='missive').map(([key,minutes])=>[key,writingScopeLabels[key]+' · '+(minutes===10?'10 minut':minutes/1440+' dní')]):CRAFT_WORK_600[kind.value]?Object.entries(CRAFT_WORK_600[kind.value]).map(([key,item])=>[key,`${item.name} · náklad ${item.costD} d · ${craftDurationText600(item)}${item.agingDice?` práce · zrání ${item.agingBaseDays?item.agingBaseDays+' + ':''}${item.agingDice}d${item.agingFaces} dní`:''}`]):TIMED_CRAFT_ITEMS_599[kind.value]?Object.entries(TIMED_CRAFT_ITEMS_599[kind.value]).map(([key,item])=>[key,`${item.name}${item.decorative?' · dekorativní':''} · ${item.priceD} d · ${timedSkillBaseMinutes591(kind.value,key)/60} h`]):Object.entries(ENGINEERING_DESIGN_DAYS).map(([key,days])=>[key,key+' · '+days+' dní']);
    const last=scope.value;
    if(scope.tagName==='SELECT'){
-    scope.innerHTML=labels.map(([key,description])=>`<option value="${esc(key)}">${isWorkshopCraft(kind.value)||['ceramics','mineralogy'].includes(kind.value)?'':esc(key)+' · '}${esc(description)}</option>`).join('');
+    scope.innerHTML=labels.map(([key,description])=>`<option value="${esc(key)}">${esc(description)}</option>`).join('');
     if(rewriteScope||labels.some(x=>x[0]===last))scope.value=rewriteScope||last;
     if(kind.value==='writing')scope.disabled=!!rewriteScope;
    }
@@ -6615,7 +6650,7 @@ function constructionPanel(actor,clock=data.campaignClock){
  return `<section class="panel hsk-critical-next"><h3>Construction · HMK 70, 78, 91</h3>
   <form data-construction-project="start" class="hsk-form-grid">
    <label>Typ stavby<select name="structure">${structures}</select></label>
-   <label>Název stavby<input name="projectName" required minlength="2" maxlength="120"></label>
+   <label>Název stavby<input name="projectName" required minlength="2" maxlength="120" placeholder="Např. Mlýn u brodu"></label>
    <label data-construction-design-label>Návrh pro tuto stavbu<select name="designId"><option value="">Vyberte dokončený Engineering Design</option>${designOptions}</select></label>
    <label data-construction-master-label>Zapojený mistr<select name="masterId"><option value="">Vyberte mistra</option>${masterOptions}</select></label>
    <label>Skupiny dělníků (počet, ML)<textarea name="groups" rows="3" placeholder="20, 68" required></textarea></label>
@@ -6722,7 +6757,7 @@ function shipwrightPanel(actor,clock=data.campaignClock){
  return `<section class="panel hsk-critical-next"><h3>Shipwright · stavba plavidel · HMK 84</h3>
  ${(masterML>0||activeSheetSection==='projects')?`<form data-shipwright-project="start" class="hsk-form-grid">
   <label>Typ plavidla<select name="vessel">${vessels}</select></label>
-  <label>Název plavidla<input name="projectName" required minlength="2" maxlength="120"></label>
+  <label>Název plavidla<input name="projectName" required minlength="2" maxlength="120" placeholder="Např. Převozní člun"></label>
   <label>Domovský region mistra nebo kvalifikace z loděnice<select name="shipRegion" required><option value="">Vyberte</option>${regions}</select></label>
   <label>Domácí styl mistra<select name="homeStyle" required>
    <option value="">Vyberte</option><option value="carvel">Carvel</option><option value="clinker">Clinker</option></select></label>
@@ -9154,7 +9189,7 @@ function characterProjectRows(actor,kinds,agenda){
   const roll=result?.calendarSkillProjectSV591?(result.skillTestProof?.a||result.skillTestProof?.result):null;
   const craftResult=unusableBrewing?'Nepoužitelná várka.':
    roll&&kind==='ceramics'?ceramicsQuality(roll.sv).quality:
-   roll&&kind==='glassworking'?(roll.sv<=0?'Nepoužitelný výrobek':successValueTier(roll.sv).label):
+   roll&&['glassworking','woodworking'].includes(kind)?(roll.sv<=0?'Nepoužitelný výrobek':successValueTier(roll.sv).label):
    roll&&kind==='cookery'?cookeryResultSummary(roll.sv):
    roll&&kind==='jewelcraft'&&timed.jewelcraft994?jewelcraftResultSummary(timed.jewelcraft994,roll.sv):
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
