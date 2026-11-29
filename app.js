@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.238';
+const APP_VERSION='94.239';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -4227,6 +4227,18 @@ document.addEventListener('change',event=>{
 });
 const projectDraftCancelHTML='<button type="button" class="secondary" data-project-draft-cancel disabled>Zrušit přípravu</button>';
 const projectDraftForms=new WeakSet();
+function arrangeProjectActions(root){
+ for(const form of root.querySelectorAll('.hmk-project-page form')){
+  const submit=form.querySelector(':scope > button[type="submit"]');
+  if(!submit)continue;
+  const actions=document.createElement('div');
+  actions.className='hmk-project-actions';
+  submit.before(actions);
+  const cancel=form.querySelector(':scope > [data-project-draft-cancel]');
+  actions.append(submit);
+  if(cancel)actions.append(cancel);
+ }
+}
 function decorateProjectDrafts(root){
  for(const button of root.querySelectorAll('[data-project-draft-cancel]')){
   const form=button.form;
@@ -8960,7 +8972,7 @@ function projectQualificationStatus(lookup,requirements=[]){
   label:requirement.label,rows:(requirement.skills??[requirement]).map(lookup)
  }));
  return {blocked:groups.some(({rows})=>rows.length&&!rows.some(row=>!row.missingML&&!row.missingDP)),
-  html:groups.length?`<div class="hmk-specialty-facts" aria-label="Požadavky na dovednosti">${groups.map(({label,rows})=>
+  html:groups.length?`<div class="hmk-specialty-facts hmk-project-qualifications" aria-label="Požadavky na dovednosti">${groups.map(({label,rows})=>
    `<div>${label?`<p><strong>${esc(label)}</strong></p>`:''}${rows.map(row=>{
     const missing=[row.missingML?`${row.missingML} ML`:'',row.missingDP?`${row.missingDP} DP`:'']
      .filter(Boolean).join(' a ');
@@ -9266,9 +9278,11 @@ function characterProjectRows(actor,kinds,agenda){
    <p><strong>${cancelled?'Zrušeno':open?'Rozpracováno':'Uzavřeno'}</strong> · zahájeno ${esc(medicalFullMoment(row.campaignMinute))}</p>
    ${cancelled?`<p>Zrušeno ${esc(medicalFullMoment(cancelled.campaignMinute))}</p>`:(faerieTiming||timing)}
    ${kind==='metalcraft'&&timed.craftItemName?`<p>${esc(timed.craftItemName)} · výrobní náklad ${esc(timed.craftItemCostD.toLocaleString('cs-CZ'))} d</p>`:''}
-   ${summary?`<p>${esc(summary)}</p>`:''}${craftResult?`<p>${esc(craftResult)}</p>`:''}${timed?.mineralogyQuantity?`<p>${timed.mineralogyQuantity} ks · materiál ${timed.craftItemCostD} d</p>`:''}${roll&&MILLING_PROJECTS[kind]?`<p>${esc(result.body.split('\n').at(-1))}</p>`:''}${next}${open?projectCancelButton(row):cancelled?`<button type="button" class="secondary" data-project-remove="${esc(row.id)}">Odstranit z přehledu</button>`:''}
-   ${kind==='cookery'&&roll?cookeryMealHTML(actor,row,result,clock,journal):''}
-   ${item?`<button type="button" class="secondary" data-character-project-item="${esc(item.id)}">Zobrazit výrobek · ${esc(slotLabel(item.slot))}</button>`:''}</article>`;
+   ${summary?`<p>${esc(summary)}</p>`:''}${craftResult?`<p>${esc(craftResult)}</p>`:''}${timed?.mineralogyQuantity?`<p>${timed.mineralogyQuantity} ks · materiál ${timed.craftItemCostD} d</p>`:''}${roll&&MILLING_PROJECTS[kind]?`<p>${esc(result.body.split('\n').at(-1))}</p>`:''}${kind==='cookery'&&roll?cookeryMealHTML(actor,row,result,clock,journal):''}
+   ${next||open||cancelled||item?`<div class="hmk-project-actions">${next}
+    ${open?projectCancelButton(row):cancelled?`<button type="button" class="secondary" data-project-remove="${esc(row.id)}">Odstranit z přehledu</button>`:''}
+    ${item?`<button type="button" class="secondary" data-character-project-item="${esc(item.id)}">Zobrazit výrobek · ${esc(slotLabel(item.slot))}</button>`:''}
+   </div>`:''}</article>`;
  }).join('');
 }
 document.addEventListener('click',event=>{
@@ -15698,6 +15712,7 @@ function render(){
  for(const form of app.querySelectorAll('[data-field-craft="batch"],[data-field-craft="sale"]'))refreshPerfumeryForm(form);
  for(const form of app.querySelectorAll('[data-field-craft="preserve"],[data-field-craft="forensics"],[data-field-craft="repair-plan"]'))
   refreshEmbalmingForm(form);
+ arrangeProjectActions(app);
  decorateProjectDrafts(app);
  chatUI.remount();
 }
