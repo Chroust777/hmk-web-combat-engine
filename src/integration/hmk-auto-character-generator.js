@@ -9,7 +9,7 @@ import {arcaneTalentFromPhysical} from './hmk-arcane-talent.js';
 import {matchingPreliminaryClassRoll,chooseMatchingTrial} from './hmk-occupation-target-planner.js?v=94.218';
 import {parentOccupationFromRoll as verifyParentSelection} from './hmk-parent-occupation-tables.js';
 import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js?v=94.217';
-import {folkFromDie,ageFromDie,skillDefinition} from './hmk-character-creation.js?v=94.220';
+import {folkFromDie,ageFromDie,skillDefinition} from './hmk-character-creation.js?v=94.221';
 import {OCCUPATIONS,priestReligionOf,familyOccupationProfile,wealthDiceCounts} from './hmk-creation-tables.js';
 import {SCRIPTS} from './hmk-skill-instances.js';
 import {regionHarnTribeDieRequired,regionSubDieRequired,regionDialectDieRequired,regionFromD1000,classFromRoll,tribalFreeOccupation} from './hmk-creation-tables.js';

@@ -7,9 +7,9 @@ import {gmLanguageProof} from './hmk-gm-bonus-language.js?v=94.217';
 import {veteranRoundCount,veteranRoundsProof} from './hmk-veteran-rounds.js?v=94.217';
 import {arcaneTalentFromPhysical,parentInvokerTalentFromPhysical} from './hmk-arcane-talent.js';
 import {creationChoicesFromPhysicalDice,mergeCreationChoices} from './hmk-creation-roll-choices.js?v=94.217';
-import {eligibleAges,eligibleRealms,eligibleSocietiesForRealm,eligibleParentClasses,eligibleFamilyOccupationNames,eligibleOccupations,occupationMatchesParent,eligibleSkills,eligibleBackgrounds} from './hmk-creation-eligibility.js?v=94.220';
+import {eligibleAges,eligibleRealms,eligibleSocietiesForRealm,eligibleParentClasses,eligibleFamilyOccupationNames,eligibleOccupations,occupationMatchesParent,eligibleSkills,eligibleBackgrounds} from './hmk-creation-eligibility.js?v=94.221';
 import {parentOccupationFromRoll,parentTitleFromBackground} from './hmk-parent-occupation-tables.js';
-import {SCRIPTS,canonicalLanguage,languageChoices,religionChoices,validInstance,parseInstance,instanceKey,nativeLanguageDP,nativeRitualDP,foreignLanguageBoost,occupationalSpecializations,parseOccupationDistribution,nativeRitualGrants} from './hmk-skill-instances.js?v=94.220';
+import {SCRIPTS,canonicalLanguage,languageChoices,religionChoices,validInstance,parseInstance,instanceKey,nativeLanguageDP,nativeRitualDP,foreignLanguageBoost,occupationalSpecializations,parseOccupationDistribution,nativeRitualGrants,usesNativeInheritance,usesKarejiaNativeTriad} from './hmk-skill-instances.js?v=94.221';
 import {creationPsycheCount,creationPsycheFromPhysical} from './hmk-creation-psyche.js?v=94.217';
 import {divineAspectFromChoice} from './hmk-creation-divine-aspects.js';
 import {validateStartingSpiritPowers,validateShamanTradition} from './hmk-creation-spirit-powers.js';
@@ -1108,9 +1108,12 @@ export function applyCreationPatch(character,patch){
     delete c.completed[12];c.status='in-progress';
    }
    const stage=SKILL_STAGES[c.skillStage];
+   if(stage==='Folk Skills'&&['Sidhé','Ænarin'].includes(h.folk)&&usesNativeInheritance(character))
+    c.values.nativeProficienciesVersion=2;
+   const withNativeChoices={...clone,hmk:{...h,creation:c}};
    // HMK pp.40,45–49: physical evidence and native skills are not
    // optional GM modes. A genuine GM choice (bonus language DP) remains.
-   if(stage==='Folk Skills'&&nativeLanguageDP(clone)>0&&c.values.nativeSkillsMode!=='yes')
+   if(stage==='Folk Skills'&&nativeLanguageDP(withNativeChoices)>0&&c.values.nativeSkillsMode!=='yes')
     throw Error('Native Language DP podle p.47 jsou povinné, nelze je vypnout');
    if(stage==='Folk Skills'&&['Kúzhai','Sinái'].includes(inheritedFolk(clone))&&c.values.folkAuto!=='yes')
     throw Error('Folk Skills vyžadují fyzické d10 (p.45), GM režim není náhradou');
@@ -1125,11 +1128,11 @@ export function applyCreationPatch(character,patch){
    if((changed('familyScriptChoice')||changed('familySecondScriptChoice')||changed('familyThirdScriptChoice'))&&stage==='Family Skills'){
     delete c.completed[12];c.status='in-progress';
    }
-   if(h.birthRegion==='Karéjia'&&h.folk==='Human'&&c.values.nativeSkillsMode==='no')throw Error('Karéjia p.419: tři rodné Ritualy jsou povinné, nelze je vypnout');
-   if(c.values.nativeSkillsMode==='yes')nativeRitualGrants(clone,c.values,{strict:patch.advance&&stage==='Folk Skills'});
+   if(usesKarejiaNativeTriad(withNativeChoices)&&c.values.nativeSkillsMode==='no')throw Error('Karéjia p.419: tři rodné Ritualy jsou povinné, nelze je vypnout');
+   if(c.values.nativeSkillsMode==='yes')nativeRitualGrants(withNativeChoices,c.values,{strict:patch.advance&&stage==='Folk Skills'});
    // Even when nativeSkillsMode is disabled for a legacy record, never accept
    // fabricated religion keys or a duplicated Karéjian triad.
-   if(c.values.nativeRitualChoice||c.values.nativeRitualChoice2||c.values.nativeRitualChoice3)nativeRitualGrants(clone,c.values,{strict:false});
+   if(c.values.nativeRitualChoice||c.values.nativeRitualChoice2||c.values.nativeRitualChoice3)nativeRitualGrants(withNativeChoices,c.values,{strict:false});
    if(stage==='Arcane Talent Skills'&&patch.arcaneTalentDice){
     const input=patch.arcaneTalentDice;
     const proof=arcaneProofForCharacter({...clone,hmk:{...h,creation:c}},input);
@@ -1562,7 +1565,7 @@ export function assertCreationInvariants(character){
   }
  }
  if(c.values.nativeSkillsMode!==undefined&&!['yes','no'].includes(c.values.nativeSkillsMode))throw Error('Neplatný režim Native Language/Ritual');
- if(h.birthRegion==='Karéjia'&&h.folk==='Human'&&c.completed[12]&&c.values.nativeSkillsMode!=='yes')throw Error('Karéjia p.419: rodné Ritualy nesmějí být vypnuté');
+ if(usesKarejiaNativeTriad(character)&&c.completed[12]&&c.values.nativeSkillsMode!=='yes')throw Error('Karéjia p.419: rodné Ritualy nesmějí být vypnuté');
  if(c.values.nativeSkillsMode==='yes')nativeRitualGrants(character,c.values,{strict:!!c.completed[12]});
  if([c.values.nativeRitualChoice,c.values.nativeRitualChoice2,c.values.nativeRitualChoice3].filter(Boolean).some(n=>!religionChoices(character).includes(n)))throw Error('Nedoložený Ritual pro tento Pantheon');
  if(new Set([c.values.nativeRitualChoice,c.values.nativeRitualChoice2,c.values.nativeRitualChoice3].filter(Boolean)).size!==[c.values.nativeRitualChoice,c.values.nativeRitualChoice2,c.values.nativeRitualChoice3].filter(Boolean).length)throw Error('Karéjia: tři Ritualy musejí být různé');

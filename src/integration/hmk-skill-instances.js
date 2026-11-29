@@ -83,12 +83,24 @@ export function religionChoices(character){
  const names=(PANTHEON_ALIASES[p]??p).split('|');
  return [...new Set(names.flatMap(name=>RITUAL_PANTHEONS[name]??[]))];
 }
+// HMK p.20 inheritance applies to new native allocations. Keep recorded
+// allocations from older profiles readable even when their counts differ.
+export function usesNativeInheritance(character){
+ const c=character?.hmk?.creation;
+ return c?.values?.nativeProficienciesVersion===2||
+  (!c?.completed?.[12]&&c?.values?.nativeSkillsMode!=='yes');
+}
+export function usesKarejiaNativeTriad(character){
+ const h=character?.hmk;
+ return h?.birthRegion==='Karéjia'&&
+  (h.folk==='Human'||h.folk==='Ænarin'&&usesNativeInheritance(character));
+}
 /** Strictly the native *Ritual* grants (p.47, Karéjia p.419).
  * Incomplete selections are rejected at stage completion; no arbitrary
  * religion is selected for the user. */
 export function nativeRitualGrants(character,values={}, {strict=false}={}){
- const h=character?.hmk??{},available=religionChoices(character);
- const karejia=h.birthRegion==='Karéjia'&&h.folk==='Human';
+ const available=religionChoices(character);
+ const karejia=usesKarejiaNativeTriad(character);
  const fields=karejia?['nativeRitualChoice','nativeRitualChoice2','nativeRitualChoice3']:['nativeRitualChoice'];
  if(strict&&!karejia&&(values.nativeRitualChoice2||values.nativeRitualChoice3))throw Error('Další rodné Ritualy jsou povoleny jen v Karéjii (p.419)');
  const choices=fields.map(field=>String(values[field]??'').trim());
@@ -119,7 +131,7 @@ export function validInstance(character,key){const x=parseInstance(key);return !
  )):x.type==='Script'?SCRIPTS.includes(x.name):x.type==='Talent'?TALENT_NAMES.includes(x.name)&&!!character?.hmk?.creation?.values?.arcaneTalentProof?.generated?.includes(x.name):religionChoices(character).includes(x.name));}
 export function nativeLanguageDP(character){
  const h=character?.hmk??{};if(!h.nativeLanguage||!h.socialClass)return 0;
- if(['Kúzhai','Sinái'].includes(h.folk)||['Priestly','Noble','Valpalen'].includes(h.socialClass)||['Scholar','Scribe'].includes(h.familyOccupation))return 5;
+ if(['Kúzhai','Sinái'].includes(h.folk)||(h.folk==='Sidhé'&&usesNativeInheritance(character))||['Priestly','Noble','Valpalen'].includes(h.socialClass)||['Scholar','Scribe'].includes(h.familyOccupation))return 5;
  if(h.socialClass==='Guilded'&&['Alchemist','Astrologer','Herald','Lexigrapher','Litigant','Mercantyler','Physician','Runemaster','Shèk-Pvâr'].includes(h.familyOccupation))return 5;
  return 4;
 }
@@ -127,7 +139,7 @@ export function nativeRitualDP(character){
  const h=character?.hmk??{};
  if(['Malákta','Nâdi'].includes(h.folk))return 0;
  if(h.folk==='Kúzhai')return 2;
- if(h.folk==='Sinái')return 3;
+ if(h.folk==='Sinái'||h.folk==='Sidhé'&&usesNativeInheritance(character))return 3;
  // p.343: the SM2 exception applies to TRIBAL Émhlè, not to
  // every native Émhlèn speaker in a different society.
  if(isTribalEmhle(character))return 2;
