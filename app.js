@@ -20,7 +20,7 @@ import {CONSTRUCTION_STRUCTURES,formatConstructionWork,constructionPlan,construc
 import {armourWorkItem} from './src/integration/hmk-making-armour.js?v=94.012';
 import {FLETCHING_ITEMS,isWorkshopCraft,workshopCraftItem,WORKSHOP_CRAFT_PROJECTS,fletchingPlan,fletchingDue,fletchingNeeds,fletchingOutcome,validFletchingProof,weaponWorkshopTN} from './src/integration/hmk-fletching-work.js?v=94.012';
 import {JEWELLERY_D_PER_OZ,GEM_D,jewelcraftWork994} from './src/integration/hmk-jewelcraft-work.js?v=93.994';
-import {READING_CONDITION_RULES,readingCondition,readingSource,externalReadingSource,resolveReading,readingStars,readingComprehension,settleReading,settleReflection,readingRows,readingStages,readingCanStart,knownReadingInsights,validateReadingJournal,assertReadingAppendOnly} from './src/integration/hmk-script-reading.js?v=94.006';
+import {READING_CONDITION_RULES,readingCondition,readingSource,externalReadingSource,resolveReading,readingStars,readingComprehension,settleReading,settleReflection,readingRows,readingStages,readingCanStart,previousReadingAttempt,knownReadingInsights,validateReadingJournal,assertReadingAppendOnly} from './src/integration/hmk-script-reading.js?v=94.225';
 import {copySource,resolveScriptCopy,copyStars,copySettlement,copyRecords,findCopyStages,copyRetryAllowed,validateScriptCopies,assertScriptCopiesAppendOnly} from './src/integration/hmk-script-copy.js?v=94.006';
 import {WRITING_LANGUAGES,writingScripts,WRITING_PAGES,writingPageSpread,writingVariation,writingPlannedMinutes,writingIsText,validWritingPlan,writingFixedSubject,writingRollSkills,rewriteBaseline,rewriteAllowed,resolveAuthoredScribing} from './src/integration/hmk-scribing-work.js?v=94.006';
 import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury} from './src/rules/healing.js';
@@ -246,7 +246,7 @@ import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from '.
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.204';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.224';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.225';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.224';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.225';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.224';
+const APP_VERSION='94.225';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -5865,7 +5865,7 @@ function readingHTML994(actor,{preview=false}={}){
  const active=rows.filter(row=>row.calendarScriptReading.stage==='start'&&!readingStages(rows,row).done)
   .map(row=>sources.find(x=>x.id===row.calendarScriptReading.sourceId)?.originalId);
  const eligible=preview?sources:sources.filter(source=>masteries.has(source.language)&&masteries.has(source.script)&&
-  !active.includes(source.originalId)&&readingCanStart(rows,source,masteries.get(source.language)));
+  !active.includes(source.originalId)&&readingCanStart(rows,source,masteries.get(source.language),projectJournal()));
  const numOptions=n=>Array.from({length:n+1},(_,i)=>`<option value="${i}">${i} ★</option>`).join('');
  return `<section class="hsk-timed-project-591" aria-label="Reading"><h3>Reading · HMK 83, 132</h3>
  ${readingRegistrationHTML(actor)}
@@ -5894,7 +5894,7 @@ function readingHTML994(actor,{preview=false}={}){
    let context=null,problem='';
    try{context=readingContext994(actor,source);}catch(error){problem=error.message;}
    const can=!!context&&now>=earliest&&masteries.has(source.language)&&masteries.has(source.script)&&
-    readingCanStart(rows.filter(x=>x!==row),source,masteries.get(source.language));
+    readingCanStart(rows.filter(x=>x!==row),source,masteries.get(source.language),p.workId===undefined?null:projectJournal());
    return `<form class="hsk-form-grid" data-script-reading="test" data-reading-count="${can&&!context.forcedCF?1:0}">
    ${title}${hidden}<p>${esc(problem||('Hod nejdříve '+displayCampaignMinute(earliest)))}</p>
    <button type="submit" ${can?'':'disabled'}>Uložit hod čtení</button><output role="status"></output></form>`;
@@ -6006,7 +6006,7 @@ document.addEventListener('submit',event=>{
    if(!languageML||!scriptML)throw Error('Čtenář musí znát jazyk a písmo.');
    readingContext994(actor,source);
    const conditionChoice=source.external?source.condition:value('condition'),conditionRoll=rolls[0]??null;
-   Object.assign(proof,{sourceId:source.id,languageML,pages:Number(value('pages')),conditionChoice,conditionRoll,condition:readingCondition(conditionChoice,conditionRoll),conditionRules:READING_CONDITION_RULES,
+   Object.assign(proof,{sourceId:source.id,workId:source.originalId,languageML,pages:Number(value('pages')),conditionChoice,conditionRoll,condition:readingCondition(conditionChoice,conditionRoll),conditionRules:READING_CONDITION_RULES,
     ...(source.purpose==='cipher'?{hasCipherKey:value('cipherKey')==='yes'}:{})});
   }else if(stage==='test'){
    const input={languageML,scriptML,...readingContext994(actor,source),roll:rolls[0]??null};
@@ -8961,9 +8961,9 @@ function refreshProjectTextSource(form){
  const scriptML=lookup(projectSkill(source.script)).currentML;
  const languageML=lookup(projectSkill(source.language)).currentML;
  const rows=readingRows(journal,cid,actor.id);
- const work=copy?copyRecords(journal,cid,actor.id):rows;
- const earlier=work.findLast(row=>(copy?row.calendarScriptCopy:row.calendarScriptReading)?.stage==='start'&&
-  (copy?row.calendarScriptCopy:row.calendarScriptReading).sourceId===source.id);
+ const earlier=copy?copyRecords(journal,cid,actor.id).findLast(row=>
+  row.calendarScriptCopy.stage==='start'&&row.calendarScriptCopy.sourceId===source.id):
+  previousReadingAttempt(rows,source,journal);
  const tested=earlier&&(copy?findCopyStages(journal,earlier):readingStages(rows,earlier)).test;
  const minimumScript=copy&&tested?Math.max(1,tested.calendarScriptCopy.input.scriptML+10):1;
  const minimumLanguage=!copy&&tested?tested.calendarScriptReading.input.languageML+10:1;
@@ -8971,7 +8971,7 @@ function refreshProjectTextSource(form){
   [projectSkill(source.language),projectSkill(source.script,minimumScript)]:minimumScript>1?[projectSkill(source.script,minimumScript)]:[])]:
   [projectSkill(source.language,minimumLanguage),projectSkill(source.script)];
  const available=copy?copyRetryAllowed(journal,cid,actor.id,id,scriptML):
-  readingCanStart(rows,source,languageML)&&!rows.some(row=>row.calendarScriptReading.stage==='start'&&
+  readingCanStart(rows,source,languageML,journal)&&!rows.some(row=>row.calendarScriptReading.stage==='start'&&
    !readingStages(rows,row).done&&readingSource(journal,row.calendarScriptReading.sourceId,cid)?.originalId===source.originalId);
  refreshProjectActionRequirements(form,[{actor,skills:requirements}],{blocked:!available});
 }
@@ -10171,7 +10171,7 @@ document.addEventListener('click',event=>{
  const kind=button.dataset.characterProjectOpen,source=button.dataset.projectSource;
  const disciplines=characterProjectDisciplines(actor);
  const project=disciplines.flatMap(item=>item.projects??[]).find(item=>item.kind===kind);
- if(!project||projectQualificationStatus(projectQualifications(actor),[projectSkill(project.skill)]).blocked)return;
+ if(!project||kind!=='writing'&&projectQualificationStatus(projectQualifications(actor),[projectSkill(project.skill)]).blocked)return;
  const dest=kind==='animal'?'stable':'skills';
  if(dest==='stable'&&!verifiedLivestock(data,campaignKey(clock)).some(animal=>animal.ownerId===selected&&!stableBurden(data,campaignKey(clock),animal).exit))return alert('Postava nemá v kampani aktivní zvíře.');
  characterProjectReturn={view:dest,actorId:selected,campaignId:campaignKey(clock),source};
@@ -25805,8 +25805,10 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
   form=byHidden('form[data-skill-short-fall-first]')||byHidden('form[data-climbing-fall-form]')||byHidden('form[data-climbing-short-fall]');
   break;
  case 'skill-injury':form=byHidden('form[data-skill-fishing-gear]')||byHidden('form[data-skill-physical-impact]');break;
+ case 'writing-quality':
  case 'writing-retry':
-  selected=actor.id;view='skills';activeSkillTab='value';skillSVChoice595={actorId:actor.id,kind:'timed',value:'writing'};render();
+  skillCompletion93928=null;
+  selected=actor.id;view='skills';activeSkillTab='value';skillSVChoice595={actorId:actor.id,kind:'timed',value:'writing',projectId:sourceId};render();
   form=document.getElementById('skill-value-form');
   choose(form,'timedProjectId',sourceId);
   if(form?.elements.namedItem('timedProjectId')?.value!==sourceId){form=null;break;}
@@ -25931,7 +25933,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    kind==='injury-mishap'?(form.querySelector('input[name="roll"]:not([type="hidden"])')||form.querySelector('button[type="submit"]')):
    kind==='bleeding'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="physicianRoll"]:not([type="hidden"]),select[name="healerId"],input[name="strengthRoll"]')||form.querySelector('button[type="submit"]')):
    ['aural-recovery','possession-interval','possession-recovery'].includes(kind)?form.elements.namedItem('die'):
-   kind==='writing-retry'?form.elements.namedItem('rollA'):
+   ['writing-quality','writing-retry'].includes(kind)?form.elements.namedItem('rollA'):
    kind==='shipwright-project'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="timePct"]')||form.querySelector('button[type="submit"]')):
    ['faeriecraft-project','engineering-project'].includes(kind)?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name=rollA]:not([disabled])')||form.querySelector('button[type=submit]')):
    kind==='construction-project'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled])')||form.querySelector('button[type="submit"]')):
@@ -25945,7 +25947,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
   // Calendar/Travel rule links must land on the REAL original input and
   // visibly mark it, not merely open a whole module without a target.
-  if(['skill-fall','swimming-aftermath','asphyxia','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
+  if(['skill-fall','swimming-aftermath','asphyxia','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-quality','writing-retry','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
    for(const old of document.querySelectorAll('.hmk-medical-required-target'))old.classList.remove('hmk-medical-required-target');
    if(!rollInput.matches('[data-hmk-chain-value-93918]')&&
      !(weatherOnsetTarget===rollInput&&rollInput.closest('label')?.classList.contains('hmk-simple-current-93915')))
