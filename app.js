@@ -27,7 +27,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.223';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.231';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.230';
+const APP_VERSION='94.231';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -4225,7 +4225,25 @@ document.addEventListener('change',event=>{
   }
  }
 });
-const projectDraftCancelHTML='<button type="button" class="secondary" data-project-draft-cancel>Zrušit přípravu</button>';
+const projectDraftCancelHTML='<button type="button" class="secondary" data-project-draft-cancel disabled>Zrušit přípravu</button>';
+const projectDraftForms=new WeakSet();
+function decorateProjectDrafts(root){
+ for(const button of root.querySelectorAll('[data-project-draft-cancel]')){
+  const form=button.form;
+  if(!form||projectDraftForms.has(form)||form.dataset.projectReadOnly==='yes')continue;
+  projectDraftForms.add(form);
+  const readValue=field=>{
+   if(field.matches('input[type=checkbox],input[type=radio]'))return field.checked;
+   if(field.matches('select[multiple]'))return JSON.stringify(Array.from(field.selectedOptions,option=>option.value));
+   return field.validity.badInput?null:field.value.trim();
+  };
+  const fields=Array.from(form.querySelectorAll('input,select,textarea'));
+  const initialValues=fields.map(readValue);
+  const refresh=()=>{button.disabled=!fields.some((field,index)=>readValue(field)!==initialValues[index]);};
+  // Some dice controls update the form without dispatching input or change.
+  for(const event of ['input','change','click','reset'])form.addEventListener(event,()=>setTimeout(refresh,0),true);
+ }
+}
 const projectFieldRequirements={
  fishing:'Podle techniky háček a šňůra, oštěp, síť nebo holé ruce. Technika se zaznamená v původním Fishing testu (HMK 70–71).',
  trapping:'Oka či pasti a území pro práci. Dobrovolný Secondary Modifier je Woodworking nebo Metalcraft (HMK 85).',
@@ -5859,7 +5877,7 @@ function readingRegistrationHTML(actor){
   <label data-reading-subject hidden>Předmětová dovednost<select name="bookSubject" disabled><option value="">Bez Insight</option>${skills.map(name=>`<option>${esc(name)}</option>`).join('')}</select></label>
   <label data-reading-insight hidden>Počet hvězd Insight<input name="bookInsight" type="number" min="0" max="5" value="0" disabled required></label>
   ${readingConditionField()}<input type="hidden" name="readingDice">
-  <button type="submit">Přidat do předloh kampaně</button><output role="status"></output>
+  <button type="submit">Přidat do předloh kampaně</button>${projectDraftCancelHTML}<output role="status"></output>
  </form></details>`;
 }
 function readingHTML994(actor,{preview=false}={}){
@@ -9247,8 +9265,11 @@ function characterProjectRows(actor,kinds,agenda){
 document.addEventListener('click',event=>{
  const draft=event.target.closest?.('[data-project-draft-cancel]');
  if(draft){
+  if(draft.disabled)return;
   const form=draft.form;
   form?.reset();
+  const elixir=form?.querySelector('[data-alchemy-elixir-picker][name="elixirName"]');
+  if(elixir&&view==='sheet')alchemyElixirSelections.set(selected,elixir.value);
   const details=draft.closest('.hmk-project-create');
   if(details)details.open=false;
   render();
@@ -9607,7 +9628,8 @@ function fieldCraftPanel(actor,clock,discipline){
   '<button type="button" class="secondary" data-timber-die="'+name+'" data-faces="'+sides+'">Hodit d'+sides+'</button>';
  const subject=label=>'<label>'+label+'<input name="subject" required maxlength="100"></label>';
  const observation=label=>'<label>'+label+'<textarea name="note" maxlength="500"></textarea></label>';
- const form=(task,html,button)=>'<form data-field-craft="'+task+'">'+html+'<button type="submit">'+button+'</button></form>';
+ const form=(task,html,button)=>'<form data-field-craft="'+task+'">'+html+'<button type="submit">'+button+'</button>'+
+  (task==='repair-finish'||task==='repair-cancel'?'':projectDraftCancelHTML)+'</form>';
  const work=(id,label,html)=>({id,label,html});
  const test=die('d100','Hlavní hod d100',100);
  const masteries=new Set(availableMasteries(actor).filter(row=>row.ml>0).map(row=>row.name));
@@ -9834,7 +9856,8 @@ function timbercraftPanel(actor,clock){
  const cid=campaignKey(clock),journal=data.journal;
  const members=calendarMemberIds(clock,data.characters);
  const options=members.map(member=>'<option value="'+esc(member.id)+'" '+(member.id===actor.id?'selected':'')+'>'+esc(member.name)+'</option>').join('');
- const attach=(action,body,id='')=>'<form data-timbercraft="'+action+'"><input type="hidden" name="startId" value="'+esc(id)+'">'+body+'</form>';
+ const attach=(action,body,id='')=>'<form data-timbercraft="'+action+'"><input type="hidden" name="startId" value="'+esc(id)+'">'+body+
+  (['start','lore','plan'].includes(action)?projectDraftCancelHTML:'')+'</form>';
  const dice=(name,label,faces)=>'<label>'+label+'<input type="number" name="'+name+'" min="1" max="'+faces+'" required></label>'+
   '<button type="button" class="secondary" data-timber-die="'+name+'" data-faces="'+faces+'">Hodit d'+faces+'</button>';
  const species=Object.keys(TIMBER_SPECIES).map(name=>'<option>'+esc(name)+'</option>').join('');
@@ -15418,6 +15441,7 @@ function render(){
  initializeTimeEpisodeForm(app.querySelector('#hmk-time-episode-form'));
  scheduleStableAutoMigration93861();
  decorateTimeEpisodeExclusiveLock(app);
+ decorateProjectDrafts(app);
  chatUI.remount();
 }
 // Follow-up panels may appear after a skill proof is appended without a full render.

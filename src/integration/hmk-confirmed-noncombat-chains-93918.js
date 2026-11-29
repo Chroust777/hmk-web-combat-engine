@@ -445,6 +445,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
   submit.before(wrapper);
   if(kind==='ambientEnergy')wrapper.after(form.querySelector('[data-ambient-manifestation]'));
   const accepted=new Map();let generated=null;
+  const projectDraft=!!form.querySelector('[data-project-draft-cancel]');
   const neutralStart=kind.startsWith('energy')||kind.startsWith('ivashu')||kind==='ambientEnergy'||kind.startsWith('view')||kind.startsWith('medium');
   const mustHaveSteps=kind==='frost'||kind==='bloodComplete';
   const comaHR=kind==='shock'?form.elements.namedItem('immersionComaHR'):null;
@@ -502,9 +503,9 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
    }
    wrapper.hidden=!steps.length;
    wrapper.classList.toggle('hmk-chain-complete-93918',done);
-   wrapper.classList.toggle('hmk-chain-idle-93918',neutralStart&&!accepted.size&&!input.value);
+   wrapper.classList.toggle('hmk-chain-idle-93918',projectDraft||(neutralStart&&!accepted.size&&!input.value));
    const position=next?steps.findIndex(x=>x.key===next.key):steps.length;
-   prompt.textContent=waitHR?'ČERVENÝ AKTIVNÍ KROK · Nejprve určete počáteční Coma HR podle rozhodnutí GM.':next?(neutralStart?'':'ČERVENÝ AKTIVNÍ KROK ')+(position+1)+'/'+steps.length+
+   prompt.textContent=projectDraft&&next?next.label:waitHR?'ČERVENÝ AKTIVNÍ KROK · Nejprve určete počáteční Coma HR podle rozhodnutí GM.':next?(neutralStart?'':'ČERVENÝ AKTIVNÍ KROK ')+(position+1)+'/'+steps.length+
     ' · '+next.label+(neutralStart?'':' · potvrďte každou kostku samostatně.'):
     'Všechny právě požadované kostky jsou jednotlivě potvrzeny.';
    input.max=String(next?.faces||100);input.disabled=!next;gen.disabled=!next;
@@ -512,7 +513,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
    reset.hidden=!accepted.size;submit.disabled=!done||missingTechnique||(mustHaveSteps&&!steps.length)||submit.dataset.hmkExternalDisabled93918==='yes';
    receipt.textContent=accepted.size?'Potvrzené skutečné hody: '+steps.filter(x=>accepted.has(x.key)).map(x=>
     x.label+' = '+accepted.get(x.key).value+' ('+(accepted.get(x.key).origin==='software'?'generátor':'ručně')+')').join('; '):
-    'Žádný hod zatím nebyl potvrzen.';
+    projectDraft?'':'Žádný hod zatím nebyl potvrzen.';
    if(done){input.value='';generated=null;}
   }
   function clear(){accepted.clear();generated=null;input.value='';syncUnderlying();repaint();}
@@ -552,7 +553,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
    }
    if(!step&&!(kind==='fishing'&&value(form,'conditionsMode')==='gm'&&!value(form,'gmCondition')))return;
    event.preventDefault();event.stopImmediatePropagation();
-   receipt.textContent='Uložení zablokováno: '+(step?'nejprve jednotlivě potvrďte červený hod '+step.label+'.':
+   receipt.textContent='Uložení zablokováno: '+(step?'nejprve jednotlivě potvrďte '+(projectDraft?'hod ':'červený hod ')+step.label+'.':
     'GM musí zvolit skutečné Fishing Conditions.');
    if(step)input.focus({preventScroll:true});
   };
