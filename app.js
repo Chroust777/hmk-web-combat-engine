@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.231';
+const APP_VERSION='94.232';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9852,6 +9852,10 @@ document.addEventListener('submit',event=>{
  }catch(error){uiAlert(error.message);}
 },true);
 
+function timberHarvestSummary(proof){
+ return proof.quantity+' ks · '+proof.volume+' vol · '+proof.weightLb+' lb · velkoobchod '+
+  proof.wholesalePence+' d · maloobchod '+proof.retailPence+' d';
+}
 function timbercraftPanel(actor,clock){
  const cid=campaignKey(clock),journal=data.journal;
  const members=calendarMemberIds(clock,data.characters);
@@ -9872,6 +9876,7 @@ function timbercraftPanel(actor,clock){
    '<label>Předmět zkoumání nebo výsadby<input name="label" required maxlength="100"></label>'+
    dice('d100','Timbercraft d100',100)+'<label>Zjištění nebo provedená práce<textarea name="note" maxlength="500"></textarea></label>'+
    '<button type="submit">Zapsat výsledek Timbercraft</button>');
+ const inventory=activeRationInventory();
  const active=journal.filter(row=>row.calendarCampaignId===cid&&row.characterId===actor.id&&row.calendarTimbercraft?.stage==='start').reverse().map(row=>{
   const state=timberWork(journal,cid,row.id),{tree}=state.start;
   const header='<h4>'+esc(state.start.label)+' · '+esc(tree.species)+'</h4><p>Průměr '+tree.diameter+
@@ -9887,10 +9892,24 @@ function timbercraftPanel(actor,clock){
   let action='';
   if(pending){
    action=projectRemainingHTML(TIMBER_PHASES[pending.phase],pending.dueMinute,clock.minute);
-   if(clock.minute>=pending.dueMinute)action+=attach('round',pending.workers.map((workerId,i)=>
-    '<fieldset><legend>'+esc(character(workerId)?.name??'Pracovník')+'</legend>'+dice('d100-'+i,'Hlavní hod d100',100)+
-    (pending.phase==='felling'?dice('end-'+i,'Endurance SR d10',10)+'<label>Osobní únava, jen pokud ENC nelze určit<input name="pf-'+i+'" type="number" min="5" max="1000" step="5"></label>':'')+'</fieldset>'
-   ).join('')+'<button type="submit">Uložit výsledky intervalu</button>',row.id);
+   if(clock.minute>=pending.dueMinute){
+    const workerFields=pending.workers.map((workerId,i)=>{
+     const worker=character(workerId);
+     const ml=worker&&availableMasteries(worker).find(skill=>skill.name==='Timbercraft')?.ml;
+     let fields=dice('d100-'+i,ml?'Timbercraft SV · d100':'Strength SV · d100 (výsledek −4, nejméně 1)',100);
+     if(pending.phase==='felling'){
+      const endurance=worker?.hmk?.attributes?.end;
+      const tn=Number.isFinite(endurance)?' · TN '+Math.floor(endurance/2):'';
+      const load=resolveCombatantLoad({character:worker,inventory});
+      fields+=dice('end-'+i,'Endurance SR · d10'+tn,10);
+      fields+=load.encReady?'<p>Osobní únava z výbavy (PF) '+load.personalFatiguePerPeriod+
+       ' · úspěch v Endurance ji sníží o 5.</p>':
+       '<label>Doložená osobní únava (PF)<input name="pf-'+i+'" type="number" min="5" max="1000" step="5" required></label>';
+     }
+     return '<fieldset><legend>'+esc(worker?.name??'Pracovník')+'</legend>'+fields+'</fieldset>';
+    });
+    action+=attach('round',workerFields.join('')+'<button type="submit">Uložit výsledky intervalu</button>',row.id);
+   }
   }else if(!state.closed){
    const phases=Object.entries(TIMBER_PHASES).filter(([id])=>!state.completed.has(id)&&(id==='felling'||state.completed.has('felling')))
     .map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('');
@@ -9899,14 +9918,15 @@ function timbercraftPanel(actor,clock){
     (state.completed.has('felling')?'<label>Kolik pracovníků se vejde ke kmeni (2–6)<input name="limit" type="number" min="2" max="6" value="2" required></label>':'<p>Kácet mohou nejvýše dva pracovníci.</p>')+
     '<button type="submit">Zahájit 10 minut práce</button>',row.id);
   }
-  const harvested=journal.find(entry=>entry.calendarCampaignId===cid&&entry.calendarTimbercraft?.stage==='harvest'&&entry.calendarTimbercraft.startId===row.id);
-  if(harvested)action+='<p>'+esc(harvested.body)+'</p>';
+  const harvested=journal.find(entry=>entry.calendarCampaignId===cid&&entry.calendarTimbercraft?.stage==='harvest'&&entry.calendarTimbercraft.startId===row.id)?.calendarTimbercraft;
+  if(harvested)action+='<p>Klády převzaty do inventáře · '+timberHarvestSummary(harvested)+'</p>';
   else if(state.completed.has('bucking'))action+=attach('harvest',
    '<label>Počet klád<input type="number" name="quantity" min="1" max="10000" required></label>'+
    '<label>Celkový doložený objem ve vol<input type="number" name="volume" min="0.001" max="10000" step="any" required></label>'+
    '<label>Celková doložená hmotnost v lb<input type="number" name="weightLb" min="0.001" max="1000000" step="any" required></label>'+
    '<button type="submit">Převzít klády do inventáře</button>',row.id);
   if(!state.closed)action+=attach('cancel','<button type="submit" class="secondary">Ukončit práci se stromem</button>',row.id);
+  else if(state.completed.size!==3)action+='<p>Práce se stromem ukončena.</p>';
   return '<article class="hc-event" data-project-calendar-record="'+esc(row.id)+'">'+header+'<ul>'+phases+'</ul>'+action+rounds+'</article>';
  });
  const notes=journal.filter(row=>row.calendarCampaignId===cid&&row.characterId===actor.id&&row.calendarTimberLore).reverse().map(row=>
@@ -9986,11 +10006,18 @@ document.addEventListener('submit',event=>{
    proof=cancelTimberWork(args);
   }else return;
   const eventId=uuid();
-  const body=stage==='round'?proof.rolls.map(roll=>members.get(roll.workerId).name+' '+roll.sl+' · d100 ('+roll.d100+') · SV '+roll.sv+
+  const treeLabel=proof.label??timberWork(journal,campaignId,startId).start.label;
+  const phase=TIMBER_PHASES[proof.phase];
+  const actionTitle={start:'Založení práce',plan:phase+' · zahájení intervalu',round:phase+' · výsledek intervalu',
+   cancel:'Ukončení práce',harvest:'Převzetí klád'}[stage];
+  const body=stage==='round'?proof.rolls.map(roll=>members.get(roll.workerId).name+' · '+
+   (roll.timberML?'Timbercraft':'Strength')+' '+roll.sl+' · d100 ('+roll.d100+') · SV '+roll.sv+
    (roll.tn===null?'':' · Endurance d10 ('+roll.enduranceDie+') proti '+roll.tn+' · Weariness +'+roll.weariness)).join(' / ')+
-   ' · celkem '+proof.total+' SV'+(proof.complete?' · dokončeno':''):
-   stage==='plan'?'10 minut práce · '+TIMBER_PHASES[proof.phase]:stage==='cancel'?'Práce ukončena.':
-   stage==='harvest'?proof.quantity+' ks · '+proof.volume+' vol · '+proof.weightLb+' lb · převzato do inventáře':proof.tree.species;
+   ' · celkem '+proof.total+' SV · cíl '+(proof.phase==='felling'?'> ':'≥ ')+proof.target+' SV'+(proof.complete?' · dokončeno':''):
+   stage==='plan'?'10 minut práce · '+proof.workers.map(id=>members.get(id).name).join(', ')+
+    ' · termín '+medicalFullMoment(proof.dueMinute):stage==='cancel'?'Práce ukončena.':
+   stage==='harvest'?timberHarvestSummary(proof)+' · převzato do inventáře':
+   proof.tree.species+' · průměr '+proof.tree.diameter+' ft · tvrdost '+proof.tree.hardness;
   mutate(()=>{
    if(stage==='harvest')data.inventory.push({id:proof.inventoryId,characterId:actor.id,sourceItemId:null,
     snapshot:{id:'timber:'+proof.inventoryId,name:'Klády · '+proof.species,category:'other',source:'Timbercraft · HMK str. 87',
@@ -10003,7 +10030,7 @@ document.addEventListener('submit',event=>{
      kind:'weariness',delta:roll.weariness}).state;
    }
    data.journal.push({id:eventId,calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,
-    createdAt:stamp(),title:'Timbercraft · '+(proof.label??TIMBER_PHASES[proof.phase]??(stage==='harvest'?'převzetí klád':'ukončeno')),body,calendarTimbercraft:proof});
+    createdAt:stamp(),title:'Timbercraft · '+treeLabel+' · '+actionTitle,body,calendarTimbercraft:proof});
   });
  }catch(error){uiAlert(error.message);}
 },true);
