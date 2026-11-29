@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.227';
+const APP_VERSION='94.228';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -6515,8 +6515,7 @@ function decorateTimedSkillProject591(root){
    if(preview&&base===null)preview.textContent='Zadej platný rozsah.';
    if(preview&&base!==null){const now=data.campaignClock?.minute??0;
     const timing=CRAFT_WORK_600[kind.value]?projectTiming600(kind.value,scope.value,now,{agingRolls:kind.value==='brewing'?Array(CRAFT_WORK_600.brewing[scope.value]?.agingDice||0).fill(1):[],exactCalendar:['ceramics','mineralogy'].includes(kind.value)}):null;
-    const glassDay=kind.value==='glassworking'&&base%1440===0;
-    const due=timing?.dueMinute??(glassDay?calendarDayStart600(now+base):now+skillTimedEarliest591(kind.value,base,create.elements.namedItem('engineeringRandomTime')?.checked));
+    const due=timing?.dueMinute??(now+skillTimedEarliest591(kind.value,base,create.elements.namedItem('engineeringRandomTime')?.checked));
     const material=printedCraftMaterialCost(kind.value,scope.value);
     const recipe=CRAFT_WORK_600[kind.value]?.[scope.value];
     const milling=kind.value==='milling'?millingBaseline(Number(scope.value)):null;
@@ -6526,7 +6525,7 @@ function decorateTimedSkillProject591(root){
     const quantity=quantityField?Number(quantityField.value):1;
     if(quantityField&&!quantityField.validity.valid){preview.textContent='Zadej platné množství.';return;}
     const cost=unitCost===null?null:unitCost*quantity;
-    preview.textContent=(milling?'Výchozí roční potřeba '+milling.bushels.toLocaleString('cs-CZ')+' bušlů'+(milling.typicalWeightLb?' · v typickém dvoře přibližně 40 000 lb':'')+'. ':'')+(cost===null?'':'Materiál '+cost.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' d · ')+'Pracovní doba '+label+'. Nejčasnější SV '+displayCampaignMinute(due)+(timing?.mode==='day'||glassDay?' · termín dle herního dne (od 00:00).':' · přesný čas.')+(kind.value==='brewing'?' Zrání se doloží samostatnými skutečnými hody při zahájení; SV hodnotí kvalitu po práci.':'')+' Záznam není automatickým zaplacením materiálu ani vytvořením výrobku.';
+    preview.textContent=(milling?'Výchozí roční potřeba '+milling.bushels.toLocaleString('cs-CZ')+' bušlů'+(milling.typicalWeightLb?' · v typickém dvoře přibližně 40 000 lb':'')+'. ':'')+(cost===null?'':'Materiál '+cost.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' d · ')+'Pracovní doba '+label+'. Nejčasnější SV '+displayCampaignMinute(due)+(timing?.mode==='day'?' · termín dle herního dne (od 00:00).':' · přesný čas.')+(kind.value==='brewing'?' Zrání se doloží samostatnými skutečnými hody při zahájení; SV hodnotí kvalitu po práci.':'')+' Záznam není automatickým zaplacením materiálu ani vytvořením výrobku.';
    }
   };
   if(!create.dataset.timedInit591){create.dataset.timedInit591='yes';kind.addEventListener('change',update);scope.addEventListener('change',update);create.elements.namedItem('craftQuantity')?.addEventListener('input',update);if(scope.tagName==='INPUT')scope.addEventListener('input',update);create.querySelector('[data-hmk-writing-plan]')?.addEventListener('change',update);create.elements.namedItem('engineeringRandomTime')?.addEventListener('change',update);create.elements.namedItem('jewelTime')?.addEventListener('change',update);create.elements.namedItem('fletchingProvider')?.addEventListener('change',update);create.elements.namedItem('leverTraining')?.addEventListener('change',update);}
@@ -9155,6 +9154,7 @@ function characterProjectRows(actor,kinds,agenda){
   const roll=result?.calendarSkillProjectSV591?(result.skillTestProof?.a||result.skillTestProof?.result):null;
   const craftResult=unusableBrewing?'Nepoužitelná várka.':
    roll&&kind==='ceramics'?ceramicsQuality(roll.sv).quality:
+   roll&&kind==='glassworking'?(roll.sv<=0?'Nepoužitelný výrobek':successValueTier(roll.sv).label):
    roll&&kind==='cookery'?cookeryResultSummary(roll.sv):
    roll&&kind==='jewelcraft'&&timed.jewelcraft994?jewelcraftResultSummary(timed.jewelcraft994,roll.sv):
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
@@ -17714,7 +17714,6 @@ document.addEventListener('submit',event=>{
   const spiritMonths=scope==='spirits'?Number(form.elements.namedItem('spiritMonths')?.value??0):0;
   const exactCalendar=['ceramics','mineralogy'].includes(kind)||brew;
   const schedule=recipe?projectTiming600(kind,scope,start,{agingRolls,exactCalendar,spiritMonths}):null;
-  const calendarDayEligibility600=kind==='glassworking'&&base%1440===0;
   let writingPlan=null;
   if(kind==='writing'){
    const value=name=>form.elements.namedItem(name).value;
@@ -17770,8 +17769,7 @@ document.addEventListener('submit',event=>{
    ...(kind==='ceramics'?{ceramicsPiece:true}:{}),
    ...(kind==='mineralogy'?{mineralogyQuantity:quantity}:{}),
    ...(jewelcraft?{jewelcraft994:jewelcraft,materialSourceConfirmed:true}:{}),
-   earliestMinute:fletching?fletchingDue(scope,start,fletching,0.7):schedule?.dueMinute??(calendarDayEligibility600?calendarDayStart600(start+base):start+skillTimedEarliest591(kind,plannedBase,engineeringRandomTime)),baseDueMinute:fletching?fletchingDue(scope,start,fletching):schedule?.dueMinute??(calendarDayEligibility600?calendarDayStart600(start+base):start+Math.ceil(plannedBase)),
-   ...(calendarDayEligibility600?{calendarDayEligibility600:true}:{}),
+   earliestMinute:fletching?fletchingDue(scope,start,fletching,0.7):schedule?.dueMinute??(start+skillTimedEarliest591(kind,plannedBase,engineeringRandomTime)),baseDueMinute:fletching?fletchingDue(scope,start,fletching):schedule?.dueMinute??(start+Math.ceil(plannedBase)),
    ...(recipe?{...confirmCraftStart600(kind,scope,start,agingRolls,{exactCalendar,spiritMonths}),materialSourceConfirmed:true}:{}),
    ...(TIMED_CRAFT_ITEMS_599[kind]?{
      craftItemName:TIMED_CRAFT_ITEMS_599[kind][scope].name,
