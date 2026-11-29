@@ -436,7 +436,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.214';
+const APP_VERSION='94.215';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -6385,7 +6385,7 @@ function timedSkillProjectsPanel591(actor,{kind=null,clock=data.campaignClock}={
  kind==='breadBaking'?'<p class="tiny">Cookery Success Value určí kvalitu chleba. HMK pro samotný chléb neurčuje dobu pečení ani výtěžnost. Při podávání v rámci jídla použijte běžný projekt Cookery.</p>':''}
  ${kind==='engineering'?'<label><input type="checkbox" name="engineeringRandomTime"> Volitelný rozptyl konečné doby návrhu (±20 %, 2× d3 při Design Rollu)</label>':''}
  ${kind==='writing'?writingPlanFields992(actor):''}
- ${kind==='writing'||isWorkshopCraft(kind)?'<div data-project-action-requirements></div>':''}
+ ${kind==='writing'||kind==='engineering'||isWorkshopCraft(kind)?'<div data-project-action-requirements></div>':''}
  ${kind==='brewing'?`<input type="hidden" name="brewAgingDice"><label data-brew-spirit-months hidden>Dodatečné zrání destilátu
  <select name="spiritMonths"><option value="0">Bez prodloužení</option>${[3,4,5,6].map(n=>`<option value="${n}">${n} měsíce navíc</option>`).join('')}</select></label>`:''}
  <p class="hsk-project-time-preview" data-hmk-project-time-preview-591 aria-live="polite"></p>${(TIMED_CRAFT_ITEMS_599[kind]||CRAFT_WORK_600[kind])?`<p class="tiny">Cena a doba vycházejí z pravidel pro zvolený výrobek. Tímto zápisem <strong>nevznikne inventární předmět</strong> a <strong>neodečtou se automaticky materiály ani peníze</strong>. Výrobce musí mít skutečné materiály a příslušné podmínky.</p>`:''}<button type="submit" class="secondary">Zapsat zahájení do kalendáře</button>${projectDraftCancelHTML}</form>
@@ -6468,6 +6468,13 @@ function decorateTimedSkillProject591(root){
    if(jt){
     const manual=jt.value==='manual';create.querySelector('[data-jewel-days]').hidden=!manual;scope.disabled=!manual;
     if(!manual){preview.textContent='Potvrď tři d6 pro skutečnou dobu projektu.';return;}
+   }
+   if(kind.value==='engineering'){
+    const actor=character(selected),clock=data.campaignClock;
+    const secondary=engineeringSecondarySkill(scope.value);
+    refreshProjectActionRequirements(create,[{actor,
+     skills:[projectSkill('Engineering'),...(secondary?[projectSkill(secondary)]:[])]}],
+     {blocked:!clock||!calendarMemberIds(clock,[actor]).length});
    }
    if(kind.value==='writing'){
     const actor=character(selected),writing=create.elements;
@@ -8862,10 +8869,11 @@ function projectQualifications(actor){
  const sheet=new Map((actor?.hmk?.creation?calculateSheetSkills(actor):[]).map(row=>[row.name,row]));
  return ({name,minML})=>{
   const currentML=ml.get(name)??0,row=sheet.get(name);
-  // One DP opens a skill with no inherent mastery. Higher ML is its own requirement,
-  // since the DP needed to reach it depends on Skill Base and mastery boosts.
-  const minDP=row?.baseSM===0&&!row.subskillOf&&(currentML===0||row.totalDP>0)?1:0;
-  const currentDP=row?.totalDP;
+  const baseName=name.replace(/\s*\(.+\)$/,'');
+  const definition=row??SKILL_DEFINITIONS.find(skill=>skill.name===name||skill.name===baseName);
+  // Known mastery imported without a creation ledger already establishes that the skill is open.
+  const minDP=definition?.baseSM===0&&!definition.subskillOf&&(currentML===0||row?.totalDP>0)?1:0;
+  const currentDP=row?.totalDP??(definition&&actor.hmk?.creation?0:undefined);
   return {name,actorName:actor.name,minML,currentML,currentDP,minDP,missingML:Math.max(0,minML-currentML),
    missingDP:minDP?Math.max(0,minDP-(currentDP??0)):0};
  };
@@ -8879,7 +8887,7 @@ function projectQualificationStatus(lookup,requirements=[]){
    `<div>${label?`<p><strong>${esc(label)}</strong></p>`:''}${rows.map(row=>{
     const missing=[row.missingML?`${row.missingML} ML`:'',row.missingDP?`${row.missingDP} DP`:'']
      .filter(Boolean).join(' a ');
-    return `<p><strong>${esc(row.name)} - ML ${row.minML}+${row.minDP?` a ${row.minDP} DP k otevření oboru`:''} |</strong>
+    return `<p><strong>${esc(row.name)} - ML ${row.minML}+ · ${row.minDP?`${row.minDP} DP k otevření oboru`:'0 DP navíc'} |</strong>
     <span>${esc(row.actorName)} má ML ${row.currentML}${Number.isFinite(row.currentDP)?` a ${row.currentDP} DP`:''}${missing?`. Chybí ${missing}.`:' splněno.'}</span></p>`;
    }).join('')}</div>`).join('')}</div>`:''};
 }
@@ -8896,7 +8904,9 @@ function projectProcedureAvailability(procedure,lookup,active){
 }
 const projectActionRequirementMarkup=new WeakMap();
 function refreshProjectActionRequirements(form,requirements,{blocked=false}={}){
- if(view!=='sheet'||activeSheetSection!=='projects')return;
+ const projectSheet=view==='sheet'&&activeSheetSection==='projects';
+ const engineeringWorkbench=view==='skills'&&form.elements.namedItem('kind')?.value==='engineering';
+ if(!projectSheet&&!engineeringWorkbench)return;
  const area=form.querySelector('[data-project-action-requirements]');
  if(!area)return;
  const reports=requirements.map(({actor,skills})=>projectQualificationStatus(projectQualifications(actor),skills));
@@ -9891,7 +9901,7 @@ function characterProjectsChapter(actor){
  for(const {kind,label,skill} of section?.projects||[]){
   const panel=kind==='construction'?constructionPanel(actor,clock):kind==='shipwright'?shipwrightPanel(actor,clock):
    kind==='faeriecraft'?faeriecraftPanel(actor,{clock,preview:true}):['engineering','writing',...CRAFT_TIMED_LIST_600].includes(kind)?timedSkillProjectsPanel591(actor,{kind,clock}):'';
-  const skills=kind==='construction'?[]:kind==='writing'?[]:kind==='faeriecraft'?[]:[projectSkill(skill)];
+  const skills=['construction','writing','faeriecraft','engineering'].includes(kind)?[]:[projectSkill(skill)];
   if(panel){
    const content=folioHTMLNodes(panel)[0];
    const forms=[...content.querySelectorAll('form[data-hmk-project-start-591],form[data-construction-project="start"],form[data-shipwright-project="start"],form[data-faerie-step="start"]')];
@@ -17532,11 +17542,13 @@ document.addEventListener('submit',event=>{
  const form=event.target;if(!form?.matches?.('[data-hmk-project-start-591]'))return;
  event.preventDefault();event.stopImmediatePropagation();
  try{
-  const actor=character(selected),cid=campaignKey(data.campaignClock),minute=data.campaignClock?.minute;
+  const actor=character(selected),clock=data.campaignClock,cid=campaignKey(clock),minute=clock?.minute;
+  if(!actor||!clock||!calendarMemberIds(clock,[actor]).length)
+   throw Error('Projekt vyžaduje postavu v aktivní kampani.');
   const kind=form.elements.namedItem('kind').value;
   const primary=TIMED_SKILL_NAMES_600[kind];
-  if(view==='sheet'&&activeSheetSection==='projects'&&kind!=='writing'&&primary&&
-   !availableMasteries(actor).some(row=>row.name===primary))throw Error('Postava nemá osvojenou dovednost '+primary+'.');
+  if(kind!=='writing'&&primary&&!availableMasteries(actor).some(row=>row.name===primary&&row.ml>0))
+   throw Error('Postava nemá osvojenou dovednost '+primary+'.');
   let scope=form.elements.namedItem('scope').value,jewelcraft=null;
   if(kind==='jewelcraft'){
    const value=name=>form.elements.namedItem(name).value;
@@ -17547,14 +17559,8 @@ document.addEventListener('submit',event=>{
   }
   const projectName=form.elements.namedItem('projectName').value.trim();
   const quantity=batchCraftQuantity(kind,Number(form.elements.namedItem('craftQuantity')?.value??1));
-  if(kind==='ceramics'||kind==='mineralogy'){
-   const skill=TIMED_SKILL_NAMES_600[kind];
-   if(!actor||!availableMasteries(actor).some(record=>record.name===skill&&record.ml>0))throw Error('Postava nemá osvojenou dovednost '+skill+'.');
-  }
   const base=timedSkillBaseMinutes591(kind,scope);
   if(!actor||!Number.isSafeInteger(minute)||combatInitiativeSequence||base===null||projectName.length<2||projectName.length>120)throw Error('Vyberte postavu, skutečnou práci a platný čas kampaně mimo boj.');
-  if(MILLING_PROJECTS[kind]&&!availableMasteries(actor).some(skill=>skill.name===MILLING_PROJECTS[kind].skill&&skill.ml>0))
-   throw Error('Tato postava nemá osvojenou dovednost '+MILLING_PROJECTS[kind].skill+'.');
   if(kind!=='ceramics'&&pendingSkillProjects591(actor.id).some(j=>j.calendarSkillProjectStart591.kind===kind&&
    (kind!=='brewing'||!data.journal.some(x=>x.calendarSkillProjectSV591?.startId===j.id))))throw Error('Tato postava už má otevřenou činnost stejného typu. Nejprve dokončete její navazující hod.');
   const start=minute,recipe=CRAFT_WORK_600[kind]?.[scope];
