@@ -47,7 +47,7 @@ function calculate(character,initial,ledger,adjustments,{campaignId=null,opening
 export function legacyCoinBalance(character){
  const h=character?.hmk||{},initial=h.coinsPence;
  if(!integer(initial))return fail('Postava nemá doloženou počáteční hotovost (coinsPence).');
- if(h.wealth!==undefined&&(!integer(h.wealth)||h.wealth*10!==initial))return fail('Nesoulad počáteční hotovosti a Wealth.');
+ if(h.wealth!==undefined&&(!integer(h.wealth)||h.wealth*10!==(h.creationCoinsPence??initial)))return fail('Nesoulad počáteční hotovosti a Wealth.');
  return calculate(character,initial,h.cashLedger??[],h.coinAdjustments??[]);
 }
 /** Read-only projection. An absent campaign account uses the legacy balance,
@@ -141,6 +141,17 @@ function appendOnly(was,now,message){
  if(!Array.isArray(was)||!Array.isArray(now)||now.length<was.length||
   JSON.stringify(was)!==JSON.stringify(now.slice(0,was.length)))throw Error(message);
 }
+export function hasEstablishedCashHistory(character){
+ const h=character?.hmk??{};
+ return Boolean(h.cashLedger?.length||h.coinAdjustments?.length||Object.keys(h.campaignCashAccounts??{}).length);
+}
+function confirmedCreationOpeningCash(old,next){
+ const prior=old.hmk?.creation,updated=next.hmk?.creation,h=next.hmk;
+ return !hasEstablishedCashHistory(old)&&!hasEstablishedCashHistory(next)&&
+  prior?.step===13&&updated?.step===14&&updated.completed?.[13]===true&&
+  integer(h.wealth)&&h.coinsPence===h.wealth*10&&h.coinsPence===h.creationCoinsPence&&
+  Number(updated.values?.wealth)===h.wealth;
+}
 export function assertCashLedgerAppendOnly(before,after){
  const current=new Map((after?.characters||[]).map(c=>[c.id,c]));
  for(const old of before?.characters||[]){
@@ -152,7 +163,7 @@ export function assertCashLedgerAppendOnly(before,after){
     (old.hmk?.coinAdjustments??[]).length!==(next.hmk?.coinAdjustments??[]).length)
     throw Error('Po založení účtu kampaně nelze přidávat další neznačené historické finanční zápisy.');
   }
-  if(old.hmk?.coinsPence!==next.hmk?.coinsPence&&old.hmk?.coinsPence!==undefined)throw Error('Počáteční hotovost nelze editací změnit.');
+  if(old.hmk?.coinsPence!==next.hmk?.coinsPence&&old.hmk?.coinsPence!==undefined&&!confirmedCreationOpeningCash(old,next))throw Error('Počáteční hotovost nelze editací změnit.');
   const past=old.hmk?.campaignCashAccounts??{},present=next.hmk?.campaignCashAccounts??{};
   for(const [key,original] of Object.entries(past)){
    const updated=present[key];if(!updated)throw Error('Účet staré kampaně nelze odstranit.');

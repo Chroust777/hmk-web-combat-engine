@@ -9,7 +9,7 @@ import {arcaneTalentFromPhysical} from './hmk-arcane-talent.js';
 import {matchingPreliminaryClassRoll,chooseMatchingTrial} from './hmk-occupation-target-planner.js?v=94.218';
 import {parentOccupationFromRoll as verifyParentSelection} from './hmk-parent-occupation-tables.js';
 import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js?v=94.217';
-import {SKILL_DEFINITIONS,folkFromDie,ageFromDie} from './hmk-character-creation.js?v=94.218';
+import {folkFromDie,ageFromDie,skillDefinition} from './hmk-character-creation.js?v=94.219';
 import {OCCUPATIONS,priestReligionOf,familyOccupationProfile,wealthDiceCounts} from './hmk-creation-tables.js';
 import {SCRIPTS} from './hmk-skill-instances.js';
 import {regionHarnTribeDieRequired,regionSubDieRequired,regionDialectDieRequired,regionFromD1000,classFromRoll,tribalFreeOccupation} from './hmk-creation-tables.js';
@@ -25,7 +25,7 @@ export const AUTO_TRAIT_PROFILES=Object.freeze({
  covenant:{label:'Oddaný Covenant – kněžská dráha',skills:['Ritual','Spirit','Folklore','Awareness'],jobs:['Shaman','Priest','Scholar','Herbalist','Herder'],traits:['patient','dedicated','obedient','truthful','tolerant','idealistic']}
 });
 export function secureAutoDie(sides){
- if(!Number.isInteger(sides)||sides<1||sides>1000)throw Error('Neplatná velikost automatické kostky');
+ if(!Number.isSafeInteger(sides)||sides<1||sides>0x100000000)throw Error('Neplatná velikost automatické kostky');
  const crypto=globalThis.crypto;
  if(crypto?.getRandomValues){const a=new Uint32Array(1),span=0x100000000,limit=span-(span%sides);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%sides+1;}
  // Not cryptographic; still fair browser PRNG when Web Crypto unavailable.
@@ -342,7 +342,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   const allocation=c.skillDP?.[stageName]||{};
   const used=Object.values(allocation).reduce((a,b)=>a+Number(b||0),0);
   const veteranRounds=stage===6?veteranRoundCount(inheritedFolk(character),h.ageGroup):0;
-  const budget=stage===2||stage===3||stage===5?5:stage===6?veteranRounds*5:stage===7?5:0;
+  const budget=stage===2||stage===3||stage===5?5:stage===6?veteranRounds*5:stage===7?(c.values.sunsignProof?.dp??[]).reduce((sum,row)=>sum+row.value,0):0;
   let editableAllocation=allocation;
   if(stage===6){
    const rounds=c.values.veteranRoundProof||[];
@@ -354,8 +354,8 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   if(stage===4||!skills.length||used>=budget)return 'next';
   // Try a single DP, validated by the existing per-stage allocation handler.
   const cfg=AUTO_TRAIT_PROFILES[profile]||AUTO_TRAIT_PROFILES.random;
-  const signGroups=stage===7?(c.values.sunsignProof?.dp||[]).filter(entry=>{const groupUsed=Object.entries(allocation).reduce((a,[n,points])=>a+(SKILL_DEFINITIONS.find(d=>d.name===n)?.group===entry.group?Number(points):0),0);return groupUsed<entry.value}).map(entry=>entry.group):null;
-  const entries=skills.filter(n=>n&&!['Language','Script','Ritual'].includes(n)&&!rejected.includes(n)&&(!signGroups||signGroups.includes(SKILL_DEFINITIONS.find(d=>d.name===n)?.group)));
+  const signGroups=stage===7?(c.values.sunsignProof?.dp||[]).filter(entry=>{const groupUsed=Object.entries(allocation).reduce((a,[n,points])=>a+(skillDefinition(character,n)?.group===entry.group?Number(points):0),0);return groupUsed<entry.value}).map(entry=>entry.group):null;
+  const entries=skills.filter(n=>n&&!['Language','Script','Ritual'].includes(n)&&!rejected.includes(n)&&(!signGroups||signGroups.includes(skillDefinition(character,n)?.group)));
   if(!entries.length)return 'next';
   const affinities=[profile,...(preferences.semanticRanking||[])].filter((id,i,list)=>id!=='random'&&list.indexOf(id)===i);
   const semanticSkills=preferences.semantic?.skillPreferences||[];const weighted=entries.map(n=>({n,w:1+affinities.reduce((bonus,id,i)=>bonus+(AUTO_TRAIT_PROFILES[id]?.skills.some(s=>n.includes(s))?Math.max(2,7-i*2):0),0)+(semanticSkills.some(s=>n===s||n.startsWith(s+' ('))?24:0)}));

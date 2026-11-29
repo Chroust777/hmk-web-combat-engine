@@ -8,7 +8,7 @@ import {parentPriestRitual} from './hmk-parent-priest-family.js';
 import {SOCIETY_TABLES,VERIFIED_REGIONS,regionRealmRows,regionAllowedForFolk,OCCUPATIONS,occupationVariantNames,SLAVE_VARIANTS,chieftainVariantForSubsistence,CHIEFTAIN_VARIANTS,priestReligionOf,isArcaneOccupationEligible,TRIBAL_INVOKER_VARIANTS,familyOccupationProfile,availableBackgroundSkills} from './hmk-creation-tables.js';
 import {PARENT_OCCUPATION_TABLES} from './hmk-parent-occupation-tables.js';
 import {parentShamanRitual,verifiedParentShamanVariants} from './hmk-parent-shaman-family.js';
-import {SKILL_STAGES,SKILL_DEFINITIONS} from './hmk-character-creation.js?v=94.218';
+import {SKILL_STAGES,SKILL_DEFINITIONS} from './hmk-character-creation.js?v=94.219';
 import {languageChoices,SCRIPTS,religionChoices,instanceKey,parseInstance} from './hmk-skill-instances.js';
 const uniq=a=>[...new Set(a)];
 const d100Value=n=>/^[1-9]\d{0,2}$/.test(String(n))&&Number(n)<=100;
@@ -130,7 +130,7 @@ export function eligibleSkills(character,stageName=null){
   // printed DP remains one Skill allocation (never a second counter).
  }else if(stage==='Background Skills'){
   try{pool=availableBackgroundSkills(h.background,{folk:h.folk,viking:v.viking==='yes'||h.society==='Viking',emhle:isTribalEmhle(character)});}catch{pool=[];}
-  if(pool.includes('Language'))pool.push(...languageChoices(character).map(n=>instanceKey('Language',n)));
+  if(h.background!=='City'&&pool.includes('Language'))pool.push(...languageChoices(character).map(n=>instanceKey('Language',n)));
   if(pool.includes('Script'))pool.push(...SCRIPTS.map(n=>instanceKey('Script',n)));
   if(pool.includes('Ritual')){pool=pool.filter(n=>n!=='Ritual');pool.push(...religionChoices(character).map(n=>instanceKey('Ritual',n)));}
  }else if(stage==='Occupation Skills'){

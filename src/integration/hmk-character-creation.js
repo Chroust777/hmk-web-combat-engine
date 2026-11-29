@@ -1,3 +1,4 @@
+import {hasEstablishedCashHistory} from './hmk-library-economy.js?v=94.219';
 import {inheritedFolk} from './hmk-creation-folk-rules.js?v=94.217';
 import {secondaryModifier} from '../rules/tests.js';
 import {parentPriestRitual,allowedParentPriestVariants} from './hmk-parent-priest-family.js';
@@ -506,7 +507,7 @@ export function creationRevisionIssues(character){
  // the physical/automatic roll history, so only v2 profiles get this strict
  // generated-proof gate. Direct GM/thematic choices remain legitimate without
  // a fabricated random roll.
- if(v.autoGeneration?.version>=2){
+ if(v.autoGeneration?.version>=2&&!v.manuallyRevised){
   if(v.autoGeneration.version>=3&&(!v.moralityProof||!Number.isInteger(h.morality)))push(10,'moralityChoice','Chybí Morality (MOR) podle HMK p.39: doložené 4d6 nebo přímá volba.');
   const missing=(key)=>!filled(v[key]);
   const required=[[1,'folk','Chybí uložená volba Folk.'],
@@ -693,7 +694,7 @@ export function applyCreationPatch(character,patch){
  // A changed Wealth prerequisite must not leave the previous score/rolls active.
  // Physical results remain in append-only auditEvents and can be reviewed there.
  const invalidateWealthInputs=()=>{for(const key of ['wealth','wealthProof','parentWealthDie','occupationWealthDie','familyDice','occupationDice'])delete c.values[key];
-  for(const key of ['wealth','standing','lifestyle','coinsPence','possessionsBudgetPence'])delete h[key];delete c.completed[13];};
+  for(const key of ['wealth','standing','lifestyle','creationCoinsPence','possessionsBudgetPence'])delete h[key];delete c.completed[13];};
  // Edit: stale Wealth is never valid after changing a source of dice
  // (Folk/Age/Birthplace/Estrangement) even when later steps are unfinished.
  if(patch.step===1&&changed('folk')||patch.step===2&&changed('ageGroup'))invalidateCreationMysteries();
@@ -1271,11 +1272,12 @@ export function applyCreationPatch(character,patch){
    const wealth=Number(c.values.wealth);if(!Number.isInteger(wealth)||wealth<0||wealth>999)throw Error('Neplatný GM potvrzený Wealth');
    delete c.values.wealthProof;standing=standingFromWealth(wealth);
   }
-  h.standing=String(standing.wealth);h.lifestyle=standing.lifestyle;h.wealth=standing.wealth;h.coinsPence=standing.coinsPence;h.possessionsBudgetPence=standing.possessionsPence;
+  h.standing=String(standing.wealth);h.lifestyle=standing.lifestyle;h.wealth=standing.wealth;h.creationCoinsPence=standing.coinsPence;h.possessionsBudgetPence=standing.possessionsPence;
+  if(h.coinsPence===undefined||!hasEstablishedCashHistory(clone))h.coinsPence=standing.coinsPence;
  }
  if(patch.step===14){
   // HMK p.53: Fate Points are a PC-only mechanic.
-  if((clone.kind??'PC')==='PC'){h.fatePoints=5;h.fateML=fateML(h.attributes?.aur);if(h.fateML===null)throw Error('Fate vyžaduje ověřený Aura atribut');}
+  if((clone.kind??'PC')==='PC'){h.fatePoints??=5;h.fateML=fateML(h.attributes?.aur);if(h.fateML===null)throw Error('Fate vyžaduje ověřený Aura atribut');}
   else {delete h.fatePoints;delete h.fateML;}
   const m=patch.mysteries??{};
   // HMK p.40: every generated PC receives a Grace d20. A prior physical
@@ -1432,6 +1434,7 @@ export function applyCreationPatch(character,patch){
   if(patch.step===12&&c.skillStage<7)c.skillStage++;
   else {c.completed[patch.step]=true;c.step=Math.min(15,patch.step+1)}
  }
+ if(patch.advance&&c.values.autoGeneration)c.values.manuallyRevised=true;
  if(c.step===15){c.step=14;c.completed[14]=true;c.status='review-required';}
  h.creation=c;clone.hmk=h;return clone;
 }
@@ -1755,7 +1758,7 @@ export function assertCreationInvariants(character){
   const test=evaluateWealthDice({estrangement:estr,ageGroup:h.ageGroup,folk:inheritedFolk(character),occupation:character.occupation,
    parentDie:v.parentDie,occupationDie:v.occupationDie,familyRolls:v.familyRolls,occupationRolls:v.occupationRolls,advantage:v.advantage,socialClass:h.socialClass});
   const e=c.auditEvents.filter(x=>x.type==='wealth-dice').at(-1);
-  if(JSON.stringify(test)!==JSON.stringify(v)||test.wealth!==h.wealth||h.coinsPence!==test.coinsPence||h.possessionsBudgetPence!==test.possessionsPence||h.lifestyle!==test.lifestyle||!e||JSON.stringify(e.familyRolls)!==JSON.stringify(v.familyRolls)||JSON.stringify(e.occupationRolls)!==JSON.stringify(v.occupationRolls)||e.wealth!==v.wealth)throw Error('Změněný fyzický Wealth důkaz');
+  if(JSON.stringify(test)!==JSON.stringify(v)||test.wealth!==h.wealth||(h.creationCoinsPence??h.coinsPence)!==test.coinsPence||h.possessionsBudgetPence!==test.possessionsPence||h.lifestyle!==test.lifestyle||!e||JSON.stringify(e.familyRolls)!==JSON.stringify(v.familyRolls)||JSON.stringify(e.occupationRolls)!==JSON.stringify(v.occupationRolls)||e.wealth!==v.wealth)throw Error('Změněný fyzický Wealth důkaz');
  }
  if(c.values.mysteriesCreationVersion===2&&c.completed[14]){
   const sheet=calculateSheetSkills(creationSource);
@@ -1902,7 +1905,7 @@ export function assertCreationInvariants(character){
   const available=['Kúzhai','Sinái'].includes(inheritedFolk(character))||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
   if(Object.values(c.skillDP['Veteran Skills']??{}).reduce((n,x)=>n+x,0)!==available)throw Error('Neúplné Veteran DP');
   for(const {group,value} of c.values.sunsignProof.dp){
-   const allocated=SKILL_DEFINITIONS.filter(d=>d.group===group).reduce((n,d)=>n+(c.skillDP['Sunsign Skills']?.[d.name]??0),0);
+   const allocated=Object.entries(c.skillDP['Sunsign Skills']??{}).reduce((sum,[name,points])=>sum+(skillDefinition(character,name)?.group===group?points:0),0);
    if(allocated!==value)throw Error('Neúplné Sunsign DP '+group);
   }
  }

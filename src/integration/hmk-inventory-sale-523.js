@@ -4,7 +4,7 @@
  * No parallel money/inventory ledger is created.
  */
 import {applyInventoryBatch} from './hmk-inventory-batch-522.js';
-import {coinBalance,recordCampaignCoinAdjustment} from './hmk-library-economy.js';
+import {coinBalance,recordCampaignCoinAdjustment} from './hmk-library-economy.js?v=94.219';
 const check=(x,m)=>{if(!x)throw Error(m);};
 export function applyInventorySale(db,{ownerId,itemIds,location='',buyer='',proceedsPence,confirmed=false,idFactory,createdAt}={}){
  check(confirmed===true,'GM musí potvrdit uskutečněný prodej a skutečný příjem hotovosti.');

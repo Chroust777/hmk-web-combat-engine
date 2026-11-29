@@ -8,7 +8,7 @@
 import {validateCampaignCalendar,assertCampaignCalendarAppendOnly} from './hmk-campaign-calendar.js';
 import {initialCombatState} from './persistent-combat-state.js';
 import {assertParallelColdShocksAppendOnly} from './hmk-parallel-cold-shock.js';
-import {coinBalance,ensureCampaignCashAccount} from './hmk-library-economy.js';
+import {coinBalance,ensureCampaignCashAccount} from './hmk-library-economy.js?v=94.219';
 const fail=(msg)=>{throw Error(msg)};
 const clone=v=>structuredClone(v);
 const sameJSON=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
