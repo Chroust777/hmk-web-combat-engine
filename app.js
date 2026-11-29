@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.244';
+const APP_VERSION='94.245';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -4597,7 +4597,7 @@ function characterCraftPanel(clock,maker,discipline){
   <div class="hc-fields">${Array.from({length:count},(_,i)=>`<label>Augmentation d10 #${i+1} (TN ${a.workshopStars})<input type="number" name="aug${i}" min="1" max="10" ${r.level==='CF'?'':'required'}></label>`).join('')}</div>${count?'<button type="button" class="hc-small" data-alchemy-roll-augment>⚄ Generovat Augmentation d10</button>':''}<label class="hc-check"><input type="checkbox" name="gmContinuityConfirmed" required> GM potvrzuje nepřerušenou přípravu, koncentraci a skutečnou účast všech předem zapsaných pomocníků po nezbytnou pracovní dobu</label><button type="submit">Zapsat Preparation Roll · bez vytvoření inventáře</button></form>`}).join('')||`<button type="button" class="secondary" data-character-craft-sv="Alchemy" data-craft-source="${esc(row.id)}">Provést Preparation Roll</button>`:''}</article>`}).join('')}
  <h4>Elixir Decay · HMK 268 (30 dní)</h4>
 <p class="hc-hint" data-craft-rule>Každých 30 dní od dokončení: d10 proti aktuální AS; úspěch −1 AS, neúspěch −2 AS. Quiescence má pokles obrácený (−2 při úspěchu, −1 při neúspěchu). Při AS 0 účinek zaniká. Hody ukládají neměnný důkaz; GM musí zastavit společné hodiny na splatnosti. Samotná AS neimplikuje fyzickou lahvičku ani účinek. Naplnění vyžaduje zvláštní GM důkaz.</p>
- ${makerElixirs.map(x=>`<p class="hc-hint"><strong>${esc(x.elixirName)}</strong> · ${esc(character(x.actorId)?.name||x.actorId)} · dokončeno ${esc(displayCampaignMinute(x.completedMinute))} · AS ${x.initialAS} → <strong>${x.currentAS}</strong>${x.dispersed?' · obsah vyprázdněn':x.expires?' · ENCHANTMENT LOST':' · další d10 '+esc(displayCampaignMinute(x.nextDueMinute))} · ${x.period} kontrol</p>`).join('')}
+ ${makerElixirs.map(x=>`<p class="hc-hint" data-alchemy-decay-status="${esc(x.finishId)}" tabindex="-1"><strong>${esc(x.elixirName)}</strong> · ${esc(character(x.actorId)?.name||x.actorId)} · dokončeno ${esc(displayCampaignMinute(x.completedMinute))} · AS ${x.initialAS} → <strong>${x.currentAS}</strong>${x.dispersed?' · obsah vyprázdněn':x.expires?' · ENCHANTMENT LOST':' · další d10 '+esc(displayCampaignMinute(x.nextDueMinute))} · ${x.period} kontrol</p>`).join('')}
  ${alchemyDecayDue.map(x=>`<form data-alchemy-decay><strong>${clock.minute>x.nextDueMinute?'Zmeškaný Decay – konzervativní oprava':'Decay splatný'} · ${esc(x.elixirName)} · AS ${x.currentAS}</strong><input type="hidden" name="finishId" value="${esc(x.finishId)}"><input type="hidden" name="actorId" value="${esc(x.actorId)}"><input type="hidden" name="dueMinute" value="${x.nextDueMinute}"><p class="hc-hint">Splatnost ${esc(displayCampaignMinute(x.nextDueMinute))}; zápis dnes ${esc(displayCampaignMinute(clock.minute))}. ${clock.minute>x.nextDueMinute?'Dnešní hod nelze vydávat za původní historický hod. Zpětné GM vyhodnocení je možné pouze u dosud nepoužitého elixíru bez pozdějších závislých záznamů.':'Řádný hod přesně v termínu.'}</p><label>Decay d10<input name="d10" type="number" min="1" max="10" required></label><button type="button" data-alchemy-roll-decay class="hc-small">⚄ Generovat d10</button><label class="hc-check"><input type="checkbox" name="gmConfirmed" required> GM potvrzuje skutečně zadaný hod d10</label>${clock.minute>x.nextDueMinute?'<label class="hc-check"><input type="checkbox" name="gmMissedConfirmed" required> GM schvaluje nynější zpětné vyhodnocení zmeškané splatnosti (nikoli zpětné falšování času zápisu)</label>':''}<button type="submit">${clock.minute>x.nextDueMinute?'Opravit zmeškaný Decay':'Zapsat Decay Roll'} · bez posunu času</button></form>`).join('')}
  <h4>Darkvision · vypití a podání (HMK 269–270)</h4>
 <p class="hc-hint" data-craft-rule>Imbibing d100 používá skutečné Aura či Alchemy ML příjemce bez postihů za Fatigue a Impairment. F/CF upravuje AS. Profusion: u další dávky se rozšiřují neúspěšné CF výsledky; skutečné CF vyvolá samostatný Ill Effect každého aktivního Darkvision. Každý má vlastní HP d6 a zotavení. Při CF je doložena i citlivost na světlo (HR5, HP d6 dní); léčení vyžaduje skutečný d6 pro HP a v každém termínu d100 proti HB × HR podle existující Exposure Healing tabulky. Dočasný efekt zůstává po vypití v kalendáři a dále podléhá 30denním Decay Rolls. Žádný společný čas se neposouvá.</p>
@@ -5193,6 +5193,15 @@ function campaignCalendarView(){
    starts.push({id:row.id,name:'Alchemy · '+prep.elixirName,actor:character(prep.actorId)?.name||'Postava',
     start:prep.minute,due:prep.dueMinute,details:'Preparation Roll v termínu. Pokračujte v deníku postavy.'});
   }
+  for(const dose of alchemyElixirStates(data.journal,cid)){
+   if(dose.expires)continue;
+   const vial=alchemyVialState(data.journal,cid,dose.finishId,clock.minute);
+   const actor=character(vial?.ownerId)??character(dose.actorId);
+   if(!actor||!characterJournalReadiness(actor).ready)continue;
+   starts.push({id:dose.finishId,name:'Alchemy · Decay · '+dose.elixirName,actor:actor.name,
+    start:dose.completedMinute,due:dose.nextDueMinute,decay:true,
+    details:'AS '+dose.currentAS+' · d10 proti aktuální AS v termínu (HMK 268).'});
+  }
   for(const member of calendarMemberIds(clock,data.characters)){
    for(const row of pendingAlchemyExaminations(data.journal,cid,member.id)){
     const check=row.calendarAlchemyExaminationStart;
@@ -5212,7 +5221,7 @@ function campaignCalendarView(){
     start:entry.campaignMinute,due:plan.dueMinute,details:'V termínu proveďte Embalming SV.'});
   }
   starts.sort((a,b)=>a.due-b.due);
-  return starts.length?`<section class="panel hc-calendar hsk-calendar-timed-skills"><h3>Časované Skill Tests · ${starts.length}</h3><p class="hc-hint">Skutečně zahájené činnosti; zobrazované termíny jsou odvozené z neměnných zápisů. Hod lze provést až po splnění pravidlové doby.</p>${starts.map(a=>`<p class="hsk-calendar-timed-row"><strong>${esc(a.name)}</strong> · ${esc(a.actor)} · ${esc(displayCampaignMinute(a.start))} → <strong>${esc(displayCampaignMinute(a.due))}</strong> · ${a.due>clock.minute?'zbývá '+esc(chronicleRemainingTime(a.due-clock.minute)):'základní termín dosažen'}<small>${esc(a.details)}</small><button type="button" class="secondary hc-small" data-calendar-character-project="${esc(a.id)}">Otevřít projekt postavy</button></p>`).join('')}</section>`:'';
+  return starts.length?`<section class="panel hc-calendar hsk-calendar-timed-skills"><h3>Časované Skill Tests · ${starts.length}</h3><p class="hc-hint">Skutečně zahájené činnosti; zobrazované termíny jsou odvozené z neměnných zápisů. Hod lze provést až po splnění pravidlové doby.</p>${starts.map(a=>`<p class="hsk-calendar-timed-row"><strong>${esc(a.name)}</strong> · ${esc(a.actor)} · ${esc(displayCampaignMinute(a.start))} → <strong>${esc(displayCampaignMinute(a.due))}</strong> · ${a.due>clock.minute?'zbývá '+esc(chronicleRemainingTime(a.due-clock.minute)):'základní termín dosažen'}<small>${esc(a.details)}</small><button type="button" class="secondary hc-small" data-calendar-character-project="${esc(a.id)}">${a.decay?'Otevřít Decay':'Otevřít projekt postavy'}</button></p>`).join('')}</section>`:'';
  })();
  const independentCriticalDue=agenda.due.filter(x=>x.kind==='skill-critical'&&
   data.journal.some(j=>j.id===x.originId&&j.calendarIndependentSkillTest?.campaignId===campaignKey(clock)
@@ -10532,8 +10541,20 @@ document.addEventListener('click',event=>{
  if(button.dataset.calendarCharacterProject){
   if(view!=='calendar')return;
   const row=data.journal.find(x=>x.id===button.dataset.calendarCharacterProject&&x.calendarCampaignId===campaignKey(data.campaignClock));
-  const actor=row&&character(row.characterId);
+  const dose=alchemyDoseProof(row);
+  const vial=dose?.result==='completed'?alchemyVialState(data.journal,campaignKey(data.campaignClock),row.id,data.campaignClock.minute):null;
+  const actor=row&&(character(vial?.ownerId)??character(row.characterId));
   if(!actor||!characterJournalReadiness(actor).ready)return;
+  if(dose?.result==='completed'){
+   if(!openCharacterCraft(actor,'special-alchemy'))return;
+   const id=CSS.escape(row.id);
+   const due=document.querySelector(`form[data-alchemy-decay] [name="finishId"][value="${id}"]`)?.form;
+   const target=due?.elements.namedItem('d10')??document.querySelector(`[data-alchemy-decay-status="${id}"]`);
+   target?.scrollIntoView({block:'center'});
+   if(due)target?.classList.add('hmk-medical-required-target');
+   target?.focus({preventScroll:true});
+   return;
+  }
   if(row.calendarFieldCraft?.task==='repair-plan'){
    characterProjectSelections.set(actor.id,'work:Embalming');
    view='sheet';selected=actor.id;activeSheetSection='projects';render();focusCharacterCraftRecord(row.id);return;
