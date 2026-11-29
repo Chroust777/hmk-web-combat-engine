@@ -207,7 +207,7 @@ import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,a
 import {stableAnimalZones575,stableTraining575,effectiveStableBeast575,stableHauling575,validateStableTravel575} from './src/integration/hmk-stable-operations-575.js';
 import {availableTransportVehicles93756,transportVehicleReceipt93756,validateTransportVehicleHistory93756} from './src/integration/hmk-travel-vehicle-93756.js?v=93.956';
 import {carriedStableAnimal93879,loadedStableAnimalIds93879} from './src/integration/hmk-transport-animal-cargo-93879.js';
-import {certifiedTransportMass93816,securedMountedPassenger93816,validateTransportMassEvidence93816} from './src/integration/hmk-transport-passengers-93816.js';
+import {certifiedTransportMass93816,securedMountedPassenger93816,validateTransportMassEvidence93816} from './src/integration/hmk-transport-passengers-93816.js?v=94.247';
 import {validateTravelPositions93764} from './src/integration/hmk-trek-positions-93764.js';
 import {releaseCalendarMembers93765} from './src/integration/hmk-calendar-member-release-93765.js';
 import {BESTIARY_ANIMALS_563,livestockMatcher,newEncounterBeastProof,encounterBeastHistory,validateLivestockTrainingRefs,assertBestiaryAppendOnly} from './src/integration/hmk-bestiary-563.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.246';
+const APP_VERSION='94.247';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -3309,6 +3309,14 @@ function episodeSetupIssue(form){
    if(v.conveyance==='mount'&&patients.length>1)
     return {field:'conveyance',message:'Přeprava: jeden kůň může v této cestovní epizodě vézt pouze jednoho nepohyblivého pacienta. Ve skupině jsou '+
      patients.length+' pacienti ('+patients.map(c=>c.name).join(', ')+'). Zvolte káru nebo vůz s odpovídající nosností a spřežením; žádný Skill Test zatím neprovádějte.'};
+   if(v.conveyance==='mount'){
+    const clock=data.campaignClock;
+    try{
+     securedMountedPassenger93816({data,campaignId:campaignKey(clock),minute:clock.minute,
+      mountId:v.transportMountAnimalId,patientId:patients[0].id,memberIds:v.memberIds,selectedStableIds:v.stableAnimalIds,
+      mass:episodePassengerMass93816(v),handlerId:v.transportMountHandlerId,handlerPosition:v.transportMountHandlerPosition});
+    }catch(error){return {field:error.transportField||'transportMountAnimalId',message:error.message};}
+   }
   }
  }
 

@@ -79,9 +79,14 @@ export function securedMountedPassenger93816({data,campaignId,minute,mountId,pat
  const totalLb=round(b.gearAndCargoLb+mass.patientLoadLb[patientId]+handlerLb);
  const enc=Math.max(0,mountLoadENC(totalLb,{kind:'horse'})+strengthEncumbranceModifier(animal.spec.str));
  ok(Number.isSafeInteger(enc)&&Number.isFinite(animal.spec.move),'hmotnost nebo Move koně nejsou k dispozici.');
+ const moveAfterLoad=animal.spec.move-enc;
+ if(moveAfterLoad<=0){
+  const message=animal.name+': při zatížení '+totalLb+' lb (ENC '+enc+', Move '+moveAfterLoad+') se kůň nemůže pohybovat.';
+  throw Object.assign(new Error('Přeprava: '+message),{transportField:handlerOnHorse?'transportMountHandlerPosition':'transportMountAnimalId'});
+ }
  return {format:MOUNT_PASSENGER_FORMAT_93816,campaignId,minute,mountId,patientId,
   riderId:handlerOnHorse?chosenHandler:null,handlerId:chosenHandler,handlerPosition,
   animalName:animal.name,stableRiderProofId:null,minimumLb:b.gearAndCargoLb,
   patientLb:mass.patientLoadLb[patientId],handlerLb,totalLb,enc,
-  moveAfterLoad:animal.spec.move-enc,gmConfirmed:true,sourcePages:[122,145]};
+  moveAfterLoad,gmConfirmed:true,sourcePages:[122,145]};
 }
