@@ -15,6 +15,7 @@ import {gmNavigationMarkup,gmPageAttribute,isGameMasterActive} from './src/ui/gm
 import {atlasView,mountAtlasView,validateAtlasMarkers} from './src/ui/atlas-viewer.js?v=94.098';
 import {validateAtlasCartography} from './src/ui/atlas-cartography.js?v=94.098';
 import {SHIPWRIGHT_VESSELS,SHIPWRIGHT_REGIONS,shipwrightHomeStyle,shipwrightPlan,resolveShipwrightRoll,resolveShipwrightFactors,validateShipwright,assertShipwrightAppendOnly} from './src/integration/hmk-shipwright.js?v=94.000';
+import {cookeryNauseaTest,isPersuasionSkill,cookeryPersuasionContext,validateCookeryMeals,assertCookeryAppendOnly} from './src/integration/hmk-cookery-meal.js?v=94.223';
 import {CONSTRUCTION_STRUCTURES,formatConstructionWork,constructionPlan,constructionDesignModifier,resolveConstruction,validateConstruction,assertConstructionAppendOnly} from './src/integration/hmk-construction.js?v=94.007';
 import {armourWorkItem} from './src/integration/hmk-making-armour.js?v=94.012';
 import {FLETCHING_ITEMS,isWorkshopCraft,workshopCraftItem,WORKSHOP_CRAFT_PROJECTS,fletchingPlan,fletchingDue,fletchingNeeds,fletchingOutcome,validFletchingProof,weaponWorkshopTN} from './src/integration/hmk-fletching-work.js?v=94.012';
@@ -26,7 +27,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.199';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.223';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -67,7 +68,7 @@ import {kinshipStanding,kinshipPenalty,kinshipOutcome,conspiracyLanguageModifier
 import {sleightOfHandOutcome,discourseDebateOutcome,PERFORMANCE_SKILLS,performanceOutcome,strongestOlfactoryMastery} from './src/integration/hmk-situational-skill-checks.js?v=94.213';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.214-boot1';
+import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.223';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
@@ -437,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.222';
+const APP_VERSION='94.223';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -757,6 +758,7 @@ function validate(d){
  const rawJournal=d.journal||[];
  validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);validateEnergyWieldingJournal(rawJournal);validateViewJournal(rawJournal);validateMediumJournal(rawJournal);validateMediumShadeJournal(rawJournal);validateMediumConflictJournal(rawJournal);
  validateTimberWork(rawJournal);
+ validateCookeryMeals(rawJournal);
  validateTravelWind(rawJournal);
  validateDalmorvrinRepairLinks(rawJournal);
  validateProjectCancellations(rawJournal,projectIsOpen);
@@ -1279,7 +1281,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
    if(data.campaignClock.minute>previous.campaignClock.minute)requireExtendedAlchemyTime({actors:data.characters,
     clock:data.campaignClock,journal:data.journal,campaignId:campaignKey(data.campaignClock),afterMinute:data.campaignClock.minute});
   }
-  validateChestTransferJournal(data.journal);validateTrekLinkedEvidence(data.journal);assertCashLedgerAppendOnly(previous,data);assertLivestockAppendOnly(previous,data);assertStableHubAppendOnly(previous,data);assertAnimalTrainingCalendarAppendOnly590(previous,data);assertTrainingInterruptionAppendOnly93902(previous.journal,data.journal);assertAnimalTrainingWorkAppendOnly93914(previous.journal,data.journal);assertSkillTimedAppendOnly591(previous,data);assertFaerieAppendOnly(previous.journal,data.journal);assertConstructionAppendOnly(previous.journal,data.journal);assertShipwrightAppendOnly(previous.journal,data.journal);assertScriptCopiesAppendOnly(previous.journal,data.journal);assertReadingAppendOnly(previous.journal,data.journal);assertBestiaryAppendOnly(previous,data);assertAnimalTraumaAppendOnly567(previous.journal,data.journal);// Temporary Bestiary participants never impose calendar healing obligations;
+  validateChestTransferJournal(data.journal);validateTrekLinkedEvidence(data.journal);assertCashLedgerAppendOnly(previous,data);assertLivestockAppendOnly(previous,data);assertStableHubAppendOnly(previous,data);assertAnimalTrainingCalendarAppendOnly590(previous,data);assertTrainingInterruptionAppendOnly93902(previous.journal,data.journal);assertAnimalTrainingWorkAppendOnly93914(previous.journal,data.journal);assertSkillTimedAppendOnly591(previous,data);assertFaerieAppendOnly(previous.journal,data.journal);assertConstructionAppendOnly(previous.journal,data.journal);assertCookeryAppendOnly(previous.journal,data.journal);assertShipwrightAppendOnly(previous.journal,data.journal);assertScriptCopiesAppendOnly(previous.journal,data.journal);assertReadingAppendOnly(previous.journal,data.journal);assertBestiaryAppendOnly(previous,data);assertAnimalTraumaAppendOnly567(previous.journal,data.journal);// Temporary Bestiary participants never impose calendar healing obligations;
   // permanent PC/NPC health deadlines remain enforced by the original agenda.assertCreationHistoryAppendOnly(previous,data);assertSkillProofAppendOnly(previous,data);assertCampaignActorTimeIsolation(previous,data);assertCampaignPortfolioAppendOnly(previous,data);assertCalendarEvidenceAppendOnly(previous,data);assertLegacyMutationDoesNotChangeCombat(previous,data,{sequence:combatInitiativeSequence,participantIds:combatInitiativeSequence?.order??[]});
   assertGlobalActionLedgerAppendOnly(previous,data);assertChroniclePresentationAppendOnly93889(previous,data);
   assertAlchemyHealingRecoveryAppendOnly(previous.journal,data.journal);
@@ -9010,6 +9012,105 @@ function cookeryResultSummary(sv){
  return quality+' · Persuasion hostitele nebo kuchaře během jídla '+(persuasion>0?'+':'')+persuasion+
   (nauseaCheck?' · Strávníci testují HB × 5 proti nevolnosti':'')+'.';
 }
+function cookeryMealMembers(clock){
+ return calendarMemberIds(clock,registryCharacters93813(data.characters));
+}
+function cookeryMealHTML(cook,start,source,clock,journal){
+ const sv=(source.skillTestProof?.a??source.skillTestProof?.result)?.sv;
+ if(!Number.isSafeInteger(sv))return '';
+ const causeNausea=cookeryEffect994(sv).nauseaCheck;
+ const meal=journal.find(row=>row.calendarCookeryMeal?.sourceId===source.id);
+ if(!meal){
+  const members=cookeryMealMembers(clock),servings=Number(start.calendarSkillProjectStart591.scope);
+  return `<details><summary>Zapsat podávání jídla</summary>
+   <form data-cookery-meal="serve" class="hsk-form-grid">
+    <input type="hidden" name="sourceId" value="${esc(source.id)}">
+    <label>Hostitel<select name="hostId"><option value="">Bez dalšího hostitele</option>${members.filter(c=>c.id!==cook.id).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+    <label>Doba podávání od aktuální minuty<input type="number" name="duration" min="1" step="1" required> herních minut</label>
+    <fieldset><legend>Postavy, které jídlo skutečně jedly (nejvýše ${servings})</legend>
+     ${members.map(c=>`<label><input type="checkbox" name="dinerId" value="${esc(c.id)}"> ${esc(c.name)}</label>`).join('')}
+    </fieldset>
+    <button type="submit">Potvrdit podávání</button><output role="status"></output>
+   </form></details>`;
+ }
+ const {hostId,dinerIds,endMinute}=meal.calendarCookeryMeal;
+ return `<section><p>Podáváno od ${esc(displayCampaignMinute(meal.campaignMinute))} do ${esc(displayCampaignMinute(endMinute))}.
+  ${hostId?` Hostitel: ${esc(character(hostId)?.name??'—')}.`:''}</p>
+  ${causeNausea?`<h5>Hody strávníků proti nevolnosti</h5>${dinerIds.map(id=>{
+   const diner=character(id),attrs=diner?.hmk?.attributes,name=esc(diner?.name??id);
+   const done=journal.find(row=>row.characterId===id&&row.calendarCookeryNausea?.mealId===meal.id)?.calendarCookeryNausea?.result;
+   if(done)return `<p>${name} · d100 ${done.roll} proti EML ${done.eml} · ${done.level} · ${done.nauseated?'nevolnost':'bez nevolnosti'}.</p>`;
+   if(![attrs?.end,attrs?.wil].every(n=>Number.isSafeInteger(n)&&n>0))
+    return `<p>${name} · čeká na doložené END a WIL.</p>`;
+   const hb=healingBase({endurance:attrs.end,will:attrs.wil});
+   return `<form data-cookery-meal="nausea"><h6>${name} · HB ${hb} × 5</h6>
+    <input type="hidden" name="mealId" value="${esc(meal.id)}">
+    <input type="hidden" name="dinerId" value="${esc(id)}">
+    <input type="hidden" name="cookeryDie">
+    <button type="submit">Uložit výsledek strávníka</button><output role="status"></output>
+   </form>`;
+  }).join('')}`:''}
+ </section>`;
+}
+document.addEventListener('submit',async event=>{
+ const form=event.target,stage=form?.dataset?.cookeryMeal;
+ if(!stage)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(form.dataset.saving)return;
+ const output=form.querySelector('output'),submit=form.querySelector('button[type=submit]');
+ const fields=new FormData(form),clock=data.campaignClock,cook=character(selected);
+ if(!clock||!cook)return;
+ const cid=campaignKey(clock),minute=clock.minute;
+ const members=cookeryMealMembers(clock),memberIds=new Set(members.map(c=>c.id));
+ const row={id:uuid(),characterId:cook.id,calendarCampaignId:cid,campaignMinute:minute,createdAt:stamp()};
+ form.dataset.saving='yes';submit.disabled=true;
+ try{
+  let fate=null;
+  if(stage==='serve'){
+   const source=projectJournal().find(x=>x.id===fields.get('sourceId')&&x.characterId===cook.id&&x.calendarCampaignId===cid);
+   const start=source&&projectJournal().find(x=>x.id===source.calendarSkillProjectSV591?.startId);
+   const sv=(source?.skillTestProof?.a??source?.skillTestProof?.result)?.sv;
+   const hostId=fields.get('hostId')||null,dinerIds=fields.getAll('dinerId'),duration=Number(fields.get('duration'));
+   if(!memberIds.has(cook.id)||start?.calendarSkillProjectStart591?.kind!=='cookery'||!Number.isSafeInteger(sv)||
+      data.journal.some(x=>x.calendarCookeryMeal?.sourceId===source.id))
+    throw Error('Vyberte dokončený projekt Cookery z této kampaně, jehož jídlo dosud nebylo podáno.');
+   if(!Number.isSafeInteger(duration)||duration<1||!Number.isSafeInteger(minute+duration))
+    throw Error('Zadejte dobu podávání v celých minutách.');
+   if((hostId&&!memberIds.has(hostId))||dinerIds.some(id=>!memberIds.has(id))||
+      dinerIds.length>Number(start.calendarSkillProjectStart591.scope)||(sv<=0&&!dinerIds.length))
+    throw Error('Vyberte skutečné účastníky z kampaně. U nejedlého jídla vyberte alespoň jednoho strávníka.');
+   row.title='Cookery · '+start.calendarSkillProjectStart591.projectName+' · podávání';
+   row.body=cookeryResultSummary(sv)+' Podáváno do '+displayCampaignMinute(minute+duration)+'.';
+   row.calendarCookeryMeal={sourceId:source.id,hostId,dinerIds,sv,endMinute:minute+duration};
+  }else if(stage==='nausea'){
+   const meal=data.journal.find(x=>x.id===fields.get('mealId')&&x.characterId===cook.id&&x.calendarCampaignId===cid&&x.calendarCookeryMeal);
+   const diner=members.find(c=>c.id===fields.get('dinerId'));
+   if(!meal||meal.campaignMinute>minute||!cookeryEffect994(meal.calendarCookeryMeal.sv).nauseaCheck||
+      !diner||!meal.calendarCookeryMeal.dinerIds.includes(diner.id)||
+      data.journal.some(x=>x.characterId===diner.id&&x.calendarCookeryNausea?.mealId===meal.id))
+    throw Error('Vyberte čekající hod skutečného strávníka.');
+   const {end: endurance,wil: will}=diner.hmk.attributes;
+   const field=form.elements.namedItem('cookeryDie'),roll=Number(field.value);
+   const resolved=cookeryNauseaTest({endurance,will,roll});
+   const original=resolveSkillTest({ml:resolved.hb*5,roll});
+   fate=await hmkOfferFate93866({actor:diner,skill:'Healing Base',original,uiHost:form});
+   if(fate?.cancelled)throw Error('Hod byl zrušen.');
+   if(!form.isConnected||campaignKey(data.campaignClock)!==cid||data.campaignClock.minute!==minute)
+    throw Error('Během potvrzení se změnila postava nebo čas kampaně. Otevřete hod znovu.');
+   const result=fate?cookeryNauseaTest({endurance,will,roll,fate}):resolved;
+   row.characterId=diner.id;
+   row.title='Cookery · hod proti nevolnosti';
+   row.body=diner.name+' · d100 '+roll+' proti EML '+result.eml+' · '+result.level+' · '+(result.nauseated?'nevolnost.':'bez nevolnosti.');
+   row.calendarCookeryNausea={mealId:meal.id,endurance,will,rollOrigin:field.dataset.hmkAutoDice===field.value?'software':'manual',result,fate};
+  }else throw Error('Neznámý krok Cookery.');
+  mutate(()=>{hmkApplyFateReceipt93866(fate,row.characterId);data.journal.push(row);});
+ }catch(error){
+  output.textContent=error.message;
+ }finally{
+  delete form.dataset.saving;
+  submit.disabled=false;
+ }
+},true);
 function characterProjectRows(actor,kinds,agenda){
  const clock=data.campaignClock,cid=campaignKey(clock),now=clock.minute;
  const own=data.journal.filter(row=>row.calendarCampaignId===cid&&row.characterId===actor.id);
@@ -9084,6 +9185,7 @@ function characterProjectRows(actor,kinds,agenda){
    <p><strong>${cancelled?'Zrušeno':open?'Rozpracováno':'Uzavřeno'}</strong> · zahájeno ${esc(medicalFullMoment(row.campaignMinute))}</p>
    ${cancelled?`<p>Zrušeno ${esc(medicalFullMoment(cancelled.campaignMinute))}</p>`:(faerieTiming||timing)}
    ${summary?`<p>${esc(summary)}</p>`:''}${craftResult?`<p>${esc(craftResult)}</p>`:''}${timed?.mineralogyQuantity?`<p>${timed.mineralogyQuantity} ks · materiál ${timed.craftItemCostD} d</p>`:''}${roll&&MILLING_PROJECTS[kind]?`<p>${esc(result.body.split('\n').at(-1))}</p>`:''}${next}${open?projectCancelButton(row):cancelled?`<button type="button" class="secondary" data-project-remove="${esc(row.id)}">Odstranit z přehledu</button>`:''}
+   ${kind==='cookery'&&roll?cookeryMealHTML(actor,row,result,clock,journal):''}
    ${item?`<button type="button" class="secondary" data-character-project-item="${esc(item.id)}">Zobrazit výrobek · ${esc(slotLabel(item.slot))}</button>`:''}</article>`;
  }).join('');
 }
@@ -15566,6 +15668,12 @@ function skillAutoFor(actor,name,form=null,prefix='A'){
   ctx.breakdown.push({label:'Vystoupení · '+performance.skill,value:performance.modifier,source:'skill-performance'});
   ctx.performance=performance;
  }
+ const cookery=hskCookeryModifier(form,actor,name,prefix);
+ if(cookery){
+  ctx.modifier+=cookery.modifier;ctx.condition.modifier+=cookery.modifier;
+  ctx.breakdown.push({label:'Cookery · podávané jídlo',value:cookery.modifier,source:'skill-cookery'});
+  ctx.cookery=cookery;
+ }
  const bonus=activeDoctrineModifier(actor,name,data.campaignClock?.minute);
  if(bonus){ctx.condition.modifier+=bonus;ctx.modifier+=bonus;
   ctx.breakdown.push({label:'Doctrine Blessing',value:bonus,source:'confirmed-ceremony-p316'});}
@@ -15721,6 +15829,8 @@ function hskResultRichHTML(proof,body){
   if(context)html+='<p class="hsk-verdict-footnote">'+esc((person?.name||'Postava')+' · '+hskOlfactoryText(context))+'</p>';
  for(const [context,person] of [[proof.performanceA,actor],[proof.performanceB,opponent]])
   if(context)html+='<p class="hsk-verdict-footnote">'+esc((person?.name||'Postava')+' · vystoupení '+hskSigned(context.modifier)+' EML')+'</p>';
+ for(const [context,person] of [[proof.cookeryA,actor],[proof.cookeryB,opponent]])
+  if(context)html+='<p class="hsk-verdict-footnote">'+esc((person?.name||'Postava')+' · Cookery '+hskSigned(context.modifier)+' EML')+'</p>';
  if(proof.sleightOfHand)html+='<p class="hsk-verdict-footnote">'+esc(hskSleightText(proof.sleightOfHand))+'</p>';
  if(proof.gymnasticsMovement)html+='<p class="hsk-verdict-footnote">'+esc(gymnasticsMovementText(proof.gymnasticsMovement))+'</p>';
  if(proof.gmNarrative)html+='<section class="hsk-verdict-section hsk-verdict-narrative"><h4>Vyprávění pro GM</h4><p>'+esc(proof.gmNarrative)+'</p></section>';
@@ -20619,9 +20729,6 @@ function refreshEngineeringSecondary(form){
   field.disabled=false;
  }
 }
-function hskPersuasionSkill(name){
- return /^(Charm|Command|Discourse|Guile|Theatrics)(?:\s*(?:\(|:)|$)/.test(name||'');
-}
 function hskSituationalField(form,name,visible,required=false){
  const field=form.elements.namedItem(name);
  if(!field)return null;
@@ -20670,10 +20777,27 @@ function hskRefreshSituationalFields(form,actor){
   const sideActive=side==='A'||form.elements.namedItem('opposed')?.checked;
   hskSituationalField(form,'olfactory'+side,sideActive&&!linked&&/^(Awareness|Perception)$/.test(name||''));
   const performer=side==='A'?actor:character(form.elements.namedItem('opponentId')?.value);
-  const performances=sideActive&&!linked&&!hskDebateSelected(form)&&hskPersuasionSkill(name)?hskSituationalSources('performance',performer):[];
+  const performances=sideActive&&!linked&&!hskDebateSelected(form)&&isPersuasionSkill(name)?hskSituationalSources('performance',performer):[];
   hskSituationalOptions(hskSituationalField(form,'performanceSource'+side,performances.length>0),
    performances,row=>row.skillTestProof.performance.skill+' · '+hskSigned(row.skillTestProof.performance.modifier)+' EML');
+  const meals=sideActive&&!linked&&isPersuasionSkill(name)?hskCookeryOptions(performer):[];
+  hskSituationalOptions(hskSituationalField(form,'cookerySource'+side,meals.length>0),meals,
+   row=>row.title+' · '+hskSigned(cookeryEffect994(row.calendarCookeryMeal.sv).persuasion)+' EML');
  }
+}
+function hskCookeryOptions(actor){
+ const clock=data.campaignClock;
+ if(!actor||!clock)return [];
+ const cid=campaignKey(clock);
+ return data.journal.filter(row=>cookeryPersuasionContext(row,cid,clock.minute,actor.id));
+}
+function hskCookeryModifier(form,actor,skill,side){
+ const field=form?.elements.namedItem('cookerySource'+side);
+ if(!field||field.disabled||!field.value)return null;
+ const clock=data.campaignClock;
+ const row=hskCookeryOptions(actor).find(entry=>entry.id===field.value);
+ if(!row||!isPersuasionSkill(skill))throw Error('Cookery: vyberte jídlo podávané touto postavou v aktuální minutě.');
+ return cookeryPersuasionContext(row,campaignKey(clock),clock.minute,actor.id);
 }
 function hskOlfactoryContext(actor,skill,form,side){
  const field=form.elements.namedItem('olfactory'+side);
@@ -21839,7 +21963,7 @@ function hskAlchemySVHelpers(form,primary){
  * The original d100 is preserved; a Fate die is a SEPARATE optional roll.
  */
 function hmkFateSkillContext93866(actor,name,{immersion=false}={}){
- if(name==='Kinship')return {group:'',attributeTest:true};
+ if(name==='Kinship'||name==='Healing Base')return {group:'',attributeTest:true};
  if(immersion&&name==='Endurance')return {group:'',attributeTest:true};
  const sense=gmSenseRows(actor).find(row=>row.attribute===name||row.skill===name);
  if(sense)return sense.attribute===name?{group:'',attributeTest:true}:{group:'Physical',attributeTest:false};
@@ -21866,7 +21990,7 @@ async function hmkOfferFate93866(args={}){
  // its own form, NOT to the inactive Skill Tests result or a stale Calendar
  // return bar. Those nodes often exist in the DOM while hidden, causing the
  // Fate decision to be appended invisibly and leaving Agility unconfirmed.
- const explicitHost=args.uiHost?.isConnected&&args.uiHost.matches?.('form[data-skill-physical-impact],form[data-skill-cold-shock],form[data-jumping-grasp],form[data-skill-balance-movement],#skill-conspiracy-form,#skill-conspiracy-persuasion-form,#skill-kinship-form')?args.uiHost:null;
+ const explicitHost=args.uiHost?.isConnected&&args.uiHost.matches?.('form[data-skill-physical-impact],form[data-skill-cold-shock],form[data-jumping-grasp],form[data-skill-balance-movement],form[data-cookery-meal=nausea],#skill-conspiracy-form,#skill-conspiracy-persuasion-form,#skill-kinship-form')?args.uiHost:null;
  const returnBar=document.querySelector('.hc-episode-skill-return-inline');
  const form=document.activeElement?.closest?.('form')||
   document.querySelector('#skill-value-form:not([hidden]),#skill-secondary-form:not([hidden]),#skill-assistance-form:not([hidden])');
@@ -22390,6 +22514,7 @@ document.addEventListener('submit',async event=>{
    ...(performance?{performance}:{}),...(climbingAid?{climbingAid}:{}),
    ...(a.olfactory||b?.olfactory?{olfactoryA:a.olfactory,olfactoryB:b?.olfactory??null}:{}),
    ...(a.ctx.performance||b?.ctx.performance?{performanceA:a.ctx.performance??null,performanceB:b?.ctx.performance??null}:{}),
+   ...(a.ctx.cookery||b?.ctx.cookery?{cookeryA:a.ctx.cookery??null,cookeryB:b?.ctx.cookery??null}:{}),
    ...(sv&&selectedFletchingProject996(form)?.fletching996.helperIds?{
     weaponWorkHelpers:a.helpers.map(x=>({actorId:x.actor.id,ml:x.mastery.ml}))
    }:{}),

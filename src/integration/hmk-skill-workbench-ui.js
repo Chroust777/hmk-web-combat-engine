@@ -494,7 +494,8 @@ function situationalField(name,label,control){
 }
 function situationalSuccessFields(side){
  return situationalField('olfactory'+side,'Čich · HMK 66','<select name="@name" disabled><option value="">Běžný test</option><option value="odour">Čichový podnět</option></select>')+
-  situationalField('performanceSource'+side,'Vystoupení ve stejné hodině · HMK 68','<select name="@name" disabled><option value="">Bez vlivu vystoupení</option></select>');
+  situationalField('performanceSource'+side,'Vystoupení ve stejné hodině · HMK 68','<select name="@name" disabled><option value="">Bez vlivu vystoupení</option></select>')+
+  situationalField('cookerySource'+side,'Persuasion při podávání jídla · HMK 68','<select name="@name" disabled><option value="">Bez vlivu jídla</option></select>');
 }
 function situationalValueFields(){
  return situationalField('performance','Vystoupení · HMK 68','<select name="@name" disabled><option value="">Běžný SV</option><option value="yes">Vyhodnotit vliv na Persuasion</option></select>')+
