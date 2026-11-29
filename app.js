@@ -128,7 +128,7 @@ import {createForagingWaterStorage,validateForagingWaterStorageJournal} from './
 import {isHandheldItem,requiresTwoHands,gripOf,supportsSelectableTwoHandGrip,setWeaponGrip,validateHandInventory,equipInventoryHand} from './src/integration/hmk-hand-equipment.js';
 import {creationChoicesFromPhysicalDice,mergeCreationChoices} from './src/integration/hmk-creation-roll-choices.js';
 import {CHARACTER_STEPS,SKILL_STAGES,ATTRIBUTES,creationOf,defaultCreation,applyCreationPatch,physicalDiceRequirement,voiceDiceRequirement,SKILL_DEFINITIONS,calculateSheetSkills,syncCreationSkills,gmSenseRows,setPerceptionMode,creationRevisionIssues,characterJournalReadiness,assertCreationInvariants,assertCreationHistoryAppendOnly} from './src/integration/hmk-character-creation.js?v=94.131';
-import {creationWizardHTML,characterCalculationHTML,chronicleSenseRows,refreshCreationChoiceUI} from './src/integration/hmk-character-creation-ui.js?v=94.131';
+import {creationWizardHTML,characterCalculationHTML,chronicleSenseRows,refreshCreationChoiceUI} from './src/integration/hmk-character-creation-ui.js?v=94.216';
 import {occupationPrimaryConvocation} from './src/integration/hmk-creation-starting-pvar.js?v=94.131';
 import {isStableAnimalProfile93813,registryCharacters93813,registryCounts93813} from './src/integration/hmk-character-registry-separation-93813.js';
 import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './src/integration/hmk-creation-psyche.js';
@@ -436,7 +436,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.215';
+const APP_VERSION='94.216';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -32244,6 +32244,9 @@ document.addEventListener('submit',event=>{
  const c=creationOf(original),step=c.step,action=event.submitter?.value||'next';
  let patch={step,values:{},advance:action==='next'};
  for(const [k,val] of Object.entries(v))if(['folk','ageGroup','birthMonth','birthDay','sunsignTraits','sunsignTraitSecondary','traitRollSecondary','birthplace','society','socialClass','familyOccupation','familyWeaponcrafterType','familyMartialChoice','familyVariantChoice','familyRitualChoice','familyScriptChoice','familySecondScriptChoice','familyThirdScriptChoice','background','estrangementRoll','occupation','wealth','folkRoll','ageRoll','traitRoll','classRoll','classDie','backgroundRoll','backgroundTensRoll','urbanChance','tribalUnsettled','birthRegion','regionRoll','venariveRoll','nativeLanguageRoll','regionSubRoll','regionDialectRoll','nativeLanguageChoice','regionTribeRoll','regionCommunityChoice','regionDialectChoice','regionAzeriDialectChoice','subsistence','parentOccupationRoll','parentOccupationSubRoll','parentOccupationSpecialRoll','parentOccupationConvocationRoll','familyAuto','backgroundAuto','viking','occupationAuto','occupationScriptChoice','occupationLanguageChoice','occupationLanguageDistribution','occupationScriptsDistribution','occupationSecondScriptChoice','occupationThirdScriptChoice','backgroundCityLanguageDistribution','occupationRitualChoice','nativeSkillsMode','nativeRitualChoice','nativeRitualChoice2','nativeRitualChoice3','wealthMethod','parentWealthDie','occupationWealthDie','familyDice','occupationDice','wealthAdvantage','ritualML','ritualClergy','ritualFightingOrder','orthodoxyPenalty','folkAuto','folkDice','arcaneTalentMode','veteranRoundsMode','veteranRound','graceDie','pvarismML','psycheDice','psycheTraitChoice1','psycheTraitChoice2','psycheTraitDie1','psycheTraitDie2','ritualSkill','graceAspect','moralityChoice'].includes(k))patch.values[k]=val;
+ if(step===7)for(const field of ['parentOccupationSubRoll','parentOccupationSpecialRoll','parentOccupationConvocationRoll']){
+  if(form.elements.namedItem(field)?.disabled)patch.values[field]='';
+ }
  // A typed physical die is authoritative; HTML selects may be blank or
  // contain an older choice while the GM is editing the roll.
  try{patch.values=mergeCreationChoices(original,step,patch.values,c.values,{strict:false})}

@@ -70,7 +70,7 @@ function parseRows(rows){const parsed=rows.split('\n').map(line=>{const [hi,name
 export const PARENT_OCCUPATION_TABLES=Object.freeze(Object.fromEntries(Object.entries(spec).map(([s,classes])=>[s,Object.freeze(Object.fromEntries(Object.entries(classes).map(([k,v])=>[k,parseRows(v)])))])));
 const slavery={Feudal:[[1,'Craft',90],[2,'Domestic',90],[12,'Farming',0],[18,'Fishing',50],[20,'Herding',0]],Imperial:[[1,'Craft',90],[2,'Domestic',90],[11,'Farming',0],[17,'Fishing',50],[18,'Gladiator',95],[20,'Herding',0]],Tributary:[[1,'Craft',90],[2,'Domestic',90],[12,'Farming',0],[19,'Fishing',50],[20,'Herding',0]]};
 function physical(n,sides,label){if(!/^\d+$/.test(String(n))||!Number.isSafeInteger(Number(n))||Number(n)<1||Number(n)>sides)throw Error(`${label}: fyzický d${sides} musí být 1–${sides}`);return Number(n)}
-export function parentOccupationFromRoll({society,socialClass,roll,classRoll,classDie=100,subRoll,specialRoll,convocationRoll,allowLegacyIncomplete=false}={}){
+function parentOccupationEntry({society,socialClass,roll,classRoll,classDie=100}){
  const die=physical(roll,100,'Parent Occupation');
  let tableSociety=({'City-State':'Imperial','Viking':'Tributary','Chélemby':'Tributary','Tribal-Settled':'Tribal-Settled'})[society]??society;
  if(society==='Tribal-Settled'&&['Free','Priestly','Noble'].includes(socialClass))tableSociety='Tribal';
@@ -79,7 +79,28 @@ export function parentOccupationFromRoll({society,socialClass,roll,classRoll,cla
   else {const classValue=physical(classRoll,Number(classDie),'Feudal/Imperial Noble Class');tableSociety=classValue%2?'Feudal':'Imperial';}
  }
  const table=PARENT_OCCUPATION_TABLES[tableSociety]?.[socialClass];if(!table)throw Error('Nepřevedená Parent Occupation tabulka pro Society / Class');
- const found=table.find(x=>die<=x.max);let name=found.name,urbanChance=found.urbanChance,subtype=null;
+ return {found:table.find(x=>die<=x.max),tableSociety,die};
+}
+const isParentArcanist=name=>name==='Gentry: Arcanist'||name==='Arcanist';
+function parentArcanistType(table,roll){
+ const [alchemy,astrology]=table==='Sináin'?[4,7]:[7,14];
+ return roll<=alchemy?'Alchemist':roll<=astrology?'Astrologer':'Shèk-Pvâr';
+}
+export function parentOccupationRollRequirements(input){
+ const {found,tableSociety}=parentOccupationEntry(input);
+ const special=isParentArcanist(found.name);
+ const roll=Number(input.specialRoll);
+ const validSpecial=Number.isInteger(roll)&&roll>=1&&roll<=20;
+ return {
+  parentOccupationSubRoll:['Slave','Tenant Officer'].includes(found.name),
+  parentOccupationSpecialRoll:special,
+  parentOccupationConvocationRoll:found.name==='Shèk-Pvâr'||
+   special&&validSpecial&&parentArcanistType(tableSociety,roll)==='Shèk-Pvâr',
+ };
+}
+export function parentOccupationFromRoll({society,socialClass,roll,classRoll,classDie=100,subRoll,specialRoll,convocationRoll,allowLegacyIncomplete=false}={}){
+ const {found,tableSociety,die}=parentOccupationEntry({society,socialClass,roll,classRoll,classDie});
+ let name=found.name,urbanChance=found.urbanChance,subtype=null;
  if(found.name==='Slave'){
   if(subRoll===undefined||String(subRoll).trim()==='')throw Error('Slave: vyžaduje doplňující fyzický d20 (HMK str.27–28)');
   const sr=physical(subRoll,20,'Slave type'),s=slavery[tableSociety].find(x=>sr<=x[0]);subtype=s[1];name=`Slave (${subtype})`;urbanChance=s[2];
@@ -91,14 +112,13 @@ export function parentOccupationFromRoll({society,socialClass,roll,classRoll,cla
   subtype=sr<=4?'Beadle':sr<=7?'Herder':sr<=15?'Reeve':'Woodward';
   name=`Tenant Officer (${subtype})`;
  }else if(subRoll!==undefined&&String(subRoll).trim()!=='')throw Error('Doplňkový d20 není pro tuto Parent Occupation určen');
- const isArcanist=found.name==='Gentry: Arcanist'||found.name==='Arcanist';
+ const isArcanist=isParentArcanist(found.name);
  let arcanistType=null,primaryConvocation=null,specialDie=null;
  if(isArcanist){
   specialDie=20;
   if(!allowLegacyIncomplete&&(specialRoll===undefined||String(specialRoll).trim()===''))throw Error('Arcanist: povinný fyzický d20 pro podtyp (HMK str.27/32)');
   const sr=allowLegacyIncomplete&&String(specialRoll??'').trim()===''?null:physical(specialRoll,20,'Arcanist subtype');
-  const limits=tableSociety==='Sináin'?[4,7,20]:[7,14,20];
-  if(sr!==null){arcanistType=sr<=limits[0]?'Alchemist':sr<=limits[1]?'Astrologer':'Shèk-Pvâr';name=`${found.name} (${arcanistType})`;}
+  if(sr!==null){arcanistType=parentArcanistType(tableSociety,sr);name=`${found.name} (${arcanistType})`;}
  }else if(specialRoll!==undefined&&String(specialRoll).trim()!=='')throw Error('Arcanist d20 není pro toto Parent Occupation povolen');
  const needsConvocation=found.name==='Shèk-Pvâr'||(isArcanist&&arcanistType==='Shèk-Pvâr');
  if(needsConvocation){
