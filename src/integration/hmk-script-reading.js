@@ -107,8 +107,16 @@ export function readingRows(journal,campaign,actor){
 export function readingStages(rows,start){
  return Object.fromEntries(rows.filter(row=>row.calendarScriptReading.startId===start.id).map(row=>[row.calendarScriptReading.stage,row]));
 }
-export function readingCanStart(rows,source,ml){
- const start=rows.findLast(row=>row.calendarScriptReading.stage==='start'&&row.calendarScriptReading.sourceId===source.id);
+export function previousReadingAttempt(rows,source,journal=null){
+ return rows.findLast(row=>{
+  const attempt=row.calendarScriptReading;
+  if(attempt.stage!=='start')return false;
+  if(!journal)return attempt.sourceId===source.id;
+  return readingSource(journal,attempt.sourceId,row.calendarCampaignId)?.originalId===source.originalId;
+ });
+}
+export function readingCanStart(rows,source,ml,journal=null){
+ const start=previousReadingAttempt(rows,source,journal);
  if(!start)return true;
  const stages=readingStages(rows,start);
  return !!stages.done&&ml>=stages.test.calendarScriptReading.input.languageML+10;
@@ -136,7 +144,8 @@ export function validateReadingJournal(journal){
     const occupied=rows.some(x=>x.calendarScriptReading.stage==='start'&&
      readingSource(seen,x.calendarScriptReading.sourceId,row.calendarCampaignId)?.originalId===source?.originalId&&!readingStages(rows,x).done);
     require(source&&!occupied&&whole(receipt.pages,1,10000)&&whole(receipt.languageML,1,1000)&&
-     readingCanStart(rows,source,receipt.languageML)&&
+     (receipt.workId===undefined||receipt.workId===source.originalId)&&
+     readingCanStart(rows,source,receipt.languageML,receipt.workId===undefined?null:seen)&&
      (!source.external||receipt.pages===source.pages&&receipt.conditionChoice===source.condition&&receipt.conditionRoll===null)&&
      (source.purpose==='cipher'?typeof receipt.hasCipherKey==='boolean'&&receipt.pages===source.pages:receipt.hasCipherKey===undefined)&&readingCondition(receipt.conditionChoice,receipt.conditionRoll,receipt.conditionRules===undefined?null:receipt.conditionRules)===receipt.condition,
      'nesouhlasí předloha, stav, stránky nebo podmínky pro opakování.');
@@ -147,7 +156,7 @@ export function validateReadingJournal(journal){
     require(!stages[receipt.stage]&&!stages.done,'tento krok už byl uložen.');
     if(receipt.stage==='test'){
      require(row.campaignMinute>=start.campaignMinute+Math.ceil(p.pages*5/2)&&
-      readingCanStart(rows.filter(x=>x!==start),source,receipt.input?.languageML)&&
+      readingCanStart(rows.filter(x=>x!==start),source,receipt.input?.languageML,p.workId===undefined?null:seen)&&
       matches(receipt.result,resolveReading(source,p.condition,receipt.input)),'předčasný nebo neplatný hod.');
     }else{
      const test=stages.test?.calendarScriptReading;

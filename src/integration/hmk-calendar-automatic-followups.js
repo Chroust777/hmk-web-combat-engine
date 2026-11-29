@@ -18,7 +18,7 @@ import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.205';
 import {projectedVerifiedMalnutritionHealingMinute} from './hmk-nutrition-days.js';
 import {MILLING_PROJECTS,writingProjectState} from './hmk-skill-timed-work-591.js?v=94.018';
 import {copySource,findCopyStages} from './hmk-script-copy.js?v=94.006';
-import {readingSource,readingRows,readingStages} from './hmk-script-reading.js?v=94.006';
+import {readingSource,readingRows,readingStages} from './hmk-script-reading.js?v=94.225';
 import {faerieState,faerieNext,faerieWorkshopState} from './hmk-faeriecraft.js?v=94.012';
 const DAY=1440;
 const safe=(x)=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000;
@@ -427,6 +427,8 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   const person=characters.find(c=>c.id===project.actorId);
   if(!person)continue;
   const state=writingProjectState(journal,row);
+  if(state.phase==='initial')push(person,'writing-quality',row.id,
+   'Writing · provést Success Value · '+project.projectName+' (HMK 132)',state.readyMinute,'skills',{requiresAction:false});
   if(state.phase==='retry')push(person,'writing-retry',row.id,
    'Writing · další pokus · '+project.projectName+' (HMK 132)',state.readyMinute,'skills',{requiresAction:false});
   if(state.phase==='finish'&&(project.writingPlan||state.result.level==='CF'||state.attempt.calendarSkillProjectSV591.previousAttemptId))push(person,'writing-completion',state.attempt.id,
