@@ -87,7 +87,7 @@ import {catchSource93908,createCatchCarry93908,createFreshCatchCarry93912,discar
 import {WILD_FRESH_CARRY_93912,wildFreshState93912,wildSpoilage93912,wildSaltStart93912,wildSaltFinish93912,validateWildFreshness93912,assertWildDueBeforeAdvance93912} from './src/integration/hmk-wild-freshness-93912.js?v=93.914';
 import {animalTrainingCandidate,resolveAnimalTraining} from './src/integration/hmk-animal-training-548.js';
 import {ENGINEERING_DESIGN_DAYS,engineeringDesignCandidate,resolveEngineeringDesign,engineeringDesignWorkMinutes,engineeringSecondarySkill} from './src/integration/hmk-engineering-design-548.js?v=94.046';
-import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.044';
+import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,isUnusableBrewingSV,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.224';
 import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.044';
 import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.211';
 import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.204';
@@ -246,7 +246,7 @@ import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from '.
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.204';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.214-boot1';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.224';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.214-boot1';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.224';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.223';
+const APP_VERSION='94.224';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -761,7 +761,8 @@ function validate(d){
  validateCookeryMeals(rawJournal);
  validateTravelWind(rawJournal);
  validateDalmorvrinRepairLinks(rawJournal);
- validateProjectCancellations(rawJournal,projectIsOpen);
+ // Older releases allowed the GM to cancel an unusable batch manually.
+ validateProjectCancellations(rawJournal,(start,journal)=>projectIsOpen(start,journal,{historicalCancellation:true}));
  const workJournal=operationalProjectJournal(rawJournal);
  const workData=workJournal===rawJournal?d:{...d,journal:workJournal};
  validateFaeriecraft(workJournal);validateSkillTimedWork591(workData);validateConstruction(workJournal,d.characters);validateShipwright(workJournal,d.characters);validateScriptCopies(workJournal);validateReadingJournal(workJournal);
@@ -5097,7 +5098,7 @@ function campaignCalendarView(){
    if(!p||j.calendarCampaignId!==cid||projectJournal().some(x=>x.calendarSkillProjectComplete591?.startId===j.id)||
     CRAFT_TIMED_LIST_600.includes(p.kind)&&p.kind!=='brewing'&&!isWorkshopCraft(p.kind)&&projectJournal().some(x=>x.calendarSkillProjectSV591?.startId===j.id) ||
     isWorkshopCraft(p.kind)&&projectJournal().some(x=>x.calendarSkillFletching996?.startId===j.id) ||
-    p.kind==='brewing'&&projectJournal().some(x=>x.calendarSkillBrewReady600?.startId===j.id))continue;
+    p.kind==='brewing'&&!projectIsOpen(j,projectJournal()))continue;
    const actor=data.characters.find(c=>c.id===p.actorId),linked=projectJournal().some(x=>x.calendarSkillProjectSV591?.startId===j.id);
    const writing=writingProjectState(projectJournal(),j);
    if(writing?.phase==='retry'||writing?.phase==='finish'||writing?.phase==='will'){
@@ -5656,6 +5657,7 @@ function pendingSkillProjects591(actorId){
  const cid=campaignKey(data.campaignClock);
  const completed=new Set(projectJournal().filter(j=>j.calendarSkillProjectComplete591).map(j=>j.calendarSkillProjectComplete591.startId));
  for(const j of projectJournal())if(j.calendarSkillProjectSV591&&CRAFT_TIMED_LIST_600.includes(j.calendarSkillProjectSV591.kind)&&j.calendarSkillProjectSV591.kind!=='brewing'&&!isWorkshopCraft(j.calendarSkillProjectSV591.kind))completed.add(j.calendarSkillProjectSV591.startId);
+ for(const j of projectJournal())if(isUnusableBrewingSV(j))completed.add(j.calendarSkillProjectSV591.startId);
  for(const j of projectJournal())if(j.calendarSkillBrewReady600||j.calendarSkillFletching996)completed.add((j.calendarSkillBrewReady600||j.calendarSkillFletching996).startId);
  return projectJournal().filter(j=>j.characterId===actorId&&j.calendarCampaignId===cid&&j.calendarSkillProjectStart591&&!completed.has(j.id));
 }
@@ -6320,6 +6322,9 @@ function brewingFinishHTML995(actor,now){
   const done=journal.find(x=>x.calendarSkillBrewReady600?.startId===j.id)?.calendarSkillBrewReady600;
   const sv=source.skillTestProof.a?.sv??source.skillTestProof.result?.sv;
   const heading=`<strong>${esc(p.projectName)} · ${esc(p.craftItemName)} · SV ${sv}</strong>`;
+  if(isUnusableBrewingSV(source)){
+   return `<article>${heading}<p>Nepoužitelná várka.${done?' Původní potvrzení zrání zůstává v deníku.':''}</p></article>`;
+  }
   if(done){
    const price=done.price995;
    return `<article data-brew-price-result>${heading}<p>Zrání potvrzeno${price?` · Cena ${price.priceD} d${price.rolls.length?` · ${price.successes}/${price.rolls.length} úspěchů při TN ${price.workshopTN}`:''}`:' · starší záznam'}.</p></article>`;
@@ -8990,9 +8995,11 @@ function characterProjectDisciplines(actor){
 function projectJournal(){
  return operationalProjectJournal(data.journal);
 }
-function projectIsOpen(row,journal){
+function projectIsOpen(row,journal,{historicalCancellation=false}={}){
  if(projectEnded(row,journal))return false;
  const kind=projectKind(row);
+ if(kind==='brewing'&&!historicalCancellation&&journal.some(entry=>
+  entry.calendarSkillProjectSV591?.startId===row.id&&isUnusableBrewingSV(entry)))return false;
  if(!row.calendarSkillProjectStart591||!CRAFT_TIMED_LIST_600.includes(kind)||kind==='brewing'||isWorkshopCraft(kind))return !!kind;
  return !journal.some(entry=>entry.calendarSkillProjectSV591?.startId===row.id);
 }
@@ -9133,13 +9140,15 @@ function characterProjectRows(actor,kinds,agenda){
    const step=entry.calendarFaeriecraft;
    return step?.projectId===row.id&&['finish','workshop','expire'].includes(step.stage);
   }):null;
-  const result=resultRows.at(-1)||linked||specialtyResult||faerieReceipt;
+  const unusableBrewing=kind==='brewing'&&isUnusableBrewingSV(linked);
+  const result=unusableBrewing?linked:resultRows.at(-1)||linked||specialtyResult||faerieReceipt;
   const faerieTiming=faerieReceipt?.calendarFaeriecraft.stage==='expire'?
    `<p>Lhůta vypršela ${esc(medicalFullMoment(row.campaignMinute+FAERIE_SPAN))}</p>
    <p>Uzavřeno ${esc(medicalFullMoment(faerieReceipt.campaignMinute))}</p>`:
    faerieReceipt?`<p>Dokončeno ${esc(medicalFullMoment(faerieReceipt.campaignMinute))}</p>`:'';
   const roll=result?.calendarSkillProjectSV591?(result.skillTestProof?.a||result.skillTestProof?.result):null;
-  const craftResult=roll&&kind==='ceramics'?ceramicsQuality(roll.sv).quality:
+  const craftResult=unusableBrewing?'Nepoužitelná várka.':
+   roll&&kind==='ceramics'?ceramicsQuality(roll.sv).quality:
    roll&&kind==='cookery'?cookeryResultSummary(roll.sv):
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
   const summary=roll?`Success Value ${roll.sv} · ${roll.level}${Number.isInteger(roll.roll)?` · d100 (${roll.roll})`:''}`:result?.body;
@@ -17651,7 +17660,7 @@ document.addEventListener('submit',event=>{
   const cid=campaignKey(data.campaignClock),now=data.campaignClock?.minute;
   const source=data.journal.find(j=>j.calendarSkillProjectSV591?.startId===startId);
   if(p?.kind!=='brewing'||p.actorId!==selected||startRow.calendarCampaignId!==cid||
-   !source||data.journal.some(j=>j.calendarSkillBrewReady600?.startId===startId)||
+   !source||isUnusableBrewingSV(source)||data.journal.some(j=>j.calendarSkillBrewReady600?.startId===startId)||
    !Number.isSafeInteger(now)||now<p.craftReadyMinute)
    throw Error('Zrání není doloženo, SV kvality chybí nebo už bylo potvrzeno.');
   const sv=source.skillTestProof.a?.sv??source.skillTestProof.result?.sv;
@@ -17985,6 +17994,8 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
    const {quality}=cookeryEffect994((proof.a??proof.result).sv);
    body+='\nPečení chleba · kvalita '+quality.toLocaleLowerCase('cs-CZ')+'. Množství a zásoby se vedou samostatně.';
   }
+  if(timedStart?.calendarSkillProjectStart591.kind==='brewing'&&(proof.a??proof.result).sv<=0)
+   body+='\nBrewing · Nepoužitelná várka. Projekt končí hodem kvality.';
   if(timedStart?.calendarSkillProjectStart591.kind==='cookery')
    body+='\nCookery · '+cookeryResultSummary((proof.a??proof.result).sv);
   const ceramicProject=timedStart?.calendarSkillProjectStart591;
@@ -25829,6 +25840,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
   break;
  case 'printed-craft-project':
  case 'fletching-project':
+  if(kind==='printed-craft-project')skillCompletion93928=null;
   selected=actor.id;view='skills';activeSkillTab='value';skillSVChoice595={actorId:actor.id,kind:'timed',
    value:data.journal.find(j=>j.id===sourceId)?.calendarSkillProjectStart591?.kind??'fletching'};
   render();
