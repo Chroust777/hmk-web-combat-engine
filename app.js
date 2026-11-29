@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.225';
+const APP_VERSION='94.226';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -4910,7 +4910,7 @@ function campaignCalendarView(){
   return arr.map(x=>({...x,characterId:c.id,label:c.name+' · '+x.name}));
  });
  const renderItem=x=>{const route=calendarEventDestination(x),label=[x.name,x.description,calendarWoundLabel(x)].filter(Boolean).join(' · ');
- return `<div class="list-row hc-calendar-linked-row"><div><b>${esc(label)}</b><div class="muted">${esc(displayCampaignMinute(x.minute))}${isHerbalCalendarCheck(x.kind)?'':' · '+esc(x.kind)}</div></div><div class="hc-calendar-row-action"><span class="hc-status ${x.status==='due'?'hc-status--due':''}">${x.status==='preparation'?'PŘÍPRAVA':x.status==='due'?'SPLATNÉ':'Čeká'}</span><button type="button" class="hc-small" data-cal-link="${esc(x.characterId)}" data-cal-agenda="${esc(x.id)}" data-cal-destination="${esc(route)}" data-cal-kind="${esc(x.kind)}" data-cal-source="${esc(x.sourceId||x.woundId||'')}" data-cal-elapsed="${esc(x.elapsedMinutes??'')}">${x.status==='preparation'?'Otevřít přípravný test ↗':x.status==='due'?'Otevřít příslušnou kontrolu ↗':'Zobrazit stav (čeká) ↗'}</button>${x.cancellable===false?'':`<button type="button" class="hc-small danger" data-cal-gm-cancel-due="${esc(x.id)}" data-cal-gm-cancel-actor="${esc(x.characterId)}" title="GM: zrušit povinnost a navázané termíny">×</button>`}</div></div>`;};
+ return `<div class="list-row hc-calendar-linked-row"><div><b>${esc(label)}</b><div class="muted">${esc(displayCampaignMinute(x.minute))}${isHerbalCalendarCheck(x.kind)?'':' · '+esc(x.kind)}</div></div><div class="hc-calendar-row-action"><span class="hc-status ${x.status==='due'?'hc-status--due':''}">${x.status==='preparation'?'PŘÍPRAVA':x.status==='due'?'SPLATNÉ':'Čeká'}</span><button type="button" class="hc-small" data-cal-link="${esc(x.characterId)}" data-cal-agenda="${esc(x.id)}" data-cal-destination="${esc(route)}" data-cal-kind="${esc(x.kind)}" data-cal-source="${esc(x.sourceId||x.woundId||'')}" data-cal-elapsed="${esc(x.elapsedMinutes??'')}">${x.status==='preparation'?'Otevřít přípravný test ↗':x.status==='due'?'Otevřít příslušnou kontrolu ↗':x.kind==='writing-completion'?'Otevřít dokončení a rozdělit hvězdy ↗':'Zobrazit stav (čeká) ↗'}</button>${x.cancellable===false?'':`<button type="button" class="hc-small danger" data-cal-gm-cancel-due="${esc(x.id)}" data-cal-gm-cancel-actor="${esc(x.characterId)}" title="GM: zrušit povinnost a navázané termíny">×</button>`}</div></div>`;};
  const moraleChecks=agenda.due.filter(x=>x.kind==='morale-reaction');
  const moraleFuture=agenda.future.filter(x=>x.kind==='morale-reaction');
  const moraleUnknown=agenda.unknown.filter(x=>x.kind==='morale-reaction');
@@ -26329,7 +26329,7 @@ document.addEventListener('click',e=>{
   }
   const patient=character(ev.characterId);
   if(patient&&openNoncombatHealthTerm(patient,ev))return;
-  if(ev.kind!=='herbal-potion'&&!isHerbalCalendarCheck(ev.kind)&&ev.status!=='due'&&ev.status!=='preparation'){
+  if(!['herbal-potion','writing-completion'].includes(ev.kind)&&!isHerbalCalendarCheck(ev.kind)&&ev.status!=='due'&&ev.status!=='preparation'){
    const target=character(ev.characterId);if(!target)return;
    selected=target.id;activeSheetSection='status';view='sheet';
    const message='Událost '+ev.description+' pro '+target.name+' je naplánovaná až na '+displayCampaignMinute(ev.minute)+'. Nelze ji vyhodnotit před splatností.';
