@@ -42,8 +42,8 @@ export function weatherForecast({skill,roll,extension=[],temperature='',precipit
  const readings={temperature:temperature.trim(),precipitation:precipitation.trim(),wind:wind.trim()};
  const count=Object.values(readings).filter(Boolean).length;
  check(Object.values(readings).every(value=>value.length<=180)&&
-  (result.sl==='CF'?count===0:result.sl==='F'?count<3:count===3),
-  'CF neposkytuje údaje, F je neúplné a S/CS zahrnuje všechny tři vlastnosti.');
+  (result.sl==='CF'?count===0:result.sl==='F'?count>=1&&count<3:count===3),
+  'CF neposkytuje údaje, F poskytuje jeden nebo dva údaje a S/CS zahrnuje všechny tři vlastnosti.');
  return {skill,...result,extension:[...extension],readings,watches:critical?extension[0]+extension[1]:1,detail:WEATHER_DETAIL[result.sl]};
 }
 export function regionalWind({forceD100,directionD12,duration}){

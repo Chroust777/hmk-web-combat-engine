@@ -301,7 +301,7 @@ import {createForagingCarry,createForagingCarryEat,foragedCarriedFood,projectFor
 import {createMundaneHerbalCraft,mundaneCraftCandidates,validateMundaneHerbalJournal,assertMundaneHerbalAppendOnly} from './src/integration/hmk-herbal-mundane.js';
 import {elixirHelp,elixirReference,herbalPotionHelp} from './src/integration/hmk-craft-item-help.js?v=94.174';
 import {CANONICAL_ALCHEMY_ELIXIRS,MAX_ALCHEMY_PREPARATIONS,alchemyRollBelongsToPreparation,alchemySunsignModifier,inventionSVPenalty,pendingAlchemyPreparations,createAlchemyStart,createAlchemyFinish,createAlchemyAbort,applyAlchemyDissolution,requireAlchemyGMTimeMayAdvance,validateAlchemyJournal,assertAlchemyAppendOnly} from './src/integration/hmk-alchemy-preparation.js?v=94.148';
-import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.041';
+import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.233';
 import {TIMBER_SPECIES,TIMBER_PHASES,startTimberWork,timberWork,planTimberRound,resolveTimberRound,cancelTimberWork,validateTimberWork,assertTimberWorkAppendOnly,timberHarvest} from './src/integration/hmk-timbercraft-work.js?v=94.041';
 import {alchemyDoseProof,startingDoseProofFromCharacter,assertAlchemyStartingDoses,assertAlchemyStartingDosesAppendOnly} from './src/integration/hmk-alchemy-starting-doses.js?v=94.039';
 import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExaminations,validateAlchemyExaminations,assertAlchemyExaminationsAppendOnly} from './src/integration/hmk-alchemy-examination.js?v=94.039';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.232';
+const APP_VERSION='94.233';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9609,15 +9609,31 @@ function fieldCampaignWeather(clock,area){
  const key=weatherAreaKey(area);
  const base=activeAreaWeather(data.journal,cid,day,area);
  const weather=currentCampaignWeatherRows({journal:data.journal,clock}).find(row=>weatherAreaKey(row.area)===key);
- if(!base||!weather)return null;
+ const wind=activeCampaignWind(data.journal,cid,clock.minute).find(row=>weatherAreaKey(row.area)===key);
+ if(!weather||!base)return wind?{wind:windDescription(wind),windSourceId:wind.sourceId,windUntil:wind.until}:null;
  const night=weather.period==='night',words=trekWeatherWords(weather.weather,night);
  const hazard=night?weather.weather.nightHazard:weather.weather.daylightHazard;
- const temperature=hazard==='cold'?'chladový hazard':hazard==='heat'?'tepelný hazard':'běžná teplota';
- const wind=activeCampaignWind(data.journal,cid,clock.minute).find(row=>weatherAreaKey(row.area)===key);
+ const temperature=hazard==='cold'?'mráz':hazard==='heat'?'vedro':'';
  const shifted=weather.changed?effectiveTrekShift(cid,clock.minute,area):null;
- return {sourceId:shifted?.id??base.id,temperature,precipitation:words.kind,
-  wind:wind?windDescription(wind):'',
-  windSourceId:wind?.sourceId??null};
+ return {sourceId:shifted?.id??base.id,temperature,precipitation:words.kind,wind:wind?windDescription(wind):'',
+  windSourceId:wind?.sourceId??null,windUntil:wind?.until??null};
+}
+function refreshFieldForecast(form){
+ if(!form||form.dataset.projectReadOnly==='yes')return;
+ const actor=character(selected),roll=form.elements.namedItem('d100');
+ const skill=form.elements.namedItem('skill').value;
+ const ml=actor&&availableMasteries(actor).find(row=>row.name===skill)?.ml;
+ const level=ml&&roll.value&&roll.validity.valid?fieldCraftRoll({ml,penalty:combatFatigueTotals(persistentStateOf(actor)).total,
+  d100:roll.valueAsNumber,origin:'manual'}).sl:null;
+ const watches=form.querySelector('[data-forecast-watches]'),readings=form.querySelector('[data-forecast-readings]');
+ watches.hidden=watches.disabled=level!=='CS';
+ readings.hidden=readings.disabled=!level||level==='CF';
+ for(const field of readings.querySelectorAll('input'))field.required=level==='CS';
+ const instructions={CF:'CF · Předpověď nic neodhalila.',F:'F · Zapište jednu nebo dvě známé vlastnosti pro 4 hodiny.',
+  S:'S · Zapište tři obecné údaje pro 4 hodiny. Prázdná pole lze doplnit z doloženého počasí v Kalendáři.',
+  CS:'CS · Hoďte dvě d3 a zapište všechny tři konkrétní údaje pro předpovídanou dobu.'};
+ form.querySelector('[data-forecast-outcome]').textContent=level?instructions[level]:'';
+ form.querySelector('button[type=submit]').disabled=!level;
 }
 function fieldCraftPanel(actor,clock,discipline){
  const cid=campaignKey(clock),journal=data.journal;
@@ -9638,8 +9654,13 @@ function fieldCraftPanel(actor,clock,discipline){
   projectResourcesHTML('Předpověď se týká čtyřhodinové hlídky. CF neodhalí nic, F poskytne neúplné údaje, S obecné a CS konkrétní údaje. Při CS určete 2d3 hlídek. Výsledek může použít doloženou oblast a její právě platné počasí. Pro chybějící údaje nebo budoucí změnu může GM zadat vlastní předpověď.')+
   (methods.length?form('forecast',select('skill','Dovednost',methods)+'<label>Oblast<input name="subject" required maxlength="100" list="craft-weather-areas"></label>'+
    '<datalist id="craft-weather-areas">'+confirmedWeatherAreaOptions(clock)+'</datalist>'+test+
-   die('watch1','První d3 hlídek, jen při CS',3,false)+die('watch2','Druhé d3 hlídek, jen při CS',3,false)+
-   ['Teplota','Srážky a oblačnost','Vítr'].map((label,i)=>'<label>'+label+'<input name="'+['temperature','precipitation','wind'][i]+'" maxlength="180"></label>').join(''),
+   '<output data-forecast-outcome role="status" aria-live="polite"></output>'+
+   '<fieldset data-forecast-watches hidden disabled><legend>Délka předpovědi · 2d3 čtyřhodinových hlídek</legend>'+
+   die('watch1','První d3',3)+die('watch2','Druhé d3',3)+'</fieldset>'+
+   '<fieldset data-forecast-readings hidden disabled><legend>Předpověď pro danou oblast</legend>'+
+   '<label>Teplota<input name="temperature" maxlength="180" placeholder="Např. chladno"></label>'+
+   '<label>Srážky a oblačnost<input name="precipitation" maxlength="180" placeholder="Např. přeháňky, oblačno"></label>'+
+   '<label>Vítr<input name="wind" maxlength="180" placeholder="Např. mírný vítr ze severu"></label></fieldset>',
    'Uložit předpověď'):'<p>Postava potřebuje Agriculture, Piloting, Seamanship nebo Survival.</p>'));
  const trade=dailyPerfumery(actor.id,cid,clock.minute),stock=perfumeryStock(actor.id,cid);
  const remaining=trade.market?trade.market.limitHalfPence/2-trade.soldPence:null;
@@ -9651,8 +9672,8 @@ function fieldCraftPanel(actor,clock,discipline){
  let procedures=[];
  if(discipline==='Weather Lore')procedures=[forecast,work('wind','Určit regionální vítr (HMK str. 64)',
   projectResourcesHTML('Tento hod GM určí stav větru v oblasti. Předpověď postavy se vyhodnocuje zvlášť.')+
-  form('wind',subject('Oblast')+die('force','Síla d100',100)+die('direction','Směr d12',12)+
-   [1,2,3].map(n=>die('duration'+n,'Délka · d4 č. '+n,4)).join(''),'Uložit vítr'))];
+  '<div data-hmk-gm-only>'+form('wind',subject('Oblast')+die('force','Síla větru · d100',100)+die('direction','Odkud vane · d12',12)+
+   [1,2,3].map(n=>die('duration'+n,'Trvání v hodinách · d4 č. '+n,4)).join(''),'Uložit vítr')+'</div><p data-hmk-player-only>Regionální vítr určuje GM.</p>')];
  if(discipline==='Agriculture')procedures=[work('farm','Práce na hospodářství (HMK str. 64)',
   projectResourcesHTML('Agriculture pokrývá pěstování, péči o pastviny, sady a lesní část usedlosti i odhad kvality půdy, vybavení nebo úrody. Pravidla na této straně neurčují univerzální dobu práce ani tabulku výnosu.')+
   '<p>Typická výměra v akrech: '+Object.entries(AGRICULTURE_ACRES).map(([name,value])=>esc(name)+' '+value).join(' · ')+'</p>'+
@@ -9711,6 +9732,7 @@ document.addEventListener('submit',event=>{
  const fields=new FormData(form),value=name=>fields.get(name),number=name=>Number(value(name));
  const rollInput=form.elements.namedItem('d100');
  const task=form.dataset.fieldCraft,campaignId=campaignKey(clock),minute=clock.minute;
+ if(task==='wind'&&!isGameMasterActive())return;
  const discipline={batch:'Perfumery',market:'Perfumery',preserve:'Embalming',forensics:'Embalming',farm:'Agriculture',forecast:'Weather Lore',wind:'Weather Lore',sale:'Perfumery','repair-plan':'Embalming','repair-finish':'Embalming','repair-cancel':'Embalming'}[task];
  const skill=task==='forecast'?value('skill'):discipline;
  const ml=availableMasteries(actor).find(row=>row.name===skill)?.ml??0;
@@ -9805,20 +9827,29 @@ document.addEventListener('submit',event=>{
      (task==='forensics'?' · '+WEATHER_DETAIL[result.sl]:' · '+value('activity'))+(input.note.trim()?' · '+input.note.trim():'');
     break;
    case 'forecast':{
-    weatherSource=fieldCampaignWeather(clock,input.subject);
     const level=fieldCraftRoll(roll).sl;
-    const auto=level==='S'||level==='CS'?weatherSource:null;
+    const auto=level==='S'?fieldCampaignWeather(clock,input.subject):null;
+    const temperature=String(value('temperature')??'').trim();
+    const precipitation=String(value('precipitation')??'').trim();
+    const wind=String(value('wind')??'').trim();
+    const forecastEnds=minute+240;
+    const useWeather=auto&&((!temperature&&auto.temperature)||(!precipitation&&auto.precipitation));
+    const useWind=auto&&!wind&&auto.windUntil>=forecastEnds;
+    if(useWeather||useWind)weatherSource={sourceId:useWeather?auto.sourceId:null,windSourceId:useWind?auto.windSourceId:null};
     result=weatherForecast({skill,roll,extension:['watch1','watch2'].filter(name=>value(name)).map(number),
-     temperature:value('temperature')||auto?.temperature||'',precipitation:value('precipitation')||auto?.precipitation||'',
-     wind:value('wind')||auto?.wind||''});
-    body=skill+' · d100 ('+result.d100+') · '+result.sl+' · '+result.detail+' · '+result.watches*4+' h'+
-     Object.values(result.readings).filter(Boolean).map(reading=>' · '+reading).join('')+
-     (weatherSource?' · doložená oblast kampaně':'');
+     temperature:temperature||auto?.temperature||'',precipitation:precipitation||auto?.precipitation||'',
+     wind:wind||(useWind?auto.wind:'')});
+    const labels={temperature:'Teplota',precipitation:'Srážky a oblačnost',wind:'Vítr'};
+    body=skill+' · d100 ('+result.d100+') · '+result.sl+' · '+result.detail+
+     (result.sl==='CF'?'':' · '+result.watches*4+' h'+
+      Object.entries(result.readings).filter(([,reading])=>reading).map(([key,reading])=>' · '+labels[key]+' '+reading).join(''))+
+     (weatherSource?' · s podklady z kalendáře':'');
     break;
    }
    case 'wind':
     result=regionalWind({forceD100:number('force'),directionD12:number('direction'),duration:[1,2,3].map(n=>number('duration'+n))});
-    body='WF '+result.force+' · ze směru '+result.direction+' · '+result.hours+' h';
+    body=windDescription(result)+' · '+result.hours+' h · d100 '+result.forceD100+
+     ' · d12 '+result.directionD12+' · 3d4 ('+result.duration.join(', ')+')';
     break;
    default:return;
   }
@@ -9844,7 +9875,8 @@ document.addEventListener('submit',event=>{
     else live.quantity-=result.quantity;
    }
    data.journal.push({id,calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,createdAt,
-    title:discipline+' · '+input.subject.trim(),body,calendarFieldCraft:{discipline,task,result,subject:input.subject.trim(),
+    title:discipline+' · '+(task==='forecast'?'Předpověď · ':task==='wind'?'Regionální vítr · ':'')+input.subject.trim(),
+    body,calendarFieldCraft:{discipline,task,result,subject:input.subject.trim(),
      ...(repairTargetId?{targetId:repairTargetId}:{}),...(cash?{cash}:{}),...(inventoryOutput||soldItem?{inventoryId:(inventoryOutput??soldItem).id}:{}),
      ...(['repair-finish','repair-cancel'].includes(task)?{startId:value('startId')}:{}),...(task==='wind'?{area:input.subject.trim()}:{}),
      ...(weatherSource?{weatherSourceId:weatherSource.sourceId,windSourceId:weatherSource.windSourceId}:{})}});
@@ -9940,10 +9972,14 @@ document.addEventListener('click',event=>{
  const input=button.form.elements.namedItem(button.dataset.timberDie);
  input.value=String(secureAutoDie(Number(button.dataset.faces)));
  input.dataset.generated=input.value;
+ if(input.form.matches('[data-field-craft="forecast"]')&&input.name==='d100')refreshFieldForecast(input.form);
  input.focus();
 },true);
 document.addEventListener('input',event=>{
- if(event.target.matches?.('[data-timbercraft] input[type="number"],[data-field-craft] input[type="number"]'))delete event.target.dataset.generated;
+ const field=event.target;
+ if(field.matches?.('[data-timbercraft] input[type="number"],[data-field-craft] input[type="number"]'))delete field.dataset.generated;
+ if(field.matches?.('[data-field-craft="forecast"] [name="d100"],[data-field-craft="forecast"] [name="skill"]'))
+  refreshFieldForecast(field.form);
 },true);
 document.addEventListener('submit',event=>{
  const form=event.target;
@@ -15468,6 +15504,7 @@ function render(){
  initializeTimeEpisodeForm(app.querySelector('#hmk-time-episode-form'));
  scheduleStableAutoMigration93861();
  decorateTimeEpisodeExclusiveLock(app);
+ for(const form of app.querySelectorAll('[data-field-craft="forecast"]'))refreshFieldForecast(form);
  decorateProjectDrafts(app);
  chatUI.remount();
 }
