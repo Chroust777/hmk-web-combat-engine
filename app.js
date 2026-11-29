@@ -301,7 +301,7 @@ import {createForagingCarry,createForagingCarryEat,foragedCarriedFood,projectFor
 import {createMundaneHerbalCraft,mundaneCraftCandidates,validateMundaneHerbalJournal,assertMundaneHerbalAppendOnly} from './src/integration/hmk-herbal-mundane.js';
 import {elixirHelp,elixirReference,herbalPotionHelp} from './src/integration/hmk-craft-item-help.js?v=94.174';
 import {CANONICAL_ALCHEMY_ELIXIRS,MAX_ALCHEMY_PREPARATIONS,alchemyRollBelongsToPreparation,alchemySunsignModifier,inventionSVPenalty,pendingAlchemyPreparations,createAlchemyStart,createAlchemyFinish,createAlchemyAbort,applyAlchemyDissolution,requireAlchemyGMTimeMayAdvance,validateAlchemyJournal,assertAlchemyAppendOnly} from './src/integration/hmk-alchemy-preparation.js?v=94.148';
-import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,embalmingShadowResistance,fieldCashSettlement,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.237';
+import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMING_CLIMATES,fieldCraftRoll,perfumeryBatch,perfumeryMarket,weatherForecast,regionalWind,embalmingState,embalmingShadowResistance,perfumerySale,planDalmorvrinRepair,finishDalmorvrinRepair} from './src/integration/hmk-field-craft.js?v=94.237';
 import {TIMBER_SPECIES,TIMBER_PHASES,startTimberWork,timberWork,planTimberRound,resolveTimberRound,cancelTimberWork,validateTimberWork,assertTimberWorkAppendOnly,timberHarvest} from './src/integration/hmk-timbercraft-work.js?v=94.041';
 import {alchemyDoseProof,startingDoseProofFromCharacter,assertAlchemyStartingDoses,assertAlchemyStartingDosesAppendOnly} from './src/integration/hmk-alchemy-starting-doses.js?v=94.039';
 import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExaminations,validateAlchemyExaminations,assertAlchemyExaminationsAppendOnly} from './src/integration/hmk-alchemy-examination.js?v=94.039';
@@ -438,7 +438,8 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.240';
+const APP_VERSION='94.241';
+const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -1293,9 +1294,9 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
   assertExsiccationProfusionAppendOnly(previous.journal,data.journal);
   assertAlchemyExaminationsAppendOnly(previous.journal,data.journal);
   assertTimberWorkAppendOnly(previous.journal,data.journal);
-  const updatedCraft=new Map(data.journal.filter(row=>row.calendarFieldCraft).map(row=>[row.id,row]));
+  const updatedCraft=new Map(data.journal.filter(row=>row.calendarFieldCraft||row.calendarProjectCash).map(row=>[row.id,row]));
   for(const row of previous.journal){
-   if(row.calendarFieldCraft&&JSON.stringify(updatedCraft.get(row.id))!==JSON.stringify(row))
+   if((row.calendarFieldCraft||row.calendarProjectCash)&&JSON.stringify(updatedCraft.get(row.id))!==JSON.stringify(row))
     throw Error('Potvrzený řemeslný nebo meteorologický záznam nelze přepsat.');
   }
   assertAlchemyStartingDosesAppendOnly(previous.journal,data.journal);
@@ -1419,7 +1420,45 @@ function activeCampaignCashKey(c){
 }
 function cashForCharacter(c){
  const key=activeCampaignCashKey(c);
- return key===undefined?{ok:false,reason:'Postava není členem aktuální kampaně.',balance:null}:coinBalance(c,key);
+ if(key===undefined)return {ok:false,reason:'Postava není členem aktuální kampaně.',balance:null};
+ const cash=coinBalance(c,key);
+ return cash.ok?{...cash,availablePence:cash.balance+(key?projectCashFraction(c.id,key)/projectCashScale:0)}:cash;
+}
+function projectCashFraction(actorId,cid){
+ const latest=data.journal.findLast(row=>row.characterId===actorId&&row.calendarCampaignId===cid&&row.calendarProjectCash);
+ if(latest)return latest.calendarProjectCash.remainderUnits;
+ const legacy=data.journal.findLast(row=>row.characterId===actorId&&row.calendarCampaignId===cid&&row.calendarFieldCraft?.cash);
+ return (legacy?.calendarFieldCraft.cash.carryTenths??0)*projectCashScale/10;
+}
+function projectCashAmount(value){
+ return value.toLocaleString('cs-CZ',{maximumFractionDigits:6})+' d';
+}
+function projectCashText(actor){
+ const cash=cashForCharacter(actor);
+ return cash.ok?'Hotovost postavy '+actor.name+': '+projectCashAmount(cash.availablePence)+'.':'Hotovost postavy nelze ověřit.';
+}
+function projectCashUnits(amount){
+ const units=Math.round(amount*projectCashScale);
+ if(!Number.isSafeInteger(units)||amount<0)throw Error('Neplatný výrobní náklad.');
+ return units;
+}
+function settleProjectCash(row,deltaUnits,reason){
+ if(!deltaUnits)return;
+ const actor=character(row.characterId),cid=row.calendarCampaignId;
+ const cash=coinBalance(actor,cid);
+ if(!cash.ok)throw Error(cash.reason);
+ const total=projectCashFraction(actor.id,cid)+deltaUnits;
+ if(!Number.isSafeInteger(total))throw Error('Neplatná částka k zaúčtování.');
+ const deltaPence=Math.floor(total/projectCashScale);
+ if(cash.balance+deltaPence<0)throw Error('Nedostatek hotovosti. Potřebný výrobní náklad je '+projectCashAmount(-deltaUnits/projectCashScale)+'.');
+ if(deltaPence)recordCampaignCoinAdjustment(actor,{campaignId:cid,minute:row.campaignMinute,id:row.id,
+  at:row.createdAt,deltaPence,reason});
+ row.calendarProjectCash={deltaUnits,deltaPence,remainderUnits:total-deltaPence*projectCashScale};
+}
+function payProjectMaterial(row,amount){
+ const units=projectCashUnits(amount);
+ settleProjectCash(row,-units,'Materiál · '+row.title);
+ row.body+=units?' Materiál zaplacen: '+projectCashAmount(units/projectCashScale)+'.':'';
 }
 function activeRationInventory(){const cid=campaignKey(data.campaignClock);return projectForagedFoodInventory(projectAlchemyVialInventory(projectCampaignWaterInventory(projectCampaignRationInventory(data.inventory,data.journal,cid),data.journal,cid),data.journal,cid,data.campaignClock?.minute),data.journal,cid,data.campaignClock?.minute);}
 function item(id){return findCatalogItem(id)}
@@ -6471,7 +6510,7 @@ function timedSkillProjectsPanel591(actor,{kind=null,clock=data.campaignClock}={
  ${kind==='writing'||kind==='engineering'||isWorkshopCraft(kind)?'<div data-project-action-requirements></div>':''}
  ${kind==='brewing'?`<input type="hidden" name="brewAgingDice"><label data-brew-spirit-months hidden>Dodatečné zrání destilátu
  <select name="spiritMonths"><option value="0">Bez prodloužení</option>${[3,4,5,6].map(n=>`<option value="${n}">${n} měsíce navíc</option>`).join('')}</select></label>`:''}
- <p class="hsk-project-time-preview" data-hmk-project-time-preview-591 aria-live="polite"></p>${(TIMED_CRAFT_ITEMS_599[kind]||CRAFT_WORK_600[kind])?`<p class="tiny">Cena a doba vycházejí z pravidel pro zvolený výrobek. Tímto zápisem <strong>nevznikne inventární předmět</strong> a <strong>neodečtou se automaticky materiály ani peníze</strong>. Výrobce musí mít skutečné materiály a příslušné podmínky.</p>`:''}<button type="submit" class="secondary">Zapsat zahájení do kalendáře</button>${projectDraftCancelHTML}</form>
+ <p class="hsk-project-time-preview" data-hmk-project-time-preview-591 aria-live="polite"></p>${(TIMED_CRAFT_ITEMS_599[kind]||CRAFT_WORK_600[kind]||isWorkshopCraft(kind)||kind==='jewelcraft')?`<p class="tiny">Zapsáním práce se z hotovosti uhradí zobrazený výrobní náklad. Suroviny, náčiní a pracoviště řeší GM. ${kind==='jewelcraft'?'Nákup drahokamů řeší GM. ':''}<strong data-project-cash-balance>${esc(projectCashText(actor))}</strong></p>`:''}<button type="submit" class="secondary">Zapsat zahájení do kalendáře</button>${projectDraftCancelHTML}</form>
  <div class="hsk-project-pending-list">${pending.map(j=>{
   const p=j.calendarSkillProjectStart591,linked=projectJournal().find(x=>x.calendarSkillProjectSV591?.startId===j.id),nowDue=p.baseDueMinute;
   const writing=writingProjectState(projectJournal(),j);
@@ -6550,7 +6589,13 @@ function decorateTimedSkillProject591(root){
    const jt=create.elements.namedItem('jewelTime');
    if(jt){
     const manual=jt.value==='manual';create.querySelector('[data-jewel-days]').hidden=!manual;scope.disabled=!manual;
-    if(!manual){preview.textContent='Potvrď tři d6 pro skutečnou dobu projektu.';return;}
+    const ounces=Number(create.elements.namedItem('ounces').value);
+    const material=JEWELLERY_D_PER_OZ[create.elements.namedItem('material').value];
+    const cost=ounces>0?'Základní materiál '+projectCashAmount(ounces*material/3)+' · ':'';
+    if(!manual){preview.textContent=cost+'Potvrď tři d6 pro skutečnou dobu projektu.';return;}
+    if(!scope.validity.valid){preview.textContent=cost;return;}
+    preview.textContent=cost+'Doba práce '+scope.value+' dní.';
+    return;
    }
    if(kind.value==='engineering'){
     const actor=character(selected),clock=data.campaignClock;
@@ -6596,7 +6641,7 @@ function decorateTimedSkillProject591(root){
     preview.textContent=(milling?'Výchozí roční potřeba '+milling.bushels.toLocaleString('cs-CZ')+' bušlů'+(milling.typicalWeightLb?' · v typickém dvoře přibližně 40 000 lb':'')+'. ':'')+(cost===null?'':'Materiál '+cost.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' d · ')+'Pracovní doba '+label+'. Nejčasnější SV '+displayCampaignMinute(due)+(timing?.mode==='day'?' · termín dle herního dne (od 00:00).':' · přesný čas.')+(kind.value==='brewing'?' Zrání se doloží samostatnými skutečnými hody při zahájení; SV hodnotí kvalitu po práci.':'')+' Záznam není automatickým zaplacením materiálu ani vytvořením výrobku.';
    }
   };
-  if(!create.dataset.timedInit591){create.dataset.timedInit591='yes';scope.addEventListener('change',update);create.elements.namedItem('craftQuantity')?.addEventListener('input',update);if(scope.tagName==='INPUT')scope.addEventListener('input',update);create.querySelector('[data-hmk-writing-plan]')?.addEventListener('change',update);create.elements.namedItem('engineeringRandomTime')?.addEventListener('change',update);create.elements.namedItem('jewelTime')?.addEventListener('change',update);create.elements.namedItem('fletchingProvider')?.addEventListener('change',update);create.elements.namedItem('leverTraining')?.addEventListener('change',update);}
+  if(!create.dataset.timedInit591){create.dataset.timedInit591='yes';scope.addEventListener('change',update);create.elements.namedItem('craftQuantity')?.addEventListener('input',update);if(scope.tagName==='INPUT')scope.addEventListener('input',update);create.querySelector('[data-hmk-writing-plan]')?.addEventListener('change',update);create.elements.namedItem('engineeringRandomTime')?.addEventListener('change',update);create.elements.namedItem('jewelTime')?.addEventListener('change',update);create.elements.namedItem('material')?.addEventListener('change',update);create.elements.namedItem('ounces')?.addEventListener('input',update);create.elements.namedItem('fletchingProvider')?.addEventListener('change',update);create.elements.namedItem('leverTraining')?.addEventListener('change',update);}
   update();
  }
  const primary=root.querySelector('#skill-value-form');if(!primary||!data.campaignClock||!selected)return;
@@ -6690,7 +6735,8 @@ function constructionPanel(actor,clock=data.campaignClock){
    <p>Jeden řádek na skupinu se stejným ML v hlavní dovednosti stavby. Například 20, 68 znamená 20 dělníků s ML 68.</p>
    <p data-construction-base></p><div data-project-action-requirements></div>${projectResourcesHTML('Podle stavby zajistěte pracoviště, nástroje, stavební materiál a uvedené skupiny dělníků. Některé stavby vyžadují dokončený návrh a mistra.')}
    <p>Kalendář počítá od zahájení po 216 pracovních dnech 144 dní přestávky. Nákladový výsledek se zaznamená při hodu.</p>
-   <button type="submit">Zapsat zahájení stavby</button>${projectDraftCancelHTML}<output role="status"></output>
+   <label>Materiál k úhradě (d, zadává GM)<input type="number" name="projectMaterialCost" min="0" step="any">
+    <small data-project-cash-balance>${esc(projectCashText(actor))}</small></label><button type="submit">Zapsat zahájení stavby</button>${projectDraftCancelHTML}<output role="status"></output>
   </form>${projects}</section>`;
 }
 function constructionMoney(d){
@@ -6767,7 +6813,10 @@ document.addEventListener('submit',event=>{
     row.body='Stavba dokončena.';
    }else throw Error('Neznámý krok Construction.');
   }
-  if(!mutate(()=>data.journal.push(row)))throw Error('Zápis stavby se nepodařilo uložit.');
+  if(!mutate(()=>{
+   if(stage==='start')payProjectMaterial(row,Number(form.elements.projectMaterialCost.value));
+   data.journal.push(row);
+  }))throw Error('Zápis stavby se nepodařilo uložit.');
  }catch(error){out.textContent=error.message;}
 },true);
 function parseConstructionGroups(value){
@@ -6800,7 +6849,8 @@ function shipwrightPanel(actor,clock=data.campaignClock){
   <label>Skupiny dělníků (počet, Woodworking ML)<textarea name="groups" rows="3" placeholder="5, 62" required></textarea></label>
   <p>Každá skupina patří na vlastní řádek. Mistr má Shipwright ML ${masterML}. Základní pracovní měsíc má 24 dní.</p>
   ${projectResourcesHTML('Zajistěte loděnici, stavební materiál, nástroje a dělníky. Kvalifikaci, styl a případnou znalost návrhu Karúnè doložte výše.')}
-  <button type="submit">Zapsat zahájení stavby plavidla</button>${projectDraftCancelHTML}<output role="status"></output>
+  <label>Materiál k úhradě (d, zadává GM)<input type="number" name="projectMaterialCost" min="0" step="any">
+    <small data-project-cash-balance>${esc(projectCashText(actor))}</small></label><button type="submit">Zapsat zahájení stavby plavidla</button>${projectDraftCancelHTML}<output role="status"></output>
  </form>`:'<p>Vyberte jako aktivní postavu mistra s dovedností Shipwright.</p>'}
  ${entries.map(row=>shipwrightStatus(row,clock.minute,projectJournal())).join('')}</section>`;
 }
@@ -6891,7 +6941,10 @@ document.addEventListener('submit',event=>{
     row.body='Stavba plavidla dokončena.';
    }else throw Error('Neznámý krok Shipwright.');
   }
-  if(!mutate(()=>data.journal.push(row)))throw Error('Zápis loďařské zakázky se nepodařilo uložit.');
+  if(!mutate(()=>{
+   if(stage==='start')payProjectMaterial(row,Number(form.elements.projectMaterialCost.value));
+   data.journal.push(row);
+  }))throw Error('Zápis loďařské zakázky se nepodařilo uložit.');
  }catch(error){out.textContent=error.message;}
 },true);
 document.addEventListener('click',event=>{
@@ -8492,7 +8545,8 @@ function characterJournalHero(c,inv,editing=false){
  const bio=(key,...fallbacks)=>firstPresent(h[key],...fallbacks,creation[key],'—');
  const lineageRows=[['Name',c.name],['Race / Folk',bio('folk')],['Age group',bio('ageGroup')],['Birthdate',bio('birthdate')],['Sunsign',bio('sunsign')],['Birthplace',bio('birthplace')],['Social Class',bio('socialClass')],['Background',bio('background')]];
  const appearanceRows=[['Height',bio('height')],['Weight',bio('weight')],['Hair',bio('hair')],['Eyes',bio('eyes')],['Complexion',bio('complexion')],['Handedness',bio('handedness')],['Deportment',bio('deportment')]];
- const familyRows=[['Society',bio('society')],['Family',bio('familyOccupation')],['Occupation',firstPresent(c.occupation,bio('occupation'))],['Home',bio('home')],['Realm',bio('realm')],['Settlement',bio('settlement')],['Wealth',bio('wealth')],['Coins',cashForCharacter(c).ok?cashForCharacter(c).balance:bio('coins')],['Estrangement',bio('estrangement')],['Pantheon',bio('pantheon')],['Region',bio('birthRegion')],['Languages',h.regionalLanguages?.length?listPresent(h.regionalLanguages):bio('nativeLanguage')]];
+ const cash=cashForCharacter(c);
+ const familyRows=[['Society',bio('society')],['Family',bio('familyOccupation')],['Occupation',firstPresent(c.occupation,bio('occupation'))],['Home',bio('home')],['Realm',bio('realm')],['Settlement',bio('settlement')],['Wealth',bio('wealth')],['Coins',cash.ok?(editing?cash.balance:cash.availablePence.toLocaleString('cs-CZ',{maximumFractionDigits:6})):bio('coins')],['Estrangement',bio('estrangement')],['Pantheon',bio('pantheon')],['Region',bio('birthRegion')],['Languages',h.regionalLanguages?.length?listPresent(h.regionalLanguages):bio('nativeLanguage')]];
  const traitEntries=[
   ...(creation.autoGeneration?.mode==='traits'?(creation.autoGeneration.preferences?.traits??[]).map(value=>({
    value,selectedTrait:true,help:'Zvolený popisný rys. Číselné údaje postavy určuje tvorba podle HMK.'
@@ -9326,8 +9380,14 @@ document.addEventListener('click',event=>{
   const live=projectJournal();
   const current=live.find(row=>row.id===start.id);
   if(!current||!projectIsOpen(current,live))throw Error('Tato činnost už není rozpracovaná.');
-  data.journal.push({id:uuid(),calendarCampaignId:cid,characterId:start.characterId,campaignMinute:clock.minute,
-   createdAt:stamp(),title:'Zrušeno · '+start.title,body:'Činnost zrušena. Naplánované kroky byly odebrány z kalendáře.',calendarProjectCancellation:{startId:start.id}});
+  const row={id:uuid(),calendarCampaignId:cid,characterId:start.characterId,campaignMinute:clock.minute,
+   createdAt:stamp(),title:'Zrušeno · '+start.title,body:'Činnost zrušena. Naplánované kroky byly odebrány z kalendáře.',calendarProjectCancellation:{startId:start.id}};
+  const units=-Math.min(0,current.calendarProjectCash?.deltaUnits??0);
+  if(units){
+   settleProjectCash(row,units,'Vrácení materiálu · '+current.title);
+   row.body+=' Vráceno do hotovosti: '+projectCashAmount(units/projectCashScale)+'.';
+  }
+  data.journal.push(row);
  });
 });
 const characterProcedureSelections=new Map();
@@ -9338,7 +9398,9 @@ function projectProcedurePicker(actor,discipline,procedures,lookup,active){
  return `${procedures.length>1?`<label>Postup<select data-character-project-procedure data-discipline="${esc(discipline)}">
   ${procedures.map(item=>`<option value="${esc(item.id)}" ${item===procedure?'selected':''}>${esc(item.label)}</option>`).join('')}
  </select></label>`:''}
- <section class="hmk-project-procedure"><h4>${esc(procedure.label)}</h4>${projectProcedureAvailability(procedure,lookup,active).html}</section>`;
+ <section class="hmk-project-procedure"><h4>${esc(procedure.label)}</h4>
+  ${procedure.html.includes('data-project-cash-balance')?'':`<p data-project-cash-balance>${esc(projectCashText(actor))}</p>`}
+  ${projectProcedureAvailability(procedure,lookup,active).html}</section>`;
 }
 function alchemyExaminationTargets(clock){
  const cid=campaignKey(clock),journal=data.journal;
@@ -10046,16 +10108,10 @@ document.addEventListener('submit',event=>{
   if(!input.subject?.trim())throw Error('Zadejte označení.');
   const id=uuid(),createdAt=stamp();
   mutate(()=>{
-   let cash=null;
+   const transaction={id,characterId:actor.id,calendarCampaignId:campaignId,campaignMinute:minute,createdAt};
    if(cashChange!==null){
-    const live=character(actor.id),account=coinBalance(live,campaignId);
-    if(!account.ok)throw Error(account.reason);
-    const prior=data.journal.findLast(row=>row.characterId===actor.id&&row.calendarCampaignId===campaignId&&row.calendarFieldCraft?.cash);
-    cash=fieldCashSettlement(prior?.calendarFieldCraft.cash.carryTenths??0,cashChange,account.balance);
-    if(cash.deltaPence)recordCampaignCoinAdjustment(live,{campaignId,minute,id,at:createdAt,deltaPence:cash.deltaPence,
-     reason:(task==='batch'?'Perfumery výroba · ':'Perfumery prodej · ')+input.subject});
-    body+=' · hotovost '+(cash.deltaPence>0?'+':'')+cash.deltaPence+'d'+
-     (cash.carryTenths?' · nedoplatek nebo kredit '+cash.carryTenths/10+'d':'');
+    settleProjectCash(transaction,cashChange*projectCashScale/10,(task==='batch'?'Perfumery výroba · ':'Perfumery prodej · ')+input.subject);
+    body+=' · hotovost '+(cashChange>0?'+':'')+projectCashAmount(cashChange/10);
    }
    if(inventoryOutput)data.inventory.push(inventoryOutput);
    if(soldItem){
@@ -10064,13 +10120,13 @@ document.addEventListener('submit',event=>{
     if(live.quantity===result.quantity)data.inventory=data.inventory.filter(item=>item.id!==live.id);
     else live.quantity-=result.quantity;
    }
-   data.journal.push({id,calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,createdAt,
+   data.journal.push({...transaction,
     title:discipline+' · '+(task==='farm'?value('activity')+' · ':task==='forecast'?'Předpověď · ':
      task==='wind'?'Regionální vítr · ':task==='batch'?'Výroba · ':task==='market'?'Denní strop · ':task==='sale'?'Prodej · ':
      task==='preserve'?'Konzervace · ':task==='forensics'?'Ohledání · ':'')+input.subject.trim(),
     body,calendarFieldCraft:{discipline,task,result,subject:input.subject.trim(),...(marketSourceId?{marketSourceId}:{}),
      ...(task==='farm'?{activity:value('activity'),note:input.note.trim()}:{}),
-     ...(repairTargetId?{targetId:repairTargetId}:{}),...(cash?{cash}:{}),...(inventoryOutput||soldItem?{inventoryId:(inventoryOutput??soldItem).id}:{}),
+     ...(repairTargetId?{targetId:repairTargetId}:{}),...(inventoryOutput||soldItem?{inventoryId:(inventoryOutput??soldItem).id}:{}),
      ...(['repair-finish','repair-cancel'].includes(task)?{startId:value('startId')}:{}),...(task==='wind'?{area:input.subject.trim()}:{}),
      ...(weatherSource?{weatherSourceId:weatherSource.sourceId,windSourceId:weatherSource.windSourceId}:{})}});
   });
@@ -10418,6 +10474,7 @@ function characterProjectsChapter(actor){
  }
  const left=`<section class="panel panel--chapter hmk-project-page"><label>Obor<select data-character-project-discipline ${options?'':'disabled'}>${options||'<option>Žádný dostupný obor</option>'}</select></label>
   <h3>Co může postava dělat</h3>
+  ${procedures.length?'':`<p data-project-cash-balance>${esc(projectCashText(actor))}</p>`}
   ${available.join('')}${projectProcedurePicker(actor,section?.id,procedures,lookup,active)}${!available.length&&!procedures.length?'<p>V tomto oboru není dostupné zahájení projektu.</p>':''}
   ${active?'':data.campaignClock?'<p>Postava musí být účastníkem otevřené kampaně.</p>':'<p>Časované projekty vyžadují otevřenou kampaň.</p>'}</section>`;
  const right=`<section class="panel panel--chapter hmk-project-page"><h3>Průběh a výsledky</h3>${progress.filter(Boolean).join('')||'<p>Zatím tu nejsou žádné projekty.</p>'}</section>`;
@@ -10626,12 +10683,13 @@ function sheetView(){
  // Authoritative cash receipts are stored with the character, not in the journal.
  // Expose them in the logbook as read-only projections without duplicating data.
  const account=data.campaignClock&&c.hmk?.campaignCashAccounts?.[campaignKey(data.campaignClock)];
+ const projectCashIds=new Set(data.journal.filter(row=>row.characterId===c.id&&row.calendarProjectCash).map(row=>row.id));
  const cashLogs=account?[...(account.purchases||[]).map(p=>({
   id:'cash-purchase:'+p.id,cashReceipt:true,characterId:c.id,
   title:'Nákup · '+(p.label||'Předmět'),
   body:'Cena '+p.amountPence+'d · čas kampaně '+displayCampaignMinute(p.campaignMinute),
   campaignMinute:p.campaignMinute,createdAt:p.at||''})),
-  ...(account.adjustments||[]).map(p=>({
+  ...(account.adjustments||[]).filter(p=>!projectCashIds.has(p.id)).map(p=>({
   id:'cash-adjustment:'+p.id,cashReceipt:true,characterId:c.id,
   title:'Úprava hotovosti GM',body:(p.deltaPence>0?'+':'')+p.deltaPence+'d · '+p.reason+
    ' · čas kampaně '+displayCampaignMinute(p.campaignMinute),
@@ -18118,10 +18176,12 @@ document.addEventListener('submit',event=>{
   mutate(()=>{if(data.campaignClock.minute!==minute||campaignKey(data.campaignClock)!==cid)throw Error('Kalendář se změnil.');
    for(let index=1;index<=pieceCount;index++){
     const name=pieceCount>1?`${projectName.slice(0,105)} · kus ${index}/${pieceCount}`:projectName;
-    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:cid,campaignMinute:start,createdAt:stamp(),
+    const row={id:uuid(),characterId:actor.id,calendarCampaignId:cid,campaignMinute:start,createdAt:stamp(),
     title:'HMK '+({milling:'80 Milling',breadBaking:'80 Pečení chleba',writing:'132 Writing',engineering:'70 Engineering',drawing:'69 Drawing',cookery:'68 Cookery',jewelcraft:'76 Jewelcraft',glassworking:'73 Glassworking',woodworking:'91 Woodworking',...Object.fromEntries(Object.keys(WORKSHOP_CRAFT_PROJECTS).map(key=>[key,WORKSHOP_CRAFT_PROJECTS[key].label])),...Object.fromEntries(Object.entries(CRAFT_LABELS_600).map(([k,v])=>[k,v]))}[kind])+' · zahájení · '+name,
-    body:'Doložený začátek '+displayCampaignMinute(start)+'; základní doba '+plannedBase+' minut, nejčasnější možný SV '+displayCampaignMinute(p.earliestMinute)+(p.craftDayResolution==='day'?' (od začátku herního dne)':'')+(recipe?.agingDice?'; zrání '+p.craftAgingDays+' dní, skutečné kostky ['+p.craftAgingRolls.join(', ')+'], připraveno '+displayCampaignMinute(p.craftReadyMinute):'')+'. Čas se neposunul, výrobek ani výdaje se nevytvořily.',
-    calendarSkillProjectStart591:{...p,projectName:name}});
+    body:'Doložený začátek '+displayCampaignMinute(start)+'; základní doba '+plannedBase+' minut, nejčasnější možný SV '+displayCampaignMinute(p.earliestMinute)+(p.craftDayResolution==='day'?' (od začátku herního dne)':'')+(recipe?.agingDice?'; zrání '+p.craftAgingDays+' dní, skutečné kostky ['+p.craftAgingRolls.join(', ')+'], připraveno '+displayCampaignMinute(p.craftReadyMinute):'')+'. Čas se neposunul.',
+    calendarSkillProjectStart591:{...p,projectName:name}};
+    payProjectMaterial(row,fletching?.costD??jewelcraft?.baseMaterialCostD??p.printedMaterialCostD??p.craftItemCostD??0);
+    data.journal.push(row);
    }
   });
  }catch(err){alert('Časovaný projekt: '+err.message);}
