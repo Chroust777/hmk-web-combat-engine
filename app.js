@@ -437,7 +437,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.221';
+const APP_VERSION='94.222';
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
 const uuid=()=>globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -9005,6 +9005,11 @@ function characterProjectCancellation(start,own){
   (workshopId&&row.calendarProjectCancellation?.startId===workshopId)||
   ['calendarAlchemyAbort','calendarFishingCancel93910','calendarTrappingCancel93909'].some(key=>row[key]?.startId===start.id));
 }
+function cookeryResultSummary(sv){
+ const {quality,persuasion,nauseaCheck}=cookeryEffect994(sv);
+ return quality+' · Persuasion hostitele nebo kuchaře během jídla '+(persuasion>0?'+':'')+persuasion+
+  (nauseaCheck?' · Strávníci testují HB × 5 proti nevolnosti':'')+'.';
+}
 function characterProjectRows(actor,kinds,agenda){
  const clock=data.campaignClock,cid=campaignKey(clock),now=clock.minute;
  const own=data.journal.filter(row=>row.calendarCampaignId===cid&&row.characterId===actor.id);
@@ -9034,6 +9039,7 @@ function characterProjectRows(actor,kinds,agenda){
    faerieReceipt?`<p>Dokončeno ${esc(medicalFullMoment(faerieReceipt.campaignMinute))}</p>`:'';
   const roll=result?.calendarSkillProjectSV591?(result.skillTestProof?.a||result.skillTestProof?.result):null;
   const craftResult=roll&&kind==='ceramics'?ceramicsQuality(roll.sv).quality:
+   roll&&kind==='cookery'?cookeryResultSummary(roll.sv):
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
   const summary=roll?`Success Value ${roll.sv} · ${roll.level}${Number.isInteger(roll.roll)?` · d100 (${roll.roll})`:''}`:result?.body;
   const inventoryId=result?.calendarSkillFletching996?.inventoryId??result?.calendarSkillProjectSV591?.inventoryId??faerieReceipt?.calendarFaeriecraft.inventoryId;
@@ -17869,11 +17875,8 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
    const {quality}=cookeryEffect994((proof.a??proof.result).sv);
    body+='\nPečení chleba · kvalita '+quality.toLocaleLowerCase('cs-CZ')+'. Množství a zásoby se vedou samostatně.';
   }
-  if(timedStart?.calendarSkillProjectStart591.kind==='cookery'){
-   const {quality,persuasion,nauseaCheck}=cookeryEffect994((proof.a??proof.result).sv);
-   body+='\nCookery · '+quality+' · Persuasion hostitele nebo kuchaře během jídla '+(persuasion>0?'+':'')+persuasion+
-    (nauseaCheck?' · Strávníci testují HB × 5 proti nevolnosti.':'')+'.';
-  }
+  if(timedStart?.calendarSkillProjectStart591.kind==='cookery')
+   body+='\nCookery · '+cookeryResultSummary((proof.a??proof.result).sv);
   const ceramicProject=timedStart?.calendarSkillProjectStart591;
   const ceramic=ceramicProject?.ceramicsPiece?ceramicsQuality((proof.a??proof.result).sv):null;
   const ceramicInventoryId=ceramic?.usable?'ceramics:'+timedId:null;
