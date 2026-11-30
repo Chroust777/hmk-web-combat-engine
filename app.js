@@ -274,7 +274,7 @@ import {isTravelEpisodeReceipt} from './src/integration/hmk-episode-calendar-sco
 import {passiveWeatherResistance,verifyPassiveWeatherResistance} from './src/integration/hmk-weather-passive-93820.js';
 import {validateEquipmentTimeInventory93844} from './src/integration/hmk-equipment-time-work-93844.js';
 import {applyEquipmentDamage93845} from './src/integration/hmk-equipment-gm-93845.js';
-import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,episodeOrientationWatchFits,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.284';
+import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.285';
 import {episodeEncounterSurprise,episodeEncounterDistance,episodeHazardFollowup,episodeTrackingFollowup,episodeAnimalScentTracking93936,episodeWeatherExposure,episodeWeatherFatigueUnits,episodeLightIntervals,EPISODE_DAYLIGHT_HOURS,DEVIATION_COMPASS_LABELS} from './src/integration/hmk-episode-travel-detail.js?v=94.160';
 import {truncateEpisodeBeforeEncounter} from './src/integration/hmk-episode-event-pause.js';
 import {TREK_ENCOUNTER_GM_FORMAT,encounterGMResolution,validateEncounterGMJournal,assertEncounterGMAppendOnly} from './src/integration/hmk-trekking-encounter-gm.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.284';
+const APP_VERSION='94.285';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -2283,7 +2283,7 @@ function provisionGuideHTML(participants){
  route==='forage'?`<p class="hc-provision-quiet">Získání potravy a pitné vody v přírodě určí Foraging nebo GM. Bez výsledku se zásoby nepřipíší.</p>${action}`:
  route==='buy'?`${provisionQuickFoodFormHTML(actor,'buy')}${provisionQuickWaterFormHTML(actor,'buy')}<p class="hc-provision-quiet">Cenu samotné vody HMK v katalogu neuvádí; případný poplatek určí GM. Nádoby se pořizují v Knihovně.</p><button type="button" data-provision-go="shop" class="secondary" ${disabled}>Otevřít knihovnu vybavení ↗</button>`:
  `<p class="hc-provision-quiet">Jiný zdroj musí GM skutečně doložit v Knihovně. Žádné automatické vytvoření jídla, nádob ani vody.</p>${provisionQuickFoodFormHTML(actor,'other')}`}`}
- <p class="hc-provision-quiet">Horký den, odpočinek a nečinnost: <strong>Kalendář → Provisions → Družina → Krok 3 „Platí dnes nějaká výjimka?“</strong>; u postavy také „Celodenní podmínky“ níže. Již doložený Heat Hazard ze skutečné hlídky se počítá automaticky.</p>
+ <p class="hc-provision-quiet">Horký den, odpočinek a nečinnost: <strong>Kalendář → Provisions → Družina → Krok 3 „Platí dnes nějaká výjimka?“</strong>; u postavy také „Celodenní podmínky“ níže. Již doložený Heat Hazard ze skutečného intervalu se počítá automaticky.</p>
  </section>`;
 }
 
@@ -2369,7 +2369,7 @@ function characterProvisionActionsHTML(c){
  return `${provisionGuideHTML([c])}${personalProvisionRulebookHTML(c,policyMap,upcoming,plans,clock)}
 `;
 }
-/** Shared fatigue planner, with exactly the same rule proof as Cestování a hlídky.
+/** Shared fatigue planner, with exactly the same rule proof as Cestování a činnosti.
  * The 24-hour nutrition plan remains separate: it NEVER implies eight-hour sleep. */
 function personalRestPlannerHTML(actor,clock){
  if(!clock||!actor)return '';
@@ -2389,7 +2389,7 @@ function personalRestPlannerHTML(actor,clock){
   .at(-1);
  const stop=latestStop&&clock.minute-latestStop.campaignMinute<=DAY_MINUTES?`<p class="hc-rest-stopped"><strong>Poslední odpočinek přerušen:</strong> ${esc(displayCampaignMinute(latestStop.campaignMinute))}. Bez automatické obnovy za nedokončený interval. Záznam i přesný konec najdete v kalendáři.</p>`:'';
  return `<section class="hc-person-rest-planner"><h4>Odpočinek a spánek · HMK str. 176</h4>
-  <p class="hc-provision-help">Stejný plán a stejné přepočty Fatigue jako v Kalendář → Cestování a hlídky. Činnost zde ani tam neposouvá čas sama; dokončení a případná obnova proběhnou automaticky při posunu času GM. Weakness se tím neléčí.</p>
+  <p class="hc-provision-help">Stejný plán a stejné přepočty Fatigue jako v Kalendář → Cestování a činnosti. Činnost zde ani tam neposouvá čas sama; dokončení a případná obnova proběhnou automaticky při posunu času GM. Weakness se tím neléčí.</p>
   ${items||'<p class="hc-provision-help">Právě neprobíhá žádný časovaný odpočinek ani spánek této postavy.</p>'}${stop}
   <form data-provision-rest-planner><input name="actorId" type="hidden" value="${esc(actor.id)}">
    <label>Plánovat od této minuty<select name="kind"><option value="winded">Klid 10 minut · Windedness −5</option><option value="rest">Odpočinek 4 hodiny · Weariness −5</option><option value="sleep">Spánek 8 hodin · Weariness −15</option></select></label>
@@ -3940,7 +3940,7 @@ function timeEpisodePageHTML(clock,participants){
  <details class="hc-episode-settings" data-episode-section="skills"><summary>4 · Dovednosti vybrané činnosti <span class="hc-episode-section-party" data-episode-section-party="skills"></span></summary>
  <p class="hc-episode-brief">Survival / Tracking · nový doložený hod nebo povolené pokračování.</p>
  ${lastRow?`<p class="hc-episode-memory-note">Poslední doložená epizoda: ${esc(displayCampaignMinute(lastRow.calendarTimeEpisode.startMinute))}–${esc(displayCampaignMinute(lastRow.calendarTimeEpisode.endMinute))}; ${esc(lastRow.calendarTimeEpisode.kind)}. Předchozí Orienteering: ${lastRow.calendarTimeEpisode.orientation?`SV ${lastRow.calendarTimeEpisode.orientation.sv} · ${lastRow.calendarTimeEpisode.orientation.stars??'—'} ★`:'bez doloženého SV'}. Navigace: ${esc(lastRow.calendarTimeEpisode.navigationState||'bez evidovaného bloudění')}.</p>`:''}
- <label data-episode-orientation-use class="hc-check hc-episode-remember-sv"><input type="checkbox" name="orientationReuse" ${lastRow?.calendarTimeEpisode?.orientation?'':'disabled'}> <span class="hc-help-term" tabindex="0" data-hmk-help="Použít dříve doložený Survival SV při bezprostředním pokračování stejné cesty v téže čtyřhodinové hlídce se stejnou družinou, průvodcem a podmínkami. Pokud není zaškrtnuto, požaduje se nový Survival Skill Test.">Převzít platný Orienteering SV z předchozí epizody</span></label><p class="hc-hint" data-episode-reuse-status role="status"></p>
+ <label data-episode-orientation-use class="hc-check hc-episode-remember-sv"><input type="checkbox" name="orientationReuse" ${lastRow?.calendarTimeEpisode?.orientation?'':'disabled'}> <span class="hc-help-term" tabindex="0" data-hmk-help="Použít dříve doložený Survival SV při bezprostředním pokračování stejné cesty v navazujícím časovaném intervalu se stejnou družinou, průvodcem a podmínkami. Pokud není zaškrtnuto, požaduje se nový Survival Skill Test.">Převzít platný Orienteering SV z předchozí epizody</span></label><p class="hc-hint" data-episode-reuse-status role="status"></p>
  <input type="hidden" name="orientationUse" value="new">
  <div data-episode-orientation-new><label>Doložený Survival SV průvodce (aktuální minuta)<select name="orientationProofId"><option value="">— Vyberte skutečný uložený test —</option>${skillOptions('Survival')}</select></label>
  <div class="hmk-trek-grid"><label data-episode-travel-priority>Cíl rozdělení výhod při Pochodu<select name="orientationPriority"><option value="pace">Bearing (směr) → Progress (rychlost)</option><option value="forage">Bearing (směr) → Foraging (zásoby)</option><option value="stealth">Bearing (směr) → Stalking (nenápadný pohyb)</option><option value="vigilance">Bearing (směr) → Vigilance (ostražitost)</option></select></label>
@@ -5268,23 +5268,23 @@ function campaignCalendarView(){
   <button type="submit">Odložit skutečný úlovek (ENC)</button></form>`:''}`).join('')}
  </details></section>`;
  const wildernessHTML=`<section class="hc-calendar hc-wilderness"><details ${forageRows.length||data.journal.some(j=>j.calendarCampaignId===campaignKey(clock)&&j.calendarTrekProof?.encounter?.encounter&&!encounterGMResolution(data.journal,j.id,campaignKey(clock)))||data.journal.some(j=>j.calendarCampaignId===campaignKey(clock)&&['misdirection','lost'].includes(j.calendarTrekProof?.hazards?.direction)&&!j.calendarTrekProof?.reusedModeRollsFrom&&!directionGMResolution(data.journal,j.id,campaignKey(clock)))?'open':''}><summary>Wilderness Tasks · Foraging / Stalking / Vigilance (HMK 147) · ${forageRows.length} k doložení</summary>
- <p class="hc-hint"><strong>Kdy se otevře formulář?</strong> Až po přípravě a uložení hlídky, ve které se získal alespoň jeden Foraging Mode, se níže ukáže formulář pro jeho skutečné vyhodnocení. Zvolíte biotop a druh hledané zásoby, pak za každý získaný Foraging Mode zvlášť hodíte d10. Když režimy neexistují, nic se nevyplňuje. Foraging: jeden d10 za každý skutečně potvrzený režim, podle okolního biotopu a sezóny. Nalezené jídlo/voda/byliny jsou nejprve účetním časovým důkazem (nikoli nezdokumentovanou fyzickou položkou inventáře). Stalking zpřístupňuje Tracking ve Skill Workbench. Stalking/Vigilance se zachovávají pro vyhodnocení překvapení během Encounter; bez doložené procedury se nepřiděluje fiktivní bonus.</p>
+ <p class="hc-hint"><strong>Kdy se otevře formulář?</strong> Až po přípravě a uložení intervalu, ve kterém se získal alespoň jeden Foraging Mode, se níže ukáže formulář pro jeho skutečné vyhodnocení. Zvolíte biotop a druh hledané zásoby, pak za každý získaný Foraging Mode zvlášť hodíte d10. Když režimy neexistují, nic se nevyplňuje. Foraging: jeden d10 za každý skutečně potvrzený režim, podle okolního biotopu a sezóny. Nalezené jídlo/voda/byliny jsou nejprve účetním časovým důkazem (nikoli nezdokumentovanou fyzickou položkou inventáře). Stalking zpřístupňuje Tracking ve Skill Workbench. Stalking/Vigilance se zachovávají pro vyhodnocení překvapení během Encounter; bez doložené procedury se nepřiděluje fiktivní bonus.</p>
  <p class="hc-hint"><strong>Dosud nalezeno v této kampani (před případnou spotřebou):</strong> ${supplies.foodDays} food-days, ${supplies.waterDays} water-days, ${supplies.herbDoses} dávek bylin. Tyto hodnoty nejsou automatickým stavem spotřebovaného inventáře.</p>
  ${forageRows.map(({j,req})=>`<form data-trek-wilderness-form><h4>${esc(character(j.characterId)?.name||j.characterId)} · ${esc(j.calendarTrekProof.area)} · ${esc(displayCampaignMinute(j.campaignMinute))}</h4><input type="hidden" name="sourceId" value="${esc(j.id)}"><p class="hc-hint">${req.foraging}× Foraging, ${req.stalking?'Stalking, ':''}${req.vigilance?'Vigilance, ':''}období ${esc(req.season)}. Rozhodnutí o cíli sběru se zapisuje před hodem.</p>
  <label>Okolní doložený biotop pro Foraging (zejména při cestě po silnici, v mokřadu nebo na pomezí biotopů)<select name="habitat" required>${FORAGING_HABITATS.map(h=>`<option value="${esc(h)}" ${req.originalTerrain===h?'selected':''}>${esc(h)}</option>`).join('')}</select></label>
  ${Array.from({length:req.foraging},(_,i)=>`<fieldset><legend>Foraging Mode ${i+1}</legend><label>Cíl sběru<select name="target${i}"><option value="food-water">Food & Water</option><option value="herbs">Herbs</option></select></label><label>Konkrétní bylina (povinná při Herbs)<input name="herb${i}" maxlength="100" placeholder="Druh hledané byliny"></label><label>Ruční d10 (1–10)<input name="roll${i}" type="number" min="1" max="10" required></label><button type="button" class="hc-small" data-wilderness-roll="${i}">⚄ Generovat d10</button></fieldset>`).join('')}
- <input type="hidden" name="origin" value="manual"><button type="submit">Uložit skutečný výsledek Foraging · čas se nemění</button></form>`).join('')||'<p class="hc-hint">Žádná doložená hlídka s Foraging Modes nečeká na hody. Stalking/Vigilance se uplatňují jen při navazujícím pravidlovém testu.</p>'}
- <h4>Stalking → Tracking (HMK 147)</h4><p class="hc-hint">Tracking je samostatný skutečný Skill Test. Vyberte člena hlídky a použijte původní Skill Workbench; již provedený hod se zde nebude opakovat. Po výsledku se uplatní doložené podmínky Tracking SV.</p>
- ${stalkingRows.map(({j,req})=>{const link=data.journal.find(x=>x.calendarTrekSkillSource?.sourceId===j.id&&x.calendarTrekSkillSource.hazard==='tracking');const completed=data.journal.find(x=>x.calendarTrekTrackingProof?.sourceId===j.id);return `<div class="hc-event"><strong>${esc(j.calendarTrekProof.area)}</strong> · ${esc(displayCampaignMinute(j.campaignMinute))}${completed?`<p>Tracking SV ${completed.calendarTrekTrackingProof.score.adjustedSV}; spoor stars ${completed.calendarTrekTrackingProof.score.spoorStars}${completed.calendarTrekTrackingProof.score.nextWatchBearingOnCF?' · příští hlídka Bearing Mode':''}</p>`:link?`<form data-trek-tracking-context><input type="hidden" name="sourceId" value="${esc(j.id)}"><input type="hidden" name="skillId" value="${esc(link.id)}"><label>Počet sledovaných osob<input name="partyTracked" type="number" min="0" max="10000" value="0"></label><label>Povrch stopy<select name="road"><option value="none">Mimo silnici</option><option value="unpaved">Unpaved Road</option><option value="paved">Paved Road</option></select></label><label><input name="continuousSnow" type="checkbox" value="yes"> Souvislý sníh (+4 SV)</label><label><input name="continuousRain" type="checkbox" value="yes"> Souvislý déšť (−1 SV)</label><label><input name="twilight" type="checkbox" value="yes"> Twilight (−1 SV)</label><label><input name="night" type="checkbox" value="yes"> Night-time (−3 SV)</label><label><input name="alpine" type="checkbox" value="yes"> Alpine Vegetation (−1 SV)</label><button type="submit">Doložit výsledný Tracking SV (bez nového hodu)</button></form>`:`<div><label>Člen hlídky pro Tracking<select data-trek-tracker>${req.groupIds.map(id=>`<option value="${esc(id)}">${esc(character(id)?.name||id)}</option>`).join('')}</select></label><button type="button" class="hc-small" data-trek-tracking-source="${esc(j.id)}">Otevřít Tracking Skill Test</button></div>`}</div>`}).join('')||'<p class="hc-hint">Žádná doložená hlídka se Stalking Mode.</p>'}
+ <input type="hidden" name="origin" value="manual"><button type="submit">Uložit skutečný výsledek Foraging · čas se nemění</button></form>`).join('')||'<p class="hc-hint">Žádný doložený interval s Foraging Modes nečeká na hody. Stalking/Vigilance se uplatňují jen při navazujícím pravidlovém testu.</p>'}
+ <h4>Stalking → Tracking (HMK 147)</h4><p class="hc-hint">Tracking je samostatný skutečný Skill Test. Vyberte člena družiny a použijte původní Skill Workbench; již provedený hod se zde nebude opakovat. Po výsledku se uplatní doložené podmínky Tracking SV.</p>
+ ${stalkingRows.map(({j,req})=>{const link=data.journal.find(x=>x.calendarTrekSkillSource?.sourceId===j.id&&x.calendarTrekSkillSource.hazard==='tracking');const completed=data.journal.find(x=>x.calendarTrekTrackingProof?.sourceId===j.id);return `<div class="hc-event"><strong>${esc(j.calendarTrekProof.area)}</strong> · ${esc(displayCampaignMinute(j.campaignMinute))}${completed?`<p>Tracking SV ${completed.calendarTrekTrackingProof.score.adjustedSV}; spoor stars ${completed.calendarTrekTrackingProof.score.spoorStars}${completed.calendarTrekTrackingProof.score.nextWatchBearingOnCF?' · Bearing Mode v příštím intervalu':''}</p>`:link?`<form data-trek-tracking-context><input type="hidden" name="sourceId" value="${esc(j.id)}"><input type="hidden" name="skillId" value="${esc(link.id)}"><label>Počet sledovaných osob<input name="partyTracked" type="number" min="0" max="10000" value="0"></label><label>Povrch stopy<select name="road"><option value="none">Mimo silnici</option><option value="unpaved">Unpaved Road</option><option value="paved">Paved Road</option></select></label><label><input name="continuousSnow" type="checkbox" value="yes"> Souvislý sníh (+4 SV)</label><label><input name="continuousRain" type="checkbox" value="yes"> Souvislý déšť (−1 SV)</label><label><input name="twilight" type="checkbox" value="yes"> Twilight (−1 SV)</label><label><input name="night" type="checkbox" value="yes"> Night-time (−3 SV)</label><label><input name="alpine" type="checkbox" value="yes"> Alpine Vegetation (−1 SV)</label><button type="submit">Doložit výsledný Tracking SV (bez nového hodu)</button></form>`:`<div><label>Člen družiny pro Tracking<select data-trek-tracker>${req.groupIds.map(id=>`<option value="${esc(id)}">${esc(character(id)?.name||id)}</option>`).join('')}</select></label><button type="button" class="hc-small" data-trek-tracking-source="${esc(j.id)}">Otevřít Tracking Skill Test</button></div>`}</div>`}).join('')||'<p class="hc-hint">Žádný doložený interval se Stalking Mode.</p>'}
  <h4>Tracking SV 3–4 → následný Awareness (HMK 147)</h4>
  <p class="hc-hint">Úspěšný Awareness přidá jedinou Spoor star. Původní Tracking d100 se neopakuje; neúspěch Awareness stopu nevytvoří. Test může provést jen původní tracker.</p>
  ${data.journal.filter(x=>x.calendarCampaignId===campaignKey(clock)&&x.calendarTrekTrackingProof?.score?.awarenessNeeded).map(x=>{const a=data.journal.find(y=>y.calendarCampaignId===campaignKey(clock)&&y.calendarTrekTrackingAwarenessProof?.trackingId===x.id);return `<div class="hc-event"><strong>${esc(character(x.calendarTrekTrackingProof.trackerId)?.name||'Tracker')} · Tracking SV ${x.calendarTrekTrackingProof.score.adjustedSV}</strong>${a?`<p>Awareness ${esc(a.calendarTrekTrackingAwarenessProof.level)} · d100 ${esc(a.calendarTrekTrackingAwarenessProof.roll??'automatické CF')} → ${a.calendarTrekTrackingAwarenessProof.resultSpoorStars} Spoor star</p>`:`<p>Čeká na doložený Awareness test.</p><button type="button" data-tracking-awareness-source="${esc(x.id)}">Otevřít původní Awareness Skill Test</button>`}</div>`}).join('')||'<p class="hc-hint">Žádný Tracking SV 3–4 v této kampani.</p>'}
  <h4>Direction Hazard · zabloudění a skutečný směr (HMK 148)</h4>
- <p class="hc-hint">Lost Time již automaticky přidal Slow do pohybu dané hlídky. U Misdirection vyhodnoťte hexové odbočení a skutečné Awareness testy, u Lost je třeba zvláštní Bearing Mode. Bez doložené hexové mapy aplikace <strong>nemůže sama vybrat správnou cestu</strong>. GM zde uloží skutečný výsledek; nenahrazuje jej nové Survival d100 ani nevyvolá Combat.</p>
+ <p class="hc-hint">Lost Time již automaticky přidal Slow do pohybu daného intervalu. U Misdirection vyhodnoťte hexové odbočení a skutečné Awareness testy, u Lost je třeba zvláštní Bearing Mode. Bez doložené hexové mapy aplikace <strong>nemůže sama vybrat správnou cestu</strong>. GM zde uloží skutečný výsledek; nenahrazuje jej nové Survival d100 ani nevyvolá Combat.</p>
  ${data.journal.filter(j=>j.calendarCampaignId===campaignKey(clock)&&['misdirection','lost'].includes(j.calendarTrekProof?.hazards?.direction)&&!j.calendarTrekProof?.reusedModeRollsFrom&&!directionGMResolution(data.journal,j.id,campaignKey(clock))).map(j=>{const d=j.calendarTrekProof.hazards.direction,awareness=data.journal.filter(x=>x.calendarCampaignId===j.calendarCampaignId&&x.characterId===j.characterId&&x.calendarTrekSkillSource?.sourceId===j.id&&x.calendarTrekSkillSource?.hazard==='direction'&&['S','CS'].includes((x.skillTestProof?.a||x.skillTestProof?.result)?.level));return `<form data-trek-direction-gm class="hc-fields"><strong>${esc(j.calendarTrekProof.area)} · ${esc(character(j.characterId)?.name||j.characterId)} · ${esc(displayCampaignMinute(j.campaignMinute))} · ${esc(d)}</strong><input type="hidden" name="sourceId" value="${esc(j.id)}">
  <label>Skutečný výsledek GM<select name="outcome" required>${d==='misdirection'?`<option value="course-displaced">Skupina pokračuje mimo správnou trasu (nepředstírat opravu)</option><option value="course-restored" ${awareness.length?'':'disabled'}>Skupina chybu poznala a vrací se (doložené Awareness S/CS)</option>`:`<option value="still-lost">Skupina zůstává ztracena (trasa se sama neopraví)</option><option value="new-bearing">Průvodce získal nový zvláštní Bearing Mode (GM)</option>`}</select></label>
  ${d==='misdirection'?`<label>Doložený úspěšný Awareness (jen pro opravený směr)<select name="awarenessProofId"><option value="">— žádný úspěch nevydávat za jistý —</option>${awareness.map(x=>`<option value="${esc(x.id)}">${esc(String((x.skillTestProof?.a||x.skillTestProof?.result)?.roll??'d100'))} · ${esc((x.skillTestProof?.a||x.skillTestProof?.result)?.level)} · ${esc(x.id)}</option>`).join('')}</select></label>`:''}
- <label>Popis skutečné trasy a výsledku testů<textarea name="note" minlength="12" maxlength="600" rows="2" required placeholder="Který hex nebo úsek byl zasažen, zda bylo bloudění rozpoznáno a kam družina skutečně došla"></textarea></label><button type="submit" class="hc-small">Doložit Direction Hazard · bez posunu času</button><output role="status"></output></form>`;}).join('')||'<p class="hc-hint">Žádný nevyřízený Direction Hazard z doložených hlídek.</p>'}
+ <label>Popis skutečné trasy a výsledku testů<textarea name="note" minlength="12" maxlength="600" rows="2" required placeholder="Který hex nebo úsek byl zasažen, zda bylo bloudění rozpoznáno a kam družina skutečně došla"></textarea></label><button type="submit" class="hc-small">Doložit Direction Hazard · bez posunu času</button><output role="status"></output></form>`;}).join('')||'<p class="hc-hint">Žádný nevyřízený Direction Hazard z doložených intervalů.</p>'}
  ${(()=>{const last=lastDocumentedDirectionStatus(data.journal,campaignKey(clock));return last&&['course-displaced','still-lost'].includes(last.outcome)?`<p class="notice"><strong>Poslední doložená orientace:</strong> ${esc(last.original)} · ${esc(last.outcome)}. Družina nebyla automaticky vrácena na správný hex; v další hlídce musí GM vycházet ze skutečné polohy a zvoleného směru.</p>`:'';})()}
  <h4>Encounter · pouze oznámení a rozhodnutí GM (HMK 150)</h4>
  <p class="hc-hint">Náhodný hod znamená vznik setkání, nikoli povinný boj. Pokud družina kolemjdoucího jen pozdraví nebo se nic dalšího neděje, GM může setkání uzavřít bez dalších kostek. Pokud následovala jiná skutečná procedura, dokončete ji před potvrzením. Tento doklad nemění původní Encounter d10 ani čas.</p>
@@ -5292,11 +5292,11 @@ function campaignCalendarView(){
  <p class="hc-hint"><strong>Vigilance / Stalking</strong> zůstávají doloženými režimy Pochodu. Případné Surprise, vzdálenost, rozhovor nebo boj rozhoduje GM sám mimo Cestování; aplikace nevytváří jejich hody ani automatický Combat.</p>
  <div class="hc-event-list">${data.journal.filter(j=>j.calendarTrekWildernessProof&&j.calendarCampaignId===campaignKey(clock)).slice(-12).reverse().map(j=>{const p=j.calendarTrekWildernessProof;return `<p class="hc-hint">${esc(character(j.characterId)?.name||j.characterId)} · ${esc(displayCampaignMinute(j.campaignMinute))} · jídlo ${p.totals.foodDays}, voda ${p.totals.waterDays}, byliny ${p.totals.herbDoses}</p>`}).join('')}</div></details></section>`;
  const activeActivities=activeHMKActivities(data.journal,clock).filter(row=>participants.some(c=>c.id===row.characterId)||!!row.calendarActivityProof.plan.animalRestPolicy);
- const interruptionsHTML=`<section class="hc-calendar hc-expedition"><details><summary>Probíhající a naplánované činnosti · přerušení (${activeActivities.length})</summary><p class="hc-hint">GM může ukončit nedokončený spánek, odpočinek nebo cestu například při přepadení. Přerušení čas neposune a za neúplný interval nepřizná automatickou obnovu. Cesta připíše dokončené celé hodiny Double Time automaticky. Neúplné hodiny nebo neúplnou běžnou hlídku musí vyhodnotit GM číslem Weariness. Pro neúplný úsek lze použít přímý poměrný výpočet podle rozhodnutí GM se zaokrouhlením dolů. Původní doklady se nepřepisují.</p><div class="hc-event-list">${activeActivities.map(row=>{const a=row.calendarActivityProof;return `<div class="hc-event"><strong>${esc(a.name)} · ${esc(a.kind)}</strong> · ${esc(displayCampaignMinute(a.startMinute))}–${esc(displayCampaignMinute(a.endMinute))}<label class="hc-check"><input type="checkbox" data-calendar-activity-selected="${esc(row.id)}" aria-label="Vybrat činnost postavy ${esc(a.name)}"> Vybrat</label>${a.plan.kind==='travel'&&clock.minute>a.startMinute&&clock.minute<a.endMinute?
+ const interruptionsHTML=`<section class="hc-calendar hc-expedition"><details><summary>Probíhající a naplánované činnosti · přerušení (${activeActivities.length})</summary><p class="hc-hint">GM může ukončit nedokončený spánek, odpočinek nebo cestu například při přepadení. Přerušení čas neposune a za neúplný interval nepřizná automatickou obnovu. Cesta připíše dokončené celé hodiny Double Time automaticky. Neúplné hodiny nebo neúplný běžný interval musí vyhodnotit GM číslem Weariness. Pro neúplný úsek lze použít přímý poměrný výpočet podle rozhodnutí GM se zaokrouhlením dolů. Původní doklady se nepřepisují.</p><div class="hc-event-list">${activeActivities.map(row=>{const a=row.calendarActivityProof;return `<div class="hc-event"><strong>${esc(a.name)} · ${esc(a.kind)}</strong> · ${esc(displayCampaignMinute(a.startMinute))}–${esc(displayCampaignMinute(a.endMinute))}<label class="hc-check"><input type="checkbox" data-calendar-activity-selected="${esc(row.id)}" aria-label="Vybrat činnost postavy ${esc(a.name)}"> Vybrat</label>${a.plan.kind==='travel'&&clock.minute>a.startMinute&&clock.minute<a.endMinute?
   `<label class="hc-hint">Dílčí Weariness – volitelná vlastní hodnota GM (bez zadání se automaticky použije poměr podle minut, zaokrouhlený dolů):
    <input type="number" min="0" max="${a.plan.accrual}" step="1" data-calendar-partial-weariness="${esc(row.id)}" placeholder="Rozhodnutí GM · 0 až ${a.plan.accrual}"></label>`:''}
  ${(a.plan.travelGroup?.animalWeariness??[]).map(policy=>policy.gmConfirmed===false?
- `<p class="hc-hint">Zvíře ${esc(character(policy.actorId)?.name||policy.actorId)} · automaticky podle dokončených období: ${esc(policy.period==='hour'?Math.floor(Math.max(0,clock.minute-a.startMinute)/60)*policy.rate:0)} Weariness za dosavadní neúplnou hlídku (odvození HMK).</p>`:
+ `<p class="hc-hint">Zvíře ${esc(character(policy.actorId)?.name||policy.actorId)} · automaticky podle dokončených období: ${esc(policy.period==='hour'?Math.floor(Math.max(0,clock.minute-a.startMinute)/60)*policy.rate:0)} Weariness za dosavadní neúplný interval (odvození HMK).</p>`:
  `<label class="hc-hint">Zvíře ${esc(character(policy.actorId)?.name||policy.actorId)} · dílčí Weariness GM (0–${policy.period==='hour'?4*policy.rate:policy.rate}, násobky 5)
  <input type="number" min="0" max="${policy.period==='hour'?4*policy.rate:policy.rate}" step="5" data-calendar-animal-partial="${esc(row.id)}:${esc(policy.actorId)}" placeholder="Rozhodnutí GM · zvíře"></label>`).join('')}
  <button type="button" class="hc-small" data-calendar-interrupt-activity="${esc(row.id)}">Přerušit činnost</button></div>`}).join('')||'<p>Žádné nedokončené činnosti.</p>'}</div>${activeActivities.length>1?'<button type="button" class="hc-small" data-calendar-interrupt-selected>Přerušit vybrané činnosti</button>':''}</details></section>`;
@@ -10040,11 +10040,11 @@ function fieldCraftPanel(actor,clock,discipline){
  const masteries=new Set(availableMasteries(actor).filter(row=>row.ml>0).map(row=>row.name));
  const methods=WEATHER_SKILLS.filter(skill=>masteries.has(skill));
  const forecast=work('forecast','Weather Lore · předpověď (HMK str. 64)',
-  projectResourcesHTML('Předpověď se týká čtyřhodinové hlídky. CF neodhalí nic, F poskytne neúplné údaje, S obecné a CS konkrétní údaje. Při CS určete 2d3 hlídek. Výsledek může použít doloženou oblast a její právě platné počasí. Pro chybějící údaje nebo budoucí změnu může GM zadat vlastní předpověď.')+
+  projectResourcesHTML('Předpověď se týká čtyřhodinového období. CF neodhalí nic, F poskytne neúplné údaje, S obecné a CS konkrétní údaje. Při CS určete délku předpovědi jako 2d3 × 4 h. Výsledek může použít doloženou oblast a její právě platné počasí. Pro chybějící údaje nebo budoucí změnu může GM zadat vlastní předpověď.')+
   (methods.length?form('forecast',select('skill','Dovednost',methods)+'<label>Oblast<input name="subject" required maxlength="100" list="craft-weather-areas"></label>'+
    '<datalist id="craft-weather-areas">'+confirmedWeatherAreaOptions(clock)+'</datalist>'+test+
    '<output data-forecast-outcome role="status" aria-live="polite"></output>'+
-   '<fieldset data-forecast-watches hidden disabled><legend>Délka předpovědi · 2d3 čtyřhodinových hlídek</legend>'+
+   '<fieldset data-forecast-watches hidden disabled><legend>Délka předpovědi · 2d3 × 4 h</legend>'+
    die('watch1','První d3',3)+die('watch2','Druhé d3',3)+'</fieldset>'+
    '<fieldset data-forecast-readings hidden disabled><legend>Předpověď pro danou oblast</legend>'+
    '<label>Teplota<input name="temperature" maxlength="180" placeholder="Např. chladno"></label>'+
@@ -11398,7 +11398,7 @@ function bestiaryFrostSourceForm571(actor,health){
  const readiness=creatureAnatomyReadiness566(actor.profile);
  if(!readiness.ready||health.shock!=='none')return '';
  return `<details class="hmk-bestiary-wide hmk-beast-frost-571"><summary>Nové Grievous Frost · doložit G4f / G5f (HMK 178, 185)</summary>
- <p class="hc-hint">Archivní jednorázový zápis slouží výhradně k jinému již nezávisle ověřenému Grievous Frost. <strong>Pro počasí a konkrétní kouzla použij výhradně Frost Sequence 93.573</strong>, která kontroluje cestovní hlídku, hody i všechny exponované lokality. Tento formulář nesmí předstírat nový Weather Hazard ani seslání kouzla. Zadej původní ZN a LD jen pokud skutečně existují. Aktivní Compound Injury vyžaduje samostatné ověření.</p>
+ <p class="hc-hint">Archivní jednorázový zápis slouží výhradně k jinému již nezávisle ověřenému Grievous Frost. <strong>Pro počasí a konkrétní kouzla použij výhradně Frost Sequence 93.573</strong>, která kontroluje cestovní interval, hody i všechny exponované lokality. Tento formulář nesmí předstírat nový Weather Hazard ani seslání kouzla. Zadej původní ZN a LD jen pokud skutečně existují. Aktivní Compound Injury vyžaduje samostatné ověření.</p>
  <form data-hmk-beast-frost-source-571 class="hc-fields"><input type="hidden" name="targetId" value="${esc(actor.id)}">
  <label>Zdroj již vyhodnoceného Frost<select name="source"><option value="other">Jiný nezávisle doložený zdroj (GM)</option></select></label>
  <label>Úroveň zranění<select name="level"><option value="4">G4f</option><option value="5">G5f</option></select></label>
@@ -11447,10 +11447,10 @@ function bestiaryFrostCompletionPanel573(actor,health,cid,minute){
  const loss=animalLossCapabilities572(health),mobility=latestMobilityRuling573(health);
  return `<section class="hmk-bestiary-wide hmk-beast-frost-573">
  ${health.shock==='none'&&!health.wounds.some(w=>w.bleeding)?`<details><summary>Frost 93.573 · všechny exponované lokality / magické zásahy</summary>
- <p class="hc-hint">HMK str. 149, 167–169, 180, 185, 244 a 261. <strong>Frostbite z počasí</strong> vyžaduje doloženou Cold hlídku, skutečný Weather Hazard, CF Endurance a společné d20; každá exponovaná anatomická lokalita má své AV, IL a Shock. U registrovaného zvířete se původní Weather Hazard znovu nehází. <strong>Magický Breath</strong> je oproti tomu JEDNA plošná rána s Area AV a jediným Shock (SHK 6), bez jakýchkoli Zone/Location Dice; platí zvláštní léčba Area Injury. <strong>Cold Bolt</strong> má jedinou konkrétní lokalitu, zvolenou ZN a skutečný LD. Všechny hody zadává GM.</p>
+ <p class="hc-hint">HMK str. 149, 167–169, 180, 185, 244 a 261. <strong>Frostbite z počasí</strong> vyžaduje doložený interval s Cold Hazard, skutečný Weather Hazard, CF Endurance a společné d20; každá exponovaná anatomická lokalita má své AV, IL a Shock. U registrovaného zvířete se původní Weather Hazard znovu nehází. <strong>Magický Breath</strong> je oproti tomu JEDNA plošná rána s Area AV a jediným Shock (SHK 6), bez jakýchkoli Zone/Location Dice; platí zvláštní léčba Area Injury. <strong>Cold Bolt</strong> má jedinou konkrétní lokalitu, zvolenou ZN a skutečný LD. Všechny hody zadává GM.</p>
  <form class="hc-fields" data-hmk-beast-frost-sequence-573><input type="hidden" name="targetId" value="${esc(actor.id)}">
- <label>Pravidlový zdroj<select name="origin"><option value="weather-watch">Frostbite · doložená Cold cestovní hlídka</option><option value="breath">Odívshè Breath · fyzická Area Frost (opce 8)</option><option value="cold-bolt">Elemental Cold Bolt · jediná lokalita</option></select></label>
- <label>Cold hlídka (povinná pouze pro Weather)<select name="watchSourceId"><option value="">— žádný doložený zdroj —</option>${sourceList.map(j=>`<option value="${esc(j.id)}">${esc(displayCampaignMinute(j.campaignMinute))} · ${esc(j.calendarTrekProof.area||'Cold hlídka')}</option>`).join('')}</select></label>
+ <label>Pravidlový zdroj<select name="origin"><option value="weather-watch">Frostbite · doložený cestovní interval s Cold Hazard</option><option value="breath">Odívshè Breath · fyzická Area Frost (opce 8)</option><option value="cold-bolt">Elemental Cold Bolt · jediná lokalita</option></select></label>
+ <label>Interval s Cold Hazard (povinná pouze pro Weather)<select name="watchSourceId"><option value="">— žádný doložený zdroj —</option>${sourceList.map(j=>`<option value="${esc(j.id)}">${esc(displayCampaignMinute(j.campaignMinute))} · ${esc(j.calendarTrekProof.area||'Interval s Cold Hazard')}</option>`).join('')}</select></label>
  <details class="hmk-bestiary-wide"><summary>Počasí · skutečné Weather Hazard / Endurance / Wind / Duration</summary>
  <p class="hc-hint">Pravidlo Frostbite se aktivuje pouze při exponovaném Cold Hazard a CF Endurance (Survival). U zvířat bez tištěného Survival EML musí EML doložit GM; nelze jej vygenerovat z lidské postavy.</p>
  <label>Cold Hazard d6 (Continuous Sleet d10)<input name="hazardRoll" type="number" min="1" max="10"></label>
@@ -11479,7 +11479,7 @@ function bestiaryFrostCompletionPanel573(actor,health,cid,minute){
  <button type="submit">Vyhodnotit a uložit Frost Sequence · vše atomicky</button><output role="status" aria-live="polite"></output></form></details>`:'<p class="hc-hint">Nová Frost Sequence je blokovaná, dokud není vyřešen Shock a krvácení.</p>'}
  ${loss.losses.length?`<details class="hmk-bestiary-wide"><summary>Trvalá amputace · pravidlové rozhodnutí o Move a použitelných útocích</summary>
  <p class="hc-hint">HMK neuvádí univerzální číselný postih Move pro chybějící nohu. GM tedy schvaluje konkrétní aktuální Move (max. tištěné ${esc(actor.profile.move??'—')}) a případné zbylé přirozené útoky. Jakákoli další amputace toto rozhodnutí automaticky zneplatní. Fyzicky nemožný útok nelze povolit ani souhlasem GM.</p>
- ${mobility?`<p class="hc-hint"><strong>Aktuální rozhodnutí:</strong> ${mobility.travelAllowed?'cestování povoleno':'cestování zakázáno'} · Move ${mobility.adjustedMove} / ${mobility.printedMove}; povolené útoky: ${esc(mobility.attackIndices.join(', ')||'žádné')}.</p>`:'<p class="hc-hint"><strong>Rozhodnutí dosud chybí:</strong> běžnou cestovní hlídku s amputovanou končetinou nelze automaticky připravit.</p>'}
+ ${mobility?`<p class="hc-hint"><strong>Aktuální rozhodnutí:</strong> ${mobility.travelAllowed?'cestování povoleno':'cestování zakázáno'} · Move ${mobility.adjustedMove} / ${mobility.printedMove}; povolené útoky: ${esc(mobility.attackIndices.join(', ')||'žádné')}.</p>`:'<p class="hc-hint"><strong>Rozhodnutí dosud chybí:</strong> běžný cestovní interval s amputovanou končetinou nelze automaticky připravit.</p>'}
  <form data-hmk-beast-mobility-573 class="hc-fields"><input type="hidden" name="targetId" value="${esc(actor.id)}">
  <label>Stav pohybu<select name="travelAllowed"><option value="no">Zvíře se nemůže samo přesouvat</option><option value="yes">GM povoluje vlastní pohyb po amputaci</option></select></label>
  <label>GM doložený Move<input name="adjustedMove" type="number" min="0" max="${actor.profile.move??0}" value="${mobility?.adjustedMove??0}" required></label>
@@ -11938,7 +11938,7 @@ function stableHubAnimalHTML(a,campaignId){
  <p><strong>Shock:</strong> ${esc(health?.shock??'neexistuje zdravotní doklad')} · ${activeWoundCount} aktivních ran. ${health?'Uzdravené rány a amputace zůstávají v historii.':'Zdravotní stav tohoto zvířete zatím nebyl doložen.'}</p></div>
  <p>Výcvik: ${training.length} identitou propojených dokladů · encountery: ${encounters.length} · ${health?`aktivní rány ${activeWoundCount} · Shock ${esc(health.shock)} · Blood loss ${health.bloodLoss.bp} BP`:'žádný doložený zdravotní stav (nikoli automaticky zdravé zvíře)'}</p>
  ${last?`<p>Poslední encounter: ${esc(last.name)}. Zdravotní historie pokračuje pod trvalou identitou.</p>`:''}
- <div class="actions"><button type="button" class="secondary hc-small" data-hmk-stable-go-travel>Otevřít cestovní hlídku</button></div></section>
+ <div class="actions"><button type="button" class="secondary hc-small" data-hmk-stable-go-travel>Otevřít cestovní interval</button></div></section>
  <section class="hmk-stable-block"><h4>Jezdec · stav z Pochodu (pouze zobrazení)</h4>
  ${stableTravelRiderCard93823(a,campaignId,p)}
  <p class="hmk-stable-ref-small">Nasednutí a sesednutí se nastavuje výhradně při vyhodnocení Pochodu. Stáj nemá samostatné tlačítko pro změnu jezdce. Starší stájové doklady nasednutí zůstávají v historii, ale neovlivňují aktuální přepravu ani ENC.</p>
@@ -11947,7 +11947,7 @@ function stableHubAnimalHTML(a,campaignId){
  <p><b>Na zvířeti:</b> postroje a výstroj ${p.tackLb} lb + náklad ${p.cargoLb} lb${p.riderWeightLb>0?` + osoby skutečně jedoucí při posledním Pochodu ${p.riderWeightLb} lb`:''} = <strong>${p.minimumLb} lb</strong>${p.riderWeightLb>0?' včetně doložených cestujících':' bez cestujících'}.  ${p.capacity===null?'Kapacita nákladního postroje není doložena.':`Prostor vyhrazený pro náklad ${p.capacity} lb; v nákladním prostoru zbývá ${Math.max(0,p.capacity-p.cargoLb)} lb.`} <em>Limit brašen nebo pack harness není celkovou nosností koně; hmotnost jezdce a výstroje se přitom vždy započítává do ENC/PF.</em></p>
  <p>ENC pro evidované minimum: ${p.baseENC??'—'} před STR · ${p.adjustedENC??'—'} po STR${a.spec.breed==='mule'?' a −20 pro mezka':''}; PF ${p.pf??'—'}. <strong>Move po ENC: ${Number.isFinite(a.spec.move)&&Number.isFinite(p.adjustedENC)?Math.max(0,a.spec.move-p.adjustedENC):'—'}</strong> (HMK str. 160; před skutečně vzniklou Fatigue a zraněními). <em>Aktuálně zvolený jezdec se přepočítává v Pochodu. Zde je poslední uložená cestovní poloha; rozpracovaná změna je zobrazena výše.</em></p>
 </details>
- ${p.cargoOverflow?'<p class="library-warning">Náklad překročil doloženou kapacitu. Hlídka vyžaduje nápravu.</p>':''}
+ ${p.cargoOverflow?'<p class="library-warning">Náklad překročil doloženou kapacitu. Před pokračováním je nutná náprava.</p>':''}
  <div class="hmk-stable-logistics-items"><div class="hmk-stable-logistics-card"><h5>Nasazená výstroj <small>${p.tack.length} ks</small></h5><div class="catalog-scroll"><table class="catalog-spec hmk-stable-compact-table"><thead><tr><th>Zakoupené / přijaté postroje</th><th>Váha</th><th>Zdroj</th><th>Akce</th></tr></thead><tbody>${rows(p.tack,'tack')||'<tr><td colspan="4">Zatím žádná výstroj</td></tr>'}</tbody></table></div></div>
  <details class="hmk-stable-load-explain"><summary>Jak se počítá hmotnost vozidla?</summary><p><b>Vozidla:</b> jsou vedená jako samostatný majetek zvířete, <em>nikoli jako náklad na jeho hřbetě</em>. Hmotnost vozu se nepřičítá k nesené hmotnosti; tažný režim a požadovaného druhého tahouna potvrzuje GM v cestovní hlídce.</p></details>
  <div class="hmk-stable-logistics-card"><h5>Vozy a saně <small>${p.vehicles.length} ks</small></h5><div class="catalog-scroll"><table class="catalog-spec hmk-stable-compact-table"><thead><tr><th>Vozidlo · HMK 122</th><th>Hmotnost</th><th>Zdroj</th><th>Akce</th></tr></thead><tbody>${rows(p.vehicles,'vehicle')||'<tr><td colspan="4">Zatím žádný vůz ani saně</td></tr>'}</tbody></table></div></div>
@@ -17164,8 +17164,8 @@ function hskSkillPhysicalImpactForm(entry){
  <p class="tiny" data-hsk-agility-confirm-status role="status" aria-live="polite">Nepotvrzené Agility. Impact, ZD, LD a další hody zatím nelze zadat.</p>
  <p class="tiny">Účastníka lze určit skutečným náhodným losem nebo doložit fyzický výsledek. Po stisku Potvrdit Agility se u způsobilé hráčské postavy nabídne <b>Uložit bez Fate</b> nebo <b>Použít Fate</b>. Jinak se výsledek Agility potvrdí rovnou. Při F/CF doložte Impact, ZD a LD. Zranění se zapíše až tlačítkem Vyhodnotit Hazard. Čas kampaně se tím nemění.</p></div>
  <div data-hsk-hazard-gm hidden class="hsk-hazard-step"><label>GM: doložený skutečný následek Equipment nebo Complication
- <textarea name="gmHazardOutcome" rows="3" minlength="8" maxlength="600" placeholder="Konkrétní událost, případný opravný/terénní Skill Test a výsledek, zdržení či dopad na další hlídku."></textarea></label>
- <p class="tiny">Equipment: HMK str. 148 rozlišuje opravné dovednosti a zdržení podle CF/F/S/CS. Complication: HMK str. 149 řeší průchod překážkou a návaznou hlídku. Aplikace zde neprovádí další neprokázaný Skill Test ani sama nemění pohyb další hlídky. GM musí výsledné rozhodnutí výslovně doložit.</p></div>`:''}
+ <textarea name="gmHazardOutcome" rows="3" minlength="8" maxlength="600" placeholder="Konkrétní událost, případný opravný/terénní Skill Test a výsledek, zdržení či dopad na další interval."></textarea></label>
+ <p class="tiny">Equipment: HMK str. 148 rozlišuje opravné dovednosti a zdržení podle CF/F/S/CS. Complication: HMK str. 149 řeší průchod překážkou a navazující interval. Aplikace zde neprovádí další neprokázaný Skill Test ani sama nemění pohyb v dalším intervalu. GM musí výsledné rozhodnutí výslovně doložit.</p></div>`:''}
  <div data-hsk-hazard-impact ${survival?'hidden':''} class="hsk-hazard-step">
  <p class="tiny">${survival?'Pouze při Agility F nebo CF: Impact d6 + 4 Blunt (při CF ještě +5). Jestliže Agility uspěje, tyto hody neprovádějte.':'Povinné fyzické hody pro zranění po Fishing CF.'}</p>
  <div class="field-grid">
@@ -17258,7 +17258,7 @@ function hskTrekkingWeatherForm(entry){
  if(!['cold','heat'].includes(kind))return '';
  return `<details class="hsk-climb-fall"><summary>Trekking · ${kind==='cold'?'Cold':'Heat'} Hazard – ${esc(character(entry.characterId)?.name||'postava')} · HMK str.149,185</summary>
  <form data-skill-weather-onset><input type="hidden" name="sourceId" value="${esc(entry.id)}">
- <p>Zdroj hlídky, postava, typ počasí i původní Endurance/Survival výsledek jsou ověřené. Žádný nový d100 se nehází. GM doplní jen skutečné podmínky expozice.</p>
+ <p>Zdroj intervalu, postava, typ počasí i původní Endurance/Survival výsledek jsou ověřené. Žádný nový d100 se nehází. GM doplní jen skutečné podmínky expozice.</p>
  <input type="hidden" name="kind" value="${esc(kind)}">
  ${kind==='cold'?`<label>Skutečné podmínky Cold Exposure<select name="coldCondition"><option value="dry">Sucho · HR5</option><option value="damp">Déšť / mokro · HR4</option><option value="coolWater">Chladná voda (vyžaduje samostatný Cold Shock)</option><option value="coldWater">Studená voda (Cold Shock)</option><option value="freezingWater">Ledová voda (Cold Shock)</option></select></label>`:''}
  <button type="submit">Zapsat doložený Weather Hazard do stavu</button><output role="status" aria-live="polite"></output>
@@ -20026,7 +20026,7 @@ document.addEventListener('submit',event=>{
       !(watch.partyModes?.memberIds??[watchEntry.characterId]).includes(actor.id)||
       src.calendarCampaignId!==campaignKey(data.campaignClock)||
       data.campaignClock.minute<src.campaignMinute)
-    throw Error('Test nepatří do této hlídky, postavy nebo kampaně');
+    throw Error('Test nepatří do tohoto intervalu, postavy nebo kampaně');
    kind=watch.weatherWatch.hazard;
    const die=weatherRollEvidence(data.journal,watchEntry.id,actor.id,src.calendarCampaignId);
    if(die&&!die.calendarTrekWeatherRoll.exposed)throw Error('Bez expozice se Endurance test nesmí zapisovat');
@@ -23435,7 +23435,7 @@ document.addEventListener('click',e=>{
  const source=data.journal.find(j=>j.id===btn.dataset.trekTrackingSource),actorId=btn.parentElement?.querySelector('[data-trek-tracker]')?.value;
  if(!source?.calendarTrekProof||source.calendarCampaignId!==campaignKey(data.campaignClock)||
   !source.calendarTrekProof.partyModes?.memberIds.includes(actorId)||
-  effectiveTrekSource(source,data.journal).calendarTrekProof.modes.stalking!==1)return alert('Neplatná postava nebo doložený Stalking Mode této hlídky');
+  effectiveTrekSource(source,data.journal).calendarTrekProof.modes.stalking!==1)return alert('Neplatná postava nebo doložený Stalking Mode tohoto intervalu');
  // Stalking is a movement mode, not a grant of Tracking mastery.
  if(!availableMasteries(character(actorId)).some(x=>x.name==='Tracking'&&x.ml>0)){
   // Never leave an unrelated prior Tracking picker active after a refused handoff.
@@ -23508,7 +23508,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();e.stopImmediatePropagation();
  try{
   const source=data.journal.find(j=>j.id===form.elements.namedItem('sourceId').value),clock=data.campaignClock;
-  if(!source?.calendarTrekProof||!clock||source.calendarCampaignId!==campaignKey(clock))throw Error('Chybí hlídka této kampaně');
+  if(!source?.calendarTrekProof||!clock||source.calendarCampaignId!==campaignKey(clock))throw Error('Chybí cestovní interval této kampaně');
   const req=requiredWildernessWatch({source,journal:data.journal,campaignId:campaignKey(clock),minute:source.campaignMinute});
   const values=Object.fromEntries(new FormData(form));
   const rolls=Array.from({length:req.foraging},(_,i)=>Number(values['roll'+i]));
@@ -23525,12 +23525,12 @@ document.addEventListener('submit',e=>{
   }
   const proof=createWildernessProof({source,journal:data.journal,campaignId:campaignKey(clock),minute:source.campaignMinute,
    habitat:values.habitat,rolls,targets,origin,origins:dieOrigins});
-  if(data.journal.some(j=>j.calendarTrekWildernessProof?.sourceId===source.id))throw Error('Foraging hlídky již bylo vyhodnoceno');
+  if(data.journal.some(j=>j.calendarTrekWildernessProof?.sourceId===source.id))throw Error('Foraging v intervalu již bylo vyhodnoceno');
   if(mutate(()=>data.journal.push({id:uuid(),characterId:source.characterId,
     createdAt:stamp(),calendarCampaignId:source.calendarCampaignId,campaignMinute:source.campaignMinute,
     title:'HMK · Foraging · '+source.calendarTrekProof.area,
     body:'HMK 147: '+proof.totals.foodDays+' food-days, '+proof.totals.waterDays+' water-days, '+proof.totals.herbDoses+' dávek bylin; '+'d10 '+rolls.join(', ')+'. Čas GM se nemění.',
-    calendarTrekWildernessProof:proof})))notice='Foraging bylo vyhodnoceno v původní minutě hlídky. Čas GM ani únava se nezměnily.';
+    calendarTrekWildernessProof:proof})))notice='Foraging bylo vyhodnoceno v původní minutě intervalu. Čas GM ani únava se nezměnily.';
  }catch(err){alert('Foraging nebylo uloženo: '+err.message)}
 },true);
 // Persistent, dated GM co-location proof for an owned pack animal.
@@ -25841,8 +25841,8 @@ document.addEventListener('submit',e=>{
   const v=Object.fromEntries(new FormData(form)),clock=data.campaignClock;
   if(!clock||combatInitiativeSequence)throw Error('Oprava vyžaduje otevřenou kampaň bez Initiative');
   const source=data.journal.find(j=>j.id===v.sourceId&&j.calendarCampaignId===campaignKey(clock));
-  if(!source?.calendarTrekProof)throw Error('Neznámá zdrojová hlídka');
-  if(latestTrekCorrection(source,data.journal))throw Error('Hlídka již má doloženou opravu');
+  if(!source?.calendarTrekProof)throw Error('Neznámý zdrojový interval');
+  if(latestTrekCorrection(source,data.journal))throw Error('Interval již má doloženou opravu');
   if(data.journal.some(j=>j.calendarExpeditionProof?.trekSourceId===source.id))throw Error('Již započtenou cestu nelze zpětně měnit');
   const lowChoice=v.lowChoice||null;
   const preview=previewTrekCorrection(source,data.journal,{lowChoice});
@@ -25852,10 +25852,10 @@ document.addEventListener('submit',e=>{
   const proof=createTrekCorrection({source,journal:data.journal,additionalRolls:rolls,origin,lowChoice});
   if(mutate(()=>{data.journal.push({id:uuid(),characterId:source.characterId,calendarCampaignId:source.calendarCampaignId,
     campaignMinute:clock.minute,createdAt:stamp(),title:'HMK Trekking · oprava Orienteering Modes',
-    body:'Původní hod a hlídka zachovány; skutečné SV '+proof.adjustedSV+'; nové Progress '+proof.modes.progress+
+    body:'Původní hod a interval jsou zachovány; skutečné SV '+proof.adjustedSV+'; nové Progress '+proof.modes.progress+
      ', Bearing '+proof.modes.bearing+'; přepočteno '+proof.effectiveMovement.leagues+' leagues. Doplňkových d10: '+proof.rolls.length,
     calendarTrekCorrection:proof});}))notice='Doložená oprava uložena bez opakování původních hodů a bez posunu času kampaně.';
- }catch(err){alert('Oprava hlídky se neuložila: '+err.message)}
+ }catch(err){alert('Oprava intervalu se neuložila: '+err.message)}
 },true);
 // Explicit GM decision to interrupt an individual interval. No change to
 // the campaign clock and no premature credit for a partial rest.
@@ -25879,7 +25879,7 @@ document.addEventListener('click',e=>{
    const chosen=active.find(row=>row.id===activityId)?.calendarActivityProof?.plan?.travelGroup;
    if(chosen&&chosen.memberIds.length>1){
     const groupRows=data.journal.filter(row=>row.calendarActivityProof?.plan?.travelGroup?.id===chosen.id);
-    if(groupRows.some(row=>!ids.includes(row.id)))throw Error('Skupinovou hlídku lze přerušit jen všem účastníkům najednou; pohyb družiny je společný.');
+    if(groupRows.some(row=>!ids.includes(row.id)))throw Error('Skupinový interval lze přerušit jen všem účastníkům najednou; pohyb družiny je společný.');
    }
   }
   const proofs=ids.map(activityId=>{
@@ -26324,7 +26324,7 @@ document.addEventListener('submit',e=>{
   if(mutate(()=>{
    if(directionGMResolution(data.journal,sourceId,cid))throw Error('Zabloudění už bylo doloženo.');
    data.journal.push(row);
-  }))notice='Direction Hazard byl doložen pro konkrétní hlídku. Historický hod, čas a případná chybná poloha zůstávají zachovány.';
+  }))notice='Direction Hazard byl doložen pro konkrétní interval. Historický hod, čas a případná chybná poloha zůstávají zachovány.';
  }catch(err){if(out)out.textContent='Direction Hazard: '+(err.message||err);}
 },true);
 function episodeEncounterGMFormReceipt93949(form,decision=null){
@@ -26417,7 +26417,7 @@ document.addEventListener('submit',e=>{
    calendarTrekWeatherShift:change};
   const activeTravel=runningTravelForWeatherChange(data,baseline.area);
   if(!mutate(()=>{splitRunningTravelOnWeatherChange(data,{area:baseline.area,idFactory:uuid,stamp});data.journal.push(row);}))throw Error('Změna nebyla uložena.');
-  notice='Počasí oblasti '+baseline.area+' platí od '+displayCampaignMinute(clock.minute)+'. '+(activeTravel.length?'Probíhající cesta '+activeTravel.length+' účastníků se v této minutě automaticky rozdělila a dílčí Fatigue byla vyúčtována. Dále vyhodnoťte zbývající úsek v Cestování a hlídkách; původní hody zůstávají zachované.':'Žádná probíhající cesta v této oblasti nevyžadovala rozdělení.');
+  notice='Počasí oblasti '+baseline.area+' platí od '+displayCampaignMinute(clock.minute)+'. '+(activeTravel.length?'Probíhající cesta '+activeTravel.length+' účastníků se v této minutě automaticky rozdělila a dílčí Fatigue byla vyúčtována. Dále vyhodnoťte zbývající úsek v Cestování a činnostech; původní hody zůstávají zachované.':'Žádná probíhající cesta v této oblasti nevyžadovala rozdělení.');
  }catch(err){if(out){out.textContent=err.message;out.style.color='#922b22';}else alert(err.message);}
 },true);
 document.addEventListener('submit',e=>{
@@ -26465,7 +26465,7 @@ function openCalendarWeatherRoll(actor,source){
  <label>Skutečně hořící oheň FS (0 = žádný)<input name="fireFS" type="number" min="0" max="20" value="0" step="1"></label>
 </div>`;})()}
  <p>Kontinuální plískanice: ${continuous?'ano, povinný d10':'ne, povinný d6'}. Cold AV = min(Area AV, 4) + nejvyšší používaná ochrana + úkryt + oheň. Bonusy několika plášťů/přikrývek se bez dalšího nesčítají.</p>`:
- `<label>Podmínky hlídky<select name="heatCondition"><option value="moving">Pohyb / bez odpočinku · d4</option><option value="resting">Klid bez pohybu · d6</option><option value="shade">Odpočinek ve stínu · d10</option></select></label>
+ `<label>Podmínky intervalu<select name="heatCondition"><option value="moving">Pohyb / bez odpočinku · d4</option><option value="resting">Klid bez pohybu · d6</option><option value="shade">Odpočinek ve stínu · d10</option></select></label>
  <label>Původ ze subtropického nebo tropického klimatu<select name="native"><option value="no">Ne</option><option value="yes">Ano · vyšší kostka d6/d8/d12</option></select></label>
  <p>Heat AV = max(Area AV, 1). Při hodu menším nebo rovném AV následuje Endurance.</p>`}
  <label>Skutečný Weather Hazard hod<input name="roll" type="number" min="1" max="${kind==='cold'?(continuous?10:6):4}" step="1" required ${verifiedAreaAV.ready?'':'disabled title="Nejdřív doložte ochranu oblečené výstroje"'}></label></div>
@@ -26503,7 +26503,7 @@ document.addEventListener('submit',e=>{
  try{
   const fd=new FormData(form),source=data.journal.find(j=>j.id===fd.get('sourceId'));
   const actor=character(fd.get('actorId'));
-  if(!actor||!source||!data.campaignClock)throw Error('Chybí skutečná postava, kampaň nebo zdroj hlídky');
+  if(!actor||!source||!data.campaignClock)throw Error('Chybí skutečná postava, kampaň nebo zdroj intervalu');
   const kind=fd.get('kind'),condition=fd.get('heatCondition')||'moving';
   const roll=Number(fd.get('roll')),sides=weatherFormSides(form);
   if(roll>sides)throw Error('Výsledek neodpovídá kostce d'+sides);
@@ -26846,7 +26846,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
    (hazard==='weather'&&(j.calendarTrekProof?.partyModes?.memberIds??[j.characterId]).includes(actor.id))||
    (hazard==='drover'&&j.calendarTrekProof?.orienteeringContext?.droverId===actor.id))&&
    j.calendarCampaignId===campaignKey(data.campaignClock));
-  if(!source?.calendarTrekProof){notice='Chybí originální důkaz cestovní hlídky.';render();return;}
+  if(!source?.calendarTrekProof){notice='Chybí originální důkaz cestovního intervalu.';render();return;}
   // A legacy v93.509 Endurance result may already be recorded without the
   // newly introduced physical Weather AV witness. Never demand a NEW AV die
   // *after* that historical result or overwrite the immutable record.
@@ -26868,7 +26868,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
    openCalendarWeatherRoll(actor,source);return;
   }
   if(hazard==='encounter'){
-   notice='Setkání bylo vyvoláno hlídkou '+sourceId+'. Složení setkání není doloženo; určete jej podle Encounter Tables. Dokud není uložen autoritativní výsledek, povinnost zůstane otevřená.';
+   notice='Setkání bylo vyvoláno intervalem '+sourceId+'. Složení setkání není doloženo; určete jej podle Encounter Tables. Dokud není uložen autoritativní výsledek, povinnost zůstane otevřená.';
    render();return;
   }
   if(hazard==='direction'&&source.calendarTrekProof.hazards?.direction==='lost'){
@@ -26898,7 +26898,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
    form.scrollIntoView({block:'center',behavior:'auto'});
    field.focus({preventScroll:true});
   }
-  notice='Otevřen autoritativní '+choice+' test pro hlídku '+sourceId+'. Výsledek se uloží s vazbou na její konkrétní čas a kampaň.';
+  notice='Otevřen autoritativní '+choice+' test pro interval '+sourceId+'. Výsledek se uloží s vazbou na jeho konkrétní čas a kampaň.';
  }else if(['skill-fall','skill-critical','skill-injury','weather-onset','weather-course','weather-skin','treatment','healing','injury-morale','injury-mishap','infection','grim','poison','disease','psyche-recovery','psyche-interval','psyche-manifestation','aural-recovery','possession-interval','possession-recovery','talisman-period','blood-shock','shock-followup','bleeding','blood-loss','coma','extended-shock','asphyxia','sleep-deprivation','psyche-choice'].includes(kind)){
   const msg='Kalendář otevřel příslušnou oblast postavy '+actor.name+', ale pro tuto událost není v aktuálním stavu dostupný autoritativní pravidlový formulář. Žádný hod nebyl proveden; zkontrolujte předchozí povinnosti.';
   notice=msg;const area=document.querySelector('main.content');if(area){const warning=document.createElement('p');warning.className='notice';warning.setAttribute('role','status');warning.textContent=msg;area.prepend(warning);}
@@ -27247,7 +27247,7 @@ document.addEventListener('click',e=>{
   if(f){for(let n=f.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
    f.scrollIntoView({block:'center',behavior:'auto'});f.elements.namedItem('outcome')?.focus({preventScroll:true});
    notice='Direction Hazard: GM doloží skutečnou trasu, Awareness či zvláštní Bearing; čas ani kostky se znovu nepočítají.';
-  }else notice='Pro Direction Hazard nelze nalézt původní formulář; zkontrolujte identitu zdrojové hlídky.';
+  }else notice='Pro Direction Hazard nelze nalézt původní formulář; zkontrolujte identitu zdrojového intervalu.';
   return;
  }
  if(t.dataset.calLink&&t.dataset.calKind==='trek-encounter'){
@@ -27257,7 +27257,7 @@ document.addEventListener('click',e=>{
   if(matched){for(let n=matched.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
    matched.scrollIntoView({block:'center',behavior:'auto'});matched.elements.namedItem('disposition')?.focus({preventScroll:true});
    notice='GM pouze potvrdí, jak bylo setkání řešeno. Cestování nevytvořilo žádný boj ani bojový hod.';
-  }else notice='Původní Encounter doklad nebo formulář rozhodnutí GM nebyl nalezen. Prověřte původní hlídku.';
+  }else notice='Původní Encounter doklad nebo formulář rozhodnutí GM nebyl nalezen. Prověřte původní interval.';
   return;
  }
  if(t.dataset.calLink&&t.dataset.calKind==='malnutrition-course'){
@@ -27697,7 +27697,7 @@ document.addEventListener('submit',e=>{
    if(weather&&data.journal.some(j=>j.bestiaryTrauma?.kind==='frost-sequence-573'&&
      j.bestiaryTrauma.source?.watchSourceId===watchSource?.id&&
      encounterBeastHistory(data,cid).some(x=>x.id===j.bestiaryTrauma.targetId&&x.ownerAnimalId===actor.ownerAnimalId)))
-    throw Error('Tato Cold hlídka už má pro stejné vlastněné zvíře zapsanou Frost Sequence.');
+    throw Error('Tento interval s Cold Hazard už má pro stejné vlastněné zvíře zapsanou Frost Sequence.');
   }
   if(!ask((p.kind==='mobility-ruling-573'?'Uložit nové GM rozhodnutí o trvalé amputaci?':'Uložit '+p.sites.filter(s=>s.level>0).length+' Frost zranění a jejich Shock?')+' Záznam již nepůjde změnit.'))return;
   mutate(()=>{if(campaignKey(data.campaignClock)!==cid||data.campaignClock?.minute!==minute)
@@ -34513,7 +34513,7 @@ function episodeIssue(message,form){
  if(/Lost \(HMK 148\):.*zvláštní Bearing Mode|Lost vyžaduje zvláštní Bearing/i.test(message))
   return {field:'orientationAllocation',skill:null,actorId:null};
  // Every completion blocker must lead to a named step. v93.688.
- if(/Equipment Hazard.*zdržení|Equipment Hazard.*následující hlídku|Úspěch CS nezpůsobuje zdržení/i.test(message))
+ if(/Equipment Hazard.*zdržení|Equipment Hazard.*následující (?:interval|hlídku)|Úspěch CS nezpůsobuje zdržení/i.test(message))
   return {field:'hazardDelayNow',skill:null,actorId:null};
  const unscoped=message.match(/Skill Test ([A-Za-z0-9_-]+) nebyl vyžádán touto epizodou/i);
  if(unscoped){
@@ -34746,7 +34746,7 @@ function episodeStartSkillRequest(field,skill,actorId){
   catch(err){alert(err.message);return false;}
  }
  if(skill==='Tracking'&&!availableMasteries(character(actorId)).some(x=>x.name==='Tracking'&&x.ml>0)){
-  notice='Zvolená postava nemá Tracking ML (HMK str. 87, 147). Awareness/Perception jsou samostatné testy pro zjevné stopy, NIKOLI náhrada Tracking SV či Spoor. Vyberte stopaře s Tracking nebo zrušte sledování stopy pro tuto hlídku; žádný hod nebyl vytvořen.';render();return false;
+  notice='Zvolená postava nemá Tracking ML (HMK str. 87, 147). Awareness/Perception jsou samostatné testy pro zjevné stopy, NIKOLI náhrada Tracking SV či Spoor. Vyberte stopaře s Tracking nebo zrušte sledování stopy pro tento interval; žádný hod nebyl vytvořen.';render();return false;
  }
  if(form&&episodeIdentityMismatch(form)){
   alert(episodeIdentityMismatch(form));return false;
@@ -35011,9 +35011,6 @@ function episodeOrientationReuseCheck(form,clock,sky){
    v.memberIds?.length?v.memberIds:null);
   if(!previous?.calendarTimeEpisode?.orientation)return {allowed:false,reason:'Předchozí cestovní epizoda nemá doložený Orienteering.'};
   if(previous.calendarTimeEpisode.endMinute!==clock.minute)return {allowed:false,reason:'Předchozí epizoda neskončila přesně v aktuální minutě.'};
-  const sourceMinute=data.journal.find(x=>x.id===previous.calendarTimeEpisode.orientation.skillId)?.campaignMinute;
-  if(!episodeOrientationWatchFits({sourceMinute,startMinute:clock.minute,minutes:Number(v.minutes)}))
-   return {allowed:false,reason:'Celý navazující úsek musí zůstat v původní čtyřhodinové hlídce.'};
   const period=sky?.period||v.lightPeriod;
   const context=episodeMovementContext({guideId:v.guideId,memberIds:v.memberIds||[],area:weather.area,
    topography:v.topography,terrain:v.terrain,conveyance:v.conveyance,
@@ -35228,7 +35225,6 @@ function episodePreviewFromForm(form,clock){
     (character(requirement.actorId)?.name||'Drover')+' (HMK 141, 145).');
   const orientationInput={mode:v.orientationUse||'new',currentSkill:skillAtMinute(v.orientationProofId,'Survival'),
    previous,minute:clock.minute,context,priority:v.orientationPriority||'pace',
-   watch:v.orientationUse==='reuse'?{minutes,sourceMinute:data.journal.find(x=>x.id===previous?.calendarTimeEpisode?.orientation?.skillId)?.campaignMinute}:null,
    allocationMode:v.orientationAllocation||'auto',lowChoice:v.orientationLowChoice||'slow',
    manualModes:Object.fromEntries(['bearing','progress','foraging','stalking','vigilance'].map(k=>[k,Number(v['mode_'+k])])),
    requiredBearing:base.requiredBearing,continuousPrecipitation:!!precipitation?.slowMode,
