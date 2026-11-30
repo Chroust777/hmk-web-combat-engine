@@ -396,7 +396,7 @@ import {liveSpatialEvade} from './src/integration/hmk-spatial-evasion.js';
 import {baseMove} from './src/rules/movement.js';
 import {projectChronicleMovement} from './src/integration/hmk-chronicle-movement-556.js';
 import {projectChronicleConditions,CHRONICLE_FATIGUE_HELP} from './src/integration/hmk-chronicle-conditions-557.js';
-import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.262';
+import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.266';
 import {SL,successLevel} from './src/rules/tests.js';
 import {createLiveGuidedMelee,createLiveGuidedMissile,createLiveGuidedDeadlyMelee} from './src/integration/hmk-guided-live-attack-inputs.js';
 import {verifiedDeadlyHelplessReason} from './src/integration/hmk-deadly-attack.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.265';
+const APP_VERSION='94.266';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1722,7 +1722,7 @@ function refreshBandageTreatmentGuide(form){
   out.textContent=need?`Clean & Dress: nutno ${need} obvazů · léčitel má ${stock} ks. Aplikace je odepíše při zahájení skutečného ošetření.`:'Tento postup obvazy nevyžaduje.';
  }catch(error){out.textContent='Nelze určit spotřebu obvazů: '+error.message;}
 }
-function syncGrimShockSubmit(form){
+function syncWoundCourseSubmit(form){
  const die=form.elements.namedItem('roll'),submit=form.querySelector('button[type="submit"]');
  if(submit)submit.disabled=!die||die.disabled||!die.value||!die.validity.valid;
 }
@@ -1752,7 +1752,7 @@ function refreshCalendarHealingFields(form){
    const die=form.elements.namedItem('roll');
    hmkSyncConditionalRollField(die,ready);
    if(die.nextElementSibling?.dataset.hmkCalendarAutoDie==='true')die.nextElementSibling.disabled=!ready;
-   syncGrimShockSubmit(form);
+   syncWoundCourseSubmit(form);
    const status=form.querySelector('[data-weather-care-due]');
    if(status)status.textContent=ready?'Splatný Grim Wound. Hoďte d100 nebo zadejte skutečný výsledek 1–100 a potvrďte zápis.':
     !anchored?'Chybí potvrzený termín Grim Wound v Kalendáři.':
@@ -1770,17 +1770,20 @@ function refreshCalendarHealingFields(form){
    const care=actualWound?.healing;
    const due=infection?care?.nextInfectionDay:care?.nextHealingDay;
    const historical=!infection&&form.elements.namedItem('historicalRoll')?.checked;
-   const ready=Number.isSafeInteger(days)&&Number.isSafeInteger(due)&&
+   const healingSuspended=!infection&&patient&&persistentStateOf(patient).wounds.some(w=>!w.healed&&w.healing?.infected);
+   const ready=!healingSuspended&&Number.isSafeInteger(days)&&Number.isSafeInteger(due)&&
     (historical?days>due:days===due);
    const die=form.elements.namedItem('roll');
    hmkSyncConditionalRollField(die,ready);
    if(die?.nextElementSibling?.dataset.hmkCalendarAutoDie==='true')
     die.nextElementSibling.disabled=!ready;
-   const submit=form.querySelector('button[type="submit"]');
-   if(submit)submit.disabled=!ready;
+   syncWoundCourseSubmit(form);
    const status=form.querySelector('[data-weather-care-due]');
    const anchor=getCampaignAnchor(data.campaignClock,'wound',id,woundId);
-   if(status)status.textContent=ready?'':anchor&&Number.isSafeInteger(due)?
+   if(status)status.textContent=healingSuspended?'Hojení je pozastavené do odeznění všech aktivních infekcí postavy.':
+    ready?(historical?'Zadejte doložený výsledek původního d100 a potvrďte zápis.':
+     'Hoďte d100 nebo zadejte skutečný výsledek 1–100 a potvrďte zápis.'):
+    anchor&&Number.isSafeInteger(due)?
     (infection?'Infection Course':'Healing Roll')+' · termín '+displayCampaignMinute(anchor.minute+1440*due)+
      '. Generování a zápis jsou dostupné pro splatný hod.':
     'Čas tohoto hodu nelze určit bez potvrzeného vzniku rány v Kalendáři.';
@@ -14997,15 +15000,19 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const form=e.target?.closest?.('.hmk-weather-care form');
  if(!form)return;
- if(form.id==='hmk-grim-shock-form')syncGrimShockSubmit(form);
+ if(['hmk-grim-shock-form','hmk-infection-course-form','hmk-healing-roll-form'].includes(form.id))syncWoundCourseSubmit(form);
  syncWeatherCareFormGuidance(form);
 },true);
 document.addEventListener('change',e=>{
  const form=e.target?.closest?.('.hmk-weather-care form');
  if(!form)return;
- if(form.id==='hmk-grim-shock-form'){
-  if(e.target.name==='wound'){form.elements.namedItem('roll').value='';refreshCalendarHealingFields(form);}
-  else syncGrimShockSubmit(form);
+ if(['hmk-grim-shock-form','hmk-infection-course-form','hmk-healing-roll-form'].includes(form.id)){
+  if(e.target.name==='wound'){
+   const die=form.elements.namedItem('roll');
+   die.value='';
+   die.dispatchEvent(new Event('input',{bubbles:true}));
+   refreshCalendarHealingFields(form);
+  }else syncWoundCourseSubmit(form);
  }
  if(['healerId','wound','untreated'].includes(e.target.name))syncWeatherHealerFields(form);
  syncWeatherCareFormGuidance(form);
@@ -25668,12 +25675,13 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  const chapter=isStableAnimalProfile93813(actor)?
   [...document.querySelectorAll('[data-stable-health-patient]')].find(el=>el.dataset.stableHealthPatient===actor.id):
   document.querySelector('.journal-book--hazards');
- if(future&&kind==='grim'&&chapter){
-  const form=chapter.querySelector('#hmk-grim-shock-form');
+ const futureWoundForm={grim:'hmk-grim-shock-form',infection:'hmk-infection-course-form',healing:'hmk-healing-roll-form'}[kind];
+ if(future&&chapter&&futureWoundForm){
+  const form=chapter.querySelector('#'+futureWoundForm);
   const picker=form?.elements.namedItem('wound');
   if(picker&&[...picker.options].some(o=>o.value===actor.id+'::'+source)){
    picker.value=actor.id+'::'+source;
-   refreshCalendarHealingFields(form);
+   picker.dispatchEvent(new Event('change',{bubbles:true}));
   }
  }
  const exposureForm=kind==='weather-course'&&chapter&&
@@ -30624,7 +30632,7 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
  else if(weather&&isNoncombatMedicalOrigin(shock?.domain)){kind='weather-shock';source=shock.sourceId;}
  else if(morale){kind='injury-morale';source=morale.woundId;}
  else if(state.wounds.some(x=>x.healing?.infected)){
-  const infection=available.find(x=>x.kind==='infection');
+  const infection=w.healing?.infected?nextOf('infection',w.id):nextOf('infection');
   kind='infection';source=infection?.woundId||infection?.sourceId||w.id;
  }else if(!lateTreatment&&w.healing?.grimWound&&nextOf('grim',w.id)&&
    (nextOf('grim',w.id).minute<=(nextOf('healing',w.id)?.minute??Infinity))){kind='grim';}
