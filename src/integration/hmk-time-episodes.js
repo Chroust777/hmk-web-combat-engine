@@ -744,6 +744,10 @@ export function episodeTrackingAwareness({journal,campaignId,minute,memo,skillId
  // Older receipts may have rolled Awareness again during a continuation.
  return proof(skillId,minute);
 }
+export function episodeAllowsMisdirectionAwareness(kind){
+ return ['travel','rest','watch','forage'].includes(kind);
+}
+
 export function episodeNavigationState(previous,newDirection=null,{recovered=false,redirected=false,lostPriority=false}={}){
  const p=previous?.calendarTimeEpisode;
  const earlier=p?.navigationState||
@@ -1675,8 +1679,10 @@ export function validateTimeEpisodes(journal=[]){
     if(episodeNavigationState(scopedEarlier)==='misdirection'&&
       (e.navigationRecovered||e.navigationRecoveryAwarenessProofId)){
      const proof=journal.find(x=>x.id===e.navigationRecoveryAwarenessProofId);
-     const witnessed=episodeSkillProof(proof,'Awareness',e.orientation?.guideId,j.calendarCampaignId,e.startMinute);
-     must(!!witnessed&&e.navigationRecovered===['S','CS'].includes(witnessed.level),
+     const guideId=e.orientation?.guideId??j.characterId;
+     const witnessed=episodeSkillProof(proof,'Awareness',guideId,j.calendarCampaignId,e.startMinute);
+     must(episodeAllowsMisdirectionAwareness(e.kind)&&e.memberIds.includes(guideId)&&
+      !!witnessed&&e.navigationRecovered===['S','CS'].includes(witnessed.level),
       'Misdirection: stav návratu na trasu neodpovídá doloženému Awareness průvodce.');
     }else must(e.navigationRecoveryAwarenessProofId===null,
      'Misdirection: nadbytečný cizí doklad Awareness pro návrat.');
