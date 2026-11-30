@@ -5,7 +5,7 @@ export function bloodLossState(bp){if(bp>=4)return SHOCK_STATE.KIA;if(bp===3)ret
 export function applyBloodLoss({currentBP=0,sl,currentShockState=SHOCK_STATE.NONE}={}){
  // HMK p.178: the fourth BP kills the patient; BP cannot accumulate after death.
  const gained=bloodLossPoints(sl),bp=Math.min(4,currentBP+gained),incoming=bloodLossState(bp);
- return {gainedBP:gained,bp,weaknessFatigue:bp*5,bloodLossState:incoming,shockState:applyShockState(currentShockState,incoming),dead:bp>=4};
+ return {gainedBP:gained,bp,weaknessFatigue:bp*5,bloodLossState:incoming,shockState:gained>0?applyShockState(currentShockState,incoming):currentShockState,dead:bp>=4};
 }
 export function bleedingAdvancePolicy({isFolk=true}={}){return {periodMinutes:5,test:isFolk?'strength':'fixed-ml',fixedML:isFolk?null:50,excludeFatigue:true,excludeImpairment:true};}
 export function bloodStoppageResult(sl){
