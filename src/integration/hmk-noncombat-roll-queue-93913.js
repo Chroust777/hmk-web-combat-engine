@@ -43,8 +43,7 @@ export function decorateNoncombatRollQueue93913(root,die){
   const host=document.createElement('fieldset');host.className='hmk-one-roll-93913';
   host.setAttribute('aria-live','polite');host.innerHTML=
    '<legend>Aktuální povinný hod – jeden krok po druhém</legend>'+
-   '<p data-hmk-one-roll-prompt class="hmk-one-roll-prompt"></p>'+
-   '<label>Skutečný výsledek <span class="hmk-inline-die-controls">'+
+   '<label><span data-hmk-one-roll-prompt></span> <span class="hmk-inline-die-controls">'+
    '<input data-hmk-one-roll-input type="number" min="1" step="1" inputmode="numeric" autocomplete="off">'+
    '<button type="button" data-hmk-one-roll-generate>⚄ Generovat hod</button>'+
    '<button type="button" data-hmk-one-roll-confirm>Vložit hodnotu</button></span></label>'+
@@ -66,9 +65,8 @@ export function decorateNoncombatRollQueue93913(root,die){
    const completed=isDone();const faces=getFaces();
    if(training)host.hidden=count===0;
    host.classList.toggle('hmk-one-roll-complete',completed);
-   prompt.textContent=completed?'Všechny hody byly jednotlivě potvrzeny. Nyní lze potvrdit celou činnost.':
-    'ČERVENÝ AKTIVNÍ KROK '+(state.step+1)+'/'+count+' · '+
-    (spoil?'food-day '+(state.step+1):training?names.trainingD10+' '+(state.step+1):nutrition?'Výživa – zdravotní d100':names[fields[state.step]])+' · d'+faces;
+   prompt.textContent=completed?'Všechny požadované hody jsou potvrzené.':
+    (spoil?'food-day '+(state.step+1):training?names.trainingD10+' '+(state.step+1):nutrition?'Výživa – zdravotní hod':names[fields[state.step]])+' · d'+faces;
    input.max=String(faces);input.disabled=completed||oldDisabled;gen.disabled=completed||oldDisabled;
    accept.disabled=completed||oldDisabled||!valid(input.value,faces);
    reset.hidden=!state.rolls.length;submit.disabled=oldDisabled||!completed;

@@ -70,9 +70,7 @@ export function decorateTalismanDice93919(root,secureDie,requiresWill){
   trance.readOnly=!primaryDue;will.readOnly=!secondaryDue;
   reset.hidden=s.trance===null&&s.will===null;
   submit.disabled=primaryDue||secondaryDue;
-  message.textContent=primaryDue?'ČERVENÝ AKTIVNÍ KROK 1 · Trance d100 → Vložit hodnotu':
-   secondaryDue?'ČERVENÝ AKTIVNÍ KROK 2 · po Trance CF povinný Will d100 → Vložit hodnotu':
-   'Povinné kostky potvrzené; původní pravidlové vyhodnocení provede zápis.';
+  message.textContent=primaryDue||secondaryDue?'':'Všechny požadované hody jsou potvrzené.';
  };
  s.repaint();return 1;
 }

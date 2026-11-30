@@ -427,15 +427,15 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
   if(legacy[kind])for(const b of form.querySelectorAll(legacy[kind])){b.hidden=true;b.disabled=true;}
   const wrapper=document.createElement('fieldset');
   wrapper.className='hmk-noncombat-chain-93918';wrapper.dataset.hmkChain93918=kind;
-  wrapper.innerHTML='<legend></legend><p class="hmk-chain-prompt-93918" role="status" aria-live="polite"></p>'+
-   '<label>Skutečný výsledek <span class="hmk-inline-die-controls">'+
+  wrapper.innerHTML='<legend></legend><label><span class="hmk-chain-prompt-93918" aria-live="polite"></span> '+
+   '<span class="hmk-inline-die-controls">'+
    '<input data-hmk-chain-value-93918 type="number" min="1" step="1" inputmode="numeric" autocomplete="off">'+
    '<button type="button" data-hmk-chain-generate-93918>⚄ Generovat hod</button> '+
    '<button type="button" data-hmk-chain-accept-93918>Vložit hodnotu</button></span></label>'+
    '<div class="hmk-chain-actions-93918"><button type="button" class="secondary" data-hmk-chain-reset-93918>Změnit potvrzené hody</button></div>'+
    '<output data-hmk-chain-receipt-93918 role="status" aria-live="polite"></output>';
   wrapper.querySelector('legend').textContent=title[kind];
-  const prompt=wrapper.querySelector('[data-hmk-chain-prompt-93918]')||wrapper.querySelector('.hmk-chain-prompt-93918');
+  const prompt=wrapper.querySelector('.hmk-chain-prompt-93918');
   const input=wrapper.querySelector('[data-hmk-chain-value-93918]');
   const gen=wrapper.querySelector('[data-hmk-chain-generate-93918]');
   const accept=wrapper.querySelector('[data-hmk-chain-accept-93918]');
@@ -508,10 +508,8 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
    wrapper.hidden=!steps.length;
    wrapper.classList.toggle('hmk-chain-complete-93918',done);
    wrapper.classList.toggle('hmk-chain-idle-93918',projectDraft||(neutralStart&&!accepted.size&&!input.value));
-   const position=next?steps.findIndex(x=>x.key===next.key):steps.length;
-   prompt.textContent=projectDraft&&next?next.label:waitHR?'ČERVENÝ AKTIVNÍ KROK · Nejprve určete počáteční Coma HR podle rozhodnutí GM.':next?(neutralStart?'':'ČERVENÝ AKTIVNÍ KROK ')+(position+1)+'/'+steps.length+
-    ' · '+next.label+(neutralStart?'':' · potvrďte každou kostku samostatně.'):
-    'Všechny právě požadované kostky jsou jednotlivě potvrzeny.';
+   prompt.textContent=waitHR?'Nejprve určete počáteční Coma HR.':
+    next?.label??'Všechny požadované hody jsou potvrzené.';
    input.max=String(next?.faces||100);input.disabled=!next;gen.disabled=!next;
    accept.disabled=!next||!die(input.value,next?.faces||0);
    reset.hidden=!accepted.size;submit.disabled=!done||missingTechnique||(mustHaveSteps&&!steps.length)||submit.dataset.hmkExternalDisabled93918==='yes';
