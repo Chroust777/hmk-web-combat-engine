@@ -5,6 +5,7 @@
  */
 import {writingPageSpread} from './hmk-scribing-work.js?v=94.006';
 import {successLevel} from '../rules/tests.js';
+import {projectAmputationEdge} from './hmk-healing-persistence.js?v=94.272';
 import {groupConfirmedDieControls93928} from './hmk-confirmed-dice-ui-93928.js?v=94.118';
 const SELECTOR='form[data-cookery-meal=nausea],form[data-medium-turn-kind=attack],form[data-hmk-medium-shade],form[data-hmk-medium-invocation],form[data-hmk-view-cast],form[data-hmk-view-round],form[data-hmk-ambient-energy],form[data-hmk-ivashu-attempt],form[data-hmk-ivashu-arrival],form[data-hmk-ivashu-control],form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-skill-critical-form],form[data-hmk-fishing-catch],form[data-herb-assess],form[data-herb-complete],form[data-weather-blood-start],'+
  'form[data-skill-cold-shock],form[data-weather-shock-followup],form[data-alchemy-finish],form[data-weather-trauma-course],form[data-weather-blood-complete],'+
@@ -64,7 +65,7 @@ function fieldsOf(form,kind){
  if(kind==='copy')return ['copyD100'];
  if(kind==='writing')return ['insightD10','scribingD100'];
  if(kind==='skillFollowup')return ['followRoll'];
- if(kind==='frost')return ['physicianRoll','amputationRoll','shockRoll'];
+ if(kind==='frost')return ['physicianRoll','compoundD10','amputationRoll','shockRoll'];
  if(kind==='bloodComplete')return ['physicianRoll','strengthRoll'].filter(name=>form.elements.namedItem(name));
  if(kind==='fishing')return ['conditionsD100','catchD10'];
  if(kind==='herbShelf')return ['shelfD6'];
@@ -212,11 +213,18 @@ function stepsFor(form,kind,previewRite){
  }else if(kind==='frost'){
   if(form.dataset.hmkFrostTreatmentEml==='')return result;
   const eml=Number(form.dataset.hmkFrostTreatmentEml),roll=value(form,'physicianRoll');
-  if(!Number.isFinite(eml))return result;
+  const context=JSON.parse(form.dataset.hmkFrostCompound||'null');
+  if(!Number.isFinite(eml)||!context||context.needsSide)return result;
   add('physicianRoll',100,'Physician · Treatment d100');
   if(die(roll,100)){
-   if(successLevel(Number(roll),eml)===0&&form.dataset.hmkFrostTriangle==='yes')
-    add('amputationRoll',100,'G5 Edge · Strength d100');
+   const hasPrior=context.existing.length>0,compound=value(form,'compoundD10');
+   if(hasPrior){
+    add('compoundD10',10,'Compound Injury d10');
+    if(!die(compound,10))return result;
+   }
+   const preview=projectAmputationEdge({context,physicianSL:successLevel(Number(roll),eml),
+    compoundD10:hasPrior?Number(compound):null});
+   if(preview.needsStrength)add('amputationRoll',100,'G5 Edge · Strength d100');
    add('shockRoll',100,'Location Shock d100');
   }
  }else if(kind==='fishing'){

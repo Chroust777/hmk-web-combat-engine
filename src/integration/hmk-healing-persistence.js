@@ -3,6 +3,7 @@
  * are supplied explicitly; never derived from encounter-local round numbers.
  */
 import {SL,successLevel} from '../rules/tests.js';
+import {bleedingEligibleForInjury,compoundCompatible,compoundInjury,severityFromInjuryLevel as injurySeverity} from '../rules/injury.js';
 import {TREATMENT_ROLL_TABLE,treatmentContract,canPerformTreatment,resolveTreatmentTable,treatmentRollEMLFromInjury,
  healingBase,resolveInjuryHealingRoll,healingFailureIsCritical,healingStageZoneEffect,
  severityFromInjuryLevel,permanentHealingImpairment,infectionInitialHR,infectionCourseEML,
@@ -366,8 +367,42 @@ export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySin
 /** HMK pp178,180: G Frost treatment is AMP and ALWAYS produces a NEW Edge
  * injury of level 2..5. No row can be committed until the complete physical
  * Injury/Shock evidence is supplied. This is not a generic replay of combat. */
-const amputatableLimbSites=new Set(['sh','ua','el','fo','ha','th','kn','ca','ft',
- 'shoulder','upper arm','elbow','forearm','hand','thigh','knee','calf','foot']);
+const amputationLocationAliases=Object.freeze({
+ shoulder:'sh','upper arm':'ua',elbow:'el',forearm:'fo',hand:'ha',thigh:'th',knee:'kn',calf:'ca',foot:'ft',face:'fa'
+});
+const amputationLocation=location=>{
+ const key=String(location).trim().toLowerCase();
+ return amputationLocationAliases[key]??key;
+};
+const amputatableLimbSites=new Set(['sh','ua','el','fo','ha','th','kn','ca','ft']);
+
+/** Capture only the open, rule-compatible injuries. The same ordered input
+ * is used by the dice guide, transaction, and timed completion. */
+export function amputationCompoundContext(wounds,source){
+ if(!source)return null;
+ const location=amputationLocation(source.location),side=source.side??null;
+ const incoming={location,side,aspect:'e'};
+ const existing=wounds.filter(w=>w.id!==source.id&&!w.healed)
+  .map(w=>({id:w.id,location:amputationLocation(w.location),side:w.side??null,level:w.level,aspect:w.aspect,severity:w.severity}))
+  .filter(w=>compoundCompatible(w,incoming));
+ const needsSide=amputatableLimbSites.has(location)&&existing.some(w=>!['left','right'].includes(w.side));
+ return {location,side,existing,needsSide};
+}
+export function projectAmputationEdge({context,physicianSL,compoundD10=null,eventId=null}){
+ const effect=TREATMENT_ROLL_TABLE.frost.G.results[physicianSL];
+ const incoming={id:eventId?'wound:'+eventId:null,location:context.location,side:context.side,
+  aspect:'e',level:effect.injuryLevel,severity:injurySeverity(effect.injuryLevel)};
+ const required=context.existing.length>0;
+ const compound=required&&compoundD10===null?null:compoundInjury({existing:context.existing,incoming,d10:compoundD10});
+ const prior=compound?.compoundedExisting;
+ const priorEdgeNewG5=prior?.level===5&&aspectKey(prior)==='edge'&&
+  context.existing.some(w=>w.id===prior.id&&w.level===4);
+ const edge=compound?.injury??incoming;
+ const strengthTarget=priorEdgeNewG5?prior:edge;
+ return {required,compound,edge,needsStrength:strengthTarget.level===5&&
+  hmkHumanLocationSymbols(context.location)?.triangle!=null,
+  strengthOnPrior:priorEdgeNewG5,baseBleeder:!!effect.bleeding};
+}
 export function canAmputateFrostWound(w){
  if(!w||w.healed||w.severity!=='G'||!int(w.level,4,5)||aspectKey(w)!=='frost'||
     w.bodyKind!==undefined&&w.bodyKind!=='human')return false;
@@ -379,7 +414,7 @@ export function canStartFrostAmputation(w){
 }
 export function canAmputateInfectedLimb(w){
  return !!w&&!w.healed&&w.healing?.infected===true&&(w.bodyKind===undefined||w.bodyKind==='human')&&
-  amputatableLimbSites.has(String(w.location).toLowerCase())&&['left','right'].includes(w.side);
+  amputatableLimbSites.has(amputationLocation(w.location))&&['left','right'].includes(w.side);
 }
 export function applyConfirmedFrostAmputation(args={}){
  return applyConfirmedAmputation(args,false);
@@ -389,23 +424,21 @@ export function applyConfirmedInfectionAmputation(args={}){
 }
 function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  physicianML,physicianIndex,physicianRoll,dexSecondaryModifier=0,
- locationShock,shockML,shockRoll,amputationStrengthML=null,amputationRoll=null,
+ locationShock,shockML,shockRoll,compoundD10=null,amputationStrengthML=null,amputationRoll=null,
  procedureTime=null,otherWoundDays={},gmConfirmed=false},infection){
  const s=begin(state,{round,eventId,daySinceInjury});const source=wound(s,woundId);
  verifyWoundDay(s,woundId,daySinceInjury);
  const symbols=hmkHumanLocationSymbols(source.location);
  const site=String(source.location).toLowerCase();
- const limb=amputatableLimbSites.has(site);
+ const limb=amputatableLimbSites.has(amputationLocation(site));
  requireRule(gmConfirmed===true&&!!symbols&&(infection?canAmputateInfectedLimb(source):
   canStartFrostAmputation(source)),
   infection?'Amputace infekce vyžaduje aktivně infikovanou lidskou končetinu a doloženou stranu (HMK str.181)':
    'Frost G Amputation: ověřená lidská končetina nebo obličej (HMK str.178)');
  requireRule(!s.extendedShock&&!s.wounds.some(x=>x.bleeding)&&(!infection||!s.coma?.active&&!s.shockFollowup),
   'Před zákrokem musí skončit krvácení a povinné vyhodnocení Shock / Coma');
- requireRule(!s.wounds.some(x=>x.id!==source.id&&!x.healed&&
-  String(x.location).toLowerCase()===site&&['e','edge'].includes(aspectKey(x))&&
-  (!limb||!x.side||!source.side||x.side===source.side)),
-  'Amputace vyžaduje samostatnou způsobilou ránu; další Edge zranění ve stejné lokaci vyžaduje samostatné Compound');
+ const context=amputationCompoundContext(s.wounds,source);
+ requireRule(!context.needsSide,'Před Compound Injury doplňte stranu dřívější rány končetiny.');
  if(limb)requireRule(['left','right'].includes(source.side),
   'Amputace končetiny vyžaduje doloženou pravou nebo levou stranu');
  requireRule(int(physicianIndex,0,20)&&int(physicianML,0,200)&&int(physicianRoll,1,100)&&
@@ -419,25 +452,42 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  const eml=treatmentRollEMLFromInjury({physicianML,aspect:'frost',injuryLevel:treatmentLevel,
   daysSinceInjury:daySinceInjury,dexSecondaryModifier});
  const sl=successLevel(physicianRoll,eml);
- const resolution=resolveTreatmentTable({aspect:'frost',injuryLevel:treatmentLevel,sl,physicianIndex});
- const effect=resolution.result;
- requireRule(effect.kind==='edge-injury'&&int(effect.injuryLevel,2,5),
-  'Frost amputace musí vytvořit fyzické Edge zranění dle tabulky s.180');
- const severity=effect.injuryLevel>=4?'G':'S';
- let amp=null;
- if(effect.injuryLevel===5&&symbols.triangle!==null){
-  amp=hmkAmputationAssessment({location:source.location,aspect:'e',level:5,severity:'G',
-   strengthML:amputationStrengthML,roll:amputationRoll,isFolk:true});
- }
+ const {required,compound,edge,needsStrength,strengthOnPrior,baseBleeder}=
+  projectAmputationEdge({context,physicianSL:sl,compoundD10,eventId});
+ requireRule(!required||compound,'Amputace vyžaduje skutečný Compound Injury d10 (HMK str.168).');
+ const prior=compound?.compoundedExisting&&s.wounds.find(w=>w.id===compound.compoundedExisting.id);
+ const amp=needsStrength?hmkAmputationAssessment({location:source.location,aspect:'e',level:5,severity:'G',
+  strengthML:amputationStrengthML,roll:amputationRoll,isFolk:true}):null;
+ const severity=edge.severity;
  const fatigue=s.fatigue.windedness+s.fatigue.weariness+s.fatigue.otherWeakness+s.bloodLoss.weaknessFatigue;
  const shockEML=shockML-fatigue-(amp?.shockTestModifier===-20?20:0);
  const shockSL=successLevel(shockRoll,shockEML);
- const impact=calculateShockState({locationShock,injuryShock:effect.injuryLevel,shockSL});
+ const impact=calculateShockState({locationShock,injuryShock:compound.injuryShock,shockSL});
  const names={none:'NONE',stunned:'STN',incapacitated:'INC',unconscious:'UNC',killed:'KIA'};
  const next=names[applyShockState(SHOCK_STATE[s.shock],impact.state)];
  requireRule(!!next,'Neznámý Shock Carryover po Amputation Treatment');
- const bleed=!!effect.bleeding||amp?.forceBleeder===true;
- const edgeWound={id:'wound:'+eventId,location:source.location,severity,level:effect.injuryLevel,aspect:'e',
+ const bleed=baseBleeder||bleedingEligibleForInjury({injury:edge,bleedingClass:symbols.bleeds})||
+  !strengthOnPrior&&amp?.forceBleeder===true;
+ let reopenedBleederId=null;
+ if(prior){
+  const oldSeverity=prior.severity;
+  prior.level=compound.compoundedExisting.level;
+  prior.severity=compound.compoundedExisting.severity;
+  if(oldSeverity==='M'&&prior.severity!=='M')prior.moralePending=true;
+  if(oldSeverity!=='G'&&prior.severity==='G'){
+   s.mishaps??=[];
+   for(const kind of hmkInjuryMishaps(prior.location,'G','human'))
+    s.mishaps.push({id:`mishap:${eventId}:compound:${kind}`,woundId:prior.id,kind,resolved:false});
+  }
+  if(strengthOnPrior&&amp){
+   prior.amputation={severed:amp.severed,triangleModifier:amp.triangleModifier,sl:amp.slName,
+    roll:amp.roll,strengthML:amp.strengthML,shockTestModifier:amp.shockTestModifier};
+   if(amp.forceBleeder){
+    prior.bleeding=true;prior.nextAdvanceRound=round+60;reopenedBleederId=prior.id;
+   }
+  }
+ }
+ const edgeWound={id:'wound:'+eventId,location:source.location,severity,level:edge.level,aspect:'e',
   bleeding:bleed,nextAdvanceRound:bleed&&next!=='KIA'?round+60:null,
   recordedRound:round,originEventId:eventId,bodyKind:'human',side:source.side??null,
   shockSL:Object.keys(SL).find(x=>SL[x]===shockSL),moralePending:severity==='S'||severity==='G',
@@ -445,9 +495,9 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
   // irrespective of the new Edge injury's severity or its later healing.
   amputation:{severed:true,viaTreatment:true,
    ...(infection?{sourceInfectedWoundId:source.id}:{sourceFrostWoundId:source.id}),
-   triangleModifier:symbols.triangle,sl:amp?.slName??null,
-   roll:amp?.roll??null,strengthML:amp?.strengthML??null,
-   shockTestModifier:amp?.shockTestModifier??0},
+   triangleModifier:symbols.triangle,sl:(!strengthOnPrior?amp?.slName:null)??null,
+   roll:(!strengthOnPrior?amp?.roll:null)??null,strengthML:(!strengthOnPrior?amp?.strengthML:null)??null,
+   shockTestModifier:(!strengthOnPrior?amp?.shockTestModifier:null)??0},
   ...(infection?{fromInfectedWoundId:source.id}:{fromFrostWoundId:source.id})};
  // The excised frost-affected part is no longer treated as a separately
  // healing physical wound; the newly inflicted Edge wound MUST be healed.
@@ -488,6 +538,8 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  track(s,{eventId,round,type:infection?'infection-amputation-treatment':'frost-amputation-treatment',details:{woundId:source.id,newWoundId:edgeWound.id,
   daySinceInjury,physicianML,physicianIndex,physicianRoll,eml,sl:Object.keys(SL).find(x=>SL[x]===sl),
   edgeLevel:edgeWound.level,bleeding:edgeWound.bleeding,locationShock,shockML,shockRoll,shockEML,
+  injuryShock:compound.injuryShock,compound:required?{d10:compoundD10,tn:compound.tn,success:compound.success,
+   affectedId:compound.compoundedInjuryId??null,reopenedBleederId}:null,
   shockSL:edgeWound.shockSL,shock:s.shock,amputation:amp,procedureMinutes:1,
   procedureTime:procedureTime?{...procedureTime}:null,...(infection?{infectionDefeated:true,resumedInjuries}:{}),source:infection?'HMK pp178,180–181,168–169':'HMK pp178,180,168–169'}});
  return {state:s,edgeWound,shock:s.shock,resumedInjuries};

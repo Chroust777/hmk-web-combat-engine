@@ -72,6 +72,15 @@ export function travelBleedingTerm({clock,actorId,wound,state}={}){
   // linked immutable event must never reuse the original injury as its onset.
   throw Error('Chybí potvrzený Treatment doklad pro nové krvácení');
  }
+ const compoundOnset=state?.events?.findLast(e=>['frost-amputation-treatment','infection-amputation-treatment'].includes(e.type)&&
+  e.details?.compound?.reopenedBleederId===wound.id&&e.details?.procedureTime?.gmConfirmed===true);
+ if(compoundOnset){
+  const end=compoundOnset.details.procedureTime.endMinute;
+  check(integer(end,anchor.minute,clock.minute)&&clock.events?.some(e=>e.type==='resolution'&&
+   e.characterId===actorId&&e.sourceEventId===compoundOnset.id&&e.minute===end),
+   'Chybí doložený čas krvácení po zhoršení původní rány při amputaci');
+  bleedingAnchorMinute=Math.max(bleedingAnchorMinute,end);
+ }
  // A previous completed bleed may retain its archived nextDueMinute. Only
  // replace that plan when a *later verified* Treatment made the wound bleed
  // again and the old treatment has no in-progress five-minute Staunch.
