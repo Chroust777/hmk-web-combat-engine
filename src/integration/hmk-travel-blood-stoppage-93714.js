@@ -191,14 +191,13 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
  const w=sourceWound(state,woundId),term=travelBleedingTerm({clock,actorId:patient.id,wound:w,state});
  check(clock.minute>=term.dueMinute,
   'Blood Loss / Blood Stoppage ještě není splatný');
- if(clock.minute>term.dueMinute){
+ if(clock.minute>term.dueMinute)
   check(confirmOverdue===true,'Potvrďte zápis hodů ke zmeškanému intervalu');
-  for(const prior of state.wounds){
-   if(prior.id===woundId||!prior.bleeding||prior.healed||
-      !isNoncombatMedicalOrigin(medicalOriginOfWound(prior,state.events)))continue;
-   const pending=travelBleedingTerm({clock,actorId:patient.id,wound:prior,state});
-   check(pending.dueMinute>=term.dueMinute,'Nejprve vyřiďte starší krvácení této postavy');
-  }
+ for(const prior of state.wounds){
+  if(prior.id===woundId||!prior.bleeding||prior.healed||
+     !isNoncombatMedicalOrigin(medicalOriginOfWound(prior,state.events)))continue;
+  const pending=travelBleedingTerm({clock,actorId:patient.id,wound:prior,state});
+  check(pending.dueMinute>=term.dueMinute,'Nejprve vyřiďte starší krvácení této postavy');
  }
  const nextDueMinute=term.dueMinute+5;
  check(['stoppage','loss'].includes(mode),'Neplatná zdravotní akce');

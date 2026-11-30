@@ -4,7 +4,7 @@
  * sources for deadlines. This file never writes health, rolls or time.
  */
 import {ailmentOutcome} from '../rules/ailments.js';
-import {isNoncombatMedicalOrigin} from './hmk-medical-origin.js';
+import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound,MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.261';
 export const HR_HELP_558 = 'Healing Rate (HR), HMK str. 184–186: sedm stupňů 0 až 6. HR6 = zotavení; HR5 = +5 Weakness Fatigue; HR4 = +10 Weakness Fatigue; HR3 = Stunned (STN); HR2 = Incapacitated (INC); HR1 = Unconscious (UNC); HR0 = smrt u smrtelných průběhů. Stupně se nesčítají, účinek současného HR nahrazuje předchozí. Hlad začíná HR5 a žízeň HR4. Advance hlad: 3 dny, při polovičních dávkách 6 dní; žízeň: 1 / 2 dny. Úplný klid prodlužuje Advance interval na dvojnásobek. Plná denní dávka umožní Healing Roll po jednom dni. Každý hod může další průběh změnit, předem nelze určit datum smrti ani zotavení.';
 export const HR_LEVELS_558=Object.freeze([
  'HR0 · smrt (při smrtelném průběhu)','HR1 · bezvědomí (UNC)',
@@ -119,9 +119,21 @@ export function projectChronicleHealth_558({actorId,state,now=null,campaignId=nu
      q.kind==='UNC'?'Kontrola následuje 10 minut od počátečního Shocku.':'Kontrola následuje po další skutečné akci postavy.'):
     'Termín může záviset na bojovém kole; nepřevádět automaticky na minuty kampaně.',false),calendarCheck});
  }
- if(s.bloodShockPending)rows.push(item('blood-shock-pending','Blood Shock','Povinný',
-  'vyřešit v Combat',dueDescriptor(agenda,'blood-shock',actorId,gmTime,displayMinute),
-  'Povinný Shock následek Blood Loss se nesmí pominout.',false));
+ const bleeding=(s.wounds||[]).filter(w=>w.bleeding&&!w.healed);
+ const healthBleeders=bleeding.filter(w=>isNoncombatMedicalOrigin(medicalOriginOfWound(w,s.events)));
+ const bloodOrigin=bloodLossMedicalOrigin(s);
+ if(s.bloodShockPending&&s.shock!=='KIA'){
+  const check=(agenda?.all||[]).find(e=>e.kind==='bleeding'&&e.characterId===actorId&&
+   healthBleeders.some(w=>w.id===e.woundId));
+  const outsideCombat=isNoncombatMedicalOrigin(bloodOrigin)||(!bloodOrigin&&healthBleeders.length>0);
+  const bleedingTime=check?nextTime(check.minute,gmTime,displayMinute):null;
+  rows.push({...item('blood-shock-pending','Blood Shock','Povinný',
+   bleeding.length?'čeká na zastavení všech krvácení':
+    outsideCombat?'řeší se ve Zdraví & Expozici':bloodOrigin===MEDICAL_ORIGIN.COMBAT?'vyřešit v Combat':'čeká na ověření zdroje',
+   bleeding.length?(bleedingTime||'Další krok: zastavení krvácení'):dueDescriptor(agenda,'blood-shock',actorId,gmTime,displayMinute),
+   'Shock se přehodí až po zastavení všech krvácení, pokud to výsledný stav vyžaduje.',false),
+   calendarCheck:check});
+ }
  if(s.asphyxiaComaPending?.active)rows.push(item('asphyxia-coma-pending','Asphyxia / Coma',
   'Vyžaduje GM','počáteční Coma HR nebylo doloženo',
   dueDescriptor(agenda,'asphyxia',actorId,gmTime,displayMinute),
@@ -139,7 +151,8 @@ export function projectChronicleHealth_558({actorId,state,now=null,campaignId=nu
  if(s.bloodLoss?.bp>0)rows.push(item('blood-loss','Ztráta krve','BP '+s.bloodLoss.bp,
   'slabost '+(s.bloodLoss.weaknessFatigue??'—'),
   dueDescriptor(agenda,'blood-loss',actorId,gmTime,displayMinute),
-  'Krvácení a regenerace jsou samostatné účinky; aktivní krvácení vyžaduje původní bojovou proceduru.',false));
+  healthBleeders.length?'Aktivní krvácení řešte u rány ve Zdraví & Expozici. Regenerace ztracené krve má vlastní termín.':
+   'Krvácení a regenerace ztracené krve mají samostatné zdravotní kroky.',false));
  if(auralShockLevels>0)rows.push(item('aural','Aural Shock',auralShockLevels+' úrovní',
   'průběžný duchovní šok',dueDescriptor(agenda,'aural-recovery',actorId,gmTime,displayMinute),
   'Samostatná Will Recovery podle HMK str.190.',false));

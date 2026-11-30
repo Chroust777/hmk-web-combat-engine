@@ -1,8 +1,7 @@
-import {isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.204';
+import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.261';
 
 const woundCareKinds=new Set(['treatment','frost-amputation','healing','infection','grim','bleeding','injury-morale','injury-mishap']);
 const shockKinds=new Set(['weather-shock','shock-followup','blood-shock']);
-const bloodEvents=new Set(['travel-blood-loss','travel-blood-stoppage','blood-loss-advance','blood-stoppage']);
 
 export function noncombatHealthDestination(event,state){
  const kind=event?.kind;
@@ -27,8 +26,7 @@ export function noncombatHealthDestination(event,state){
   return (isNoncombatMedicalOrigin(course?.domain)&&(!source||source===course.sourceId))||
    !!source&&(state.parallelColdShocks||[]).some(x=>x.sourceId===source&&(kind==='coma'?x.coma?.active:!!x.extendedShock));
  }
- const loss=state.events?.findLast(e=>bloodEvents.has(e.type)&&(e.details?.gainedBP>0||(e.type==='blood-stoppage'&&e.details?.advanceSL!=null)));
- return !!loss&&loss.type.startsWith('travel-');
+ return isNoncombatMedicalOrigin(bloodLossMedicalOrigin(state));
 }
 
 /** A read-only destination for existing HMK calendar obligations.

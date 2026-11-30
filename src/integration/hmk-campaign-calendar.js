@@ -1,5 +1,5 @@
 import {deceasedCalendarActors} from './hmk-calendar-deceased.js';
-import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.260';
+import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.261';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock} from './hmk-medical-origin.js?v=94.204';
 import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentProceduresAppendOnly,concurrentTreatmentBlockers,concurrentTreatmentBlockerText} from './hmk-concurrent-procedures.js';
 /**
@@ -9,7 +9,7 @@ import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentPr
  * unsupported Kèthîran month/calendar names or real-world timezone.
  */
 import {validateCalendarPlans,nextGMBlockingEvent,assertCalendarPlansAppendOnly} from './hmk-calendar-planner.js?v=94.140';
-import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.257';
+import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.261';
 import {calendarMoraleProjection} from './hmk-calendar-morale-93891.js';
 import {projectedCalendarJournal} from './hmk-calendar-campaign-lifecycle.js';
 import {automaticAilmentOnset} from './hmk-calendar-automatic-onsets.js';

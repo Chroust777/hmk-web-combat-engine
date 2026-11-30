@@ -6,6 +6,7 @@ import {SL,successValue} from '../rules/tests.js';
 import {combatMishap} from '../rules/mishaps.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps,validateCombatState} from './persistent-combat-state.js';
 import {SUCCESS_LEVEL_NAMES,successValueTier} from './hmk-skill-test-engine.js';
+import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.261';
 const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
 const COMBAT_SKILLS=Object.freeze({Melee:'melee',Archery:'missile',Throwing:'missile',Slings:'missile',Dodge:'dodge'});
 /** Forced CF carries no invented d100 or spurious CF0/CF5. */
@@ -22,13 +23,15 @@ export function pendingCombatConsequences(actor){
  if(!s)return {state:'unknown',events:[],reason:'Není potvrzen Combat State'};
  try{validateCombatState(s);}catch(e){return {state:'invalid',events:[],reason:e.message};}
  const events=[];
- for(const m of unresolvedInjuryMishaps(s))events.push({type:'injury-mishap',id:m.id,sourceId:m.woundId,label:`Injury Mishap ${m.kind}`});
- for(const w of dueInjuryMorale(s))events.push({type:'injury-morale',id:`morale:${w.id}`,sourceId:w.id,label:'Povinný Morale po zranění'});
- if(s.shockFollowup)events.push({type:'shock-followup',id:`shock:${s.shockFollowup.originRound}:${s.shockFollowup.kind}`,sourceId:s.shockFollowup.kind,label:'Shock Recovery v předepsaném čase'});
- if(s.extendedShock)events.push({type:'extended-shock',id:`extended:${s.extendedShock.originState}`,sourceId:s.extendedShock.originState,label:'Extended Shock – další pravidlový průběh'});
- if(s.coma?.active)events.push({type:'coma',id:'coma:active',sourceId:'coma',label:'Coma – další průběh'});
- if(s.bloodShockPending===true)events.push({type:'blood-shock',id:'blood-shock:pending',sourceId:'blood-shock',label:'Blood Shock – trvalý povinný následek'});
- for(const w of s.wounds??[])if(w.bleeding&&Number.isSafeInteger(w.nextAdvanceRound))events.push({type:'bleeding-scheduled',id:`bleeding:${w.id}:${w.nextAdvanceRound}`,sourceId:w.id,label:`Blood Loss – plánováno kolo ${w.nextAdvanceRound}; splatnost vyhodnotí Combat`});
+ const healthWound=id=>isNoncombatMedicalOrigin(medicalOriginOfWound(s.wounds.find(w=>w.id===id),s.events));
+ for(const m of unresolvedInjuryMishaps(s).filter(m=>!healthWound(m.woundId)))events.push({type:'injury-mishap',id:m.id,sourceId:m.woundId,label:`Injury Mishap ${m.kind}`});
+ for(const w of dueInjuryMorale(s).filter(w=>!healthWound(w.woundId)))events.push({type:'injury-morale',id:`morale:${w.id}`,sourceId:w.id,label:'Povinný Morale po zranění'});
+ if(s.shockFollowup&&!isNoncombatMedicalOrigin(s.shockFollowup.domain))events.push({type:'shock-followup',id:`shock:${s.shockFollowup.originRound}:${s.shockFollowup.kind}`,sourceId:s.shockFollowup.kind,label:'Shock Recovery v předepsaném čase'});
+ if(s.extendedShock&&!isNoncombatMedicalOrigin(s.extendedShock.domain))events.push({type:'extended-shock',id:`extended:${s.extendedShock.originState}`,sourceId:s.extendedShock.originState,label:'Extended Shock – další pravidlový průběh'});
+ if(s.coma?.active&&!isNoncombatMedicalOrigin(s.coma.domain))events.push({type:'coma',id:'coma:active',sourceId:'coma',label:'Coma – další průběh'});
+ if(s.bloodShockPending===true&&!isNoncombatMedicalOrigin(bloodLossMedicalOrigin(s))&&
+  !s.wounds.some(w=>w.bleeding&&healthWound(w.id)))events.push({type:'blood-shock',id:'blood-shock:pending',sourceId:'blood-shock',label:'Blood Shock – trvalý povinný následek'});
+ for(const w of s.wounds??[])if(w.bleeding&&!healthWound(w.id)&&Number.isSafeInteger(w.nextAdvanceRound))events.push({type:'bleeding-scheduled',id:`bleeding:${w.id}:${w.nextAdvanceRound}`,sourceId:w.id,label:`Blood Loss – plánováno kolo ${w.nextAdvanceRound}; splatnost vyhodnotí Combat`});
  for(const x of s.morale?.specialPending??[])events.push({type:'special-morale',id:`special-morale:${x.id}`,sourceId:x.sourceEventId,label:x.description});
  const seen=new Set();return {state:'confirmed',events:events.filter(e=>!seen.has(e.id)&&seen.add(e.id)),source:'authoritative-character.hmk.healthState',readOnly:true};
 }

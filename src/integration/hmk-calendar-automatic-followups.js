@@ -11,9 +11,9 @@ import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-a
 import {trekkingOutstandingCases} from './hmk-trekking-followups.js';
 import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
-import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.204';
+import {bloodLossMedicalOrigin,medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.261';
 import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.214-boot1';
-import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js?v=94.257';
+import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js?v=94.261';
 import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.205';
 import {projectedVerifiedMalnutritionHealingMinute} from './hmk-nutrition-days.js';
 import {MILLING_PROJECTS,writingProjectState} from './hmk-skill-timed-work-591.js?v=94.018';
@@ -169,8 +169,8 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   }
   // A Weather blood Shock remains latent while ANY Bleeder is still open.
   // The mandatory reroll arises after all wounds stop, not once per BP.
-  if(s?.bloodShockPending&&!(s.wounds||[]).some(w=>w.bleeding&&
-    isNoncombatMedicalOrigin(medicalOriginOfWound(w,s.events))))
+  if(s?.bloodShockPending&&!s.shockFollowup&&!s.extendedShock&&!s.coma?.active&&
+   !(s.wounds||[]).some(w=>w.bleeding&&!w.healed)&&!isNoncombatMedicalOrigin(bloodLossMedicalOrigin(s)))
    push(c,'blood-shock','pending','Povinný Blood Loss Shock (HMK 178)',clock.minute,'combat');
   if(s?.asphyxiaComaPending?.active)push(c,'asphyxia','pending','Asphyxia / Coma – dokončit doložené následky (HMK 183)',clock.minute,'hazards');
   if(c.hmk?.arcane?.pendingPsycheTraitChoice)push(c,'psyche-choice','pending',

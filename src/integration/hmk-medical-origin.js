@@ -84,6 +84,17 @@ export function projectLegacyGrimShock(state,clock,characterId){
  return {...state,shockFollowup:{...pending,domain:domain===MEDICAL_ORIGIN.GM?'gm-health':domain,
   sourceId:event.id,originMinute:receipt.minute,woundId:wound.id}};
 }
+/** Route the recorded loss of blood rather than the shared health flag. */
+export function bloodLossMedicalOrigin(state){
+ const events=state?.events??[];
+ const event=events.findLast(e=>
+  (['travel-blood-loss','travel-blood-stoppage','blood-loss-advance'].includes(e.type)&&e.details?.gainedBP>0)||
+  (e.type==='blood-stoppage'&&['S','F','CF'].includes(e.details?.advanceSL)));
+ if(!event)return null;
+ if(!event.type.startsWith('travel-'))return MEDICAL_ORIGIN.COMBAT;
+ const origin=medicalOriginOfWound(state.wounds?.find(w=>w.id===event.details.woundId),events);
+ return isNoncombatMedicalOrigin(origin)?origin:null;
+}
 export function medicalWounds(state,origin){
  if(!state||!Array.isArray(state.wounds)||!Array.isArray(state.events))throw Error('Chybí doložený zdravotní stav');
  if(!Object.values(MEDICAL_ORIGIN).includes(origin))throw Error('Neznámý původ lékařské procedury');
