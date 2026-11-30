@@ -723,13 +723,17 @@ export function verifiedImmersionComa952(state,q=state?.shockFollowup){
   e.id==='skill-cold-shock:'+q.sourceId&&e.type==='skill-cold-water-shock'&&
   e.details?.gmConfirmed===true&&e.details.report?.carryoverShock==='UNC');
 }
-export function applyConfirmedShockRecovery({state,round,eventId,sl,timingConfirmed=false,characterId=null,actorId=null,turnEnded=false,timelineId=null,elapsedMinutesSinceOriginal=null,comaLocationShock=null,comaInjuryLevel=null,initialComaD10=null,immersionComaHR=null,alchemyComaHR=null,shockML=null,roll=null,herbalBonus=0,herbalProof=null}={}){
+export function applyConfirmedShockRecovery({state,round,eventId,sl,timingConfirmed=false,characterId=null,actorId=null,turnEnded=false,timelineId=null,elapsedMinutesSinceOriginal=null,comaLocationShock=null,comaInjuryLevel=null,initialComaD10=null,immersionComaHR=null,alchemyComaHR=null,shockML=null,roll=null,historicalFatigue,herbalBonus=0,herbalProof=null}={}){
  const s=ready(state,round,eventId);
  requireCond(timingConfirmed===true,'GM musí potvrdit přípustný čas Shock recovery / reroll');
  sl=parsedSL(sl);
  requireCond(['STN','INC','UNC'].includes(s.shock),'Postava nemá zotavitelný Shock State');
  requireCond(!s.extendedShock,'Během Extended Shock se provádějí pouze Course Rolls (HMK str.179)');
  requireCond(!s.coma?.active,'Během Coma se provádí Coma Course Roll (HMK str.179)');
+ requireCond(historicalFatigue===undefined||(whole(historicalFatigue,0,1000000)&&
+  s.shockFollowup?.phase==='after-ten-minutes'&&isNoncombatMedicalOrigin(s.shockFollowup.domain)&&
+  elapsedMinutesSinceOriginal===10&&shockML!==null&&roll!==null),
+  'Původní Fatigue vyžaduje doložený časovaný Shock Reroll.');
  let verifiedRoll=null;
  if(shockML!==null||roll!==null){
   requireCond(whole(shockML,0,200)&&whole(roll,1,100),'Vyžadován platný Shock ML a skutečný d100');
@@ -737,7 +741,7 @@ export function applyConfirmedShockRecovery({state,round,eventId,sl,timingConfir
    (herbalBonus===0||herbalProof&&herbalProof.bonus===herbalBonus&&
     herbalProof.sourceIds?.length===1&&herbalProof.sourcePage===75),
    'Shock + Narcotic vyžaduje doložené podání a aktuální čas GM');
-  const fatigue=fatigueTotalUnsafe(s),rawEML=shockML-fatigue-(s.shock==='STN'?0:20)+herbalBonus;
+  const fatigue=historicalFatigue??fatigueTotalUnsafe(s),rawEML=shockML-fatigue-(s.shock==='STN'?0:20)+herbalBonus;
   const calculated=successLevel(roll,rawEML);
   requireCond(calculated===sl,'Zadané Shock SL nesouhlasí se skutečným d100 a EML podle HMK str.169');
   verifiedRoll={shockML,roll,fatigue,rawEML,effectiveEML:effectiveMasteryLevel(rawEML),...(herbalBonus?{narcotic:{bonus:herbalBonus,sourceIds:[...herbalProof.sourceIds],sourcePage:75}}:{})};
@@ -796,8 +800,9 @@ export function applyConfirmedShockRecovery({state,round,eventId,sl,timingConfir
  if(s.shock!==before)s.shockOriginRound=round;
  record(s,eventId,'shock-recovery',round,{domain:q?.domain??'combat',sourceId:q?.sourceId??null,before,after:s.shock,sl:Object.keys(SL).find(k=>SL[k]===sl),
   extendedShockHR:s.extendedShock?.hr??null,comaHR:s.coma?.hr??null,
-  ...(immersionComaHR!==null?{immersionComaHR,initialComaD10}:{}),
-  ...(alchemyComaHR!==null?{alchemyComaHR,initialComaD10}:{}),
+  ...(requireComa?{initialComaD10}:{}),
+  ...(immersionComaHR!==null?{immersionComaHR}:{}),
+  ...(alchemyComaHR!==null?{alchemyComaHR}:{}),
   verifiedRoll,evidence:q?{dueRound:q.dueRound,phase:q.phase,timelineId:q.timelineId,actorId,turnEnded,elapsedMinutesSinceOriginal}:'legacy GM timing confirmed'});
  return {state:s};
 }

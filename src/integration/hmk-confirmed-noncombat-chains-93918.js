@@ -25,7 +25,7 @@ const SELECTIONS={
  fishing:['technique','conditionsMode','gmCondition','saturation','saltWater','offshore'],
  herbs:['singlePotencyRoll','actorId'],herbShelf:['skillId'],
  blood:['method','healerId','hasWater','hasNeedleThread','hasHeatedTool','tourniquet'],
- shock:[], immersion:['condition'],
+ shock:['historicalShockML','historicalShockFatigue'], immersion:['condition'],
  frost:['wound','healerId'],
  bloodComplete:['confirmInterrupted'],
  trauma:['restfulShelter','arcaneBonus','physicianStars'],
@@ -76,8 +76,14 @@ function fieldsOf(form,kind){
  return ['cfWillD10','dissolutionD100','crucialShockD100',
   ...[...form.querySelectorAll('input[name^="aug"]')].map(x=>x.name)].filter(name=>form.elements.namedItem(name));
 }
+export function shockRerollFormEML(form){
+ if(!form.hasAttribute('data-historical-shock'))return Number(form.dataset.shockEml);
+ const ml=form.elements.namedItem('historicalShockML'),fatigue=form.elements.namedItem('historicalShockFatigue');
+ return ml.value&&fatigue.value&&ml.validity.valid&&fatigue.validity.valid?
+  Number(ml.value)-Number(fatigue.value)-Number(form.dataset.historicalShock):NaN;
+}
 function needsGMComaHR(form){
- const eml=Number(form.dataset.shockEml);
+ const eml=shockRerollFormEML(form);
  return ['immersion','alchemy'].includes(form.dataset.shockComaMode)&&form.dataset.shockComaReady==='yes'&&
   die(value(form,'roll'),100)&&Number.isFinite(eml)&&successLevel(Number(value(form,'roll')),eml)===0;
 }
@@ -257,7 +263,7 @@ function stepsFor(form,kind,previewRite){
   const primary=form.elements.namedItem('roll');
   if(primary&&!primary.disabled){
    add('roll',100,'Shock Reroll d100');
-   const roll=Number(value(form,'roll')),eml=Number(form.dataset.shockEml);
+   const roll=Number(value(form,'roll')),eml=shockRerollFormEML(form);
    if(form.dataset.shockComaReady==='yes'&&die(value(form,'roll'),100)&&
     Number.isFinite(eml)&&successLevel(roll,eml)===0&&
     (!needsGMComaHR(form)||die(value(form,'immersionComaHR'),20)))
@@ -452,7 +458,9 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
   const accept=wrapper.querySelector('[data-hmk-chain-accept-93918]');
   const reset=wrapper.querySelector('[data-hmk-chain-reset-93918]');
   const receipt=wrapper.querySelector('[data-hmk-chain-receipt-93918]');
+  const manualOnly=form.hasAttribute('data-historical-shock');
   groupConfirmedDieControls93928(input,gen,accept);
+  gen.hidden=manualOnly;
   submit.before(wrapper);
   if(kind==='ambientEnergy')wrapper.after(form.querySelector('[data-ambient-manifestation]'));
   const accepted=new Map();let generated=null;
@@ -521,7 +529,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
    wrapper.classList.toggle('hmk-chain-idle-93918',projectDraft||(neutralStart&&!accepted.size&&!input.value));
    prompt.textContent=waitHR?'Nejprve určete počáteční Coma HR.':
     next?.label??'Všechny požadované hody jsou potvrzené.';
-   input.max=String(next?.faces||100);input.disabled=!next;gen.disabled=!next;
+   input.max=String(next?.faces||100);input.disabled=!next;gen.disabled=!next||manualOnly;
    accept.disabled=!next||!die(input.value,next?.faces||0);
    reset.hidden=!accepted.size;submit.disabled=!done||missingTechnique||(mustHaveSteps&&!steps.length)||submit.dataset.hmkExternalDisabled93918==='yes';
    receipt.textContent=accepted.size?'Potvrzené skutečné hody: '+steps.filter(x=>accepted.has(x.key)).map(x=>
@@ -537,7 +545,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
    generated=null;input.value='';syncUnderlying();repaint();if(pending())input.focus({preventScroll:true});
    else if(comaHR&&!comaHR.disabled&&!die(comaHR.value,20))comaHR.focus({preventScroll:true});
   }
-  gen.addEventListener('click',()=>{const step=pending();if(!step)return;
+  gen.addEventListener('click',()=>{const step=pending();if(!step||manualOnly)return;
    try{const n=rollDie(step.faces);if(!die(n,step.faces))throw Error('neplatný výsledek');
     input.value=String(n);generated=n;repaint();input.focus({preventScroll:true});}
    catch(e){receipt.textContent='Generátor: '+String(e?.message||e);}

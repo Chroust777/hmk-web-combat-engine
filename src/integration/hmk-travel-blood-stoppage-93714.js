@@ -297,18 +297,20 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
  * follow-up. Reuse the printed Shock outcome table, while owning its
  * calendar-minute witness strictly in the Travel medical branch. */
 export function completeTravelBloodShockReroll({clock,state,actorId,actor,sourceId,shockML,roll,
- comaLocationShock=null,comaInjuryLevel=null,initialComaD10=null,eventId,gmConfirmed=false}={}){
+ comaLocationShock=null,comaInjuryLevel=null,initialComaD10=null,eventId,gmConfirmed=false,historicalFatigue}={}){
  check(gmConfirmed===true,'Shock Reroll musí potvrdit GM');
  validateCombatState(state);
  const q=state.shockFollowup;
  check(isNoncombatMedicalOrigin(q?.domain)&&q.phase==='after-all-bleeding-stopped'&&
-  q.sourceId===sourceId&&integer(q.originMinute,0,1e9)&&clock?.minute===q.originMinute,
+  q.sourceId===sourceId&&integer(q.originMinute,0,1e9)&&
+  (historicalFatigue===undefined?clock?.minute===q.originMinute:
+   clock?.minute>q.originMinute&&integer(historicalFatigue,0,1000000)),
   'Okamžitý Blood Shock Reroll není splatný nebo má cizí původ');
  check(['STN','INC','UNC'].includes(state.shock)&&state.shock===q.kind&&
   state.shock!=='KIA'&&!state.extendedShock&&!state.wounds.some(w=>w.bleeding),
   'Blood Shock Reroll je možný teprve po zastavení všech Bleederů');
  check(integer(shockML,1,200)&&integer(roll,1,100),'Vyžaduje skutečné Shock ML a d100');
- const fatigue=combatFatigueTotals(state).total;
+ const fatigue=historicalFatigue??combatFatigueTotals(state).total;
  const eml=shockML-fatigue-(state.shock==='STN'?0:20);
  const sl=successLevel(roll,eml),before=state.shock;
  const cause=calendarBloodShockCause(state,q);
@@ -339,7 +341,7 @@ export function completeTravelBloodShockReroll({clock,state,actorId,actor,source
   dueRound:s.lastRound+1,phase:'end-next-turn',timelineId:null,
   ...medicalSource,originMinute:clock.minute}:null;
  if(s.shock!==before)s.shockOriginRound=s.lastRound;
- note(s,eventId,'shock-recovery',clock.minute,{...medicalSource,bloodLossEventId:cause?.event.id??null,phase:q.phase,before,
+ note(s,eventId,'shock-recovery',q.originMinute,{...medicalSource,bloodLossEventId:cause?.event.id??null,phase:q.phase,before,
   after:s.shock,shockML,eml,roll,sl:slName(sl),fatigue,
   extendedShockHR:s.extendedShock?.hr??null,comaHR:s.coma?.hr??null,
   comaLocationShock:before==='UNC'&&sl===SL.CF?comaLocationShock:null,

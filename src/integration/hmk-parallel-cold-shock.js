@@ -57,14 +57,17 @@ export function appendParallelColdShock(s,{sourceId,originEventId,originMinute,o
 }
 /** A distinct physical Shock Reroll. Does not mutate the older Extended Shock. */
 export function resolveParallelColdReroll({state,sourceId,round,eventId,minute,shockML,roll,
- initialComaHR=null,initialComaD10=null,gmConfirmed=false}={}){
+ initialComaHR=null,initialComaD10=null,gmConfirmed=false,historicalFatigue,recordedAtMinute=minute}={}){
  const s=clone(state);validateParallelColdShocks(s);
  need(gmConfirmed===true&&int(round,s.lastRound||1,9999)&&typeof eventId==='string'&&eventId&&
   !evidence(s,eventId)&&int(minute,0,1000000000)&&int(shockML,1,200)&&int(roll,1,100),
   'Cold Shock Reroll: chybí fyzický hod, platné ID nebo skutečná minuta');
  const x=live(s,sourceId);need(['followup','stunned'].includes(x.phase)&&minute>=x.followup.dueMinute,
   'Cold Shock Reroll není splatný');
- const before=x.shock,eml=shockML-fatigue(s)-(before==='STN'?0:20),sl=successLevel(roll,eml);
+ need(historicalFatigue===undefined||(x.shock==='UNC'&&minute===x.followup.dueMinute&&
+  int(recordedAtMinute,minute+1,1000000000)&&int(historicalFatigue,0,1000000)),
+  'Původní Fatigue vyžaduje doložený časovaný Cold Water Shock Reroll.');
+ const before=x.shock,eml=shockML-(historicalFatigue??fatigue(s))-(before==='STN'?0:20),sl=successLevel(roll,eml);
  if(before==='UNC'&&sl===SL.CF){
   // An immersion has no injury Location Shock/IL for p.179's printed coma
   // formula. Only explicit GM adjudication, never a fabricated injury.
@@ -76,7 +79,7 @@ export function resolveParallelColdReroll({state,sourceId,round,eventId,minute,s
   if(sl===SL.S||sl===SL.CS){x.shock='NONE';x.phase='resolved';}
   else{x.phase='stunned';x.followup={kind:'STN',dueMinute:minute};}
  }else if(sl===SL.CS){x.shock='NONE';x.phase='resolved';}
- else if(sl===SL.S){x.shock='STN';x.phase='stunned';x.followup={kind:'STN',dueMinute:minute};}
+ else if(sl===SL.S){x.shock='STN';x.phase='stunned';x.followup={kind:'STN',dueMinute:recordedAtMinute};}
  else{
   x.phase='extended';x.extendedShock={originState:before,hr:sl===SL.CF?4:5,
    startMinute:minute,elapsedHours:0};
