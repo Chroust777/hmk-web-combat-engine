@@ -278,10 +278,20 @@ function resumeOtherInjuryHealing(s,woundId,otherWoundDays){
  }
  return resumed;
 }
-export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySinceInjury,endurance,will,roll,physicianSV=0,otherWoundDays={},herbalContext=null,arcaneFreeRoll=false,gmConfirmed=false}={}){
+function verifyHistoricalCourse(evidence,day){
+ requireRule(int(evidence.onsetMinute,0,1e9)&&evidence.dueMinute===evidence.onsetMinute+1440*day&&
+  int(evidence.recordedAtMinute,evidence.dueMinute+1,1e9)&&typeof evidence.origin==='string'&&
+  evidence.origin.trim().length>=6&&evidence.origin.trim().length<=500,
+  'Historický zdravotní hod vyžaduje původní doklad a přesnou překročenou minutu.');
+}
+export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySinceInjury,endurance,will,roll,physicianSV=0,otherWoundDays={},herbalContext=null,historicalEvidence=null,arcaneFreeRoll=false,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId),h=w.healing;verifyWoundDay(s,woundId,daySinceInjury);
  requireRule(gmConfirmed===true&&h?.infected,'Neexistuje aktivní infekce této rány');
  requireRule(arcaneFreeRoll||daySinceInjury===h.nextInfectionDay,'Infection Course je splatný v den '+h.nextInfectionDay);
+ if(historicalEvidence){
+  verifyHistoricalCourse(historicalEvidence,daySinceInjury);
+  requireRule(!arcaneFreeRoll&&herbalContext===null,'Historický Infection Course vyžaduje původní údaje.');
+ }
  requireRule(int(roll,1,100)&&int(physicianSV,-20,30),'Neplatný Infection Roll nebo Physician SV');
  const herb=herbalContext?curativeHealingEvidence({...herbalContext,woundId}):{bonus:0,sourceIds:[]};
  const hb=healingBase({endurance,will}),rawEML=infectionCourseEML({healingBase:hb,infectionHR:h.infectionHR,physicianSV})+herb.bonus;
@@ -306,11 +316,11 @@ export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySi
   }
  }else if(result.active){if(!arcaneFreeRoll)h.nextInfectionDay=daySinceInjury+1;setInfectionWeakness(s,w,result.weaknessFatigue);}
  if(result.dead){s.shockOriginRound=round;s.bloodShockPending=false;}
- track(s,{eventId,round,type:'infection-course',details:{woundId,daySinceInjury,hb,rawEML,physicianSV,herbalBonus:herb.bonus,herbalSourceIds:herb.sourceIds,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),afterHR:result.hr,dead:result.dead,defeated:result.defeated,resumedInjuries:resumed,...(arcaneFreeRoll?{arcaneFreeRoll}:{})}});
+ track(s,{eventId,round,type:'infection-course',details:{woundId,daySinceInjury,hb,rawEML,physicianSV,herbalBonus:herb.bonus,herbalSourceIds:herb.sourceIds,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),afterHR:result.hr,dead:result.dead,defeated:result.defeated,resumedInjuries:resumed,...(historicalEvidence?{historicalEvidence}:{}),...(arcaneFreeRoll?{arcaneFreeRoll}:{})}});
  return {state:s,result};
 }
 /** HMK p181: every ten days after actual BP loss; ignore only weakness CAUSED by anaemia. */
-export function applyConfirmedBloodLossHealing({state,round,eventId,daySinceBloodLoss,endurance,roll,arcaneFreeRoll=false,arcaneBonus=0,gmConfirmed=false}={}){
+export function applyConfirmedBloodLossHealing({state,round,eventId,daySinceBloodLoss,endurance,roll,historicalEvidence=null,arcaneFreeRoll=false,arcaneBonus=0,gmConfirmed=false}={}){
  const s=copy(state??initialCombatState());validateCombatState(s);
  requireRule(gmConfirmed===true&&s.shock!=='KIA','GM musí potvrdit skutečný Blood Loss Healing');
  requireRule(int(round,1,9999)&&round>=s.lastRound&&typeof eventId==='string'&&eventId&&!s.events.some(e=>e.id===eventId),'Neplatné ID/kolo');
@@ -321,7 +331,14 @@ export function applyConfirmedBloodLossHealing({state,round,eventId,daySinceBloo
  requireRule(arcaneFreeRoll||daySinceBloodLoss===due,'Blood Loss Healing Roll je splatný den '+due);
  // HMK p181 explicitly excludes all fatigue except WEAKNESS from sources
  // other than this anaemia. Windedness and Weariness are NOT modifiers here.
- const otherWeakness=s.fatigue.otherWeakness;
+ if(historicalEvidence){
+  verifyHistoricalCourse(historicalEvidence,daySinceBloodLoss);
+  requireRule(!arcaneFreeRoll&&int(historicalEvidence.otherWeakness,0,9999),'Doplňte původní slabost z jiných příčin.');
+  requireRule(!s.events.some(e=>['travel-blood-loss','travel-blood-stoppage'].includes(e.type)&&e.details?.gainedBP>0&&
+   (e.details.periodEndMinute??e.details.campaignMinute)>historicalEvidence.dueMinute),
+   'Po tomto termínu přibyla další ztráta krve. Nejprve ověřte historickou posloupnost ztrát a obnovy BP.');
+ }
+ const otherWeakness=historicalEvidence?.otherWeakness??s.fatigue.otherWeakness;
  const enduranceML=endurance*5;
  const eml=enduranceML-otherWeakness+arcaneBonus,sl=successLevel(roll,eml);
  const prior=s.bloodLoss.bp;
@@ -333,7 +350,7 @@ export function applyConfirmedBloodLossHealing({state,round,eventId,daySinceBloo
  track(s,{eventId,round,type:'blood-loss-healing',details:{daySinceBloodLoss,roll,endurance,
   enduranceML,otherWeakness,otherFatigue:otherWeakness,excludedWindedness:s.fatigue.windedness,
   excludedWeariness:s.fatigue.weariness,excludedAnaemia:prior*5,
-  eml,sl:Object.keys(SL).find(k=>SL[k]===sl),bpBefore:prior,bpAfter:s.bloodLoss.bp,nextDay:s.bloodLoss.healingNextDay,
+  eml,sl:Object.keys(SL).find(k=>SL[k]===sl),bpBefore:prior,bpAfter:s.bloodLoss.bp,nextDay:s.bloodLoss.healingNextDay,...(historicalEvidence?{historicalEvidence}:{}),
   ...(arcaneFreeRoll?{arcaneFreeRoll,arcaneBonus,failureIgnored:outcome.arcaneFailureIgnored===true}:{})}});
  return {state:s,bpBefore:prior,bpAfter:s.bloodLoss.bp,nextHealingDay:s.bloodLoss.healingNextDay};
 }
