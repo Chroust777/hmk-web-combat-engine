@@ -2,7 +2,7 @@
  * A travel hazard can never provide fictitious Location Shock / IL inputs.
  * Read only; uses original shared healthState and its immutable injury event.
  */
-import {MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.262';
+import {MEDICAL_ORIGIN,calendarBloodShockCause,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.264';
 import {verifiedHumanLocationShock} from './hmk-weather-trauma-completion.js?v=94.262';
 import {verifiedMountedAnimalAnatomy} from './hmk-mounted-live-animal-falling.js';
 const unavailable=reason=>({ready:false,reason});
@@ -10,6 +10,12 @@ export function verifiedNoncombatComaCause({actor,state,shockFollowup}={}){
  const q=shockFollowup;
  if(!actor?.id||!state||!q||!isNoncombatMedicalOrigin(q.domain)||typeof q.sourceId!=='string'||!q.sourceId)
   return unavailable('Chybí doložený nevojenský původ Shock a původní zdroj.');
+ if(q.phase==='after-all-bleeding-stopped'){
+  const cause=calendarBloodShockCause(state,q);
+  if(!cause)return unavailable('Chybí doložená rána, jejíž ztráta krve vyvolala tento Shock.');
+  return anatomicalComaCause(actor,cause.wound,cause.event,
+   cause.event.details.injuryLevel??cause.wound.level);
+ }
  const grim=state.events?.find(e=>e.id===q.sourceId&&e.type==='grim-wound-shock'&&e.details?.woundId===q.woundId);
  if(grim){
   const {locationShock,injuryShock:injuryLevel,woundId}=grim.details;
@@ -49,8 +55,10 @@ export function verifiedNoncombatComaCause({actor,state,shockFollowup}={}){
  const event=matches[0];
  const wounds=(state.wounds||[]).filter(w=>w?.id===event.details.woundId&&w.originEventId===event.id&&w.originDomain===q.domain);
  if(wounds.length!==1)return unavailable('Původní rána nesouhlasí s událostí zranění.');
- const w=wounds[0];
- if(!Number.isSafeInteger(w.level)||w.level<1||w.level>5)
+ return anatomicalComaCause(actor,wounds[0],event,wounds[0].level);
+}
+function anatomicalComaCause(actor,w,event,injuryLevel){
+ if(!Number.isSafeInteger(injuryLevel)||injuryLevel<1||injuryLevel>5)
   return unavailable('Není doložen přesný Injury Level původní rány.');
  const animalBreed=actor.hmk?.verifiedMountedBreed;
  const loc=String(w.location||'').toLowerCase();
@@ -64,6 +72,6 @@ export function verifiedNoncombatComaCause({actor,state,shockFollowup}={}){
   ls=verifiedHumanLocationShock(loc);
  }
  if(!Number.isSafeInteger(ls)||ls<0||ls>15)return unavailable('Původní rána neobsahuje ověřenou lokalizaci Shock.');
- if(12-ls-w.level<=0)return unavailable('Coma HR z původní anatomie není v pravidlovém rozsahu.');
- return {ready:true,locationShock:ls,injuryLevel:w.level,woundId:w.id,sourceEventId:event.id,initialHR:12-ls-w.level};
+ if(12-ls-injuryLevel<=0)return unavailable('Coma HR z původní anatomie není v pravidlovém rozsahu.');
+ return {ready:true,locationShock:ls,injuryLevel,woundId:w.id,sourceEventId:event.id,initialHR:12-ls-injuryLevel};
 }

@@ -4,10 +4,11 @@
  * A committed five-minute preparation is necessary for a Stoppage roll.
  */
 import {SL,successLevel} from '../rules/tests.js';
-import {bloodStoppageResult,bloodLossAdvanceTransition,multipleBleederStaunchModifier} from '../rules/bleeding.js';
+import {bloodStoppageResult,bloodLossAdvanceTransition,multipleBleederStaunchModifier} from '../rules/bleeding.js?v=94.264';
 import {SHOCK_STATE,resolveShockReroll,resolveStunnedRecovery} from '../rules/shock.js';
 import {combatFatigueTotals,validateCombatState,initialCombatState} from './persistent-combat-state.js';
-import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js';
+import {medicalOriginOfWound,calendarBloodShockCause,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.264';
+import {verifiedNoncombatComaCause} from './hmk-noncombat-coma-cause-93753.js?v=94.264';
 import {weatherPhysicianCandidates} from './hmk-weather-healer.js?v=94.257';
 import {herbPotionEffectAt} from './hmk-herbal-administration.js';
 const check=(ok,message)=>{if(!ok)throw Error(message)};
@@ -221,26 +222,26 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
  const requiresLoss=!stop||stop.advanceRoll;
  check(requiresLoss===integer(strengthRoll,1,100),
   'Po CF/F/S (nebo bez ošetření) je nutný právě jeden Blood Loss d100; po CS žádný');
+ const shockBefore=s.shock;
  let bloodSL=null,gainedBP=0;
  if(requiresLoss){
   ensureNoIgnoredCoagulant(journal,campaignId(clock),term.dueMinute,patient.id,woundId);
   bloodSL=slName(successLevel(strengthRoll,bloodML(patient)));
   const result=bloodLossAdvanceTransition({bloodLoss:s.bloodLoss,sl:SL[bloodSL],
    currentShockState:SHOCK_STATE[s.shock]});
-  const old=s.shock;
   s.bloodLoss=result.bloodLoss;s.shock=shockName(result.shockState);gainedBP=result.gainedBP;
   // HMK 178 (Bleeding example) -> 179 (Extended Shock): blood loss can
   // elevate an existing Extended Shock INC to UNC. Preserve its *original*
   // HR and elapsed four-hour course; only its current Shock State changes.
   // Never create a second Extended Shock or synthetic reroll.
-  if(s.extendedShock&&s.shock!==old&&s.shock!=='KIA')
+  if(s.extendedShock&&s.shock!==shockBefore&&s.shock!=='KIA')
    s.extendedShock.originState=s.shock;
   if(['INC','UNC'].includes(s.shock))s.posture.prone=true;
-  if(gainedBP>0&&s.shock!=='KIA')s.bloodShockPending=true;
+  if(gainedBP>0&&s.shock!==shockBefore&&s.shock!=='KIA')s.bloodShockPending=true;
   if(s.shock==='KIA'){
    s.extendedShock=null;s.coma=null;s.shockFollowup=null;s.bloodShockPending=false;
    for(const z of s.wounds)z.nextAdvanceRound=null;
-  }else if(s.shock!==old){
+  }else if(s.shock!==shockBefore){
    // Do not retain a now-invalid old Shock kind; the cumulative Blood Loss
    // Shock is resolved only after all bleeders stop (HMK p.178).
    s.shockFollowup=null;
@@ -257,22 +258,28 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
  if(stopped){target.bleeding=false;target.nextAdvanceRound=null;target.staunchBonus=0;}
  else target.staunchBonus=stop?.nextStaunchBonus??0;
  target.travelBlood={campaignId:campaignId(clock),nextDueMinute,plan:null};
+ note(s,eventId,mode==='stoppage'?'travel-blood-stoppage':'travel-blood-loss',clock.minute,
+  {woundId,healerId,method:term.plan?.method??null,physicianRoll,
+   ...(interrupted?{interruptedHealerId:term.plan.healerId}:{}),
+   physicianSL,physicianEML:eml,strengthRoll,bloodSL,gainedBP,totalBP:s.bloodLoss.bp,
+   shockBefore,shock:s.shock,injuryLevel:target.level,stopped,periodStartMinute:term.dueMinute-5,
+   periodEndMinute:term.dueMinute,nextDueMinute:stopped?null:nextDueMinute});
  if(stopped&&s.bloodShockPending&&s.shock!=='KIA'&&!s.wounds.some(x=>x.bleeding)){
   s.bloodShockPending=false;
   // Existing Extended Shock already owns recovery per HMK 179. The printed
   // Bleeding example continues as Extended Shock (UNC), not a new reroll.
   if(s.extendedShock){/* keep Course HR/elapsed hours and no followup */}
   else if(s.shock==='STN'){s.shock='NONE';s.shockFollowup=null;s.shockOriginRound=s.lastRound;}
-  else if(['INC','UNC'].includes(s.shock))s.shockFollowup={kind:s.shock,
-   domain:medicalOriginOfWound(target,s.events),sourceId:woundId,originMinute:clock.minute,
-   originRound:s.lastRound,dueRound:s.lastRound,phase:'after-all-bleeding-stopped',timelineId:null,woundId};
+  else if(['INC','UNC'].includes(s.shock)){
+   const cause=calendarBloodShockCause(s,{kind:s.shock,originMinute:clock.minute});
+   const shockWoundId=cause?.wound.id??woundId;
+   s.shockFollowup={kind:s.shock,domain:cause?.domain??medicalOriginOfWound(target,s.events),
+    sourceId:shockWoundId,originMinute:clock.minute,originRound:s.lastRound,dueRound:s.lastRound,
+    phase:'after-all-bleeding-stopped',timelineId:null,woundId:shockWoundId,
+    ...(cause?{bloodLossEventId:cause.event.id}:{})};
+  }
  }
- note(s,eventId,mode==='stoppage'?'travel-blood-stoppage':'travel-blood-loss',clock.minute,
-  {woundId,healerId,method:term.plan?.method??null,physicianRoll,
-   ...(interrupted?{interruptedHealerId:term.plan.healerId}:{}),
-   physicianSL,physicianEML:eml,strengthRoll,bloodSL,gainedBP,totalBP:s.bloodLoss.bp,
-   shock:s.shock,stopped,periodStartMinute:term.dueMinute-5,
-   periodEndMinute:term.dueMinute,nextDueMinute:stopped?null:nextDueMinute});
+ validateCombatState(s);
  return {state:s,stopped,dead:s.shock==='KIA',gainedBP,bp:s.bloodLoss.bp,
   shock:s.shock,physicianSL,bloodSL,dueMinute:term.dueMinute,nextDueMinute:stopped?null:nextDueMinute};
 }
@@ -280,7 +287,7 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
 /** The immediate reroll after ALL bleeders stop is NOT the ten-minute UNC
  * follow-up. Reuse the printed Shock outcome table, while owning its
  * calendar-minute witness strictly in the Travel medical branch. */
-export function completeTravelBloodShockReroll({clock,state,actorId,sourceId,shockML,roll,
+export function completeTravelBloodShockReroll({clock,state,actorId,actor,sourceId,shockML,roll,
  comaLocationShock=null,comaInjuryLevel=null,initialComaD10=null,eventId,gmConfirmed=false}={}){
  check(gmConfirmed===true,'Shock Reroll musí potvrdit GM');
  validateCombatState(state);
@@ -295,14 +302,18 @@ export function completeTravelBloodShockReroll({clock,state,actorId,sourceId,sho
  const fatigue=combatFatigueTotals(state).total;
  const eml=shockML-fatigue-(state.shock==='STN'?0:20);
  const sl=successLevel(roll,eml),before=state.shock;
+ const cause=calendarBloodShockCause(state,q);
+ const medicalSource={domain:cause?.domain??q.domain,sourceId:cause?.wound.id??sourceId,
+  woundId:cause?.wound.id??q.woundId};
  const s=structuredClone(state);
  if(before==='STN'){
   s.shock=shockName(resolveStunnedRecovery(sl));
  }else{
   if(before==='UNC'&&sl===SL.CF){
-   check(integer(comaLocationShock,0,15)&&integer(comaInjuryLevel,1,5)&&
-    integer(initialComaD10,1,10)&&12-comaLocationShock-comaInjuryLevel>0,
-    'UNC+CF vyžaduje doloženou lokaci, Injury Level a skutečný Coma d10');
+   const comaCause=verifiedNoncombatComaCause({actor,state,shockFollowup:q});
+   check(actor?.id===actorId&&comaCause.ready&&comaLocationShock===comaCause.locationShock&&
+    comaInjuryLevel===comaCause.injuryLevel&&integer(initialComaD10,1,10),
+    'UNC+CF vyžaduje ověřenou příčinnou ránu a skutečný Coma d10');
   }
   const result=resolveShockReroll({state:SHOCK_STATE[before],sl,
    locationShock:comaLocationShock,injuryLevel:comaInjuryLevel});
@@ -310,20 +321,20 @@ export function completeTravelBloodShockReroll({clock,state,actorId,sourceId,sho
   if(['INC','UNC'].includes(s.shock))s.posture.prone=true;
   if(result.extendedShock){
    s.extendedShock={originState:before,hr:result.extendedShock.hr,elapsedHours:0,
-    domain:q.domain,sourceId};
+    ...medicalSource};
    if(result.coma)s.coma={active:true,hr:result.coma.initialHR,elapsedDays:0,
-    nextCourseDays:initialComaD10,domain:q.domain,sourceId};
+    nextCourseDays:initialComaD10,...medicalSource};
   }
  }
  s.shockFollowup=s.shock==='STN'?{kind:'STN',originRound:s.lastRound,
-  dueRound:s.lastRound+1,phase:'end-next-turn',timelineId:null,domain:q.domain,
-  sourceId,originMinute:clock.minute}:null;
+  dueRound:s.lastRound+1,phase:'end-next-turn',timelineId:null,
+  ...medicalSource,originMinute:clock.minute}:null;
  if(s.shock!==before)s.shockOriginRound=s.lastRound;
- note(s,eventId,'shock-recovery',clock.minute,{sourceId,phase:q.phase,before,
+ note(s,eventId,'shock-recovery',clock.minute,{...medicalSource,bloodLossEventId:cause?.event.id??null,phase:q.phase,before,
   after:s.shock,shockML,eml,roll,sl:slName(sl),fatigue,
   extendedShockHR:s.extendedShock?.hr??null,comaHR:s.coma?.hr??null,
   comaLocationShock:before==='UNC'&&sl===SL.CF?comaLocationShock:null,
   comaInjuryLevel:before==='UNC'&&sl===SL.CF?comaInjuryLevel:null,
   initialComaD10:before==='UNC'&&sl===SL.CF?initialComaD10:null});
- return {state:s,sl:slName(sl),eml};
+ return {state:s,sl:slName(sl),eml,sourceId:medicalSource.sourceId};
 }

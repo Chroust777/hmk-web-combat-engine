@@ -106,6 +106,18 @@ export function projectLegacyFireShock(state,clock,characterId){
  if(!Number.isSafeInteger(anchor?.minute)||anchor.minute<0||anchor.minute>clock.minute)return state;
  return {...state,shockFollowup:{...q,domain:MEDICAL_ORIGIN.GM,sourceId,originMinute:anchor.minute,woundId:wound.id,timelineId:null}};
 }
+/** Locate the recorded Blood Loss that established the current Shock state. */
+export function calendarBloodShockCause(state,{kind,originMinute,bloodLossEventId}={}){
+ const events=state?.events||[];
+ const event=events.findLast(e=>
+  ['travel-blood-loss','travel-blood-stoppage'].includes(e.type)&&e.details?.gainedBP>0&&
+  Number.isSafeInteger(e.details.campaignMinute)&&e.details.campaignMinute<=originMinute&&
+  e.details.shockBefore!==e.details.shock);
+ if(!event||event.details.shock!==kind||(bloodLossEventId&&event.id!==bloodLossEventId))return null;
+ const wound=state.wounds?.find(w=>w.id===event.details.woundId);
+ const domain=medicalOriginOfWound(wound,events);
+ return isNoncombatMedicalOrigin(domain)&&event.details.domain===domain?{event,wound,domain}:null;
+}
 /** Route the recorded loss of blood rather than the shared health flag. */
 export function bloodLossMedicalOrigin(state){
  const events=state?.events??[];
