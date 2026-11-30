@@ -56,7 +56,7 @@ export function compoundInjury({existing=[],incoming,d10}={}){
 }
 
 export function amputationEligible({injury,triangleModifier=null}={}){
-  return !!injury && injury.level===5 && injury.severity==='G' && injury.aspect==='edge' && triangleModifier!==null && triangleModifier!==undefined;
+  return !!injury && injury.level===5 && injury.severity==='G' && ['edge','e'].includes(injury.aspect) && triangleModifier!==null && triangleModifier!==undefined;
 }
 
 export function amputationTestML({strengthML,triangleModifier,isFolk=true}={}){
@@ -69,8 +69,9 @@ export function amputationTestML({strengthML,triangleModifier,isFolk=true}={}){
 
 export function resolveAmputation({injury,triangleModifier=null,strengthSL,locationNormallyBleeds=false}={}){
   if(!amputationEligible({injury,triangleModifier})) return {eligible:false,severed:false,dead:false,forceBleeder:false,shockTestModifier:0};
-  if(strengthSL===SL.CF) return {eligible:true,severed:true,dead:injury.location==='neck',forceBleeder:true,shockTestModifier:0};
-  if(strengthSL===SL.F) return {eligible:true,severed:true,dead:injury.location==='neck',forceBleeder:!!locationNormallyBleeds,shockTestModifier:0};
+  const neck=['nk','neck'].includes(String(injury.location??'').toLowerCase());
+ if(strengthSL===SL.CF) return {eligible:true,severed:true,dead:neck,forceBleeder:true,shockTestModifier:0};
+  if(strengthSL===SL.F) return {eligible:true,severed:true,dead:neck,forceBleeder:!!locationNormallyBleeds,shockTestModifier:0};
   if(strengthSL===SL.S) return {eligible:true,severed:false,dead:false,forceBleeder:false,shockTestModifier:-20};
   if(strengthSL===SL.CS) return {eligible:true,severed:false,dead:false,forceBleeder:false,shockTestModifier:0};
   throw new RangeError('Amputation Strength SL must be CF/F/S/CS');
