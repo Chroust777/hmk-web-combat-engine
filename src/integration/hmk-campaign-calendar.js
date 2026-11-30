@@ -1,7 +1,7 @@
 import {isSevereThermalAreaWound,grimWoundDueDay} from '../rules/healing.js?v=94.273';
 import {deceasedCalendarActors} from './hmk-calendar-deceased.js';
 import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.262';
-import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,projectLegacyFireShock} from './hmk-medical-origin.js?v=94.262';
+import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,projectLegacyFireShock,projectLegacyTravelTrauma} from './hmk-medical-origin.js?v=94.276';
 import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentProceduresAppendOnly,concurrentTreatmentBlockers,concurrentTreatmentBlockerText} from './hmk-concurrent-procedures.js';
 /**
  * HMK v1.2 p.178–182: absolute campaign-time *evidence*, not an alternative
@@ -201,7 +201,9 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
  const herbalJournal=operationalProjectJournal(journal);
  journal=projectedCalendarJournal(clock,herbalJournal);
  characters=characters.map(c=>{
-  const state=c.hmk?.healthState,projected=projectLegacyFireShock(projectLegacyAlchemyShock(projectLegacyGrimShock(state,clock,c.id),clock,c.id),clock,c.id);
+  const state=c.hmk?.healthState;
+  const legacy=projectLegacyFireShock(projectLegacyAlchemyShock(projectLegacyGrimShock(state,clock,c.id),clock,c.id),clock,c.id);
+  const projected=projectLegacyTravelTrauma(legacy,clock,c.id);
   return projected===state?c:{...c,hmk:{...c.hmk,healthState:projected}};
  });
  const deceased=deceasedCalendarActors(characters);

@@ -142,3 +142,49 @@ export function medicalWeatherShockDue(state,minute){
  return {sourceId:q.sourceId,kind:q.kind,originMinute:q.originMinute,dueMinute,
   due:Number.isSafeInteger(minute)&&minute>=dueMinute};
 }
+
+const woundTravelOrigins=new Set([MEDICAL_ORIGIN.TRAVEL,MEDICAL_ORIGIN.WEATHER,MEDICAL_ORIGIN.FALL]);
+function recordedAnchor(clock,characterId,kind,woundId=null){
+ const anchor=clock.anchors?.findLast(a=>a.characterId===characterId&&a.kind===kind&&
+  (woundId===null||a.woundId===woundId));
+ if(anchor?.source==='confirmed-health'&&Number.isSafeInteger(anchor.minute)&&anchor.minute>=0&&anchor.minute<=clock.minute)
+  return anchor;
+}
+
+/** Older saved records may retain the exact injury and timing evidence while
+ * the open procedure is missing its routing fields. Project those fields
+ * for the existing medical form without changing rolls or campaign time. */
+export function projectLegacyTravelTrauma(state,clock,characterId){
+ if(!state||!clock||!characterId)return state;
+ const q=state.shockFollowup;
+ let projected=state;
+ if(q&&q.domain===undefined&&['after-ten-minutes','end-next-turn'].includes(q.phase)){
+  const wound=state.wounds?.find(w=>w.id===q.woundId);
+  const domain=medicalOriginOfWound(wound,state.events);
+  if(woundTravelOrigins.has(domain)){
+   const original=state.events.find(e=>e.id===wound.originEventId);
+   const proof=original.details;
+   const anchor=recordedAnchor(clock,characterId,'wound',wound.id);
+   if(anchor?.combatEventId===original.id&&original.round===q.originRound&&proof.targetId===characterId&&
+    proof.shock===q.kind&&proof.domain===domain&&proof.originMinute===anchor.minute&&
+    (!q.timelineId||q.timelineId===wound.timelineId)&&typeof proof.sourceId==='string'&&proof.sourceId){
+    projected={...projected,shockFollowup:{...q,domain,sourceId:proof.sourceId,originMinute:anchor.minute}};
+   }
+  }
+ }
+ for(const [field,kind,hrField] of [['extendedShock','extended-shock','extendedShockHR'],['coma','coma','comaHR']]){
+  const course=state[field];
+  if(!course||course.domain!==undefined||kind==='coma'&&!course.active)continue;
+  const anchor=recordedAnchor(clock,characterId,kind);
+  const original=anchor&&state.events?.find(e=>e.id===anchor.combatEventId&&e.type==='shock-recovery');
+  const proof=original?.details;
+  if(!woundTravelOrigins.has(proof?.domain)||!Number.isSafeInteger(proof[hrField])||proof[hrField]<=0||
+   typeof proof.sourceId!=='string'||!proof.sourceId)continue;
+  if(course.woundId){
+   const wound=state.wounds?.find(w=>w.id===course.woundId);
+   if(medicalOriginOfWound(wound,state.events)!==proof.domain)continue;
+  }
+  projected={...projected,[field]:{...course,domain:proof.domain,sourceId:proof.sourceId}};
+ }
+ return projected;
+}
