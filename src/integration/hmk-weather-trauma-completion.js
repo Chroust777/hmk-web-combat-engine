@@ -151,6 +151,11 @@ export function previewExposureSkinLocation({kind,av=null,windD20=null,durationD
   periodMinutes:out.period,durationMinutes:out.duration,
   ...(kind==='frostbite'?{sampledDurationMinutes:out.sampledDuration}:{})};
 }
+export function resolveFrostbiteArmour({inventory,targetId,location,direction='front'}){
+ return resolveLiveCombatArmour({inventory,targetId,location,aspect:'f',direction,mode:'auto',
+  rigidStatus:'unknown',directionalContext:{environmentalImpact:true}});
+}
+
 /** Skin result uses the printed direct Injury Level, never a fabricated impact.
  * Each real wound must pass the existing Injury/Compound/Shock/Morale pipeline.
  * Whole collection commits together or not at all. */
@@ -180,7 +185,7 @@ export function prepareExposureSkinInjuries({actor,inventory,state,sourceId,roun
   requireIt(isLimb.has(where)?['left','right'].includes(side):side===null,'Zadejte správnou stranu končetiny');
   const key=where+':'+(side||'-');requireIt(!visited.has(key),'Jedna lokace smí být uvedena jen jednou');visited.add(key);
   if(hazard.skinPending==='frostbite'){
-   const armour=resolveLiveCombatArmour({inventory,targetId:actor.id,location:where,aspect:'f',direction:'front',mode:'auto',rigidStatus:'unknown'});
+   const armour=resolveFrostbiteArmour({inventory,targetId:actor.id,location:where,direction:r.armourDirection});
    requireIt(armour.ready&&armour.armourValue+iceshieldAV+warmthAV===r.av,
     'Frostbite AV pro '+key+' se musí shodovat s ověřenou skutečnou ochrannou hodnotou; bez toho nelze automaticky potvrdit ránu');
   }

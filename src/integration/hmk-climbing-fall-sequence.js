@@ -76,7 +76,7 @@ export function inspectClimbingFallingStep({actor,inventory,state,fallHeightFt,s
  if(needed.length)return {ready:false,needed,rawEML,eml,technique:row.technique};
  const loc=humanLocation(row.zoneD10,row.locationD10);
  const armour=resolveLiveCombatArmour({inventory,targetId:actor.id,location:loc.location,
-  aspect:'b',direction,mode:'auto',rigidStatus:'unknown'});
+  aspect:'b',direction,mode:'auto',rigidStatus:'unknown',directionalContext:{environmentalImpact:true}});
  must(armour.ready,'Skutečná ochrana zbroje neověřena: '+(armour.reason||'?'));
  const fullImpact=row.impactD10+heightImpact(fallHeightFt)+surfaces[surface]+(passive?0:adjustment[row.technique][sl]);
  const strikeImpact=slope==='steep'&&['S','CS'].includes(sl)?0:
