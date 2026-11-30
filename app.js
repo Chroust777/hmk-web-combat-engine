@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.282';
+const APP_VERSION='94.283';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -3848,7 +3848,7 @@ function timeEpisodePageHTML(clock,participants){
  <div class="hc-episode-clockline" data-episode-dated-boundaries role="status" aria-live="polite"></div>
  <p class="hc-episode-clockline"><strong>Začátek:</strong> ${esc(start)} · <span data-episode-end>Konec po zadání minut</span>. Vyhodnocení na konci intervalu; čas se do té doby neposouvá.</p>
  
- <label class="hc-check"><input name="rememberSettings" type="checkbox" checked> <span class="hc-help-term" tabindex="0" data-hmk-help="Převezme účastníky, průvodce, krajinu, trasu a další nastavení z poslední epizody. Nikdy nekopíruje staré hody, SV ani jejich ★. Po zrušení zaškrtnutí můžete začít od výchozího nastavení; existující následky postav zůstávají.">Předvyplnit nastavení z poslední epizody</span></label>
+ <label class="hc-check"><input name="rememberSettings" type="checkbox" checked> <span class="hc-help-term" tabindex="0" data-hmk-help="Předvyplní nastavení z poslední epizody, například terén a způsob dopravy. Bezpečný úkryt potvrďte pro nový interval. Znalost oblasti se předvyplní pro stejného průvodce ve stejné oblasti.">Předvyplnit nastavení z poslední epizody</span></label>
  <details class="hc-episode-settings" data-episode-section="environment" open><summary><span class="hc-help-term" tabindex="0" data-hmk-help="Teplota: běžné podmínky, nebezpečný chlad nebo nebezpečné horko. Z téhož denního d10 se podmínky zvlášť vypočtou pro den a noc; noc používá klimatický postih. Srážky: bez srážek nebo srážky. Za běžných podmínek déšť; při cold hazardu sníh, nebo při hraničním hodu déšť se sněhem / mrznoucí déšť. Doplňující d6 určuje intenzitu: 1 = nepřetržité srážky, 2–6 = slabé či pro pohyb nevýznamné. Změní-li se skutečné počasí během epizody, GM rozdělí časový interval.">2 · Počasí a prostředí pro celou epizodu</span><span class="hc-episode-section-party" data-episode-section-party="environment"></span></summary><div class="hmk-trek-grid">
  <div class="hc-episode-sky-strip"><span class="hc-help-term" tabindex="0" data-hmk-help="Roční období určuje datum kampaně TR. Světlo se vypočítá z hodiny, šířkového pásma a délky dne podle HMK 142. Protože HMK neudává místní východ slunce, hranice dne používají polední aproximaci; konkrétní časové okolnosti může upravit GM změnou epizody.">Světlo a roční období</span><strong data-episode-light-auto>Odvozuje se z kalendáře</strong></div>
  <label class="hc-episode-latitude">Šířkové pásmo <select name="latitudeBand"><option value="mid">Střední</option><option value="high">Vysoká</option><option value="polar">Polární</option><option value="low">Nízká</option></select></label>
@@ -38367,6 +38367,11 @@ function updateEpisodePreview(form){
  episodeExplainFinalizationBlock93855(form);
  hideVisibleTechnicalUUIDs(form.closest('.hc-episode-shell')||form);
 }
+function episodeRetainsFamiliarity(previous,guideId,area){
+ const priorArea=weatherAreaKey(previous.area);
+ return !!previous.orientationFamiliar&&!!guideId&&previous.guideId===guideId&&
+  !!priorArea&&weatherAreaKey(area)===priorArea;
+}
 function episodeCarrySettingsFromLast(){
  const clock=data.campaignClock,last=clock?lastEpisodeBefore(data.journal,campaignKey(clock),clock.minute):null;
  const settings=last?.calendarTimeEpisode?.settings;
@@ -38374,7 +38379,7 @@ function episodeCarrySettingsFromLast(){
  const keep=['kind','memberIds','animalIds','stableAnimalIds','guideId','weatherSource','area','topography','terrain','conveyance','mapScale',
   'travelRideAnimalId','travelRideRiderId','droverActorId','season','climate','alpine','aridDesert','lightPeriod','lightCalculation','latitudeBand','sunriseMinute','twilightMinutes','daylightSeason','environ','environOverride','environReason','habitat','forageTarget','herbName','orientationPriority',
   'orientationFamiliar','orientationTorch','orientationMoon','orientationSnow','trackingTrail',
-  'trackingLight','trackingRoad','trackingPartyTracked','trackingSnow','trackingRain','trackingAlpine','orientationAllocation','orientationLowChoice','weatherSafeShelter'];
+  'trackingLight','trackingRoad','trackingPartyTracked','trackingSnow','trackingRain','trackingAlpine','orientationAllocation','orientationLowChoice'];
  const draft=Object.fromEntries(keep.filter(k=>k in settings).map(k=>[k,settings[k]]));
  // The legacy default was stored alongside explicit settings. Replace it
  // only when prefilling a new episode from history.
@@ -38653,8 +38658,22 @@ document.addEventListener('click',e=>{
  episodeHazardSelectionUI93840(form,episodeHazardChoicesRequired93840(form));
  persistEpisodeDraftSidecar({snapshotForm:true});
 },true);
+function resetEpisodeAreaAttestations(form,field){
+ if(episodeEvaluationRequested||!['area','weatherSource','guideId'].includes(field.name))return;
+ const area=form.elements.namedItem('area');
+ let nextArea=area.value;
+ if(field.name==='weatherSource'){
+  if(field.value==='local'&&area.readOnly)nextArea='';
+  else if(field.value!=='local')nextArea=timeEpisodeWeatherOptions(data.campaignClock).find(x=>x.id===field.value)?.name??nextArea;
+ }
+ const areaChanged=weatherAreaKey(nextArea)!==weatherAreaKey(timeEpisodeDraft.area);
+ const guideChanged=field.name==='guideId'&&field.value!==timeEpisodeDraft.guideId;
+ if(areaChanged||guideChanged)form.elements.namedItem('orientationFamiliar').checked=false;
+ if(areaChanged)form.elements.namedItem('weatherSafeShelter').checked=false;
+}
 document.addEventListener('input',e=>{
  const form=e.target?.closest?.('#hmk-time-episode-form');if(!form)return;
+ resetEpisodeAreaAttestations(form,e.target);
  if(e.target?.name==='trackingRoad')e.target.dataset.episodeAutoSource='gm';
  if(['generalEventKind93869','generalEventMinute93869','generalEventDescription93869'].includes(e.target?.name)){
   const accepted=form.elements.namedItem('generalEventProof93869');if(accepted)accepted.value='';
@@ -38714,6 +38733,7 @@ document.addEventListener('change',e=>{
   const area=form.elements.namedItem('area');
   if(area?.readOnly)area.value='';
  }
+ resetEpisodeAreaAttestations(form,e.target);
  if(e.target.name==='rememberSettings'&&!episodeEvaluationRequested){
   const wantsPrevious=e.target.checked;
   const draft=wantsPrevious?episodeCarrySettingsFromLast():episodeFreshDraft();
@@ -38723,9 +38743,9 @@ document.addEventListener('change',e=>{
   const activePlan=sharedPlanCurrent93771();
   const authoritative=activePlan?{kind:activePlan.kind,memberIds:[...activePlan.memberIds],guideId:activePlan.actorId,
    minutes:String(activePlan.minutes),weatherSource:activePlan.weatherId||'local',area:sharedWeatherName93772(activePlan.weatherId)}:{};
-  const changedGuide=!!activePlan&&!!draft.guideId&&draft.guideId!==activePlan.actorId;
   timeEpisodeDraft={...draft,...authoritative,rememberSettings:e.target.checked,
-   ...(changedGuide?{orientationFamiliar:false}:{}),orientationUse:'new',trackingUse:activePlan?.kind==='tracking'?'new':'none',
+   orientationFamiliar:episodeRetainsFamiliarity(draft,activePlan?.actorId??draft.guideId,authoritative.area??draft.area),
+   orientationUse:'new',trackingUse:activePlan?.kind==='tracking'?'new':'none',
    trackingActorId:'',orientationProofId:'',trackingProofId:'',progressD10:'',directionD10:''};
   // Reset omitted fields as well: restoring a sparse fresh draft alone would
   // leave the previous trail, terrain and checkbox values on screen.
@@ -39606,11 +39626,11 @@ function openPlannedEpisodeRow93772(planId){try{
   // a time gap, but never transfer a roll/advantage/receipt. The shared plan
   // remains authoritative for participants, guide, time and weather.
   const previousSettings=plan.kind==='travel'?episodeCarrySettingsFromLast():{};
-  const changedGuide=!!previousSettings.guideId&&previousSettings.guideId!==plan.actorId;
+  const area=sharedWeatherName93772(plan.weatherId);
   timeEpisodeDraft={...episodeFreshDraft(),...previousSettings,
    rememberSettings:Object.keys(previousSettings).length>0,
-   ...(changedGuide?{orientationFamiliar:false}:{}),
-   weatherSource:plan.weatherId||'local',area:sharedWeatherName93772(plan.weatherId),kind:plan.kind,
+   orientationFamiliar:episodeRetainsFamiliarity(previousSettings,plan.actorId,area),
+   weatherSource:plan.weatherId||'local',area,kind:plan.kind,
    trackingUse:plan.kind==='tracking'?'new':'none',trackingActorId:'',
    minutes:String(plan.minutes),memberIds:[...plan.memberIds],guideId:plan.actorId};
   timeEpisodeDraftCampaign=campaignKey(data.campaignClock);episodeDraftEpoch=uuid();
@@ -40072,7 +40092,7 @@ document.addEventListener('submit',e=>{
    episodePendingSkillRequest=null;episodeActiveSkillRequestId=null;episodeSkillReturnPending=false;episodeDraftEpoch=uuid();
    episodePinnedSkillFields.clear();episodeOutstandingSkillTasks=[];episodeEvaluationRequested=false;
    episodeEvaluatedIdentity=null;episodeCurrentGuidedStep=null;
-   timeEpisodeDraft=v.rememberSettings?episodeClearDiceDraft(v):episodeFreshDraft();
+   timeEpisodeDraft=v.rememberSettings?episodeClearDiceDraft({...v,weatherSafeShelter:false}):episodeFreshDraft();
    // The retained remainder is only a DRAFT for the next calendar date;
    // it must obtain that day's actual weather and independent tests.
    if(episodePendingRemainderMinutes!==null){
