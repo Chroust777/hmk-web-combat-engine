@@ -27,7 +27,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js?v=94.256';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918,shockRerollFormEML}  from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.281';
+import {decorateConfirmedNoncombatChains93918,shockRerollFormEML}  from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.282';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js?v=94.258';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js?v=94.256';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -137,7 +137,7 @@ import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './src/
 import {fieldRuleNote} from './src/integration/hmk-creation-rule-help.js';
 import {auditArmourLibraryConsistency} from './src/integration/armour-library-consistency.js';
 import {assertLegacyMutationDoesNotChangeCombat} from './src/integration/active-combat-write-boundary.js';
-import {resolveParallelColdReroll,resolveParallelColdCourse} from './src/integration/hmk-parallel-cold-shock.js?v=94.281';
+import {resolveParallelColdReroll,resolveParallelColdCourse} from './src/integration/hmk-parallel-cold-shock.js?v=94.282';
 import {assertAlternateManeuverWriteAllowed} from './src/integration/hmk-alternate-maneuver-write-gate.js';
 import {persistVerifiedCombatSnapshot} from './src/integration/verified-combat-storage.js?v=94.137';
 import {packTravelDraft,unpackTravelDraft} from './src/integration/hmk-travel-draft-storage.js?v=94.137';
@@ -379,7 +379,7 @@ import {bloodCohortRef,validateGuidedBloodCohort} from './src/integration/hmk-gu
 import {guidedMoraleReactionReadiness,resolveGuidedMoraleReaction} from './src/integration/hmk-guided-morale-reaction.js';
 import {guidedRallyReadiness,resolveGuidedRally,resolveGuidedRallyReaction} from './src/integration/hmk-guided-rally.js';
 import {registerGuidedCohesion,groupCohesionDue,assessGuidedCohesion,recordGuidedFunctionalVanquished} from './src/integration/hmk-guided-group-cohesion.js';
-import {recordConfirmedSurrenderRelease} from './src/integration/persistent-combat-state.js?v=94.281';
+import {recordConfirmedSurrenderRelease} from './src/integration/persistent-combat-state.js?v=94.282';
 import {SPECIAL_MORALE_KINDS,registerSpecialMorale,dueSpecialMorale,resolveSpecialMorale} from './src/integration/hmk-guided-special-morale.js';
 import {createGuidedAttackJourney,guidedAttackRequirement,submitGuidedAttackDie,chooseGuidedAttack,submitGuidedAttackFact,advanceGuidedAttack,completeGuidedAttack} from './src/integration/hmk-guided-attack-journey.js';
 import {createGuidedMeleeMishapFollowup,guidedMeleeMishapFollowupRequirement,chooseGuidedMeleeMishapTechnique,submitGuidedMeleeMishapDie,advanceGuidedMeleeMishapFollowup,completeGuidedMeleeMishapFollowup} from './src/integration/hmk-guided-melee-mishap-followup.js';
@@ -410,7 +410,7 @@ import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOve
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
 import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.268';
 import {activeFearSources} from './src/integration/hmk-concurrent-fear.js';
-import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.281';
+import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.282';
 // v60: Bundled domain contract constructors; the 3-file deployment is self-contained.
 /** HMK domain contracts. Runtime objects are plain JSON-serialisable data. */
 const SCHEMA_VERSION = 1;
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.281';
+const APP_VERSION='94.282';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -5393,9 +5393,9 @@ function campaignCalendarView(){
    ${independentCriticalDue.map(renderItem).join('')}</section>`:'';
  const deferredHealthHTML=agenda.deferred?.length?
   `<section class="panel hc-calendar-gm-deferred" role="status"><h3>Neuzavřené zdravotní výjimky GM · ${agenda.deferred.length}</h3><p class="notice">GM výslovně odložil povinné testy. ŽÁDNÝ hod ani zdravotní zlepšení nebyly domyšleny. Příslušná nemoc, rána nebo jiný stav trvá; vyhodnoťte jej dodatečně v původním modulu nebo opravte evidenci se skutečným podkladem.</p>${agenda.deferred.map(x=>`<p><strong>${esc(x.name)}</strong> · ${esc(x.description)} · původní termín ${esc(displayCampaignMinute(x.minute))}
-   ${['grim','weather-course','weather-shock'].includes(x.kind)||['healing','infection','blood-loss'].includes(x.kind)&&x.route==='hazards'?
+   ${['grim','weather-course','weather-shock'].includes(x.kind)||(['healing','infection','blood-loss'].includes(x.kind)&&x.route==='hazards')||(['extended-shock','coma'].includes(x.kind)&&noncombatHealthDestination(x,readCharacterHealth(character(x.characterId))))?
     '<button type="button" class="secondary" data-cal-link="'+esc(x.characterId)+
-     '" data-cal-kind="'+esc(x.kind)+'" data-cal-source="'+esc((['weather-course','weather-shock'].includes(x.kind)?x.sourceId:x.woundId)||'')+'">Otevřít '+({grim:'Grim Wound',healing:'Healing Roll',infection:'Infection Course','blood-loss':'Blood Loss Regeneration','weather-course':x.method==='healing'?'Exposure Healing':'Exposure Advance','weather-shock':'Shock Reroll'}[x.kind])+'</button>':''}</p>`).join('')}</section>`:'';
+     '" data-cal-kind="'+esc(x.kind)+'" data-cal-source="'+esc((noncombatTraumaKinds.has(x.kind)||['weather-course','weather-shock'].includes(x.kind)?x.sourceId:x.woundId)||'')+'">Otevřít '+({grim:'Grim Wound',healing:'Healing Roll',infection:'Infection Course','blood-loss':'Blood Loss Regeneration','weather-course':x.method==='healing'?'Exposure Healing':'Exposure Advance','weather-shock':'Shock Reroll','extended-shock':'Extended Shock Course',coma:'Coma Course'}[x.kind])+'</button>':''}</p>`).join('')}</section>`:'';
  const craftForecasts=data.journal.filter(row=>row.calendarCampaignId===campaignKey(clock)&&row.calendarFieldCraft?.task==='forecast'&&
   row.calendarFieldCraft.result.sl!=='CF'&&row.campaignMinute<=clock.minute&&
   clock.minute<row.campaignMinute+row.calendarFieldCraft.result.watches*240).slice(-20).reverse();
@@ -18224,6 +18224,47 @@ function hskWeatherShockFollowup(actorId){
 }
 /** Source-keyed immersion follow-ups never replace an earlier Extended
  * Shock/Coma and never need Combat to open an auxiliary procedure. */
+const noncombatTraumaKinds=new Set(['extended-shock','coma']);
+function traumaCourseMinute(kind,course,startMinute){
+ return startMinute+(kind==='extended-shock'?(course.elapsedHours+4)*60:
+  (course.elapsedDays+course.nextCourseDays)*DAY_MINUTES);
+}
+function earlierNoncombatTraumaCourse(actor,state,due){
+ const clock=data.campaignClock;
+ const agenda=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
+ return [...agenda.due,...agenda.deferred].filter(x=>x.characterId===actor.id&&x.minute<due&&
+  noncombatTraumaKinds.has(x.kind)&&noncombatHealthDestination(x,state)).sort((a,b)=>a.minute-b.minute)[0];
+}
+function historicalTraumaFields(due){
+ return `<div data-historical-course>
+  <p class="hc-hint">Původní termín ${esc(displayCampaignMinute(due))}. Zadejte původní hody a podmínky z této minuty.</p>
+  <label><input type="checkbox" name="historicalCourse" required> GM potvrzuje původní Course a jeho podmínky</label>
+  <label>Zdroj původního hodu<input name="historicalTraumaSource" minlength="6" maxlength="500" required></label>
+  <label>Tehdejší Healing Base<input name="historicalTraumaHB" type="number" min="1" max="100" required></label>
+  <label>Tehdejší celková Fatigue<input name="historicalTraumaFatigue" type="number" min="0" max="1000000" required></label>
+ </div>`;
+}
+function restfulTraumaShelter(value){
+ if(!['yes','no'].includes(value))throw Error('Doložte klidné chráněné prostředí pro Coma Course.');
+ return value==='yes';
+}
+function readHistoricalTrauma(form,clock,due){
+ if(clock.minute===due)return null;
+ const source=form.elements.namedItem('historicalTraumaSource')?.value.trim()||'';
+ const hb=form.elements.namedItem('historicalTraumaHB'),fatigue=form.elements.namedItem('historicalTraumaFatigue');
+ if(!form.elements.namedItem('historicalCourse')?.checked||source.length<6||source.length>500||
+  !hb?.value||!hb.validity.valid||!fatigue?.value||!fatigue.validity.valid)
+  throw Error('Doložte původní Course, tehdejší Healing Base a celkovou Fatigue.');
+ return {source,dueMinute:due,recordedAtMinute:clock.minute,healingBase:Number(hb.value),fatigue:Number(fatigue.value)};
+}
+function traumaCourseConditionsHTML(kind,{historical=false,stars=0,disabled=false}={}){
+ const lock=disabled?'disabled':'';
+ return `${kind==='extended-shock'?
+  `<label>Physician SV · nejvyšší doložený počet hvězd<input name="physicianStars" type="number" min="0" max="10" value="${historical?'':stars}" required ${lock}></label>`:
+  `<label>Klidné chráněné prostředí<select name="restfulShelter" required ${lock}>${historical?'<option value="">Vyberte tehdejší podmínky</option>':''}<option value="yes">Ano</option><option value="no">Ne (−20)</option></select></label>
+   <label>Nový skutečný d10, pouze pokud Coma pokračuje<input name="periodD10" type="number" min="1" max="10" ${lock}></label>`}
+ <label>Doložený Arcane Recovery bonus (0 pokud není)<input name="arcaneBonus" type="number" min="0" max="100" value="${historical?'':0}" required ${lock}></label>`;
+}
 function hskParallelColdHealthPanel(actorId){
  const actor=character(actorId),clock=data.campaignClock;
  if(!actor||!clock)return '';
@@ -18248,17 +18289,17 @@ function hskParallelColdHealthPanel(actorId){
   for(const kind of ['extended-shock','coma']){
    const c=kind==='extended-shock'?x.extendedShock:x.coma?.active?x.coma:null;
    if(!c)continue;
-   const due=kind==='extended-shock'?c.startMinute+(c.elapsedHours+4)*60:c.startMinute+(c.elapsedDays+c.nextCourseDays)*DAY_MINUTES;
-   const courseReady=clock.minute===due;
+   const due=traumaCourseMinute(kind,c,c.startMinute);
+   const courseReady=clock.minute>=due,historical=clock.minute>due;
    const end=actor.hmk?.attributes?.end,wil=actor.hmk?.attributes?.wil;
    const hb=Number.isInteger(end)&&Number.isInteger(wil)?healingBase({endurance:end,will:wil}):'';
-   items.push(`<form data-parallel-cold-course data-hmk-trauma-hr="${c.hr}" data-hmk-trauma-hb="${hb}" data-hmk-trauma-fatigue="${fatigue}"><input type="hidden" name="sourceId" value="${esc(x.sourceId)}"><input type="hidden" name="kind" value="${kind}">
+   items.push(`<form data-parallel-cold-course data-trauma-due="${due}" ${historical?'data-historical-trauma':''} data-hmk-trauma-hr="${c.hr}" data-hmk-trauma-hb="${hb}" data-hmk-trauma-fatigue="${fatigue}"><input type="hidden" name="sourceId" value="${esc(x.sourceId)}"><input type="hidden" name="kind" value="${kind}">
     <h4>${kind==='extended-shock'?'Extended Shock':'Coma'} · samostatný Cold Water Course</h4>
     <p class="hc-hint">Zdroj ${esc(x.sourceId)} · HR${c.hr} · pravidlový termín ${esc(displayCampaignMinute(due))} · aktuální minuta ${esc(displayCampaignMinute(clock.minute))}.</p>
+    ${historical?historicalTraumaFields(due):''}
+    ${traumaCourseConditionsHTML(kind,{historical,disabled:!courseReady})}
     <label>Skutečný Course d100<input name="roll" type="number" min="1" max="100" required ${courseReady?'':'disabled'}></label>
-    ${kind==='extended-shock'?`<label>Nejvyšší skutečné Physician SV hvězdy<input name="physicianStars" type="number" min="0" max="10" value="0" required ${courseReady?'':'disabled'}></label>`:`<label>Klidné chráněné prostředí<select name="restfulShelter" ${courseReady?'':'disabled'}><option value="yes">Ano</option><option value="no">Ne (−20)</option></select></label><label hidden>Nový skutečný d10, pouze pokud Coma pokračuje<input name="periodD10" type="number" min="1" max="10" ${courseReady?'':'disabled'}></label>`}
-    <label>Doložený Arcane bonus<input name="arcaneBonus" type="number" min="0" max="100" value="0" required ${courseReady?'':'disabled'}></label>
-    <button type="submit" ${courseReady?'':'disabled'}>Zapsat právě splatný Course</button><output role="status" aria-live="polite"></output></form>`);
+    <button type="submit" ${courseReady?'':'disabled'}>${historical?'Zapsat původní Course':'Zapsat právě splatný Course'}</button><output role="status" aria-live="polite"></output></form>`);
   }
   return `<section class="panel wide hmk-parallel-cold-course"><h3>Cold Water Shock · souběžná zdravotní událost · ${esc(actor.name)}</h3>${items.join('')}</section>`;
  }).join('');
@@ -18277,7 +18318,7 @@ function hskWeatherTraumaCourseForm(actorId,{future=false}={}){
  if(!actor||!clock)return '';
  const agenda=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
  const health=persistentStateOf(actor);
- const due=(future?agenda.future:agenda.due).filter(x=>x.characterId===actorId&&['extended-shock','coma'].includes(x.kind)&&
+ const due=(future?agenda.future:[...agenda.due,...agenda.deferred]).filter(x=>x.characterId===actorId&&noncombatTraumaKinds.has(x.kind)&&
   !x.sourceId&&((x.kind==='extended-shock'&&isNoncombatMedicalOrigin(health.extendedShock?.domain))||
   (x.kind==='coma'&&health.coma?.active&&isNoncombatMedicalOrigin(health.coma.domain)))).sort((a,b)=>a.minute-b.minute||
   Number(b.kind==='extended-shock')-Number(a.kind==='extended-shock'));
@@ -18287,28 +18328,27 @@ function hskMainNoncombatCourseHTML(actor,clock,state,kind){
  const course=kind==='coma'?state.coma:state.extendedShock;
  const anchor=getCampaignAnchor(clock,kind,actor.id);
  if(!anchor)return '<p class="notice error">Weather '+esc(kind)+': chybí původní časová kotva. Nepřesouvejte tuto událost do Combatu.</p>';
- const expected=anchor.minute+(kind==='extended-shock'?(state.extendedShock.elapsedHours+4)*60:
-  (state.coma.elapsedDays+state.coma.nextCourseDays)*DAY_MINUTES);
+ const expected=traumaCourseMinute(kind,course,anchor.minute);
  const heading=kind==='coma'?'Coma':'Extended Shock';
  const card=`<section class="panel wide hmk-weather-trauma-course" data-health-course-kind="${esc(kind)}"><h3>${heading} · ${esc(actor.name)}</h3>`;
  if(clock.minute<expected)return card+`<p class="hc-hint">Další Course · ${esc(displayCampaignMinute(expected))} · HR ${esc(String(course.hr))}</p>
  <button type="button" data-medical-next-minute="${expected}" data-medical-next-actor="${esc(actor.id)}"
   data-medical-next-kind="${esc(kind)}" data-medical-next-source="">Posunout čas k ${heading} Course</button></section>`;
- if(clock.minute!==expected)return card+'<p class="notice error">Termín '+esc(displayCampaignMinute(expected))+
-  ' neodpovídá aktuálnímu času. Žádný dodatečný hod se nevytváří.</p></section>';
+ const historical=clock.minute>expected;
  let hb;
- try{hb=guidedTraumaCourseReadiness({state,character:actor,kind}).healingBase;}
- catch(error){return '<p class="notice error">'+esc(error.message)+'</p>';}
+ if(!historical){
+  try{hb=guidedTraumaCourseReadiness({state,character:actor,kind}).healingBase;}
+  catch(error){return '<p class="notice error">'+esc(error.message)+'</p>';}
+ }
  return card+`<p class="hc-hint">Samostatné zdravotní vyhodnocení mimo boj · HMK str.179. 
  Doložený termín ${esc(displayCampaignMinute(expected))}; Kalendář se tímto hodem neposouvá.</p>
- <p>Healing Base ${hb} · aktuální HR ${course.hr} · skutečná minuta ${esc(String(clock.minute))}.</p>
- <form data-weather-trauma-course data-hmk-trauma-hr="${esc(String(course.hr))}" data-hmk-trauma-hb="${esc(String(hb))}" data-hmk-trauma-fatigue="${esc(String(combatFatigueTotals(state).total))}"><input type="hidden" name="kind" value="${kind}">
+ <p>HR ${course.hr}${historical?'':' · Healing Base '+hb}.</p>
+ <form data-weather-trauma-course data-trauma-due="${expected}" ${historical?'data-historical-trauma':''} data-hmk-trauma-hr="${esc(String(course.hr))}" data-hmk-trauma-hb="${esc(String(hb))}" data-hmk-trauma-fatigue="${esc(String(combatFatigueTotals(state).total))}"><input type="hidden" name="kind" value="${kind}">
  <input type="hidden" name="sourceId" value="${esc(course.sourceId)}">
+ ${historical?historicalTraumaFields(expected):''}
+ ${traumaCourseConditionsHTML(kind,{historical,stars:historical||kind==='coma'?0:physicianCourseStars965(actor)})}
  <label>Skutečný Course d100<input name="roll" type="number" min="1" max="100" required></label>
- ${kind==='extended-shock'?`<label>Physician SV · nejvyšší doložený počet hvězd<input name="physicianStars" type="number" min="0" max="10" value="${physicianCourseStars965(actor)}" required></label>`:
- '<label>Klidné chráněné prostředí<select name="restfulShelter"><option value="yes">Ano</option><option value="no">Ne (−20)</option></select></label><label>Nový skutečný d10 pouze pokud Coma pokračuje<input name="periodD10" type="number" min="1" max="10" placeholder="Nevyplňovat při ukončení"></label>'}
- <label>Doložený Arcane Recovery bonus (0 pokud není)<input name="arcaneBonus" type="number" min="0" max="100" value="0" required></label>
- <button type="submit">Dokončit jediný ${kind==='coma'?'Coma':'Extended Shock'} Course</button>
+ <button type="submit">${historical?'Zapsat původní':'Dokončit jediný'} ${heading} Course</button>
  <output role="status" aria-live="polite"></output></form></section>`;
 }
 let hskWeatherHealthLastReceipt=null;
@@ -18320,7 +18360,7 @@ function hskWeatherHealthConsequences(actorId,{stable=false}={}){
   hskWeatherTraumaCourseForm(actorId,{future:true});
  const weatherShock=hskWeatherShockFollowup(actorId);
  const parallel=hskParallelColdHealthPanel(actorId);
- if(stable)return success+parallel+hskWeatherBleedingCarePanel(actorId)+(weatherShock||hskWeatherTraumaCourseForm(actorId)||'')+hskWeatherInjuryMandatory(actorId);
+ if(stable)return success+parallel+hskWeatherBleedingCarePanel(actorId)+weatherShock+hskWeatherTraumaCourseForm(actorId)+hskWeatherInjuryMandatory(actorId);
  const patient=character(actorId),health=patient&&persistentStateOf(patient);
  if(health?.shock==='KIA')return success;
  // Exposure from the same journey can be due before an independent trauma
@@ -18333,11 +18373,11 @@ function hskWeatherHealthConsequences(actorId,{stable=false}={}){
  const bloodAnchor=health?.bloodLoss?.bp>0&&health.shock!=='KIA'&&getCampaignAnchor(data.campaignClock,'blood-loss',actorId);
  const bloodBalm=bloodAnchor&&!health.events.some(e=>e.id==='arcane-balm-blood-loss:'+bloodAnchor.eventId)?
   hskBalmRecoveryForm(actorId,bloodAnchor.eventId,'blood-loss'):'';
- if(data.campaignClock&&health?.wounds.some(w=>activeNoncombatBleeder966(w,health)))
-  return success+parallel+(weatherShock||'')+hskWeatherInjuryMandatory(actorId)+parallelExposure()+bloodBalm;
- if(weatherShock)
-  return success+parallel+hskWeatherInjuryMandatory(actorId)+parallelExposure()+weatherShock+bloodBalm;
  const trauma=hskWeatherTraumaCourseForm(actorId);
+ if(data.campaignClock&&health?.wounds.some(w=>activeNoncombatBleeder966(w,health)))
+  return success+parallel+weatherShock+hskWeatherInjuryMandatory(actorId)+parallelExposure()+trauma+bloodBalm;
+ if(weatherShock)
+  return success+parallel+hskWeatherInjuryMandatory(actorId)+parallelExposure()+weatherShock+trauma+bloodBalm;
  const balm=['extended-shock','coma'].map(kind=>{
   const course=kind==='coma'?(health?.coma?.active?health.coma:null):health?.extendedShock;
   const clock=data.campaignClock;
@@ -20173,26 +20213,27 @@ document.addEventListener('submit',event=>{
   if(!isNoncombatMedicalOrigin(course?.domain)||course.sourceId!==sourceId)throw Error('Změnil se původní zdroj Course');
   const anchor=getCampaignAnchor(clock,kind,actor.id);
   if(!anchor)throw Error('Course nemá doloženou kalendářovou kotvu');
-  const due=anchor.minute+(kind==='extended-shock'?(s.extendedShock.elapsedHours+4)*60:
-   (s.coma.elapsedDays+s.coma.nextCourseDays)*DAY_MINUTES);
-  if(due!==clock.minute)throw Error('Vyhodnocení musí proběhnout v přesném splatném termínu');
-  const readiness=guidedTraumaCourseReadiness({state:s,character:actor,kind});
-  if(!readiness.available||readiness.kind!==kind)throw Error('Aktivní Course již není splatný');
+  const due=traumaCourseMinute(kind,course,anchor.minute);
+  if(due>clock.minute||f.dataset.traumaDue!==String(due))throw Error('Aktivní Course ještě není splatný nebo se změnil jeho termín.');
+  if(earlierNoncombatTraumaCourse(actor,s,due))throw Error('Nejprve vyhodnoťte starší splatný Extended Shock nebo Coma Course.');
+  const historical=readHistoricalTrauma(f,clock,due);
+  const base=historical?.healingBase??guidedTraumaCourseReadiness({state:s,character:actor,kind}).healingBase;
   const value=name=>f.elements.namedItem(name)?.value;
   const number=(name,min,max)=>{const n=Number(value(name));if(value(name)===''||!Number.isSafeInteger(n)||n<min||n>max)throw Error('Neplatný '+name);return n;};
   const roll=number('roll',1,100),arcaneBonus=number('arcaneBonus',0,100);
   const round=Math.max(1,s.lastRound||1),eventId=uuid();
-  const aid=kind==='extended-shock'?extendedShockAidContext965(actor).best:null;
+  const aid=!historical&&kind==='extended-shock'?extendedShockAidContext965(actor).best:null;
   const physicianStars=kind==='extended-shock'?Math.max(aid?.skillTestProof.a.svTier.stars||0,number('physicianStars',0,10)):null;
   const result=kind==='extended-shock'?applyExtendedShockCourse({state:s,round,eventId,
-   healingBase:readiness.healingBase,roll,physicianStars,
-   arcaneBonus,elapsedHoursSinceOnset:readiness.nextHours,gmConfirmed:true}):
-   applyComaCourse({state:s,round,eventId,healingBase:readiness.healingBase,roll,
+   healingBase:base,roll,physicianStars,historicalFatigue:historical?.fatigue,
+   arcaneBonus,elapsedHoursSinceOnset:course.elapsedHours+4,gmConfirmed:true}):
+   applyComaCourse({state:s,round,eventId,healingBase:base,roll,historicalFatigue:historical?.fatigue,
     periodD10:value('periodD10')===''?null:number('periodD10',1,10),
-    daysElapsed:readiness.nextDays,restfulShelter:value('restfulShelter')==='yes',
+    daysElapsed:course.nextCourseDays,restfulShelter:restfulTraumaShelter(value('restfulShelter')),
     arcaneBonus,gmConfirmed:true});
   const newEvent=result.state.events.at(-1);
   if(!newEvent||newEvent.id!==eventId)throw Error('Chybí pravidlový důkaz Course');
+  if(historical)newEvent.details.historicalEvidence=historical;
   if(aid&&physicianStars===aid.skillTestProof.a.svTier.stars)newEvent.details.physicianAidReceiptId=aid.id;
   const dieProof=(name,id,faces)=>{const field=f.elements.namedItem(name);
    return {id,faces,value:Number(field.value),source:field.dataset.hmkAutoDice===field.value?
@@ -20208,9 +20249,11 @@ document.addEventListener('submit',event=>{
    logCalendarCombatResolution(actor,result.state,'weather-'+kind);
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:campaignKey(clock),
     campaignMinute:clock.minute,createdAt:stamp(),title:(course.domain===MEDICAL_ORIGIN.ASPHYXIA?'Asphyxia · ':course.domain===MEDICAL_ORIGIN.ALCHEMY?'Alchemy · ':'Weather ')+kind+' Course · HMK 179',
-    body:'Zdroj '+sourceId+' · skutečný d100 '+roll+' · HR '+course.hr+' → '+(kind==='coma'?result.hr:result.nextHR),
+    body:'Zdroj '+sourceId+' · skutečný d100 '+roll+' · HR '+course.hr+' → '+(kind==='coma'?result.hr:result.nextHR)+
+     (historical?' · původní termín '+displayCampaignMinute(due)+' · zdroj '+historical.source:''),
     skillTestProof:{type:'weather-trauma-course',kind,sourceId,originalEventId:eventId,
-     actorId:actor.id,roll,confirmedMinute:clock.minute,physicalDice:structuredClone(newEvent.details.physicalDice)}});
+     actorId:actor.id,roll,confirmedMinute:clock.minute,physicalDice:structuredClone(newEvent.details.physicalDice),
+     ...(historical?{historicalEvidence:historical}:{})}});
   }))throw Error('Course se neuložil');
   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(clock),
    message:(kind==='coma'?'Coma Course':'Extended Shock Course')+' byl zapsán v '+
@@ -20418,10 +20461,20 @@ document.addEventListener('submit',event=>{
     historicalFatigue:historical?.fatigue,recordedAtMinute:minute,
     roll:integer('roll',1,100),initialComaHR:integer('immersionComaHR',1,20,true),
     initialComaD10:integer('initialComaD10',1,10,true),gmConfirmed:true});
-  }else result=resolveParallelColdCourse({state,actor,sourceId,kind,round,eventId:id,minute,
-   roll:integer('roll',1,100),physicianStars:kind==='extended-shock'?integer('physicianStars',0,10):0,
-   arcaneBonus:integer('arcaneBonus',0,100),restfulShelter:val('restfulShelter')!=='no',
-   nextComaD10:integer('periodD10',1,10,true),gmConfirmed:true});
+  }else{
+   const course=kind==='coma'?source.coma:source.extendedShock;
+   if(!noncombatTraumaKinds.has(kind)||!course)throw Error('Course tohoto zdroje již není otevřený.');
+   const due=traumaCourseMinute(kind,course,course.startMinute);
+   if(due>minute||f.dataset.traumaDue!==String(due))throw Error('Aktivní Course ještě není splatný nebo se změnil jeho termín.');
+   if(earlierNoncombatTraumaCourse(actor,state,due))throw Error('Nejprve vyhodnoťte starší splatný Extended Shock nebo Coma Course.');
+   historical=readHistoricalTrauma(f,clock,due);
+   result=resolveParallelColdCourse({state,actor,sourceId,kind,round,eventId:id,minute:due,
+    historicalFatigue:historical?.fatigue,historicalHealingBase:historical?.healingBase,recordedAtMinute:minute,
+    roll:integer('roll',1,100),physicianStars:kind==='extended-shock'?integer('physicianStars',0,10):0,
+    arcaneBonus:integer('arcaneBonus',0,100),restfulShelter:kind!=='coma'||restfulTraumaShelter(val('restfulShelter')),
+    nextComaD10:integer('periodD10',1,10,true),gmConfirmed:true});
+  }
+  if(historical&&kind!=='shock-reroll')result.state.events.at(-1).details.historicalEvidence=historical;
   const previous=JSON.stringify(state),camp=campaignKey(clock);
   if(!mutate(()=>{
    if(data.campaignClock.minute!==minute||campaignKey(data.campaignClock)!==camp||
@@ -25899,7 +25952,8 @@ function linkedMedicalAgendaEvent(actor,kind,source){
  if(!data.campaignClock||!noncombatHealthDestination({kind,sourceId:source},persistentStateOf(actor)))return null;
  const agenda=campaignCalendarAgenda(data.campaignClock,data.characters,data.journal,data.inventory);
  const events=[...agenda.all,...agenda.unknown,...agenda.deferred];
- return events.find(x=>x.characterId===actor.id&&x.kind===kind&&(!source||source===(x.sourceId||x.woundId)))||null;
+ return events.find(x=>x.characterId===actor.id&&x.kind===kind&&
+  (!source&&!noncombatTraumaKinds.has(kind)||source===(x.sourceId||x.woundId||'')))||null;
 }
 function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  const state=persistentStateOf(actor),clock=data.campaignClock;
@@ -25911,6 +25965,10 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  const wound=state.wounds.find(w=>w.id===woundId&&!w.healed)||
   state.wounds.find(w=>w.id===actionWoundId&&!w.healed);
  if(!noncombat&&!wound)return false;
+ if(clock&&noncombat&&noncombatTraumaKinds.has(kind)&&Number.isSafeInteger(event.minute)){
+  const older=earlierNoncombatTraumaCourse(actor,state,event.minute);
+  if(older)return openNoncombatHealthTerm(actor,{...older,description:'Nejprve starší Course · '+older.description});
+ }
  if(clock&&noncombat&&kind==='bleeding'&&Number.isSafeInteger(event.minute)){
   const older=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory).due.find(x=>
    x.characterId===actor.id&&x.kind==='bleeding'&&x.minute<event.minute&&x.minute<=clock.minute&&
@@ -26007,8 +26065,9 @@ function openNextNoncombatHealthTerm(actor){
  const clock=data.campaignClock,state=persistentStateOf(actor);
  const agenda=clock&&campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
  const next=agenda?.all.find(x=>x.characterId===actor.id&&x.requiresAction!==false&&noncombatHealthDestination(x,state));
- const pendingExposure=agenda?.deferred.find(x=>x.characterId===actor.id&&x.kind==='weather-course'&&x.minute<=clock.minute);
- if(pendingExposure&&(!next||pendingExposure.minute<next.minute))return openNoncombatHealthTerm(actor,pendingExposure);
+ const pending=agenda?.deferred.find(x=>x.characterId===actor.id&&x.minute<=clock.minute&&
+  (x.kind==='weather-course'||noncombatTraumaKinds.has(x.kind)&&noncombatHealthDestination(x,state)));
+ if(pending&&(!next||pending.minute<next.minute))return openNoncombatHealthTerm(actor,pending);
  if(next)openNoncombatHealthTerm(actor,next);
  else openHealthPatient952(actor);
 }
