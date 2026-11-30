@@ -28,7 +28,7 @@ const SELECTIONS={
  shock:['historicalShockML','historicalShockFatigue'], immersion:['condition'],
  frost:['wound','healerId'],
  bloodComplete:['confirmInterrupted'],
- trauma:['restfulShelter','arcaneBonus','physicianStars'],
+ trauma:['restfulShelter','arcaneBonus','physicianStars','historicalTraumaHB','historicalTraumaFatigue'],
  alchemy:['augmentationSelected'],brewStart:['scope'],brewWine:['workshopTN'],jewelcraft:['jewelTime'],reading:['sourceId','condition','timeStars','exchanged','useCreativity'],copy:[],writing:['timeStars','subjectSkill']
 };
 const title={cookery:'Hod strávníka proti nevolnosti · HMK 68',mediumTurn:'Navazující Spirit Conflict',mediumShade:'Medium · Spirit Conflict',mediumInvocation:'Medium · vyvolání talentu',viewCast:'View · Spellfire',viewRound:'View · viditelnost v tomto kole',ambientEnergy:'Energy Wielding · potvrzení hodů',ivashuAttempt:'Ritual a Hailing d10',ivashuArrival:'Počet příchozích Ívashù',ivashuControl:'Kontrola Ívashù',energyRite:'Energy Spirit Rite · Trance',energyOracle:'Energy Spirit Rite · věštba',faerie:'Faeriecraft · potvrzení hodů',design:'Engineering · Design Roll',writingSpread:'Writing · rozptyl dle HMK 132',shipwright:'Shipwright · HMK 84',construction:'Construction Roll · HMK 78, 91',fletching:'Výroba · potvrzení hodů',brewStart:'Brewing · doba zrání',brewWine:'Brewing · cena vína',jewelcraft:'Jewelcraft · doba výroby',reading:'Reading · potvrzení hodů',copy:'Opis · potvrzení d100',writing:'Insight a Scribing · HMK 83, 132',skillFollowup:'Navazující Skill Test',fishing:'Fishing · Conditions a Catch',herbs:'Byliny · potence a rozpad',herbShelf:'Herblore · trvanlivost',
@@ -273,8 +273,12 @@ function stepsFor(form,kind,previewRite){
   if(form.elements.namedItem('roll')?.disabled)return result;
   add('roll',100,(value(form,'kind')==='coma'?'Coma':'Extended Shock')+' Course d100');
   if(value(form,'kind')==='coma'&&die(value(form,'roll'),100)){
-   const hr=Number(form.dataset.hmkTraumaHr),hb=Number(form.dataset.hmkTraumaHb),
-    fatigue=Number(form.dataset.hmkTraumaFatigue),arcane=Number(value(form,'arcaneBonus'));
+   const historical=form.hasAttribute('data-historical-trauma');
+   const hr=Number(form.dataset.hmkTraumaHr);
+   const hb=Number(historical?value(form,'historicalTraumaHB'):form.dataset.hmkTraumaHb);
+   const fatigueText=historical?value(form,'historicalTraumaFatigue'):form.dataset.hmkTraumaFatigue;
+   const fatigue=Number(fatigueText),arcaneText=value(form,'arcaneBonus'),arcane=Number(arcaneText);
+   if(historical&&(!fatigueText||!arcaneText||!value(form,'restfulShelter')))return result;
    if(Number.isSafeInteger(hr)&&hr>=1&&hr<=20&&Number.isSafeInteger(hb)&&hb>=1&&
     Number.isSafeInteger(fatigue)&&Number.isSafeInteger(arcane)&&arcane>=0&&arcane<=100){
     const eml=hb*hr-fatigue+(value(form,'restfulShelter')==='yes'?0:-20)+arcane;
@@ -458,7 +462,7 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
   const accept=wrapper.querySelector('[data-hmk-chain-accept-93918]');
   const reset=wrapper.querySelector('[data-hmk-chain-reset-93918]');
   const receipt=wrapper.querySelector('[data-hmk-chain-receipt-93918]');
-  const manualOnly=form.hasAttribute('data-historical-shock');
+  const manualOnly=form.matches('[data-historical-shock],[data-historical-trauma]');
   groupConfirmedDieControls93928(input,gen,accept);
   gen.hidden=manualOnly;
   submit.before(wrapper);

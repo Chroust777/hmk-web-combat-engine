@@ -808,14 +808,16 @@ export function applyConfirmedShockRecovery({state,round,eventId,sl,timingConfir
 }
 /** p179: four hours must explicitly elapse per Course Roll. HB×HR minus
  * recorded fatigue; only GM-confirmed Physician SV stars and arcane bonus. */
-export function applyExtendedShockCourse({state,round,eventId,healingBase,roll,physicianStars=0,arcaneBonus=0,elapsedHoursSinceOnset=null,arcaneFreeRoll=false,gmConfirmed=false}={}){
+export function applyExtendedShockCourse({state,round,eventId,healingBase,roll,physicianStars=0,arcaneBonus=0,elapsedHoursSinceOnset=null,arcaneFreeRoll=false,gmConfirmed=false,historicalFatigue}={}){
  const s=ready(state,round,eventId);
  requireCond(gmConfirmed===true,'GM musí potvrdit pravidlové podmínky a čas Extended Shock');
  requireCond(!s.asphyxiaComaPending,'Asphyxia CF: nejprve GM musí rozhodnout počáteční Coma HR, jinak Course nelze dokončit');
  requireCond(!!s.extendedShock&&['INC','UNC'].includes(s.shock),'Postava není v Extended Shock');
  requireCond(arcaneFreeRoll||whole(elapsedHoursSinceOnset,4,100000)&&elapsedHoursSinceOnset===s.extendedShock.elapsedHours+EXTENDED_HOURS,'Course Roll musí následovat po doložených 4 hodinách: celkem '+(s.extendedShock.elapsedHours+4)+' h');
  requireCond(whole(healingBase,1,100)&&whole(roll,1,100)&&whole(physicianStars,0,10)&&whole(arcaneBonus,0,100),'Neplatné údaje Healing Base, d100 či bonusů');
- const oldHR=s.extendedShock.hr, fatigue=fatigueTotalUnsafe(s);
+ requireCond(historicalFatigue===undefined||(!arcaneFreeRoll&&isNoncombatMedicalOrigin(s.extendedShock.domain)&&whole(historicalFatigue,0,1000000)),
+  'Neplatná Fatigue původního Extended Shock Course.');
+ const oldHR=s.extendedShock.hr,fatigue=historicalFatigue??fatigueTotalUnsafe(s);
  const eml=healingBase*oldHR-fatigue+5*physicianStars+arcaneBonus;
  const sl=successLevel(roll,eml),failureIgnored=arcaneFreeRoll&&sl<SL.S,delta=failureIgnored?0:[-2,-1,1,2][sl];
  const nextHR=oldHR+delta;
@@ -834,12 +836,14 @@ export function applyExtendedShockCourse({state,round,eventId,healingBase,roll,p
 }
 /** p179: a separate coma course persists after recovery from Extended Shock.
  * The d10 interval for each course is recorded, not silently rolled. */
-export function applyComaCourse({state,round,eventId,healingBase,roll,periodD10,daysElapsed,restfulShelter=true,arcaneBonus=0,arcaneFreeRoll=false,gmConfirmed=false}={}){
+export function applyComaCourse({state,round,eventId,healingBase,roll,periodD10,daysElapsed,restfulShelter=true,arcaneBonus=0,arcaneFreeRoll=false,gmConfirmed=false,historicalFatigue}={}){
  const s=ready(state,round,eventId);
  requireCond(gmConfirmed===true&&!!s.coma&&s.coma.active,'Chybí potvrzený aktivní Coma Course Roll');
  requireCond(whole(healingBase,1,100)&&whole(roll,1,100)&&whole(daysElapsed,arcaneFreeRoll?0:1,10000)&&whole(arcaneBonus,0,100),'Neplatné údaje Coma Course Roll');
  requireCond(arcaneFreeRoll?daysElapsed<=s.coma.nextCourseDays&&periodD10==null:daysElapsed===s.coma.nextCourseDays,'Musí uplynout přesně předchozí d10denní interval Coma');
- const before=s.coma.hr,fatigue=fatigueTotalUnsafe(s);
+ requireCond(historicalFatigue===undefined||(!arcaneFreeRoll&&isNoncombatMedicalOrigin(s.coma.domain)&&whole(historicalFatigue,0,1000000)),
+  'Neplatná Fatigue původního Coma Course.');
+ const before=s.coma.hr,fatigue=historicalFatigue??fatigueTotalUnsafe(s);
  const rawEML=healingBase*before-fatigue+(restfulShelter?0:-20)+arcaneBonus;
  const sl=successLevel(roll,rawEML),failureIgnored=arcaneFreeRoll&&sl<SL.S,hr=before+(failureIgnored?0:[-2,-1,1,2][sl]);
  const duration=s.coma.elapsedDays+daysElapsed;

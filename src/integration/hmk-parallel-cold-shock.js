@@ -93,7 +93,8 @@ export function resolveParallelColdReroll({state,sourceId,round,eventId,minute,s
 }
 /** Separate four-hour / d10 day courses; the original Course is untouched. */
 export function resolveParallelColdCourse({state,sourceId,kind,round,eventId,minute,actor,
- roll,physicianStars=0,arcaneBonus=0,restfulShelter=true,nextComaD10=null,gmConfirmed=false}={}){
+ roll,physicianStars=0,arcaneBonus=0,restfulShelter=true,nextComaD10=null,gmConfirmed=false,
+ historicalFatigue,historicalHealingBase,recordedAtMinute=minute}={}){
  const s=clone(state);validateParallelColdShocks(s);
  need(gmConfirmed===true&&int(round,s.lastRound||1,9999)&&typeof eventId==='string'&&eventId&&
   !evidence(s,eventId)&&int(minute,0,1000000000)&&int(roll,1,100)&&int(arcaneBonus,0,100),
@@ -104,12 +105,17 @@ export function resolveParallelColdCourse({state,sourceId,kind,round,eventId,min
  const due=kind==='extended-shock'?course.startMinute+(course.elapsedHours+4)*60:
   course.startMinute+(course.elapsedDays+course.nextCourseDays)*1440;
  need(minute===due,'Cold Shock Course: nejprve musí nastat přesně jeho vlastní doložený termín');
+ const historical=recordedAtMinute>minute;
+ need(historical?int(recordedAtMinute,minute+1,1000000000)&&int(historicalHealingBase,1,100)&&int(historicalFatigue,0,1000000):
+  recordedAtMinute===minute&&historicalHealingBase===undefined&&historicalFatigue===undefined,
+  'Neplatné podmínky původního Cold Shock Course.');
  const end=actor?.hmk?.attributes?.end,wil=actor?.hmk?.attributes?.wil;
- need(int(end,1,40)&&int(wil,1,40),'Cold Shock Course vyžaduje END a WIL postavy');
- const hb=healingBase({endurance:end,will:wil}),oldHR=course.hr;
+ need(historical||int(end,1,40)&&int(wil,1,40),'Cold Shock Course vyžaduje END a WIL postavy');
+ const hb=historicalHealingBase??healingBase({endurance:end,will:wil}),oldHR=course.hr;
  need(kind!=='extended-shock'||int(physicianStars,0,10),'Nedoložený Physician SV');
  need(kind!=='coma'||typeof restfulShelter==='boolean','Coma vyžaduje skutečné prostředí');
- const eml=hb*oldHR-fatigue(s)+(kind==='extended-shock'?5*physicianStars:(restfulShelter?0:-20))+arcaneBonus;
+ const courseFatigue=historicalFatigue??fatigue(s);
+ const eml=hb*oldHR-courseFatigue+(kind==='extended-shock'?5*physicianStars:(restfulShelter?0:-20))+arcaneBonus;
  const sl=successLevel(roll,eml),hr=oldHR+[-2,-1,1,2][sl];
  if(kind==='extended-shock'){
   course.elapsedHours+=4;
@@ -124,10 +130,10 @@ export function resolveParallelColdCourse({state,sourceId,kind,round,eventId,min
   else{course.hr=hr;course.elapsedDays=days;course.nextCourseDays=nextComaD10;}
  }
  s.events.push({id:eventId,type:'parallel-cold-'+kind+'-course',round,details:{sourceId,kind,minute,
-  healingBase:hb,oldHR,nextHR:hr,roll,eml,sl:level(sl),physicianStars,arcaneBonus,
+  healingBase:hb,fatigue:courseFatigue,oldHR,nextHR:hr,roll,eml,sl:level(sl),physicianStars,arcaneBonus,
   restfulShelter,periodD10:nextComaD10}});
  s.lastRound=round;projectConcurrentShock(s,{round});validateParallelColdShocks(s);
- return {state:s,report:{sourceId,kind,sl:level(sl),oldHR,nextHR:hr,shock:s.shock}};
+ return {state:s,report:{sourceId,kind,sl:level(sl),oldHR,nextHR:hr,shock:s.shock,roll,eml}};
 }
 
 /** Immutable origins, monotone source sets and witnessed course transitions.
