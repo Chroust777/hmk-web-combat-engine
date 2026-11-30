@@ -90,8 +90,8 @@ import {ENGINEERING_DESIGN_DAYS,engineeringDesignCandidate,resolveEngineeringDes
 import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,isUnusableBrewingSV,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.224';
 import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.044';
 import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.211';
-import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.269';
-import {prepareSkillPhysicalInjury,resolveSkillPhysicalImpactArmour} from './src/integration/hmk-skill-physical-consequences.js?v=94.269';
+import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.270';
+import {prepareSkillPhysicalInjury,resolveSkillPhysicalImpactArmour} from './src/integration/hmk-skill-physical-consequences.js?v=94.270';
 import {accidentAgilityML93864,inspectAccidentAgility93864,validateAccidentAgilityStage93864,ACCIDENT_AGILITY_STAGE_FORMAT_93864} from './src/integration/hmk-accident-agility-gate-93864.js';
 import {swimmingLoadContext,swimmingSourceResult,swimmingMinuteEvidence,swimmingMinutePlan,swimmingBreathCapacity,previewSwimmingDanger,prepareSwimmingConsequence,prepareSeriousInjuryAggravation} from './src/integration/hmk-skill-environment-consequences.js?v=94.214-boot1';
 import {asphyxiaDeathCountdown} from './src/rules/ailments.js';
@@ -172,14 +172,14 @@ import {proneMeleeEMLModifier} from './src/integration/melee-position-modifiers.
 import {fatigueEMLModifier} from './src/integration/melee-fatigue.js';
 import {verifiedImpactTA,verifiedMeleeModifiers} from './src/integration/melee-verified-modifiers.js';
 import {assembleMeleeEML} from './src/integration/melee-eml.js';
-import {projectLiveInjuries,projectInjuredMovement,liveMeleeInjuryConsequence} from './src/integration/live-injury-impairment.js';
+import {projectLiveInjuries,projectInjuredMovement,liveMeleeInjuryConsequence} from './src/integration/live-injury-impairment.js?v=94.270';
 import {resolveMeleeAttackGate} from './src/integration/melee-attack-gate.js';
 import {resolveWeaponStrikeImpact} from './src/integration/weapon-strike-impact.js';
 import {specialStrikeFromSnapshot} from './src/integration/special-strike-preview.js';
 import {missingPrintedArmourCatalogEntries} from './src/integration/armour-article-catalog.js';
 import {identifyWornPrintedSuit,resolvePrintedSuitProtection,selectPrintedSuitRigidStatus} from './src/integration/printed-suit-combat.js';
-import {hmkHumanLocationSymbols} from './src/integration/injury-special-hmk.js?v=94.269';
-import {hmkAnimalLocationSymbols} from './src/integration/injury-special-hmk.js?v=94.269';
+import {hmkHumanLocationSymbols} from './src/integration/injury-special-hmk.js?v=94.270';
+import {hmkAnimalLocationSymbols} from './src/integration/injury-special-hmk.js?v=94.270';
 import {verifiedMountedAnimalAnatomy,verifiedMountedShockML,previewVerifiedMountedAnimalTrauma} from './src/integration/hmk-mounted-live-animal-falling.js';
 import {previewStableAnimalAccident93862} from './src/integration/hmk-animal-accident-anatomy-93862.js';
 import {verifiedNoncombatComaCause} from './src/integration/hmk-noncombat-coma-cause-93753.js?v=94.264';
@@ -229,14 +229,14 @@ import {previewExistingArmourArrangement} from './src/integration/hmk-starting-a
 import {projectInventoryRows,inventoryTotals} from './src/integration/hmk-inventory-overview.js?v=94.010';
 import { projectCombatState } from './src/integration/combat-state-projection.js';
 import {resolveLiveCombatArmour} from './src/integration/live-combat-armour.js?v=94.263';
-import {compoundCompatible,injuryFromEffectiveImpact} from './src/rules/injury.js?v=94.269';
+import {compoundCompatible,injuryFromEffectiveImpact} from './src/rules/injury.js?v=94.270';
 import {resolveCombatantLoad,bulkForTest} from './src/integration/combatant-load.js?v=94.012';
 import {resolveGuidedReadiedMove,createGuidedReadiedGropeSession} from './src/integration/hmk-guided-readied-followup.js';
 import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGrope,completeGuidedBackpackGrope} from './src/integration/hmk-guided-item-grope.js';
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateInfectedLimb,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.267';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canAmputateInfectedLimb,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.270';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.269';
+const APP_VERSION='94.270';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1752,6 +1752,14 @@ function refreshCalendarHealingFields(form){
   }
   const patient=character(id);
   const actualWound=patient?persistentStateOf(patient).wounds.find(w=>w.id===woundId):null;
+  if(form.id==='hmk-treatment-form'&&form.closest('.hmk-weather-care')){
+   const untreated=form.elements.namedItem('untreated');
+   const noTreatment=actualWound?.aspect==='frost'&&actualWound.severity==='G'&&!canAmputateFrostWound(actualWound);
+   if(noTreatment)untreated.checked=true;
+   else if(form.dataset.frostNoTreatment==='yes')untreated.checked=false;
+   form.dataset.frostNoTreatment=noTreatment?'yes':'no';
+   untreated.closest('label').hidden=noTreatment;
+  }
   syncCalendarMedicalDerivedRolls(form,patient,actualWound);
   if(form.id==='hmk-grim-shock-form'&&form.closest('.hmk-weather-care')){
    const due=actualWound?.healing?.nextGrimShockDay;
@@ -1829,7 +1837,9 @@ function refreshCalendarHealingFields(form){
      allowAmputation:form.id==='hmk-frost-amputation-form'});
     if(field)field.value=String(plan.daySinceInjury);
     if(summary){summary.textContent=plan.untreated?
-      'Bez ošetření: čas se neposune; rána získá následky neošetřeného Treatment podle HMK.':
+      (form.dataset.frostNoTreatment==='yes'?
+       'Těžká omrzlina v této zóně je Grim Wound. Zápis naplánuje denní Shock bez hodu na ošetření (HMK 178, 180).':
+       'Bez ošetření: čas se neposune; rána získá následky neošetřeného Treatment podle HMK.'):
       'Kalendář automaticky: '+plan.method.toUpperCase()+' · '+plan.durationMinutes+' '+(plan.durationMinutes===1?'minuta':plan.durationMinutes<5?'minuty':'minut')+' · '+
       displayCampaignMinute(plan.startMinute)+' → '+displayCampaignMinute(plan.endMinute)+
       (plan.crossesCalendarDay?' · dokončení až následující den':'')+'. Následující splatné termíny se před zápisem ověří.';
@@ -2027,7 +2037,8 @@ function syncWeatherHealerFields(form){
  const roll=form.elements.namedItem('physicianRoll');
  if(form.id==='hmk-treatment-form'){
   const submit=form.querySelector('button[type="submit"]');
-  if(submit)submit.textContent=untreated?'Zapsat ránu bez ošetření':'Potvrdit Treatment';
+  if(submit)submit.textContent=form.dataset.frostNoTreatment==='yes'?'Zapsat Grim Wound':
+   untreated?'Zapsat ránu bez ošetření':'Potvrdit Treatment';
  }
  if(roll){roll.required=!untreated;roll.disabled=untreated;
    const label=roll.closest('label');if(label)label.hidden=untreated||roll.type==='hidden';
@@ -13552,16 +13563,14 @@ function hmkLongtermHealingPanel(chars,{origin='combat'}={}){
  const runningTreatmentKeys=new Set(weatherCare&&data.campaignClock?
   openConcurrentProcedures(data.campaignClock).map(p=>p.characterId+'::'+p.woundId):[]);
  const treatmentWoundOptions=chars.flatMap(c=>eligibleWounds(c).filter(w=>
-  !w.healed&&!(weatherCare&&w.aspect==='frost'&&w.severity==='G')&&
+  !w.healed&&!(weatherCare&&(canAmputateFrostWound(w)||w.healing?.blockedReason==='grievous-frost-no-treatment'))&&
   !runningTreatmentKeys.has(c.id+'::'+w.id))
   .map(w=>`<option value="${esc(c.id+'::'+w.id)}">${esc(medicalWoundOptionLabel(c,w,woundNumber(c,w)))}</option>`)).join('');
  const woundOptions=chars.flatMap(c=>eligibleWounds(c).filter(w=>!w.healed&&!(weatherCare&&w.aspect==='frost'&&w.severity==='G')).map(w=>`<option value="${esc(c.id+'::'+w.id)}">${esc(medicalWoundOptionLabel(c,w,woundNumber(c,w)))}</option>`)).join('');
  const grimOptions=chars.flatMap(c=>eligibleWounds(c).filter(w=>!w.healed&&w.severity==='G'&&w.healing?.grimWound===true)
   .map(w=>`<option value="${esc(c.id+'::'+w.id)}">${esc(medicalWoundOptionLabel(c,w,woundNumber(c,w)))}</option>`)).join('');
  const infected=chars.flatMap(c=>eligibleWounds(c).filter(w=>!w.healed&&w.healing?.infected).map(w=>({c,w})));
- const isFrostAmputation=w=>!w.healed&&w.severity==='G'&&w.aspect==='frost'&&!w.healing?.treated&&
-  (w.bodyKind===undefined||w.bodyKind==='human')&&
-  ['fa','face','ua','el','fo','ha','th','kn','ca','ft','upper arm','elbow','forearm','hand','thigh','knee','calf','foot'].includes(String(w.location).toLowerCase());
+ const isFrostAmputation=w=>canAmputateFrostWound(w)&&!w.healing?.treated;
  const frostOptions=chars.flatMap(c=>eligibleWounds(c).filter(w=>!runningTreatmentKeys.has(c.id+'::'+w.id)&&
   (isFrostAmputation(w)||weatherCare&&canAmputateInfectedLimb(w)))
   .map(w=>`<option value="${esc(c.id+'::'+w.id)}">${esc(medicalWoundOptionLabel(c,w,woundNumber(c,w)))}${canAmputateInfectedLimb(w)?' · aktivní infekce':''}</option>`)).join('');
@@ -13592,7 +13601,7 @@ function hmkLongtermHealingPanel(chars,{origin='combat'}={}){
  const helpTerm=(label,text)=>`<span class="hc-help-term" tabindex="0" data-hmk-help="${esc(text)}">${label}</span>`;
  const sectionChoice=weatherCare?(weatherCareActiveSection==='auto'?
   (hasFrostAmputation?'frost':
-   chars.some(c=>eligibleWounds(c).some(w=>!w.healed&&!w.healing?.treated&&!(w.aspect==='frost'&&w.severity==='G')))?'treatment':
+   chars.some(c=>eligibleWounds(c).some(w=>!w.healed&&!w.healing?.treated&&!canAmputateFrostWound(w)))?'treatment':
    infected.length?'infection':
    grimOptions?'grim':
    chars.some(c=>eligibleWounds(c).some(w=>!w.healed&&w.healing?.treated))?'healing':
@@ -19939,7 +19948,12 @@ document.addEventListener('submit',event=>{
    if(!Number.isSafeInteger(ability)||ability<=0)throw Error('Nedoložený atribut nebo dovednost');
    const wound=state.wounds.find(w=>w.id===m.woundId),usedArms=isDex&&['sh','ua','el','fo','ha'].includes(wound?.location)&&['left','right'].includes(wound.side)?[wound.side]:null;
    const automatic=m.kind.startsWith('automatic-');
-   const injury=automatic?{impairment:0,ready:true}:projectLiveInjuries({state,round,test,usedArms,timelineId:null});
+   const campaignElapsedMinutesByWound=new Map();
+   for(const physicalWound of state.wounds){
+    const anchor=getCampaignAnchor(clock,'wound',actor.id,physicalWound.id);
+    if(anchor)campaignElapsedMinutesByWound.set(physicalWound.id,clock.minute-anchor.minute);
+   }
+   const injury=automatic?{impairment:0,ready:true}:projectLiveInjuries({state,round,test,usedArms,campaignElapsedMinutesByWound});
    if(!injury.ready)throw Error('Cestovní Injury impairment nelze vyhodnotit: '+injury.reason);
    const rollStr=form.elements.namedItem('roll')?.value||'';
    if(!automatic&&(!/^[0-9]+$/.test(rollStr)||Number(rollStr)<1||Number(rollStr)>100))throw Error('Chybí jediný skutečný d100');
@@ -26307,7 +26321,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
  }
  case 'treatment':case 'healing':case 'infection':case 'grim':{
   const targetWound=s?.wounds?.find(w=>w.id===sourceId);
-  const frostTreatment=kind==='treatment'&&targetWound?.aspect==='frost'&&targetWound.severity==='G';
+  const frostTreatment=kind==='treatment'&&canAmputateFrostWound(targetWound);
   if(hskIsEnvironmentalWound(actor,sourceId)){
    if(!stableMedical&&(view!=='sheet'||activeSheetSection!=='hazards'||selected!==actor.id))openHealthPatient952(actor);
    weatherCareActiveSection=frostTreatment?'frost':kind;syncWeatherCarePanel();
@@ -26503,7 +26517,8 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
   const noHealers=healerPicker instanceof HTMLSelectElement&&
    ![...healerPicker.options].some(o=>o.value&&!o.disabled);
   const careTarget=['treatment','frost-amputation'].includes(kind)?
-   (noHealers?form.elements.namedItem('untreated'):
+   (form.dataset.frostNoTreatment==='yes'?form.querySelector('button[type="submit"]'):
+    noHealers?form.elements.namedItem('untreated'):
     ['healerId','physicianRoll'].map(name=>form.elements.namedItem(name)).find(node=>
      node&&!node.disabled&&!node.closest('[hidden]')&&!String(node.value||'').trim())):null;
   const weatherOnsetTarget=kind==='weather-onset'?(
@@ -30541,8 +30556,10 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
   const environmental=hskIsEnvironmentalWound(c,w.id);
   const shockPending=environmental&&isNoncombatMedicalOrigin(live.shockFollowup?.domain);
   const blood=inlineBlood&&activeNoncombatBleeder966(w,live)?hskWeatherBleedingCarePanel(c.id,w.id):'';
-  const deferred=treatmentWasDeferred(w)&&!(w.aspect==='frost'&&w.severity==='G');
-  const canChoose=inlineBlood&&!upcoming&&environmental&&treatmentReady&&!shockPending&&!combatInitiativeSequence&&
+  const grievousFrost=w.aspect==='frost'&&w.severity==='G';
+  const frostNoTreatment=grievousFrost&&!canAmputateFrostWound(w);
+  const deferred=treatmentWasDeferred(w)&&!grievousFrost;
+  const canChoose=inlineBlood&&!upcoming&&environmental&&!frostNoTreatment&&treatmentReady&&!shockPending&&!combatInitiativeSequence&&
    (!w.healing||w.id===resumeWound||deferred)&&!!data.campaignClock;
   const healers=canChoose?availableWoundTreatmentHealers966(c,w,{includeUnavailable:true}):[];
   const hasHealer=healers.some(h=>!h.unavailable);
@@ -30551,8 +30568,9 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
    <select data-wound-treatment-healer><option value="">Vyberte léčitele…</option>${healers.map(weatherHealerOptionHTML).join('')}</select></label>`:'';
   const labelText=upcoming?'Otevřít průběh ošetření':w.bleeding?'Přejít k zastavení krvácení':
    mayChoose?(hasHealer?'Otevřít Treatment':'Otevřít postup bez dostupného léčitele'):
-   live.extendedShock?'Přejít k Extended Shock Course':'Pokračovat ke zdravotnímu kroku';
-  const action=!deceased&&(upcoming||(!blood&&(!w.healing||w.bleeding||w.healing?.nextHealingDay!=null||w.healing?.infected)))?
+   live.extendedShock?'Přejít k Extended Shock Course':
+   frostNoTreatment&&!w.healing&&treatmentReady?'Otevřít zápis Grim Wound':'Pokračovat ke zdravotnímu kroku';
+  const action=!deceased&&(upcoming||(!blood&&(!w.healing||w.bleeding||w.healing?.nextHealingDay!=null||w.healing?.grimWound||w.healing?.infected)))?
    `<div class="hmk-wound-medical-actions" data-wound-medical-actions><button type="button" data-wound-treatment="${esc(w.id)}">${labelText}</button></div>`:'';
   return `<article class="panel" data-gm-wound-row="${esc(w.id)}"><div class="list-row"><div><b>${esc(label(w))}</b>
    <div class="tiny muted">${esc(items.details.join(' · ')||'Bez dalších doložených termínů')}</div><p data-wound-next-message role="status"></p></div>
@@ -30675,7 +30693,7 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
   !agenda?.due?.some(event=>event.characterId===actor.id&&
    ['grim','healing'].includes(event.kind))&&
   availableWoundTreatmentHealers966(actor,w).some(healer=>healer.id===healerId);
- let kind=frost?'frost-amputation':'treatment',source=w.id;
+ let kind=frost&&canAmputateFrostWound(w)?'frost-amputation':'treatment',source=w.id;
  if(bleed){kind='bleeding';source=bleed.id;}
  else if(state.extendedShock||state.coma?.active){
   const course=available.filter(x=>!x.sourceId&&['extended-shock','coma'].includes(x.kind))
