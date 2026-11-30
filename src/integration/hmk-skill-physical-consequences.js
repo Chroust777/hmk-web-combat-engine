@@ -4,7 +4,7 @@
  */
 import {prepareAnimalSurvivalAccident} from './hmk-skill-animal-survival-539.js?v=94.118';
 import {fateEligibility93866,fateEML93866,fateRoll93866} from './hmk-fate-routine-93866.js';
-import {humanLocation,woundFromFall} from './hmk-mounted-fall-injury-join.js?v=94.204';
+import {humanLocation,woundFromFall} from './hmk-mounted-fall-injury-join.js?v=94.269';
 import {resolveLiveCombatArmour} from './live-combat-armour.js?v=94.263';
 import {resolveCombatantLoad} from './combatant-load.js';
 import {projectLiveInjuries} from './live-injury-impairment.js';

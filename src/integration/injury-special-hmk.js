@@ -7,22 +7,23 @@ import {amputationTestML,resolveAmputation} from '../rules/injury.js';
 import {injuryMishap} from '../rules/injury-effects.js';
 import {moraleEML,moraleResult,combineMoraleState,moraleActionPolicy} from '../rules/morale.js';
 
+// p.167: 0 = no circle, 1 = white, 2 = grey, 3 = black (p.168).
 const LOCATIONS={
  nk:{triangle:20,bleeds:3,zone:'head'},neck:{triangle:20,bleeds:3,zone:'head'},
- ua:{triangle:0,bleeds:0,zone:'arm'},'upper arm':{triangle:0,bleeds:0,zone:'arm'},
- el:{triangle:0,bleeds:0,zone:'arm'},elbow:{triangle:0,bleeds:0,zone:'arm'},
- fo:{triangle:0,bleeds:0,zone:'arm'},forearm:{triangle:0,bleeds:0,zone:'arm'},
+ ua:{triangle:0,bleeds:1,zone:'arm'},'upper arm':{triangle:0,bleeds:1,zone:'arm'},
+ el:{triangle:0,bleeds:1,zone:'arm'},elbow:{triangle:0,bleeds:1,zone:'arm'},
+ fo:{triangle:0,bleeds:1,zone:'arm'},forearm:{triangle:0,bleeds:1,zone:'arm'},
  ha:{triangle:-20,bleeds:0,zone:'arm'},hand:{triangle:-20,bleeds:0,zone:'arm'},
- th:{triangle:20,bleeds:1,zone:'legs'},thigh:{triangle:20,bleeds:1,zone:'legs'},
- kn:{triangle:0,bleeds:0,zone:'legs'},knee:{triangle:0,bleeds:0,zone:'legs'},
- ca:{triangle:0,bleeds:0,zone:'legs'},calf:{triangle:0,bleeds:0,zone:'legs'},
+ th:{triangle:20,bleeds:2,zone:'legs'},thigh:{triangle:20,bleeds:2,zone:'legs'},
+ kn:{triangle:0,bleeds:1,zone:'legs'},knee:{triangle:0,bleeds:1,zone:'legs'},
+ ca:{triangle:0,bleeds:1,zone:'legs'},calf:{triangle:0,bleeds:1,zone:'legs'},
  ft:{triangle:0,bleeds:0,zone:'legs'},foot:{triangle:0,bleeds:0,zone:'legs'},
- sk:{triangle:null,bleeds:0,zone:'head'},skull:{triangle:null,bleeds:0,zone:'head'},
- fa:{triangle:null,bleeds:1,zone:'head'},face:{triangle:null,bleeds:1,zone:'head'},
- sh:{triangle:null,bleeds:1,zone:'arm'},shoulder:{triangle:null,bleeds:1,zone:'arm'},
- tx:{triangle:null,bleeds:1,zone:'torso'},thorax:{triangle:null,bleeds:1,zone:'torso'},
+ sk:{triangle:null,bleeds:1,zone:'head'},skull:{triangle:null,bleeds:1,zone:'head'},
+ fa:{triangle:null,bleeds:2,zone:'head'},face:{triangle:null,bleeds:2,zone:'head'},
+ sh:{triangle:null,bleeds:2,zone:'arm'},shoulder:{triangle:null,bleeds:2,zone:'arm'},
+ tx:{triangle:null,bleeds:2,zone:'torso'},thorax:{triangle:null,bleeds:2,zone:'torso'},
  ab:{triangle:null,bleeds:3,zone:'torso'},abdomen:{triangle:null,bleeds:3,zone:'torso'},
- pv:{triangle:null,bleeds:1,zone:'torso'},pelvis:{triangle:null,bleeds:1,zone:'torso'},
+ pv:{triangle:null,bleeds:2,zone:'torso'},pelvis:{triangle:null,bleeds:2,zone:'torso'},
  area:{triangle:null,bleeds:0,zone:'head'}
 };
 // Printed p355, animal Body Location tables B and C. Bleeder circles and
