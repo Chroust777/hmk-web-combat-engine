@@ -1,3 +1,4 @@
+import {isSevereThermalAreaWound,grimWoundDueDay} from '../rules/healing.js?v=94.273';
 import {deceasedCalendarActors} from './hmk-calendar-deceased.js';
 import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.262';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,projectLegacyFireShock} from './hmk-medical-origin.js?v=94.262';
@@ -9,7 +10,7 @@ import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentPr
  * unsupported Kèthîran month/calendar names or real-world timezone.
  */
 import {validateCalendarPlans,nextGMBlockingEvent,assertCalendarPlansAppendOnly} from './hmk-calendar-planner.js?v=94.140';
-import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.272';
+import {automaticHMKFollowups} from './hmk-calendar-automatic-followups.js?v=94.273';
 import {calendarMoraleProjection} from './hmk-calendar-morale-93891.js';
 import {projectedCalendarJournal} from './hmk-calendar-campaign-lifecycle.js';
 import {automaticAilmentOnset} from './hmk-calendar-automatic-onsets.js';
@@ -304,8 +305,15 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
      'Nekonzistentní historický Combat State: GM musí doložit vyléčení infekce; neodhadovat d100 ani datum');
     continue;
    }
+   const severeArea=isSevereThermalAreaWound(w);
+   if((h?.grimWound||severeArea)&&w.severity==='G'){
+    const dueDay=grimWoundDueDay(w);
+    if(!validDueDay(dueDay))unresolved(w,'grim','Grim Wound bez platného denního Shock termínu',
+     'Doložte poslední Grim Shock a jeho další pravidlový den; automatický d100 se nevytváří');
+    else add(c,'grim','Grim Wound Shock (denně)',dueDay,w.id);
+   }
    if(!h)continue;
-   if(!h.treated&&!h.infected){
+   if(!h.treated&&!h.infected&&!severeArea){
     unresolved(w,'treatment','Rána má neúplný záznam Treatment / Untreated',
      'GM musí dokončit rozhodnutí o ošetření v původní zdravotní evidenci; záznam nesmí z kalendáře zmizet');
     continue;
@@ -316,20 +324,16 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
       'Doložte aktuální Infection HR a termín denního Course v původní zdravotní evidenci; čas nelze bezpečně posunout');
     }else add(c,'infection','Infection Course (denně)',h.nextInfectionDay,w.id);
    }
-   if(h.grimWound&&w.severity==='G'){
-    if(!validDueDay(h.nextGrimShockDay))unresolved(w,'grim','Grim Wound bez platného denního Shock termínu',
-     'Doložte poslední Grim Shock a jeho další pravidlový den; automatický d100 se nevytváří');
-    else add(c,'grim','Grim Wound Shock (denně)',h.nextGrimShockDay,w.id);
-   }
-   if(h.treated&&h.noMundaneHealing){
+   if(severeArea||h.treated&&h.noMundaneHealing){
     // Horse fractures and other explicitly blocked mundane recovery are NOT
     // silently assigned healing rolls, nor do they permanently block the
     // unrelated campaign clock. Show a non-dice status for the GM.
     suspended.push({characterId:c.id,name:c.name,kind:'healing-blocked',woundId:w.id,
      description:'Běžné Healing Rolls nejsou pro tuto ránu dostupné',
-     reason:'Doložené omezení Healing Rate; rozhodnutí o zvláštním způsobu léčení vyžaduje GM (HMK str.354).'});
+     reason:severeArea?'Plošné G4/G5 poranění vyžaduje zvláštní způsob hojení (HMK str.179).':
+      'Doložené omezení Healing Rate; rozhodnutí o zvláštním způsobu léčení vyžaduje GM.'});
    }
-   if(h.treated&&!h.noMundaneHealing){
+   if(h.treated&&!h.noMundaneHealing&&!severeArea){
     if(blocked){
      // Infection (HMK p.181) freezes every injury-healing schedule. The
      // stale pre-infection due day is NOT a new roll and must not block

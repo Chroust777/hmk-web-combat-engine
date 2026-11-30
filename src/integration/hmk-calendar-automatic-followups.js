@@ -1,3 +1,4 @@
+import {isSevereThermalAreaWound} from '../rules/healing.js?v=94.273';
 import {isUnusableBrewingSV} from './hmk-skill-crafts-600.js?v=94.224';
 import {conspiracyNextStep} from './hmk-social-routines.js?v=94.214';
 import {mediumConflictStep,mediumConflictTurns} from './hmk-medium-conflict-turns.js?v=94.199';
@@ -133,7 +134,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   // the wound's creation minute otherwise deadlocks the calendar before
   // the Shock Reroll can ever be performed. Keep the wound and its pending
   // treatment visible as a nonblocking suspension, never fake a treatment.
-  const untreated=(s?.wounds??[]).filter(w=>!w.healed&&!w.healing);
+  const untreated=(s?.wounds??[]).filter(w=>!w.healed&&(!w.healing||isSevereThermalAreaWound(w)&&w.healing.treated===false));
   const pendingBlood=(s?.wounds??[]).some(w=>w.bleeding&&!w.healed);
   const pendingShock=!!s?.extendedShock ||
    (!!s?.shockFollowup&&['INC','UNC'].includes(s.shock));

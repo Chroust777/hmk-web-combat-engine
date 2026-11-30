@@ -7,11 +7,11 @@ import {bleedingEligibleForInjury,compoundCompatible,compoundInjury,severityFrom
 import {TREATMENT_ROLL_TABLE,treatmentContract,canPerformTreatment,resolveTreatmentTable,treatmentRollEMLFromInjury,
  healingBase,resolveInjuryHealingRoll,healingFailureIsCritical,healingStageZoneEffect,
  severityFromInjuryLevel,permanentHealingImpairment,infectionInitialHR,infectionCourseEML,
- resolveInfectionCourse,infectionWeaknessFatigue,resolveBloodLossHealing} from '../rules/healing.js';
+ resolveInfectionCourse,infectionWeaknessFatigue,resolveBloodLossHealing,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay} from '../rules/healing.js?v=94.273';
 import {validateCombatState,initialCombatState} from './persistent-combat-state.js';
 import {hmkHumanLocationSymbols,hmkAmputationAssessment,hmkInjuryMishaps} from './injury-special-hmk.js';
 import {calculateShockState,applyShockState,SHOCK_STATE} from '../rules/shock.js';
-import {treatmentDurationMinutes} from '../rules/healing.js';
+import {treatmentDurationMinutes} from '../rules/healing.js?v=94.273';
 import {curativeHealingEvidence} from './hmk-herbal-healing-bridge.js?v=94.031';
 import {medicalOriginOfWound,isNoncombatMedicalOrigin,MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.113';
 const int=(x,lo=0,hi=999999)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
@@ -77,6 +77,8 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
  physicianRoll=null,dexSecondaryModifier=0,veterinaryModifier=null,available=[],untreated=false,area=false,broadhead=false,procedureTime=null,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
  area=area||w.location==='area';
+ const severeArea=isSevereThermalAreaWound(w);
+ const firstGrimDay=severeArea?grimWoundDueDay(w):Math.max(1,daySinceInjury+1);
  requireRule(gmConfirmed===true,'GM musí potvrdit podmínky léčení');
  requireRule(!s.wounds.some(x=>x.bleeding)&&!s.extendedShock,'HMK str.180: nejprve musí skončit veškeré krvácení a Extended Shock');
  requireRule(!w.healing?.infected,'Nejdříve je nutné vyřešit aktivní infekci');
@@ -90,6 +92,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   requireRule(int(physicianIndex,0,20)&&int(physicianML,0,200)&&int(physicianRoll,1,100),'Chybí Physician Index / ML nebo skutečný d100');
   requireRule(int(dexSecondaryModifier,-100,100),'Neplatný DEX Secondary Modifier');
   const previous=w.healing?.treatments??[];
+  requireRule(!isThermalAreaWound(w)||!previous.length,'Plošné Fire/Frost poranění má jediný Treatment Roll (HMK str.179).');
   requireRule(previous.length===0||physicianIndex>Math.max(...previous.map(x=>x.physicianIndex)),'Následující léčitel musí mít vyšší Physician Index');
   requireRule(veterinaryModifier===null||(['animal','horse'].includes(w.bodyKind)&&int(veterinaryModifier,-10,100)),
    'Veterinární modifikátor vyžaduje zvířecí ránu a doložený Animalcraft léčitele');
@@ -130,10 +133,10 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   else {
    const prior=w.healing??{};
    w.healing={...prior,treated:true,treatments,healingRate:Math.max(1,correctedMountedHealingRate(w,treatment.result.healingRate).rate-(w.aggravationUntreatedReduction??0)),
-    noMundaneHealing:correctedMountedHealingRate(w,treatment.result.healingRate).blocked,
+    noMundaneHealing:severeArea||correctedMountedHealingRate(w,treatment.result.healingRate).blocked,
     infectionPossible:!!treatment.result.infectionPossible,permanentEligible:!!treatment.result.permanentImpairmentEligible,
-    cauterised:prior.cauterised??w.cauterised??false,area,grimWound:!!treatment.grimWound,nextGrimShockDay:treatment.grimWound?Math.max(1,daySinceInjury+1):null,
-    nextHealingDay:Math.floor(daySinceInjury/5)*5+5,healedDay:null};
+    cauterised:prior.cauterised??w.cauterised??false,area,grimWound:!!treatment.grimWound,nextGrimShockDay:treatment.grimWound?firstGrimDay:null,
+    nextHealingDay:severeArea?null:Math.floor(daySinceInjury/5)*5+5,healedDay:null};
    if((treatment.result.bleeding||surgeryBleeder)&&!w.bleeding){w.bleeding=true;w.nextAdvanceRound=round+60;}
   }
   // Extraction is complete regardless of Physician SL (HMK p178).
@@ -153,7 +156,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
    'Frost G bez amputace vyžaduje skutečnou neošetřenou anatomickou ránu');
   const amputationDeferred=canAmputateFrostWound(w);
   w.healing={...(w.healing??{}),treated:true,untreated:true,noMundaneHealing:true,
-   grimWound:true,nextGrimShockDay:Math.max(1,daySinceInjury+1),
+   area,grimWound:true,nextGrimShockDay:firstGrimDay,
    nextHealingDay:null,healingRate:null,blockedReason:amputationDeferred?'grievous-frost-amputation-deferred':'grievous-frost-no-treatment'};
   track(s,{eventId,round,type:amputationDeferred?'frost-amputation-deferred':'frost-grim-untreatable',details:{woundId,
    daySinceInjury,location:w.location,source:'HMK pp178,180; no actual treatment'}});
@@ -164,9 +167,9 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
  const result=resolveTreatmentTable({aspect,injuryLevel:w.level,untreated:true,physicianIndex:0,broadhead,area});
  if(result.result.kind==='edge-injury')throw Error('Neošetřená frost amputace potřebuje samostatné potvrzení následného Edge zranění');
  w.healing={treated:true,untreated:true,treatments:[],healingRate:Math.max(1,correctedMountedHealingRate(w,result.result.healingRate).rate-(w.aggravationUntreatedReduction??0)),
-  noMundaneHealing:correctedMountedHealingRate(w,result.result.healingRate).blocked,
+  noMundaneHealing:severeArea||correctedMountedHealingRate(w,result.result.healingRate).blocked,
   infectionPossible:!!result.result.infectionPossible,permanentEligible:!!result.result.permanentImpairmentEligible,
-  grimWound:result.grimWound,nextGrimShockDay:result.grimWound?Math.max(1,daySinceInjury+1):null,area, nextHealingDay:Math.floor(daySinceInjury/5)*5+5,
+  grimWound:result.grimWound,nextGrimShockDay:result.grimWound?firstGrimDay:null,area, nextHealingDay:severeArea?null:Math.floor(daySinceInjury/5)*5+5,
   cauterised:w.cauterised??false,infectionWeakness:0};
  // Untreated injuries inherit ALL CF table characteristics (HMK p180),
  // not just HR/infection. A CF cell with a bleeder enters the original
@@ -188,6 +191,8 @@ export function injuryArcaneHealingRate(w){
 }
 export function applyConfirmedInjuryHealing({state,round,eventId,woundId,daySinceInjury,endurance,will,roll,herbalContext=null,historicalEvidence=null,arcaneFreeRoll=false,arcaneBonus=0,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId),h=w.healing??{};verifyWoundDay(s,woundId,daySinceInjury);
+ const severeArea=isSevereThermalAreaWound(w);
+ requireRule(arcaneFreeRoll||!severeArea,'Plošná rána G4/G5 vyžaduje zvláštní způsob hojení (HMK str.179).');
  const hr=arcaneFreeRoll?injuryArcaneHealingRate(w):h.healingRate;
  requireRule(gmConfirmed===true&&(arcaneFreeRoll||h.treated)&&int(hr,1,6),
   arcaneFreeRoll?'Rána nemá doloženou Healing Rate':'Rána nemá potvrzenou léčbu ani Healing Rate');
@@ -222,7 +227,12 @@ export function applyConfirmedInjuryHealing({state,round,eventId,woundId,daySinc
  else if(!result.arcaneFailureIgnored){
   w.level=result.injuryLevel;w.severity=severityFromInjuryLevel(w.level);
   // HMK p180: daily Grim Shock ends as soon as this wound is no longer Grievous.
-  if(w.severity!=='G'){h.grimWound=false;h.nextGrimShockDay=null;}
+  if(w.severity!=='G'){
+   h.grimWound=false;h.nextGrimShockDay=null;
+   if(severeArea&&h.treated){
+    h.noMundaneHealing=false;h.nextHealingDay=daySinceInjury+5;
+   }
+  }
   if(originalSeverity!=='M'&&w.severity==='M'&&h.daysToMinor==null)h.daysToMinor=daySinceInjury;
  }
  if(!result.arcaneFailureIgnored)accruePermanentImpairment(w,daySinceInjury);
@@ -325,8 +335,13 @@ export function applyConfirmedBloodLossHealing({state,round,eventId,daySinceBloo
 /** Grim G/CF wound: daily Location Shock Roll until no longer G or CF-treated (p180). */
 export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySinceInjury,locationShock,shockML,roll,originMinute=null,historicalEvidence=null,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
- requireRule(gmConfirmed===true&&w.severity==='G'&&w.healing?.grimWound===true,'Rána není aktivní Grim Wound (G/CF-treatment)');
- const due=w.healing.nextGrimShockDay??Math.max(1,(w.healing.treatments?.at(-1)?.day??0)+1);
+ const severeArea=isSevereThermalAreaWound(w);
+ requireRule(gmConfirmed===true&&w.severity==='G'&&(w.healing?.grimWound===true||severeArea),'Rána není aktivní Grim Wound');
+ if(severeArea){
+  requireRule(locationShock===6,'Plošná rána má Location Shock 6 (HMK str.171).');
+  w.healing={treated:false,...w.healing,area:true,grimWound:true,noMundaneHealing:true,nextHealingDay:null};
+ }
+ const due=grimWoundDueDay(w)??Math.max(1,(w.healing.treatments?.at(-1)?.day??0)+1);
  requireRule(daySinceInjury===due,'Denní Grim Wound Shock je splatný den '+due);
  requireRule(!s.events.some(e=>e.type==='grim-wound-shock'&&e.details?.woundId===woundId&&e.details?.daySinceInjury===due),
   'Grim Shock pro tento termín již byl zapsán');

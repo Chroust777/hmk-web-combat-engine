@@ -1,3 +1,4 @@
+import {isSevereThermalAreaWound} from '../rules/healing.js?v=94.273';
 /** HMK 1.2 pp.177–186: read-only character health projection.
  * No derived deadline is ever treated as an authoritative course roll.
  * Calendar minutes and validated original medical episodes are the only
@@ -84,15 +85,16 @@ export function projectChronicleHealth_558({actorId,state,now=null,campaignId=nu
   const side={l:'L',left:'L',r:'R',right:'R'}[String(w.side).toLowerCase()];
   const name=[w.location||w.loc||'neznámá lokace',side,w.severity&&w.level?w.severity+w.level:null].filter(Boolean).join(' ');
   const woundRow=(...fields)=>({...item(w.id,...fields),woundId:w.id});
-  const h=w.healing;
+  const area=isSevereThermalAreaWound(w);
+  const h=w.healing??(area?{}:null);
   if(!h){rows.push(woundRow('Rána · '+name,'Bez ošetření',
     w.bleeding?'krvácení':'léčba nepotvrzena','Termín dalšího hojení neověřen',
     'Nejprve dokončit původní Treatment a případné zastavení krvácení.',false));continue;}
   const infected=!!h.infected;
-  const healing=h.treated&&!h.noMundaneHealing&&!infected;
+  const healing=h.treated&&!h.noMundaneHealing&&!area&&!infected;
   const kind=infected?'infection':healing?'healing':null;
   const suspended=healing&&s.wounds.some(w=>!w.healed&&w.healing?.infected);
-  const status=infected?'aktivní infekce':h.noMundaneHealing?'běžné hojení nedostupné':
+  const status=infected?'aktivní infekce':(h.noMundaneHealing||area)?'běžné hojení nedostupné':
    h.treated?'ošetřená rána':'čeká na ošetření';
   const stateHR=infected?('Infection HR'+(integer(h.infectionHR)?h.infectionHR:'?')):
    healing&&integer(h.healingRate)?'Healing HR'+h.healingRate:'HR neurčeno';
@@ -102,7 +104,7 @@ export function projectChronicleHealth_558({actorId,state,now=null,campaignId=nu
     'Termín nedoložen nebo běžné léčení pozastaveno',
    infected?'Infekce pozastavuje Healing Rolls všech ran (HMK str. 181).':
     'Přesný čas úplného uzdravení nelze bez dalších skutečných hodů určit.',!!kind));
-  if(h.grimWound&&w.severity==='G')rows.push(item(w.id+':grim','Grim Wound · '+name,'Shock',
+  if((h.grimWound||area)&&w.severity==='G')rows.push(item(w.id+':grim','Grim Wound · '+name,'Shock',
    'samostatná denní kontrola',dueDescriptor(agenda,'grim',actorId,gmTime,displayMinute,null,w.id),
    'Současná infekce neruší povinnost denního Grim Shock.',false));
  }
