@@ -28,7 +28,7 @@ import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-con
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
 import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.257';
-import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
+import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js?v=94.258';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js?v=94.256';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
 import {assertFiniteState93897} from './src/integration/hmk-finite-state-93897.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.257';
+const APP_VERSION='94.258';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1130,13 +1130,13 @@ function installCalendarDiceControls(form,kind,sourceId,actorId){
  for(const [name,permitted] of Object.entries(allowed)){
   const inputs=[...form.querySelectorAll('input[type="number"]')].filter(el=>el.name===name);
   inputs.forEach((input,occurrence)=>{
-   if(input.disabled||input.closest('[hidden]')||input.closest('.hc-calendar-recovery-die'))return;
+   if(input.disabled||input.closest('[hidden],.hc-calendar-recovery-die,[data-hmk-confirmed-dice-row]'))return;
    const maximum=Number(input.max);
    const faces=Array.isArray(permitted)?(permitted.includes(maximum)?maximum:null):permitted;
    if(!faces)return;
    // Re-entering the same form should never accumulate duplicate dice buttons.
    const old=input.nextElementSibling;
-   if(old?.dataset?.hmkCalendarAutoDie==='true'||old?.dataset?.hmkGeneralAutoDie==='true')old.remove();
+   if(old?.matches('button[data-hmk-calendar-auto-die],button[data-hmk-general-auto-die],button.hmk-simple-auto-93915'))old.remove();
    input.addEventListener('input',()=>witnessed.delete(input));
    const b=document.createElement('button');b.type='button';b.className='hc-small';
    b.dataset.hmkCalendarAutoDie='true';
@@ -14906,6 +14906,7 @@ function enhanceHMKDiceFields(){
  const app=document.getElementById('app');if(!app)return;
  const legal=new Set([4,6,8,10,12,20,30,100]);
  for(const input of app.querySelectorAll('form input[type="number"]')){
+  if(input.closest('[data-hmk-confirmed-dice-row]'))continue;
   if(input.closest('form[data-hmk-medium-shade],form[data-hmk-medium-invocation],form[data-hmk-view-cast],form[data-hmk-view-round],form[data-hmk-ambient-energy],form[data-hmk-ivashu-attempt],form[data-hmk-ivashu-arrival],form[data-hmk-ivashu-control],form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-episode-encounter-gm-93902],form[data-skill-weather-skin],form[data-climbing-fall-form],.hmk-special-stage-93917')||input.nextElementSibling?.dataset?.hmkGeneralAutoDie==='true'||(input.disabled&&!input.dataset.hmkDiceWhenEnabled)||input.readOnly||input.closest('#campaign-expedition-form')||input.closest('.hc-calendar-recovery-die')||input.closest('[data-episode-medical-rolls]'))continue;
   const label=input.closest('label');if(!label)continue;
   if(label.querySelector('[data-episode-die],[data-hmk-skill-auto-die-93916]'))continue; // A dedicated episode dX generator is already present.
@@ -14914,7 +14915,7 @@ function enhanceHMKDiceFields(){
   const sibling=label.nextElementSibling;
   // A dedicated generator can be a sibling of the label OR inside the label;
   // never duplicate it or replace its existing provenance behavior.
-  if(label.querySelector('button[data-hmk-general-auto-die],button[data-hmk-recovery-generate],button[data-hmk-calendar-auto-die],button[data-hmk-creation-roll],button[data-hmk-creation-die],button[data-episode-medical-die]'))continue;
+  if(label.querySelector('button[data-hmk-general-auto-die],button[data-hmk-recovery-generate],button[data-hmk-calendar-auto-die],button.hmk-simple-auto-93915,button[data-hmk-creation-roll],button[data-hmk-creation-die],button[data-episode-medical-die]'))continue;
   if(sibling?.tagName==='BUTTON'&&([...sibling.attributes].some(a=>a.name.startsWith('data-')&&/roll|die|dice|generate/i.test(a.name))||/⚄|generovat|hodit/i.test(sibling.textContent||'')))continue;
   const raw=label.textContent||'';
   const match=raw.match(/(?:^|[^a-zA-Z0-9])d(4|6|8|10|12|20|30|100)(?![0-9])/i);
