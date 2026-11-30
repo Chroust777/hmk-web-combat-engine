@@ -6,7 +6,7 @@ import {PRINTED_ARMOUR_ARTICLES_P118} from '../rules/armour-articles-printed.js'
 import {equipmentUnusable} from './hmk-equipment-serviceability.js';
 import {locationArmourValue} from '../rules/armour-options.js';
 import {HMK_BODY_LOCATIONS} from './armour-coverage-readiness.js';
-import {resolveCustomArmour} from './armour-custom-combat.js?v=94.012';
+import {resolveCustomArmour} from './armour-custom-combat.js?v=94.263';
 const acidArmourDamage=(item,loc)=>{
  const map=item?.acidAVDamageByLocation;
  if(map===undefined)return 0;

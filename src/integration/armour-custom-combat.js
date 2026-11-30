@@ -43,13 +43,17 @@ export function resolveCustomArmour({pieces,location,aspect,direction,layerOptio
  // location in any orientation contributes its F-aspect to Area AV (HMK 133).
  // The combat path remains strict and still demands witnessed foe context.
  const areaHazard=directionalContext.areaHazard===true;
+ // For a discrete accident, match the witnessed direction to coverage.
+ // The p.118 multiple-foe roll only applies when foes are present.
+ const environmentalImpact=directionalContext.environmentalImpact===true;
+ const checksFoes=!areaHazard&&!environmentalImpact;
  const suppliedOpponents=directionalContext.opponents;
- if(!areaHazard&&directional.length && !Number.isSafeInteger(suppliedOpponents))
+ if(checksFoes&&directional.length&&!Number.isSafeInteger(suppliedOpponents))
   return fail('HMK p118: number of threatening foes is required for directional armour');
- const opponents=areaHazard?null:(suppliedOpponents??1);
+ const opponents=checksFoes?(suppliedOpponents??1):null;
  const d10=directionalContext.d10??null;
- if(!areaHazard&&(!Number.isSafeInteger(opponents)||opponents<1||opponents>999))return fail('Invalid count of threatening foes');
- if(!areaHazard&&opponents>1&&directional.length&&(!Number.isSafeInteger(d10)||d10<1||d10>10))return fail('HMK p118 directional d10 (1–10) required against multiple foes');
+ if(checksFoes&&(!Number.isSafeInteger(opponents)||opponents<1||opponents>999))return fail('Invalid count of threatening foes');
+ if(opponents>1&&directional.length&&(!Number.isSafeInteger(d10)||d10<1||d10>10))return fail('HMK p118 directional d10 (1–10) required against multiple foes');
  const covered=candidates.filter(a=>{
   if(areaHazard)return true; // environmental F protection has no foe direction
   const marker=a.coverageMarkers[location];

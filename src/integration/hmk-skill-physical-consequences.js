@@ -5,7 +5,7 @@
 import {prepareAnimalSurvivalAccident} from './hmk-skill-animal-survival-539.js?v=94.118';
 import {fateEligibility93866,fateEML93866,fateRoll93866} from './hmk-fate-routine-93866.js';
 import {humanLocation,woundFromFall} from './hmk-mounted-fall-injury-join.js?v=94.204';
-import {resolveLiveCombatArmour} from './live-combat-armour.js';
+import {resolveLiveCombatArmour} from './live-combat-armour.js?v=94.263';
 import {resolveCombatantLoad} from './combatant-load.js';
 import {projectLiveInjuries} from './live-injury-impairment.js';
 import {combatFatigueTotals,validateCombatState} from './persistent-combat-state.js?v=94.204';
@@ -21,6 +21,10 @@ const mastery=(actor,name)=>{
  must(a.length===1&&Number.isSafeInteger(a[0].ml)&&a[0].ml>0,`Není doloženo ML ${name} cílové postavy`);
  return a[0].ml;
 };
+export function resolveSkillPhysicalImpactArmour({inventory,targetId,location,aspect,direction}){
+ return resolveLiveCombatArmour({inventory,targetId,location,aspect,direction,
+  directionalContext:{environmentalImpact:true}});
+}
 export function prepareSkillPhysicalInjury({kind,actor,inventory,state,sourceId,round=1,gmConfirmed=false,
  impactDie,zoneD10,locationD10,direction='front',shockD100=null,compoundD10=null,
  hazardD10=null,agilityD100=null,randomVictimConfirmed=false,autoDieValues={},originMinute=null,fateShockProof=null,fateAgilityProof=null}={}){
@@ -83,7 +87,7 @@ export function prepareSkillPhysicalInjury({kind,actor,inventory,state,sourceId,
  const load=resolveCombatantLoad({character:actor,inventory});
  must(load.ready&&load.encReady&&load.bulkReady,'Ochrana zbroje není potvrzena: opravte vrstvení');
  const loc=humanLocation(zoneD10,locationD10),aspect=kind==='fishing-cf'?'e':'b';
- const armour=resolveLiveCombatArmour({inventory,targetId:actor.id,location:loc.location,aspect,direction,mode:'auto',rigidStatus:'unknown'});
+ const armour=resolveSkillPhysicalImpactArmour({inventory,targetId:actor.id,location:loc.location,aspect,direction});
  must(armour.ready,'Neznámá skutečná ochrana zbroje pro '+loc.location+': '+(armour.reason||'neověřeno'));
  const impact=impactDie+(kind==='survival-accident'?4+(sl==='CF'?5:0):0);
  const dice=rollProof(...(kind==='survival-accident'?[dieEvidence('hazardD10',10,hazardD10),dieEvidence('agilityD100',100,agilityD100)]:[]),
