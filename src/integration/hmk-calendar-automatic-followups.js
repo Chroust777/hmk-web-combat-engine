@@ -13,7 +13,7 @@ import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.204';
 import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.214-boot1';
-import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js?v=94.254';
+import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js?v=94.255';
 import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.205';
 import {projectedVerifiedMalnutritionHealingMinute} from './hmk-nutrition-days.js';
 import {MILLING_PROJECTS,writingProjectState} from './hmk-skill-timed-work-591.js?v=94.018';

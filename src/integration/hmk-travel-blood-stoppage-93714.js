@@ -8,7 +8,7 @@ import {bloodStoppageResult,bloodLossAdvanceTransition,multipleBleederStaunchMod
 import {SHOCK_STATE,resolveShockReroll,resolveStunnedRecovery} from '../rules/shock.js';
 import {combatFatigueTotals,validateCombatState,initialCombatState} from './persistent-combat-state.js';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js';
-import {weatherPhysicianCandidates} from './hmk-weather-healer.js';
+import {weatherPhysicianCandidates} from './hmk-weather-healer.js?v=94.255';
 import {herbPotionEffectAt} from './hmk-herbal-administration.js';
 const check=(ok,message)=>{if(!ok)throw Error(message)};
 const integer=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b;
@@ -167,7 +167,7 @@ export function travelBloodStoppageEML({clock,state,patient,healer,party,wound:w
   const medical=actor.id===patient.id?state:actor.hmk?.healthState;
   for(const e of medical?.events??[]){
    if(e.type!=='travel-blood-stoppage-start'||e.details?.healerId!==h.id||
-     e.details?.dueMinute!==clock.minute||e.details?.campaignId!==campaignId(clock))continue;
+     e.details?.dueMinute!==plan.dueMinute||e.details?.campaignId!==campaignId(clock))continue;
    claims.add(actor.id+'::'+e.details.woundId);
   }
  }
@@ -180,15 +180,25 @@ export function travelBloodStoppageEML({clock,state,patient,healer,party,wound:w
  check(integer(repeat,0,10),'Neplatný Staunch bonus');
  return h.ml-fatigue+bonus+repeat+multipleBleederStaunchModifier(simultaneous);
 }
-/** At the exact deadline resolve either the attested 5-minute treatment or
- * an untreated five-minute Blood Loss. Physical d100 are NEVER generated. */
+/** Resolve one scheduled period. An explicitly acknowledged overdue period
+ * keeps its original end time and records the actual time of entry separately. */
 export function completeTravelBleedingInterval({clock,state,patient,healer=null,party=[],
- woundId,mode,physicianRoll=null,strengthRoll=null,journal=[],eventId,gmConfirmed=false}={}){
+ woundId,mode,physicianRoll=null,strengthRoll=null,journal=[],eventId,gmConfirmed=false,confirmOverdue=false}={}){
  check(gmConfirmed===true,'GM musí potvrdit skutečné hody v termínu');
  check(patient?.id&&clock,'Chybí pacient nebo Kalendář');
  const w=sourceWound(state,woundId),term=travelBleedingTerm({clock,actorId:patient.id,wound:w,state});
- check(clock.minute===term.dueMinute,
-  'Blood Loss / Blood Stoppage lze vyhodnotit jen v přesné splatné minutě');
+ check(clock.minute>=term.dueMinute,
+  'Blood Loss / Blood Stoppage ještě není splatný');
+ if(clock.minute>term.dueMinute){
+  check(confirmOverdue===true,'Potvrďte zápis hodů ke zmeškanému intervalu');
+  for(const prior of state.wounds){
+   if(prior.id===woundId||!prior.bleeding||prior.healed||
+      !isNoncombatMedicalOrigin(medicalOriginOfWound(prior,state.events)))continue;
+   const pending=travelBleedingTerm({clock,actorId:patient.id,wound:prior,state});
+   check(pending.dueMinute>=term.dueMinute,'Nejprve vyřiďte starší krvácení této postavy');
+  }
+ }
+ const nextDueMinute=term.dueMinute+5;
  check(['stoppage','loss'].includes(mode),'Neplatná zdravotní akce');
  check((mode==='stoppage')===!!term.plan,
   'Blood Stoppage vyžaduje předem potvrzené pětiminutové ošetření; bez něj se provede pouze Blood Loss');
@@ -207,7 +217,7 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
   'Po CF/F/S (nebo bez ošetření) je nutný právě jeden Blood Loss d100; po CS žádný');
  let bloodSL=null,gainedBP=0;
  if(requiresLoss){
-  ensureNoIgnoredCoagulant(journal,campaignId(clock),clock.minute,patient.id,woundId);
+  ensureNoIgnoredCoagulant(journal,campaignId(clock),term.dueMinute,patient.id,woundId);
   bloodSL=slName(successLevel(strengthRoll,bloodML(patient)));
   const result=bloodLossAdvanceTransition({bloodLoss:s.bloodLoss,sl:SL[bloodSL],
    currentShockState:SHOCK_STATE[s.shock]});
@@ -240,7 +250,7 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
  const stopped=!!stop?.stopped||s.shock==='KIA';
  if(stopped){target.bleeding=false;target.nextAdvanceRound=null;target.staunchBonus=0;}
  else target.staunchBonus=stop?.nextStaunchBonus??0;
- target.travelBlood={campaignId:campaignId(clock),nextDueMinute:clock.minute+5,plan:null};
+ target.travelBlood={campaignId:campaignId(clock),nextDueMinute,plan:null};
  if(stopped&&s.bloodShockPending&&s.shock!=='KIA'&&!s.wounds.some(x=>x.bleeding)){
   s.bloodShockPending=false;
   // Existing Extended Shock already owns recovery per HMK 179. The printed
@@ -255,9 +265,9 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
   {woundId,healerId,method:term.plan?.method??null,physicianRoll,
    physicianSL,physicianEML:eml,strengthRoll,bloodSL,gainedBP,totalBP:s.bloodLoss.bp,
    shock:s.shock,stopped,periodStartMinute:term.dueMinute-5,
-   periodEndMinute:term.dueMinute,nextDueMinute:stopped?null:clock.minute+5});
+   periodEndMinute:term.dueMinute,nextDueMinute:stopped?null:nextDueMinute});
  return {state:s,stopped,dead:s.shock==='KIA',gainedBP,bp:s.bloodLoss.bp,
-  shock:s.shock,physicianSL,bloodSL,nextDueMinute:stopped?null:clock.minute+5};
+  shock:s.shock,physicianSL,bloodSL,dueMinute:term.dueMinute,nextDueMinute:stopped?null:nextDueMinute};
 }
 
 /** The immediate reroll after ALL bleeders stop is NOT the ten-minute UNC
