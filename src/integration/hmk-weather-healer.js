@@ -37,7 +37,7 @@ export function weatherPhysicianCandidates({patient,wound,party=[],requireHigher
   // a positive Animalcraft Secondary Modifier from this healer.
   const animalcraft=patient.hmk?.verifiedMountedBreed?masteries.find(x=>x.name.toLowerCase()==='animalcraft'):null;
   const veterinaryModifier=patient.hmk?.verifiedMountedBreed?
-   -10+Math.max(0,secondaryModifier(animalcraft?.ml??0)):null;
+   Math.min(0,-10+Math.max(0,secondaryModifier(animalcraft?.ml??0))):null;
   return [{id:actor.id,name:actor.name,ml:mastery.ml,index,dexSecondary,self,veterinaryModifier}];
  });
 }

@@ -9,7 +9,7 @@ import {SHOCK_STATE,resolveShockReroll,resolveStunnedRecovery} from '../rules/sh
 import {combatFatigueTotals,validateCombatState,initialCombatState} from './persistent-combat-state.js';
 import {medicalOriginOfWound,calendarBloodShockCause,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.264';
 import {verifiedNoncombatComaCause} from './hmk-noncombat-coma-cause-93753.js?v=94.264';
-import {weatherPhysicianCandidates} from './hmk-weather-healer.js?v=94.257';
+import {weatherPhysicianCandidates} from './hmk-weather-healer.js?v=94.268';
 import {herbPotionEffectAt} from './hmk-herbal-administration.js';
 const check=(ok,message)=>{if(!ok)throw Error(message)};
 const integer=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b;
@@ -181,7 +181,7 @@ export function travelBloodStoppageEML({clock,state,patient,healer,party,wound:w
  const bonus=plan.method==='cau'?30:plan.tourniquet?20:0;
  const repeat=plan.method==='sta'?(w.staunchBonus??0):0;
  check(integer(repeat,0,10),'Neplatný Staunch bonus');
- return h.ml-fatigue+bonus+repeat+multipleBleederStaunchModifier(simultaneous);
+ return h.ml+(h.veterinaryModifier??0)-fatigue+bonus+repeat+multipleBleederStaunchModifier(simultaneous);
 }
 /** Resolve one scheduled period. An explicitly acknowledged overdue period
  * keeps its original end time and records the actual time of entry separately. */
