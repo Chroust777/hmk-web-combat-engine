@@ -324,11 +324,21 @@ export function applyConfirmedBloodLossHealing({state,round,eventId,daySinceBloo
  return {state:s,bpBefore:prior,bpAfter:s.bloodLoss.bp,nextHealingDay:s.bloodLoss.healingNextDay};
 }
 /** Grim G/CF wound: daily Location Shock Roll until no longer G or CF-treated (p180). */
-export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySinceInjury,locationShock,shockML,roll,originMinute=null,gmConfirmed=false}={}){
+export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySinceInjury,locationShock,shockML,roll,originMinute=null,historicalEvidence=null,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
  requireRule(gmConfirmed===true&&w.severity==='G'&&w.healing?.grimWound===true,'Rána není aktivní Grim Wound (G/CF-treatment)');
  const due=w.healing.nextGrimShockDay??Math.max(1,(w.healing.treatments?.at(-1)?.day??0)+1);
  requireRule(daySinceInjury===due,'Denní Grim Wound Shock je splatný den '+due);
+ requireRule(!s.events.some(e=>e.type==='grim-wound-shock'&&e.details?.woundId===woundId&&e.details?.daySinceInjury===due),
+  'Grim Shock pro tento termín již byl zapsán');
+ if(historicalEvidence!==null){
+  requireRule(historicalEvidence.gmConfirmed===true&&int(originMinute,0,1e9)&&
+   int(historicalEvidence.recordedAtMinute,originMinute+1440,1e9)&&
+   int(historicalEvidence.recordedAtDay,due+1,100000)&&
+   typeof historicalEvidence.origin==='string'&&historicalEvidence.origin.trim().length>=6&&
+   historicalEvidence.origin.trim().length<=500,
+   'Historický Grim Shock vyžaduje původní doklad a potvrzený zmeškaný termín');
+ }
  requireRule(int(locationShock,0,10)&&int(shockML,0,200)&&int(roll,1,100),'Je nutný skutečný Location Shock, EML a d100');
  const sl=successLevel(roll,shockML),modifier=sl===SL.CF?2:sl===SL.F?1:sl===SL.S?0:-1;
  // HMK pp169,180: Grim Shock repeats injury sequence step 4: Location Shock
@@ -351,7 +361,7 @@ export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySin
    ...(calendarShock?{domain:domain===MEDICAL_ORIGIN.GM?'gm-health':domain,sourceId:eventId,originMinute,woundId}:{})};
  }
  w.healing.nextGrimShockDay=daySinceInjury+1;
- track(s,{eventId,round,type:'grim-wound-shock',details:{woundId,daySinceInjury,locationShock,injuryShock,shockML,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),index,newShock:s.shock}});
+ track(s,{eventId,round,type:'grim-wound-shock',details:{woundId,daySinceInjury,locationShock,injuryShock,shockML,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),index,newShock:s.shock,...(historicalEvidence?{originMinute,historicalEvidence}:{})}});
  return {state:s,shock:s.shock,index};
 }
 
