@@ -27,7 +27,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js?v=94.256';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.256';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.257';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js?v=94.256';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -241,12 +241,12 @@ import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-ti
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.255';
+import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.257';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.204';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.255';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.257';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.255';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.257';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -408,7 +408,7 @@ import {riderImpactAtRound} from './src/rules/mounted.js';
 import {medicalOriginOfWound,medicalWounds,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,verifiedAlchemyComa} from './src/integration/hmk-medical-origin.js?v=94.204';
 import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOverrideEvidence} from './src/integration/hmk-gm-health-override.js?v=94.116';
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
-import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.255';
+import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.257';
 import {activeFearSources} from './src/integration/hmk-concurrent-fear.js';
 import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.251';
 // v60: Bundled domain contract constructors; the 3-file deployment is self-contained.
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.256';
+const APP_VERSION='94.257';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -17853,23 +17853,29 @@ function hskWeatherBleedingCarePanel(actorId,woundId=null){
    <p class="hc-hint">Chybí pomůcky nebo ošetření nezačalo? V dalším termínu vyhodnoťte pouze Blood Loss.</p>
    ${continueWithoutCare}</article>`;}
   if(due){
+   const plannedHealer=plan&&weatherPhysicianCandidates({patient:actor,wound:w,party,
+    requireHigherTreatmentIndex:false,includeUnavailable:true}).find(h=>h.id===plan.healerId);
+   const interrupted=!!plan&&(!plannedHealer||!!plannedHealer.unavailable);
+   const activePlan=!!plan&&!interrupted;
    let eml='',warning='';
-   if(plan)try{eml=String(travelBloodStoppageEML({clock,state,patient:actor,healer:who,party,wound:w,plan}));}
+   if(activePlan)try{eml=String(travelBloodStoppageEML({clock,state,patient:actor,healer:who,party,wound:w,plan}));}
    catch(error){warning=error.message;}
    return `<article class="hc-calendar-linked-row">${head}
    ${warning?`<p class="notice error" role="alert">${esc(warning)}</p>`:''}
    <form data-weather-blood-complete data-hmk-stoppage-eml="${esc(eml)}" class="hc-fields"><input type="hidden" name="woundId" value="${esc(w.id)}">
-   <input type="hidden" name="mode" value="${plan?'stoppage':'loss'}">
+   <input type="hidden" name="mode" value="${activePlan?'stoppage':'loss'}">
    ${remaining<0?`<label>Opožděný interval · ${esc(displayCampaignMinute(term.dueMinute))}
     <input type="checkbox" name="confirmOverdue" required> Zapsat hody pro tento zmeškaný interval</label>`:''}
-   ${plan?`<p>Potvrzený léčitel: <strong>${esc(who?.name||plan.healerId)}</strong> · ${esc(plan.method)}
+   ${interrupted?`<p class="notice">${esc(who?.name||plan.healerId)} · ${esc(plannedHealer?.unavailable||'léčitel není v aktuální kampani')}.</p>
+    <label><input type="checkbox" name="confirmInterrupted" required> Potvrzuji, že ošetření nebylo dokončeno. Vyhodnotit Blood Loss.</label>`:''}
+   ${activePlan?`<p>Potvrzený léčitel: <strong>${esc(who?.name||plan.healerId)}</strong> · ${esc(plan.method)}
     · 5 minut skutečně uplynulo.</p>
     <label>${helpTerm('Physician d100','Skutečný hod léčitele, EML vypočítá systém z Physician ML, Fatigue, metody, případného předchozího bonusu a počtu současně ošetřených ran.')}
     <input type="number" name="physicianRoll" min="1" max="100" required></label>`:
-    '<p>V předchozím intervalu nebylo zahájeno doložené ošetření. Vyhodnoťte pouze Blood Loss.</p>'}
+    interrupted?'':'<p>V předchozím intervalu nebylo zahájeno doložené ošetření. Vyhodnoťte pouze Blood Loss.</p>'}
    <label>${helpTerm('Blood Loss · d100',actor?.hmk?.verifiedMountedBreed&&actor.hmk?.livestockOwnerId?'Povinný jeden skutečný hod registrovaného zvířete proti ML 50 (HMK 178). Po Physician CS neházejte; po CF/F/S vyplňte.':'Povinný jeden skutečný hod postavy proti Strength ×5 bez Fatigue a impairment. Po Physician CS neházejte; po CF/F/S vyplňte.')}
-   <input type="number" name="strengthRoll" min="1" max="100" ${plan?'':'required'}></label>
-   <button type="submit">${plan?'Zapsat Blood Stoppage + případný Blood Loss':'Zapsat Blood Loss Advance'}</button>
+   <input type="number" name="strengthRoll" min="1" max="100" ${activePlan?'':'required'}></label>
+   <button type="submit">${activePlan?'Zapsat Blood Stoppage + případný Blood Loss':'Zapsat Blood Loss Advance'}</button>
    </form></article>`;}
   return `<article class="hc-calendar-linked-row">${head}<p class="hc-hint">${remaining>0?
    `Do splatnosti zbývá ${remaining} minut. ${plan?'Dokončete kalendářem skutečných 5 minut.':'Ošetření již nelze zpětně zahájit. V termínu proběhne Blood Loss.'}`:
@@ -20027,7 +20033,7 @@ for(const eventName of ['input','change'])document.addEventListener(eventName,e=
 },true);
 document.addEventListener('change',event=>{
  const field=event.target;
- if(!field.matches?.('form[data-weather-blood-complete] [name="confirmOverdue"]'))return;
+ if(!field.matches?.('form[data-weather-blood-complete] :is([name="confirmOverdue"],[name="confirmInterrupted"])'))return;
  const actor=currentMedicalPatient952(field.form);
  if(actor)focusCalendarRuleAction(actor,'bleeding',field.form.elements.namedItem('woundId').value);
 });
@@ -20049,27 +20055,31 @@ document.addEventListener('submit',event=>{
   const party=calendarMemberIds(clock,data.characters);
   if(!party.some(c=>c.id===actor.id))throw Error('Pacient není člen aktuální kampaně');
   const state=persistentStateOf(actor);
-  if(!state.wounds.some(w=>w.id===woundId&&isNoncombatMedicalOrigin(medicalOriginOfWound(w,state.events))))
+  const woundIndex=state.wounds.findIndex(w=>w.id===woundId);
+  const wound=state.wounds[woundIndex];
+  if(!wound||!isNoncombatMedicalOrigin(medicalOriginOfWound(wound,state.events)))
    throw Error('Rána není doloženým Weather Bleederem této postavy');
   const v=Object.fromEntries(new FormData(form)),start=form.matches('[data-weather-blood-start]');
-  const healerId=start?v.healerId:state.wounds.find(w=>w.id===woundId)?.travelBlood?.plan?.healerId;
+  const healerId=start?v.healerId:wound.travelBlood?.plan?.healerId;
   const healer=party.find(c=>c.id===healerId)||null;
   if(start&&busyWeatherHealers().some(op=>op.healerId===healerId))
    throw Error('Léčitel právě provádí jiný zákrok');
+  if(start&&!weatherPhysicianCandidates({patient:actor,wound,party,
+   requireHigherTreatmentIndex:false}).some(h=>h.id===healerId))
+   throw Error('Zvolte aktuálně způsobilého léčitele.');
   const id=uuid();
   const bandageD6=start&&v.method==='sta'?(String(v.bandageD6Rolls||'').trim()?String(v.bandageD6Rolls).split(',').map(x=>Number(x.trim())):[]):[];
   const bandageNeed=start&&v.method==='sta'?bandagesNeededForStaunch(state.bloodLoss.bp,bandageD6):0;
   const bandagePlan=bandageNeed?planBandageConsumption(data.inventory,healerId,bandageNeed):null;
   const numeric=(x)=>x===undefined||x===null||String(x).trim()===''?null:Number(x);
-  const woundIndex=state.wounds.findIndex(x=>x.id===woundId);
-  const woundLabel=medicalWoundOptionLabel(actor,state.wounds[woundIndex],woundIndex+1);
+  const woundLabel=medicalWoundOptionLabel(actor,wound,woundIndex+1);
   const outcome=start?beginTravelBloodStoppage({clock,state,patient:actor,healer,party,woundId,
    method:v.method,hasBandage:!!bandagePlan,hasWater:v.hasWater==='on',
    hasNeedleThread:v.hasNeedleThread==='on',hasHeatedTool:v.hasHeatedTool==='on',
    tourniquet:v.tourniquet==='on',
    gmConfirmed:true,eventId:id}):completeTravelBleedingInterval({clock,state,
     patient:actor,healer,party,woundId,mode:v.mode,physicianRoll:numeric(v.physicianRoll),
-    strengthRoll:numeric(v.strengthRoll),journal:data.journal,gmConfirmed:true,confirmOverdue:v.confirmOverdue==='on',eventId:id});
+    strengthRoll:numeric(v.strengthRoll),journal:data.journal,gmConfirmed:true,confirmOverdue:v.confirmOverdue==='on',confirmInterrupted:v.confirmInterrupted==='on',eventId:id});
   const expectedVersion=campaignKey(clock),expectedMinute=clock.minute;
   if(!mutate(()=>{
    if(!data.campaignClock||campaignKey(data.campaignClock)!==expectedVersion||
@@ -20083,7 +20093,7 @@ document.addEventListener('submit',event=>{
     title:start?'Zahájení Blood Stoppage · HMK 178':'Weather Blood Stoppage / Blood Loss · HMK 178',
     body:start?('GM zahájil pětiminutové ošetření · '+woundLabel+' · léčitel '+healer.name+
       ' · do '+displayCampaignMinute(outcome.dueMinute)):
-      ('Bleeder · '+woundLabel+' · Physician '+(outcome.physicianSL||'bez ošetření')+
+      ('Bleeder · '+woundLabel+' · Physician '+(outcome.physicianSL||(v.confirmInterrupted==='on'?'ošetření přerušeno':'bez ošetření'))+
       ' · Blood Loss '+(outcome.bloodSL||'bez dalšího hodu')+' · BP '+outcome.bp+'/4'+
       ' · Shock '+outcome.shock+(outcome.stopped?' · krvácení zastaveno':'')),
     calendarTravelBloodProof:{format:'hmk-weather-blood-v93.714',kind:start?'blood-stoppage-start':v.mode,
@@ -26398,7 +26408,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    (form.querySelector('input[name="abe"]:not([type="hidden"]):not([readonly]),input[name="aberrance"]:not([type="hidden"]):not([readonly])')||
     form.querySelector('input[name="roll"]:not([type="hidden"])')||form.querySelector('button[type="submit"]')):
    kind==='injury-mishap'?(form.querySelector('input[name="roll"]:not([type="hidden"])')||form.querySelector('button[type="submit"]')):
-   kind==='bleeding'?(form.querySelector('[name="confirmOverdue"]:not(:checked)')||
+   kind==='bleeding'?(form.querySelector('[name="confirmOverdue"]:not(:checked),[name="confirmInterrupted"]:not(:checked)')||
     form.querySelector('[data-hmk-chain-value-93918]:not(:disabled),input[name="physicianRoll"]:not([type="hidden"]):not(:disabled),select[name="healerId"]:has(option[value]:not([value=""]):not(:disabled)),input[name="strengthRoll"]:not([type="hidden"]):not(:disabled)')||
     form.closest('.hc-calendar-linked-row')?.querySelector('[data-medical-next-kind="bleeding"]')||
     form.querySelector('button[type="submit"]:not(:disabled)')):
