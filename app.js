@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.273';
+const APP_VERSION='94.274';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -17787,7 +17787,7 @@ function hskBalmRecoveryForm(actorId,sourceId,kind='exposure'){
    <button type="submit" disabled>Zapsat Balm a okamžitý ${label}</button><output role="status" aria-live="polite"></output>
   </form></details>`;
 }
-function hskTrekkingWeatherCourseForms(actorId){
+function hskTrekkingWeatherCourseForms(actorId,{dueOnly=false}={}){
  const actor=character(actorId);if(!actor)return '';
  const state=persistentStateOf(actor),active=(state.environmentalHazards||[]).filter(x=>x.active);
  const clock=data.campaignClock;
@@ -17797,6 +17797,7 @@ function hskTrekkingWeatherCourseForms(actorId){
   const origin=clock?getCampaignEpisodeAnchor(clock,'weather',actor.id,h.id):null;
   const elapsedActual=origin&&clock?clock.minute-origin.minute:null;
   const ready=!!clock&&!!due&&due.minute===clock.minute;
+  if(dueOnly&&!ready)return '';
   const method=h.treatmentStarted?'healing':'advance';
   const methodLabel=h.treatmentStarted?'Exposure Healing':'Exposure Advance';
   const period=h.treatmentStarted?h.healingIntervalMinutes:h.periodMinutes;
@@ -17815,7 +17816,7 @@ function hskTrekkingWeatherCourseForms(actorId){
     <button type="submit" data-hmk-help="${esc(HSK_EXPOSURE_HELP_93726.course)}">Vyhodnotit právě splatný d100</button></div>
     <output role="status" aria-live="polite"></output></form>`:
     `<p class="hsk-exposure-wait" role="status">${due&&clock&&due.minute>clock.minute?'Další hod ještě není splatný. Před tímto termínem není možné zadávat kostku ani vytvářet další Course.':due&&clock&&due.minute<clock.minute?'Termín již uplynul; je potřeba zkontrolovat časovou osu, nelze zpětně vymyslet hod.':'Nejdříve musí být doložena časová kotva v Kalendáři.'}</p>`}
-   </details>${origin&&elapsedActual>=0&&!h.skinPending&&!state.events.some(e=>e.id==='arcane-balm-exposure:'+h.sourceId)?hskBalmRecoveryForm(actor.id,h.sourceId):''}`;
+   </details>${!dueOnly&&origin&&elapsedActual>=0&&!h.skinPending&&!state.events.some(e=>e.id==='arcane-balm-exposure:'+h.sourceId)?hskBalmRecoveryForm(actor.id,h.sourceId):''}`;
  }).join('');
 }
 /** Environmental medical continuations have a dedicated Health/Exposure
@@ -18155,28 +18156,21 @@ function hskWeatherHealthConsequences(actorId,{stable=false}={}){
  const parallel=hskParallelColdHealthPanel(actorId);
  if(stable)return success+parallel+hskWeatherBleedingCarePanel(actorId)+(weatherShock||hskWeatherTraumaCourseForm(actorId)||'')+hskWeatherInjuryMandatory(actorId);
  const patient=character(actorId),health=patient&&persistentStateOf(patient);
+ if(health?.shock==='KIA')return success;
+ // Exposure from the same journey can be due before an independent trauma
+ // reroll or course. Its own forms enforce source and calendar deadlines.
+ const exposureOnset=hskEpisodeWeatherOnsetForms(actorId);
+ const skin=hskTrekkingSkinForms(actorId);
+ const exposurePanel=html=>html?'<section class="panel wide hmk-health-exposure-followups"><h3>Počasí · zdravotní vyhodnocení HMK 149, 185</h3>'+html+'</section>':'';
+ const parallelExposure=()=>exposurePanel(exposureOnset+skin+hskTrekkingWeatherTreatmentForms(actorId)+
+  hskTrekkingWeatherCourseForms(actorId,{dueOnly:true}));
  const bloodAnchor=health?.bloodLoss?.bp>0&&health.shock!=='KIA'&&getCampaignAnchor(data.campaignClock,'blood-loss',actorId);
  const bloodBalm=bloodAnchor&&!health.events.some(e=>e.id==='arcane-balm-blood-loss:'+bloodAnchor.eventId)?
   hskBalmRecoveryForm(actorId,bloodAnchor.eventId,'blood-loss'):'';
  if(data.campaignClock&&health?.wounds.some(w=>activeNoncombatBleeder966(w,health)))
-  return success+parallel+(weatherShock||'')+hskWeatherInjuryMandatory(actorId)+bloodBalm;
- // One current compulsory health test per actor; no new Cold/Heat dice while
- // a prior weather-induced Shock reroll remains unresolved.
- if(weatherShock){
-  // HMK 185: an immersion's immediate Cold Exposure remains due at the
-  // original minute even when Cold Shock has just worsened INC to UNC.
-  // The 10-minute Shock Reroll is a *later* obligation; it must not hide
-  // the earlier, still unwritten weather-onset receipt. The underlying
-  // Shock restriction, timer, and original dice are never bypassed.
-  const state=persistentStateOf(character(actorId));
-  const q=state.shockFollowup,now=data.campaignClock?.minute;
-  const beforeShockDue=!!q&&isNoncombatMedicalOrigin(q.domain)&&
-   q.phase==='after-ten-minutes'&&Number.isSafeInteger(q.originMinute)&&
-   Number.isSafeInteger(now)&&now>=q.originMinute&&now<q.originMinute+10;
-  const priorExposure=beforeShockDue?hskEpisodeWeatherOnsetForms(actorId):'';
-  const exposurePanel=priorExposure?'<section class="panel wide hmk-health-exposure-followups"><h3>Nejprve dokončit původní Cold Exposure · HMK 185</h3><p class="hc-hint">Původní ponoření a nový Cold Shock jsou už doloženy. Vyhodnoť nyní jeho dosud nezapsaný zdravotní následek; samostatný Shock Reroll zůstává naplánovaný na svůj skutečný termín.</p>'+priorExposure+'</section>':'';
-  return success+parallel+(hskWeatherInjuryMandatory(actorId)||'')+exposurePanel+weatherShock+bloodBalm;
- }
+  return success+parallel+(weatherShock||'')+hskWeatherInjuryMandatory(actorId)+parallelExposure()+bloodBalm;
+ if(weatherShock)
+  return success+parallel+hskWeatherInjuryMandatory(actorId)+parallelExposure()+weatherShock+bloodBalm;
  const trauma=hskWeatherTraumaCourseForm(actorId);
  const balm=['extended-shock','coma'].map(kind=>{
   const course=kind==='coma'?(health?.coma?.active?health.coma:null):health?.extendedShock;
@@ -18184,13 +18178,12 @@ function hskWeatherHealthConsequences(actorId,{stable=false}={}){
   return clock&&course?.sourceId&&isNoncombatMedicalOrigin(course.domain)&&getCampaignAnchor(clock,kind,actorId)&&
    !health.events.some(e=>e.id==='arcane-balm-course:'+kind+':'+course.sourceId)?hskBalmRecoveryForm(actorId,course.sourceId,kind):'';
  }).join('')+bloodBalm;
- if(trauma)return success+parallel+trauma+balm;
+ if(trauma)return success+parallel+trauma+parallelExposure()+balm;
  const injuryMandatory=hskWeatherInjuryMandatory(actorId);
- if(injuryMandatory)return success+parallel+injuryMandatory+balm;
+ if(injuryMandatory)return success+parallel+injuryMandatory+parallelExposure()+balm;
  const html=entries.map(x=>hskTrekkingWeatherForm(x)+hskTrekkingColdShockForm(x)).join('')+
-  hskEpisodeWeatherOnsetForms(actorId)+hskTrekkingWeatherTreatmentForms(actorId)+
-  hskTrekkingWeatherCourseForms(actorId)+hskTrekkingSkinForms(actorId);
- return success+parallel+balm+(html?'<section class="panel wide hmk-health-exposure-followups"><h3>Počasí · zdravotní vyhodnocení HMK 149, 185</h3><p class="hc-hint">Každý jednotlivý hod má původní ID a pravidlový termín. Po uložení aplikace sama vybere další splatnou povinnost; další potvrzovací checkbox není třeba. Combat pouze čte trvalý zdravotní stav.</p>'+html+'</section>':'');
+  exposureOnset+hskTrekkingWeatherTreatmentForms(actorId)+hskTrekkingWeatherCourseForms(actorId)+skin;
+ return success+parallel+balm+exposurePanel(html);
 }
 function hskPendingSkillPhysicalConsequences(actorId,{includeWeather=true}={}){
  const pending=data.journal.filter(x=>x.skillTestProof?.type==='critical-followup'&&
@@ -20388,7 +20381,7 @@ document.addEventListener('submit',event=>{
  event.preventDefault();event.stopImmediatePropagation();const out=form.querySelector('output');
  try{
   const sourceId=form.elements.namedItem('sourceId').value,actor=character(selected),orig=actor&&persistentStateOf(actor);
-  if(!actor||!orig?.environmentalHazards?.some(h=>h.sourceId===sourceId&&h.skinPending))throw Error('Neexistuje nedokončené kožní poranění této postavy');
+  if(!actor||orig.shock==='KIA'||!orig.environmentalHazards?.some(h=>h.sourceId===sourceId&&h.skinPending))throw Error('Neexistuje nedokončené kožní poranění této postavy');
   const onsetReceipt=data.journal.find(x=>x.characterId===actor.id&&x.skillTestProof?.type==='skill-weather-onset'&&x.skillTestProof.sourceId===sourceId);
   // Only the origin episode determines the available frostbite time.
   // Do not turn a 20-minute trek into four hours of skin injury merely
@@ -20475,10 +20468,10 @@ document.addEventListener('submit',event=>{
   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(data.campaignClock),message:'Kožní následky byly uloženy: '+newWounds+' ran'+(newWounds===1?'a':newWounds>1?'y':'')+'. '+
    (after.shock==='KIA'?'KIA potvrzeno. '+outcome.report.skippedAfterKIA.length+
     ' dalších lokací má zachované doklady hodů, bez dalších zásahů po smrti.':
-    isNoncombatMedicalOrigin(after.shockFollowup?.domain)?'Nyní je nutný Shock Reroll; Treatment zatím čeká.':
+    isNoncombatMedicalOrigin(after.shockFollowup?.domain)?'Shock Reroll má v Kalendáři vlastní termín.':
     unresolvedInjuryMishaps(after).length?'Nyní dokonči povinný Injury Mishap.':
     'Další povinné ošetření najdeš v panelu Rány z počasí.')} ;
-  selected=actor.id;view='sheet';activeSheetSection='hazards';render();
+  openNextNoncombatHealthTerm(actor);
  }catch(e){if(out)out.textContent='Kožní poranění nebylo zapsáno: '+e.message;}
 },true);
 document.addEventListener('submit',event=>{
@@ -20493,6 +20486,7 @@ document.addEventListener('submit',event=>{
    throw Error('Léčba vyžaduje ověřený vznik expozice a aktivní herní kalendář mimo Initiative');
   const orig=persistentStateOf(actor),h=orig.environmentalHazards?.find(x=>x.sourceId===sourceId&&x.active);
   const origin=h?getCampaignEpisodeAnchor(clock,'weather',actor.id,h.id):null;
+  if(orig.shock==='KIA')throw Error('Zdravotní postup skončil úmrtím postavy.');
   if(!origin||clock.minute<origin.minute)throw Error('Chybí skutečný čas vzniku expozice');
   const agenda=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
   const pending=agenda.all.find(x=>x.kind==='weather-course'&&x.characterId===actor.id&&x.sourceId===sourceId);
@@ -20545,7 +20539,7 @@ document.addEventListener('submit',event=>{
   const orig=persistentStateOf(actor);
   const h=orig.environmentalHazards?.find(x=>x.active&&x.sourceId===sourceId);
   const method=h?.treatmentStarted?'healing':'advance';
-  if(!due||!h||due.minute!==clock.minute||due.method!==method||
+  if(orig.shock==='KIA'||!due||!h||due.minute!==clock.minute||due.method!==method||
    due.elapsedMinutes!==h.lastElapsedMinutes+(method==='healing'?h.healingIntervalMinutes:h.periodMinutes))
    throw Error('Tento d100 ještě není splatný nebo bylo mezitím změněno časování expozice.');
   // Only the calendar owns elapsed minutes. No form field or checkbox may
@@ -20571,7 +20565,11 @@ document.addEventListener('submit',event=>{
       ...(onset.skillTestProof.episodeId?{episodeId:onset.skillTestProof.episodeId,
        originalSkillProofId:onset.skillTestProof.originalSkillProofId}: {})}});
   }))throw Error('Course/Healing nelze uložit');
-  form.closest('details')?.replaceWith(Object.assign(document.createElement('p'),{textContent:'Course/Healing Roll byl trvale zapsán. Další splatný krok najdeš v deníku.'}));
+  const {sl,hr,defeated}=outcome.report;
+  hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(clock),
+   message:'Exposure '+(method==='healing'?'Healing':'Advance')+' · '+sl+' · HR '+hr+
+    (defeated?' · Expozice skončila.':'.')};
+  openNextNoncombatHealthTerm(actor);
  }catch(e){if(out)out.textContent='Exposure Course se neuložil: '+e.message;}
 },true);
 document.addEventListener('input',event=>{
