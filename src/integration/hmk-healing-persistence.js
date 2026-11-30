@@ -143,19 +143,19 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
    bleedingAfterTreatment:!!w.bleeding,source:'HMK pp178,180'}});
   return {state:s,healed:w.healed===true,treatment:w.healing};
  }
- // HMK p178: G Frost on a non-amputatable body part has NO Treatment.
- // This is a grim wound; do not materialize a fictional Edge result or HR.
+ // HMK pp178,180: a G Frost wound without actual amputation is a Grim
+ // Wound. The Edge injury in the table requires the actual procedure.
  if(aspectKey(w)==='frost'&&w.severity==='G'){
   const site=String(w.location).toLowerCase();
   const anatomical=hmkHumanLocationSymbols(site);
-  requireRule(!canAmputateFrostWound(w)&&!!anatomical&&(w.bodyKind===undefined||w.bodyKind==='human'),
-   'Frost G: končetina / obličej vyžaduje samostatný Amputation Treatment, ne fiktivní CF z tabulky');
-  requireRule(untreated===true&&!w.healing?.treated,'Frost G mimo amputovatelné lokace nelze ošetřit běžným Treatment');
+  requireRule(!!anatomical&&(w.bodyKind===undefined||w.bodyKind==='human')&&untreated===true&&!w.healing?.treated,
+   'Frost G bez amputace vyžaduje skutečnou neošetřenou anatomickou ránu');
+  const amputationDeferred=canAmputateFrostWound(w);
   w.healing={...(w.healing??{}),treated:true,untreated:true,noMundaneHealing:true,
    grimWound:true,nextGrimShockDay:Math.max(1,daySinceInjury+1),
-   nextHealingDay:null,healingRate:null,blockedReason:'grievous-frost-no-treatment'};
-  track(s,{eventId,round,type:'frost-grim-untreatable',details:{woundId,
-   daySinceInjury,location:w.location,source:'HMK pp178,180; no treatment for G Frost at this location'}});
+   nextHealingDay:null,healingRate:null,blockedReason:amputationDeferred?'grievous-frost-amputation-deferred':'grievous-frost-no-treatment'};
+  track(s,{eventId,round,type:amputationDeferred?'frost-amputation-deferred':'frost-grim-untreatable',details:{woundId,
+   daySinceInjury,location:w.location,source:'HMK pp178,180; no actual treatment'}});
   return {state:s,healed:false,treatment:w.healing};
  }
  // Untreated has the treatment properties of CF (p180), but does not entail a fictitious CF roll.
@@ -374,6 +374,9 @@ export function canAmputateFrostWound(w){
  const site=String(w.location).toLowerCase();
  return ['fa','face'].includes(site)||amputatableLimbSites.has(site)&&['left','right'].includes(w.side);
 }
+export function canStartFrostAmputation(w){
+ return canAmputateFrostWound(w)&&(!w.healing?.treated||w.healing.blockedReason==='grievous-frost-amputation-deferred');
+}
 export function canAmputateInfectedLimb(w){
  return !!w&&!w.healed&&w.healing?.infected===true&&(w.bodyKind===undefined||w.bodyKind==='human')&&
   amputatableLimbSites.has(String(w.location).toLowerCase())&&['left','right'].includes(w.side);
@@ -394,12 +397,12 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  const site=String(source.location).toLowerCase();
  const limb=amputatableLimbSites.has(site);
  requireRule(gmConfirmed===true&&!!symbols&&(infection?canAmputateInfectedLimb(source):
-  canAmputateFrostWound(source)),
+  canStartFrostAmputation(source)),
   infection?'Amputace infekce vyžaduje aktivně infikovanou lidskou končetinu a doloženou stranu (HMK str.181)':
    'Frost G Amputation: ověřená lidská končetina nebo obličej (HMK str.178)');
  requireRule(!s.extendedShock&&!s.wounds.some(x=>x.bleeding)&&(!infection||!s.coma?.active&&!s.shockFollowup),
   'Před zákrokem musí skončit krvácení a povinné vyhodnocení Shock / Coma');
- requireRule((infection||!source.healing?.treated)&&!s.wounds.some(x=>x.id!==source.id&&!x.healed&&
+ requireRule(!s.wounds.some(x=>x.id!==source.id&&!x.healed&&
   String(x.location).toLowerCase()===site&&['e','edge'].includes(aspectKey(x))&&
   (!limb||!x.side||!source.side||x.side===source.side)),
   'Amputace vyžaduje samostatnou způsobilou ránu; další Edge zranění ve stejné lokaci vyžaduje samostatné Compound');
@@ -452,6 +455,10 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  source.healing={...(source.healing??{}),treated:true,...(infection?{infectionAmputated:true}:{frostAmputated:true}),healedDay:daySinceInjury,
   amputationResult:edgeWound.id,physicianIndex,physicianRoll,physicianEML:eml,
   amputationProcedureTime:procedureTime?{...procedureTime}:null};
+ if(!infection){
+  source.healing.grimWound=false;source.healing.nextGrimShockDay=null;
+  delete source.healing.blockedReason;
+ }
  s.wounds.push(edgeWound);
  const originalShock=s.shock;
  if(next!==originalShock||amp?.dead)s.shockOriginRound=round;
