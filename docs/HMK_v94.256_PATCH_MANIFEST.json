@@ -1,0 +1,35 @@
+{
+  "version": "94.256",
+  "baseVersion": "94.255",
+  "summary": "Odstranění hlášky o červeném aktivním kroku ze všech formulářů. Název hodu je u pole a aktualizace je zapsána v projektovém kontraktu.",
+  "changedOrNew": [
+    {
+      "path": "app.js",
+      "sha256": "6e14b555f3693146e018a0b1d6e9be66dd7107215f6b91b4248e2545680e9f82"
+    },
+    {
+      "path": "index.html",
+      "sha256": "33136118393e0cd5d761dd4356fb0a9e966e13fbe595bde612db952aed489672"
+    },
+    {
+      "path": "styles.css",
+      "sha256": "00e0ce03d6f00630d350b96d6a7938168d75ed9e2bac156f2b20539a05be9ceb"
+    },
+    {
+      "path": "src/integration/hmk-confirmed-noncombat-chains-93918.js",
+      "sha256": "dbfd961e6e5cb6b80861d446a274f8694f68ee1d23a686bc2c683900b4aad231"
+    },
+    {
+      "path": "src/integration/hmk-noncombat-roll-queue-93913.js",
+      "sha256": "b2580e32ac71f070d3cf13f8e915c98efe59c063e300129ac6bdd8d28a85c5f8"
+    },
+    {
+      "path": "src/integration/hmk-talisman-roll-confirm-93919.js",
+      "sha256": "c6bfbf42e91e22f966da42ad121c5244927589434aa076d13227d30eb158f9ca"
+    },
+    {
+      "path": "docs/HMK_ZAVAZNY_PROJEKTOVY_KONTRAKT_OD_v93.854.md",
+      "sha256": "42cf1f671c170b27c8183db5f4c59d06610422d2b212e3779a071b4b9615ba76"
+    }
+  ]
+}
