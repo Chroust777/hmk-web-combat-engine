@@ -26,7 +26,7 @@ function rollField(input){
  if(input.type!=='number'||!input.name||!FACES.has(Number(input.max))||Number(input.min)>1)return false;
  if(input.matches('[data-hmk-roll-queue],[data-hmk-one-roll-input],[data-hmk-one-roll-confirm],'+
   '[data-episode-roll-confirm],[data-episode-roll-field],[data-creation-roll],'+
-  '[data-hmk-critical-roll-confirm]')||input.closest('[data-hmk-roll-queue],.hmk-one-roll-93913'))return false;
+  '[data-hmk-critical-roll-confirm]')||input.closest('[data-hmk-roll-queue],.hmk-one-roll-93913,[data-hmk-confirmed-dice-row]'))return false;
  const label=input.closest('label');if(!label)return false;
  const faces=Number(input.max),text=(label.textContent||'').replace(/\s+/g,' ');
  return new RegExp('(?:^|\\W)d\\s*'+faces+'(?:\\W|$)','i').test(text)||
