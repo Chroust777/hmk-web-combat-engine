@@ -53,7 +53,13 @@ export function travelBleedingTerm({clock,actorId,wound,state}={}){
    e.details?.procedureTime?.endMinute===t.procedureTime?.endMinute&&
    e.details?.procedureTime?.startMinute===t.procedureTime?.startMinute&&
    e.details?.procedureTime?.gmConfirmed===true&&t.procedureTime?.gmConfirmed===true));
- let bleedingAnchorMinute=anchor.minute;
+ const untreated=state?.events?.find(e=>e.type==='injury-untreated'&&
+  e.details?.woundId===wound.id&&e.details?.untreatedBleeder===true&&e.details?.bleedingAfterTreatment===true);
+ const untreatedResolution=untreated&&clock.events?.find(e=>e.type==='resolution'&&e.kind==='hmk-treatment-form'&&
+  e.sourceEventId===untreated.id&&e.characterId===actorId);
+ let bleedingAnchorMinute=untreatedResolution?.minute??anchor.minute;
+ check(integer(bleedingAnchorMinute,anchor.minute,clock.minute),
+  'Chybí doložená minuta vzniku krvácení při potvrzení rány bez ošetření');
  if(treatmentBleeders.length){
   const last=treatmentBleeders.at(-1),end=last.procedureTime?.endMinute;
   check(integer(end,anchor.minute,clock.minute)&&
@@ -69,7 +75,7 @@ export function travelBleedingTerm({clock,actorId,wound,state}={}){
  // replace that plan when a *later verified* Treatment made the wound bleed
  // again and the old treatment has no in-progress five-minute Staunch.
  const saved=wound.travelBlood;
- const stalePrior=!!treatmentBleeders.length&&saved?.nextDueMinute<bleedingAnchorMinute+5;
+ const stalePrior=bleedingAnchorMinute>anchor.minute&&saved?.nextDueMinute<bleedingAnchorMinute+5;
  if(stalePrior)check(saved.campaignId===campaignId(clock)&&saved.plan===null,
   'Předchozí krvácení musí být úplně uzavřené ve stejné kampani');
  const prior=stalePrior?null:saved;
