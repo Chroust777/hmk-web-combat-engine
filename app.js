@@ -27,7 +27,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js?v=94.256';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.272';
+import {decorateConfirmedNoncombatChains93918,shockRerollFormEML}  from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.281';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js?v=94.258';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js?v=94.256';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -137,7 +137,7 @@ import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './src/
 import {fieldRuleNote} from './src/integration/hmk-creation-rule-help.js';
 import {auditArmourLibraryConsistency} from './src/integration/armour-library-consistency.js';
 import {assertLegacyMutationDoesNotChangeCombat} from './src/integration/active-combat-write-boundary.js';
-import {resolveParallelColdReroll,resolveParallelColdCourse} from './src/integration/hmk-parallel-cold-shock.js';
+import {resolveParallelColdReroll,resolveParallelColdCourse} from './src/integration/hmk-parallel-cold-shock.js?v=94.281';
 import {assertAlternateManeuverWriteAllowed} from './src/integration/hmk-alternate-maneuver-write-gate.js';
 import {persistVerifiedCombatSnapshot} from './src/integration/verified-combat-storage.js?v=94.137';
 import {packTravelDraft,unpackTravelDraft} from './src/integration/hmk-travel-draft-storage.js?v=94.137';
@@ -241,7 +241,7 @@ import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-ti
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.272';
+import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.281';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
@@ -379,7 +379,7 @@ import {bloodCohortRef,validateGuidedBloodCohort} from './src/integration/hmk-gu
 import {guidedMoraleReactionReadiness,resolveGuidedMoraleReaction} from './src/integration/hmk-guided-morale-reaction.js';
 import {guidedRallyReadiness,resolveGuidedRally,resolveGuidedRallyReaction} from './src/integration/hmk-guided-rally.js';
 import {registerGuidedCohesion,groupCohesionDue,assessGuidedCohesion,recordGuidedFunctionalVanquished} from './src/integration/hmk-guided-group-cohesion.js';
-import {recordConfirmedSurrenderRelease} from './src/integration/persistent-combat-state.js?v=94.251';
+import {recordConfirmedSurrenderRelease} from './src/integration/persistent-combat-state.js?v=94.281';
 import {SPECIAL_MORALE_KINDS,registerSpecialMorale,dueSpecialMorale,resolveSpecialMorale} from './src/integration/hmk-guided-special-morale.js';
 import {createGuidedAttackJourney,guidedAttackRequirement,submitGuidedAttackDie,chooseGuidedAttack,submitGuidedAttackFact,advanceGuidedAttack,completeGuidedAttack} from './src/integration/hmk-guided-attack-journey.js';
 import {createGuidedMeleeMishapFollowup,guidedMeleeMishapFollowupRequirement,chooseGuidedMeleeMishapTechnique,submitGuidedMeleeMishapDie,advanceGuidedMeleeMishapFollowup,completeGuidedMeleeMishapFollowup} from './src/integration/hmk-guided-melee-mishap-followup.js';
@@ -410,7 +410,7 @@ import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOve
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
 import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.268';
 import {activeFearSources} from './src/integration/hmk-concurrent-fear.js';
-import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.251';
+import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.281';
 // v60: Bundled domain contract constructors; the 3-file deployment is self-contained.
 /** HMK domain contracts. Runtime objects are plain JSON-serialisable data. */
 const SCHEMA_VERSION = 1;
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.280';
+const APP_VERSION='94.281';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1569,7 +1569,7 @@ function logCalendarCombatResolution(c,state,kind){
    procedureStartMinute:original.details?.procedureTime?.startMinute??null,
    procedureEndMinute:original.details?.procedureTime?.endMinute??null}});
 }
-function autoAnchorNewHealthOrigins(c,before,after,eventId){
+function autoAnchorNewHealthOrigins(c,before,after,eventId,{traumaStartMinute}={}){
  if(!data.campaignClock||!calendarMemberIds(data.campaignClock,data.characters).some(x=>x.id===c.id))return;
  const previous=new Set((before?.wounds??[]).map(w=>w.id));
  for(const w of after.wounds??[]){
@@ -1580,8 +1580,10 @@ function autoAnchorNewHealthOrigins(c,before,after,eventId){
  for(const [kind,started] of [['extended-shock',!before?.extendedShock&&!!after.extendedShock],
   ['coma',!before?.coma?.active&&!!after.coma?.active],
   ['blood-loss',!(before?.bloodLoss?.bp>0)&&(after.bloodLoss?.bp>0)]]){
-  if(started)
-   data.campaignClock=anchorCampaignOrigin(data.campaignClock,{kind,characterId:c.id,eventId:uuid(),combatEventId:eventId,source:'confirmed-health'});
+  if(started){
+   const elapsedMinutes=kind!=='blood-loss'&&traumaStartMinute!==undefined?data.campaignClock.minute-traumaStartMinute:0;
+   data.campaignClock=anchorCampaignOrigin(data.campaignClock,{kind,characterId:c.id,eventId:uuid(),combatEventId:eventId,source:'confirmed-health',elapsedMinutes});
+  }
  }
 }
 /** Visual-only elapsed duration. Never used as the stored Healing day or a dice roll. */
@@ -5391,9 +5393,9 @@ function campaignCalendarView(){
    ${independentCriticalDue.map(renderItem).join('')}</section>`:'';
  const deferredHealthHTML=agenda.deferred?.length?
   `<section class="panel hc-calendar-gm-deferred" role="status"><h3>Neuzavřené zdravotní výjimky GM · ${agenda.deferred.length}</h3><p class="notice">GM výslovně odložil povinné testy. ŽÁDNÝ hod ani zdravotní zlepšení nebyly domyšleny. Příslušná nemoc, rána nebo jiný stav trvá; vyhodnoťte jej dodatečně v původním modulu nebo opravte evidenci se skutečným podkladem.</p>${agenda.deferred.map(x=>`<p><strong>${esc(x.name)}</strong> · ${esc(x.description)} · původní termín ${esc(displayCampaignMinute(x.minute))}
-   ${['grim','weather-course'].includes(x.kind)||['healing','infection','blood-loss'].includes(x.kind)&&x.route==='hazards'?
+   ${['grim','weather-course','weather-shock'].includes(x.kind)||['healing','infection','blood-loss'].includes(x.kind)&&x.route==='hazards'?
     '<button type="button" class="secondary" data-cal-link="'+esc(x.characterId)+
-     '" data-cal-kind="'+esc(x.kind)+'" data-cal-source="'+esc((x.kind==='weather-course'?x.sourceId:x.woundId)||'')+'">Otevřít '+({grim:'Grim Wound',healing:'Healing Roll',infection:'Infection Course','blood-loss':'Blood Loss Regeneration','weather-course':x.method==='healing'?'Exposure Healing':'Exposure Advance'}[x.kind])+'</button>':''}</p>`).join('')}</section>`:'';
+     '" data-cal-kind="'+esc(x.kind)+'" data-cal-source="'+esc((['weather-course','weather-shock'].includes(x.kind)?x.sourceId:x.woundId)||'')+'">Otevřít '+({grim:'Grim Wound',healing:'Healing Roll',infection:'Infection Course','blood-loss':'Blood Loss Regeneration','weather-course':x.method==='healing'?'Exposure Healing':'Exposure Advance','weather-shock':'Shock Reroll'}[x.kind])+'</button>':''}</p>`).join('')}</section>`:'';
  const craftForecasts=data.journal.filter(row=>row.calendarCampaignId===campaignKey(clock)&&row.calendarFieldCraft?.task==='forecast'&&
   row.calendarFieldCraft.result.sl!=='CF'&&row.campaignMinute<=clock.minute&&
   clock.minute<row.campaignMinute+row.calendarFieldCraft.result.watches*240).slice(-20).reverse();
@@ -13153,10 +13155,10 @@ function persistentStateOf(c){
  return projectLegacyTravelTrauma(state,clock,actorId);
 }
 function combatInjurySignature(id){const c=character(id);if(!c)return null;const s=persistentStateOf(c);return JSON.stringify({wounds:s.wounds,shock:s.shock,fatigue:s.fatigue,toxinCourses:s.toxinCourses??[],diseaseCourses:s.diseaseCourses??[],ailmentSequelae:s.ailmentSequelae??[],morale:s.morale??null,mishaps:s.mishaps??[],posture:s.posture??null,herbalParalysis:s.herbalParalysis??null,grabHold:s.grabHold??null,pendingManeuver:s.pendingManeuver??null,pendingAutomaticGrab:s.pendingAutomaticGrab??null,mountControl:s.mountControl??null,mountedRiderImpact:s.mountedRiderImpact??null,extendedShock:s.extendedShock??null});}
-function synchronizeCombatInjuries(c,state){
+function synchronizeCombatInjuries(c,state,options){
  // Authoritative commit boundary: date newly confirmed wounds and the first
  // active Shock/Coma/Blood Loss stream atomically with the Combat State.
- autoAnchorNewHealthOrigins(c,persistentStateOf(c),state,state.events?.at(-1)?.id??null);
+ autoAnchorNewHealthOrigins(c,persistentStateOf(c),state,state.events?.at(-1)?.id??null,options);
  c.hmk=c.hmk||{};c.hmk.injuries=c.hmk.injuries||[];
  for(const wound of state.wounds){
   let record=c.hmk.injuries.find(i=>i.id===wound.id);
@@ -18168,6 +18170,25 @@ function hskVerifiedNoncombatShockML(actor){
 }
 
 
+function historicalShockFields(dueMinute){
+ return `<div data-historical-course>
+  <p class="hc-hint">Původní termín ${esc(displayCampaignMinute(dueMinute))}. Zadejte původní hody a hodnoty platné v této minutě.</p>
+  <label><input type="checkbox" name="historicalCourse" required> GM potvrzuje původní Shock Reroll a jeho podmínky</label>
+  <label>Zdroj původního hodu<input name="historicalShockSource" minlength="6" maxlength="500" required></label>
+  <label>Tehdejší Shock ML<input name="historicalShockML" type="number" min="1" max="200" required></label>
+  <label>Tehdejší celková Fatigue<input name="historicalShockFatigue" type="number" min="0" max="1000000" required></label>
+ </div>`;
+}
+function readHistoricalShock(form,clock,dueMinute){
+ const source=form.elements.namedItem('historicalShockSource')?.value.trim()||'';
+ const shockML=Number(form.elements.namedItem('historicalShockML')?.value);
+ const fatigue=form.elements.namedItem('historicalShockFatigue')?.value;
+ if(!form.elements.namedItem('historicalCourse')?.checked||source.length<6||source.length>500||
+   !Number.isSafeInteger(shockML)||shockML<1||shockML>200||!fatigue||
+   !Number.isSafeInteger(Number(fatigue))||Number(fatigue)<0||Number(fatigue)>1000000)
+  throw Error('Doložte původní Shock Reroll, jeho tehdejší ML a celkovou Fatigue.');
+ return {source,dueMinute,recordedAtMinute:clock.minute,shockML,fatigue:Number(fatigue)};
+}
 function hskWeatherShockFollowup(actorId){
  const actor=character(actorId),clock=data.campaignClock,minute=clock?.minute;
  const state=actor&&projectLegacyGrimShock(persistentStateOf(actor),clock,actor.id),q=state?.shockFollowup;
@@ -18175,7 +18196,8 @@ function hskWeatherShockFollowup(actorId){
  const originValid=Number.isSafeInteger(q.originMinute)&&q.originMinute>=0;
  const dueMinute=originValid?(q.phase==='after-all-bleeding-stopped'?q.originMinute:q.kind==='UNC'?q.originMinute+10:q.originMinute):null;
  const shockML=hskVerifiedNoncombatShockML(actor);
- const canRoll=originValid&&Number.isSafeInteger(minute)&&minute>=dueMinute&&Number.isSafeInteger(shockML);
+ const historical=dueMinute!==null&&minute>dueMinute&&(q.kind==='UNC'||q.phase==='after-all-bleeding-stopped');
+ const canRoll=originValid&&Number.isSafeInteger(minute)&&minute>=dueMinute&&(historical||Number.isSafeInteger(shockML));
  const fatigue=combatFatigueTotals(state).total,eml=Number(shockML)-fatigue-(q.kind==='STN'?0:20);
  const immersionComa=verifiedImmersionComa952(state,q);
  const comaCause=verifiedNoncombatComaCause({actor,state,shockFollowup:q});
@@ -18190,9 +18212,10 @@ function hskWeatherShockFollowup(actorId){
  const pages=bloodShock?'169, 178':fireShock?'121, 169':alchemy?'169, 267':asphyxia?'169, 183':fishing?'71, 169':'169, 185';
  return `<section class="panel wide hmk-weather-shock-followup"><h3>${bloodShock?'Blood Loss':fireShock?'Fire':fishing?'Fishing':asphyxia?'Asphyxia':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
  <p class="hc-hint">Samostatný Shock Reroll po ${bloodShock?'zastavení všech krvácení':fireShock?'zranění ohněm':fishing?'zranění při rybolovu':asphyxia?'dušení':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
- <p>Shock ML ${esc(String(shockML??'nedoloženo'))} · Fatigue ${fatigue} · ${q.kind==='STN'?'bez dalšího −20':'−20 při INC/UNC'} · EML ${esc(String(Number.isInteger(shockML)?eml:'nedoloženo'))}</p>
- <form data-weather-shock-followup data-shock-eml="${esc(String(Number.isFinite(eml)?eml:''))}" data-shock-coma-ready="${(comaCause.ready||immersionComa||alchemyComa)&&canRoll?'yes':'no'}" data-shock-coma-mode="${immersionComa?'immersion':alchemyComa?'alchemy':'injury'}"><input type="hidden" name="sourceId" value="${esc(q.sourceId)}">
- <label>Skutečný Shock d100<input name="roll" type="number" min="1" max="100" required ${canRoll?'':'disabled title="Shock ještě není splatný nebo chybí ověřená ML"'}></label>
+ ${historical?'':`<p>Shock ML ${esc(String(shockML??'nedoloženo'))} · Fatigue ${fatigue} · ${q.kind==='STN'?'bez dalšího −20':'−20 při INC/UNC'} · EML ${esc(String(Number.isInteger(shockML)?eml:'nedoloženo'))}</p>`}
+ <form data-weather-shock-followup ${historical?`data-historical-shock="${q.kind==='STN'?0:20}"`:''} data-shock-eml="${esc(String(Number.isFinite(eml)?eml:''))}" data-shock-coma-ready="${(comaCause.ready||immersionComa||alchemyComa)&&canRoll?'yes':'no'}" data-shock-coma-mode="${immersionComa?'immersion':alchemyComa?'alchemy':'injury'}"><input type="hidden" name="sourceId" value="${esc(q.sourceId)}">
+ ${historical?historicalShockFields(dueMinute):''}
+ <label>${historical?'Původní':'Skutečný'} Shock d100<input name="roll" type="number" min="1" max="100" required ${historical?'data-hmk-no-generator="yes"':''} ${canRoll?'':'disabled title="Shock ještě není splatný nebo chybí ověřená ML"'}></label>
  ${q.kind==='UNC'?`<p class="hc-hint">${alchemyComa?'Při UNC + CF určí počáteční Coma HR GM. Crucial Dissolution nezpůsobila doloženou anatomickou ránu.':immersionComa?'Při UNC + CF určí počáteční Coma HR GM, protože ponoření nemá anatomické zranění.':comaCause.ready?'Coma při CF: '+esc(comaWoundLabel)+' · ověřené Location Shock '+comaCause.locationShock+' · IL '+comaCause.injuryLevel+' · počáteční HR '+comaCause.initialHR+'. Hodnoty nejsou upravitelné.':'Coma při CF: '+esc(comaCause.reason)}</p>${(immersionComa||alchemyComa)?'<label hidden>Počáteční Coma HR podle rozhodnutí GM<input name="immersionComaHR" type="number" min="1" max="20" disabled></label>':''}<input name="comaLocationShock" type="hidden" value="${comaCause.ready?comaCause.locationShock:''}"><input name="comaInjuryLevel" type="hidden" value="${comaCause.ready?comaCause.injuryLevel:''}"><label>První skutečný d10 dní do Coma Course<input name="initialComaD10" type="number" min="1" max="10" required disabled title="Coma d10 je dostupné pouze po skutečném výsledku UNC + CF"><button type="button" class="hc-small" data-weather-coma-d10 disabled title="Vygenerovat skutečný d10 (bez potvrzení akce)">⚄ d10</button></label>`:''}
  <p class="hc-hint">${q.phase==='after-all-bleeding-stopped'?'Ihned po zastavení všech Bleederů – bez dalších deseti minut.':q.kind==='UNC'?'Test je dostupný po uplynutí deseti minut.':alchemyInc?'GM potvrdí čas zotavení mimo boj.':'Tlačítko vyhodnotí Shock po dokončení následující skutečné akce postavy; žádný bojový tah se nevytváří.'}</p>
  ${q.kind!=='UNC'&&q.phase!=='after-all-bleeding-stopped'?'<label><input type="checkbox" name="actualActionConfirmed" required '+(canRoll?'':'disabled')+'> '+(alchemyInc?'GM potvrzuje okamžik odpovídající konci příštího tahu postavy. Postava v INC nejedná.':'GM potvrzuje skutečnou následující akci mimo boj, na jejímž konci probíhá Shock Reroll')+'</label>':''}
@@ -18212,12 +18235,13 @@ function hskParallelColdHealthPanel(actorId){
   if(x.followup){
    const due=x.followup.dueMinute,ml=availableMasteries(actor).find(z=>z.name==='Shock')?.ml;
    const eml=Number(ml)-fatigue-(x.shock==='STN'?0:20);
-   const rerollReady=clock.minute>=due&&Number.isInteger(ml);
-   items.push(`<form data-parallel-cold-reroll data-shock-eml="${eml}" data-shock-coma-mode="immersion" data-shock-coma-ready="${rerollReady&&x.shock==='UNC'?'yes':'no'}"><input type="hidden" name="sourceId" value="${esc(x.sourceId)}">
+   const historical=x.shock==='UNC'&&clock.minute>due;
+   const rerollReady=clock.minute>=due&&(historical||Number.isInteger(ml));
+   items.push(`<form data-parallel-cold-reroll ${historical?'data-historical-shock="20"':''} data-shock-eml="${eml}" data-shock-coma-mode="immersion" data-shock-coma-ready="${rerollReady&&x.shock==='UNC'?'yes':'no'}"><input type="hidden" name="sourceId" value="${esc(x.sourceId)}">
     <h4>Cold Water Shock Reroll · ${esc(x.sourceId)}</h4>
     <p class="hc-hint">Původní Shock ${esc(x.shock)}, termín ${esc(displayCampaignMinute(due))}; žádný další bojový krok ani časový posun se nevytváří. Původní Extended Shock/Coma běží nezávisle.</p>
-    <p>Shock ML ${esc(String(ml??'neznámá'))} · EML ${esc(String(Number.isInteger(ml)?eml:'neznámá'))}.</p>
-    <label>Skutečný Shock d100<input name="roll" type="number" min="1" max="100" required ${rerollReady?'':'disabled'}></label>
+    ${historical?historicalShockFields(due):`<p>Shock ML ${esc(String(ml??'neznámá'))} · EML ${esc(String(Number.isInteger(ml)?eml:'neznámá'))}.</p>`}
+    <label>${historical?'Původní':'Skutečný'} Shock d100<input name="roll" type="number" min="1" max="100" required ${historical?'data-hmk-no-generator="yes"':''} ${rerollReady?'':'disabled'}></label>
     ${x.shock==='UNC'?`<label hidden>Počáteční Coma HR podle rozhodnutí GM<input name="immersionComaHR" type="number" min="1" max="20" disabled></label><label hidden>První skutečný d10 dní do Coma Course<input name="initialComaD10" type="number" min="1" max="10" disabled></label>`:''}
     <button type="submit" ${rerollReady?'':'disabled'}>Zapsat samostatný Shock Reroll</button><output role="status" aria-live="polite"></output></form>`);
   }
@@ -20375,7 +20399,8 @@ document.addEventListener('submit',event=>{
   if(!actor||!clock||combatInitiativeSequence||!calendarMemberIds(clock,data.characters).some(c=>c.id===actor.id))
    throw Error('Samostatný Cold Shock Course vyžaduje aktuální zdravotní Kalendář mimo Combat');
   const state=persistentStateOf(actor),sourceId=f.elements.namedItem('sourceId')?.value;
-  if(!(state.parallelColdShocks??[]).some(x=>x.sourceId===sourceId))throw Error('Zdroj Cold Shock již není otevřený');
+  const source=state.parallelColdShocks?.find(x=>x.sourceId===sourceId);
+  if(!source)throw Error('Zdroj Cold Shock již není otevřený');
   const val=name=>f.elements.namedItem(name)?.value??'';
   const integer=(name,min,max,optional=false)=>{
    if(optional&&val(name)==='')return null;
@@ -20384,10 +20409,13 @@ document.addEventListener('submit',event=>{
   };
   const id=uuid(),round=Math.max(1,state.lastRound||1),minute=clock.minute;
   const kind=f.matches('[data-parallel-cold-reroll]')?'shock-reroll':val('kind');
-  let result;
+  let result,historical=null;
   if(kind==='shock-reroll'){
-   const shockML=availableMasteries(actor).find(x=>x.name==='Shock')?.ml;
-   result=resolveParallelColdReroll({state,sourceId,round,eventId:id,minute,shockML,
+   if(source.shock==='UNC'&&Number.isSafeInteger(source.followup?.dueMinute)&&minute>source.followup.dueMinute)
+    historical=readHistoricalShock(f,clock,source.followup.dueMinute);
+   const shockML=historical?.shockML??availableMasteries(actor).find(x=>x.name==='Shock')?.ml;
+   result=resolveParallelColdReroll({state,sourceId,round,eventId:id,minute:historical?.dueMinute??minute,shockML,
+    historicalFatigue:historical?.fatigue,recordedAtMinute:minute,
     roll:integer('roll',1,100),initialComaHR:integer('immersionComaHR',1,20,true),
     initialComaD10:integer('initialComaD10',1,10,true),gmConfirmed:true});
   }else result=resolveParallelColdCourse({state,actor,sourceId,kind,round,eventId:id,minute,
@@ -20401,9 +20429,10 @@ document.addEventListener('submit',event=>{
    synchronizeCombatInjuries(actor,result.state);
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:camp,campaignMinute:minute,
     createdAt:stamp(),title:'Cold Water · '+kind+' · HMK 169/179/185',
-    body:'Samostatný zdroj '+sourceId+' · skutečný d100 '+(result.report.roll??'potvrzen'),
+    body:'Samostatný zdroj '+sourceId+' · skutečný d100 '+(result.report.roll??'potvrzen')+
+     (historical?' · původní termín '+displayCampaignMinute(historical.dueMinute)+' · zdroj '+historical.source:''),
     skillTestProof:{type:'parallel-cold-course',kind,sourceId,originalEventId:id,actorId:actor.id,
-     confirmedMinute:minute,report:result.report}});
+     confirmedMinute:minute,report:result.report,...(historical?{historicalEvidence:historical}:{})}});
   }))throw Error('Samostatný Cold Shock Course se neuložil');
   openNextNoncombatHealthTerm(actor);
  }catch(error){if(out)out.textContent='Cold Shock Course se neuložil: '+error.message;}
@@ -20414,13 +20443,13 @@ document.addEventListener('input',event=>{
  const input=event.target;if(!input?.matches?.('form[data-weather-shock-followup] [name="roll"]'))return;
  const form=input.closest('form[data-weather-shock-followup]');
  const next=form?.elements.namedItem('initialComaD10');if(!next)return;
- const roll=Number(input.value),eml=Number(form.dataset.shockEml),allowed=
+ const roll=Number(input.value),eml=shockRerollFormEML(form),allowed=
   form.dataset.shockComaReady==='yes'&&input.value.trim()!==''&&
   Number.isSafeInteger(roll)&&roll>=1&&roll<=100&&
   Number.isFinite(eml)&&['CF','F','S','CS'][successLevel(roll,eml)]==='CF';
  next.disabled=!allowed;
  const generator=form.querySelector('button[data-weather-coma-d10]');
- if(generator)generator.disabled=!allowed;
+ if(generator)generator.disabled=!allowed||form.hasAttribute('data-historical-shock');
  if(!allowed)next.value='';
 },true);
 // A newly enabled conditional d10 needs its own generator because the
@@ -20457,12 +20486,16 @@ document.addEventListener('submit',event=>{
   if(!isNoncombatMedicalOrigin(q?.domain)||q.sourceId!==sourceId)throw Error('Původní Shock neodpovídá postavě a zdroji');
   const alchemy=q.domain===MEDICAL_ORIGIN.ALCHEMY;
   if(!Number.isSafeInteger(q?.originMinute))throw Error('GM musí nejdříve časově ukotvit počátek Shocku');
-  const elapsed=clock.minute-q.originMinute,due=q.phase==='after-all-bleeding-stopped'?0:q.kind==='UNC'?10:0;
-  if(elapsed<due||elapsed<0)throw Error('Weather Shock test nesmí předcházet splatné minutě');
+  const dueMinute=q.originMinute+(q.phase==='after-all-bleeding-stopped'?0:q.kind==='UNC'?10:0);
+  if(clock.minute<dueMinute)throw Error('Shock Reroll nesmí předcházet splatné minutě.');
+  const historical=clock.minute>dueMinute&&(q.kind==='UNC'||q.phase==='after-all-bleeding-stopped')?
+   readHistoricalShock(form,clock,dueMinute):null;
+  const rerollMinute=historical?.dueMinute??clock.minute;
+  const elapsed=rerollMinute-q.originMinute;
   if(!calendarMemberIds(clock,data.characters).some(c=>c.id===actor.id))throw Error('Shock postavy nepatří do této kampaně');
-  const ml=hskVerifiedNoncombatShockML(actor);
+  const ml=historical?.shockML??hskVerifiedNoncombatShockML(actor);
   if(!Number.isSafeInteger(ml)||ml<1)throw Error('Postava nemá ověřenou Shock ML');
-  const roll=Number(form.elements.namedItem('roll').value),eml=ml-combatFatigueTotals(state).total-(q.kind==='STN'?0:20);
+  const roll=Number(form.elements.namedItem('roll').value),eml=ml-(historical?.fatigue??combatFatigueTotals(state).total)-(q.kind==='STN'?0:20);
   if(!Number.isInteger(roll)||roll<1||roll>100)throw Error('Vyžadován skutečný Shock d100');
   const sl=['CF','F','S','CS'][successLevel(roll,eml)];
   // Clicking the current mandatory action confirms that it has just been resolved.
@@ -20490,29 +20523,33 @@ document.addEventListener('submit',event=>{
   }
   const outcome=q.phase==='after-all-bleeding-stopped'?completeTravelBloodShockReroll({
    clock,state,actorId:actor.id,actor,sourceId,shockML:ml,roll,comaLocationShock,comaInjuryLevel,
-   initialComaD10,eventId:id,gmConfirmed:true}):applyConfirmedShockRecovery({state,
+   initialComaD10,eventId:id,gmConfirmed:true,historicalFatigue:historical?.fatigue}):applyConfirmedShockRecovery({state,
    round:Math.max(1,combatClock.round||1,state.lastRound||0),
    eventId:id,sl,timingConfirmed:true,characterId:actor.id,actorId:actor.id,
-   turnEnded,elapsedMinutesSinceOriginal:elapsed,timelineId:null,shockML:ml,roll,
+   turnEnded,elapsedMinutesSinceOriginal:elapsed,timelineId:null,shockML:ml,roll,historicalFatigue:historical?.fatigue,
    comaLocationShock,comaInjuryLevel,initialComaD10,immersionComaHR,alchemyComaHR});
   if(!mutate(()=>{
    if(data.campaignClock.minute!==clock.minute||campaignKey(data.campaignClock)!==campaignKey(clock))throw Error('Mezitím se změnil Kalendář');
-   synchronizeCombatInjuries(actor,outcome.state);
+   if(historical&&outcome.state.shockFollowup?.kind==='STN')
+    outcome.state.shockFollowup.originMinute=clock.minute;
+   synchronizeCombatInjuries(actor,outcome.state,{traumaStartMinute:rerollMinute});
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:campaignKey(clock),campaignMinute:clock.minute,
     title:(q.phase==='after-all-bleeding-stopped'?'Blood Loss Shock Reroll · HMK 169, 178':alchemy?'Alchemy · zotavení ze '+q.kind+' · HMK 169, 267':q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení · HMK 169, 183':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po rybolovu · HMK 71, 169':q.domain==='gm-health'?'GM Shock Reroll · HMK 169':q.domain==='skill-fall'?'Shock Reroll po pádu · HMK 169':'Weather Shock Reroll · HMK 169, 185'),createdAt:stamp(),
     body:'Původní '+q.kind+' · ML '+ml+' · EML '+eml+' · d100 '+roll+' → '+sl+
-     ' · nový Shock '+outcome.state.shock+'; žádný dodatečný posun Kalendáře.',
+     ' · nový Shock '+outcome.state.shock+(historical?' · původní termín '+displayCampaignMinute(rerollMinute)+' · zdroj '+historical.source:''),
     skillTestProof:{type:'weather-shock-recovery',sourceId:outcome.sourceId??sourceId,originalEventId:id,actorId:actor.id,
      from:q.kind,to:outcome.state.shock,roll,eml,sl,originMinute:q.originMinute,confirmedMinute:clock.minute,
-     ...(immersionComaHR!==null?{immersionComaHR,initialComaD10}:{}),
-     ...(alchemyComaHR!==null?{alchemyComaHR,initialComaD10}:{})}});
+     ...(historical?{historicalEvidence:historical}:{}),
+     ...(initialComaD10!==null?{initialComaD10}:{}),
+     ...(immersionComaHR!==null?{immersionComaHR}:{}),
+     ...(alchemyComaHR!==null?{alchemyComaHR}:{})}});
   }))throw Error('Weather Shock nebyl potvrzen');
   const after=outcome.state,still=isNoncombatMedicalOrigin(after.shockFollowup?.domain);
   const pendingWeatherMishap=unresolvedInjuryMishaps(after).some(m=>after.wounds.some(w=>w.id===m.woundId&&isNoncombatMedicalOrigin(medicalOriginOfWound(w,after.events))));
   const pendingWeatherMorale=dueInjuryMorale(after).some(m=>after.wounds.some(w=>w.id===m.woundId&&isNoncombatMedicalOrigin(medicalOriginOfWound(w,after.events))));
   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(data.campaignClock),message:'Shock d100 '+roll+' → '+sl+' byl zapsán v '+displayCampaignMinute(clock.minute)+'. Aktuální Shock: '+after.shock+'. '+
    (after.coma?.active?'V Kalendáři jsou termíny Coma Course'+(after.extendedShock?' a Extended Shock Course':'')+'. Otevři splatný krok tlačítkem Kontrola.':
-    after.extendedShock?'V Kalendáři je další Extended Shock Course za čtyři hodiny. Otevři jej tlačítkem Kontrola.':
+    after.extendedShock?'Extended Shock Course je splatný '+displayCampaignMinute(rerollMinute+240)+'. Otevři jej v Kalendáři tlačítkem Kontrola.':
     alchemy?(still?'Postava je STN. Po další skutečné akci potvrď nový Shock d100.':'Tělesný Shock skončil. Aural Shock má samostatnou povinnost pro zotavení.'):
     still?'Shock stále trvá: další test je samostatná následná povinnost. Treatment zůstává pozastaven.':pendingWeatherMishap?'Nyní následuje Injury Mishap.':pendingWeatherMorale?'Nyní následuje Injury Morale.':'Nyní pokračuj vyhodnocením jednotlivých ran a Treatment v této záložce.')};
   openNextNoncombatHealthTerm(actor);
