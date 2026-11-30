@@ -194,8 +194,10 @@ export function automaticSkillContext({actor,inventory=[],name,combatRound=null,
   const round=Number.isSafeInteger(combatRound)&&combatRound>=1?combatRound:state.lastRound;
   if(!Number.isSafeInteger(round)||round<1)throw Error('Zranění: chybí potvrzené bojové kolo / stáří ran v Combat.');
   const timeline=typeof combatTimelineId==='string'&&combatTimelineId?combatTimelineId:state.encounterTimelineId??null;
-  // Require timeline alignment for injuries that use elapsed-round logic.
+  // Treated Minor wounds use Healing Rate (p.182). Only acute Minor
+  // wounds need the ten-minute timing evidence (p.170).
   if(state.wounds.some(w=>!w.healed&&w.severity==='M'&&
+   !(w.healing?.treated&&Number.isInteger(w.healing.healingRate)&&w.healing.healingRate>0)&&
    (!timeline||w.timelineId!==timeline||!Number.isSafeInteger(w.recordedRound)||round<w.recordedRound)))
    throw Error('Minor Injury: není doloženo, zda již uplynulo 10 minut od poranění; aktualizujte časovou osu v Combat/Kalendáři.');
   const projected=projectLiveInjuries({state,round,test:impaired,usedArms:arm.usedArms,timelineId:timeline});
