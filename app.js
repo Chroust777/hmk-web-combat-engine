@@ -91,7 +91,7 @@ import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQ
 import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.044';
 import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.211';
 import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.204';
-import {prepareSkillPhysicalInjury} from './src/integration/hmk-skill-physical-consequences.js?v=94.204';
+import {prepareSkillPhysicalInjury,resolveSkillPhysicalImpactArmour} from './src/integration/hmk-skill-physical-consequences.js?v=94.263';
 import {accidentAgilityML93864,inspectAccidentAgility93864,validateAccidentAgilityStage93864,ACCIDENT_AGILITY_STAGE_FORMAT_93864} from './src/integration/hmk-accident-agility-gate-93864.js';
 import {swimmingLoadContext,swimmingSourceResult,swimmingMinuteEvidence,swimmingMinutePlan,swimmingBreathCapacity,previewSwimmingDanger,prepareSwimmingConsequence,prepareSeriousInjuryAggravation} from './src/integration/hmk-skill-environment-consequences.js?v=94.214-boot1';
 import {asphyxiaDeathCountdown} from './src/rules/ailments.js';
@@ -228,7 +228,7 @@ import {layerDisplayRows,readableLayerIssues} from './src/integration/hmk-armour
 import {previewExistingArmourArrangement} from './src/integration/hmk-starting-armour-layout.js';
 import {projectInventoryRows,inventoryTotals} from './src/integration/hmk-inventory-overview.js?v=94.010';
 import { projectCombatState } from './src/integration/combat-state-projection.js';
-import {resolveLiveCombatArmour} from './src/integration/live-combat-armour.js?v=94.012';
+import {resolveLiveCombatArmour} from './src/integration/live-combat-armour.js?v=94.263';
 import {compoundCompatible,injuryFromEffectiveImpact} from './src/rules/injury.js';
 import {resolveCombatantLoad,bulkForTest} from './src/integration/combatant-load.js?v=94.012';
 import {resolveGuidedReadiedMove,createGuidedReadiedGropeSession} from './src/integration/hmk-guided-readied-followup.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.262';
+const APP_VERSION='94.263';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -19109,8 +19109,8 @@ function refreshSkillPhysicalImpactDice(form,{victim=null,failed=false,level=nul
       ', Compound '+(needCompound?'povinný':'neprovádí se')+'.';
     }else{
      const aspect=fishing?'e':'b';
-     const loc=humanLocation(zd,ld),armour=resolveLiveCombatArmour({inventory:data.inventory,targetId:victim.id,location:loc.location,aspect,direction:form.elements.namedItem('direction').value,mode:'auto',rigidStatus:'unknown'});
-     if(!armour.ready)throw Error('Nelze doložit aktuální zbroj této lokace.');
+     const loc=humanLocation(zd,ld),armour=resolveSkillPhysicalImpactArmour({inventory:data.inventory,targetId:victim.id,location:loc.location,aspect,direction:form.elements.namedItem('direction').value});
+     if(!armour.ready)throw Error(armour.reason||'Nelze doložit aktuální zbroj této lokace.');
      const effective=impactDie+(fishing?0:4+(level==='CF'?5:0))-armour.armourValue;
      const injury=injuryFromEffectiveImpact({effectiveImpact:effective,aspect}).injury;
      const limbs=new Set(['sh','ua','el','fo','ha','th','kn','ca','ft']);
