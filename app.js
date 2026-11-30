@@ -241,7 +241,7 @@ import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-ti
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.264';
+import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.268';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
@@ -408,7 +408,7 @@ import {riderImpactAtRound} from './src/rules/mounted.js';
 import {medicalOriginOfWound,medicalWounds,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,projectLegacyFireShock,verifiedAlchemyComa} from './src/integration/hmk-medical-origin.js?v=94.262';
 import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOverrideEvidence} from './src/integration/hmk-gm-health-override.js?v=94.116';
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
-import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.257';
+import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.268';
 import {activeFearSources} from './src/integration/hmk-concurrent-fear.js';
 import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.251';
 // v60: Bundled domain contract constructors; the 3-file deployment is self-contained.
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.267';
+const APP_VERSION='94.268';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -17951,8 +17951,9 @@ function hskWeatherBleedingCarePanel(actorId,woundId=null){
    ${interrupted?`<p class="notice">${esc(who?.name||plan.healerId)} · ${esc(plannedHealer?.unavailable||'léčitel není v aktuální kampani')}.</p>
     <label><input type="checkbox" name="confirmInterrupted" required> Potvrzuji, že ošetření nebylo dokončeno. Vyhodnotit Blood Loss.</label>`:''}
    ${activePlan?`<p>Potvrzený léčitel: <strong>${esc(who?.name||plan.healerId)}</strong> · ${esc(plan.method)}
-    · 5 minut skutečně uplynulo.</p>
-    <label>${helpTerm('Physician d100','Skutečný hod léčitele, EML vypočítá systém z Physician ML, Fatigue, metody, případného předchozího bonusu a počtu současně ošetřených ran.')}
+    · 5 minut skutečně uplynulo.${eml!==''?' · Physician EML '+esc(eml):''}
+    ${Number.isSafeInteger(plannedHealer?.veterinaryModifier)?' · veterinární modifikátor '+plannedHealer.veterinaryModifier:''}</p>
+    <label>${helpTerm('Physician d100','Skutečný hod léčitele, EML vypočítá systém z Physician ML, Fatigue, metody, veterinárního modifikátoru, případného předchozího bonusu a počtu současně ošetřených ran.')}
     <input type="number" name="physicianRoll" min="1" max="100" required></label>`:
     interrupted?'':'<p>V předchozím intervalu nebylo zahájeno doložené ošetření. Vyhodnoťte pouze Blood Loss.</p>'}
    <label>${helpTerm('Blood Loss · d100',actor?.hmk?.verifiedMountedBreed&&actor.hmk?.livestockOwnerId?'Povinný jeden skutečný hod registrovaného zvířete proti ML 50 (HMK 178). Po Physician CS neházejte; po CF/F/S vyplňte.':'Povinný jeden skutečný hod postavy proti Strength ×5 bez Fatigue a impairment. Po Physician CS neházejte; po CF/F/S vyplňte.')}
