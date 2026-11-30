@@ -7,12 +7,16 @@ const bloodEvents=new Set(['travel-blood-loss','travel-blood-stoppage','blood-lo
 export function noncombatHealthDestination(event,state){
  const kind=event?.kind;
  if(kind==='asphyxia'&&state?.asphyxiaComaPending?.active)return true;
+ const source=event?.sourceId||event?.woundId;
+ if(kind==='disease')return (state?.diseaseCourses||[]).some(course=>course.sourceId===source&&
+  ['pending-profile','incubating','active'].includes(course.status));
+ if(kind==='poison')return (state?.toxinCourses||[]).some(course=>course.sourceId===source&&
+  !course.alchemicalSource&&['incubating','active'].includes(course.status));
  if(['weather-shock','weather-course','weather-skin','weather-onset','concurrent-treatment'].includes(kind))return true;
  const woundCare=woundCareKinds.has(kind),shock=shockKinds.has(kind),trauma=kind==='extended-shock'||kind==='coma';
  if(!(woundCare||shock||trauma||kind==='blood-loss'))return false;
  if(event.route==='hazards'||isNoncombatMedicalOrigin(event.originDomain)||isNoncombatMedicalOrigin(event.domain))return true;
  if(!state)return false;
- const source=event.sourceId||event.woundId;
  if(woundCare){
   const woundId=kind==='injury-mishap'?(state.mishaps||[]).find(m=>m.id===source)?.woundId||event.woundId:source;
   return !!woundId&&isNoncombatMedicalOrigin(medicalOriginOfWound(state.wounds?.find(w=>w.id===woundId),state.events));

@@ -1,5 +1,5 @@
 import {deceasedCalendarActors} from './hmk-calendar-deceased.js';
-import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.204';
+import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.260';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock} from './hmk-medical-origin.js?v=94.204';
 import {validateConcurrentProcedures,openConcurrentProcedures,assertConcurrentProceduresAppendOnly,concurrentTreatmentBlockers,concurrentTreatmentBlockerText} from './hmk-concurrent-procedures.js';
 /**
