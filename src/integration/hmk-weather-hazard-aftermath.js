@@ -150,13 +150,15 @@ export function advanceTrekkingWeatherExposure({state,actor,sourceId,round=1,
   'Warmth bonus patří pouze k Cold Exposure Advance.');
  const hb=historicalHB??healingBase({endurance:end,will});
  const eml=hb*(method==='advance'?h.hr:5)+fireshieldBonus+iceshieldBonus+warmthBonus,sl=successLevel(roll,eml);
- const outcome=method==='advance'?exposureAdvance({healingRate:h.hr,sl}):exposureHealing({healingRate:h.hr,sl});
+ const fromHR=h.hr;
+ const outcome=method==='advance'?exposureAdvance({healingRate:fromHR,sl}):exposureHealing({healingRate:fromHR,sl});
  h.lastElapsedMinutes=elapsedMinutes;h.lastActualElapsedMinutes=elapsedMinutes;h.sequence=idx;
- applyStatus(s,h,outcome.healingRate);
+ // HR 0 is the terminal exposure outcome, including a CF from HR 1.
+ applyStatus(s,h,Math.max(0,outcome.healingRate));
  if(outcome.defeated){h.active=false;}
  if(outcome.skipNext){h.lastElapsedMinutes+=dueMinutes;}
  s.events.push({id,type:'skill-weather-course',round,details:{sourceId,kind:h.kind,
-  method,elapsedMinutes,roll,healingIntervalMinutes:method==='healing'?dueMinutes:null,hb,eml,...(fireshieldBonus?{fireshieldBonus}:{}),...(iceshieldBonus?{iceshieldBonus}:{}),...(warmthBonus?{warmthBonus}:{}),sl:slText[sl],fromHR:h.hr-outcome.delta,
+  method,elapsedMinutes,roll,healingIntervalMinutes:method==='healing'?dueMinutes:null,hb,eml,...(fireshieldBonus?{fireshieldBonus}:{}),...(iceshieldBonus?{iceshieldBonus}:{}),...(warmthBonus?{warmthBonus}:{}),sl:slText[sl],fromHR,
   toHR:h.hr,skipNext:!!outcome.skipNext,gmConfirmed:true,rulePage:185}});
  s.lastRound=round;validateCombatState(s);
  return {state:s,report:{method,kind:h.kind,hb,eml,sl:slText[sl],

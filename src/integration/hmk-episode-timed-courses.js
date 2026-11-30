@@ -11,7 +11,7 @@ import {prepareDiseaseProfile,prepareDiseaseOnset,prepareDiseaseCourse} from './
 import {applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock} from './hmk-healing-persistence.js';
 import {applyExtendedShockCourse,applyComaCourse} from './persistent-combat-state.js';
 import {campaignKey} from './hmk-calendar-multi-campaign.js';
-import {advanceTrekkingWeatherExposure} from './hmk-weather-hazard-aftermath.js';
+import {advanceTrekkingWeatherExposure} from './hmk-weather-hazard-aftermath.js?v=94.287';
 import {verifiedHumanLocationShock} from './hmk-weather-trauma-completion.js';
 import {prepareSleeplessDay} from './hmk-sleep-deprivation.js';
 const TYPES=new Set(['poison','disease','healing','infection','blood-loss','grim','extended-shock','coma','weather-course','sleep-deprivation']);
