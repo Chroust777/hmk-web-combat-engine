@@ -25,6 +25,7 @@ function sourceAnchor(clock,actorId,woundId){
 }
 function sourceWound(state,woundId){
  validateCombatState(state);
+ check(state.shock!=='KIA','Po úmrtí se Blood Stoppage ani Blood Loss nevyhodnocuje');
  const w=state.wounds.find(x=>x.id===woundId&&x.bleeding===true&&!x.healed);
  check(!!w,'Vybraná rána není aktivní Bleeder');
  check(isNoncombatMedicalOrigin(medicalOriginOfWound(w,state.events)),

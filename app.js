@@ -241,7 +241,7 @@ import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-ti
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.281';
+import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.287';
+const APP_VERSION='94.288';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -18054,7 +18054,7 @@ function hskWeatherInjuryMandatory(actorId){
  * Stoppage form or infer 60 combat rounds from an elapsed calendar interval.
  * One five-minute plan, one due physical Physician/Strength roll, one write. */
 function activeNoncombatBleeder966(w,state){
- return w.bleeding&&!w.healed&&isNoncombatMedicalOrigin(medicalOriginOfWound(w,state.events));
+ return state.shock!=='KIA'&&w.bleeding&&!w.healed&&isNoncombatMedicalOrigin(medicalOriginOfWound(w,state.events));
 }
 function hskWeatherBleedingCarePanel(actorId,woundId=null){
  const helpTerm=(label,text)=>`<span class="hc-help-term" tabindex="0" data-hmk-help="${esc(text)}">${label}</span>`;
@@ -30882,7 +30882,7 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
  }).join('');
  return `<section class="panel wide" id="hmk-wound-management" data-gm-wound-manager="${esc(c.id)}"><h3>Zranění · společná zdravotní evidence GM</h3>
  <p class="muted">Pro boj, cestování i jinou událost se používá tentýž zdravotní stav a kalendář. <b>Odstranit ránu úplně (GM)</b> znamená ukončit její doložené akutní i trvalé následky včetně Shock, Coma, Blood Loss, trvalé újmy a navázaných povinností; bez dalších polí pro Shock, Coma nebo Blood Loss. Běžné zhojení může trvalé následky ponechat. Historie původních událostí a hodů zůstává zachována.</p>
- <h4>Skutečné rány · ${open.length} aktivní</h4>${woundRows||'<p>Žádná aktivní rána.</p>'}
+ <h4>Skutečné rány · ${open.length} ${deceased?'evidované při úmrtí':'aktivní'}</h4>${woundRows||(deceased?'<p>Při úmrtí nebyla evidována žádná nezhojená rána.</p>':'<p>Žádná aktivní rána.</p>')}
  <details data-gm-wound-editor><summary><b>Přidat nebo odstranit ránu (GM)</b></summary>
  <form id="hmk-gm-health-form" novalidate><label>Akce<select name="action" required><option value="add">Vytvořit skutečnou ránu</option><option value="resolve">Odstranit konkrétní ránu (GM)</option></select></label>
  <div data-gm-add-inputs><div class="field-grid"><label>Anatomická lokalita<select name="location" required><option value="">— Vyberte lokalitu —</option>${locations}</select></label>
