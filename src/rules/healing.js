@@ -42,6 +42,16 @@ export function capGrievousHealingRate({healingRate,physicianIndex,cfHealingRate
   return Math.min(healingRate,Math.max(physicianIndex,cfHealingRate));
 }
 
+export function isThermalAreaWound(wound){
+ return wound?.location==='area'&&['f','fire','frost'].includes(String(wound.aspect).toLowerCase());
+}
+export function isSevereThermalAreaWound(wound){
+ return isThermalAreaWound(wound)&&wound.severity==='G'&&[4,5].includes(wound.level);
+}
+export function grimWoundDueDay(wound){
+ return wound?.healing?.nextGrimShockDay??(isSevereThermalAreaWound(wound)?1:null);
+}
+
 export function isGrimWound({severity,treatmentSL=null,untreated=false,area=false,injuryLevel=null}={}){
   if(area && severity==='G' && (injuryLevel===4||injuryLevel===5)) return true;
   return severity==='G' && (untreated||treatmentSL===SL.CF);
