@@ -742,8 +742,13 @@ export function applyConfirmedShockRecovery({state,round,eventId,sl,timingConfir
   requireCond(calculated===sl,'Zadané Shock SL nesouhlasí se skutečným d100 a EML podle HMK str.169');
   verifiedRoll={shockML,roll,fatigue,rawEML,effectiveEML:effectiveMasteryLevel(rawEML),...(herbalBonus?{narcotic:{bonus:herbalBonus,sourceIds:[...herbalProof.sourceIds],sourcePage:75}}:{})};
  }
- requireCond(!(s.bloodLoss.bp>0&&s.wounds.some(w=>w.bleeding)),'Krvácením podmíněný Shock State nelze odstranit před zastavením všech Bleederů (HMK str.178)');
  const q=s.shockFollowup;
+ // Existing anaemia still modifies EML. Only an unresolved Blood Loss Shock
+ // holds up a documented noncombat reroll while another wound is bleeding.
+ const holdForBleeding=!isNoncombatMedicalOrigin(q?.domain)||s.bloodShockPending||
+  q.phase==='after-all-bleeding-stopped';
+ requireCond(!(holdForBleeding&&s.bloodLoss.bp>0&&s.wounds.some(w=>w.bleeding)),
+  'Krvácením podmíněný Shock State nelze odstranit před zastavením všech Bleederů (HMK str.178)');
  if(q){
   const due=shockFollowupReadiness({state:s,round,characterId,actorId,turnEnded,timelineId,elapsedMinutesSinceOriginal});
   requireCond(due.due,'Není doložen správný okamžik Shock testu: '+due.reason);
