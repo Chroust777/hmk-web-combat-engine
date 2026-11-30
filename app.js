@@ -115,7 +115,7 @@ import {HMK_OPPOSED_ACTIONS,opposedActionOptions,opposedPairIsPrinted,resolveOpp
 import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from './src/integration/hmk-skill-narrative.js';
 import {automaticSkillContext} from './src/integration/hmk-skill-auto-context.js?v=94.158';
 import {resolveSkillConditions,skillConditionAvailability} from './src/integration/hmk-skill-context.js';
-import {resolveSkillTrauma,skillTraumaAvailability} from './src/integration/hmk-skill-trauma.js';
+import {resolveSkillTrauma,skillTraumaAvailability,hasLiveInjury} from './src/integration/hmk-skill-trauma.js';
 import {automaticCriticalFailure,classifySkillConsequence,skillConsequenceProof,assertUniqueSkillConsequence,assertSkillProofAppendOnly} from './src/integration/hmk-skill-consequence-resolution.js?v=94.262';
 import {applyInventoryItemEdit,transferInventoryItem} from './src/integration/hmk-inventory-edit.js';
 import {equipmentUnusable,equipmentUsable} from './src/integration/hmk-equipment-serviceability.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.288';
+const APP_VERSION='94.289';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -8742,7 +8742,7 @@ function characterJournalHero(c,inv,editing=false){
   try{
    if(!move)return {ready:false,reason:'Chybí ověřené AGL nebo STR / Move'};
    const fatigue=combatFatigueTotals(state).total;
-   const injury=(state.wounds||[]).some(w=>!w.healed)?projectInjuredMovement({state,
+   const injury=hasLiveInjury(state.wounds)?projectInjuredMovement({state,
     round:combatClock.round,timelineId:combatInjuryTimelineId}):{ready:true,impairment:0,blocked:false};
    const narcotic=data.campaignClock?narcoticEvidence({journal:data.journal,
     campaignId:campaignKey(data.campaignClock),minute:data.campaignClock.minute,targetId:c.id}):{movePenalty:0};
@@ -8809,7 +8809,7 @@ function currentCharacterMovement(c,load){
   if(!Number.isFinite(a.agl)||!Number.isFinite(a.str))return null;
   const move=baseMove({agility:a.agl,strength:a.str,folk:String(h.folk||'').toLowerCase().includes('kuzhai')?'kuzhai':'human-sized'});
   const state=persistentStateOf(c),fatigue=combatFatigueTotals(state).total;
-  const injury=(state.wounds||[]).some(w=>!w.healed)?projectInjuredMovement({state,round:combatClock.round,timelineId:combatInjuryTimelineId}):{ready:true,impairment:0,blocked:false};
+  const injury=hasLiveInjury(state.wounds)?projectInjuredMovement({state,round:combatClock.round,timelineId:combatInjuryTimelineId}):{ready:true,impairment:0,blocked:false};
   const narcotic=data.campaignClock?narcoticEvidence({journal:data.journal,campaignId:campaignKey(data.campaignClock),minute:data.campaignClock.minute,targetId:c.id}):{movePenalty:0};
   return projectChronicleMovement({baseMove:move.move,load,fatigue,injury,shock:state.shock,narcoticPenalty:narcotic.movePenalty});
  }catch{return null;}
