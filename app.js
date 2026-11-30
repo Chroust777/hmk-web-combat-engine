@@ -236,7 +236,7 @@ import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGr
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.277';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.278';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.277';
+const APP_VERSION='94.278';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1768,7 +1768,8 @@ function refreshCalendarHealingFields(form){
    const due=grimWoundDueDay(actualWound);
    const anchor=getCampaignAnchor(data.campaignClock,'wound',id,woundId);
    const anchored=!!anchor&&Number.isSafeInteger(days)&&Number.isSafeInteger(due);
-   const overdue=anchored&&days>due;
+   const dueMinute=anchored?anchor.minute+DAY_MINUTES*due:null;
+   const overdue=anchored&&data.campaignClock.minute>dueMinute;
    const history=form.querySelector('[data-historical-grim]');
    const toggle=form.elements.namedItem('historicalGrim');
    const evidence=form.elements.namedItem('historicalGrimSource');
@@ -1782,7 +1783,7 @@ function refreshCalendarHealingFields(form){
    const emlLabel=form.querySelector('[data-grim-eml-label]');
    emlLabel.textContent=historical?'Původní Shock EML':'Shock EML po Fatigue';
    if(historical){eml.value='';eml.readOnly=false;delete eml.dataset.hmkDerived;}
-   const ready=anchored&&(days===due||historical);
+   const ready=anchored&&(data.campaignClock.minute===dueMinute||historical);
    const die=form.elements.namedItem('roll');
    hmkSyncConditionalRollField(die,ready);
    const generator=die.nextElementSibling;
@@ -29398,16 +29399,19 @@ document.addEventListener('submit',e=>{
    confirmCalendarWoundDay(c.id,args.woundId,args.daySinceInjury);
    const clock=data.campaignClock;
    let originMinute=environmentalCare?clock?.minute:null,historicalEvidence=null;
+   const anchor=getCampaignAnchor(clock,'wound',c.id,args.woundId);
+   const due=grimWoundDueDay(medicalState.wounds.find(w=>w.id===args.woundId));
+   const dueMinute=anchor&&Number.isSafeInteger(due)?anchor.minute+DAY_MINUTES*due:null;
    if(v.historicalGrim==='yes'){
-    const anchor=getCampaignAnchor(clock,'wound',c.id,args.woundId);
-    const due=grimWoundDueDay(medicalState.wounds.find(w=>w.id===args.woundId));
-    if(!environmentalCare||!anchor||!Number.isSafeInteger(due)||args.daySinceInjury<=due)
+    if(!environmentalCare||dueMinute===null||clock.minute<=dueMinute)
      throw Error('Historický Grim Shock vyžaduje doložený zmeškaný termín.');
     if(!String(v.shockML??'').trim())throw Error('Doplňte původní Shock EML.');
-    originMinute=anchor.minute+DAY_MINUTES*due;
+    originMinute=dueMinute;
     historicalEvidence={origin:String(v.historicalGrimSource??'').trim(),recordedAtMinute:clock.minute,
-     recordedAtDay:args.daySinceInjury,gmConfirmed:true};
+     woundOnsetMinute:anchor.minute,recordedAtDay:args.daySinceInjury,gmConfirmed:true};
     args.daySinceInjury=due;
+   }else if(environmentalCare&&clock?.minute!==dueMinute){
+    throw Error('Grim Shock je dostupný v přesné minutě termínu. Po termínu lze zapsat pouze původní doložený d100.');
    }
    r=applyConfirmedGrimWoundShock({...args,originMinute,historicalEvidence});
   }else{
