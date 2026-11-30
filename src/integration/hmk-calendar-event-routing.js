@@ -1,4 +1,4 @@
-import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.261';
+import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.262';
 
 const woundCareKinds=new Set(['treatment','frost-amputation','healing','infection','grim','bleeding','injury-morale','injury-mishap']);
 const shockKinds=new Set(['weather-shock','shock-followup','blood-shock']);

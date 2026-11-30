@@ -13,6 +13,7 @@ import {resolveLiveCombatArmour} from './live-combat-armour.js';
 import {resolveVerifiedAreaProtection} from './hmk-verified-area-protection.js';
 import {applyConfirmedHit,combatFatigueTotals,validateCombatState} from './persistent-combat-state.js';
 import {applyConfirmedAreaStrike} from './hmk-combat-aftereffects.js';
+import {MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.262';
 
 const requireIt=(x,message)=>{if(!x)throw Error(message)};
 const integer=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -44,7 +45,7 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
  fireSize,impactD4,fullRound=false,grabAndHold=false,contactHand=false,
  handSide=null,zoneD10=null,locationD10=null,direction='front',
  areaAVMethod='weighted',areaEvadeNotAttempted=false,
- shockD100=null,compoundD10=null,fireshieldAV=0,gmConfirmed=false}={}){
+ shockD100=null,compoundD10=null,fireshieldAV=0,originMinute=null,gmConfirmed=false}={}){
  requireIt(gmConfirmed===true&&validSource(sourceId)&&Array.isArray(inventory),'Potvrďte GM, inventář a jednoznačný klíč události');
  requireIt(integer(fireshieldAV,0,6),'Neplatný Fireshield AV.');
  const s=roundState(actor,state,round),id='mundane-fire:'+sourceId.trim();
@@ -57,7 +58,7 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
  const impact=mundaneFireImpact(fireSize,{shortExposure:!fullRound});
  const strikeImpact=impactD4+impact.flatImpact;
  const type=mundaneFireTarget({fireSize,contactHand});
- let updated,site,armour,injury,shock=null;
+ let updated,site,armour,injury,locationShock,injuryShock,shock=null;
  if(type.target==='Area'){
   requireIt(!contactHand&&isNone(zoneD10)&&isNone(locationD10)&&isNone(handSide),
     'Area Fire nemá umělou anatomickou lokaci ani Hand kontakt');
@@ -75,7 +76,8 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
   const shockEML=mastery(actor,'Shock')-combatFatigueTotals(s).total;
   const step=applyConfirmedAreaStrike({state:s,round,eventId:id,strikeImpact,areaAV:armour.areaAV,
    aspect:'fire',shockML:shockEML,shockRoll:shockD100??null,compoundD10:compoundD10??null,gmConfirmed:true});
-  updated=step.state;injury=step.result.injury?.step3?.injury??null;
+  updated=step.state;injury=updated.wounds.find(w=>w.originEventId===id)??null;
+  locationShock=6;injuryShock=step.result.injury?.step3?.injuryShock??null;
   shock=step.result.injury?.shock?.state?stateOf[step.result.injury.shock.state]:null;
   site={location:'area',side:null};
  }else{
@@ -129,9 +131,17 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
     compoundD10:compoundD10??null,bleeding:!!seq.step3?.bleeder,arrowOrBolt:false,
     side:loc.side,timelineId:'mundane-fire:'+sourceId}});
   updated=saved.state;injury=saved.wound??null;
+  locationShock=loc.locationShock;injuryShock=seq.step3?.injuryShock??null;
   shock=updated.shock;
  }
- const detail={sourceId,fireSize,fireImpactD4:impactD4,impact:strikeImpact,
+ if(injury)injury.originDomain=MEDICAL_ORIGIN.FIRE;
+ if(updated.shockFollowup){
+  requireIt(integer(originMinute,0,1000000000),'Shock po požáru vyžaduje skutečnou minutu aktivní kampaně.');
+  updated.shockFollowup={...updated.shockFollowup,domain:MEDICAL_ORIGIN.GM,sourceId:id,
+   originMinute,woundId:injury?.id??null,timelineId:null};
+ }
+ const detail={sourceId:sourceId.trim(),woundId:injury?.id??null,locationShock,injuryShock,originMinute,
+  fireSize,fireImpactD4:impactD4,impact:strikeImpact,
   fullRound,grabAndHold,contactHand,site,armourValue:type.target==='Area'?armour.areaAV:armour.armourValue,
   fireMode:type.target,areaAVMethod:type.target==='Area'?armour.method:null,
   direction:type.target==='Location'?direction:null,shockD100,compoundD10,

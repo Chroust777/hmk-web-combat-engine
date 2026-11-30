@@ -75,6 +75,7 @@ function setInfectionWeakness(s,w,next){const prior=w.healing?.infectionWeakness
 export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInjury,physicianML=null,physicianIndex=null,
  physicianRoll=null,dexSecondaryModifier=0,veterinaryModifier=null,available=[],untreated=false,area=false,broadhead=false,procedureTime=null,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
+ area=area||w.location==='area';
  requireRule(gmConfirmed===true,'GM musí potvrdit podmínky léčení');
  requireRule(!s.wounds.some(x=>x.bleeding)&&!s.extendedShock,'HMK str.180: nejprve musí skončit veškeré krvácení a Extended Shock');
  requireRule(!w.healing?.infected,'Nejdříve je nutné vyřešit aktivní infekci');
@@ -209,7 +210,7 @@ export function applyConfirmedInjuryHealing({state,round,eventId,woundId,daySinc
  const herb=herbalContext?curativeHealingEvidence({...herbalContext,woundId}):{bonus:0,sourceIds:[]};
  const hb=healingBase({endurance,will}),rawEML=hb*hr+herb.bonus+arcaneBonus;
  let sl=successLevel(roll,rawEML);
- if(sl===SL.F&&healingFailureIsCritical({roll,cauterised:!!h.cauterised,area:!!h.area}))sl=SL.CF;
+ if(sl===SL.F&&healingFailureIsCritical({roll,cauterised:!!h.cauterised,area:!!h.area||w.location==='area'}))sl=SL.CF;
  const result=resolveInjuryHealingRoll({injuryLevel:w.level,sl,infectionPossible:!!h.infectionPossible,arcaneRecovery:arcaneFreeRoll});
  const originalSeverity=w.severity;
  if(result.infected){h.infected=true;h.infectionHR=infectionInitialHR(h.healingRate);h.nextInfectionDay=daySinceInjury+1;setInfectionWeakness(s,w,infectionWeaknessFatigue(h.infectionHR));}

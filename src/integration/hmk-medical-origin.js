@@ -3,8 +3,8 @@
  * actual impairment but does not own its original Weather tests or treatment.
  * HMK v1.2 pp. 167–170, 177–182, 185.
  */
-export const MEDICAL_ORIGIN=Object.freeze({WEATHER:'travel-weather',TRAVEL:'travel-accident',FALL:'skill-fall',FISHING:'skill-fishing',ALCHEMY:'alchemy-dissolution',ASPHYXIA:'swimming-asphyxia',COMBAT:'combat',GM:'gm-confirmed'});
-export const isNoncombatMedicalOrigin=origin=>origin===MEDICAL_ORIGIN.WEATHER||origin===MEDICAL_ORIGIN.TRAVEL||origin===MEDICAL_ORIGIN.FALL||origin===MEDICAL_ORIGIN.FISHING||origin===MEDICAL_ORIGIN.ALCHEMY||origin===MEDICAL_ORIGIN.ASPHYXIA||origin===MEDICAL_ORIGIN.GM||origin==='gm-health';
+export const MEDICAL_ORIGIN=Object.freeze({WEATHER:'travel-weather',FIRE:'mundane-fire',TRAVEL:'travel-accident',FALL:'skill-fall',FISHING:'skill-fishing',ALCHEMY:'alchemy-dissolution',ASPHYXIA:'swimming-asphyxia',COMBAT:'combat',GM:'gm-confirmed'});
+export const isNoncombatMedicalOrigin=origin=>origin===MEDICAL_ORIGIN.WEATHER||origin===MEDICAL_ORIGIN.FIRE||origin===MEDICAL_ORIGIN.TRAVEL||origin===MEDICAL_ORIGIN.FALL||origin===MEDICAL_ORIGIN.FISHING||origin===MEDICAL_ORIGIN.ALCHEMY||origin===MEDICAL_ORIGIN.ASPHYXIA||origin===MEDICAL_ORIGIN.GM||origin==='gm-health';
 
 // Older alchemy saves recorded the real minute and Aural anchor already, but
 // the pending Shock roll was untagged. Only recover a directly witnessed origin.
@@ -42,6 +42,13 @@ export function medicalOriginOfWound(wound,events=[]){
  if(wound.originDomain===MEDICAL_ORIGIN.FISHING&&original?.type==='skill-fishing-injury'&&
   original.id===`skill-injury:fishing-cf:${original.details?.sourceId}`&&
   original.details?.domain===MEDICAL_ORIGIN.FISHING&&original.details?.woundId===wound.id)return MEDICAL_ORIGIN.FISHING;
+ // Original fire assessments were already stored under their own IDs in older saves.
+ const fireProof=original?.id?.startsWith('mundane-fire:')&&events.find(e=>e.id===original.id+':proof'&&
+  e.type==='mundane-fire-proof'&&'mundane-fire:'+e.details?.sourceId===original.id&&
+  e.details?.site?.location===wound.location);
+ if(fireProof&&((fireProof.details.fireMode==='Area'&&original.type==='hmk-area-impact'&&wound.id==='area:'+original.id)||
+    (fireProof.details.fireMode==='Location'&&original.type==='confirmed-hit'&&original.details?.woundId===wound.id)))
+  return MEDICAL_ORIGIN.FIRE;
  if(wound.originDomain===MEDICAL_ORIGIN.COMBAT&&original?.type==='confirmed-hit')return MEDICAL_ORIGIN.COMBAT;
  // The linked source event must precede the new wound; this also rejects cycles.
  if(wound.fromInfectedWoundId&&original?.type==='infection-amputation-treatment'&&
@@ -83,6 +90,21 @@ export function projectLegacyGrimShock(state,clock,characterId){
  if(!Number.isSafeInteger(receipt?.minute)||receipt.minute<0||receipt.minute>clock.minute)return state;
  return {...state,shockFollowup:{...pending,domain:domain===MEDICAL_ORIGIN.GM?'gm-health':domain,
   sourceId:event.id,originMinute:receipt.minute,woundId:wound.id}};
+}
+/** Recover an open fire Shock only from the original wound and calendar witness. */
+export function projectLegacyFireShock(state,clock,characterId){
+ const q=state?.shockFollowup;
+ if(!q||q.domain||!clock||state.coma?.active||state.extendedShock)return state;
+ const proof=state.events?.at(-1);
+ if(proof?.type!=='mundane-fire-proof'||proof.round!==q.originRound||proof.details?.resultShock!==q.kind)return state;
+ const sourceId='mundane-fire:'+proof.details.sourceId;
+ if(proof.id!==sourceId+':proof'||(q.timelineId&&q.timelineId!==sourceId))return state;
+ const wound=state.wounds?.find(w=>w.originEventId===sourceId&&(!q.woundId||q.woundId===w.id));
+ if(medicalOriginOfWound(wound,state.events)!==MEDICAL_ORIGIN.FIRE)return state;
+ const anchor=clock.anchors?.find(a=>a.kind==='wound'&&a.characterId===characterId&&a.woundId===wound.id&&
+  a.combatEventId===sourceId&&a.source==='confirmed-health');
+ if(!Number.isSafeInteger(anchor?.minute)||anchor.minute<0||anchor.minute>clock.minute)return state;
+ return {...state,shockFollowup:{...q,domain:MEDICAL_ORIGIN.GM,sourceId,originMinute:anchor.minute,woundId:wound.id,timelineId:null}};
 }
 /** Route the recorded loss of blood rather than the shared health flag. */
 export function bloodLossMedicalOrigin(state){

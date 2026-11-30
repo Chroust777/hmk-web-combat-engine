@@ -6,7 +6,7 @@ import {SL,successValue} from '../rules/tests.js';
 import {combatMishap} from '../rules/mishaps.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps,validateCombatState} from './persistent-combat-state.js';
 import {SUCCESS_LEVEL_NAMES,successValueTier} from './hmk-skill-test-engine.js';
-import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.261';
+import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.262';
 const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
 const COMBAT_SKILLS=Object.freeze({Melee:'melee',Archery:'missile',Throwing:'missile',Slings:'missile',Dodge:'dodge'});
 /** Forced CF carries no invented d100 or spurious CF0/CF5. */

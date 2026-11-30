@@ -11,7 +11,7 @@ import {criticalActivities,skillFollowupActivities} from './hmk-skill-critical-a
 import {trekkingOutstandingCases} from './hmk-trekking-followups.js';
 import {pendingTrackingAwareness} from './hmk-tracking-awareness-537.js';
 import {dueInjuryMorale,unresolvedInjuryMishaps} from './persistent-combat-state.js';
-import {bloodLossMedicalOrigin,medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.261';
+import {bloodLossMedicalOrigin,medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.262';
 import {swimmingMinuteEvidence} from './hmk-skill-environment-consequences.js?v=94.214-boot1';
 import {travelBleedingTerm} from './hmk-travel-blood-stoppage-93714.js?v=94.261';
 import {fishingGearDue} from './hmk-fishing-cf-gear-538.js?v=94.205';

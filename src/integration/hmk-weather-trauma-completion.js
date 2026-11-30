@@ -225,7 +225,7 @@ export function prepareExposureSkinInjuries({actor,inventory,state,sourceId,roun
   s=applied.state;
   const evt=s.events.find(e=>e.id===eventId);evt.details.weatherTrauma={kind:hazard.skinPending,
    sourceId,windD20,durationD20,complexion,location:where,side,
-   sourceD10:r.sourceRoll,il:r.il,rawIL:r.rawIL??r.il,gmFrostRuling:r.gmFrostRuling,shockD100:r.shockD100,shockEML,compoundD10:r.compoundD10??null};
+   sourceD10:r.sourceRoll,il:r.il,rawIL:r.rawIL??r.il,gmFrostRuling:r.gmFrostRuling,shockIL,shockD100:r.shockD100,shockEML,compoundD10:r.compoundD10??null};
   wounds.push({location:where,side,il:r.il,rawIL:r.rawIL??r.il,gmFrostRuling:r.gmFrostRuling,severity,woundId:applied.wound?.id,shock:s.shock});
  }
  const live=s.environmentalHazards.find(h=>h.sourceId===sourceId);

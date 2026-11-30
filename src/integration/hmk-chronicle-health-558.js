@@ -4,7 +4,7 @@
  * sources for deadlines. This file never writes health, rolls or time.
  */
 import {ailmentOutcome} from '../rules/ailments.js';
-import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound,MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.261';
+import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound,MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.262';
 export const HR_HELP_558 = 'Healing Rate (HR), HMK str. 184–186: sedm stupňů 0 až 6. HR6 = zotavení; HR5 = +5 Weakness Fatigue; HR4 = +10 Weakness Fatigue; HR3 = Stunned (STN); HR2 = Incapacitated (INC); HR1 = Unconscious (UNC); HR0 = smrt u smrtelných průběhů. Stupně se nesčítají, účinek současného HR nahrazuje předchozí. Hlad začíná HR5 a žízeň HR4. Advance hlad: 3 dny, při polovičních dávkách 6 dní; žízeň: 1 / 2 dny. Úplný klid prodlužuje Advance interval na dvojnásobek. Plná denní dávka umožní Healing Roll po jednom dni. Každý hod může další průběh změnit, předem nelze určit datum smrti ani zotavení.';
 export const HR_LEVELS_558=Object.freeze([
  'HR0 · smrt (při smrtelném průběhu)','HR1 · bezvědomí (UNC)',

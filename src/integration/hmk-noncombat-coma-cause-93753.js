@@ -2,8 +2,8 @@
  * A travel hazard can never provide fictitious Location Shock / IL inputs.
  * Read only; uses original shared healthState and its immutable injury event.
  */
-import {MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.204';
-import {verifiedHumanLocationShock} from './hmk-weather-trauma-completion.js';
+import {MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js?v=94.262';
+import {verifiedHumanLocationShock} from './hmk-weather-trauma-completion.js?v=94.262';
 import {verifiedMountedAnimalAnatomy} from './hmk-mounted-live-animal-falling.js';
 const unavailable=reason=>({ready:false,reason});
 export function verifiedNoncombatComaCause({actor,state,shockFollowup}={}){
@@ -19,6 +19,26 @@ export function verifiedNoncombatComaCause({actor,state,shockFollowup}={}){
      state.wounds?.some(w=>w.id===woundId))
    return {ready:true,locationShock,injuryLevel,woundId,sourceEventId:grim.id,initialHR};
   return unavailable('Grim Wound nemá doložený Location Shock nebo IL pro Coma.');
+ }
+ if(q.domain===MEDICAL_ORIGIN.GM&&q.sourceId.startsWith('mundane-fire:')){
+  const proof=state.events?.find(e=>e.id===q.sourceId+':proof'&&e.type==='mundane-fire-proof'&&
+   e.details?.woundId===q.woundId&&e.details?.resultShock===q.kind);
+  const w=state.wounds?.find(w=>w.id===q.woundId&&w.originEventId===q.sourceId);
+  const locationShock=proof?.details?.locationShock,injuryLevel=proof?.details?.injuryShock;
+  if(w&&Number.isSafeInteger(locationShock)&&locationShock>=0&&locationShock<=6&&
+   Number.isSafeInteger(injuryLevel)&&injuryLevel>=1&&12-locationShock-injuryLevel>0)
+   return {ready:true,locationShock,injuryLevel,woundId:w.id,sourceEventId:proof.id,initialHR:12-locationShock-injuryLevel};
+  return unavailable('Požár nemá doloženou příčinnou ránu, Location Shock a Injury Level.');
+ }
+ if(q.domain===MEDICAL_ORIGIN.WEATHER&&q.woundId){
+  const event=state.events?.find(e=>e.type==='travel-weather-injury'&&e.details?.woundId===q.woundId&&
+   e.details?.sourceId===q.sourceId&&e.details?.targetId===actor.id);
+  const w=state.wounds?.find(w=>w.id===q.woundId&&w.originEventId===event?.id);
+  const injuryLevel=event?.details?.weatherTrauma?.shockIL;
+  const locationShock=w&&verifiedHumanLocationShock(w.location);
+  if(Number.isSafeInteger(locationShock)&&Number.isSafeInteger(injuryLevel)&&
+   injuryLevel>0&&12-locationShock-injuryLevel>0)
+   return {ready:true,locationShock,injuryLevel,woundId:w.id,sourceEventId:event.id,initialHR:12-locationShock-injuryLevel};
  }
  if(![MEDICAL_ORIGIN.TRAVEL,MEDICAL_ORIGIN.FALL,MEDICAL_ORIGIN.FISHING].includes(q.domain))
   return unavailable('Původní klimatický Shock nemá doložené vyvolávající anatomické zranění: Location Shock a IL nelze odhadovat.');
