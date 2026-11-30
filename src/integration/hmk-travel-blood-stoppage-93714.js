@@ -8,7 +8,7 @@ import {bloodStoppageResult,bloodLossAdvanceTransition,multipleBleederStaunchMod
 import {SHOCK_STATE,resolveShockReroll,resolveStunnedRecovery} from '../rules/shock.js';
 import {combatFatigueTotals,validateCombatState,initialCombatState} from './persistent-combat-state.js';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin} from './hmk-medical-origin.js';
-import {weatherPhysicianCandidates} from './hmk-weather-healer.js?v=94.255';
+import {weatherPhysicianCandidates} from './hmk-weather-healer.js?v=94.257';
 import {herbPotionEffectAt} from './hmk-herbal-administration.js';
 const check=(ok,message)=>{if(!ok)throw Error(message)};
 const integer=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b;
@@ -92,8 +92,10 @@ export function travelBleedingTerm({clock,actorId,wound,state}={}){
 }
 function availableHealer({patient,wound,healer,party}){
  check(healer?.id,'Léčitel nebyl vybrán');
- const candidate=weatherPhysicianCandidates({patient,wound,party,requireHigherTreatmentIndex:false}).find(x=>x.id===healer.id);
- check(candidate,'Léčitel musí být živá a způsobilá postava aktuální kampaně s Physician ML');
+ const candidate=weatherPhysicianCandidates({patient,wound,party,requireHigherTreatmentIndex:false,includeUnavailable:true})
+  .find(x=>x.id===healer.id);
+ check(candidate,'Léčitel musí být postava aktuální kampaně s Physician ML');
+ check(!candidate.unavailable,'Léčitel není způsobilý: '+candidate.unavailable+'.');
  return candidate;
 }
 function bloodML(patient){
@@ -139,6 +141,7 @@ export function beginTravelBloodStoppage({clock,state,patient,healer,party=[],wo
  check(term.dueMinute-clock.minute===5,
   'Pětiminutové ošetření musí začít na počátku doloženého intervalu (nelze jej zpětně předstírat)');
  check(!term.plan,'Tato rána už má rozpracovaný Blood Stoppage');
+ const h=availableHealer({patient,wound:w,healer,party});
  check(['sta','cau'].includes(method),'Dovoleno pouze Staunch nebo Cauterisation');
  if(method==='sta'){
   check(hasBandage===true&&hasWater===true,'Staunch včetně Clean & Dress vyžaduje obvaz a vodu');
@@ -148,7 +151,6 @@ export function beginTravelBloodStoppage({clock,state,patient,healer,party=[],wo
    'Turniket (+20) lze použít jen na končetině');
  }else check(hasHeatedTool===true&&!tourniquet,
   'Cauterisation vyžaduje rozžhavený kovový nástroj (bez turniketu)');
- const h=availableHealer({patient,wound:w,healer,party});
  const s=structuredClone(state),target=s.wounds.find(x=>x.id===woundId);
  target.travelBlood={campaignId:campaignId(clock),nextDueMinute:term.dueMinute,
   plan:{startMinute:clock.minute,dueMinute:term.dueMinute,healerId:h.id,
@@ -183,7 +185,7 @@ export function travelBloodStoppageEML({clock,state,patient,healer,party,wound:w
 /** Resolve one scheduled period. An explicitly acknowledged overdue period
  * keeps its original end time and records the actual time of entry separately. */
 export function completeTravelBleedingInterval({clock,state,patient,healer=null,party=[],
- woundId,mode,physicianRoll=null,strengthRoll=null,journal=[],eventId,gmConfirmed=false,confirmOverdue=false}={}){
+ woundId,mode,physicianRoll=null,strengthRoll=null,journal=[],eventId,gmConfirmed=false,confirmOverdue=false,confirmInterrupted=false}={}){
  check(gmConfirmed===true,'GM musí potvrdit skutečné hody v termínu');
  check(patient?.id&&clock,'Chybí pacient nebo Kalendář');
  const w=sourceWound(state,woundId),term=travelBleedingTerm({clock,actorId:patient.id,wound:w,state});
@@ -200,7 +202,12 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
  }
  const nextDueMinute=term.dueMinute+5;
  check(['stoppage','loss'].includes(mode),'Neplatná zdravotní akce');
- check((mode==='stoppage')===!!term.plan,
+ const interrupted=mode==='loss'&&!!term.plan;
+ if(interrupted){
+  const canTreat=weatherPhysicianCandidates({patient,wound:w,party,requireHigherTreatmentIndex:false})
+   .some(x=>x.id===term.plan.healerId);
+  check(confirmInterrupted&&!canTreat,'Přerušení musí potvrdit GM a doložený léčitel musí být nezpůsobilý nebo nedostupný');
+ }else check((mode==='stoppage')===!!term.plan,
   'Blood Stoppage vyžaduje předem potvrzené pětiminutové ošetření; bez něj se provede pouze Blood Loss');
  check(integer(strengthRoll,1,100)||strengthRoll===null,
   'Blood Loss d100 musí být skutečný hod, nikoli automatický údaj');
@@ -263,6 +270,7 @@ export function completeTravelBleedingInterval({clock,state,patient,healer=null,
  }
  note(s,eventId,mode==='stoppage'?'travel-blood-stoppage':'travel-blood-loss',clock.minute,
   {woundId,healerId,method:term.plan?.method??null,physicianRoll,
+   ...(interrupted?{interruptedHealerId:term.plan.healerId}:{}),
    physicianSL,physicianEML:eml,strengthRoll,bloodSL,gainedBP,totalBP:s.bloodLoss.bp,
    shock:s.shock,stopped,periodStartMinute:term.dueMinute-5,
    periodEndMinute:term.dueMinute,nextDueMinute:stopped?null:nextDueMinute});

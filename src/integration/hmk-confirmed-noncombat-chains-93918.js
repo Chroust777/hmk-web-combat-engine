@@ -26,7 +26,7 @@ const SELECTIONS={
  blood:['method','healerId','hasWater','hasNeedleThread','hasHeatedTool','tourniquet'],
  shock:[], immersion:['condition'],
  frost:['wound','healerId'],
- bloodComplete:[],
+ bloodComplete:['confirmInterrupted'],
  trauma:['restfulShelter','arcaneBonus','physicianStars'],
  alchemy:['augmentationSelected'],brewStart:['scope'],brewWine:['workshopTN'],jewelcraft:['jewelTime'],reading:['sourceId','condition','timeStars','exchanged','useCreativity'],copy:[],writing:['timeStars','subjectSkill']
 };
@@ -198,7 +198,10 @@ function stepsFor(form,kind,previewRite){
   const field=form.elements.namedItem('followRoll');
   if(!field.disabled&&value(form,'technique'))add('followRoll',100,value(form,'technique')+' d100');
  }else if(kind==='bloodComplete'){
-  if(value(form,'mode')==='loss')add('strengthRoll',100,'Blood Loss · Strength d100');
+  if(value(form,'mode')==='loss'){
+   const confirmation=form.elements.namedItem('confirmInterrupted');
+   if(!confirmation||confirmation.checked)add('strengthRoll',100,'Blood Loss · Strength d100');
+  }
   else if(form.dataset.hmkStoppageEml!==''){
    const eml=Number(form.dataset.hmkStoppageEml),roll=value(form,'physicianRoll');
    if(Number.isFinite(eml)){

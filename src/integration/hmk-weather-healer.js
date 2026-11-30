@@ -26,6 +26,7 @@ export function weatherPhysicianCandidates({patient,wound,party=[],requireHigher
    ['catatonic','unconscious'].includes(String(state.morale?.state||'').toLowerCase())||
    (state.malnutritionEpisodes??[]).some(x=>x.status==='dead'||(x.status==='active'&&x.hr===0));
   const unavailable=incapacitated?'zdravotně nezpůsobilý':
+   state.posture?.prone===true?'leží na zemi (prone) a dosud nevstal':
    self&&!['M','S'].includes(wound.severity)?'vlastní ošetření této rány není možné':
    ml===null?'nemá způsobilou dovednost Physician':
    index<=minimum?'pro další Treatment je nutný vyšší Physician Index':'';
