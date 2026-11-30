@@ -19,12 +19,18 @@ export function weatherPhysicianCandidates({patient,wound,party=[],requireHigher
   if(['KIA','UNC','INC','STN'].includes(String(state.shock).toUpperCase())||state.coma?.active||
      !!state.extendedShock||['catatonic','unconscious'].includes(String(state.morale?.state||'').toLowerCase())||
      (state.malnutritionEpisodes??[]).some(x=>x.status==='dead'||(x.status==='active'&&x.hr===0)))return [];
-  const mastery=availableMasteries(actor).find(x=>x.name.toLowerCase()==='physician');
+  const masteries=availableMasteries(actor);
+  const mastery=masteries.find(x=>x.name.toLowerCase()==='physician');
   if(!mastery||!Number.isSafeInteger(mastery.ml)||mastery.ml<1||mastery.ml>200)return [];
   const index=Math.floor(mastery.ml/10);
   if(index<=minimum)return [];
   const dex=actor.hmk.attributes?.dex;
   const dexSecondary=Number.isSafeInteger(dex)&&dex>0?secondaryModifier(dex*5):null;
-  return [{id:actor.id,name:actor.name,ml:mastery.ml,index,dexSecondary,self}];
+  // HMK p82: Veterinary Task has a -10 modifier, offset only by
+  // a positive Animalcraft Secondary Modifier from this healer.
+  const animalcraft=patient.hmk?.verifiedMountedBreed?masteries.find(x=>x.name.toLowerCase()==='animalcraft'):null;
+  const veterinaryModifier=patient.hmk?.verifiedMountedBreed?
+   -10+Math.max(0,secondaryModifier(animalcraft?.ml??0)):null;
+  return [{id:actor.id,name:actor.name,ml:mastery.ml,index,dexSecondary,self,veterinaryModifier}];
  });
 }

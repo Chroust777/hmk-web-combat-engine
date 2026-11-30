@@ -73,7 +73,7 @@ function setInfectionWeakness(s,w,next){const prior=w.healing?.infectionWeakness
  s.fatigue.otherWeakness+=next-prior;w.healing.infectionWeakness=next;
 }
 export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInjury,physicianML=null,physicianIndex=null,
- physicianRoll=null,dexSecondaryModifier=0,available=[],untreated=false,area=false,broadhead=false,procedureTime=null,gmConfirmed=false}={}){
+ physicianRoll=null,dexSecondaryModifier=0,veterinaryModifier=null,available=[],untreated=false,area=false,broadhead=false,procedureTime=null,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
  requireRule(gmConfirmed===true,'GM musí potvrdit podmínky léčení');
  requireRule(!s.wounds.some(x=>x.bleeding)&&!s.extendedShock,'HMK str.180: nejprve musí skončit veškeré krvácení a Extended Shock');
@@ -89,7 +89,11 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   requireRule(int(dexSecondaryModifier,-100,100),'Neplatný DEX Secondary Modifier');
   const previous=w.healing?.treatments??[];
   requireRule(previous.length===0||physicianIndex>Math.max(...previous.map(x=>x.physicianIndex)),'Následující léčitel musí mít vyšší Physician Index');
-  const eml=treatmentRollEMLFromInjury({physicianML,aspect,injuryLevel:w.level,daysSinceInjury:daySinceInjury,dexSecondaryModifier,broadhead,area});
+  requireRule(veterinaryModifier===null||(['animal','horse'].includes(w.bodyKind)&&int(veterinaryModifier,-10,100)),
+   'Veterinární modifikátor vyžaduje zvířecí ránu a doložený Animalcraft léčitele');
+  const eml=treatmentRollEMLFromInjury({physicianML,aspect,injuryLevel:w.level,daysSinceInjury:daySinceInjury,
+   dexSecondaryModifier,broadhead,area})+(veterinaryModifier??0);
+  const veterinaryEvidence=veterinaryModifier===null?{}:{veterinaryModifier};
   const sl=successLevel(physicianRoll,eml);
   const result=resolveTreatmentTable({aspect,injuryLevel:w.level,sl,physicianIndex,broadhead,area});
   if(result.result.kind==='edge-injury')throw Error('Amputation Treatment: výsledné nové Edge zranění vyžaduje samostatné vyhodnocení Injury Sequence a Shock před uložením');
@@ -112,7 +116,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   const projectileExtracted=c.treatment==='ext'&&w.impaled===true;
   const procedureMinutes=c.treatment==='cln'?5*w.level:
    ({sur:30,ext:30,amp:1,set:15,cmp:15,wrm:120})[c.treatment]??null;
-  const attempt={physicianIndex,physicianML,physicianRoll,rawEML:eml,sl,
+  const attempt={physicianIndex,physicianML,physicianRoll,rawEML:eml,sl,...veterinaryEvidence,
    slName:Object.keys(SL).find(k=>SL[k]===sl),result:result.result,
    day:daySinceInjury,treatmentMethod:c.treatment,procedureMinutes,procedureTime:procedureTime?{...procedureTime}:null,
    surgeryBleeder,projectileExtracted};
@@ -133,7 +137,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   // Extraction is complete regardless of Physician SL (HMK p178).
   if(c.treatment==='ext')w.impaled=false;
   track(s,{eventId,round,type:'injury-treatment',details:{woundId,daySinceInjury,
-   physicianIndex,roll:physicianRoll,sl:attempt.slName,treatmentMethod:c.treatment,
+   physicianIndex,roll:physicianRoll,sl:attempt.slName,treatmentMethod:c.treatment,...veterinaryEvidence,
    procedureMinutes,procedureTime:procedureTime?{...procedureTime}:null,projectileExtracted,surgeryBleeder,
    bleedingAfterTreatment:!!w.bleeding,source:'HMK pp178,180'}});
   return {state:s,healed:w.healed===true,treatment:w.healing};
