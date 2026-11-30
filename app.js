@@ -274,7 +274,7 @@ import {isTravelEpisodeReceipt} from './src/integration/hmk-episode-calendar-sco
 import {passiveWeatherResistance,verifyPassiveWeatherResistance} from './src/integration/hmk-weather-passive-93820.js';
 import {validateEquipmentTimeInventory93844} from './src/integration/hmk-equipment-time-work-93844.js';
 import {applyEquipmentDamage93845} from './src/integration/hmk-equipment-gm-93845.js';
-import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.179';
+import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.248';
 import {episodeEncounterSurprise,episodeEncounterDistance,episodeHazardFollowup,episodeTrackingFollowup,episodeAnimalScentTracking93936,episodeWeatherExposure,episodeWeatherFatigueUnits,episodeLightIntervals,EPISODE_DAYLIGHT_HOURS,DEVIATION_COMPASS_LABELS} from './src/integration/hmk-episode-travel-detail.js?v=94.160';
 import {truncateEpisodeBeforeEncounter} from './src/integration/hmk-episode-event-pause.js';
 import {TREK_ENCOUNTER_GM_FORMAT,encounterGMResolution,validateEncounterGMJournal,assertEncounterGMAppendOnly} from './src/integration/hmk-trekking-encounter-gm.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.247';
+const APP_VERSION='94.248';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -3839,7 +3839,7 @@ function timeEpisodePageHTML(clock,participants){
  <label>Počet Spoor hvězd věnovaných skrytí vlastní stopy<input name="trackingSpoorSpent" type="number" min="0" max="100" value="0"></label></div>
  <p class="hc-hint">Spoor určuje, jak náročnou stopu lze sledovat. Při bezprostředním pokračování téže stopy za stejných podmínek lze převzít původní Tracking SV. Spoor od různých hodů se nesčítají. Po Tracking CF má družina v příští cestovní epizodě jeden bezplatný Bearing.</p></div>
   <div class="hc-episode-navigation" data-episode-navigation><p data-episode-navigation-text class="hc-hint" data-hmk-help="Všechny možné stavy: clear = družina drží správný směr; misdirection = jde odchýleným směrem; lost = ztratila orientaci. Misdirection a lost přetrvávají, dokud GM nepotvrdí skutečné napravení. Samotný další hod je automaticky nemaže.">Dřívější bloudění se nepřestane počítat jen kvůli novému testu nebo uplynutí času.</p>
- <label class="hc-check"><input name="navigationRecovered" type="checkbox"> <span class="hc-help-term" tabindex="0" data-hmk-help="Výslovné rozhodnutí GM. Po Lost nový Orienteering musí doložit zvláštní Bearing Mode. Po starším Misdirection musí navigující postava doložit úspěšný Awareness S/CS v této epizodě. Pouhý checkbox nelze použít místo skutečného hodu.">GM doložil napravení bloudění / návrat na trasu</span></label>
+ <label class="hc-check"><input name="navigationRecovered" type="checkbox"> <span class="hc-help-term" tabindex="0" data-hmk-help="Po dřívějším Misdirection může průvodce v tomto intervalu zkusit Awareness. Při S nebo CS se skupina vrátí na trasu. Při F nebo CF pokračuje mimo trasu. Při Lost rozhoduje nový Orienteering a zvláštní Bearing.">Zkusit Awareness pro návrat na trasu</span></label>
  <label data-episode-navigation-recovery-awareness>Awareness k návratu po dřívějším Misdirection (HMK 148) <select name="navigationRecoveryAwarenessProofId"><option value="">— skutečný test navigující postavy —</option>${skillOptions('Awareness')}</select></label></div>
  <p data-episode-skill-memory-status class="hc-hint">Výsledek a jeho platnost se objeví po výběru.</p>
  </details>
@@ -34680,7 +34680,7 @@ function episodePreviewFromForm(form,clock){
   actorId,campaignKey(clock),clock.minute,{requireSV:true});
  const priorNavigationRow=participantNavigationEvidence(data.journal,campaignKey(clock),clock.minute,members);
  const priorNavigation=episodeNavigationState(priorNavigationRow);
- let orientation=null,trackingMemory=null,navigationRecovered=false;
+ let orientation=null,trackingMemory=null,navigationRecovered=false,recoveryAwareness=null;
  if(kind==='travel'&&!waitingForComplication){
   const base=trekMovement({topography:v.topography,terrain:v.terrain,conveyance:v.conveyance,
    progress:0,slow:0,bearing:0,loaded:false,progressD10:[],continuousPrecipitation:!!precipitation?.slowMode});
@@ -34691,12 +34691,11 @@ function episodePreviewFromForm(form,clock){
   const lostBearingTarget=lostRecoveryBearingTarget(base.requiredBearing,forced);
   // A prior Misdirection is noticed by the guide's real Awareness test,
   // retried in this watch (HMK p148); a GM checkbox alone is not a roll.
-  const recoveryAwareness=v.navigationRecovered&&priorNavigation==='misdirection'?
+  recoveryAwareness=v.navigationRecovered&&priorNavigation==='misdirection'?
    episodeSkillProof(data.journal.find(j=>j.id===v.navigationRecoveryAwarenessProofId),
     'Awareness',guideId,campaignKey(clock),clock.minute):null;
-  if(v.navigationRecovered&&priorNavigation==='misdirection'&&
-    (!recoveryAwareness||!['S','CS'].includes(recoveryAwareness.level)))
-   throw Error('Misdirection (HMK 148): návrat na trasu vyžaduje skutečný úspěšný Awareness Skill Test navigující postavy v tomto intervalu. Neúspěšný nebo chybějící hod bloudění neodstraní.');
+  if(v.navigationRecovered&&priorNavigation==='misdirection'&&!recoveryAwareness)
+   throw Error('Misdirection (HMK 148): pokus o návrat na trasu vyžaduje Awareness Skill Test průvodce v tomto intervalu.');
   const requirement=episodeDroverRequirement93851(v);
   const droverRow=data.journal.find(j=>j.id===v.droverProofId);
   const drover=requirement.present?episodeSkillProof(droverRow,requirement.skill,
@@ -34714,7 +34713,7 @@ function episodePreviewFromForm(form,clock){
    droverSkill:drover,droverActorId:requirement.actorId,animalsPresent:requirement.present,requiredDroverSkill:requirement.skill,
    forcedTrackingBearing:forced};
   orientation=computeEpisodeOrientation(orientationInput);
-  navigationRecovered=!!recoveryAwareness;
+  navigationRecovered=['S','CS'].includes(recoveryAwareness?.level);
   if(priorNavigation==='lost'&&orientation.sourceMode==='new'&&
      orientation.stars+forced>=lostBearingTarget){
    if(orientation.allocationMode==='auto')
@@ -34977,9 +34976,7 @@ function episodePreviewFromForm(form,clock){
  result.navigationPartyScope='v93.699';
  result.navigationContinuityPolicy93907=EPISODE_PARTICIPANT_NAVIGATION_93945;
  result.navigationRecovered=navigationRecovered;
- result.navigationRecoveryAwarenessProofId=(result.navigationRecovered&&
-  priorNavigation==='misdirection')?
-  String(v.navigationRecoveryAwarenessProofId||'').trim()||null:null;
+ result.navigationRecoveryAwarenessProofId=recoveryAwareness?.skillId??null;
  result.navigationRecoveryRule='special-bearing-and-awareness-v93.780';
  // Every episode, including Rest/Foraging/Watch, carries an explicit false
  // witness unless a real in-watch Misdirection Awareness reoriented Travel.
