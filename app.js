@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.249';
+const APP_VERSION='94.250';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -3548,7 +3548,7 @@ function timeEpisodePageHTML(clock,participants){
  const latestSuppliesHTML=latestEpisodeRow&&(latest?.foraging||latest?.standaloneForaging?.length||latest?.travelForaging?.length)?`<details class="hc-episode-supplies" open>
  <summary>Uzávěrka nálezů · Foraging · příjemci a hmotnost</summary>
  <p class="hc-hint"><strong>Nálezce: ${esc(latestFinder?.name||latestEpisodeRow.characterId)}</strong> (průvodce podle HMK 147). Rozdělení určuje GM. Výsledek Foraging je v potravních/vodních dnech; libry potravy pravidla neurčují a musejí být doloženy GM. Voda v 0,5gal měchu váží 5 lb, v 1gal džbánu 10 lb. Nesené a spotřebované zásoby nejsou totéž.</p>
- ${(latest?.standaloneForaging??(latest?.foraging?[latest.foraging]:latest?.travelForaging||[])).map((f,i)=>`<p>Foraging ${i+1} · d10 ${esc(f.roll)} · potrava ${f.results?.reduce((n,x)=>n+(x.foodDays||0),0)||0} food-days · voda ${f.results?.reduce((n,x)=>n+(x.waterDays||0),0)||0} water-days · byliny ${f.results?.reduce((n,x)=>n+(x.herbDoses||0),0)||0} dávek.</p>`).join('')}
+ ${(latest?.standaloneForaging??(latest?.foraging?[latest.foraging]:latest?.travelForaging||[])).map((f,i)=>`<p>Foraging ${i+1} · d10 ${esc(f.roll)} · potrava ${f.results?.reduce((n,x)=>n+(x.foodDays||0),0)||0} food-days · voda ${f.results?.reduce((n,x)=>n+(x.waterDays||0),0)||0} water-days · ${f.herbName?esc(f.herbName):'byliny'} ${f.results?.reduce((n,x)=>n+(x.herbDoses||0),0)||0} dávek.</p>`).join('')}
  ${latestLots.map(l=>l.unit==='foodDays'?`<form data-foraging-carry class="hc-episode-allocation"><strong>Potrava #${l.resultIndex+1} · k přidělení ${l.remaining} food-days</strong>
  <input type="hidden" name="sourceId" value="${esc(l.sourceId)}"><input type="hidden" name="resultIndex" value="${l.resultIndex}">
  <div class="hmk-trek-grid"><label>Příjemce<select name="actorId">${eligibleRecipients.map(c=>option(c.id,c.name)).join('')}</select></label>
@@ -33628,6 +33628,15 @@ function episodeEnsureDiceControls93849(form){
  }
  episodeUpdateDiceGuides93849(form);
 }
+function episodeForagingDiceTarget(form,name){
+ const row=name.match(/^(?:forageD10(?:_([1-4]))?|travelForageD10_([0-4]))$/);
+ if(!row)return null;
+ const travel=row[2]!==undefined;
+ const target=form.elements.namedItem(travel?'travelForageTarget'+row[2]:'forageTarget'+(row[1]||''));
+ const herb=form.elements.namedItem(travel?'travelHerb'+row[2]:row[1]?'forageHerb'+row[1]:'herbName');
+ const herbs=target.value==='herbs';
+ return {target,herb,herbs,ready:!herbs||!!herb.value.trim()};
+}
 function episodeUpdateDiceGuides93849(form){
  for(const b of form.querySelectorAll('[data-episode-roll-confirm]')){
   const name=b.dataset.episodeRollConfirm,{input,faces,count}=episodeDieDetails93849(form,name);
@@ -33650,10 +33659,16 @@ function episodeUpdateDiceGuides93849(form){
    (count>1?`Zadejte ${count} celé hody d${faces} oddělené čárkami (např. 1,10${count>2?',5':''}).`:
     `Zadejte ${count===0?'žádný hod':`jedno celé číslo 1–${faces}`}.`)+
    (pending?' · Rozpracováno – potvrďte „Vložit číslo“.':accepted?' · Potvrzeno: '+accepted:'');
-  if(/^forageD10(?:_[1-4])?$/.test(name)){
-   input.disabled=count===0;
+  const foraging=episodeForagingDiceTarget(form,name);
+  if(foraging){
+   const locked=foraging.ready&&!!(raw||accepted);
+   foraging.target.disabled=locked;
+   foraging.herb.disabled=!foraging.herbs;
+   foraging.herb.readOnly=locked;
+   input.disabled=count===0||!foraging.ready;
    const generator=form.querySelector('[data-episode-die="'+name+'"]');
    if(generator)generator.disabled=input.disabled;
+   if(hint&&!foraging.ready)hint.textContent='Před hodem zadejte název hledané byliny.';
   }
   b.disabled=!!input.disabled||count===0||excessEndDice>0;
   b.hidden=!!input.disabled;
