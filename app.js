@@ -236,7 +236,7 @@ import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGr
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateInfectedLimb,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.151';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateInfectedLimb,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.252';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -408,7 +408,7 @@ import {riderImpactAtRound} from './src/rules/mounted.js';
 import {medicalOriginOfWound,medicalWounds,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,verifiedAlchemyComa} from './src/integration/hmk-medical-origin.js?v=94.204';
 import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOverrideEvidence} from './src/integration/hmk-gm-health-override.js?v=94.116';
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
-import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js';
+import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.252';
 import {activeFearSources} from './src/integration/hmk-concurrent-fear.js';
 import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.251';
 // v60: Bundled domain contract constructors; the 3-file deployment is self-contained.
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.251';
+const APP_VERSION='94.252';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1942,6 +1942,9 @@ function syncWeatherHealerFields(form){
    'Nikdo z členů kampaně nyní nemůže amputovat. Pokračujte řešením Infection Course.':
    'Nikdo z členů kampaně nemá nyní způsobilou Physician dovednost. Ránu lze ponechat skutečně neošetřenou.') :
   healer?'Vybraný léčitel: '+healer.name+' · ML '+healer.ml+' · Index '+healer.index+'.'+
+    (form.id==='hmk-treatment-form'&&healer.veterinaryModifier!==null?
+     ' Veterinární modifikátor '+(healer.veterinaryModifier>=0?'+':'')+healer.veterinaryModifier+
+     ' k EML (HMK 82).':'')+
     (healer.self?' Vlastní ošetření je možné jen pokud skutečný stav a okolnosti dovolují.':''):
     'Vyberte léčitele; aplikace převezme jeho ML, Index a případný DEX modifikátor.';
  if(form.id==='hmk-frost-amputation-form'){
@@ -29279,7 +29282,7 @@ document.addEventListener('click',e=>{
    dexSecondaryModifier:op.args.dexSecondaryModifier,procedureTime:op.args.procedureTime,gmConfirmed:true};
   let done;
   if(op.formId==='hmk-treatment-form')done=applyConfirmedTreatment({...core,untreated:false,
-   available:op.args.available,broadhead:false});
+   available:op.args.available,broadhead:false,veterinaryModifier:op.args.veterinaryModifier??null});
   else{
    done=applyConfirmedFrostAmputation({...core,locationShock:op.args.locationShock,
     shockML:op.args.shockML,shockRoll:op.args.shockRoll,
@@ -29397,7 +29400,7 @@ document.addEventListener('submit',e=>{
    physicianML:actualPhysicianML,physicianIndex:actualPhysicianIndex,
    physicianRoll:v.physicianRoll===''||v.physicianRoll===undefined?null:Number(v.physicianRoll),
    dexSecondaryModifier:actualDexSecondary,broadhead:environmentalCare?false:v.broadhead==='yes',
-   available:verifiedAvailable,procedureTime});
+   available:verifiedAvailable,procedureTime,veterinaryModifier:weatherHealer?.veterinaryModifier??null});
   else if(f.id==='hmk-frost-amputation-form'){
    const otherWoundDays={};
    if(infectionAmputation){
@@ -29470,6 +29473,8 @@ document.addEventListener('submit',e=>{
     args:{method:weatherPlan?.method,daySinceInjury:args.daySinceInjury,physicianML:actualPhysicianML,
      physicianIndex:actualPhysicianIndex,physicianRoll:Number(v.physicianRoll),
      dexSecondaryModifier:actualDexSecondary,available:verifiedAvailable,bandagesUsedAtStart:bandageCount,
+     ...(f.id==='hmk-treatment-form'&&weatherHealer.veterinaryModifier!==null?
+      {veterinaryModifier:weatherHealer.veterinaryModifier}:{}),
      procedureTime,locationShock:optionalCareInteger('locationShock'),
      shockML:optionalCareInteger('shockML'),
      shockRoll:optionalCareInteger('shockRoll'),
