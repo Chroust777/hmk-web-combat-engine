@@ -118,7 +118,7 @@ export function startTrekkingWeatherExposureTreatment({state,sourceId,round=1,
   treatment:h.kind==='cold'?'Warming':'Compress',coolWater:!!coolWater,hr:h.hr}};
 }
 export function advanceTrekkingWeatherExposure({state,actor,sourceId,round=1,
- method='advance',elapsedMinutes,roll,fireshieldBonus=0,iceshieldBonus=0,warmthBonus=0,gmConfirmed=false,
+ method='advance',elapsedMinutes,roll,historicalHB,fireshieldBonus=0,iceshieldBonus=0,warmthBonus=0,gmConfirmed=false,
  removedFromHazard=false,treatmentConfirmed=false,coolWater=false}={}){
  const s=structuredClone(state);validateCombatState(s);
  need(actor?.id&&gmConfirmed===true&&['advance','healing'].includes(method)&&
@@ -140,14 +140,16 @@ export function advanceTrekkingWeatherExposure({state,actor,sourceId,round=1,
  const idx=h.sequence+1,id=nextId(sourceId,h.kind,':period:'+idx);
  need(!s.events.some(e=>e.id===id),'Opakovaný zápis Course/Healing není dovolen');
  const attrs=actor.hmk?.attributes??{},end=attrs.end,will=attrs.wil;
- need(int(end,1,200)&&int(will,1,200),'Pro Exposure Course/Healing musí být doloženo END a WIL');
+ need(historicalHB===undefined?int(end,1,200)&&int(will,1,200):int(historicalHB,1,200),
+  'Pro Exposure Course/Healing musí být doloženo END a WIL nebo původní Healing Base');
  need(int(fireshieldBonus,0,30)&&fireshieldBonus%5===0&&
   (!fireshieldBonus||h.kind==='heat'&&method==='advance'),'Fireshield bonus patří pouze k Heat Exposure Advance.');
  need(int(iceshieldBonus,0,30)&&iceshieldBonus%5===0&&
   (!iceshieldBonus||h.kind==='cold'&&method==='advance'),'Iceshield bonus patří pouze k Cold Exposure Advance.');
  need([0,5,10].includes(warmthBonus)&&(!warmthBonus||!iceshieldBonus&&h.kind==='cold'&&method==='advance'),
   'Warmth bonus patří pouze k Cold Exposure Advance.');
- const hb=healingBase({endurance:end,will}),eml=hb*(method==='advance'?h.hr:5)+fireshieldBonus+iceshieldBonus+warmthBonus,sl=successLevel(roll,eml);
+ const hb=historicalHB??healingBase({endurance:end,will});
+ const eml=hb*(method==='advance'?h.hr:5)+fireshieldBonus+iceshieldBonus+warmthBonus,sl=successLevel(roll,eml);
  const outcome=method==='advance'?exposureAdvance({healingRate:h.hr,sl}):exposureHealing({healingRate:h.hr,sl});
  h.lastElapsedMinutes=elapsedMinutes;h.lastActualElapsedMinutes=elapsedMinutes;h.sequence=idx;
  applyStatus(s,h,outcome.healingRate);
@@ -158,6 +160,7 @@ export function advanceTrekkingWeatherExposure({state,actor,sourceId,round=1,
   toHR:h.hr,skipNext:!!outcome.skipNext,gmConfirmed:true,rulePage:185}});
  s.lastRound=round;validateCombatState(s);
  return {state:s,report:{method,kind:h.kind,hb,eml,sl:slText[sl],
+  ...(historicalHB!==undefined?{fireshieldBonus,iceshieldBonus,warmthBonus}:{}),
   hr:h.hr,weakness:h.weaknessApplied,shock:s.shock,defeated:!!outcome.defeated,skinPending:h.skinPending}};
 }
 export function knowsExposureBalm(caster){
