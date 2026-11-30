@@ -1660,11 +1660,12 @@ export function validateTimeEpisodes(journal=[]){
    const scopedEarlier=navPolicy?earlier:lastEpisodeBefore(prior,j.calendarCampaignId,e.startMinute,navigationMembers);
    if(recoveryRule){
     const hadLost=episodeNavigationState(scopedEarlier)==='lost';
-    if(e.navigationRecovered&&episodeNavigationState(scopedEarlier)==='misdirection'){
+    if(episodeNavigationState(scopedEarlier)==='misdirection'&&
+      (e.navigationRecovered||e.navigationRecoveryAwarenessProofId)){
      const proof=journal.find(x=>x.id===e.navigationRecoveryAwarenessProofId);
      const witnessed=episodeSkillProof(proof,'Awareness',e.orientation?.guideId,j.calendarCampaignId,e.startMinute);
-     must(!!witnessed&&['S','CS'].includes(witnessed.level),
-      'Misdirection: návrat na trasu bez skutečného úspěšného Awareness navigující postavy.');
+     must(!!witnessed&&e.navigationRecovered===['S','CS'].includes(witnessed.level),
+      'Misdirection: stav návratu na trasu neodpovídá doloženému Awareness průvodce.');
     }else must(e.navigationRecoveryAwarenessProofId===null,
      'Misdirection: nadbytečný cizí doklad Awareness pro návrat.');
     if(e.navigationRecovered&&hadLost){
