@@ -116,7 +116,7 @@ import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from '.
 import {automaticSkillContext} from './src/integration/hmk-skill-auto-context.js?v=94.158';
 import {resolveSkillConditions,skillConditionAvailability} from './src/integration/hmk-skill-context.js';
 import {resolveSkillTrauma,skillTraumaAvailability} from './src/integration/hmk-skill-trauma.js';
-import {automaticCriticalFailure,classifySkillConsequence,skillConsequenceProof,assertUniqueSkillConsequence,assertSkillProofAppendOnly} from './src/integration/hmk-skill-consequence-resolution.js';
+import {automaticCriticalFailure,classifySkillConsequence,skillConsequenceProof,assertUniqueSkillConsequence,assertSkillProofAppendOnly} from './src/integration/hmk-skill-consequence-resolution.js?v=94.261';
 import {applyInventoryItemEdit,transferInventoryItem} from './src/integration/hmk-inventory-edit.js';
 import {equipmentUnusable,equipmentUsable} from './src/integration/hmk-equipment-serviceability.js';
 import {previewOptimalOutfit,applyOptimalOutfit,previewUndressOutfit,undressOutfit} from './src/integration/hmk-outfit-optimizer.js';
@@ -241,12 +241,12 @@ import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-ti
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.257';
+import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.261';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
-import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.260';
+import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.261';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.257';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.261';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.260';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.261';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -396,7 +396,7 @@ import {liveSpatialEvade} from './src/integration/hmk-spatial-evasion.js';
 import {baseMove} from './src/rules/movement.js';
 import {projectChronicleMovement} from './src/integration/hmk-chronicle-movement-556.js';
 import {projectChronicleConditions,CHRONICLE_FATIGUE_HELP} from './src/integration/hmk-chronicle-conditions-557.js';
-import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.049';
+import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.261';
 import {SL,successLevel} from './src/rules/tests.js';
 import {createLiveGuidedMelee,createLiveGuidedMissile,createLiveGuidedDeadlyMelee} from './src/integration/hmk-guided-live-attack-inputs.js';
 import {verifiedDeadlyHelplessReason} from './src/integration/hmk-deadly-attack.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.260';
+const APP_VERSION='94.261';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -8107,8 +8107,9 @@ function journalChronicleStatusHTML(c,state){
    ${row.detail?`<div class="journal-health-course__detail">${esc(row.detail)}</div>`:''}
    ${row.woundId&&woundsById.has(row.woundId)?journalWoundCareButton(c,woundsById.get(row.woundId),row.label):''}
    ${row.calendarCheck?'<button type="button" class="hc-small" data-cal-link="'+esc(c.id)+
-    '" data-cal-kind="weather-shock" data-cal-source="'+esc(row.calendarCheck.sourceId)+'">'+
-    (row.calendarCheck.status==='due'?'Přejít k Shock Reroll ↗':'Zobrazit Shock Reroll ↗')+'</button>':''}
+    '" data-cal-kind="'+esc(row.calendarCheck.kind)+'" data-cal-source="'+esc(row.calendarCheck.sourceId||row.calendarCheck.woundId)+'">'+
+    (row.calendarCheck.kind==='bleeding'?'Přejít k zastavení krvácení ↗':
+     row.calendarCheck.status==='due'?'Přejít k Shock Reroll ↗':'Zobrazit Shock Reroll ↗')+'</button>':''}
   </div>`).join('')}
   ${health.issues.length?`<div class="journal-health-course__warning">Neověřené zdravotní termíny: ${esc(health.issues.slice(0,3).join('; '))}</div>`:''}
  </details>`:'';
@@ -17948,9 +17949,10 @@ function hskWeatherShockFollowup(actorId){
  const alchemyInc=alchemy&&q.kind==='INC';
  const asphyxia=q.domain===MEDICAL_ORIGIN.ASPHYXIA;
  const fishing=q.domain===MEDICAL_ORIGIN.FISHING;
- const pages=alchemy?'169, 267':asphyxia?'169, 183':fishing?'71, 169':'169, 185';
- return `<section class="panel wide hmk-weather-shock-followup"><h3>${fishing?'Fishing':asphyxia?'Asphyxia':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
- <p class="hc-hint">Samostatný Shock Reroll po ${fishing?'zranění při rybolovu':asphyxia?'dušení':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
+ const bloodShock=q.phase==='after-all-bleeding-stopped';
+ const pages=bloodShock?'169, 178':alchemy?'169, 267':asphyxia?'169, 183':fishing?'71, 169':'169, 185';
+ return `<section class="panel wide hmk-weather-shock-followup"><h3>${bloodShock?'Blood Loss':fishing?'Fishing':asphyxia?'Asphyxia':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
+ <p class="hc-hint">Samostatný Shock Reroll po ${bloodShock?'zastavení všech krvácení':fishing?'zranění při rybolovu':asphyxia?'dušení':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
  <p>Shock ML ${esc(String(shockML??'nedoloženo'))} · Fatigue ${fatigue} · ${q.kind==='STN'?'bez dalšího −20':'−20 při INC/UNC'} · EML ${esc(String(Number.isInteger(shockML)?eml:'nedoloženo'))}</p>
  <form data-weather-shock-followup data-shock-eml="${esc(String(Number.isFinite(eml)?eml:''))}" data-shock-coma-ready="${(comaCause.ready||immersionComa||alchemyComa)&&canRoll?'yes':'no'}" data-shock-coma-mode="${immersionComa?'immersion':alchemyComa?'alchemy':'injury'}"><input type="hidden" name="sourceId" value="${esc(q.sourceId)}">
  <label>Skutečný Shock d100<input name="roll" type="number" min="1" max="100" required ${canRoll?'':'disabled title="Shock ještě není splatný nebo chybí ověřená ML"'}></label>
@@ -25614,6 +25616,13 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  const wound=state.wounds.find(w=>w.id===woundId&&!w.healed)||
   state.wounds.find(w=>w.id===actionWoundId&&!w.healed);
  if(!noncombat&&!wound)return false;
+ if(clock&&noncombat&&kind==='bleeding'&&Number.isSafeInteger(event.minute)){
+  const older=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory).due.find(x=>
+   x.characterId===actor.id&&x.kind==='bleeding'&&x.minute<event.minute&&x.minute<=clock.minute&&
+   noncombatHealthDestination(x,state));
+  if(older)return openNoncombatHealthTerm(actor,{...older,
+   description:'Nejprve starší krvácení · '+older.description});
+ }
  overlay=null;
  const destination=isStableAnimalProfile93813(actor)?'Stáj → Zdraví':'Zdraví & Expozice';
  const label=event.description||'Navazující zdravotní kontrola';
