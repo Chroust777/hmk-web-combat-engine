@@ -17,29 +17,30 @@ export const INJURY_LOCATION_ZONES=LOCATION_ZONES;
 const SL_KEY={CF:SL.CF,F:SL.F,S:SL.S,CS:SL.CS};
 const normalizeLocation=s=>String(s??'').trim().toLowerCase();
 const applies=(zone,test,side,usedArms)=>zone==='area'||(impairedTestZones(test).includes(zone==='arm'?'arm':zone)&&(zone!=='arm'||usedArms.includes(side)));
-function woundInfo(w,round,{needSide=true,needShock=true,timelineId=null}={}){
+function woundInfo(w,round,{needSide=true,needShock=true,timelineId=null,campaignElapsedMinutes=null}={}){
  const zone=LOCATION_ZONES[normalizeLocation(w.location)]??null;
  if(!zone)return {ok:false,reason:`Neznámá anatomická lokace rány ${w.id}: ${w.location}`};
  if(zone==='arm'&&needSide&&!['left','right'].includes(w.side))return {ok:false,reason:`Chybí potvrzená strana paže rány ${w.id}`};
  const sameTimeline=typeof timelineId==='string'&&timelineId&&w.timelineId===timelineId;
  const elapsed=sameTimeline&&round>=w.recordedRound?round-w.recordedRound:null;
+ const elapsedMinutes=elapsed===null?campaignElapsedMinutes:elapsed/12;
  if(!w.healed&&!w.healing?.treated&&w.severity==='M'&&needShock&&!w.minorOnsetGM&&!['F','CF'].includes(w.shockSL)){
-  if(elapsed===null)return {ok:false,reason:`Minor ${w.id}: časová osa není prokazatelně souvislá; GM potvrdí 10 minut nebo obnoví správné střetnutí`};
-  if(elapsed<120&&!(w.shockSL in SL_KEY))return {ok:false,reason:`Minor ${w.id}: chybí potvrzený původní Shock Roll SL (HMK str.170)`};
+  if(elapsedMinutes===null)return {ok:false,reason:`Minor ${w.id}: časová osa není prokazatelně souvislá; GM potvrdí 10 minut nebo obnoví správné střetnutí`};
+  if(elapsedMinutes<10&&!(w.shockSL in SL_KEY))return {ok:false,reason:`Minor ${w.id}: chybí potvrzený původní Shock Roll SL (HMK str.170)`};
  }
  const healing=w.healing;
  const effect=w.healed===true?{impairment:healing?.permanentImpairment??0,unusable:false}:
   healing?.treated&&Number.isInteger(healing.healingRate)&&healing.healingRate>0?
    (()=>{const e=healingStageZoneEffect({injuryLevel:w.level,healingRate:healing.healingRate,permanent:healing.permanentImpairment??0});return {impairment:e.effective,unusable:e.unusable};})():
   w.severity==='M'&&w.minorOnsetGM?{impairment:5,unusable:false}:
-   acuteInjuryEffect({severity:w.severity,shockSL:SL_KEY[w.shockSL]??null,minutesSinceInjury:elapsed===null?0:elapsed/12});
+   acuteInjuryEffect({severity:w.severity,shockSL:SL_KEY[w.shockSL]??null,minutesSinceInjury:elapsedMinutes??0});
  const mishap=w.healed===true?[]:injuryMishap({severity:w.severity,zone:zone==='area'?'head':zone,location:normalizeLocation(w.location)==='pv'?'pelvis':null});
  return {ok:true,id:w.id,location:w.location,side:w.side??null,zone,level:w.level,severity:w.severity,impairment:effect.impairment,unusable:effect.unusable,recordedRound:w.recordedRound,elapsedRounds:elapsed,mishap};
 }
 /** Used arm(s) must be confirmed by the actor/GM for Melee, including weapon handling.
  * Missing side or shock result is a hard error rather than invented -5/0.
  */
-export function projectLiveInjuries({state,round,test='melee',usedArms=null,timelineId=null}={}){
+export function projectLiveInjuries({state,round,test='melee',usedArms=null,timelineId=null,campaignElapsedMinutesByWound=null}={}){
  try {validateCombatState(state);}catch(e){return {ready:false,reason:`Neplatný trvalý stav: ${e.message}`};}
  if(!Number.isSafeInteger(round)||round<1)return {ready:false,reason:'Neplatné bojové kolo'};
  const zones=impairedTestZones(test);
@@ -50,7 +51,9 @@ export function projectLiveInjuries({state,round,test='melee',usedArms=null,time
  const details=state.wounds.map(w=>{
   const zone=LOCATION_ZONES[normalizeLocation(w.location)];
   const relevant=zone==='area'||(zones.includes(zone)&& (zone!=='arm'||arms.length>0));
-  return woundInfo(w,round,{needSide:relevant&&zone==='arm',needShock:relevant,timelineId});
+  const minutes=campaignElapsedMinutesByWound?.get(w.id);
+  const campaignElapsedMinutes=Number.isSafeInteger(minutes)&&minutes>=0?minutes:null;
+  return woundInfo(w,round,{needSide:relevant&&zone==='arm',needShock:relevant,timelineId,campaignElapsedMinutes});
  });
  const bad=details.find(x=>!x.ok);if(bad)return {ready:false,reason:bad.reason};
  const affected=details.filter(x=>applies(x.zone,test,x.side,arms));

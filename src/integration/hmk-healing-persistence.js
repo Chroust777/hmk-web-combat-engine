@@ -148,9 +148,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
  if(aspectKey(w)==='frost'&&w.severity==='G'){
   const site=String(w.location).toLowerCase();
   const anatomical=hmkHumanLocationSymbols(site);
-  const eligible=['fa','face','ua','el','fo','ha','th','kn','ca','ft',
-   'upper arm','elbow','forearm','hand','thigh','knee','calf','foot'].includes(site);
-  requireRule(!eligible&&!!anatomical&&(w.bodyKind===undefined||w.bodyKind==='human'),
+  requireRule(!canAmputateFrostWound(w)&&!!anatomical&&(w.bodyKind===undefined||w.bodyKind==='human'),
    'Frost G: končetina / obličej vyžaduje samostatný Amputation Treatment, ne fiktivní CF z tabulky');
   requireRule(untreated===true&&!w.healing?.treated,'Frost G mimo amputovatelné lokace nelze ošetřit běžným Treatment');
   w.healing={...(w.healing??{}),treated:true,untreated:true,noMundaneHealing:true,
@@ -368,7 +366,14 @@ export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySin
 /** HMK pp178,180: G Frost treatment is AMP and ALWAYS produces a NEW Edge
  * injury of level 2..5. No row can be committed until the complete physical
  * Injury/Shock evidence is supplied. This is not a generic replay of combat. */
-const amputatableLimbSites=new Set(['ua','el','fo','ha','th','kn','ca','ft','upper arm','elbow','forearm','hand','thigh','knee','calf','foot']);
+const amputatableLimbSites=new Set(['sh','ua','el','fo','ha','th','kn','ca','ft',
+ 'shoulder','upper arm','elbow','forearm','hand','thigh','knee','calf','foot']);
+export function canAmputateFrostWound(w){
+ if(!w||w.healed||w.severity!=='G'||!int(w.level,4,5)||aspectKey(w)!=='frost'||
+    w.bodyKind!==undefined&&w.bodyKind!=='human')return false;
+ const site=String(w.location).toLowerCase();
+ return ['fa','face'].includes(site)||amputatableLimbSites.has(site)&&['left','right'].includes(w.side);
+}
 export function canAmputateInfectedLimb(w){
  return !!w&&!w.healed&&w.healing?.infected===true&&(w.bodyKind===undefined||w.bodyKind==='human')&&
   amputatableLimbSites.has(String(w.location).toLowerCase())&&['left','right'].includes(w.side);
@@ -389,8 +394,7 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  const site=String(source.location).toLowerCase();
  const limb=amputatableLimbSites.has(site);
  requireRule(gmConfirmed===true&&!!symbols&&(infection?canAmputateInfectedLimb(source):
-  aspectKey(source)==='frost'&&source.severity==='G'&&source.level>=4&&
-  (source.bodyKind===undefined||source.bodyKind==='human')&&(limb||['fa','face'].includes(site))),
+  canAmputateFrostWound(source)),
   infection?'Amputace infekce vyžaduje aktivně infikovanou lidskou končetinu a doloženou stranu (HMK str.181)':
    'Frost G Amputation: ověřená lidská končetina nebo obličej (HMK str.178)');
  requireRule(!s.extendedShock&&!s.wounds.some(x=>x.bleeding)&&(!infection||!s.coma?.active&&!s.shockFollowup),
