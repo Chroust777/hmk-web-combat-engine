@@ -99,8 +99,8 @@ import {prepareTrekkingWeatherTest,startTrekkingWeatherExposureTreatment,advance
 import {prepareGMShockStateChange,gmStandingEligibility} from './src/integration/hmk-gm-shock-state-93826.js';
 import {startConcurrentProcedure,finishConcurrentProcedure,cancelConcurrentProcedure,openConcurrentProcedures,concurrentTreatmentBlockers,concurrentTreatmentBlockerText} from './src/integration/hmk-concurrent-procedures.js';
 import {validateGlobalActionLedger,assertGlobalActionLedgerAppendOnly,recordGlobalActionReceipt} from './src/integration/hmk-global-action-ledger.js';
-import {prepareColdWaterShock,prepareExposureSkinInjuries,previewExposureSkinLocation,verifiedHumanLocationShock} from './src/integration/hmk-weather-trauma-completion.js?v=94.160';
-import {prepareMundaneFireStrike,prepareEnclosedSmokeStart,prepareEnclosedSmokeCompletion} from './src/integration/hmk-mundane-fire-smoke.js?v=94.174';
+import {prepareColdWaterShock,prepareExposureSkinInjuries,previewExposureSkinLocation,verifiedHumanLocationShock} from './src/integration/hmk-weather-trauma-completion.js?v=94.262';
+import {prepareMundaneFireStrike,prepareEnclosedSmokeStart,prepareEnclosedSmokeCompletion} from './src/integration/hmk-mundane-fire-smoke.js?v=94.262';
 import {preparePoisonStart,preparePoisonOnset,preparePoisonCourse} from './src/integration/hmk-poison-course.js?v=94.158';
 import {herbalPoisonProfile,prepareHerbalPoisonExposure,validateHerbalPoisonExposureJournal,assertHerbalPoisonExposureAppendOnly} from './src/integration/hmk-herbal-poison-exposure.js';
 import {pendingGreatPoisons,requireGreatPoisonRoundMayAdvance,requireGreatPoisonGMTimeMayAdvance,prepareGreatPoisonOnset,validateGreatPoisonJournal,assertGreatPoisonAppendOnly} from './src/integration/hmk-herbal-great-poison.js';
@@ -116,7 +116,7 @@ import {skillNarrativeSolo,skillNarrativeOpposed,skillNarrativeTiebreak} from '.
 import {automaticSkillContext} from './src/integration/hmk-skill-auto-context.js?v=94.158';
 import {resolveSkillConditions,skillConditionAvailability} from './src/integration/hmk-skill-context.js';
 import {resolveSkillTrauma,skillTraumaAvailability} from './src/integration/hmk-skill-trauma.js';
-import {automaticCriticalFailure,classifySkillConsequence,skillConsequenceProof,assertUniqueSkillConsequence,assertSkillProofAppendOnly} from './src/integration/hmk-skill-consequence-resolution.js?v=94.261';
+import {automaticCriticalFailure,classifySkillConsequence,skillConsequenceProof,assertUniqueSkillConsequence,assertSkillProofAppendOnly} from './src/integration/hmk-skill-consequence-resolution.js?v=94.262';
 import {applyInventoryItemEdit,transferInventoryItem} from './src/integration/hmk-inventory-edit.js';
 import {equipmentUnusable,equipmentUsable} from './src/integration/hmk-equipment-serviceability.js';
 import {previewOptimalOutfit,applyOptimalOutfit,previewUndressOutfit,undressOutfit} from './src/integration/hmk-outfit-optimizer.js';
@@ -182,7 +182,7 @@ import {hmkHumanLocationSymbols} from './src/integration/injury-special-hmk.js';
 import {hmkAnimalLocationSymbols} from './src/integration/injury-special-hmk.js';
 import {verifiedMountedAnimalAnatomy,verifiedMountedShockML,previewVerifiedMountedAnimalTrauma} from './src/integration/hmk-mounted-live-animal-falling.js';
 import {previewStableAnimalAccident93862} from './src/integration/hmk-animal-accident-anatomy-93862.js';
-import {verifiedNoncombatComaCause} from './src/integration/hmk-noncombat-coma-cause-93753.js?v=94.204';
+import {verifiedNoncombatComaCause} from './src/integration/hmk-noncombat-coma-cause-93753.js?v=94.262';
 import {travelEncounterCharacterHint} from './src/integration/hmk-travel-encounter-context-93750.js';
 import {locationArmourValue} from './src/rules/armour-options.js';
 import {auditPrintedSuitLayers} from './src/integration/armour-suit-layer-audit.js';
@@ -236,7 +236,7 @@ import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGr
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateInfectedLimb,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.252';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateInfectedLimb,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.262';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -244,9 +244,9 @@ import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/in
 import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.261';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
-import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.261';
+import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.261';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.262';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.261';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.262';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -396,7 +396,7 @@ import {liveSpatialEvade} from './src/integration/hmk-spatial-evasion.js';
 import {baseMove} from './src/rules/movement.js';
 import {projectChronicleMovement} from './src/integration/hmk-chronicle-movement-556.js';
 import {projectChronicleConditions,CHRONICLE_FATIGUE_HELP} from './src/integration/hmk-chronicle-conditions-557.js';
-import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.261';
+import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.262';
 import {SL,successLevel} from './src/rules/tests.js';
 import {createLiveGuidedMelee,createLiveGuidedMissile,createLiveGuidedDeadlyMelee} from './src/integration/hmk-guided-live-attack-inputs.js';
 import {verifiedDeadlyHelplessReason} from './src/integration/hmk-deadly-attack.js';
@@ -405,7 +405,7 @@ import {markDeadlyAimStart,verifiedDeadlyAim} from './src/integration/hmk-deadly
 import {applyConfirmedWeaponWQ,applyConfirmedAreaStrike,applyConfirmedMountedControl,applyConfirmedMountedCharge} from './src/integration/hmk-combat-aftereffects.js';
 import {qualityImpactPenalty} from './src/rules/weapon-damage.js';
 import {riderImpactAtRound} from './src/rules/mounted.js';
-import {medicalOriginOfWound,medicalWounds,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,verifiedAlchemyComa} from './src/integration/hmk-medical-origin.js?v=94.204';
+import {medicalOriginOfWound,medicalWounds,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,projectLegacyFireShock,verifiedAlchemyComa} from './src/integration/hmk-medical-origin.js?v=94.262';
 import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOverrideEvidence} from './src/integration/hmk-gm-health-override.js?v=94.116';
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
 import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.257';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.261';
+const APP_VERSION='94.262';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -5577,7 +5577,7 @@ function hskMundaneFireSmokePanel(actorId){
  <label><input type="checkbox" name="fullRound"> Přímé vystavení plameni trvalo celé kolo (bez −3)</label>
  <label><input type="checkbox" name="grabAndHold"> Pro celé kolo je doložen skutečný Grab and hold</label>
  <label><input type="checkbox" name="contactHand"> GM potvrzuje přímý dotyk rukou; ZD/LD se nehází</label>
- <label><input type="checkbox" name="areaEvadeNotAttempted"> Pro Area GM potvrzuje, že nedošlo k Evade (jinak použij Combat)</label>
+ <label><input type="checkbox" name="areaEvadeNotAttempted"> Pro tento zásah Area GM potvrzuje, že nedošlo k Evade</label>
  <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje velikost ohně, délku kontaktu, anatomii, skutečnou ochranu i fyzické hody</label>
  <button type="submit">Vyhodnotit a zapsat Fire Injury / Shock</button><output role="status" aria-live="polite"></output></form></details>
  <details class="hsk-climb-fall"><summary>Kouř v uzavřeném prostoru · založit čekající Asphyxia</summary>
@@ -13003,7 +13003,7 @@ function saveCombatDraftToHistory(draft){
 }
 // Persistent source of truth: c.hmk.healthState in localStorage-backed character records.
 // Preview-only session history remains independent; never replay it as committed wounds.
-function persistentStateOf(c){return projectLegacyAlchemyShock(readCharacterHealth(c),data.campaignClock,c?.id);}
+function persistentStateOf(c){return projectLegacyFireShock(projectLegacyAlchemyShock(readCharacterHealth(c),data.campaignClock,c?.id),data.campaignClock,c?.id);}
 function combatInjurySignature(id){const c=character(id);if(!c)return null;const s=persistentStateOf(c);return JSON.stringify({wounds:s.wounds,shock:s.shock,fatigue:s.fatigue,toxinCourses:s.toxinCourses??[],diseaseCourses:s.diseaseCourses??[],ailmentSequelae:s.ailmentSequelae??[],morale:s.morale??null,mishaps:s.mishaps??[],posture:s.posture??null,herbalParalysis:s.herbalParalysis??null,grabHold:s.grabHold??null,pendingManeuver:s.pendingManeuver??null,pendingAutomaticGrab:s.pendingAutomaticGrab??null,mountControl:s.mountControl??null,mountedRiderImpact:s.mountedRiderImpact??null,extendedShock:s.extendedShock??null});}
 function synchronizeCombatInjuries(c,state){
  // Authoritative commit boundary: date newly confirmed wounds and the first
@@ -17949,10 +17949,10 @@ function hskWeatherShockFollowup(actorId){
  const alchemyInc=alchemy&&q.kind==='INC';
  const asphyxia=q.domain===MEDICAL_ORIGIN.ASPHYXIA;
  const fishing=q.domain===MEDICAL_ORIGIN.FISHING;
- const bloodShock=q.phase==='after-all-bleeding-stopped';
- const pages=bloodShock?'169, 178':alchemy?'169, 267':asphyxia?'169, 183':fishing?'71, 169':'169, 185';
- return `<section class="panel wide hmk-weather-shock-followup"><h3>${bloodShock?'Blood Loss':fishing?'Fishing':asphyxia?'Asphyxia':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
- <p class="hc-hint">Samostatný Shock Reroll po ${bloodShock?'zastavení všech krvácení':fishing?'zranění při rybolovu':asphyxia?'dušení':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
+ const bloodShock=q.phase==='after-all-bleeding-stopped',fireShock=q.sourceId.startsWith('mundane-fire:');
+ const pages=bloodShock?'169, 178':fireShock?'121, 169':alchemy?'169, 267':asphyxia?'169, 183':fishing?'71, 169':'169, 185';
+ return `<section class="panel wide hmk-weather-shock-followup"><h3>${bloodShock?'Blood Loss':fireShock?'Fire':fishing?'Fishing':asphyxia?'Asphyxia':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
+ <p class="hc-hint">Samostatný Shock Reroll po ${bloodShock?'zastavení všech krvácení':fireShock?'zranění ohněm':fishing?'zranění při rybolovu':asphyxia?'dušení':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
  <p>Shock ML ${esc(String(shockML??'nedoloženo'))} · Fatigue ${fatigue} · ${q.kind==='STN'?'bez dalšího −20':'−20 při INC/UNC'} · EML ${esc(String(Number.isInteger(shockML)?eml:'nedoloženo'))}</p>
  <form data-weather-shock-followup data-shock-eml="${esc(String(Number.isFinite(eml)?eml:''))}" data-shock-coma-ready="${(comaCause.ready||immersionComa||alchemyComa)&&canRoll?'yes':'no'}" data-shock-coma-mode="${immersionComa?'immersion':alchemyComa?'alchemy':'injury'}"><input type="hidden" name="sourceId" value="${esc(q.sourceId)}">
  <label>Skutečný Shock d100<input name="roll" type="number" min="1" max="100" required ${canRoll?'':'disabled title="Shock ještě není splatný nebo chybí ověřená ML"'}></label>
@@ -20563,7 +20563,8 @@ document.addEventListener('submit',event=>{
    handSide:fld('handSide').value||null,zoneD10:optional('zoneD10'),locationD10:optional('locationD10'),
    direction:fld('direction').value,areaAVMethod:fld('areaAVMethod').value,
    areaEvadeNotAttempted:checked('areaEvadeNotAttempted'),shockD100:optional('shockD100'),
-   compoundD10:optional('compoundD10'),fireshieldAV:alchemyFireProtection(actor).av,gmConfirmed:checked('gmConfirmed')});
+   compoundD10:optional('compoundD10'),fireshieldAV:alchemyFireProtection(actor).av,
+   originMinute:data.campaignClock?.minute??null,gmConfirmed:checked('gmConfirmed')});
   if(!mutate(()=>{
    if(persistentStateOf(actor).events.some(e=>e.id==='mundane-fire:'+outcome.report.sourceId))throw Error('Duplicitní Fire Incident');
    synchronizeCombatInjuries(actor,outcome.state);
@@ -20571,9 +20572,11 @@ document.addEventListener('submit',event=>{
     body:'FS'+outcome.report.fireSize+' · d4 '+outcome.report.fireImpactD4+' · Impact '+outcome.report.impact+
      ' · '+outcome.report.fireMode+' '+outcome.report.site.location+' · AV '+outcome.report.armourValue+
      ' · Injury '+(outcome.report.injury??'none')+' · Shock '+outcome.report.resultShock,
-    createdAt:stamp(),skillTestProof:{type:'mundane-fire-injury',sourceId:outcome.report.sourceId,
+    createdAt:stamp(),...(data.campaignClock?{calendarCampaignId:campaignKey(data.campaignClock),
+     campaignMinute:data.campaignClock.minute}:{}),skillTestProof:{type:'mundane-fire-injury',sourceId:outcome.report.sourceId,
      actorId:actor.id,report:outcome.report}});
   }))throw Error('Oheň se nepodařilo bezpečně zapsat');
+  openNextNoncombatHealthTerm(actor);
  }catch(e){if(out&&out.isConnected)out.textContent='Fire není uložen: '+e.message;else alert('Fire: '+e.message);}
 },true);
 document.addEventListener('submit',event=>{
@@ -26414,10 +26417,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
    }
   }
   form.scrollIntoView({block:'center',behavior:'instant'});
-  const skinTarget=kind==='weather-skin'?([...form.querySelectorAll(
-   'input[name="windD20"],input[name="durationD20"],input[name="skinD10"],select[name="gmFrostChoice"],textarea[name="gmFrostReason"],input[name="compoundD10"],input[name="shockD100"]')]
-   .find(x=>!x.disabled&&!x.closest('[hidden]')&&(!String(x.value||'').trim()||!x.checkValidity()))||
-   form.querySelector('[data-weather-skin-evaluate]')):null;
+  const skinTarget=kind==='weather-skin'?hskSkinRefresh(form):null;
   const healerPicker=form.elements.namedItem('healerId');
   const noHealers=healerPicker instanceof HTMLSelectElement&&
    ![...healerPicker.options].some(o=>o.value&&!o.disabled);
