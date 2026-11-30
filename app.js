@@ -236,7 +236,7 @@ import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGr
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.273';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.277';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.276';
+const APP_VERSION='94.277';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1733,7 +1733,10 @@ function syncWoundCourseSubmit(form){
  const evidence=form.elements.namedItem('historicalGrimSource');
  const eml=form.elements.namedItem('shockML');
  if(submit)submit.disabled=!die||die.disabled||!die.value||!die.validity.valid||
-  (historical&&(evidence.value.trim().length<6||!eml.value||!eml.validity.valid));
+  (historical&&(evidence.value.trim().length<6||!eml.value||!eml.validity.valid))||
+  (form.elements.namedItem('historicalRoll')?.checked&&(
+   form.elements.namedItem('historicalSource').value.trim().length<6||
+   !form.elements.namedItem('historicalConfirmed').checked||!form.elements.namedItem('historicalNoBonus').checked));
 }
 function refreshCalendarHealingFields(form){
  if(form?.id==='hmk-treatment-form'){refreshBandageTreatmentGuide(form);refreshTreatmentEquipment(form);}
@@ -1808,22 +1811,37 @@ function refreshCalendarHealingFields(form){
     openConcurrentProcedures(data.campaignClock).some(p=>p.characterId===id&&p.woundId===woundId);
    const care=actualWound?.healing;
    const due=infection?care?.nextInfectionDay:care?.nextHealingDay;
-   const historical=!infection&&form.elements.namedItem('historicalRoll')?.checked;
+   const clock=data.campaignClock;
+   const anchor=getCampaignAnchor(clock,'wound',id,woundId);
+   const term=anchor&&Number.isSafeInteger(due)?anchor.minute+DAY_MINUTES*due:null;
+   const toggle=form.elements.namedItem('historicalRoll');
+   const overdue=!infection&&term!==null&&clock.minute>term;
+   if(toggle){
+    const details=toggle.closest('details');
+    details.hidden=!overdue;
+    toggle.disabled=!overdue;
+    if(!overdue)toggle.checked=false;
+   }
+   const historical=overdue&&toggle?.checked;
    const healingSuspended=!infection&&patient&&persistentStateOf(patient).wounds.some(w=>!w.healed&&w.healing?.infected);
-   const ready=!healingSuspended&&Number.isSafeInteger(days)&&Number.isSafeInteger(due)&&
-    (historical?days>due:days===due);
+   const ready=!healingSuspended&&term!==null&&(infection?days===due:clock.minute===term||historical);
    const die=form.elements.namedItem('roll');
    hmkSyncConditionalRollField(die,ready);
-   if(die?.nextElementSibling?.dataset.hmkCalendarAutoDie==='true')
-    die.nextElementSibling.disabled=!ready;
+   const generator=die.nextElementSibling;
+   if(overdue){
+    die.dataset.hmkNoGenerator='yes';
+    if(generator?.matches('[data-hmk-calendar-auto-die],[data-hmk-general-auto-die]'))generator.remove();
+   }else if(die.dataset.hmkNoGenerator==='yes'){
+    delete die.dataset.hmkNoGenerator;
+    enhanceHMKDiceFields();
+   }else if(generator?.dataset.hmkCalendarAutoDie==='true')generator.disabled=!ready;
    syncWoundCourseSubmit(form);
    const status=form.querySelector('[data-weather-care-due]');
-   const anchor=getCampaignAnchor(data.campaignClock,'wound',id,woundId);
    if(status)status.textContent=healingSuspended?'Hojení je pozastavené do odeznění všech aktivních infekcí postavy.':
-    ready?(historical?'Zadejte doložený výsledek původního d100 a potvrďte zápis.':
-     'Hoďte d100 nebo zadejte skutečný výsledek 1–100 a potvrďte zápis.'):
-    anchor&&Number.isSafeInteger(due)?
-    (infection?'Infection Course':'Healing Roll')+' · termín '+displayCampaignMinute(anchor.minute+1440*due)+
+    overdue?'Zmeškaný Healing Roll · původní termín '+displayCampaignMinute(term)+
+     '. Zadejte pouze doložený výsledek z tohoto termínu.':
+    ready?'Hoďte d100 nebo zadejte skutečný výsledek 1–100 a potvrďte zápis.':
+    term!==null?(infection?'Infection Course':'Healing Roll')+' · termín '+displayCampaignMinute(term)+
      '. Generování a zápis jsou dostupné pro splatný hod.':
     'Čas tohoto hodu nelze určit bez potvrzeného vzniku rány v Kalendáři.';
   }
@@ -5322,8 +5340,9 @@ function campaignCalendarView(){
    ${independentCriticalDue.map(renderItem).join('')}</section>`:'';
  const deferredHealthHTML=agenda.deferred?.length?
   `<section class="panel hc-calendar-gm-deferred" role="status"><h3>Neuzavřené zdravotní výjimky GM · ${agenda.deferred.length}</h3><p class="notice">GM výslovně odložil povinné testy. ŽÁDNÝ hod ani zdravotní zlepšení nebyly domyšleny. Příslušná nemoc, rána nebo jiný stav trvá; vyhodnoťte jej dodatečně v původním modulu nebo opravte evidenci se skutečným podkladem.</p>${agenda.deferred.map(x=>`<p><strong>${esc(x.name)}</strong> · ${esc(x.description)} · původní termín ${esc(displayCampaignMinute(x.minute))}
-   ${x.kind==='grim'?'<button type="button" class="secondary" data-cal-link="'+esc(x.characterId)+
-    '" data-cal-kind="grim" data-cal-source="'+esc(x.woundId)+'">Otevřít Grim Wound</button>':''}</p>`).join('')}</section>`:'';
+   ${x.kind==='grim'||x.kind==='healing'&&noncombatHealthDestination(x,persistentStateOf(character(x.characterId)))?
+    '<button type="button" class="secondary" data-cal-link="'+esc(x.characterId)+
+     '" data-cal-kind="'+esc(x.kind)+'" data-cal-source="'+esc(x.woundId)+'">Otevřít '+(x.kind==='grim'?'Grim Wound':'Healing Roll')+'</button>':''}</p>`).join('')}</section>`:'';
  const craftForecasts=data.journal.filter(row=>row.calendarCampaignId===campaignKey(clock)&&row.calendarFieldCraft?.task==='forecast'&&
   row.calendarFieldCraft.result.sl!=='CF'&&row.campaignMinute<=clock.minute&&
   clock.minute<row.campaignMinute+row.calendarFieldCraft.result.watches*240).slice(-20).reverse();
@@ -15072,6 +15091,13 @@ document.addEventListener('change',e=>{
    die.dispatchEvent(new Event('input',{bubbles:true}));
    const grim=form.elements.namedItem('historicalGrim');
    if(grim){grim.checked=false;form.elements.namedItem('historicalGrimSource').value='';}
+   const healing=form.elements.namedItem('historicalRoll');
+   if(healing){
+    healing.checked=false;
+    form.elements.namedItem('historicalSource').value='';
+    form.elements.namedItem('historicalConfirmed').checked=false;
+    form.elements.namedItem('historicalNoBonus').checked=false;
+   }
    refreshCalendarHealingFields(form);
   }else if(e.target.name==='historicalGrim'){
    form.elements.namedItem('roll').value='';
@@ -25746,7 +25772,7 @@ function openCalendarMoraleReaction(actor){
 function linkedMedicalAgendaEvent(actor,kind,source){
  if(!data.campaignClock||!noncombatHealthDestination({kind,sourceId:source},persistentStateOf(actor)))return null;
  const agenda=campaignCalendarAgenda(data.campaignClock,data.characters,data.journal,data.inventory);
- const events=kind==='grim'?[...agenda.all,...agenda.unknown,...agenda.deferred]:[...agenda.all,...agenda.unknown];
+ const events=[...agenda.all,...agenda.unknown,...agenda.deferred];
  return events.find(x=>x.characterId===actor.id&&x.kind===kind&&(!source||source===(x.sourceId||x.woundId)))||null;
 }
 function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
@@ -26582,7 +26608,9 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
    form.querySelector('[name="roundsWithoutAir"]:not(:disabled),[name="swimFatigueD10"]:not(:disabled)')||
    form.elements.namedItem('water'):null;
   const historicalGrim=kind==='grim'?form.querySelector('[data-historical-grim]:not([hidden]) [name="historicalGrim"]'):null;
-  const rollInput=historicalGrim||swimmingTarget||(kind==='asphyxia'?form.elements.namedItem('initialHR'):null)||weatherOnsetTarget||(writingCritical?form.querySelector('[data-hmk-chain-value-93918]:not([disabled])'):null)||
+  const historicalHealing=kind==='healing'?form.querySelector('details:not([hidden]) [name="historicalRoll"]'):null;
+ if(historicalHealing)historicalHealing.closest('details').open=true;
+ const rollInput=historicalGrim||historicalHealing||swimmingTarget||(kind==='asphyxia'?form.elements.namedItem('initialHR'):null)||weatherOnsetTarget||(writingCritical?form.querySelector('[data-hmk-chain-value-93918]:not([disabled])'):null)||
    (careTarget?.type!=='hidden'?careTarget:null)||
    ((kind==='skill-critical'||kind==='skill-injury')?
     form.querySelector('select:is([name="activity"],[name="itemId"],[name="targetId"]):not([disabled]),input[name="impactDie"]:not([disabled]),[data-skill-fishing-gear] input[name="reason"]'):null)||
@@ -29676,13 +29704,18 @@ document.addEventListener('submit',e=>{
   }
   else if(f.id==='hmk-healing-roll-form'){
    let historicalEvidence=null;
+   const due=medicalState.wounds.find(x=>x.id===woundId)?.healing?.nextHealingDay;
+   const dueMinute=origin&&Number.isSafeInteger(due)?origin.minute+DAY_MINUTES*due:null;
    if(v.historicalRoll==='yes'){
-    const source=String(v.historicalSource??'').trim(),original=persistentStateOf(c).wounds.find(x=>x.id===woundId);
-    const due=original?.healing?.nextHealingDay;
-    if(v.historicalConfirmed!=='yes'||v.historicalNoBonus!=='yes'||source.length<6||!Number.isSafeInteger(due)||args.daySinceInjury<=due)
+    const source=String(v.historicalSource??'').trim();
+    const overdue=environmentalCare?dueMinute!==null&&clock.minute>dueMinute:args.daySinceInjury>due;
+    if(v.historicalConfirmed!=='yes'||v.historicalNoBonus!=='yes'||source.length<6||!Number.isSafeInteger(due)||!overdue)
      throw Error('Historický hod: doložte již existující d100, původ, GM potvrzení a překročený přesný termín.');
-    historicalEvidence={origin:source,recordedAtDay:args.daySinceInjury,gmConfirmed:true,noBonusConfirmed:true};
+    historicalEvidence={origin:source,recordedAtDay:args.daySinceInjury,gmConfirmed:true,noBonusConfirmed:true,
+     ...(environmentalCare?{woundOnsetMinute:origin.minute,dueMinute,recordedAtMinute:clock.minute}:{})};
     args.daySinceInjury=due;
+   }else if(environmentalCare&&clock?.minute!==dueMinute){
+    throw Error('Healing Roll je dostupný v přesné minutě termínu. Po termínu lze zapsat pouze původní doložený d100.');
    }
    t=applyConfirmedInjuryHealing({...args,endurance:Number(v.endurance),will:Number(v.will),roll:Number(v.roll),
     herbalContext:historicalEvidence?null:herbalContext,historicalEvidence,
