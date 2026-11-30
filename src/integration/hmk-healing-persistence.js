@@ -351,9 +351,12 @@ export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySin
  requireRule(!s.events.some(e=>e.type==='grim-wound-shock'&&e.details?.woundId===woundId&&e.details?.daySinceInjury===due),
   'Grim Shock pro tento termín již byl zapsán');
  if(historicalEvidence!==null){
-  requireRule(historicalEvidence.gmConfirmed===true&&int(originMinute,0,1e9)&&
-   int(historicalEvidence.recordedAtMinute,originMinute+1440,1e9)&&
-   int(historicalEvidence.recordedAtDay,due+1,100000)&&
+  const {woundOnsetMinute,recordedAtMinute,recordedAtDay}=historicalEvidence;
+  const overdue=woundOnsetMinute===undefined?
+   int(recordedAtMinute,originMinute+1440,1e9)&&int(recordedAtDay,due+1,100000):
+   int(woundOnsetMinute,0,1e9)&&originMinute===woundOnsetMinute+due*1440&&
+   int(recordedAtMinute,originMinute+1,1e9)&&recordedAtDay===Math.floor((recordedAtMinute-woundOnsetMinute)/1440);
+  requireRule(historicalEvidence.gmConfirmed===true&&int(originMinute,0,1e9)&&overdue&&
    typeof historicalEvidence.origin==='string'&&historicalEvidence.origin.trim().length>=6&&
    historicalEvidence.origin.trim().length<=500,
    'Historický Grim Shock vyžaduje původní doklad a potvrzený zmeškaný termín');
