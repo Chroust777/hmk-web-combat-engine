@@ -27,7 +27,7 @@ import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFrom
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
-import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.243';
+import {decorateConfirmedNoncombatChains93918} from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.253';
 import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.252';
+const APP_VERSION='94.253';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -19904,9 +19904,13 @@ document.addEventListener('submit',event=>{
   const newEvent=result.state.events.at(-1);
   if(!newEvent||newEvent.id!==eventId)throw Error('Chybí pravidlový důkaz Course');
   if(aid&&physicianStars===aid.skillTestProof.a.svTier.stars)newEvent.details.physicianAidReceiptId=aid.id;
+  const dieProof=(name,id,faces)=>{const field=f.elements.namedItem(name);
+   return {id,faces,value:Number(field.value),source:field.dataset.hmkAutoDice===field.value?
+    'cryptographic-software-die':'GM-entered-physical-die'};
+  };
   newEvent.details.physicalDice={format:'hmk-manual-dice-proof-v1',source:'HMK p.179',
-   rolls:[{id:'courseD100',faces:100,value:roll},...(kind==='coma'&&value('periodD10')!==''?
-    [{id:'nextComaD10',faces:10,value:Number(value('periodD10'))}]:[])]};
+   rolls:[dieProof('roll','courseD100',100),...(kind==='coma'&&value('periodD10')!==''?
+    [dieProof('periodD10','nextComaD10',10)]:[])]};
   if(!mutate(()=>{
    if(data.campaignClock.minute!==clock.minute)throw Error('Změnil se Kalendář');
    if(JSON.stringify(persistentStateOf(actor))!==JSON.stringify(s))throw Error('Změnil se zdravotní stav');
@@ -19916,7 +19920,7 @@ document.addEventListener('submit',event=>{
     campaignMinute:clock.minute,createdAt:stamp(),title:(course.domain===MEDICAL_ORIGIN.ASPHYXIA?'Asphyxia · ':course.domain===MEDICAL_ORIGIN.ALCHEMY?'Alchemy · ':'Weather ')+kind+' Course · HMK 179',
     body:'Zdroj '+sourceId+' · skutečný d100 '+roll+' · HR '+course.hr+' → '+(kind==='coma'?result.hr:result.nextHR),
     skillTestProof:{type:'weather-trauma-course',kind,sourceId,originalEventId:eventId,
-     actorId:actor.id,roll,confirmedMinute:clock.minute}});
+     actorId:actor.id,roll,confirmedMinute:clock.minute,physicalDice:structuredClone(newEvent.details.physicalDice)}});
   }))throw Error('Course se neuložil');
   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(clock),
    message:(kind==='coma'?'Coma Course':'Extended Shock Course')+' byl zapsán v '+
@@ -26332,7 +26336,11 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId}={}){
   }
   const writingCritical=kind==='skill-critical'&&!!linkedWritingProject591(data.journal.find(row=>row.id===form.elements.namedItem('origin')?.value));
   if(writingCritical)choose(form,'activity','writing-routine');
-  if(kind!=='talisman-period')installCalendarDiceControls(form,kind,sourceId,actor.id);
+  // The main Course agenda identifies the patient and kind. Its form
+  // already bears the verified source of the actual health condition.
+  const diceSource=sourceId||(['extended-shock','coma'].includes(kind)?
+   form.elements.namedItem('sourceId')?.value:'');
+  if(kind!=='talisman-period')installCalendarDiceControls(form,kind,diceSource,actor.id);
   for(let parent=form.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
   if(kind==='skill-fall'){
    const guide=form.querySelector('.hsk-falling-help');if(guide)guide.open=false;
