@@ -89,7 +89,7 @@ import {animalTrainingCandidate,resolveAnimalTraining} from './src/integration/h
 import {ENGINEERING_DESIGN_DAYS,engineeringDesignCandidate,resolveEngineeringDesign,engineeringDesignWorkMinutes,engineeringSecondarySkill} from './src/integration/hmk-engineering-design-548.js?v=94.046';
 import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,isUnusableBrewingSV,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.224';
 import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.044';
-import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.211';
+import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.275';
 import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.270';
 import {prepareSkillPhysicalInjury,resolveSkillPhysicalImpactArmour} from './src/integration/hmk-skill-physical-consequences.js?v=94.270';
 import {accidentAgilityML93864,inspectAccidentAgility93864,validateAccidentAgilityStage93864,ACCIDENT_AGILITY_STAGE_FORMAT_93864} from './src/integration/hmk-accident-agility-gate-93864.js';
@@ -99,7 +99,7 @@ import {prepareTrekkingWeatherTest,startTrekkingWeatherExposureTreatment,advance
 import {prepareGMShockStateChange,gmStandingEligibility} from './src/integration/hmk-gm-shock-state-93826.js';
 import {startConcurrentProcedure,finishConcurrentProcedure,cancelConcurrentProcedure,openConcurrentProcedures,concurrentTreatmentBlockers,concurrentTreatmentBlockerText} from './src/integration/hmk-concurrent-procedures.js';
 import {validateGlobalActionLedger,assertGlobalActionLedgerAppendOnly,recordGlobalActionReceipt} from './src/integration/hmk-global-action-ledger.js';
-import {prepareColdWaterShock,prepareExposureSkinInjuries,previewExposureSkinLocation,verifiedHumanLocationShock} from './src/integration/hmk-weather-trauma-completion.js?v=94.273';
+import {prepareColdWaterShock,prepareExposureSkinInjuries,previewExposureSkinLocation,verifiedHumanLocationShock,resolveFrostbiteArmour} from './src/integration/hmk-weather-trauma-completion.js?v=94.275';
 import {prepareMundaneFireStrike,prepareEnclosedSmokeStart,prepareEnclosedSmokeCompletion} from './src/integration/hmk-mundane-fire-smoke.js?v=94.262';
 import {preparePoisonStart,preparePoisonOnset,preparePoisonCourse} from './src/integration/hmk-poison-course.js?v=94.158';
 import {herbalPoisonProfile,prepareHerbalPoisonExposure,validateHerbalPoisonExposureJournal,assertHerbalPoisonExposureAppendOnly} from './src/integration/hmk-herbal-poison-exposure.js';
@@ -228,7 +228,7 @@ import {layerDisplayRows,readableLayerIssues} from './src/integration/hmk-armour
 import {previewExistingArmourArrangement} from './src/integration/hmk-starting-armour-layout.js';
 import {projectInventoryRows,inventoryTotals} from './src/integration/hmk-inventory-overview.js?v=94.010';
 import { projectCombatState } from './src/integration/combat-state-projection.js';
-import {resolveLiveCombatArmour} from './src/integration/live-combat-armour.js?v=94.263';
+import {resolveLiveCombatArmour,resolveOwnedArmourArticle} from './src/integration/live-combat-armour.js?v=94.263';
 import {compoundCompatible,injuryFromEffectiveImpact} from './src/rules/injury.js?v=94.270';
 import {resolveCombatantLoad,bulkForTest} from './src/integration/combatant-load.js?v=94.012';
 import {resolveGuidedReadiedMove,createGuidedReadiedGropeSession} from './src/integration/hmk-guided-readied-followup.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.274';
+const APP_VERSION='94.275';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -17377,27 +17377,49 @@ const hskSkinTip=key=>''; // Explanation belongs on the field: no second icon or
  * Missing or invalid armour evidence is UNKNOWN, never silently assumed safe.
  * Ordinary clothing not recorded as valid worn articles cannot be guessed.
  */
+const HSK_SKIN_DIRECTIONS={front:'Zepředu',rear:'Zezadu',side:'Z boku'};
 function hskSkinCoveragePlan(actor,kind){
- const worn=data.inventory.filter(x=>x.characterId===actor.id&&x.slot==='worn');
- const iceAV=kind==='frostbite'?alchemyColdProtection(actor).av:0;
- const bad=worn.filter(x=>x.snapshot?.category!=='armor'||x.quantity!==1||!equipmentUsable(x));
- const report=[];
- for(const [location,label,group,limb] of HSK_SKIN_LOCATIONS){
-  const armour=resolveLiveCombatArmour({inventory:data.inventory,targetId:actor.id,location,aspect:'f',direction:'front',mode:'auto',rigidStatus:'unknown'});
-  const known=bad.length===0&&armour?.ready&&Number.isSafeInteger(armour.armourValue);
-  const fAV=known?armour.armourValue+iceAV:null;
-  const covered=(armour?.inventoryIds||[]).some(id=>{
-   const item=data.inventory.find(i=>i.id===id);
-   return item?.snapshot?.properties?.coveredLocations?.includes(location);
-  });
-  // In an exact printed suit the inventory article coverage can still be
-  // obtained directly. Only a fully verified audited resolver is trusted.
-  const directCover=worn.some(i=>i.snapshot?.properties?.coveredLocations?.includes(location));
-  const sunCovered=known&&(covered||directCover);
-  const state=!known?'unknown':kind==='frostbite'?(fAV>=4?'protected':'exposed'):(sunCovered?'protected':'exposed');
-  report.push({location,label,group,limb,fAV,state,reason:!known?bad.length?'Nasazený předmět nemá ověřené kategorie, stav nebo množství.':(armour?.reason||'Nelze ověřit ochranu všech vrstev.'):state==='protected'?'Doložené oblečení chrání tuto lokalitu.': 'Místo je podle zaznamenané výbavy vystavené.'});
+ const worn=data.inventory.filter(x=>x.characterId===actor.id&&x.slot==='worn').map(item=>resolveOwnedArmourArticle(item));
+ const frost=kind==='frostbite',iceAV=frost?alchemyColdProtection(actor).av:0;
+ return HSK_SKIN_LOCATIONS.map(([location,label,group,limb])=>{
+  const input={inventory:data.inventory,targetId:actor.id,location};
+  const armour=resolveFrostbiteArmour(input);
+  const spot={location,label,group,limb,fAV:null,state:'unknown'};
+  if(!armour.ready)return spot;
+  const markers=worn.flatMap(x=>x.article?.coverageMarkers?.[location]||[]);
+  const directional=markers.some(x=>['front-only','rear-only','side-only','partial'].includes(x));
+  if(!frost){
+   const full=markers.some(x=>['standard','rigid'].includes(x));
+   return {...spot,state:full?'protected':directional?'review':'exposed'};
+  }
+  const fAV=armour.armourValue+iceAV;
+  if(directional){
+   const options=Object.entries(HSK_SKIN_DIRECTIONS).map(([value,title])=>{
+    const result=resolveFrostbiteArmour({...input,direction:value});
+    return {value,title,av:result.ready?result.armourValue+iceAV:null};
+   });
+   if(options.some(o=>o.av===null))return spot;
+   const lowest=Math.min(...options.map(o=>o.av));
+   if(lowest<4&&options.some(o=>o.av!==lowest))return {...spot,state:'review',options};
+  }
+  return {...spot,fAV,state:fAV>=4?'protected':'exposed'};
+ });
+}
+function hskSkinLocationControl(spot,side,kind){
+ const label=esc(spot.label+(side===null?'':side==='left'?' – levá':' – pravá'));
+ const site=`data-weather-skin-select data-skin-location="${spot.location}" data-skin-side="${side||''}" data-skin-auto-state="${spot.state}"`;
+ if(spot.state==='review'){
+  const options=spot.options?
+   spot.options.map(o=>`<option value="${o.value}" data-frost-av="${o.av}">${o.title} · F AV ${o.av}</option>`).join(''):
+   '<option value="exposed">Odkryté ke slunci</option><option value="covered">Zakryté před sluncem</option>';
+  return `<label class="hc-weather-skin-pick">${label} · skutečné krytí
+   <select ${site} data-weather-skin-coverage><option value="">— potvrďte krytí —</option>${options}</select></label>`;
  }
- return report;
+ const protection=kind==='frostbite'?(spot.fAV===null?'AV neověřeno':'F AV '+spot.fAV):
+  (spot.state==='protected'?'zakryté':spot.state==='unknown'?'neověřeno':'odkryté');
+ return `<label class="hc-weather-skin-pick" data-hmk-help="${esc(HSK_SKIN_HELP.location)}">
+  <input type="checkbox" ${site} ${spot.state==='exposed'?'checked':''} ${spot.state==='unknown'?'disabled':''}>
+  ${label} · ${protection}${spot.state==='protected'?' (chráněno)':''}</label>`;
 }
 function hskTrekkingSkinForms(actorId){
  const actor=character(actorId);if(!actor)return '';
@@ -17407,7 +17429,7 @@ function hskTrekkingSkinForms(actorId){
  if(actor.hmk?.verifiedMountedBreed)return hazards.map(h=>`<div class="hc-event"><strong>GM: ${esc(h.skinPending)} u zvířete ${esc(actor.name)}</strong><p class="hc-hint">HMK 185 / 355: lidský formulář se nepoužije. Expozice zůstává zachována pro samostatné posouzení zvířecí anatomie.</p></div>`).join('');
  const makeLocationGroups=kind=>{
   const protection=hskSkinCoveragePlan(actor,kind);
-  return ['Hlava','Paže','Trup','Nohy'].map(group=>`<fieldset class="hc-weather-skin-group"><legend>${group}</legend><div class="hc-weather-skin-picks">${protection.filter(x=>x.group===group).flatMap(x=>(x.limb?['left','right']:[null]).map(side=>`<label class="hc-weather-skin-pick" data-hmk-help="${esc(HSK_SKIN_HELP.location)}"><input type="checkbox" data-weather-skin-select data-skin-location="${x.location}" data-skin-side="${side||''}" data-skin-auto-state="${x.state}" ${x.state==='exposed'?'checked':''} ${x.state==='unknown'?'disabled':''}> ${esc(x.label)}${side===null?'':side==='left'?' – levá':' – pravá'} · ${kind==='frostbite'?(x.fAV===null?'AV neověřeno':'F AV '+x.fAV):(x.state==='protected'?'zakryté':x.state==='unknown'?'neověřeno':'odkryté')} ${x.state==='protected'?'(chráněno)':x.state==='unknown'?'(opravit výbavu)':''}</label>`)).join('')}</div></fieldset>`).join('');
+  return ['Hlava','Paže','Trup','Nohy'].map(group=>`<fieldset class="hc-weather-skin-group"><legend>${group}</legend><div class="hc-weather-skin-picks">${protection.filter(x=>x.group===group).flatMap(x=>(x.limb?['left','right']:[null]).map(side=>hskSkinLocationControl(x,side,kind))).join('')}</div></fieldset>`).join('');
  };
  return hazards.map(h=>{
   const frost=h.skinPending==='frostbite';
@@ -17415,6 +17437,7 @@ function hskTrekkingSkinForms(actorId){
   const locationGroups=makeLocationGroups(h.skinPending);
   const uncertain=coverage.filter(x=>x.state==='unknown');
   const automatic=coverage.filter(x=>x.state==='exposed');
+  const review=coverage.some(x=>x.state==='review');
   return `<details class="hsk-climb-fall"><summary>Dokončit ${frost?'Frostbite':'Sunburn'} · jednotlivá zranění · HMK str.185</summary>
   <form data-skill-weather-skin data-weather-skin-kind="${h.skinPending}" data-skin-automatic="yes"><input name="sourceId" type="hidden" value="${esc(h.sourceId)}">
   <p><strong>1. ${frost?'Dva povinné hody d20':'Pleť postavy'}.</strong> ${frost?'Vítr určí délku intervalu, další d20 určí dobu mrazu. Nejsou to údaje odhadované GM.':'Pleť určí TN pro případný Sunburn d10.'} Zadejte nebo vygenerujte požadované hody a potvrďte je jedním tlačítkem.</p>
@@ -17422,8 +17445,8 @@ function hskTrekkingSkinForms(actorId){
   `<label data-hmk-help="${esc(HSK_SKIN_HELP.complexion)}">Skutečná pleť postavy ${hskSkinTip('complexion')}<select name="complexion" ${complexion?'data-confirmed-complexion disabled':'required'}><option value="">— zvolte doloženou pleť —</option>${[['very-light','Very Light · TN10'],['light','Light · TN7'],['medium','Medium · TN4'],['dark','Dark · TN2'],['very-dark','Very Dark · TN1']].map(([value,label])=>`<option value="${value}" ${value===complexion?'selected':''}>${label}</option>`).join('')}</select></label>`}
   <p><strong data-hmk-help="${esc(HSK_SKIN_HELP.location)}" tabindex="0">2. Automaticky vyhodnocené anatomické lokace.</strong> ${automatic.length} typů lokací je podle aktuálně nasazené výbavy potenciálně vystavených. Zaškrtnutí obou stran končetin se předvyplní automaticky. GM upraví jen skutečnou výjimku, kterou inventář nezná (např. dodatečné zahalení).</p>
   ${uncertain.length?`<p class="hc-weather-skin-error" role="alert">Výbava neurčuje ochranu ${uncertain.length} lokací: ${esc(uncertain.map(x=>x.label).join(', '))}. Nejprve doplňte nebo opravte nasazené kusy, jejich pokrytí a vrstvy v inventáři; systém nesmí hádat ochranu.</p>`:''}
-  <details class="hc-weather-skin-exceptions"><summary>Upravit výjimky ve skutečné expozici (GM; běžně není potřeba)</summary><p class="hc-hint">Pokud inventář neodpovídá tomu, co postava skutečně nosí, nejprve uprav nasazenou výbavu. Zde lze pouze potvrdit výjimku skutečné expozice (např. ochrana improvizovaným přístřeškem); AV se svévolně nemění.</p><div class="hc-weather-skin-groups">${locationGroups}</div></details>
-  <label class="hc-weather-skin-none"><input name="noneExposed" data-weather-skin-none type="checkbox" ${automatic.length===0&&!uncertain.length?'checked':''}> Bez skutečně vystavených lokací (automaticky, pokud je ochrana všech míst doložena; GM může opravit výjimečnou situaci)</label>
+  <details class="hc-weather-skin-exceptions" ${review?'open':''}><summary>${review?'Potvrdit skutečné směrové krytí (GM)':'Upravit výjimky ve skutečné expozici (GM; běžně není potřeba)'}</summary><p class="hc-hint">Pokud inventář neodpovídá tomu, co postava skutečně nosí, nejprve uprav nasazenou výbavu. Zde lze pouze potvrdit výjimku skutečné expozice (např. ochrana improvizovaným přístřeškem); AV se svévolně nemění.</p><div class="hc-weather-skin-groups">${locationGroups}</div></details>
+  <label class="hc-weather-skin-none"><input name="noneExposed" data-weather-skin-none type="checkbox" ${automatic.length===0&&!uncertain.length&&!review?'checked':''}> Bez skutečně vystavených lokací (automaticky, pokud je ochrana všech míst doložena; GM může opravit výjimečnou situaci)</label>
   <p class="hc-hint" data-weather-skin-choice-status role="status">Zatím není vybrána žádná lokalita.</p>
   <p class="hc-hint" data-weather-skin-next role="status"></p><div data-weather-skin-rows></div>
   <button type="button" data-weather-skin-confirm-group hidden disabled>Vložit všechny hody</button>
@@ -17451,7 +17474,7 @@ function hskAutoPopulateSkinForms(root){
    // unknown. The actual form is blocked until real inventory is repaired.
    form.querySelector('[type="submit"]').disabled=true;
   }
-  if(!unknown&&picks.length===0){
+  if(!unknown&&picks.length===0&&!form.querySelector('[data-weather-skin-coverage]')){
    const none=form.elements.namedItem('noneExposed');
    if(none)none.checked=true;
   }
@@ -17470,19 +17493,19 @@ function hskSkinCompatible(actor,loc,side,kind){
  return (state.wounds||[]).some(w=>!w.healed&&w.location===loc&&
   (!HSK_SKIN_LIMBS.has(loc)||w.side===side)&&compoundCompatible(w,{location:loc,aspect,area:false}));
 }
-function hskSkinAddLocation(form,code,side){
+function hskSkinAddLocation(form,code,side,direction='front'){
  const actor=character(selected),kind=form.dataset.weatherSkinKind;
  const info=HSK_SKIN_LOCATIONS.find(x=>x[0]===code);
  if(!actor||!info||!['frostbite','sunburn'].includes(kind)||info[3]&&!['left','right'].includes(side)||!info[3]&&side)return;
  const rowId=code+':'+(side||'-');
  if([...form.querySelectorAll('[data-weather-skin-row]')].some(r=>r.dataset.skinRowId===rowId))return;
  const frost=kind==='frostbite';
- const armour=frost?resolveLiveCombatArmour({inventory:data.inventory,targetId:actor.id,location:code,aspect:'f',direction:'front',mode:'auto',rigidStatus:'unknown'}):null;
+ const armour=frost?resolveFrostbiteArmour({inventory:data.inventory,targetId:actor.id,location:code,direction}):null;
  const av=frost&&armour?.ready?armour.armourValue+alchemyColdProtection(actor).av:null;
  const compatible=hskSkinCompatible(actor,code,side,kind);
  const panel=document.createElement('section');panel.className='hc-weather-skin-row';
  panel.dataset.weatherSkinRow='';panel.dataset.skinRowId=rowId;panel.dataset.skinLocation=code;panel.dataset.skinSide=side||'';
- if(frost&&av!==null)panel.dataset.skinAv=String(av);
+ if(frost&&av!==null){panel.dataset.skinAv=String(av);panel.dataset.skinDirection=direction;}
  panel.dataset.skinCompound=compatible?'yes':'no';
  panel.innerHTML=`<h5>${esc(info[1])}${side?' – '+(side==='left'?'levá':'pravá'):''}</h5>
  ${frost?`<p class="hc-hint" data-hmk-help="${esc(HSK_SKIN_HELP.av)}"><strong>Automatické AV: ${av===null?'Nelze doložit':av}</strong> ${hskSkinTip('av')} ${av===null?'<span class="hc-weather-skin-error">Nejdříve oprav ověřenou zbroj v inventáři: '+esc(armour?.reason||'neznámá ochrana')+'</span>':'(převzato z aktuálně oblečené výbavy)'}</p>`:
@@ -17525,6 +17548,7 @@ function hskSkinApplyStep(form,fields,decision,canEvaluate,canSave){
   canEvaluate&&!evaluate.hidden?'Hody jsou potvrzené. Pokračujte tlačítkem Vyhodnotit zadané hody a určit další testy.':
   canSave?'Vše je připraveno k zápisu.':'Zkontrolujte vybrané lokace a ověřenou výbavu.';
  for(const label of form.querySelectorAll('label.hmk-medical-required-target'))label.classList.remove('hmk-medical-required-target');
+ if(decision?.matches('[data-weather-skin-coverage]'))decision.closest('details').open=true;
  decision?.closest('label')?.classList.add('hmk-medical-required-target');
  for(const field of dice){
   const label=field.closest('label');
@@ -17636,6 +17660,8 @@ function hskSkinRefresh(form){
   if(needComp&&!hskSkinDieAccepted(compound))compoundDice.push(compound);
   if(needShock&&!hskSkinDieAccepted(shock))shockDice.push(shock);
  }
+ const unconfirmed=[...form.querySelectorAll('[data-weather-skin-coverage]')].find(x=>!x.value);
+ if(unconfirmed)return hskSkinApplyStep(form,[],unconfirmed,false,false);
  const covered=form.dataset.skinCoverageComplete==='yes';
  const fields=decision?[]:!evaluationConfirmed?firstDice:compoundDice.length?compoundDice:shockDice;
  const pending=fields.length||decision||unresolved;
@@ -17647,11 +17673,20 @@ document.addEventListener('change',event=>{
  const form=(pick||none)?.closest('form[data-skill-weather-skin]');if(!form)return;
  delete form.dataset.skinEvaluated;
  if(pick){
-  if(pick.checked){form.elements.namedItem('noneExposed').checked=false;hskSkinAddLocation(form,pick.dataset.skinLocation,pick.dataset.skinSide||null);}
-  else{const rowId=pick.dataset.skinLocation+':'+(pick.dataset.skinSide||'-');
-   [...form.querySelectorAll('[data-weather-skin-row]')].find(r=>r.dataset.skinRowId===rowId)?.remove();}
+  const rowId=pick.dataset.skinLocation+':'+(pick.dataset.skinSide||'-');
+  const isCoverage=pick.hasAttribute('data-weather-skin-coverage');
+  const av=pick.selectedOptions?.[0]?.dataset.frostAv;
+  const exposed=isCoverage?(av===undefined?pick.value==='exposed':Number(av)<4):pick.checked;
+  [...form.querySelectorAll('[data-weather-skin-row]')].find(r=>r.dataset.skinRowId===rowId)?.remove();
+  if(exposed){
+   form.elements.namedItem('noneExposed').checked=false;
+   hskSkinAddLocation(form,pick.dataset.skinLocation,pick.dataset.skinSide||null,av===undefined?'front':pick.value);
+  }
  }else if(none.checked){
-  for(const el of form.querySelectorAll('[data-weather-skin-select]'))el.checked=false;
+  const exposure=[...form.querySelectorAll('[data-weather-skin-coverage]')].some(x=>
+   !x.value||x.value==='exposed'||Number(x.selectedOptions[0]?.dataset.frostAv)<4);
+  if(exposure){none.checked=false;hskSkinRefresh(form)?.focus();return;}
+  for(const el of form.querySelectorAll('input[data-weather-skin-select]'))el.checked=false;
   form.querySelector('[data-weather-skin-rows]').replaceChildren();
  }
  hskSkinRefresh(form);
@@ -20408,6 +20443,10 @@ document.addEventListener('submit',event=>{
    next?.focus();
    throw Error('Nejprve potvrďte aktuální povinný krok kožních následků.');
   }
+  const coverageRulings=[...form.querySelectorAll('[data-weather-skin-coverage]')].map(field=>({
+   location:field.dataset.skinLocation,side:field.dataset.skinSide||null,coverage:field.value
+  }));
+  if(coverageRulings.some(x=>!x.coverage))throw Error('Potvrďte skutečné směrové krytí všech označených míst.');
   const selectedRows=[...form.querySelectorAll('[data-weather-skin-row]')];
   if(!none&&!selectedRows.length)throw Error('Vyberte skutečně vystavené lokace nebo potvrďte, že žádná nebyla vystavena.');
   if(none&&selectedRows.length)throw Error('Nelze současně potvrdit žádné vystavené místo a vybrat lokalitu.');
@@ -20422,7 +20461,7 @@ document.addEventListener('submit',event=>{
     throw Error('Při slučování rány je povinný vlastní Compound d10.');
    const gmFrostChoice=row.querySelector('[name=gmFrostChoice]');
    const gmFrostReason=row.querySelector('[name=gmFrostReason]');
-   return {location:row.dataset.skinLocation,side:row.dataset.skinSide||null,av,skinD10,shockD100,compoundD10,
+   return {location:row.dataset.skinLocation,side:row.dataset.skinSide||null,av,armourDirection:row.dataset.skinDirection,skinD10,shockD100,compoundD10,
     gmFrostChoice:gmFrostChoice&&!gmFrostChoice.disabled?gmFrostChoice.value:null,
     gmFrostReason:gmFrostReason&&!gmFrostReason.disabled?gmFrostReason.value.trim():null};
   });
@@ -20460,7 +20499,7 @@ document.addEventListener('submit',event=>{
      (outcome.report.skippedAfterKIA.length?' · KIA: '+outcome.report.skippedAfterKIA.length+
       ' další lokace pouze doloženy, bez dalšího zásahu po smrti.':''),createdAt:stamp(),
     skillTestProof:{type:'skill-weather-skin',sourceId,actorId:actor.id,report:outcome.report,
-     diceEvidence,
+     diceEvidence,...(coverageRulings.length?{coverageRulings}:{}),
      ...(onsetReceipt?.skillTestProof?.episodeId?{episodeId:onsetReceipt.skillTestProof.episodeId,
       originalSkillProofId:onsetReceipt.skillTestProof.originalSkillProofId}: {})}});
   }))throw Error('Kožní zranění nelze uložit');
