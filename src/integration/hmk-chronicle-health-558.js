@@ -91,12 +91,14 @@ export function projectChronicleHealth_558({actorId,state,now=null,campaignId=nu
   const infected=!!h.infected;
   const healing=h.treated&&!h.noMundaneHealing&&!infected;
   const kind=infected?'infection':healing?'healing':null;
+  const suspended=healing&&s.wounds.some(w=>!w.healed&&w.healing?.infected);
   const status=infected?'aktivní infekce':h.noMundaneHealing?'běžné hojení nedostupné':
    h.treated?'ošetřená rána':'čeká na ošetření';
   const stateHR=infected?('Infection HR'+(integer(h.infectionHR)?h.infectionHR:'?')):
    healing&&integer(h.healingRate)?'Healing HR'+h.healingRate:'HR neurčeno';
   rows.push(woundRow('Rána · '+name,stateHR,status,
-   kind?dueDescriptor(agenda,kind,actorId,gmTime,displayMinute,null,w.id):
+   suspended?'Hojení pozastaveno do odeznění všech aktivních infekcí':
+    kind?dueDescriptor(agenda,kind,actorId,gmTime,displayMinute,null,w.id):
     'Termín nedoložen nebo běžné léčení pozastaveno',
    infected?'Infekce pozastavuje Healing Rolls všech ran (HMK str. 181).':
     'Přesný čas úplného uzdravení nelze bez dalších skutečných hodů určit.',!!kind));
