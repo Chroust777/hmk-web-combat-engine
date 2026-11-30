@@ -182,7 +182,7 @@ import {hmkHumanLocationSymbols} from './src/integration/injury-special-hmk.js';
 import {hmkAnimalLocationSymbols} from './src/integration/injury-special-hmk.js';
 import {verifiedMountedAnimalAnatomy,verifiedMountedShockML,previewVerifiedMountedAnimalTrauma} from './src/integration/hmk-mounted-live-animal-falling.js';
 import {previewStableAnimalAccident93862} from './src/integration/hmk-animal-accident-anatomy-93862.js';
-import {verifiedNoncombatComaCause} from './src/integration/hmk-noncombat-coma-cause-93753.js?v=94.262';
+import {verifiedNoncombatComaCause} from './src/integration/hmk-noncombat-coma-cause-93753.js?v=94.264';
 import {travelEncounterCharacterHint} from './src/integration/hmk-travel-encounter-context-93750.js';
 import {locationArmourValue} from './src/rules/armour-options.js';
 import {auditPrintedSuitLayers} from './src/integration/armour-suit-layer-audit.js';
@@ -241,7 +241,7 @@ import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-ti
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.261';
+import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.264';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.263';
+const APP_VERSION='94.264';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -20255,7 +20255,7 @@ document.addEventListener('submit',event=>{
    throw Error('Coma hody a anatomické parametry jsou nepřípustné, pokud Shock Reroll nemá UNC + CF.');
   }
   const outcome=q.phase==='after-all-bleeding-stopped'?completeTravelBloodShockReroll({
-   clock,state,actorId:actor.id,sourceId,shockML:ml,roll,comaLocationShock,comaInjuryLevel,
+   clock,state,actorId:actor.id,actor,sourceId,shockML:ml,roll,comaLocationShock,comaInjuryLevel,
    initialComaD10,eventId:id,gmConfirmed:true}):applyConfirmedShockRecovery({state,
    round:Math.max(1,combatClock.round||1,state.lastRound||0),
    eventId:id,sl,timingConfirmed:true,characterId:actor.id,actorId:actor.id,
@@ -20265,10 +20265,10 @@ document.addEventListener('submit',event=>{
    if(data.campaignClock.minute!==clock.minute||campaignKey(data.campaignClock)!==campaignKey(clock))throw Error('Mezitím se změnil Kalendář');
    synchronizeCombatInjuries(actor,outcome.state);
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:campaignKey(clock),campaignMinute:clock.minute,
-    title:(alchemy?'Alchemy · zotavení ze '+q.kind+' · HMK 169, 267':q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení · HMK 169, 183':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po rybolovu · HMK 71, 169':q.domain==='gm-health'?'GM Shock Reroll · HMK 169':q.domain==='skill-fall'?'Shock Reroll po pádu · HMK 169':'Weather Shock Reroll · HMK 169, 185'),createdAt:stamp(),
+    title:(q.phase==='after-all-bleeding-stopped'?'Blood Loss Shock Reroll · HMK 169, 178':alchemy?'Alchemy · zotavení ze '+q.kind+' · HMK 169, 267':q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení · HMK 169, 183':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po rybolovu · HMK 71, 169':q.domain==='gm-health'?'GM Shock Reroll · HMK 169':q.domain==='skill-fall'?'Shock Reroll po pádu · HMK 169':'Weather Shock Reroll · HMK 169, 185'),createdAt:stamp(),
     body:'Původní '+q.kind+' · ML '+ml+' · EML '+eml+' · d100 '+roll+' → '+sl+
      ' · nový Shock '+outcome.state.shock+'; žádný dodatečný posun Kalendáře.',
-    skillTestProof:{type:'weather-shock-recovery',sourceId,originalEventId:id,actorId:actor.id,
+    skillTestProof:{type:'weather-shock-recovery',sourceId:outcome.sourceId??sourceId,originalEventId:id,actorId:actor.id,
      from:q.kind,to:outcome.state.shock,roll,eml,sl,originMinute:q.originMinute,confirmedMinute:clock.minute,
      ...(immersionComaHR!==null?{immersionComaHR,initialComaD10}:{}),
      ...(alchemyComaHR!==null?{alchemyComaHR,initialComaD10}:{})}});
