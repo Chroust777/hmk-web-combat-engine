@@ -591,7 +591,14 @@ export function mayReuseEpisodeSkill({previous,minute,context,kind='orientation'
   JSON.stringify(memo.context)!==JSON.stringify(context))return false;
  return kind!=='tracking'||memo.trail===String(trail||'').trim()&&!!memo.trail&&(!trackerId||(memo.trackerId||memo.guideId)===trackerId);
 }
-export function computeEpisodeOrientation({mode='none',currentSkill=null,previous=null,minute,
+const EPISODE_ORIENTATION_WATCH_POLICY='hmk-orienteering-original-watch-v1';
+const ORIENTATION_WATCH_MINUTES=240;
+export function episodeOrientationWatchFits({sourceMinute,startMinute,minutes}={}){
+ if(!whole(sourceMinute,0,1e9)||!whole(startMinute,sourceMinute,1e9)||!whole(minutes,1,10080))return false;
+ const endOfSourceWatch=(Math.floor(sourceMinute/ORIENTATION_WATCH_MINUTES)+1)*ORIENTATION_WATCH_MINUTES;
+ return startMinute+minutes<=endOfSourceWatch;
+}
+export function computeEpisodeOrientation({mode='none',currentSkill=null,previous=null,minute,watch=null,
   context,priority='pace',allocationMode='auto',manualModes=null,lowChoice='slow',requiredBearing=0,continuousPrecipitation=false,familiar=false,
   torchlight=false,fullMoon=false,afterSnowfall=false,droverSkill=null,droverActorId=null,animalsPresent=context?.conveyance!=='foot',requiredDroverSkill=null,stationaryForaging=false,
   forcedTrackingBearing=0}={}){
@@ -604,6 +611,8 @@ export function computeEpisodeOrientation({mode='none',currentSkill=null,previou
  if(mode==='reuse'){
   must(mayReuseEpisodeSkill({previous,minute,context}),
    'Předchozí Orienteering není použitelný: epizody přímo nenavazují nebo se změnily podmínky. Proveďte nový Survival test.');
+  if(watch)must(episodeOrientationWatchFits({...watch,startMinute:minute}),
+   'Předchozí Orienteering patří do původní čtyřhodinové hlídky. Zkraťte úsek nebo proveďte nový Survival test.');
   witness=previous.calendarTimeEpisode.orientation;
  }else{
   must(currentSkill?.skill==='Survival'&&currentSkill.guideId===context.guideId,
@@ -682,7 +691,8 @@ export function computeEpisodeOrientation({mode='none',currentSkill=null,previou
    foraging:allocation.foraging,stalking:allocation.stalking,vigilance:allocation.vigilance,
    lax:allocation.lax,orienteeringSlow:allocation.orienteeringSlow,
    ...(forcedSource?{trackingForcedBearingSourceId:forcedSource}:{})},
-  reusedFromEpisodeId:mode==='reuse'?previous.id:null,sourceMode:mode};
+  reusedFromEpisodeId:mode==='reuse'?previous.id:null,sourceMode:mode,
+  ...(mode==='reuse'&&watch?{watchPolicy:EPISODE_ORIENTATION_WATCH_POLICY}:{})};
 }
 /** Pure source-of-truth for HMK p.147 Tracking Conditions. Never trust
  * disabled UI checkbox serialization: the actual witnessed precipitation,
@@ -832,6 +842,12 @@ export function validateTimeEpisodes(journal=[]){
     'Epizoda odkazuje na neexistující nebo budoucí Skill Test.');
    must(episodeSkillProof(linked,skill,key==='trackingMemory'?(memo.trackerId||memo.guideId):memo.guideId,j.calendarCampaignId,linked.campaignMinute),
     'Epizoda odkazuje na nesprávnou dovednost nebo postavu.');
+   // Older receipts predate the minute-watch limit. Verify the declared
+   // policy on new reuse receipts without reinterpreting existing history.
+   if(memo.watchPolicy!==undefined)must(key==='orientation'&&memo.sourceMode==='reuse'&&
+    memo.watchPolicy===EPISODE_ORIENTATION_WATCH_POLICY&&episodeOrientationWatchFits({
+     sourceMinute:linked.campaignMinute,startMinute:e.startMinute,minutes:e.minutes}),
+    'Převzatý Orienteering překračuje původní čtyřhodinovou hlídku.');
    const sr=episodeSkillProof(linked,skill,key==='trackingMemory'?(memo.trackerId||memo.guideId):memo.guideId,j.calendarCampaignId,linked.campaignMinute);
    // The original Survival skill tier describes unadjusted SV. Trekking
    // Orienteering awards Modes from the contextual adjusted SV (including
