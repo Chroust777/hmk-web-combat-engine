@@ -202,8 +202,13 @@ export function applyConfirmedInjuryHealing({state,round,eventId,woundId,daySinc
   'HMK str.354: HR koně po zlomenině nohy ≤2, bez esoteriky se rána nemůže hojit');
  requireRule(!s.wounds.some(x=>x.healing?.infected),'HMK str.181: jakákoli aktivní infekce přerušuje všechny Injury Healing Rolls');
  if(historicalEvidence!==null){
-  requireRule(gmConfirmed===true&&historicalEvidence.gmConfirmed===true&&
-   int(historicalEvidence.recordedAtDay,daySinceInjury+1,100000)&&
+  const {dueMinute,recordedAtMinute,woundOnsetMinute,recordedAtDay}=historicalEvidence;
+  const timed=[dueMinute,recordedAtMinute,woundOnsetMinute].some(value=>value!==undefined);
+  const overdue=timed?int(woundOnsetMinute,0,1e9)&&int(dueMinute,0,1e9)&&
+   dueMinute===woundOnsetMinute+daySinceInjury*1440&&int(recordedAtMinute,dueMinute+1,1e9)&&
+   recordedAtDay===Math.floor((recordedAtMinute-woundOnsetMinute)/1440):
+   int(recordedAtDay,daySinceInjury+1,100000);
+  requireRule(gmConfirmed===true&&historicalEvidence.gmConfirmed===true&&overdue&&
    historicalEvidence.noBonusConfirmed===true&&typeof historicalEvidence.origin==='string'&&historicalEvidence.origin.trim().length>=6&&
    historicalEvidence.origin.trim().length<=500,
    'Historický Healing Roll vyžaduje doložený původ původního d100, GM potvrzení a aktuální den');
