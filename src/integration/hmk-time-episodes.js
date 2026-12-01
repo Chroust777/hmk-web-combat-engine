@@ -93,7 +93,7 @@ export function calculateTimeEpisode({minute,minutes,kind='travel',topography='f
  progress=0,bearing=0,extraSlow=0,wearied=false,injured=false,loaded=false,continuousPrecipitation=false,progressD10=[],directionD10=[],
  enduranceByActor={},endRollByActor={},memberIds=[],weather=null,encounterRoll=null,encounterEnviron='rural',
  encounterResolved=false,encounterNight=false,encounterPercentile=null,encounterSubPercentile=null,previousCarry={},mapScale=DEFAULT_EPISODE_MAP_SCALE,forcedWeatherRoll=false,
- survivalCriticalFailure=false,survivalD10=null,doubleTime=false,loadBypass=false,encByActor={},dunesSlow=false,
+ survivalCriticalFailure=false,survivalD10=null,doubleTime=false,loadBypass=false,animalLoadSurcharge={},encByActor={},dunesSlow=false,
   forcedBearing=0,trackingBearingPolicy=null,previousDistanceFraction=0,encounterLightMinutes=null,movementMinutes=null,inactiveByActor={},transportedMemberIds=[],walkingHandlerIds=[],waitingForComplication=false,mixedPacePolicy=null,hasOtherMounts=false,enduranceRoles=null}={}){
  must(trackingBearingPolicy===null||trackingBearingPolicy===EPISODE_TRACKING_BEARING_POLICY_93904,
   'Neznámá pravidlová verze Tracking CF Bearing.');
@@ -183,7 +183,7 @@ export function calculateTimeEpisode({minute,minutes,kind='travel',topography='f
      endNotRequired:{reason:'transported',minute,sourceKey:'gm-confirmed-transport-v93.755'}};
    }
    const onFoot=conveyance==='foot'||walkingHandlerIds.includes(id);
-   const extraFatigue=loadBypass?Math.floor(enc/(onFoot?10:20))*10:0;
+   const extraFatigue=loadBypass?Math.floor(enc/(onFoot?10:20))*10+(animalLoadSurcharge[id]??0):0;
    const duneFatigue=terrain==='dunes'&&onFoot&&!dunesSlow?5:0;
    if(activeMinutes===0)return {id,endurance:end,roll:null,sr:null,rate:0,delta:0,carryIn,
     carryOut:carryIn,enc,extraFatigue:0,duneFatigue:0,movementFatigueUnits:0,...(earlyIncapacity?{earlyIncapacity}:{}),
@@ -1611,6 +1611,25 @@ export function validateTimeEpisodes(journal=[]){
    for(const a of e.animals){const units=a.carryIn+(e.movementMinutes??e.travelDelay.movementMinutes)*a.rate;
     must(a.delta===Math.floor(units/240)&&a.carryOut===units%240,
      'Únava zvířat nebyla přepočtena na skutečný čas pohybu.');
+   }
+  }
+  if(e.animalLoadBypass||e.loadBypass&&!e.waitingForComplication&&e.stableAnimalLoad?.some(a=>a.loaded)){
+   const proof=e.animalLoadBypass,loads=(e.stableAnimalLoad||[]).filter(a=>a.loaded);
+   const memo=e.orientation;
+   const drover=journal.find(x=>x.id===memo?.droverSkillId&&x.calendarCampaignId===j.calendarCampaignId)?.characterId;
+   const sourceMemo=memo?.sourceMode==='reuse'?prior.find(x=>x.id===memo.reusedFromEpisodeId)?.calendarTimeEpisode?.orientation:memo;
+   const rate=loads.reduce((sum,a)=>sum+Math.floor(a.enc/20)*10,0);
+   must(e.kind==='travel'&&e.conveyance==='foot'&&e.loadBypass===true&&!e.motion?.loaded&&
+    e.settings?.loaded!==true&&proof?.droverId===drover&&e.memberIds.includes(drover)&&
+    e.enduranceRoles?.[drover]==='drover'&&sourceMemo?.droverSkillId===memo?.droverSkillId&&loads.length>0&&
+    loads.every(a=>whole(a.enc,20,1000)&&e.settings?.stableAnimalIds?.includes(a.id))&&
+    proof.rate===rate,'Zrušení Animal Loaded neodpovídá doloženému ENC zvířat a jejich vodiči.');
+   for(const a of e.actors){
+    const active=a.earlyIncapacity?.activeMovementMinutes??e.movementMinutes??e.minutes;
+    const extra=a.endNotRequired?0:Math.floor(a.enc/10)*10+(a.id===drover?rate:0);
+    must(a.extraFatigue===extra&&(!a.endNotRequired&&!e.doubleTime?
+     a.movementFatigueUnits===active*((a.sr.success?0:5)+extra+a.duneFatigue):true),
+     'Příplatek za Animal Loaded musí být započten právě jednou podle minut pohybu.');
    }
   }
   const occupancy=e.travelOccupancy93956;
