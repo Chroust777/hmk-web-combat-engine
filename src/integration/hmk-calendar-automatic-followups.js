@@ -1,4 +1,4 @@
-import {weatherAnimalCandidates} from './hmk-trekking-animal-weather.js?v=94.296';
+import {weatherAnimalCandidates} from './hmk-trekking-animal-weather.js?v=94.297';
 import {isSevereThermalAreaWound} from '../rules/healing.js?v=94.273';
 import {isUnusableBrewingSV} from './hmk-skill-crafts-600.js?v=94.224';
 import {conspiracyNextStep} from './hmk-social-routines.js?v=94.214';
