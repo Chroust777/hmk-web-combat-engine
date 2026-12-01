@@ -344,3 +344,10 @@ export function bloodLossHealingTransition({bloodLoss={bp:0,weaknessFatigue:0},s
    : null;
  return {bloodLoss:{bp:resolved.bp,weaknessFatigue:resolved.weaknessFatigue},skipNextPeriod:resolved.skipNextPeriod,event,arcaneFailureIgnored:resolved.arcaneFailureIgnored===true};
 }
+
+// A resumed wound keeps its own injury age and its actual time within that day.
+export function woundCourseMinute(onsetMinute, day, minuteOffset=0){
+  if(!Number.isSafeInteger(onsetMinute)||!Number.isSafeInteger(day)||day<0||
+    !Number.isSafeInteger(minuteOffset)||minuteOffset<0||minuteOffset>=1440)return null;
+  return onsetMinute+day*1440+minuteOffset;
+}
