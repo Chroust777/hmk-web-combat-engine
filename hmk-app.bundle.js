@@ -77431,7 +77431,7 @@ function equipmentHazardSkill93843(item6) {
   return { skill: null, source: "unknown", reason: "Katalog nedokl\xE1d\xE1 materi\xE1l ani vhodnou oprav\xE1\u0159skou dovednost. Pro opravu zvolte p\u0159edm\u011Bt s dolo\u017Een\xFDm materi\xE1lem; neh\xE1zejte n\xE1hodnou dovednost." };
 }
 
-// qa-94302-departure/src/integration/hmk-livestock-562.js?v=94.300
+// qa-94303-ox/src/integration/hmk-livestock-562.js?v=94.300
 var stats2 = Object.freeze({
   "Bovine (Oxen)": { breed: "bovine", bodyWeightLb: 1500, str: 32, move: 80, role: "V\u016Fl \xB7 n\xE1klad / tah" },
   Camel: { breed: "camel", bodyWeightLb: 1100, str: 28, move: 120, role: "Velbloud \xB7 n\xE1klad / j\xEDzda" },
@@ -77730,7 +77730,7 @@ function validateStableTravel575(data2) {
   return true;
 }
 
-// qa-94302-departure/src/integration/hmk-transport-passengers-93816.js?v=94.300
+// qa-94303-ox/src/integration/hmk-transport-passengers-93816.js?v=94.300
 var fail23 = (s) => {
   throw Error("P\u0159eprava: " + s);
 };
@@ -77892,7 +77892,7 @@ function loadedStableAnimalIds93879(data2, campaignId3) {
   return verifiedLivestock(data2, campaignId3).flatMap((carrier) => stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.filter((e) => e.carriedAnimalId).map((e) => e.carriedAnimalId));
 }
 
-// qa-94302-departure/src/integration/hmk-travel-vehicle-93756.js?v=94.300
+// qa-94303-ox/src/integration/hmk-travel-vehicle-93756.js?v=94.300
 var insist4 = (yes, message) => {
   if (!yes) throw Error("P\u0159evoz \u2013 vozidlo: " + message);
 };
@@ -78047,7 +78047,7 @@ function validateTransportVehicleHistory93756(data2) {
   return true;
 }
 
-// qa-94302-departure/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
+// qa-94303-ox/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
 var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
 var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
 var isOx = (a) => a?.spec?.breed === "bovine";
@@ -103966,7 +103966,7 @@ function validateExtendedShockAidJournal(journal) {
   }
 }
 
-// qa-94302-departure/app.js
+// qa-94303-ox/app.js
 var SCHEMA_VERSION = 1;
 var kernelUUID = () => crypto.randomUUID();
 function KernelCharacter({ id: id4 = kernelUUID(), name: name6, attributes = {}, skills: skills2 = {}, handedness = "right", notes = "" }) {
@@ -103989,7 +103989,7 @@ function ArmourArticle({ id: id4 = kernelUUID(), definitionId, ownerId = null, l
 }
 var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
 var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-var APP_VERSION = "94.302";
+var APP_VERSION = "94.303";
 var projectCashScale = 1e6;
 var STORAGE = "hmk-keepers-ledger-v1";
 var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -149261,11 +149261,15 @@ function episodePreviewFromForm(form, clock) {
     campaignId: campaignKey4(clock),
     animalIds: [...stableAnimals.map((a) => a.id), ...animals.map((a) => a?.id).filter(Boolean)]
   });
+  const travelAnimalRoster = animalActivity ? travellingLivestock(data, campaignKey4(clock)) : [];
+  const oxTeamSlow = animalActivity && ["cart", "wagon"].includes(v.conveyance) && travelAnimalRoster.some(
+    (animal) => animal.spec.breed === "bovine" && (v.transportTeamIds || []).includes(animal.id)
+  ) ? 1 : 0;
   const animalHealth = animalActivity ? resolveTrekAnimalReadiness93815({
     stableAnimals: stableAnimals.map((a) => ({
       id: a.id,
       name: a.name,
-      breed: verifiedLivestock2(data, campaignKey4(clock)).find((x) => x.id === a.id)?.spec?.breed
+      breed: travelAnimalRoster.find((x) => x.id === a.id)?.spec?.breed
     })),
     legacyAnimals: animals,
     registeredProfiles: data.characters,
@@ -149546,7 +149550,8 @@ function episodePreviewFromForm(form, clock) {
   const wearied = travelHealth.some((p) => p.fatigue >= 20) || animalHealth.some((a) => a.fatigue >= 20);
   const injured = travelHealth.some((p) => p.injured) || animalHealth.some((a) => a.injured);
   const equipmentSlowIn = kind2 === "travel" ? lastEquipmentSlowCarry(data.journal, campaignKey4(clock), clock.minute, members) + foragingShortNextWatch93876(data.journal, campaignKey4(clock), clock.minute, members) : 0;
-  const equipmentBaseSlow = Number(v.extraSlow || 0) + Number(modes.orienteeringSlow || 0) + taskSlow + Number(wearied) + Number(injured) + Number(precipitation?.slowMode);
+  const extraSlow = Number(v.extraSlow || 0) + Number(modes.orienteeringSlow || 0) + taskSlow + oxTeamSlow;
+  const equipmentBaseSlow = extraSlow + Number(wearied) + Number(injured) + Number(precipitation?.slowMode);
   const computedSlow = equipmentBaseSlow + Number(equipmentSlowIn > 0) + Number(!!v.dunesSlow);
   const gmExtraProgress = kind2 === "travel" && !waitingForComplication ? Number(v.gmExtraProgress || 0) : 0;
   if (!Number.isSafeInteger(gmExtraProgress) || gmExtraProgress < 0 || gmExtraProgress > 1) throw Error("GM: voln\xFD Progress mus\xED b\xFDt 0 nebo 1 (HMK 146).");
@@ -149596,7 +149601,7 @@ function episodePreviewFromForm(form, clock) {
     conveyance: v.conveyance,
     progress: modes.progress + gmExtraProgress,
     bearing: modes.bearing,
-    extraSlow: Number(v.extraSlow || 0) + Number(modes.orienteeringSlow || 0) + taskSlow + Number(equipmentSlowIn > 0),
+    extraSlow: extraSlow + Number(equipmentSlowIn > 0),
     wearied,
     injured,
     loaded: actualLoaded,
@@ -149937,6 +149942,7 @@ function episodePreviewFromForm(form, clock) {
     };
     result4.travelPartyScope = "v93.763";
     result4.equipmentBaseSlow = equipmentBaseSlow;
+    if (oxTeamSlow) result4.oxTeamSlow = oxTeamSlow;
     result4.equipmentSlowCarryIn = equipmentSlowIn;
     if (relevant5) {
       if (relevant5.hazard === "equipment" && now !== 0) throw Error("Equipment Hazard: ru\u010Dn\xED oprava je vedena v\xFDhradn\u011B v invent\xE1\u0159i, nikoli jako cestovn\xED zdr\u017Een\xED.");
@@ -152646,6 +152652,7 @@ function updateEpisodePreview(form) {
     }[result4.kind];
     const recoveryHint = printedRecovery && result4.recoveryPreview?.length ? `<p data-episode-recovery-policy>Obnova se v Cestov\xE1n\xED po\u010D\xEDt\xE1 pom\u011Brn\u011B podle skute\u010Dn\xFDch minut. ${printedRecovery}</p>` : "";
     const travelText = travel ? `<p><strong>Rychlost:</strong> ${(result4.motion.finalLPW * 4e3 / 240).toFixed(1)} m/min (odvozena z tabulky HMK 146).</p>
+   ${result4.oxTeamSlow ? "<p>Volsk\xE9 sp\u0159e\u017Een\xED \xB7 1 Slow Mode (HMK 122).</p>" : ""}
     <p><strong>\u010Cas pohybu:</strong> ${result4.movementMinutes ?? result4.minutes} z ${result4.minutes} minut${result4.travelDelay?.applied ? ", zdr\u017Een\xED " + result4.travelDelay.applied + " minut" : ""}.</p>
     <p><strong>Ura\u017Eeno:</strong> ${result4.distanceMeters} m (${(result4.distanceMeters / 1e3).toLocaleString("cs-CZ", { maximumFractionDigits: 3 })} km)</p>
     <p><strong>Na map\u011B:</strong> ${result4.mapCentimetres} cm.</p>

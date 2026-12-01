@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.302';
+const APP_VERSION='94.303';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -35332,9 +35332,13 @@ function episodePreviewFromForm(form,clock){
  // add a second participant, or silently skip a mismatched/inactive profile.
  if(animalActivity)assertNoActiveBestiaryTravelConflict93815({journal:data.journal,campaignId:campaignKey(clock),
   animalIds:[...stableAnimals.map(a=>a.id),...animals.map(a=>a?.id).filter(Boolean)]});
+ const travelAnimalRoster=animalActivity?travellingLivestock(data,campaignKey(clock)):[];
+ // HMK 122, 145: a cart or wagon pulled by oxen adds one Slow Mode per team.
+ const oxTeamSlow=animalActivity&&['cart','wagon'].includes(v.conveyance)&&travelAnimalRoster.some(
+  animal=>animal.spec.breed==='bovine'&&(v.transportTeamIds||[]).includes(animal.id))?1:0;
  const animalHealth=animalActivity?resolveTrekAnimalReadiness93815({
   stableAnimals:stableAnimals.map(a=>({id:a.id,name:a.name,
-   breed:verifiedLivestock(data,campaignKey(clock)).find(x=>x.id===a.id)?.spec?.breed})),
+   breed:travelAnimalRoster.find(x=>x.id===a.id)?.spec?.breed})),
   legacyAnimals:animals,
   registeredProfiles:data.characters,
   activeProfileIds:clock.characterIds||[]
@@ -35551,7 +35555,8 @@ function episodePreviewFromForm(form,clock){
  // Dunes Slow is a separate, documented choice. It must be included once in
  // the movement count, but NOT again in equipmentBaseSlow: the append-only
  // episode validator deliberately adds it from its own witnessed flag.
- const equipmentBaseSlow=Number(v.extraSlow||0)+Number(modes.orienteeringSlow||0)+taskSlow+
+ const extraSlow=Number(v.extraSlow||0)+Number(modes.orienteeringSlow||0)+taskSlow+oxTeamSlow;
+ const equipmentBaseSlow=extraSlow+
   Number(wearied)+Number(injured)+Number(precipitation?.slowMode);
  const computedSlow=equipmentBaseSlow+Number(equipmentSlowIn>0)+Number(!!v.dunesSlow);
  const gmExtraProgress=kind==='travel'&&!waitingForComplication?Number(v.gmExtraProgress||0):0;
@@ -35603,7 +35608,7 @@ function episodePreviewFromForm(form,clock){
  const inactiveByActor=Object.fromEntries((medAtEnd?.incapacitations||[]).filter(x=>members.includes(x.actorId))
   .map(x=>[x.actorId,x]));
  const result=calculateTimeEpisode({minute:clock.minute,minutes,kind,topography:v.topography,terrain:v.terrain,
-  conveyance:v.conveyance,progress:modes.progress+gmExtraProgress,bearing:modes.bearing,extraSlow:Number(v.extraSlow||0)+Number(modes.orienteeringSlow||0)+taskSlow+Number(equipmentSlowIn>0),
+  conveyance:v.conveyance,progress:modes.progress+gmExtraProgress,bearing:modes.bearing,extraSlow:extraSlow+Number(equipmentSlowIn>0),
   wearied,injured,loaded:actualLoaded,continuousPrecipitation:!!precipitation?.slowMode,
   progressD10,directionD10,enduranceByActor:end,endRollByActor:rolls,memberIds:members,weather:seasonWeather,
   encounterPercentile:encounterD100,encounterSubPercentile:encounterD100Sub,encounterEnviron:v.environ,encounterNight:kind==='travel'?actualPeriod==='night':v.encounterPeriod==='night',
@@ -35851,6 +35856,7 @@ function episodePreviewFromForm(form,clock){
     method:incident?TREK_PARTICIPANT_INCIDENT_944:TREK_PARTICIPANT_DELAY_944};
    result.travelPartyScope='v93.763'; // New receipts isolate travel consequences by actual participants.
    result.equipmentBaseSlow=equipmentBaseSlow;
+   if(oxTeamSlow)result.oxTeamSlow=oxTeamSlow;
    result.equipmentSlowCarryIn=equipmentSlowIn;
    if(relevant){
 
@@ -38443,6 +38449,7 @@ function updateEpisodePreview(form){
   const recoveryHint=printedRecovery&&result.recoveryPreview?.length?
    `<p data-episode-recovery-policy>Obnova se v Cestování počítá poměrně podle skutečných minut. ${printedRecovery}</p>`:'';
   const travelText=travel?`<p><strong>Rychlost:</strong> ${(result.motion.finalLPW*4000/240).toFixed(1)} m/min (odvozena z tabulky HMK 146).</p>
+   ${result.oxTeamSlow?'<p>Volské spřežení · 1 Slow Mode (HMK 122).</p>':''}
     <p><strong>Čas pohybu:</strong> ${result.movementMinutes??result.minutes} z ${result.minutes} minut${result.travelDelay?.applied?', zdržení '+result.travelDelay.applied+' minut':''}.</p>
     <p><strong>Uraženo:</strong> ${result.distanceMeters} m (${(result.distanceMeters/1000).toLocaleString('cs-CZ',{maximumFractionDigits:3})} km)</p>
     <p><strong>Na mapě:</strong> ${result.mapCentimetres} cm.</p>
