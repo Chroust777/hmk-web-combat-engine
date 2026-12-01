@@ -819,7 +819,7 @@ function assertNeutralAlchemyHistoryAppendOnly(before = [], after = []) {
   return true;
 }
 
-// src/rules/healing.js?v=94.273
+// src/rules/healing.js?v=94.299
 var HEALING_ROUNDS_PER_DAY = 12 * 60 * 24;
 function healingBase({ endurance, will } = {}) {
   if (!Number.isFinite(endurance) || !Number.isFinite(will)) throw new Error("END and WIL are required");
@@ -1008,6 +1008,10 @@ function canPerformTreatment({ treatment, injuryLevel = 1, aspect = null, availa
 function treatmentRollEMLFromInjury({ physicianML: physicianML2, aspect, injuryLevel, daysSinceInjury = 0, broadhead = false, dexSecondaryModifier = 0, area: area2 = false, otherModifiers = 0 } = {}) {
   const c = treatmentContract({ aspect, injuryLevel, broadhead });
   return treatmentEML({ physicianML: physicianML2, treatmentDifficulty: c.modifier, daysSinceInjury, secondaryModifier: c.dexSecondary ? dexSecondaryModifier : 0, area: area2, otherModifiers });
+}
+function woundCourseMinute(onsetMinute, day2, minuteOffset = 0) {
+  if (!Number.isSafeInteger(onsetMinute) || !Number.isSafeInteger(day2) || day2 < 0 || !Number.isSafeInteger(minuteOffset) || minuteOffset < 0 || minuteOffset >= 1440) return null;
+  return onsetMinute + day2 * 1440 + minuteOffset;
 }
 
 // src/integration/hmk-calendar-deceased.js
@@ -12870,7 +12874,7 @@ function applyConfirmedInjuryHealing({ state, round: round7, eventId, woundId, d
   if (historicalEvidence !== null) {
     const { dueMinute, recordedAtMinute, woundOnsetMinute, recordedAtDay } = historicalEvidence;
     const timed = [dueMinute, recordedAtMinute, woundOnsetMinute].some((value2) => value2 !== void 0);
-    const overdue = timed ? int6(woundOnsetMinute, 0, 1e9) && int6(dueMinute, 0, 1e9) && dueMinute === woundOnsetMinute + daySinceInjury * 1440 && int6(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int6(recordedAtDay, daySinceInjury + 1, 1e5);
+    const overdue = timed ? int6(woundOnsetMinute, 0, 1e9) && int6(dueMinute, 0, 1e9) && dueMinute === woundCourseMinute(woundOnsetMinute, daySinceInjury, h.courseMinuteOffset) && int6(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int6(recordedAtDay, daySinceInjury + 1, 1e5);
     requireRule(
       gmConfirmed === true && historicalEvidence.gmConfirmed === true && overdue && historicalEvidence.noBonusConfirmed === true && typeof historicalEvidence.origin === "string" && historicalEvidence.origin.trim().length >= 6 && historicalEvidence.origin.trim().length <= 500,
       "Historick\xFD Healing Roll vy\u017Eaduje dolo\u017Een\xFD p\u016Fvod p\u016Fvodn\xEDho d100, GM potvrzen\xED a aktu\xE1ln\xED den"
@@ -12917,9 +12921,9 @@ function applyConfirmedInjuryHealing({ state, round: round7, eventId, woundId, d
   track(s, { eventId, round: round7, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
   return { state: s, healed: !!w.healed, infected: !!h.infected, result: result4 };
 }
-function verifyHistoricalCourse(evidence3, day2) {
+function verifyHistoricalCourse(evidence3, day2, offset = 0) {
   requireRule(
-    int6(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === evidence3.onsetMinute + 1440 * day2 && int6(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
+    int6(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === woundCourseMinute(evidence3.onsetMinute, day2, offset) && int6(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
     "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
   );
 }
@@ -13364,6 +13368,61 @@ function validateAnimalWeatherJournal(journal = []) {
   }
   return true;
 }
+
+// src/rules/healing.js?v=94.273
+var HEALING_ROUNDS_PER_DAY3 = 12 * 60 * 24;
+function isThermalAreaWound2(wound5) {
+  return wound5?.location === "area" && ["f", "fire", "frost"].includes(String(wound5.aspect).toLowerCase());
+}
+function isSevereThermalAreaWound2(wound5) {
+  return isThermalAreaWound2(wound5) && wound5.severity === "G" && [4, 5].includes(wound5.level);
+}
+var TREATMENTS3 = Object.freeze({
+  amp: { id: "amp", name: "amputation", minutes: 1 },
+  cau: { id: "cau", name: "cauterisation", minutes: 5, bloodStoppageBonus: 30, expandedHealingCF: true },
+  cln: { id: "cln", name: "clean-dress", minutesPerInjuryLevel: 5, requiresWater: true, requiresBandages: true },
+  cmp: { id: "cmp", name: "compress", minutes: 15, frozenBonus: 10 },
+  ext: { id: "ext", name: "extraction", minutes: 30, requiresSurgeryTools: true },
+  set: { id: "set", name: "set-splint", minutes: 15 },
+  sta: { id: "sta", name: "staunch", minutes: 5, includesCleanDress: true, tourniquetBonus: 20 },
+  sur: { id: "sur", name: "surgery", minutes: 30, requiresSurgeryTools: true, includesCleanDress: true },
+  wrm: { id: "wrm", name: "warming", minutes: 120 }
+});
+var R3 = (hr, { infection = false, impairment = false, bleeding = false, eliminateMinorImpairment = false } = {}) => Object.freeze({ kind: "hr", healingRate: hr, infectionPossible: infection, permanentImpairmentEligible: impairment, bleeding, eliminateMinorImpairment });
+var HEAL3 = Object.freeze({ kind: "heal", immediateHeal: true, infectionPossible: false, permanentImpairmentEligible: false, bleeding: false });
+var EDGE3 = (level3, { bleeding = false } = {}) => Object.freeze({ kind: "edge-injury", injuryLevel: level3, aspect: "edge", bleeding });
+var TREATMENT_ROLL_TABLE3 = Object.freeze({
+  blunt: Object.freeze({
+    M: { treatment: "cmp", modifier: 30, dexSecondary: false, results: { [SL.CF]: R3(4, { infection: true }), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
+    S: { treatment: "set", modifier: 10, dexSecondary: false, results: { [SL.CF]: R3(3, { infection: true, impairment: true }), [SL.F]: R3(4, { impairment: true }), [SL.S]: R3(5), [SL.CS]: R3(6) } },
+    G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R3(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R3(3, { infection: true, impairment: true, bleeding: true }), [SL.S]: R3(4, { infection: true, impairment: true }), [SL.CS]: R3(5) } }
+  }),
+  edge: Object.freeze({
+    M: { treatment: "cln", modifier: 20, dexSecondary: false, results: { [SL.CF]: R3(4, { infection: true }), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
+    S: { treatment: "cln", modifier: 10, dexSecondary: false, results: { [SL.CF]: R3(3, { infection: true }), [SL.F]: R3(4, { infection: true }), [SL.S]: R3(5), [SL.CS]: R3(6) } },
+    G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R3(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R3(3, { infection: true, impairment: true, bleeding: true }), [SL.S]: R3(4, { infection: true, impairment: true }), [SL.CS]: R3(5) } }
+  }),
+  point: Object.freeze({
+    M: { treatment: "cln", modifier: 10, dexSecondary: false, results: { [SL.CF]: R3(4, { infection: true }), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
+    S: { treatment: "cln", modifier: 0, dexSecondary: false, results: { [SL.CF]: R3(3, { infection: true, impairment: true }), [SL.F]: R3(4, { infection: true }), [SL.S]: R3(5), [SL.CS]: R3(6) } },
+    G: { treatment: "sur", modifier: -10, dexSecondary: true, results: { [SL.CF]: R3(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R3(3, { infection: true, impairment: true, bleeding: true }), [SL.S]: R3(4, { infection: true, impairment: true }), [SL.CS]: R3(5) } }
+  }),
+  projectile: Object.freeze({
+    M: { treatment: "cln", modifier: 10, broadheadModifier: 0, dexSecondary: false, results: { [SL.CF]: R3(4, { infection: true }), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
+    S: { treatmentByLevel: { 2: "cln", 3: "ext" }, modifier: 0, broadheadModifier: -20, dexSecondaryByLevel: { 2: false, 3: true }, results: { [SL.CF]: R3(3, { infection: true, impairment: true }), [SL.F]: R3(4, { infection: true, impairment: true }), [SL.S]: R3(5, { infection: true }), [SL.CS]: R3(6) } },
+    G: { treatment: "ext", modifier: -10, broadheadModifier: -30, dexSecondary: true, results: { [SL.CF]: R3(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R3(3, { infection: true, impairment: true, bleeding: true }), [SL.S]: R3(4, { infection: true, impairment: true }), [SL.CS]: R3(5, { infection: true }) } }
+  }),
+  fire: Object.freeze({
+    M: { treatment: "cmp", modifier: 20, dexSecondary: false, results: { [SL.CF]: R3(4), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
+    S: { treatment: "cln", modifier: 10, dexSecondary: false, results: { [SL.CF]: R3(2, { infection: true }), [SL.F]: R3(3, { infection: true }), [SL.S]: R3(4), [SL.CS]: R3(5) } },
+    G: { treatment: "cln", modifier: 0, dexSecondary: false, results: { [SL.CF]: R3(1, { infection: true, impairment: true }), [SL.F]: R3(2, { infection: true, impairment: true }), [SL.S]: R3(3, { infection: true, impairment: true }), [SL.CS]: R3(4) } }
+  }),
+  frost: Object.freeze({
+    M: { treatment: "wrm", modifier: 40, dexSecondary: false, results: { [SL.CF]: R3(4), [SL.F]: R3(5), [SL.S]: HEAL3, [SL.CS]: HEAL3 } },
+    S: { treatment: "wrm", modifier: 20, dexSecondary: false, results: { [SL.CF]: R3(3, { infection: true, impairment: true }), [SL.F]: R3(4), [SL.S]: R3(5), [SL.CS]: R3(6) } },
+    G: { treatment: "amp", modifier: 0, dexSecondary: true, results: { [SL.CF]: EDGE3(5, { bleeding: true }), [SL.F]: EDGE3(4, { bleeding: true }), [SL.S]: EDGE3(3, { bleeding: true }), [SL.CS]: EDGE3(2) } }
+  })
+});
 
 // src/integration/hmk-skill-crafts-600.js?v=94.224
 var item = (name6, hours, costD, extra = {}) => Object.freeze({ name: name6, hours, costD, ...extra });
@@ -26351,7 +26410,7 @@ function automaticHMKFollowups(clock, characters = [], journal = [], episodeAnch
         push5(c, "injury-morale", m.woundId, weather ? medicalOriginOfWound(wound5, s.events) === "skill-fall" ? "Injury Morale po p\xE1du \u2013 a\u017E po zotaven\xED ze Shock (HMK 162)" : "Cestovn\xED Injury Morale \u2013 a\u017E po zotaven\xED ze Shock (HMK 162)" : "Povinn\xFD Morale po Serious/Grievous zran\u011Bn\xED (HMK 162)", clock.minute, weather ? "hazards" : "combat", { woundId: m.woundId });
       }
     }
-    const untreated = (s?.wounds ?? []).filter((w) => !w.healed && (!w.healing || isSevereThermalAreaWound(w) && w.healing.treated === false));
+    const untreated = (s?.wounds ?? []).filter((w) => !w.healed && (!w.healing || isSevereThermalAreaWound2(w) && w.healing.treated === false));
     const pendingBlood = (s?.wounds ?? []).some((w) => w.bleeding && !w.healed);
     const pendingShock4 = !!s?.extendedShock || !!s?.shockFollowup && ["INC", "UNC"].includes(s.shock);
     for (const w of untreated) {
@@ -64385,7 +64444,7 @@ var pako = (function() {
     };
   }, {}], 8: [function(t, e, a) {
     "use strict";
-    var l, _ = t("../utils/common"), h = t("./trees"), u = t("./adler32"), c = t("./crc32"), i = t("./messages"), d = 0, f = 4, b = 0, g = -2, m = -1, w = 4, n = 2, p = 8, v = 9, r = 286, s = 30, o = 19, k = 2 * r + 1, y = 15, x = 3, z = 258, B = z + x + 1, S2 = 42, E3 = 113, A2 = 1, Z = 2, R3 = 3, C = 4;
+    var l, _ = t("../utils/common"), h = t("./trees"), u = t("./adler32"), c = t("./crc32"), i = t("./messages"), d = 0, f = 4, b = 0, g = -2, m = -1, w = 4, n = 2, p = 8, v = 9, r = 286, s = 30, o = 19, k = 2 * r + 1, y = 15, x = 3, z = 258, B = z + x + 1, S2 = 42, E3 = 113, A2 = 1, Z = 2, R4 = 3, C = 4;
     function N(t2, e2) {
       return t2.msg = i[e2], e2;
     }
@@ -64449,7 +64508,7 @@ var pako = (function() {
         else i2 = h._tr_tally(t2, 0, t2.window[t2.strstart]), t2.lookahead--, t2.strstart++;
         if (i2 && (U(t2, false), 0 === t2.strm.avail_out)) return A2;
       }
-      return t2.insert = t2.strstart < x - 1 ? t2.strstart : x - 1, e2 === f ? (U(t2, true), 0 === t2.strm.avail_out ? R3 : C) : t2.last_lit && (U(t2, false), 0 === t2.strm.avail_out) ? A2 : Z;
+      return t2.insert = t2.strstart < x - 1 ? t2.strstart : x - 1, e2 === f ? (U(t2, true), 0 === t2.strm.avail_out ? R4 : C) : t2.last_lit && (U(t2, false), 0 === t2.strm.avail_out) ? A2 : Z;
     }
     function K(t2, e2) {
       for (var a2, i2, n2; ; ) {
@@ -64464,7 +64523,7 @@ var pako = (function() {
           if ((i2 = h._tr_tally(t2, 0, t2.window[t2.strstart - 1])) && U(t2, false), t2.strstart++, t2.lookahead--, 0 === t2.strm.avail_out) return A2;
         } else t2.match_available = 1, t2.strstart++, t2.lookahead--;
       }
-      return t2.match_available && (i2 = h._tr_tally(t2, 0, t2.window[t2.strstart - 1]), t2.match_available = 0), t2.insert = t2.strstart < x - 1 ? t2.strstart : x - 1, e2 === f ? (U(t2, true), 0 === t2.strm.avail_out ? R3 : C) : t2.last_lit && (U(t2, false), 0 === t2.strm.avail_out) ? A2 : Z;
+      return t2.match_available && (i2 = h._tr_tally(t2, 0, t2.window[t2.strstart - 1]), t2.match_available = 0), t2.insert = t2.strstart < x - 1 ? t2.strstart : x - 1, e2 === f ? (U(t2, true), 0 === t2.strm.avail_out ? R4 : C) : t2.last_lit && (U(t2, false), 0 === t2.strm.avail_out) ? A2 : Z;
     }
     function M(t2, e2, a2, i2, n2) {
       this.good_length = t2, this.max_lazy = e2, this.nice_length = a2, this.max_chain = i2, this.func = n2;
@@ -64500,7 +64559,7 @@ var pako = (function() {
         if ((0 === t2.strstart || t2.strstart >= i2) && (t2.lookahead = t2.strstart - i2, t2.strstart = i2, U(t2, false), 0 === t2.strm.avail_out)) return A2;
         if (t2.strstart - t2.block_start >= t2.w_size - B && (U(t2, false), 0 === t2.strm.avail_out)) return A2;
       }
-      return t2.insert = 0, e2 === f ? (U(t2, true), 0 === t2.strm.avail_out ? R3 : C) : (t2.strstart > t2.block_start && (U(t2, false), t2.strm.avail_out), A2);
+      return t2.insert = 0, e2 === f ? (U(t2, true), 0 === t2.strm.avail_out ? R4 : C) : (t2.strstart > t2.block_start && (U(t2, false), t2.strm.avail_out), A2);
     }), new M(4, 4, 8, 4, j), new M(4, 5, 16, 8, j), new M(4, 6, 32, 32, j), new M(4, 4, 16, 16, K), new M(8, 16, 32, 32, K), new M(8, 16, 128, 128, K), new M(8, 32, 128, 256, K), new M(32, 128, 258, 1024, K), new M(32, 258, 258, 4096, K)], a.deflateInit = function(t2, e2) {
       return G(t2, e2, p, 15, 8, 0);
     }, a.deflateInit2 = G, a.deflateReset = q, a.deflateResetKeep = Y, a.deflateSetHeader = function(t2, e2) {
@@ -64553,7 +64612,7 @@ var pako = (function() {
             }
             if (t3.match_length = 0, a3 = h._tr_tally(t3, 0, t3.window[t3.strstart]), t3.lookahead--, t3.strstart++, a3 && (U(t3, false), 0 === t3.strm.avail_out)) return A2;
           }
-          return t3.insert = 0, e3 === f ? (U(t3, true), 0 === t3.strm.avail_out ? R3 : C) : t3.last_lit && (U(t3, false), 0 === t3.strm.avail_out) ? A2 : Z;
+          return t3.insert = 0, e3 === f ? (U(t3, true), 0 === t3.strm.avail_out ? R4 : C) : t3.last_lit && (U(t3, false), 0 === t3.strm.avail_out) ? A2 : Z;
         })(i2, e2) : 3 === i2.strategy ? (function(t3, e3) {
           for (var a3, i3, n3, r3, s3 = t3.window; ; ) {
             if (t3.lookahead <= z) {
@@ -64568,9 +64627,9 @@ var pako = (function() {
             }
             if (t3.match_length >= x ? (a3 = h._tr_tally(t3, 1, t3.match_length - x), t3.lookahead -= t3.match_length, t3.strstart += t3.match_length, t3.match_length = 0) : (a3 = h._tr_tally(t3, 0, t3.window[t3.strstart]), t3.lookahead--, t3.strstart++), a3 && (U(t3, false), 0 === t3.strm.avail_out)) return A2;
           }
-          return t3.insert = 0, e3 === f ? (U(t3, true), 0 === t3.strm.avail_out ? R3 : C) : t3.last_lit && (U(t3, false), 0 === t3.strm.avail_out) ? A2 : Z;
+          return t3.insert = 0, e3 === f ? (U(t3, true), 0 === t3.strm.avail_out ? R4 : C) : t3.last_lit && (U(t3, false), 0 === t3.strm.avail_out) ? A2 : Z;
         })(i2, e2) : l[i2.level].func(i2, e2);
-        if (o2 !== R3 && o2 !== C || (i2.status = 666), o2 === A2 || o2 === R3) return 0 === t2.avail_out && (i2.last_flush = -1), b;
+        if (o2 !== R4 && o2 !== C || (i2.status = 666), o2 === A2 || o2 === R4) return 0 === t2.avail_out && (i2.last_flush = -1), b;
         if (o2 === Z && (1 === e2 ? h._tr_align(i2) : 5 !== e2 && (h._tr_stored_block(i2, 0, 0, false), 3 === e2 && (D(i2.head), 0 === i2.lookahead && (i2.strstart = 0, i2.block_start = 0, i2.insert = 0))), I2(t2), 0 === t2.avail_out)) return i2.last_flush = -1, b;
       }
       return e2 !== f ? b : i2.wrap <= 0 ? 1 : (2 === i2.wrap ? (T(i2, 255 & t2.adler), T(i2, t2.adler >> 8 & 255), T(i2, t2.adler >> 16 & 255), T(i2, t2.adler >> 24 & 255), T(i2, 255 & t2.total_in), T(i2, t2.total_in >> 8 & 255), T(i2, t2.total_in >> 16 & 255), T(i2, t2.total_in >> 24 & 255)) : (F3(i2, t2.adler >>> 16), F3(i2, 65535 & t2.adler)), I2(t2), 0 < i2.wrap && (i2.wrap = -i2.wrap), 0 !== i2.pending ? b : 1);
@@ -64666,7 +64725,7 @@ var pako = (function() {
     };
   }, {}], 11: [function(t, e, a) {
     "use strict";
-    var Z = t("../utils/common"), R3 = t("./adler32"), C = t("./crc32"), N = t("./inffast"), O = t("./inftrees"), D = 1, I2 = 2, U = 0, T = -2, F3 = 1, i = 852, n = 592;
+    var Z = t("../utils/common"), R4 = t("./adler32"), C = t("./crc32"), N = t("./inffast"), O = t("./inftrees"), D = 1, I2 = 2, U = 0, T = -2, F3 = 1, i = 852, n = 592;
     function L(t2) {
       return (t2 >>> 24 & 255) + (t2 >>> 8 & 65280) + ((65280 & t2) << 8) + ((255 & t2) << 24);
     }
@@ -65031,7 +65090,7 @@ var pako = (function() {
               if (0 === o2) break t;
               o2--, h2 |= i2[r2++] << d2, d2 += 8;
             }
-            if (_2 -= l2, t2.total_out += _2, a2.total += _2, _2 && (t2.adler = a2.check = a2.flags ? C(a2.check, n2, _2, s2 - _2) : R3(a2.check, n2, _2, s2 - _2)), _2 = l2, (a2.flags ? h2 : L(h2)) !== a2.check) {
+            if (_2 -= l2, t2.total_out += _2, a2.total += _2, _2 && (t2.adler = a2.check = a2.flags ? C(a2.check, n2, _2, s2 - _2) : R4(a2.check, n2, _2, s2 - _2)), _2 = l2, (a2.flags ? h2 : L(h2)) !== a2.check) {
               t2.msg = "incorrect data check", a2.mode = 30;
               break;
             }
@@ -65063,7 +65122,7 @@ var pako = (function() {
         default:
           return T;
       }
-      return t2.next_out = s2, t2.avail_out = l2, t2.next_in = r2, t2.avail_in = o2, a2.hold = h2, a2.bits = d2, (a2.wsize || _2 !== t2.avail_out && a2.mode < 30 && (a2.mode < 27 || 4 !== e2)) && j(t2, t2.output, t2.next_out, _2 - t2.avail_out) ? (a2.mode = 31, -4) : (f2 -= t2.avail_in, _2 -= t2.avail_out, t2.total_in += f2, t2.total_out += _2, a2.total += _2, a2.wrap && _2 && (t2.adler = a2.check = a2.flags ? C(a2.check, n2, _2, t2.next_out - _2) : R3(a2.check, n2, _2, t2.next_out - _2)), t2.data_type = a2.bits + (a2.last ? 64 : 0) + (12 === a2.mode ? 128 : 0) + (20 === a2.mode || 15 === a2.mode ? 256 : 0), (0 === f2 && 0 === _2 || 4 === e2) && x === U && (x = -5), x);
+      return t2.next_out = s2, t2.avail_out = l2, t2.next_in = r2, t2.avail_in = o2, a2.hold = h2, a2.bits = d2, (a2.wsize || _2 !== t2.avail_out && a2.mode < 30 && (a2.mode < 27 || 4 !== e2)) && j(t2, t2.output, t2.next_out, _2 - t2.avail_out) ? (a2.mode = 31, -4) : (f2 -= t2.avail_in, _2 -= t2.avail_out, t2.total_in += f2, t2.total_out += _2, a2.total += _2, a2.wrap && _2 && (t2.adler = a2.check = a2.flags ? C(a2.check, n2, _2, t2.next_out - _2) : R4(a2.check, n2, _2, t2.next_out - _2)), t2.data_type = a2.bits + (a2.last ? 64 : 0) + (12 === a2.mode ? 128 : 0) + (20 === a2.mode || 15 === a2.mode ? 256 : 0), (0 === f2 && 0 === _2 || 4 === e2) && x === U && (x = -5), x);
     }, a.inflateEnd = function(t2) {
       if (!t2 || !t2.state) return T;
       var e2 = t2.state;
@@ -65073,32 +65132,32 @@ var pako = (function() {
       return t2 && t2.state ? 0 == (2 & (a2 = t2.state).wrap) ? T : ((a2.head = e2).done = false, U) : T;
     }, a.inflateSetDictionary = function(t2, e2) {
       var a2, i2 = e2.length;
-      return t2 && t2.state ? 0 !== (a2 = t2.state).wrap && 11 !== a2.mode ? T : 11 === a2.mode && R3(1, e2, i2, 0) !== a2.check ? -3 : j(t2, e2, i2, i2) ? (a2.mode = 31, -4) : (a2.havedict = 1, U) : T;
+      return t2 && t2.state ? 0 !== (a2 = t2.state).wrap && 11 !== a2.mode ? T : 11 === a2.mode && R4(1, e2, i2, 0) !== a2.check ? -3 : j(t2, e2, i2, i2) ? (a2.mode = 31, -4) : (a2.havedict = 1, U) : T;
     }, a.inflateInfo = "pako inflate (from Nodeca project)";
   }, { "../utils/common": 3, "./adler32": 5, "./crc32": 7, "./inffast": 10, "./inftrees": 12 }], 12: [function(t, e, a) {
     "use strict";
     var D = t("../utils/common"), I2 = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258, 0, 0], U = [16, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 18, 18, 18, 18, 19, 19, 19, 19, 20, 20, 20, 20, 21, 21, 21, 21, 16, 72, 78], T = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577, 0, 0], F3 = [16, 16, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 64, 64];
     e.exports = function(t2, e2, a2, i, n, r, s, o) {
-      var l, h, d, f, _, u, c, b, g, m = o.bits, w = 0, p = 0, v = 0, k = 0, y = 0, x = 0, z = 0, B = 0, S2 = 0, E3 = 0, A2 = null, Z = 0, R3 = new D.Buf16(16), C = new D.Buf16(16), N = null, O = 0;
-      for (w = 0; w <= 15; w++) R3[w] = 0;
-      for (p = 0; p < i; p++) R3[e2[a2 + p]]++;
-      for (y = m, k = 15; 1 <= k && 0 === R3[k]; k--) ;
+      var l, h, d, f, _, u, c, b, g, m = o.bits, w = 0, p = 0, v = 0, k = 0, y = 0, x = 0, z = 0, B = 0, S2 = 0, E3 = 0, A2 = null, Z = 0, R4 = new D.Buf16(16), C = new D.Buf16(16), N = null, O = 0;
+      for (w = 0; w <= 15; w++) R4[w] = 0;
+      for (p = 0; p < i; p++) R4[e2[a2 + p]]++;
+      for (y = m, k = 15; 1 <= k && 0 === R4[k]; k--) ;
       if (k < y && (y = k), 0 === k) return n[r++] = 20971520, n[r++] = 20971520, o.bits = 1, 0;
-      for (v = 1; v < k && 0 === R3[v]; v++) ;
-      for (y < v && (y = v), w = B = 1; w <= 15; w++) if (B <<= 1, (B -= R3[w]) < 0) return -1;
+      for (v = 1; v < k && 0 === R4[v]; v++) ;
+      for (y < v && (y = v), w = B = 1; w <= 15; w++) if (B <<= 1, (B -= R4[w]) < 0) return -1;
       if (0 < B && (0 === t2 || 1 !== k)) return -1;
-      for (C[1] = 0, w = 1; w < 15; w++) C[w + 1] = C[w] + R3[w];
+      for (C[1] = 0, w = 1; w < 15; w++) C[w + 1] = C[w] + R4[w];
       for (p = 0; p < i; p++) 0 !== e2[a2 + p] && (s[C[e2[a2 + p]]++] = p);
       if (0 === t2 ? (A2 = N = s, u = 19) : 1 === t2 ? (A2 = I2, Z -= 257, N = U, O -= 257, u = 256) : (A2 = T, N = F3, u = -1), w = v, _ = r, z = p = E3 = 0, d = -1, f = (S2 = 1 << (x = y)) - 1, 1 === t2 && 852 < S2 || 2 === t2 && 592 < S2) return 1;
       for (; ; ) {
         for (c = w - z, s[p] < u ? (b = 0, g = s[p]) : s[p] > u ? (b = N[O + s[p]], g = A2[Z + s[p]]) : (b = 96, g = 0), l = 1 << w - z, v = h = 1 << x; n[_ + (E3 >> z) + (h -= l)] = c << 24 | b << 16 | g | 0, 0 !== h; ) ;
         for (l = 1 << w - 1; E3 & l; ) l >>= 1;
-        if (0 !== l ? (E3 &= l - 1, E3 += l) : E3 = 0, p++, 0 == --R3[w]) {
+        if (0 !== l ? (E3 &= l - 1, E3 += l) : E3 = 0, p++, 0 == --R4[w]) {
           if (w === k) break;
           w = e2[a2 + s[p]];
         }
         if (y < w && (E3 & f) !== d) {
-          for (0 === z && (z = y), _ += v, B = 1 << (x = w - z); x + z < k && !((B -= R3[x + z]) <= 0); ) x++, B <<= 1;
+          for (0 === z && (z = y), _ += v, B = 1 << (x = w - z); x + z < k && !((B -= R4[x + z]) <= 0); ) x++, B <<= 1;
           if (S2 += 1 << x, 1 === t2 && 852 < S2 || 2 === t2 && 592 < S2) return 1;
           n[d = E3 & f] = y << 24 | x << 16 | _ - r | 0;
         }
@@ -65122,8 +65181,8 @@ var pako = (function() {
     i(A2);
     var Z = new Array(256);
     i(Z);
-    var R3 = new Array(s);
-    i(R3);
+    var R4 = new Array(s);
+    i(R4);
     var C, N, O, D = new Array(u);
     function I2(t2, e2, a2, i2, n2) {
       this.static_tree = t2, this.extra_bits = e2, this.extra_base = a2, this.elems = i2, this.max_length = n2, this.has_stree = t2 && t2.length;
@@ -65175,7 +65234,7 @@ var pako = (function() {
     }
     function q(t2, e2, a2) {
       var i2, n2, r2, s2, o2 = 0;
-      if (0 !== t2.last_lit) for (; i2 = t2.pending_buf[t2.d_buf + 2 * o2] << 8 | t2.pending_buf[t2.d_buf + 2 * o2 + 1], n2 = t2.pending_buf[t2.l_buf + o2], o2++, 0 === i2 ? L(t2, n2, e2) : (L(t2, (r2 = Z[n2]) + f + 1, e2), 0 !== (s2 = y[r2]) && F3(t2, n2 -= R3[r2], s2), L(t2, r2 = U(--i2), a2), 0 !== (s2 = x[r2]) && F3(t2, i2 -= D[r2], s2)), o2 < t2.last_lit; ) ;
+      if (0 !== t2.last_lit) for (; i2 = t2.pending_buf[t2.d_buf + 2 * o2] << 8 | t2.pending_buf[t2.d_buf + 2 * o2 + 1], n2 = t2.pending_buf[t2.l_buf + o2], o2++, 0 === i2 ? L(t2, n2, e2) : (L(t2, (r2 = Z[n2]) + f + 1, e2), 0 !== (s2 = y[r2]) && F3(t2, n2 -= R4[r2], s2), L(t2, r2 = U(--i2), a2), 0 !== (s2 = x[r2]) && F3(t2, i2 -= D[r2], s2)), o2 < t2.last_lit; ) ;
       L(t2, w, e2);
     }
     function G(t2, e2) {
@@ -65218,7 +65277,7 @@ var pako = (function() {
     a._tr_init = function(t2) {
       J || ((function() {
         var t3, e2, a2, i2, n2, r2 = new Array(m + 1);
-        for (i2 = a2 = 0; i2 < s - 1; i2++) for (R3[i2] = a2, t3 = 0; t3 < 1 << y[i2]; t3++) Z[a2++] = i2;
+        for (i2 = a2 = 0; i2 < s - 1; i2++) for (R4[i2] = a2, t3 = 0; t3 < 1 << y[i2]; t3++) Z[a2++] = i2;
         for (Z[a2 - 1] = i2, i2 = n2 = 0; i2 < 16; i2++) for (D[i2] = n2, t3 = 0; t3 < 1 << x[i2]; t3++) A2[n2++] = i2;
         for (n2 >>= 7; i2 < u; i2++) for (D[i2] = n2 << 7, t3 = 0; t3 < 1 << x[i2] - 7; t3++) A2[256 + n2++] = i2;
         for (e2 = 0; e2 <= m; e2++) r2[e2] = 0;
@@ -81265,7 +81324,7 @@ function registerInitiallyLoadedCrossbow({
   return { sequence: validateEncounterSequence2(next), inventory: nextInventory, proof: proof2 };
 }
 
-// src/integration/hmk-healing-persistence.js?v=94.292
+// src/integration/hmk-healing-persistence.js?v=94.299
 var int41 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
 var requireRule4 = (ok16, message) => {
   if (!ok16) throw Error(message);
@@ -81550,7 +81609,7 @@ function applyConfirmedInjuryHealing3({ state, round: round7, eventId, woundId, 
   if (historicalEvidence !== null) {
     const { dueMinute, recordedAtMinute, woundOnsetMinute, recordedAtDay } = historicalEvidence;
     const timed = [dueMinute, recordedAtMinute, woundOnsetMinute].some((value2) => value2 !== void 0);
-    const overdue = timed ? int41(woundOnsetMinute, 0, 1e9) && int41(dueMinute, 0, 1e9) && dueMinute === woundOnsetMinute + daySinceInjury * 1440 && int41(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int41(recordedAtDay, daySinceInjury + 1, 1e5);
+    const overdue = timed ? int41(woundOnsetMinute, 0, 1e9) && int41(dueMinute, 0, 1e9) && dueMinute === woundCourseMinute(woundOnsetMinute, daySinceInjury, h.courseMinuteOffset) && int41(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int41(recordedAtDay, daySinceInjury + 1, 1e5);
     requireRule4(
       gmConfirmed === true && historicalEvidence.gmConfirmed === true && overdue && historicalEvidence.noBonusConfirmed === true && typeof historicalEvidence.origin === "string" && historicalEvidence.origin.trim().length >= 6 && historicalEvidence.origin.trim().length <= 500,
       "Historick\xFD Healing Roll vy\u017Eaduje dolo\u017Een\xFD p\u016Fvod p\u016Fvodn\xEDho d100, GM potvrzen\xED a aktu\xE1ln\xED den"
@@ -81605,7 +81664,7 @@ function infectionResumptionRequirements(state, sourceWoundId) {
     label: `${x.location} ${x.severity}${x.level}`
   }));
 }
-function resumeOtherInjuryHealing(s, woundId, otherWoundDays) {
+function resumeOtherInjuryHealing(s, woundId, otherWoundDays, minuteOffsets = {}) {
   const required6 = infectionResumptionRequirements(s, woundId);
   const resumed = [];
   requireRule4(
@@ -81625,25 +81684,29 @@ function resumeOtherInjuryHealing(s, woundId, otherWoundDays) {
       "Dny od poran\u011Bn\xED jin\xE9 r\xE1ny nemohou b\u011B\u017Eet zp\u011Bt: " + item6.woundId
     );
     accruePermanentImpairment2(other, elapsed2);
+    const offset = minuteOffsets[item6.woundId] ?? 0;
+    requireRule4(int41(offset, 0, 1439), "Neplatn\xE1 minuta hojen\xED jin\xE9 r\xE1ny: " + item6.woundId);
+    if (offset) other.healing.courseMinuteOffset = offset;
+    else delete other.healing.courseMinuteOffset;
     other.healing.nextHealingDay = elapsed2 + 5;
-    resumed.push({ woundId: item6.woundId, confirmedElapsedDays: elapsed2, nextHealingDay: other.healing.nextHealingDay });
+    resumed.push({ woundId: item6.woundId, confirmedElapsedDays: elapsed2, nextHealingDay: other.healing.nextHealingDay, ...offset ? { courseMinuteOffset: offset } : {} });
   }
   return resumed;
 }
-function verifyHistoricalCourse2(evidence3, day2) {
+function verifyHistoricalCourse2(evidence3, day2, offset = 0) {
   requireRule4(
-    int41(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === evidence3.onsetMinute + 1440 * day2 && int41(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
+    int41(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === woundCourseMinute(evidence3.onsetMinute, day2, offset) && int41(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
     "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
   );
 }
-function applyConfirmedInfectionCourse2({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
+function applyConfirmedInfectionCourse2({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
   const s = begin3(state, { round: round7, eventId, daySinceInjury });
   const w = wound3(s, woundId), h = w.healing;
   verifyWoundDay3(s, woundId, daySinceInjury);
   requireRule4(gmConfirmed === true && h?.infected, "Neexistuje aktivn\xED infekce t\xE9to r\xE1ny");
   requireRule4(arcaneFreeRoll || daySinceInjury === h.nextInfectionDay, "Infection Course je splatn\xFD v den " + h.nextInfectionDay);
   if (historicalEvidence) {
-    verifyHistoricalCourse2(historicalEvidence, daySinceInjury);
+    verifyHistoricalCourse2(historicalEvidence, daySinceInjury, h.courseMinuteOffset);
     requireRule4(!arcaneFreeRoll && herbalContext === null, "Historick\xFD Infection Course vy\u017Eaduje p\u016Fvodn\xED \xFAdaje.");
   }
   requireRule4(int41(roll3, 1, 100) && int41(physicianSV, -20, 30), "Neplatn\xFD Infection Roll nebo Physician SV");
@@ -81686,7 +81749,7 @@ function applyConfirmedInfectionCourse2({ state, round: round7, eventId, woundId
         h.nextHealingDay = daySinceInjury + 5;
         resumed.push({ woundId, confirmedElapsedDays: daySinceInjury, nextHealingDay: h.nextHealingDay });
       }
-      resumed.push(...resumeOtherInjuryHealing(s, woundId, otherWoundDays));
+      resumed.push(...resumeOtherInjuryHealing(s, woundId, otherWoundDays, otherWoundMinuteOffsets));
     }
   } else if (result4.active) {
     if (!arcaneFreeRoll) h.nextInfectionDay = daySinceInjury + 1;
@@ -82960,14 +83023,18 @@ function campaignCalendarAgenda2(clock, characters = [], journal = [], inventory
   const deceased = deceasedCalendarActors(characters);
   const aliveOwner = (x) => !deceased.has(x.characterId);
   const all = [], unknown = [], suspended = [];
-  const add = (c, kind2, description, daysOrHours, woundId = null, unit = "days", extra = {}) => {
+  const add = (c, kind2, description, daysOrHours, woundId = null, unit = "days", extra = {}, minuteOffset = 0) => {
     const anchor = getCampaignAnchor2(clock, kind2 === "healing" || kind2 === "infection" || kind2 === "grim" ? "wound" : kind2, c.id, woundId);
     const route = noncombatHealthDestination({ kind: kind2, woundId, ...extra }, c.hmk?.healthState) ? { route: "hazards" } : {};
     if (!anchor) {
       unknown.push({ characterId: c.id, name: c.name, kind: kind2, woundId, description, reason: "Chyb\xED potvrzen\xFD okam\u017Eik za\u010D\xE1tku", ...extra, ...route });
       return;
     }
-    const minute9 = anchor.minute + daysOrHours * (unit === "hours" ? 60 : DAY_MINUTES2);
+    const minute9 = unit === "hours" ? anchor.minute + daysOrHours * 60 : woundCourseMinute(anchor.minute, daysOrHours, minuteOffset);
+    if (minute9 === null) {
+      unknown.push({ characterId: c.id, name: c.name, kind: kind2, woundId, description, reason: "Neplatn\xFD term\xEDn", ...extra, ...route });
+      return;
+    }
     all.push({
       id: KEY3(kind2, c.id, woundId),
       characterId: c.id,
@@ -83184,7 +83251,7 @@ function campaignCalendarAgenda2(clock, characters = [], journal = [], inventory
             "Aktivn\xED infekce bez platn\xE9ho dal\u0161\xEDho Infection Course / HR",
             "Dolo\u017Ete aktu\xE1ln\xED Infection HR a term\xEDn denn\xEDho Course v p\u016Fvodn\xED zdravotn\xED evidenci; \u010Das nelze bezpe\u010Dn\u011B posunout"
           );
-        } else add(c, "infection", "Infection Course (denn\u011B)", h.nextInfectionDay, w.id);
+        } else add(c, "infection", "Infection Course (denn\u011B)", h.nextInfectionDay, w.id, "days", {}, h.courseMinuteOffset);
       }
       if (severeArea || h.treated && h.noMundaneHealing) {
         suspended.push({
@@ -83213,7 +83280,7 @@ function campaignCalendarAgenda2(clock, characters = [], journal = [], inventory
             "O\u0161et\u0159en\xE1 r\xE1na bez dolo\u017Een\xE9ho term\xEDnu Healing Roll / HR",
             "Dolo\u017Ete Healing Rate a p\u011Btiden\xED term\xEDn t\xE9to r\xE1ny; zme\u0161kan\xE9 hody nelze automaticky doplnit"
           );
-        } else add(c, "healing", "Injury Healing Roll", h.nextHealingDay, w.id);
+        } else add(c, "healing", "Injury Healing Roll", h.nextHealingDay, w.id, "days", {}, h.courseMinuteOffset);
       }
     }
   }
@@ -90795,7 +90862,7 @@ function applyConfirmedInjuryHealing4({ state, round: round7, eventId, woundId, 
   if (historicalEvidence !== null) {
     const { dueMinute, recordedAtMinute, woundOnsetMinute, recordedAtDay } = historicalEvidence;
     const timed = [dueMinute, recordedAtMinute, woundOnsetMinute].some((value2) => value2 !== void 0);
-    const overdue = timed ? int43(woundOnsetMinute, 0, 1e9) && int43(dueMinute, 0, 1e9) && dueMinute === woundOnsetMinute + daySinceInjury * 1440 && int43(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int43(recordedAtDay, daySinceInjury + 1, 1e5);
+    const overdue = timed ? int43(woundOnsetMinute, 0, 1e9) && int43(dueMinute, 0, 1e9) && dueMinute === woundCourseMinute(woundOnsetMinute, daySinceInjury, h.courseMinuteOffset) && int43(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int43(recordedAtDay, daySinceInjury + 1, 1e5);
     requireRule5(
       gmConfirmed === true && historicalEvidence.gmConfirmed === true && overdue && historicalEvidence.noBonusConfirmed === true && typeof historicalEvidence.origin === "string" && historicalEvidence.origin.trim().length >= 6 && historicalEvidence.origin.trim().length <= 500,
       "Historick\xFD Healing Roll vy\u017Eaduje dolo\u017Een\xFD p\u016Fvod p\u016Fvodn\xEDho d100, GM potvrzen\xED a aktu\xE1ln\xED den"
@@ -90850,7 +90917,7 @@ function infectionResumptionRequirements2(state, sourceWoundId) {
     label: `${x.location} ${x.severity}${x.level}`
   }));
 }
-function resumeOtherInjuryHealing2(s, woundId, otherWoundDays) {
+function resumeOtherInjuryHealing2(s, woundId, otherWoundDays, minuteOffsets = {}) {
   const required6 = infectionResumptionRequirements2(s, woundId);
   const resumed = [];
   requireRule5(
@@ -90870,25 +90937,29 @@ function resumeOtherInjuryHealing2(s, woundId, otherWoundDays) {
       "Dny od poran\u011Bn\xED jin\xE9 r\xE1ny nemohou b\u011B\u017Eet zp\u011Bt: " + item6.woundId
     );
     accruePermanentImpairment3(other, elapsed2);
+    const offset = minuteOffsets[item6.woundId] ?? 0;
+    requireRule5(int43(offset, 0, 1439), "Neplatn\xE1 minuta hojen\xED jin\xE9 r\xE1ny: " + item6.woundId);
+    if (offset) other.healing.courseMinuteOffset = offset;
+    else delete other.healing.courseMinuteOffset;
     other.healing.nextHealingDay = elapsed2 + 5;
-    resumed.push({ woundId: item6.woundId, confirmedElapsedDays: elapsed2, nextHealingDay: other.healing.nextHealingDay });
+    resumed.push({ woundId: item6.woundId, confirmedElapsedDays: elapsed2, nextHealingDay: other.healing.nextHealingDay, ...offset ? { courseMinuteOffset: offset } : {} });
   }
   return resumed;
 }
-function verifyHistoricalCourse3(evidence3, day2) {
+function verifyHistoricalCourse3(evidence3, day2, offset = 0) {
   requireRule5(
-    int43(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === evidence3.onsetMinute + 1440 * day2 && int43(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
+    int43(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === woundCourseMinute(evidence3.onsetMinute, day2, offset) && int43(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
     "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
   );
 }
-function applyConfirmedInfectionCourse3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
+function applyConfirmedInfectionCourse3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
   const s = begin4(state, { round: round7, eventId, daySinceInjury });
   const w = wound4(s, woundId), h = w.healing;
   verifyWoundDay4(s, woundId, daySinceInjury);
   requireRule5(gmConfirmed === true && h?.infected, "Neexistuje aktivn\xED infekce t\xE9to r\xE1ny");
   requireRule5(arcaneFreeRoll || daySinceInjury === h.nextInfectionDay, "Infection Course je splatn\xFD v den " + h.nextInfectionDay);
   if (historicalEvidence) {
-    verifyHistoricalCourse3(historicalEvidence, daySinceInjury);
+    verifyHistoricalCourse3(historicalEvidence, daySinceInjury, h.courseMinuteOffset);
     requireRule5(!arcaneFreeRoll && herbalContext === null, "Historick\xFD Infection Course vy\u017Eaduje p\u016Fvodn\xED \xFAdaje.");
   }
   requireRule5(int43(roll3, 1, 100) && int43(physicianSV, -20, 30), "Neplatn\xFD Infection Roll nebo Physician SV");
@@ -90931,7 +91002,7 @@ function applyConfirmedInfectionCourse3({ state, round: round7, eventId, woundId
         h.nextHealingDay = daySinceInjury + 5;
         resumed.push({ woundId, confirmedElapsedDays: daySinceInjury, nextHealingDay: h.nextHealingDay });
       }
-      resumed.push(...resumeOtherInjuryHealing2(s, woundId, otherWoundDays));
+      resumed.push(...resumeOtherInjuryHealing2(s, woundId, otherWoundDays, otherWoundMinuteOffsets));
     }
   } else if (result4.active) {
     if (!arcaneFreeRoll) h.nextInfectionDay = daySinceInjury + 1;
@@ -97157,7 +97228,7 @@ function assertCampaignColdShockHistory(before, after) {
   return true;
 }
 
-// src/integration/hmk-campaign-calendar.js?v=94.297
+// src/integration/hmk-campaign-calendar.js?v=94.299
 var DAY_MINUTES3 = 1440;
 var validInt4 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
 var ensure19 = (ok16, msg) => {
@@ -97403,14 +97474,18 @@ function campaignCalendarAgenda3(clock, characters = [], journal = [], inventory
   const deceased = deceasedCalendarActors(characters);
   const aliveOwner = (x) => !deceased.has(x.characterId);
   const all = [], unknown = [], suspended = [];
-  const add = (c, kind2, description, daysOrHours, woundId = null, unit = "days", extra = {}) => {
+  const add = (c, kind2, description, daysOrHours, woundId = null, unit = "days", extra = {}, minuteOffset = 0) => {
     const anchor = getCampaignAnchor3(clock, kind2 === "healing" || kind2 === "infection" || kind2 === "grim" ? "wound" : kind2, c.id, woundId);
     const route = noncombatHealthDestination({ kind: kind2, woundId, ...extra }, c.hmk?.healthState) ? { route: "hazards" } : {};
     if (!anchor) {
       unknown.push({ characterId: c.id, name: c.name, kind: kind2, woundId, description, reason: "Chyb\xED potvrzen\xFD okam\u017Eik za\u010D\xE1tku", ...extra, ...route });
       return;
     }
-    const minute9 = anchor.minute + daysOrHours * (unit === "hours" ? 60 : DAY_MINUTES3);
+    const minute9 = unit === "hours" ? anchor.minute + daysOrHours * 60 : woundCourseMinute(anchor.minute, daysOrHours, minuteOffset);
+    if (minute9 === null) {
+      unknown.push({ characterId: c.id, name: c.name, kind: kind2, woundId, description, reason: "Neplatn\xFD term\xEDn", ...extra, ...route });
+      return;
+    }
     all.push({
       id: KEY4(kind2, c.id, woundId),
       characterId: c.id,
@@ -97627,7 +97702,7 @@ function campaignCalendarAgenda3(clock, characters = [], journal = [], inventory
             "Aktivn\xED infekce bez platn\xE9ho dal\u0161\xEDho Infection Course / HR",
             "Dolo\u017Ete aktu\xE1ln\xED Infection HR a term\xEDn denn\xEDho Course v p\u016Fvodn\xED zdravotn\xED evidenci; \u010Das nelze bezpe\u010Dn\u011B posunout"
           );
-        } else add(c, "infection", "Infection Course (denn\u011B)", h.nextInfectionDay, w.id);
+        } else add(c, "infection", "Infection Course (denn\u011B)", h.nextInfectionDay, w.id, "days", {}, h.courseMinuteOffset);
       }
       if (severeArea || h.treated && h.noMundaneHealing) {
         suspended.push({
@@ -97656,7 +97731,7 @@ function campaignCalendarAgenda3(clock, characters = [], journal = [], inventory
             "O\u0161et\u0159en\xE1 r\xE1na bez dolo\u017Een\xE9ho term\xEDnu Healing Roll / HR",
             "Dolo\u017Ete Healing Rate a p\u011Btiden\xED term\xEDn t\xE9to r\xE1ny; zme\u0161kan\xE9 hody nelze automaticky doplnit"
           );
-        } else add(c, "healing", "Injury Healing Roll", h.nextHealingDay, w.id);
+        } else add(c, "healing", "Injury Healing Roll", h.nextHealingDay, w.id, "days", {}, h.courseMinuteOffset);
       }
     }
   }
@@ -103213,7 +103288,7 @@ function projectChronicleHealth_558({ actorId, state, now = null, campaignId: ca
     const side = { l: "L", left: "L", r: "R", right: "R" }[String(w.side).toLowerCase()];
     const name6 = [w.location || w.loc || "nezn\xE1m\xE1 lokace", side, w.severity && w.level ? w.severity + w.level : null].filter(Boolean).join(" ");
     const woundRow = (...fields2) => ({ ...item4(w.id, ...fields2), woundId: w.id });
-    const area2 = isSevereThermalAreaWound(w);
+    const area2 = isSevereThermalAreaWound2(w);
     const h = w.healing ?? (area2 ? {} : null);
     if (!h) {
       rows2.push(woundRow(
@@ -103830,7 +103905,7 @@ function ArmourArticle({ id: id4 = kernelUUID(), definitionId, ownerId = null, l
 }
 var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
 var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-var APP_VERSION = "94.297";
+var APP_VERSION = "94.299";
 var projectCashScale = 1e6;
 var STORAGE = "hmk-keepers-ledger-v1";
 var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -105555,8 +105630,8 @@ function refreshHistoricalCourseFields(form, term) {
   }
   return { overdue, historical };
 }
-function historicalCourseEvidence(form, values3, clock, origin3, due2) {
-  const dueMinute = origin3 && Number.isSafeInteger(due2) ? origin3.minute + DAY_MINUTES3 * due2 : null;
+function historicalCourseEvidence(form, values3, clock, origin3, due2, offset) {
+  const dueMinute = woundCourseMinute(origin3?.minute, due2, offset);
   if (!form.closest(".hmk-weather-care")) return null;
   if (!clock || dueMinute === null) throw Error("Chyb\xED dolo\u017Een\xFD term\xEDn v Kalend\xE1\u0159i.");
   if (clock.minute === dueMinute && values3.historicalCourse !== "yes") return null;
@@ -105649,7 +105724,7 @@ function refreshCalendarHealingFields(form) {
       const due2 = infection ? care?.nextInfectionDay : mundaneHealingBlocked ? null : care?.nextHealingDay;
       const clock = data.campaignClock;
       const anchor = getCampaignAnchor3(clock, "wound", id4, woundId);
-      const term = anchor && Number.isSafeInteger(due2) ? anchor.minute + DAY_MINUTES3 * due2 : null;
+      const term = woundCourseMinute(anchor?.minute, due2, care?.courseMinuteOffset);
       const toggle = form.elements.namedItem("historicalRoll");
       const course = infection ? refreshHistoricalCourseFields(form, term) : null;
       const overdue = infection ? course.overdue : term !== null && clock.minute > term;
@@ -141871,8 +141946,9 @@ document.addEventListener("submit", (e) => {
       }
     } else if (f.id === "hmk-healing-roll-form") {
       let historicalEvidence = null;
-      const due2 = medicalState.wounds.find((x) => x.id === woundId)?.healing?.nextHealingDay;
-      const dueMinute = origin3 && Number.isSafeInteger(due2) ? origin3.minute + DAY_MINUTES3 * due2 : null;
+      const care = medicalState.wounds.find((x) => x.id === woundId)?.healing;
+      const due2 = care?.nextHealingDay;
+      const dueMinute = woundCourseMinute(origin3?.minute, due2, care?.courseMinuteOffset);
       if (v.historicalRoll === "yes") {
         const source4 = String(v.historicalSource ?? "").trim();
         const overdue = environmentalCare ? dueMinute !== null && clock.minute > dueMinute : args.daySinceInjury > due2;
@@ -141901,8 +141977,10 @@ document.addEventListener("submit", (e) => {
         gmConfirmed: true
       });
     } else {
-      const due2 = medicalState.wounds.find((w) => w.id === woundId)?.healing?.nextInfectionDay;
-      const historicalEvidence = historicalCourseEvidence(f, v, clock, origin3, due2);
+      const care = medicalState.wounds.find((w) => w.id === woundId)?.healing;
+      const due2 = care?.nextInfectionDay;
+      const historicalEvidence = historicalCourseEvidence(f, v, clock, origin3, due2, care?.courseMinuteOffset);
+      const otherWoundMinuteOffsets = {};
       if (historicalEvidence) args.daySinceInjury = due2;
       const otherWoundDays = Object.fromEntries([...form.entries()].filter(([k]) => k.startsWith("resumeDay:") && k.slice(10)).map(([k, val2]) => [k.slice(10), val2 === "" ? null : Number(val2)]));
       if (data.campaignClock) for (const other of persistentStateOf(c).wounds) {
@@ -141911,8 +141989,9 @@ document.addEventListener("submit", (e) => {
         const n = historicalEvidence && otherAnchor ? Math.floor((historicalEvidence.dueMinute - otherAnchor.minute) / DAY_MINUTES3) : elapsedCalendarDays(clock, "wound", c.id, other.id);
         if (n === null) throw Error("Kalend\xE1\u0159: p\u0159ed Infection Course ukotv\u011Bte tak\xE9 r\xE1nu " + other.id);
         otherWoundDays[other.id] = n;
+        otherWoundMinuteOffsets[other.id] = (historicalEvidence?.dueMinute ?? clock.minute) - otherAnchor.minute - n * DAY_MINUTES3;
       }
-      t = applyConfirmedInfectionCourse2({ ...args, endurance: Number(v.endurance), will: Number(v.will), roll: Number(v.roll), physicianSV: Number(v.physicianSV), otherWoundDays, herbalContext: historicalEvidence ? null : herbalContext, historicalEvidence });
+      t = applyConfirmedInfectionCourse2({ ...args, endurance: Number(v.endurance), will: Number(v.will), roll: Number(v.roll), physicianSV: Number(v.physicianSV), otherWoundDays, otherWoundMinuteOffsets, herbalContext: historicalEvidence ? null : herbalContext, historicalEvidence });
     }
     if (environmentalCare && directTreatmentFinish && !infectionAmputation) {
       const optionalCareInteger = (name6) => {
@@ -141976,6 +142055,7 @@ document.addEventListener("submit", (e) => {
         for (const entry5 of t.resumedInjuries) {
           const resumed = patient.hmk.healthState.wounds.find((w) => w.id === entry5.woundId);
           resumed.healing.nextHealingDay = entry5.nextHealingDay;
+          delete resumed.healing.courseMinuteOffset;
         }
       }
       advancedTreatmentClock = advanceCampaignCalendar(clock, {
@@ -143374,7 +143454,7 @@ function gmWoundObligationSummary(c, w) {
     const healingPaused = !blockedHealing && !h.infected && state.wounds.some((x) => x.healing?.infected);
     if (healingPaused) details.push("Healing \u010Dek\xE1 na konec infekce");
     else if (anchor && Number.isInteger(next) && (h.infected || !blockedHealing))
-      details.push((h.infected ? "Dal\u0161\xED Infection Course" : "Dal\u0161\xED Healing Roll") + " \xB7 " + displayCampaignMinute2(anchor.minute + next * DAY_MINUTES3));
+      details.push((h.infected ? "Dal\u0161\xED Infection Course" : "Dal\u0161\xED Healing Roll") + " \xB7 " + displayCampaignMinute2(woundCourseMinute(anchor.minute, next, h.courseMinuteOffset)));
     if (!blockedHealing) details.push("Datum zhojen\xED ur\u010D\xED dal\u0161\xED hody");
   }
   const history = clock?.concurrentProcedures || [];

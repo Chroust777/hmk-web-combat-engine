@@ -23,7 +23,7 @@ import {JEWELLERY_D_PER_OZ,GEM_D,jewelcraftWork994} from './src/integration/hmk-
 import {READING_CONDITION_RULES,readingCondition,readingSource,externalReadingSource,resolveReading,readingStars,readingComprehension,settleReading,settleReflection,readingRows,readingStages,readingCanStart,previousReadingAttempt,knownReadingInsights,validateReadingJournal,assertReadingAppendOnly} from './src/integration/hmk-script-reading.js?v=94.225';
 import {copySource,resolveScriptCopy,copyStars,copySettlement,copyRecords,findCopyStages,copyRetryAllowed,validateScriptCopies,assertScriptCopiesAppendOnly} from './src/integration/hmk-script-copy.js?v=94.006';
 import {WRITING_LANGUAGES,writingScripts,WRITING_PAGES,writingPageSpread,writingVariation,writingPlannedMinutes,writingIsText,validWritingPlan,writingFixedSubject,writingRollSkills,rewriteBaseline,rewriteAllowed,resolveAuthoredScribing} from './src/integration/hmk-scribing-work.js?v=94.006';
-import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay} from './src/rules/healing.js?v=94.273';
+import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay,woundCourseMinute} from './src/rules/healing.js?v=94.299';
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js?v=94.256';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
@@ -236,7 +236,7 @@ import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGr
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.292';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.299';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.297';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.299';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.297';
+const APP_VERSION='94.299';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1755,8 +1755,8 @@ function refreshHistoricalCourseFields(form,term){
  }
  return {overdue,historical};
 }
-function historicalCourseEvidence(form,values,clock,origin,due){
- const dueMinute=origin&&Number.isSafeInteger(due)?origin.minute+DAY_MINUTES*due:null;
+function historicalCourseEvidence(form,values,clock,origin,due,offset){
+ const dueMinute=woundCourseMinute(origin?.minute,due,offset);
  if(!form.closest('.hmk-weather-care'))return null;
  if(!clock||dueMinute===null)throw Error('Chybí doložený termín v Kalendáři.');
  if(clock.minute===dueMinute&&values.historicalCourse!=='yes')return null;
@@ -1842,7 +1842,7 @@ function refreshCalendarHealingFields(form){
    const due=infection?care?.nextInfectionDay:mundaneHealingBlocked?null:care?.nextHealingDay;
    const clock=data.campaignClock;
    const anchor=getCampaignAnchor(clock,'wound',id,woundId);
-   const term=anchor&&Number.isSafeInteger(due)?anchor.minute+DAY_MINUTES*due:null;
+   const term=woundCourseMinute(anchor?.minute,due,care?.courseMinuteOffset);
    const toggle=form.elements.namedItem('historicalRoll');
    const course=infection?refreshHistoricalCourseFields(form,term):null;
    const overdue=infection?course.overdue:term!==null&&clock.minute>term;
@@ -30026,8 +30026,9 @@ document.addEventListener('submit',e=>{
   }
   else if(f.id==='hmk-healing-roll-form'){
    let historicalEvidence=null;
-   const due=medicalState.wounds.find(x=>x.id===woundId)?.healing?.nextHealingDay;
-   const dueMinute=origin&&Number.isSafeInteger(due)?origin.minute+DAY_MINUTES*due:null;
+   const care=medicalState.wounds.find(x=>x.id===woundId)?.healing;
+   const due=care?.nextHealingDay;
+   const dueMinute=woundCourseMinute(origin?.minute,due,care?.courseMinuteOffset);
    if(v.historicalRoll==='yes'){
     const source=String(v.historicalSource??'').trim();
     const overdue=environmentalCare?dueMinute!==null&&clock.minute>dueMinute:args.daySinceInjury>due;
@@ -30046,8 +30047,10 @@ document.addEventListener('submit',e=>{
     gmConfirmed:true});
   }
   else {
-   const due=medicalState.wounds.find(w=>w.id===woundId)?.healing?.nextInfectionDay;
-   const historicalEvidence=historicalCourseEvidence(f,v,clock,origin,due);
+   const care=medicalState.wounds.find(w=>w.id===woundId)?.healing;
+   const due=care?.nextInfectionDay;
+   const historicalEvidence=historicalCourseEvidence(f,v,clock,origin,due,care?.courseMinuteOffset);
+   const otherWoundMinuteOffsets={};
    if(historicalEvidence)args.daySinceInjury=due;
    const otherWoundDays=Object.fromEntries([...form.entries()].filter(([k])=>k.startsWith('resumeDay:')&&k.slice(10)).map(([k,val])=>[k.slice(10),val===''?null:Number(val)]));
    if(data.campaignClock)for(const other of persistentStateOf(c).wounds){if(other.id===woundId||other.healed||!other.healing?.treated||other.healing?.noMundaneHealing)continue;
@@ -30057,8 +30060,9 @@ document.addEventListener('submit',e=>{
      elapsedCalendarDays(clock,'wound',c.id,other.id);
     if(n===null)throw Error('Kalendář: před Infection Course ukotvěte také ránu '+other.id);
     otherWoundDays[other.id]=n;
+    otherWoundMinuteOffsets[other.id]=(historicalEvidence?.dueMinute??clock.minute)-otherAnchor.minute-n*DAY_MINUTES;
    }
-   t=applyConfirmedInfectionCourse({...args,endurance:Number(v.endurance),will:Number(v.will),roll:Number(v.roll),physicianSV:Number(v.physicianSV),otherWoundDays,herbalContext:historicalEvidence?null:herbalContext,historicalEvidence});}
+   t=applyConfirmedInfectionCourse({...args,endurance:Number(v.endurance),will:Number(v.will),roll:Number(v.roll),physicianSV:Number(v.physicianSV),otherWoundDays,otherWoundMinuteOffsets,herbalContext:historicalEvidence?null:herbalContext,historicalEvidence});}
   // HMK 178: an unperformed Treatment blocks the calendar at the injury's
   // minute. If its procedure time is still ahead, resolve that one obligation
   // and the exact elapsed time as ONE transaction. Project only the closure of
@@ -30112,6 +30116,7 @@ document.addEventListener('submit',e=>{
     for(const entry of t.resumedInjuries){
      const resumed=patient.hmk.healthState.wounds.find(w=>w.id===entry.woundId);
      resumed.healing.nextHealingDay=entry.nextHealingDay;
+     delete resumed.healing.courseMinuteOffset;
     }
    }
    advancedTreatmentClock=advanceCampaignCalendar(clock,{
@@ -30847,7 +30852,7 @@ function gmWoundObligationSummary(c,w){
   const healingPaused=!blockedHealing&&!h.infected&&state.wounds.some(x=>x.healing?.infected);
   if(healingPaused)details.push('Healing čeká na konec infekce');
   else if(anchor&&Number.isInteger(next)&&(h.infected||!blockedHealing))
-   details.push((h.infected?'Další Infection Course':'Další Healing Roll')+' · '+displayCampaignMinute(anchor.minute+next*DAY_MINUTES));
+   details.push((h.infected?'Další Infection Course':'Další Healing Roll')+' · '+displayCampaignMinute(woundCourseMinute(anchor.minute,next,h.courseMinuteOffset)));
   if(!blockedHealing)details.push('Datum zhojení určí další hody');
  }
  const history=(clock?.concurrentProcedures||[]);
