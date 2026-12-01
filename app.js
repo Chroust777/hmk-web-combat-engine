@@ -246,7 +246,7 @@ import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from '.
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
-import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.262';
+import {episodeWeatherAftercareId} from './src/integration/hmk-calendar-automatic-followups.js?v=94.296';
 import {mandatoryCalendarWindow,groupConcurrentObligations} from './src/integration/hmk-calendar-chronology.js';
 import {calendarMemberIds,removeCalendarSafely,recoverCalendarEvidence,validateCalendarEvidenceArchives,assertCalendarEvidenceAppendOnly,assertCompatibleLiveEffectTimeAxis} from './src/integration/hmk-calendar-campaign-lifecycle.js';
 import {CALENDAR_DICE_FIELDS,verifiedCalendarDiceWitness,annotateNewCalendarRolls} from './src/integration/hmk-calendar-dice-evidence.js';
@@ -262,7 +262,7 @@ import {planHMKGroupWatch} from './src/integration/hmk-group-travel.js?v=94.145'
 import {trekPartyModes,trekPersonHealthSnapshot,trekTravelOperatorEligibility} from './src/integration/hmk-trekking-party-modes.js?v=94.158';
 import {trekRegisteredAnimalHealth,assertTrekAnimalCanMove,resolveTrekAnimalReadiness93815,assertNoActiveBestiaryTravelConflict93815} from './src/integration/hmk-trekking-animal-health.js';
 import {eligibleRestingAnimals,planAnimalRest} from './src/integration/hmk-trekking-animal-rest.js';
-import {ANIMAL_AREA_AV,weatherAnimalCandidates,prepareAnimalTrekkingWeather,validateAnimalWeatherJournal} from './src/integration/hmk-trekking-animal-weather.js?v=94.160';
+import {ANIMAL_AREA_AV,ANIMAL_EPISODE_WEATHER,weatherAnimalCandidates,prepareAnimalTrekkingWeather,validateAnimalWeatherJournal} from './src/integration/hmk-trekking-animal-weather.js?v=94.296';
 import {assertGMOnlyCampaignTime} from './src/integration/hmk-gm-clock-authority.js';
 import {trekSeasonFromMonth,trekWeatherDay,trekWeatherWatch,trekWeatherReference,trekAvailableTerrain,trekMovementTableRow,trekBearingRequirement,trekMovement,trekWatchMovement,trekHazards,trekEncounterCheck,adjustedTrekkingMovement,validateTrekkingJournalEvidence,assertTrekDailyWeatherAppendOnly} from './src/integration/hmk-trekking-routine.js?v=94.145';
 import {createPCShelteredStay,pcShelteredStayAt,validatePCShelteredStayJournal,assertPCShelteredStayAppendOnly} from './src/integration/hmk-pc-sheltered-stay-93730.js';
@@ -291,7 +291,7 @@ import {WEATHER_SHIFT_FORMAT,latestWeatherShift,createWeatherShift,validateWeath
 import {runningTravelForWeatherChange,splitRunningTravelOnWeatherChange} from './src/integration/hmk-trekking-weather-travel-split.js';
 import {latestTrekDayPlan,validateTrekDayHistory,assertTrekDayAppendOnly} from './src/integration/hmk-trekking-day-planner.js';
 import {trekkingSkillLinkForNewProof,validateTrekLinkedEvidence,TREK_TEST_SKILLS,trekkingModeHardLimit} from './src/integration/hmk-trekking-handoff.js';
-import {certifyTrekkingWeatherRoll,weatherRollEvidence} from './src/integration/hmk-trekking-weather-roll.js?v=94.160';
+import {certifyTrekkingWeatherRoll,weatherRollEvidence,evaluateTrekkingWeatherRoll} from './src/integration/hmk-trekking-weather-roll.js?v=94.160';
 import {assessTrekkingReadiness} from './src/integration/hmk-trekking-readiness.js';
 import {eligibleTrekOrientationReuse,mayReuseTrekMovement} from './src/integration/hmk-trekking-orienteering-continuation.js';
 import {previewTrekCorrection,createTrekCorrection,latestTrekCorrection,effectiveTrekSource} from './src/integration/hmk-trekking-correction.js';
@@ -361,7 +361,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.276';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.296';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.295';
+const APP_VERSION='94.296';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -3867,6 +3867,9 @@ function timeEpisodePageHTML(clock,participants){
  <label class="hc-episode-latitude">Šířkové pásmo <select name="latitudeBand"><option value="mid">Střední</option><option value="high">Vysoká</option><option value="polar">Polární</option><option value="low">Nízká</option></select></label>
  <div hidden aria-hidden="true"><input name="lightPeriod" value="day"><input name="lightCalculation" value="latitude"><input name="daylightSeason" value="spring"><input name="sunriseMinute" value="360"><input name="twilightMinutes" value="60"></div>
   <label class="hc-check hc-episode-weather-cover"><input name="weatherSafeShelter" type="checkbox"> Bezpečný klimatický úkryt po celý interval</label>
+ <label class="hc-check" data-episode-animal-weather><input name="animalWeatherAftercare" type="checkbox">
+ GM · vyhodnotit Cold/Heat Hazard také pro zvířata po skončení intervalu
+ ${episodeRuleHelp('Cold/Heat Hazard zvířat','Volitelné použití postupu pro postavy podle HMK 149 a 185. Po uložení intervalu se kontrola otevře v Kalendáři pro registrovaná zvířata v nebezpečném počasí. GM určuje jejich Endurance EML.')}</label>
  <label data-episode-legacy-weather-picker>Potvrzené počasí oblasti<select name="weatherSource"><option value="local">Vlastní oblast / nové počasí GM</option>${areas.map(a=>option(a.id,a.name+' · denní počasí potvrzeno')).join('')}</select></label>
  <label>Název oblasti / trasy<input name="area" maxlength="90" placeholder="Např. Lesní cesta"></label>
  <label data-episode-weather-topography>Krajina / reliéf<select name="topography">${[['flat','Rovina'],['rough','Kopce'],['mountain','Hory']].map(([v,l])=>option(v,l)).join('')}</select></label>
@@ -18364,6 +18367,39 @@ function hskMainNoncombatCourseHTML(actor,clock,state,kind){
  <button type="submit">${historical?'Zapsat původní':'Dokončit jediný'} ${heading} Course</button>
  <output role="status" aria-live="polite"></output></form></section>`;
 }
+function hskAnimalWeatherForms(actorId){
+ const clock=data.campaignClock;
+ return weatherAnimalCandidates({journal:data.journal,characters:data.characters,clock})
+  .filter(x=>x.source.episodeId&&x.animal.id===actorId).map(({source,kind,areaAV})=>{
+   const cold=kind==='cold',sides=cold?(source.calendarTrekProof.weatherWatch.continuous?10:6):4;
+   const die=(name,max)=>`<div class="hsk-exposure-roll-row"><label>${name==='hazardRoll'?'Weather Hazard':'Endurance (Survival) d100'}
+    <input name="${name}" type="number" min="1" max="${max}" step="1" required data-hmk-no-generator="yes"></label>
+    <button class="primary" type="button" data-animal-weather-die="${name}">⚄ d${max}</button>
+    <button class="primary" type="button" data-animal-weather-insert="${name}" disabled>Vložit hodnotu</button></div>`;
+   return `<details class="hsk-exposure-card" open><summary>${cold?'Cold':'Heat'} Hazard zvířete · ${esc(displayCampaignMinute(source.campaignMinute))}</summary>
+    <form data-trek-animal-weather><input type="hidden" name="sourceId" value="${esc(source.id)}">
+    <input type="hidden" name="animalId" value="${esc(actorId)}"><input type="hidden" name="kind" value="${kind}">
+    <p>Area AV plemene ${areaAV} · GM používá postup podle HMK 149, 185 a 355.</p>
+    ${source.campaignMinute<clock.minute?'<p>Původní interval skončil dříve. Expozice se zapíše k aktuální minutě kampaně.</p>':''}
+    ${cold?`<label>Ochrana z doložené výstroje (AV)<input name="gearAV" type="number" min="0" max="2" value="0" required></label>
+     <label>Ochrana úkrytu<select name="shelterAV"><option value="0">Bez úkrytu</option><option value="2">Stan · AV 2</option><option value="3">Mělká jeskyně · AV 3</option></select></label>
+     <label>Síla ohně (FS)<input name="fireFS" type="number" min="0" max="20" value="0" required></label>`:
+     '<label>Původ z horkého klimatu<select name="nativeHot"><option value="no">Ne</option><option value="yes">Ano</option></select></label>'}
+    ${die('hazardRoll',sides)}
+    <p data-animal-weather-result role="status"></p>
+    <fieldset data-animal-weather-endurance hidden disabled><legend>Expozice · doložte Endurance (Survival)</legend>
+     <label>Endurance EML určené GM<input name="endEML" type="number" min="1" max="200" required></label>
+     ${die('endD100',100)}
+     ${cold?'<label>Podmínky chladu<select name="coldCondition"><option value="dry">Sucho</option><option value="damp">Vlhko</option></select></label>':''}
+     <div data-animal-weather-skin hidden><label>Rozhodnutí GM o ${cold?'omrzlinách':'spálení'} zvířete
+      <input name="skinAdjudication" minlength="6" maxlength="500" required disabled>
+      <small>Zapište závěr posouzení kůže. Aplikace z tohoto zápisu nevytváří anatomickou ránu.</small></label></div>
+    </fieldset>
+    <label><input name="gmConfirmed" value="yes" type="checkbox" required> GM potvrzuje podmínky a použití postupu</label>
+    <button class="primary" type="submit" disabled>Potvrdit Weather Hazard</button>
+    <output role="status"></output></form></details>`;
+  }).join('');
+}
 let hskWeatherHealthLastReceipt=null;
 function hskWeatherHealthConsequences(actorId,{stable=false}={}){
  const entries=data.journal.filter(x=>x.characterId===actorId);
@@ -18373,7 +18409,9 @@ function hskWeatherHealthConsequences(actorId,{stable=false}={}){
   hskWeatherTraumaCourseForm(actorId,{future:true});
  const weatherShock=hskWeatherShockFollowup(actorId);
  const parallel=hskParallelColdHealthPanel(actorId);
- if(stable)return success+parallel+hskWeatherBleedingCarePanel(actorId)+weatherShock+hskWeatherTraumaCourseForm(actorId)+hskWeatherInjuryMandatory(actorId);
+ if(stable)return success+(persistentStateOf(character(actorId)).shock==='KIA'?'':hskAnimalWeatherForms(actorId)+
+  hskTrekkingWeatherTreatmentForms(actorId)+hskTrekkingWeatherCourseForms(actorId)+parallel+
+  hskWeatherBleedingCarePanel(actorId)+weatherShock+hskWeatherTraumaCourseForm(actorId)+hskWeatherInjuryMandatory(actorId));
  const patient=character(actorId),health=patient&&persistentStateOf(patient);
  if(health?.shock==='KIA')return success;
  // Exposure from the same journey can be due before an independent trauma
@@ -20723,14 +20761,19 @@ document.addEventListener('submit',event=>{
   openNextNoncombatHealthTerm(actor);
  }catch(e){if(out)out.textContent='Kožní poranění nebylo zapsáno: '+e.message;}
 },true);
+function weatherCourseOnsetReceipt(sourceId){
+ return data.journal.find(x=>x.skillTestProof?.type==='skill-weather-onset'&&x.skillTestProof.sourceId===sourceId||
+  x.calendarTrekAnimalWeatherProof?.medicalSourceId===sourceId&&!!x.calendarTrekAnimalWeatherProof.report);
+}
 document.addEventListener('submit',event=>{
  const form=event.target;if(!form?.matches?.('[data-skill-weather-treatment]'))return;
  event.preventDefault();event.stopImmediatePropagation();const out=form.querySelector('output');
  try{
   const sourceId=form.elements.namedItem('sourceId').value;
-  const onset=data.journal.find(x=>x.skillTestProof?.type==='skill-weather-onset'&&x.skillTestProof.sourceId===sourceId);
+  const onset=weatherCourseOnsetReceipt(sourceId);
   const actor=character(onset?.characterId),clock=data.campaignClock;
-  if(!actor||!clock||onset.skillTestProof.actorId!==actor.id||
+  if(!actor||!clock||(onset.skillTestProof??onset.calendarTrekAnimalWeatherProof).actorId!==actor.id||
+   (isStableAnimalProfile93813(actor)&&currentMedicalPatient952(form)!==actor)||
     onset.calendarCampaignId!==campaignKey(clock)||combatInitiativeSequence)
    throw Error('Léčba vyžaduje ověřený vznik expozice a aktivní herní kalendář mimo Initiative');
   const orig=persistentStateOf(actor),h=orig.environmentalHazards?.find(x=>x.sourceId===sourceId&&x.active);
@@ -20760,9 +20803,14 @@ document.addEventListener('submit',event=>{
      '. Původní Course se již neprovádí; nový d100 zatím nebyl hozen.',
     skillTestProof:{type:'skill-weather-treatment-start',sourceId,actorId:actor.id,
      report:outcome.report,
-     ...(onset.skillTestProof.episodeId?{episodeId:onset.skillTestProof.episodeId,
+     ...(onset.skillTestProof?.episodeId?{episodeId:onset.skillTestProof.episodeId,
       originalSkillProofId:onset.skillTestProof.originalSkillProofId}:{})}});
   }))throw Error('Zahájení léčby nebylo uloženo');
+  if(isStableAnimalProfile93813(actor)){
+   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(clock),
+    message:outcome.report.treatment+' zahájeno · kontrola po '+outcome.report.intervalMinutes+' minutách.'};
+   openNextNoncombatHealthTerm(actor);return;
+  }
   form.closest('details')?.replaceWith(Object.assign(document.createElement('p'),{
    textContent:'Léčba zahájena. Kalendář vypočetl nový povinný Healing termín.'}));
  }catch(e){if(out)out.textContent='Warming/Compress nebylo uloženo: '+e.message;}
@@ -20775,9 +20823,9 @@ document.addEventListener('submit',event=>{
   // Travel aftercare uses a stable medical source ID, not the journal-row
   // ID of the original Endurance roll. Locate the committed Onset certificate
   // first; legacy watch-scoped sources remain valid by the same certificate.
-  const onset=data.journal.find(x=>x.skillTestProof?.type==='skill-weather-onset'&&
-   x.skillTestProof.sourceId===sourceId),actor=character(onset?.characterId);
-  if(!actor||onset.skillTestProof.actorId!==actor.id)
+  const onset=weatherCourseOnsetReceipt(sourceId),actor=character(onset?.characterId);
+  if(!actor||(onset.skillTestProof??onset.calendarTrekAnimalWeatherProof).actorId!==actor.id||
+   (isStableAnimalProfile93813(actor)&&currentMedicalPatient952(form)!==actor))
    throw Error('Chybí ověřený původ expozice');
   if(combatActorLocked93725(actor.id))throw Error('Combat State účastníka boje nelze obejít');
   const clock=data.campaignClock;
@@ -20823,7 +20871,7 @@ document.addEventListener('submit',event=>{
      ' · Shock '+outcome.report.shock+(historical?' · původní termín '+displayCampaignMinute(due.minute)+' · zdroj '+source:''),
     createdAt:stamp(),skillTestProof:{type:'skill-weather-course',sourceId,
       actorId:actor.id,report:outcome.report,...(historical?{historicalEvidence}:{}),
-      ...(onset.skillTestProof.episodeId?{episodeId:onset.skillTestProof.episodeId,
+      ...(onset.skillTestProof?.episodeId?{episodeId:onset.skillTestProof.episodeId,
        originalSkillProofId:onset.skillTestProof.originalSkillProofId}: {})}});
   }))throw Error('Course/Healing nelze uložit');
   const {sl,hr,defeated}=outcome.report;
@@ -23624,44 +23672,104 @@ document.addEventListener('click',e=>{
 },true);
 // Animal recovery shares the EXACT existing calendar/rest/Combat State authority.
 // It is a GM-confirmed analogy for species, never a background hourly healer.
+function animalWeatherFormInput(form){
+ const element=name=>form.elements.namedItem(name);
+ const actor=character(element('animalId')?.value);
+ const source=weatherAnimalCandidates({journal:data.journal,characters:actor?[actor]:[],clock:data.campaignClock})
+  .find(x=>x.source.id===element('sourceId')?.value)?.source;
+ if(!source)throw Error('Chybí otevřená kontrola z cestovního intervalu.');
+ const kind=source.calendarTrekProof.weatherWatch.hazard;
+ const number=name=>element(name)?.valueAsNumber;
+ const origin=name=>element(name).dataset.animalWeatherAuto===element(name).value?'cryptographic-software-die':'manual';
+ const risk={kind,areaAV:ANIMAL_AREA_AV[actor.hmk.verifiedMountedBreed],roll:number('hazardRoll'),origin:origin('hazardRoll'),
+  ...(kind==='cold'?{gearAV:number('gearAV'),shelterAV:Number(element('shelterAV')?.value||0),fireFS:number('fireFS'),
+   continuousSleet:source.calendarTrekProof.weatherWatch.continuous===true&&!Number(element('shelterAV')?.value||0)}:
+   {resting:false,shadedRest:false,nativeHotClimate:element('nativeHot')?.value==='yes'})};
+ return {actor,source,kind,risk,origin};
+}
+function syncAnimalWeatherForm(form){
+ let hazard;
+ try{hazard=evaluateTrekkingWeatherRoll(animalWeatherFormInput(form).risk);}catch{}
+ const element=name=>form.elements.namedItem(name);
+ const rolls=form.querySelector('[data-animal-weather-endurance]');
+ const hazardAccepted=!!hazard&&element('hazardRoll').dataset.animalWeatherAccepted===element('hazardRoll').value;
+ const exposed=hazardAccepted&&hazard.exposed;
+ rolls.hidden=rolls.disabled=!exposed;
+ form.querySelector('[data-animal-weather-result]').textContent=!hazardAccepted?'':
+  'd'+hazard.sides+' '+hazard.roll+' · účinné AV '+hazard.av+' · '+(exposed?'expozice':'bez expozice');
+ const endAccepted=exposed&&element('endD100').dataset.animalWeatherAccepted===element('endD100').value;
+ const critical=endAccepted&&element('endEML').value&&element('endD100').value&&
+  element('endEML').validity.valid&&element('endD100').validity.valid&&
+  successLevel(element('endD100').valueAsNumber,element('endEML').valueAsNumber)===SL.CF;
+ const note=element('skinAdjudication');
+ note.disabled=note.closest('[data-animal-weather-skin]').hidden=!critical;
+ for(const button of form.querySelectorAll('[data-animal-weather-insert]')){
+  const name=button.dataset.animalWeatherInsert,field=element(name);
+  const accepted=name==='hazardRoll'?hazardAccepted:endAccepted;
+  button.textContent=accepted?'Hod potvrzen':'Vložit hodnotu';
+  button.disabled=accepted||!field.value||!field.validity.valid||(name==='hazardRoll'?!hazard:!exposed);
+ }
+ form.querySelector('button[type="submit"]').disabled=!hazardAccepted||(exposed&&!endAccepted)||
+  !form.checkValidity()||(critical&&note.value.trim().length<6);
+}
 document.addEventListener('click',e=>{
- const button=e.target.closest?.('button[data-animal-weather-die]');if(!button)return;
- e.preventDefault();const form=button.closest('form'),which=button.dataset.animalWeatherDie;
- const f=form?.elements.namedItem(which);if(!f)return;
- const source=data.journal.find(j=>j.id===form.elements.namedItem('sourceId').value);
- const isCold=form.elements.namedItem('kind').value==='cold';
- const sides=which==='endD100'?100:isCold?(source?.calendarTrekProof?.weatherWatch?.continuous&&source.calendarTrekProof.weatherWatch.precipitation==='sleet'?10:6):form.elements.namedItem('nativeHot')?.value==='yes'?6:4;
- const n=secureHMKDie(sides);f.value=String(n);f.dataset.animalWeatherAuto=String(n);button.textContent='⚄ d'+sides+' = '+n;
+ const button=e.target.closest?.('button[data-animal-weather-die],button[data-animal-weather-insert]');
+ if(!button||button.disabled)return;
+ e.preventDefault();
+ const form=button.closest('form');
+ const name=button.dataset.animalWeatherDie||button.dataset.animalWeatherInsert,field=form.elements.namedItem(name);
+ if(button.hasAttribute('data-animal-weather-insert'))field.dataset.animalWeatherAccepted=field.value;
+ else{
+  const n=secureHMKDie(Number(field.max));
+  delete field.dataset.animalWeatherAccepted;
+  if(name==='hazardRoll')delete form.elements.namedItem('endD100').dataset.animalWeatherAccepted;
+  field.value=String(n);field.dataset.animalWeatherAuto=String(n);button.textContent='⚄ d'+field.max+' = '+n;
+ }
+ syncAnimalWeatherForm(form);
+ if(name==='hazardRoll'&&button.hasAttribute('data-animal-weather-insert'))
+  (form.querySelector('[data-animal-weather-endurance]:not([hidden]) input')||form.elements.namedItem('gmConfirmed')).focus();
 },true);
 document.addEventListener('input',e=>{
- const t=e.target;if(t.matches?.('form[data-trek-animal-weather] input[name="hazardRoll"],form[data-trek-animal-weather] input[name="endD100"]'))delete t.dataset.animalWeatherAuto;
-},true);
-document.addEventListener('change',e=>{
- const f=e.target.closest?.('form[data-trek-animal-weather]');if(!f||e.target.name!=='nativeHot')return;
- const d=f.elements.namedItem('hazardRoll');d.value='';delete d.dataset.animalWeatherAuto;d.max=f.elements.namedItem('nativeHot').value==='yes'?'6':'4';
- f.querySelector('[data-animal-weather-die="hazardRoll"]').textContent='⚄ Hazard d'+d.max;
+ const t=e.target,form=t.closest?.('form[data-trek-animal-weather]');if(!form)return;
+ const generator=form.querySelector('[data-animal-weather-die="'+t.name+'"]');
+ if(generator){delete t.dataset.animalWeatherAuto;delete t.dataset.animalWeatherAccepted;generator.textContent='⚄ d'+t.max;}
+ if(['hazardRoll','nativeHot','shelterAV','gearAV','fireFS'].includes(t.name)){
+  delete form.elements.namedItem('hazardRoll').dataset.animalWeatherAccepted;
+  delete form.elements.namedItem('endD100').dataset.animalWeatherAccepted;
+ }
+ if(t.name==='nativeHot'||t.name==='shelterAV'){
+  const die=form.elements.namedItem('hazardRoll');
+  let sides;
+  if(t.name==='nativeHot')sides=t.value==='yes'?6:4;
+  else try{sides=animalWeatherFormInput(form).risk.continuousSleet?10:6;}catch{return;}
+  if(Number(die.max)!==sides){
+   die.value='';delete die.dataset.animalWeatherAuto;die.max=String(sides);
+   form.querySelector('[data-animal-weather-die="hazardRoll"]').textContent='⚄ d'+die.max;
+  }
+ }
+ syncAnimalWeatherForm(form);
 },true);
 document.addEventListener('submit',e=>{
  const form=e.target;if(!form?.matches?.('[data-trek-animal-weather]'))return;
  e.preventDefault();e.stopImmediatePropagation();const out=form.querySelector('output');
  try{
-  if(!data.campaignClock||combatInitiativeSequence||view!=='calendar')throw Error('Weather Hazard zvířete vyžaduje aktivní kalendář mimo boj.');
-  const f=new FormData(form),source=data.journal.find(j=>j.id===f.get('sourceId')),
-   actor=character(String(f.get('animalId')||'')),kind=String(f.get('kind')||'');
-  if(!actor||!(data.campaignClock.characterIds??[]).includes(actor.id))throw Error('Zvíře není součástí aktivní kampaně.');
-  const continuous=kind==='cold'&&source?.calendarTrekProof?.weatherWatch?.precipitation==='sleet'&&source.calendarTrekProof.weatherWatch.continuous===true;
-  const risk={kind,areaAV:ANIMAL_AREA_AV[actor.hmk?.verifiedMountedBreed],roll:Number(f.get('hazardRoll')),
-   ...(kind==='cold'?alchemyColdModifiers(actor):{}),
-   origin:form.elements.namedItem('hazardRoll').dataset.animalWeatherAuto===String(f.get('hazardRoll'))?'cryptographic-software-die':'manual',...(kind==='cold'?{gearAV:Number(f.get('gearAV')),shelterAV:Number(f.get('shelterAV')),
-    fireFS:Number(f.get('fireFS')),continuousSleet:continuous}:{resting:false,shadedRest:false,nativeHotClimate:f.get('nativeHot')==='yes'})};
+  const {actor,source,kind,risk,origin}=animalWeatherFormInput(form);
+  if(!data.campaignClock||combatInitiativeSequence||!stableMedicalContext952(actor))
+   throw Error('Otevřete kontrolu na zdravotní kartě zvířete v aktivní kampani.');
+  syncAnimalWeatherForm(form);
+  if(form.querySelector('button[type="submit"]').disabled)throw Error('Nejprve potvrďte zadané hody a podmínky.');
+  const f=new FormData(form),hazard=evaluateTrekkingWeatherRoll(risk);
   const preview=prepareAnimalTrekkingWeather({journal:data.journal,source,actor,campaignId:campaignKey(data.campaignClock),
-   minute:data.campaignClock.minute,risk,endEML:f.get('endEML')===''?null:Number(f.get('endEML')),
-   endD100:f.get('endD100')===''?null:Number(f.get('endD100')),
-   endOrigin:form.elements.namedItem('endD100').dataset.animalWeatherAuto===String(f.get('endD100'))?'cryptographic-software-die':'manual',
+   minute:data.campaignClock.minute,risk,endEML:hazard.exposed?Number(f.get('endEML')):null,
+   endD100:hazard.exposed?Number(f.get('endD100')):null,endOrigin:origin('endD100'),
    coldCondition:f.get('coldCondition')||'dry',gmConfirmed:f.get('gmConfirmed')==='yes',
-   entryId:uuid(),createdAt:stamp(),round:Math.max(1,persistentStateOf(actor).lastRound)});
-  if(mutate(()=>{if(data.journal.some(x=>x.calendarTrekAnimalWeatherProof?.sourceId===source.id&&x.characterId===actor.id&&x.calendarCampaignId===campaignKey(data.campaignClock)))throw Error('Duplicitní Weather Hazard zvířete');
-   synchronizeCombatInjuries(actor,preview.state);data.journal.push(preview.entry);})){notice=actor.name+': '+(kind==='cold'?'Cold':'Heat')+' doložen – '+(preview.proof.sl||'bez expozice')+'.'+(preview.report?.skinPending?' GM musí dořešit zvířecí '+preview.report.skinPending+'.':'');}
+   skinAdjudication:f.get('skinAdjudication')||'',entryId:uuid(),createdAt:stamp(),
+   round:Math.max(1,persistentStateOf(actor).lastRound)});
+  if(!mutate(()=>{synchronizeCombatInjuries(actor,preview.state);data.journal.push(preview.entry);}))return;
+  hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(data.campaignClock),
+   message:(kind==='cold'?'Cold':'Heat')+' Hazard · '+(preview.proof.sl||'bez expozice')+
+    (preview.report?.hr?' · Exposure HR '+preview.report.hr+' · Warming/Compress a další kontrolu najdete zde.':'')};
+  openHealthPatient952(actor);
  }catch(error){if(out)out.textContent='Weather Hazard zvířete nebyl uložen: '+error.message;}
 },true);
 document.addEventListener('submit',e=>{
@@ -26748,7 +26856,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
   form=q('form[data-hmk-writing-finish-591]').find(f=>f.elements.namedItem('origin')?.value===sourceId);
   break;
  case 'weather-shock':form=byHidden('form[data-parallel-cold-reroll]')||byHidden('form[data-weather-shock-followup]');break;
- case 'weather-onset':form=byHidden('form[data-skill-cold-shock],form[data-skill-weather-onset]');break;
+ case 'weather-onset':form=byHidden('form[data-skill-cold-shock],form[data-skill-weather-onset],form[data-trek-animal-weather]');break;
  case 'weather-course':form=byHidden('form[data-skill-weather-course]');choose(form,'elapsedMinutes',elapsedText);break;
  case 'weather-skin':form=byHidden('form[data-skill-weather-skin]');break;
  case 'sleep-deprivation':form=q('form[data-hmk-sleepless-day]')[0]||null;break;
@@ -26803,7 +26911,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
     ['healerId','physicianRoll'].map(name=>form.elements.namedItem(name)).find(node=>
      node&&!node.disabled&&!node.closest('[hidden]')&&!String(node.value||'').trim())):null;
   const weatherOnsetTarget=kind==='weather-onset'?(
-   form.querySelector('input:is([name="d6_1"],[name="d6_2"],[name="d6_3"],[name="enduranceD100"]):not(:disabled):not([readonly])')||
+   form.querySelector('input:is([name="d6_1"],[name="d6_2"],[name="d6_3"],[name="enduranceD100"],[name="hazardRoll"]):not(:disabled):not([readonly])')||
    form.querySelector('button[type="submit"]:not(:disabled)')):null;
   const swimmingTarget=kind==='swimming-aftermath'?
    form.querySelector('[name="roundsWithoutAir"]:not(:disabled),[name="swimFatigueD10"]:not(:disabled)')||
@@ -35765,6 +35873,8 @@ function episodePreviewFromForm(form,clock){
   seasonWeather?.daylightHazard).filter(Boolean))];
  result.weatherHazard=result.weatherHazards[0]??null;
  result.weatherSafeShelter=!!v.weatherSafeShelter;
+ if(kind==='travel'&&v.animalWeatherAftercare&&!result.weatherSafeShelter&&result.weatherHazards.length&&
+  animalHealth.some(a=>v.stableAnimalIds?.includes(a.actorId)&&Object.hasOwn(ANIMAL_AREA_AV,a.breed)))result.animalWeatherAftercare=ANIMAL_EPISODE_WEATHER;
  // The calendar's safe stay protects INDOOR downtime. Selecting a character
  // for outdoor travel/tracking/watch/foraging ends this attestation at departure;
  // never let it bypass real outdoor weather rolls. Pre-existing injuries,
@@ -40145,7 +40255,7 @@ document.addEventListener('submit',e=>{
    episodePendingSkillRequest=null;episodeActiveSkillRequestId=null;episodeSkillReturnPending=false;episodeDraftEpoch=uuid();
    episodePinnedSkillFields.clear();episodeOutstandingSkillTasks=[];episodeEvaluationRequested=false;
    episodeEvaluatedIdentity=null;episodeCurrentGuidedStep=null;
-   timeEpisodeDraft=v.rememberSettings?episodeClearDiceDraft({...v,weatherSafeShelter:false}):episodeFreshDraft();
+   timeEpisodeDraft=v.rememberSettings?episodeClearDiceDraft({...v,weatherSafeShelter:false,animalWeatherAftercare:false}):episodeFreshDraft();
    // The retained remainder is only a DRAFT for the next calendar date;
    // it must obtain that day's actual weather and independent tests.
    if(episodePendingRemainderMinutes!==null){
