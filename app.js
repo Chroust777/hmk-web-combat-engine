@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.290';
+const APP_VERSION='94.291';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1957,7 +1957,14 @@ function refreshAllCalendarHealingFields(){
 let weatherCareActiveSection='auto';
 const weatherCareStepLabels={treatment:'Treatment',healing:'Healing',infection:'Infection Course',
  grim:'Grim Shock',blood:'Blood Regeneration',frost:'Amputation Treatment'};
+function weatherCareUntreatedAction(form){
+ const picker=form.elements.namedItem('healerId');
+ if(form.id!=='hmk-treatment-form'||!(picker instanceof HTMLSelectElement)||
+  [...picker.options].some(option=>option.value&&!option.disabled))return null;
+ return form.querySelector('[data-treatment-select-untreated]:not([hidden]):not(:disabled)');
+}
 function weatherCareFocusableControls(form){
+ if(weatherCareUntreatedAction(form))return [];
  return [...form.querySelectorAll('[data-guide-order]')].filter(el=>!el.disabled&&!el.closest('[hidden]')&&
   (!(el instanceof HTMLSelectElement)||el.name!=='healerId'||[...el.options].some(o=>o.value&&!o.disabled)))
   .sort((a,b)=>Number(a.dataset.guideOrder)-Number(b.dataset.guideOrder));
@@ -1973,6 +1980,8 @@ function weatherCareFieldComplete(el){
 }
 function syncWeatherCareFormGuidance(form,{focus=false}={}){
  if(!form)return;
+ for(const label of form.querySelectorAll('label.hmk-care-current,label.hmk-care-pending'))
+  label.classList.remove('hmk-care-current','hmk-care-pending');
  const controls=weatherCareFocusableControls(form);
  let current=null,seenIncomplete=false;
  for(const el of controls){
@@ -1980,7 +1989,6 @@ function syncWeatherCareFormGuidance(form,{focus=false}={}){
   const done=weatherCareFieldComplete(el);
   if(label){
    label.classList.toggle('hmk-care-complete',done);
-   label.classList.remove('hmk-care-current','hmk-care-pending');
   }
   if(!seenIncomplete&&!done){current=el;seenIncomplete=true;}
   else if(seenIncomplete&&label)label.classList.add('hmk-care-pending');
@@ -26785,7 +26793,8 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
    ![...healerPicker.options].some(o=>o.value&&!o.disabled);
   const careTarget=['treatment','frost-amputation'].includes(kind)?
    (form.dataset.frostNoTreatment==='yes'?form.querySelector('button[type="submit"]'):
-    noHealers?(form.querySelector('[data-frost-defer]:not([hidden])')||form.elements.namedItem('untreated')):
+    noHealers?(form.querySelector('[data-frost-defer]:not([hidden])')||
+     weatherCareUntreatedAction(form)||form.elements.namedItem('untreated')):
     ['healerId','physicianRoll'].map(name=>form.elements.namedItem(name)).find(node=>
      node&&!node.disabled&&!node.closest('[hidden]')&&!String(node.value||'').trim())):null;
   const weatherOnsetTarget=kind==='weather-onset'?(
