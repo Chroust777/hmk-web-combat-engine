@@ -2,20 +2,23 @@
  * incapacitated people. This is a receipt, not a second inventory or animal
  * health state. HMK 1.2 p.122 & 145; locations and undocumented masses require GM.
  */
-import {verifiedLivestock} from './hmk-livestock-562.js';
+import {travellingLivestock,verifiedLivestock} from './hmk-livestock-562.js?v=94.300';
 import {resolveTrekAnimalReadiness93815,assertNoActiveBestiaryTravelConflict93815} from './hmk-trekking-animal-health.js';
 import {stableHubProjection,stableBurden} from './hmk-stable-hub-574.js';
 import {stableHauling575} from './hmk-stable-operations-575.js';
 import {STABLE_VEHICLES_P122} from './hmk-stable-hub-574.js';
-import {validateTransportMassEvidence93816} from './hmk-transport-passengers-93816.js';
+import {validateTransportMassEvidence93816} from './hmk-transport-passengers-93816.js?v=94.300';
 import {carriedStableAnimal93879} from './hmk-transport-animal-cargo-93879.js';
 const insist=(yes,message)=>{if(!yes)throw Error('Převoz – vozidlo: '+message);};
 const lb=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000;
 const goodId=x=>typeof x==='string'&&x.length>0&&x.length<200;
 export const TRANSPORT_VEHICLE_FORMAT_93756='hmk-confirmed-passenger-vehicle-93756';
 export function availableTransportVehicles93756(data,campaignId){
- const all=verifiedLivestock(data,campaignId),rows=[];
- for(const animal of all){
+ return transportVehicleRows(data,campaignId,travellingLivestock(data,campaignId));
+}
+function transportVehicleRows(data,campaignId,animals){
+ const rows=[];
+ for(const animal of animals){
   const stable=stableHubProjection(data,campaignId,animal.id);
   for(const v of stable.vehicles){
    const catalog=STABLE_VEHICLES_P122.find(x=>x.id===v.itemId);
@@ -41,10 +44,11 @@ function vehicleReceiptInternal93757({data,campaignId,minute,conveyance,
   new Set(transportedMemberIds).size===transportedMemberIds.length,'neplatní přepravovaní pacienti.');
  insist(Array.isArray(teamIds)&&new Set(teamIds).size===teamIds.length&&teamIds.length>=1&&
   teamIds.every(id=>stableAnimalIds.includes(id)), 'tažná zvířata musí být ve stejné cestovní epizodě.');
- const car=availableTransportVehicles93756(data,campaignId).find(x=>x.key===vehicleKey);
+ const animals=checkLiveHealth?travellingLivestock(data,campaignId):verifiedLivestock(data,campaignId);
+ const car=transportVehicleRows(data,campaignId,animals).find(x=>x.key===vehicleKey);
  insist(car&&car.conveyance===conveyance,'vozidlo neexistuje v aktuální Stáji nebo neodpovídá dopravě.');
  insist(teamIds.includes(car.ownerAnimalId),'vozidlo musí být skutečně připojené k jednomu z vybraných tažných zvířat.');
- const all=verifiedLivestock(data,campaignId),team=teamIds.map(id=>all.find(a=>a.id===id));
+ const team=teamIds.map(id=>animals.find(a=>a.id===id));
  insist(team.every(Boolean),'některé tažné zvíře nemá platný vlastnický doklad.');
  const haul=stableHauling575({vehicleName:car.name,team});
  insist(haul.required===team.length&&lb(haul.capacityLb), 'chybí pravidlově doložená tažná skupina pro zvolený vůz.');
@@ -74,7 +78,7 @@ function vehicleReceiptInternal93757({data,campaignId,minute,conveyance,
  const carriedAnimals=vehicleCargo.filter(c=>c.carriedAnimalId).map(c=>{
   insist(!teamIds.includes(c.carriedAnimalId)&&!stableAnimalIds.includes(c.carriedAnimalId),
    'přepravované nepohyblivé zvíře nemůže zároveň táhnout ani samostatně kráčet.');
-  const listed=all.find(a=>a.id===c.carriedAnimalId);
+  const listed=animals.find(a=>a.id===c.carriedAnimalId);
   insist(listed&&c.patientProofFormat==='hmk-stable-animal-cargo-93879-v1'&&
    listed.spec.bodyWeightLb===c.bodyWeightLb&&c.weightLb===c.bodyWeightLb+c.gearAndCargoLb,
    'fyzický zvířecí náklad nemá původní tělesnou hmotnost a identitu.');

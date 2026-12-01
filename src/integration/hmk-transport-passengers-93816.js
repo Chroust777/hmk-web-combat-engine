@@ -3,7 +3,7 @@
  * a second Stable rider, and no Combat action/state is created here.
  */
 import {stableBurden,stableHubProjection} from './hmk-stable-hub-574.js';
-import {verifiedLivestock} from './hmk-livestock-562.js';
+import {travellingLivestock} from './hmk-livestock-562.js?v=94.300';
 import {mountLoadENC} from '../rules/gear-load.js';
 import {strengthEncumbranceModifier} from '../rules/encumbrance.js';
 import {VEHICLES_TACK_P122} from '../rules/conveyance-printed-p122.js';
@@ -58,7 +58,7 @@ export function securedMountedPassenger93816({data,campaignId,minute,mountId,pat
  ok(mass?.format===TRANSPORT_MASS_FORMAT_93816&&mass.people?.length===memberIds.length&&
     mass.patientLoadLb[patientId]>0&&Object.keys(mass.patientLoadLb).length===1,
     'zvolte jednoho pacienta na tomto koni; pro více pacientů použijte další zvíře nebo vozidlo.');
- const animal=verifiedLivestock(data,campaignId).find(a=>a.id===mountId);
+ const animal=travellingLivestock(data,campaignId).find(a=>a.id===mountId);
  ok(animal&&['palfrey','courser','charger','destrier','pony'].includes(animal.spec.breed),'vyberte koně ze Stáje.');
  ok(['mounted','leading'].includes(handlerPosition),'vyberte zda průvodce jede, nebo vede koně pěšky.');
  const chosenHandler=handlerId||memberIds.find(id=>id!==patientId);

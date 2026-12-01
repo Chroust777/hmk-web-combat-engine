@@ -64,6 +64,19 @@ export function verifiedLivestock(data,campaignId){
  }
  return out;
 }
+// A recorded departure excludes the animal from live travel until GM enrols
+// its profile in this campaign again. Stable ownership is independent.
+export function travellingLivestock(data,campaignId){
+ const clock=data?.campaignClock;
+ const activeCampaignId=clock?.campaignId||`legacy:${clock?.events?.[0]?.id||''}`;
+ const activeIds=new Set(activeCampaignId===campaignId?clock?.characterIds||[]:[]);
+ const leftIds=new Set((data?.journal||[]).flatMap(row=>{
+  const proof=row.calendarTrekAnimalDeparture;
+  return row.calendarCampaignId===campaignId&&proof?.format==='hmk-trek-animal-departure-v1'&&
+   proof.campaignId===campaignId&&proof.gmConfirmed===true?[proof.actorId]:[];
+ }));
+ return verifiedLivestock(data,campaignId).filter(animal=>!leftIds.has(animal.id)||activeIds.has(animal.id));
+}
 export function livestockTravelActors(records){return records.filter(r=>r.spec.breed&&r.spec.str).map(r=>({
  id:r.id,name:r.name,kind:'NPC',hmk:{livestockBreed:r.spec.breed,attributes:{str:r.spec.str},livestockBodyWeightLb:r.spec.bodyWeightLb,
   // No combatState: this record is NOT a certified persistent animal actor.

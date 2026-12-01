@@ -3,12 +3,12 @@ import {travelCompanionAssignment93956} from './hmk-mixed-transport-93859.js';
  * Never creates a proof, guesses a roll, or silently considers a catalog item
  * a mounted item: only inventory/stable immutable receipts count as ownership.
  */
-import {verifiedLivestock} from './hmk-livestock-562.js';
+import {travellingLivestock} from './hmk-livestock-562.js?v=94.300';
 import {stableHubProjection} from './hmk-stable-hub-574.js';
-import {availableTransportVehicles93756} from './hmk-travel-vehicle-93756.js';
+import {availableTransportVehicles93756} from './hmk-travel-vehicle-93756.js?v=94.300';
 import {VEHICLES_TACK_P122, BEASTS_P122} from '../rules/conveyance-printed-p122.js';
 const tack=name=>VEHICLES_TACK_P122.find(x=>x.name===name);
-const getAnimal=(data,cid,id)=>verifiedLivestock(data,cid).find(a=>a.id===id)||null;
+const getAnimal=(data,cid,id)=>travellingLivestock(data,cid).find(a=>a.id===id)||null;
 const isCartHorse=a=>a?.spec?.breed==='palfrey'&&/cart horse/i.test(a.spec.name);
 const isOx=a=>a?.spec?.breed==='bovine';
 const canPull=a=>isCartHorse(a)||isOx(a);
@@ -48,7 +48,7 @@ const info=(id,title,detail)=>({id,title,detail,status:'info'});
 export function planTravelEquipment93812(data,cid,v){
  const mode=v.conveyance,checks=[];
  if(!['cart','wagon','mount'].includes(mode))return {checks,gear:[],mode};
- const all=verifiedLivestock(data,cid),byId=new Map(all.map(a=>[a.id,a]));
+ const all=travellingLivestock(data,cid),byId=new Map(all.map(a=>[a.id,a]));
  const selected=[...new Set(v.stableAnimalIds||[])].map(id=>byId.get(id)).filter(Boolean);
  const team=[...new Set(v.transportTeamIds||[])].map(id=>byId.get(id)).filter(Boolean);
  const required=mode==='cart'?1:mode==='wagon'?2:1;
