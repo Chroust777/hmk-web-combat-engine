@@ -236,7 +236,7 @@ import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGr
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.279';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.292';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.291';
+const APP_VERSION='94.292';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -30876,14 +30876,19 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
   const healers=canChoose?availableWoundTreatmentHealers966(c,w,{includeUnavailable:true,amputation:grievousFrost}):[];
   const hasHealer=healers.some(h=>!h.unavailable);
   const mayChoose=canChoose&&(!deferred||hasHealer);
+  const mayRepeat=inlineBlood&&!upcoming&&environmental&&treatmentReady&&!shockPending&&!combatInitiativeSequence&&
+   !!data.campaignClock&&w.healing?.treatments?.length&&!grievousFrost&&!isThermalAreaWound(w)&&
+   availableWoundTreatmentHealers966(c,w).length>0;
   const healerChoice=healers.length?`<label>Léčitel pro ošetření rány
    <select data-wound-treatment-healer><option value="">Vyberte léčitele…</option>${healers.map(weatherHealerOptionHTML).join('')}</select></label>`:'';
   const labelText=upcoming?'Otevřít průběh ošetření':w.bleeding?'Přejít k zastavení krvácení':
    mayChoose?(hasHealer?'Otevřít Treatment':'Otevřít postup bez dostupného léčitele'):
    live.extendedShock?'Přejít k Extended Shock Course':
    frostNoTreatment&&!w.healing&&treatmentReady?'Otevřít zápis Grim Wound':'Pokračovat ke zdravotnímu kroku';
-  const action=!deceased&&(upcoming||(!blood&&(!w.healing||w.bleeding||w.healing?.nextHealingDay!=null||w.healing?.grimWound||isSevereThermalAreaWound(w)||w.healing?.infected)))?
-   `<div class="hmk-wound-medical-actions" data-wound-medical-actions><button type="button" data-wound-treatment="${esc(w.id)}">${labelText}</button></div>`:'';
+  const hasNextStep=!deceased&&(upcoming||(!blood&&(!w.healing||w.bleeding||w.healing?.nextHealingDay!=null||w.healing?.grimWound||isSevereThermalAreaWound(w)||w.healing?.infected)));
+  const action=hasNextStep||mayRepeat?`<div class="hmk-wound-medical-actions" data-wound-medical-actions>
+   ${hasNextStep?`<button type="button" data-wound-treatment="${esc(w.id)}">${labelText}</button>`:''}
+   ${mayRepeat?`<button type="button" class="secondary" data-wound-repeat-treatment="${esc(w.id)}">Další Treatment</button>`:''}</div>`:'';
   return `<article class="panel" data-gm-wound-row="${esc(w.id)}"><div class="list-row"><div><b>${esc(label(w))}</b>
    <div class="tiny muted">${esc(items.details.join(' · ')||'Bez dalších doložených termínů')}</div><p data-wound-next-message role="status"></p></div>
    <button type="button" class="danger" data-gm-select-wound="${esc(w.id)}" ${allowed?'':'disabled'}>Odstranit ránu (GM)</button></div>
@@ -31080,9 +31085,14 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
  }
 }
 document.addEventListener('click',e=>{
- const button=e.target.closest?.('[data-wound-treatment]');if(!button)return;
+ const button=e.target.closest?.('[data-wound-treatment],[data-wound-repeat-treatment]');if(!button)return;
  e.preventDefault();e.stopImmediatePropagation();
  const actor=character(button.dataset.woundPatient||button.closest('[data-gm-wound-manager]')?.dataset.gmWoundManager);
+ const repeatWoundId=button.dataset.woundRepeatTreatment;
+ if(repeatWoundId&&actor){
+  openNoncombatHealthTerm(actor,{kind:'treatment',woundId:repeatWoundId,description:'Další Treatment'});
+  return;
+ }
  const healerId=button.closest('[data-gm-wound-row]')?.querySelector('[data-wound-treatment-healer]')?.value;
  openWoundMedicalStep(actor,button.dataset.woundTreatment,{healerId});
 },true);
