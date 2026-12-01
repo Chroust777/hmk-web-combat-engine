@@ -74,7 +74,7 @@ function setInfectionWeakness(s,w,next){const prior=w.healing?.infectionWeakness
  s.fatigue.otherWeakness+=next-prior;w.healing.infectionWeakness=next;
 }
 export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInjury,physicianML=null,physicianIndex=null,
- physicianRoll=null,dexSecondaryModifier=0,veterinaryModifier=null,available=[],untreated=false,area=false,broadhead=false,procedureTime=null,gmConfirmed=false}={}){
+ physicianRoll=null,healerId=null,dexSecondaryModifier=0,veterinaryModifier=null,available=[],untreated=false,area=false,broadhead=false,procedureTime=null,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
  area=area||w.location==='area';
  const severeArea=isSevereThermalAreaWound(w);
@@ -92,6 +92,10 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   requireRule(int(physicianIndex,0,20)&&int(physicianML,0,200)&&int(physicianRoll,1,100),'Chybí Physician Index / ML nebo skutečný d100');
   requireRule(int(dexSecondaryModifier,-100,100),'Neplatný DEX Secondary Modifier');
   const previous=w.healing?.treatments??[];
+  requireRule(healerId===null||typeof healerId==='string'&&healerId.length>0&&healerId.length<=200,
+   'Neplatný doklad totožnosti léčitele');
+  requireRule(healerId===null||!previous.some(x=>x.healerId===healerId),
+   'Tentýž léčitel už tuto ránu ošetřoval (HMK str.180).');
   requireRule(!isThermalAreaWound(w)||!previous.length,'Plošné Fire/Frost poranění má jediný Treatment Roll (HMK str.179).');
   requireRule(previous.length===0||physicianIndex>Math.max(...previous.map(x=>x.physicianIndex)),'Následující léčitel musí mít vyšší Physician Index');
   requireRule(veterinaryModifier===null||(['animal','horse'].includes(w.bodyKind)&&int(veterinaryModifier,-10,100)),
@@ -121,7 +125,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   const projectileExtracted=c.treatment==='ext'&&w.impaled===true;
   const procedureMinutes=c.treatment==='cln'?5*w.level:
    ({sur:30,ext:30,amp:1,set:15,cmp:15,wrm:120})[c.treatment]??null;
-  const attempt={physicianIndex,physicianML,physicianRoll,rawEML:eml,sl,...veterinaryEvidence,
+  const attempt={physicianIndex,physicianML,physicianRoll,rawEML:eml,sl,...(healerId?{healerId}:{}),...veterinaryEvidence,
    slName:Object.keys(SL).find(k=>SL[k]===sl),result:result.result,
    day:daySinceInjury,treatmentMethod:c.treatment,procedureMinutes,procedureTime:procedureTime?{...procedureTime}:null,
    surgeryBleeder,projectileExtracted};
@@ -469,7 +473,7 @@ export function applyConfirmedInfectionAmputation(args={}){
 function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  physicianML,physicianIndex,physicianRoll,dexSecondaryModifier=0,
  locationShock,shockML,shockRoll,compoundD10=null,amputationStrengthML=null,amputationRoll=null,
- procedureTime=null,otherWoundDays={},gmConfirmed=false},infection){
+ procedureTime=null,otherWoundDays={},otherWoundMinuteOffsets={},gmConfirmed=false},infection){
  const s=begin(state,{round,eventId,daySinceInjury});const source=wound(s,woundId);
  verifyWoundDay(s,woundId,daySinceInjury);
  const symbols=hmkHumanLocationSymbols(source.location);
@@ -577,7 +581,7 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
   source.healing.grimWound=false;
   setInfectionWeakness(s,source,0);
   if(s.shock!=='KIA'&&!s.wounds.some(x=>x.healing?.infected))
-   resumedInjuries.push(...resumeOtherInjuryHealing(s,source.id,otherWoundDays));
+   resumedInjuries.push(...resumeOtherInjuryHealing(s,source.id,otherWoundDays,otherWoundMinuteOffsets));
  }
  track(s,{eventId,round,type:infection?'infection-amputation-treatment':'frost-amputation-treatment',details:{woundId:source.id,newWoundId:edgeWound.id,
   daySinceInjury,physicianML,physicianIndex,physicianRoll,eml,sl:Object.keys(SL).find(x=>SL[x]===sl),

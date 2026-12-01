@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.305';
+const APP_VERSION='94.306';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -30046,17 +30046,22 @@ document.addEventListener('submit',e=>{
    dexSecondaryModifier:actualDexSecondary,broadhead:environmentalCare?false:v.broadhead==='yes',
    available:verifiedAvailable,procedureTime,veterinaryModifier:weatherHealer?.veterinaryModifier??null});
   else if(f.id==='hmk-frost-amputation-form'){
-   const otherWoundDays={};
+   const otherWoundDays={},otherWoundMinuteOffsets={};
    if(infectionAmputation){
     if(openConcurrentProcedures(clock).some(p=>p.healerId===weatherHealer.id||p.characterId===c.id))
      throw Error('Pacient nebo léčitel již má zahájený zdravotní zákrok.');
     for(const other of medicalState.wounds){
      const anchor=getCampaignAnchor(clock,'wound',c.id,other.id);
-     if(anchor)otherWoundDays[other.id]=Math.floor((treatmentFinish-anchor.minute)/DAY_MINUTES);
+     if(anchor){
+      const elapsed=treatmentFinish-anchor.minute;
+      const days=Math.floor(elapsed/DAY_MINUTES);
+      otherWoundDays[other.id]=days;
+      otherWoundMinuteOffsets[other.id]=elapsed-days*DAY_MINUTES;
+     }
     }
    }
    const amputate=infectionAmputation?applyConfirmedInfectionAmputation:applyConfirmedFrostAmputation;
-   t=amputate({...args,otherWoundDays,
+   t=amputate({...args,otherWoundDays,otherWoundMinuteOffsets,
     physicianML:actualPhysicianML,physicianIndex:actualPhysicianIndex,physicianRoll:Number(v.physicianRoll),
     dexSecondaryModifier:actualDexSecondary,locationShock:Number(v.locationShock),
     shockML:Number(v.shockML),shockRoll:Number(v.shockRoll),compoundD10:v.compoundD10?Number(v.compoundD10):null,
