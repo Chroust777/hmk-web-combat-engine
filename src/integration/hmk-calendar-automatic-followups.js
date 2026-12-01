@@ -1,3 +1,4 @@
+import {weatherAnimalCandidates} from './hmk-trekking-animal-weather.js?v=94.296';
 import {isSevereThermalAreaWound} from '../rules/healing.js?v=94.273';
 import {isUnusableBrewingSV} from './hmk-skill-crafts-600.js?v=94.224';
 import {conspiracyNextStep} from './hmk-social-routines.js?v=94.214';
@@ -61,6 +62,10 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
     `${w.kind==='cold'?'Cold':'Heat'} Hazard – potvrdit zdravotní následek z původního Skill Testu (HMK 149,185)`,
     episode.endMinute,'skills',{episodeId:receipt.id,originalSkillProofId:w.proofId,passiveResistance:!!w.passiveResistance});
   }
+ }
+ for(const {source,animal,kind} of weatherAnimalCandidates({journal,characters,clock})){
+  if(source.episodeId)push(animal,'weather-onset',source.id,
+   (kind==='cold'?'Cold':'Heat')+' Hazard zvířete · cestovní interval',source.campaignMinute,'hazards');
  }
  for(const c of characters){
   const s=c?.hmk?.healthState; if(s?.shock==='KIA')continue;

@@ -18,6 +18,24 @@ export const ANIMAL_WEATHER_FORMAT='hmk-trek-animal-weather-analogy-v1';
 // Values for these seven verified mounted breeds only. No human garments.
 export const ANIMAL_AREA_AV=Object.freeze({donkey:3,pony:3,mule:3,palfrey:4,courser:4,charger:4,destrier:5});
 const label={0:'CF',1:'F',2:'S',3:'CS'};
+export const ANIMAL_EPISODE_WEATHER='gm-animal-weather-v1';
+function episodeWeatherSources(journal){
+ return journal.flatMap(receipt=>{
+  const e=receipt.calendarTimeEpisode;
+  if(e?.animalWeatherAftercare!==ANIMAL_EPISODE_WEATHER||e.kind!=='travel'||e.weatherSafeShelter||
+   !valid(e.endMinute,0,1000000000)||!receipt.calendarCampaignId)return [];
+  const stableIds=new Set(e.settings?.stableAnimalIds??[]);
+  const animals=(e.animalHealth??[]).filter(a=>stableIds.has(a.actorId)&&Object.hasOwn(ANIMAL_AREA_AV,a.breed)&&
+   validateTrekAnimalHealthProof(a,a.actorId)).map(health=>({id:health.actorId,health}));
+  return [...new Set(e.weatherHazards??[])].filter(kind=>kind==='cold'||kind==='heat').map(kind=>{
+   const sleet=kind==='cold'&&e.weatherExposure?.some(w=>w.kind==='cold'&&w.continuousSleet===true);
+   return {id:'animal-episode-weather:'+encodeURIComponent(receipt.id)+':'+kind,episodeId:receipt.id,
+    calendarCampaignId:receipt.calendarCampaignId,campaignMinute:e.endMinute,
+    calendarTrekProof:{partyModes:{animals},weatherWatch:{hazard:kind,requiresWeatherHazardRoll:true,
+     precipitation:sleet?'sleet':null,continuous:!!sleet}}};
+  });
+ });
+}
 export function weatherAnimalCandidates({journal=[],characters=[],clock}={}){
  if(!clock)return [];
  const roster=new Set(clock.characterIds??[]),animals=new Map(characters.filter(c=>roster.has(c.id)&&
@@ -25,10 +43,10 @@ export function weatherAnimalCandidates({journal=[],characters=[],clock}={}){
  const done=new Set(journal.filter(j=>j.calendarTrekAnimalWeatherProof?.format===ANIMAL_WEATHER_FORMAT&&
   j.calendarCampaignId===clock.campaignId).map(j=>j.calendarTrekAnimalWeatherProof.sourceId+'|'+j.characterId));
  const out=[];
- for(const source of journal){const p=source.calendarTrekProof;if(!p||source.calendarCampaignId!==clock.campaignId||
-   source.campaignMinute!==clock.minute||p.weatherWatch?.requiresWeatherHazardRoll!==true)continue;
+ for(const source of [...journal,...episodeWeatherSources(journal)]){const p=source.calendarTrekProof;if(!p||source.calendarCampaignId!==clock.campaignId||
+   (source.episodeId?source.campaignMinute>clock.minute:source.campaignMinute!==clock.minute)||p.weatherWatch?.requiresWeatherHazardRoll!==true)continue;
   for(const a of p.partyModes?.animals??[]){const animal=animals.get(a.id);
-   if(!animal||!a.health||done.has(source.id+'|'+a.id))continue;
+   if(!animal||animal.hmk?.healthState?.shock==='KIA'||!a.health||done.has(source.id+'|'+a.id))continue;
    out.push({source,animal,areaAV:ANIMAL_AREA_AV[animal.hmk.verifiedMountedBreed],
     kind:p.weatherWatch.hazard});
   }
@@ -43,11 +61,11 @@ export function animalWeatherRecord(journal=[],sourceId,actorId,campaignId){
 function sourceCheck({journal,source,actor,campaignId,minute}){
  const w=source?.calendarTrekProof?.weatherWatch;
  requireIt(w?.requiresWeatherHazardRoll&&['cold','heat'].includes(w.hazard)&&
-  source.calendarCampaignId===campaignId&&source.campaignMinute===minute&&
+  source.calendarCampaignId===campaignId&&(source.episodeId?source.campaignMinute<=minute:source.campaignMinute===minute)&&
   source.calendarTrekProof.partyModes?.animals?.some(a=>a.id===actor?.id&&a.health)&&
-  typeof actor?.id==='string','Zvířecí Weather Hazard vyžaduje skutečnou současnou hlídku a její registrované zvíře.');
+  typeof actor?.id==='string','Zvířecí Weather Hazard vyžaduje skutečný cestovní interval a jeho registrované zvíře.');
  requireIt(!animalWeatherRecord(journal,source.id,actor.id,campaignId),
-  'Cold/Heat zvířete pro tuto hlídku již byl jednou doložen.');
+  'Cold/Heat zvířete pro tento interval již byl jednou doložen.');
  // A weather procedure for the prepared watch must not be committed while
  // the animal is already scheduled to rest or travel in a different watch.
  for(const row of journal){const a=row.calendarActivityProof;if(!a||row.calendarCampaignId!==campaignId||
@@ -59,8 +77,8 @@ function sourceCheck({journal,source,actor,campaignId,minute}){
    'Zvíře má již aktivní cestu či odpočinek. GM musí nejprve vyřešit přesný časový překryv.');
  }
  const before=trekRegisteredAnimalHealth(actor),snapshot=source.calendarTrekProof.partyModes.animals.find(a=>a.id===actor.id).health;
- requireIt(JSON.stringify(before)===JSON.stringify(snapshot),
-  'Zdraví zvířete se od přípravy hlídky změnilo; přehodnoťte čas a situaci s GM.');
+ requireIt(source.episodeId?before.breed===snapshot.breed:JSON.stringify(before)===JSON.stringify(snapshot),
+  'Zdraví zvířete se od přípravy intervalu změnilo; přehodnoťte čas a situaci s GM.');
  return {w,before};
 }
 function computed({kind,breed,risk,endEML,endD100,coldCondition}){
@@ -79,14 +97,14 @@ function computed({kind,breed,risk,endEML,endD100,coldCondition}){
 }
 /** Pure preview. Callers commit proposed state and journal row atomically. */
 export function prepareAnimalTrekkingWeather({journal=[],source,actor,campaignId,minute,
- risk,endEML=null,endD100=null,endOrigin='manual',coldCondition='dry',gmConfirmed=false,entryId,createdAt,round=1}={}){
+ risk,endEML=null,endD100=null,endOrigin='manual',coldCondition='dry',gmConfirmed=false,entryId,createdAt,round=1,skinAdjudication=''}={}){
  requireIt(gmConfirmed===true,'GM musí potvrdit odvozené zvířecí použití pravidel pro postavy.');
  requireIt(typeof entryId==='string'&&entryId&&valid(minute,0,1000000000)&&
   valid(round,1,9999),'Chybí identita nebo čas zvířecího Weather Hazard.');
  const {w,before}=sourceCheck({journal,source,actor,campaignId,minute});
  const kind=w.hazard,breed=actor.hmk.verifiedMountedBreed;
- requireIt(risk?.kind===kind,'Cold/Heat musí přesně odpovídat počasí této hlídky.');
- if(kind==='cold')requireIt(risk.continuousSleet===(w.precipitation==='sleet'&&w.continuous===true),
+ requireIt(risk?.kind===kind,'Cold/Heat musí přesně odpovídat počasí tohoto intervalu.');
+ if(kind==='cold')requireIt(risk.continuousSleet===((w.precipitation==='sleet'&&w.continuous===true)&&(!source.episodeId||!risk.shelterAV)),
   'Cold die musí odpovídat skutečnému Continuous Sleet.');
  if(kind==='heat')requireIt(risk.resting===false&&risk.shadedRest===false,
   'Cestující zvíře se zároveň nemůže chladit klidem a stínem jako při odpočinku.');
@@ -97,41 +115,57 @@ export function prepareAnimalTrekkingWeather({journal=[],source,actor,campaignId
  const medicalSourceId='animal:'+source.id+':'+actor.id;
  if(sl!==null){const result=prepareTrekkingWeatherTest({state,sourceId:medicalSourceId,
   round:Math.max(round,state.lastRound),kind,originalSL:sl,coldCondition,
-  weatherHazardConfirmed:true,gmConfirmed:true});state=result.state;report=result.report;}
+  weatherHazardConfirmed:true,gmConfirmed:true});state=result.state;report=result.report;
+  if(source.episodeId&&report.skinPending){
+   requireIt(typeof skinAdjudication==='string'&&skinAdjudication.trim().length>=6&&skinAdjudication.trim().length<=500,
+    'U CF zapište rozhodnutí GM o kůži zvířete.');
+   state.environmentalHazards.find(h=>h.active&&h.sourceId===medicalSourceId).skinPending=null;
+  }
+ }
  const after=trekRegisteredAnimalHealth({...actor,hmk:{...actor.hmk,healthState:state}});
  const proof={format:ANIMAL_WEATHER_FORMAT,sourceId:source.id,sourceMinute:source.campaignMinute,
   campaignId,actorId:actor.id,breed,kind,risk:hazard,endEML,endD100,endOrigin:sl===null?null:endOrigin,sl,
   coldCondition,medicalSourceId,healthBefore:before,healthAfter:after,
-  report,gmConfirmed:true,sourcePages:[149,176,185,354,355],
+  report,...(source.episodeId?{episodeId:source.episodeId,
+   skinAdjudication:report?.skinPending?skinAdjudication.trim():null}:{}),gmConfirmed:true,sourcePages:[149,176,185,354,355],
   policy:'GM-approved character weather analogy for animal; not a printed animal Survival test'};
  const entry={id:entryId,characterId:actor.id,calendarCampaignId:campaignId,campaignMinute:minute,
   createdAt,title:(kind==='cold'?'Cold':'Heat')+' Hazard · zvíře · GM rozšíření',
   body:`${breed}: d${hazard.sides} ${hazard.roll} / AV ${hazard.av} → ${hazard.exposed?'EML '+endEML+', d100 '+endD100+', '+sl:'bez expozice'}`+
-   (report?.skinPending?' · GM: vyhodnotit '+report.skinPending+' na zvířecí anatomii':'')+
+   (proof.skinAdjudication?' · GM · '+report.skinPending+': '+proof.skinAdjudication:report?.skinPending?' · GM: vyhodnotit '+report.skinPending+' na zvířecí anatomii':'')+
    (report?.hr?' · Exposure HR '+report.hr:'')+(report?.addedWeariness?' · Weariness +'+report.addedWeariness:''),
   calendarTrekAnimalWeatherProof:proof};
  return {state,entry,report,hazard,proof};
 }
 /** No retroactive edits to legacy watches. Validate even cloud-imported proof. */
 export function validateAnimalWeatherJournal(journal=[]){
- const sources=new Map(journal.map(j=>[j.id,j])),seen=new Set();
+ for(const {calendarTimeEpisode:e} of journal){
+  if(e?.animalWeatherAftercare===undefined)continue;
+  requireIt(e.animalWeatherAftercare===ANIMAL_EPISODE_WEATHER&&e.kind==='travel'&&
+   e.settings?.animalWeatherAftercare===true&&!e.weatherSafeShelter&&
+   e.weatherHazards?.some(kind=>kind==='cold'||kind==='heat')&&
+   e.animalHealth?.some(a=>e.settings.stableAnimalIds?.includes(a.actorId)&&Object.hasOwn(ANIMAL_AREA_AV,a.breed)),
+   'Zvířecí Weather Hazard vyžaduje potvrzenou volbu GM a registrované zvíře v cestovním intervalu.');
+ }
+ const sources=new Map([...journal,...episodeWeatherSources(journal)].map(j=>[j.id,j])),seen=new Set();
  for(const row of journal){const p=row.calendarTrekAnimalWeatherProof;if(!p)continue;
   requireIt(p.format===ANIMAL_WEATHER_FORMAT&&p.gmConfirmed===true&&
    p.policy==='GM-approved character weather analogy for animal; not a printed animal Survival test'&&
    JSON.stringify(p.sourcePages)==='[149,176,185,354,355]'&&
    row.characterId===p.actorId&&row.calendarCampaignId===p.campaignId&&
-   row.campaignMinute===p.sourceMinute&&valid(row.campaignMinute,0,1000000000),
+   (p.episodeId?row.campaignMinute>=p.sourceMinute:row.campaignMinute===p.sourceMinute)&&valid(row.campaignMinute,0,1000000000),
    'Neplatný zvířecí Cold/Heat doklad a čas.');
   const src=sources.get(p.sourceId),w=src?.calendarTrekProof?.weatherWatch;
   requireIt(src?.calendarCampaignId===p.campaignId&&src.campaignMinute===p.sourceMinute&&
-   w?.requiresWeatherHazardRoll&&w.hazard===p.kind&&
+   src.episodeId===p.episodeId&&w?.requiresWeatherHazardRoll&&w.hazard===p.kind&&
    src.calendarTrekProof.partyModes?.animals?.some(a=>a.id===p.actorId&&
-    JSON.stringify(a.health)===JSON.stringify(p.healthBefore)&&a.health?.breed===p.breed),
-   'Zvířecí Weather Hazard nemá původ v této hlídce, plemeni a kampani.');
+    (p.episodeId||JSON.stringify(a.health)===JSON.stringify(p.healthBefore))&&a.health?.breed===p.breed),
+   'Zvířecí Weather Hazard nemá původ v tomto intervalu, plemeni a kampani.');
   const key=[p.campaignId,p.sourceId,p.actorId].join('|');requireIt(!seen.has(key),'Duplicitní zvířecí Weather Hazard.');seen.add(key);
   const {hazard,sl}=computed({kind:p.kind,breed:p.breed,risk:p.risk,endEML:p.endEML,endD100:p.endD100,coldCondition:p.coldCondition});
   requireIt(JSON.stringify(hazard)===JSON.stringify(p.risk)&&sl===p.sl&&
    (p.sl===null?p.endOrigin===null:['manual','cryptographic-software-die'].includes(p.endOrigin))&&
+   (!p.episodeId||(p.sl==='CF'?typeof p.skinAdjudication==='string'&&p.skinAdjudication.trim().length>=6&&p.skinAdjudication.length<=500:p.skinAdjudication===null))&&
    p.medicalSourceId==='animal:'+p.sourceId+':'+p.actorId&&
    (!p.sl||p.report&&p.report.kind===p.kind&&p.report.originalSL===p.sl)&&
    (!p.sl||p.report.addedWeariness===(p.kind==='cold'?(p.sl==='S'?5:0):p.sl==='S'?10:p.sl==='CS'?5:0))&&
@@ -150,7 +184,7 @@ export function validateAnimalWeatherJournal(journal=[]){
      (expectedHR===null?0:ailmentOutcome(expectedHR).weaknessFatigue),
     'Zvířecí zdravotní následky Cold/Heat neodpovídají potvrzenému výsledku.');
   }
-  if(p.kind==='cold')requireIt(p.risk.continuousSleet===(w.precipitation==='sleet'&&w.continuous===true),
+  if(p.kind==='cold')requireIt(p.risk.continuousSleet===((w.precipitation==='sleet'&&w.continuous===true)&&(!src.episodeId||!p.risk.shelterAV)),
    'Zvířecí Cold die nesouhlasí s počasím.');
   if(p.kind==='heat')requireIt(p.risk.resting===false&&p.risk.shadedRest===false,
    'Během cesty zvíře nesmí požadovat kostku za stínový odpočinek.');
@@ -164,7 +198,7 @@ export function certifiedAnimalWeatherHealth(journal,sourceId,animalId,campaignI
  * ONLY this watch's original, immutable animal Weather Hazard proof. */
 export function assertCertifiedAnimalWeatherTransition({journal=[],sourceId,campaignId,prepared=[],current=[],mandatory=false}={}){
  requireIt(Array.isArray(prepared)&&Array.isArray(current)&&prepared.length===current.length,
-  'Zvíře nebo složení hlídky se po přípravě změnilo.');
+  'Zvíře nebo složení cestovní skupiny se po přípravě změnilo.');
  for(const a of current){
   const before=prepared.find(x=>x.id===a.id);
   requireIt(before&&a.enc===before.enc&&a.droverId===before.droverId&&
