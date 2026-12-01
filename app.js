@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.294';
+const APP_VERSION='94.295';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -18158,7 +18158,7 @@ function hskEnvironmentalWoundCarePanel(actor){
  if(!pending&&!(health.bloodLoss?.bp>0&&noncombatHealthDestination({kind:'blood-loss'},health)))return '';
  if(health.shock==='KIA')return '<p class="notice">Stav KIA. Záznamy ran zůstávají v historii a léčebné hody se již neprovádějí.</p>';
  if(persistentStateOf(actor).wounds.some(w=>w.bleeding&&isNoncombatMedicalOrigin(medicalOriginOfWound(w,persistentStateOf(actor).events))))
-  return '<p class="notice">Před dalším Treatment nebo Healing nejprve uzavřete Blood Stoppage v Zdraví & Expozice.</p>';
+  return `<p class="notice">Před dalším Treatment nebo Healing nejprve dokončete Blood Stoppage ${isStableAnimalProfile93813(actor)?'ve Stáji v části Zdraví':'v části Zdraví &amp; Expozice'}.</p>`;
  if(persistentStateOf(actor).extendedShock)
   return '<p class="notice">Treatment není nyní dostupný: nejprve musí skončit Extended Shock podle čtyřhodinových Course Rolls (HMK 179). Kalendář zachovává čas dalšího Course.</p>';
  if(unresolvedInjuryMishaps(persistentStateOf(actor)).some(m=>hskIsEnvironmentalWound(actor,m.woundId)))
@@ -20433,7 +20433,7 @@ document.addEventListener('submit',event=>{
   }))throw Error('Zdravotní stav nebyl bezpečně uložen');
   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(data.campaignClock),message:start?
    'Zahájeno 5minutové ošetření. Kalendář posuňte přesně na '+displayCampaignMinute(outcome.dueMinute)+
-    '; teprve potom potvrďte skutečný Physician d100 a případný Strength d100.':
+    '; teprve potom potvrďte skutečný Physician d100 a případný '+(stableRoute?'Blood Loss d100 (ML 50).':'Strength d100.'):
    'Zdravotní interval do '+displayCampaignMinute(outcome.dueMinute)+' zapsán: '+
     (outcome.shock==='KIA'?'Postava podlehla ztrátě krve.':outcome.stopped?'Bleeder zastaven.':'krvácení pokračuje.')+
     ' BP '+outcome.bp+'/4, Shock '+outcome.shock+
