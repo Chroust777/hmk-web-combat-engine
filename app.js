@@ -274,7 +274,7 @@ import {isTravelEpisodeReceipt} from './src/integration/hmk-episode-calendar-sco
 import {passiveWeatherResistance,verifyPassiveWeatherResistance} from './src/integration/hmk-weather-passive-93820.js';
 import {validateEquipmentTimeInventory93844} from './src/integration/hmk-equipment-time-work-93844.js';
 import {applyEquipmentDamage93845} from './src/integration/hmk-equipment-gm-93845.js';
-import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,episodeAllowsMisdirectionAwareness,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.286';
+import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,episodeAllowsMisdirectionAwareness,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.304';
 import {episodeEncounterSurprise,episodeEncounterDistance,episodeHazardFollowup,episodeTrackingFollowup,episodeAnimalScentTracking93936,episodeWeatherExposure,episodeWeatherFatigueUnits,episodeLightIntervals,EPISODE_DAYLIGHT_HOURS,DEVIATION_COMPASS_LABELS} from './src/integration/hmk-episode-travel-detail.js?v=94.160';
 import {truncateEpisodeBeforeEncounter} from './src/integration/hmk-episode-event-pause.js';
 import {TREK_ENCOUNTER_GM_FORMAT,encounterGMResolution,validateEncounterGMJournal,assertEncounterGMAppendOnly} from './src/integration/hmk-trekking-encounter-gm.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.303';
+const APP_VERSION='94.304';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -3876,6 +3876,7 @@ function timeEpisodePageHTML(clock,participants){
  <label data-episode-landscape-terrain>Typ krajiny / cesta<select name="terrain">${[['paved-road','Zpevněná cesta'],['unpaved-road','Nezpevněná cesta'],['rural-track','Venkovská cesta'],['wilderness-trail','Lesní stezka'],['cropland-grassland','Louky a pole'],['mixed-woodland','Řídký les'],['cold-woodland','Chladný les'],['mixed-forest','Smíšený les'],['needleleaf-forest','Jehličnatý les'],['heath-moor','Vřesoviště'],['dunes','Duny'],['desert-flats','Pouštní skalnaté pláně · bez zjevné cesty'],['wetlands','Mokřady'],['alpine-vegetation','Alpský terén'],['ice-snow-rockfield','Sníh / skály']].map(([v,l])=>option(v,l)).join('')}</select></label>
  
  <label class="hc-check" data-episode-travel-geography><input name="doubleTime" type="checkbox"> Double Time · dvojnásobná rychlost jen bez Slow a Loaded (HMK 146, 150) ${episodeRuleHelp('Double Time','Pohyb se zdvojnásobí pouze při nulových zbývajících Slow a bez Loaded. Únava se počítá po skutečných minutách: pěší 10/h (úspěšný END SR snižuje o 5/h); drover 5/h. Důsledky Danger zůstávají doložené.')}</label>
+ <label class="hc-check" data-episode-load-bypass hidden><input name="loadBypass" type="checkbox"> Zrušit Loaded za vyšší Weariness pěších cestujících a vodiče naložených zvířat (HMK 145, 150)</label>
  <label data-episode-travel-geography>Měřítko mapy 1 : <input name="mapScale" type="number" min="100" max="10000000" value="${DEFAULT_EPISODE_MAP_SCALE}" title="Při výchozím měřítku 1 : 400 000 odpovídá 1 cm na mapě 4 km."></label>
  </div><p class="hc-hint" data-episode-global-weather-lock-note role="status" hidden></p><p class="hc-episode-weather-outcome" data-episode-trek-table-ref hidden role="status"></p> <div class="hc-episode-local-weather" data-episode-local-weather><div class="hmk-trek-grid">
  <label data-episode-manual-season>Roční období<select name="season">${[['spring','Jaro'],['summer','Léto'],['autumn','Podzim'],['winter','Zima']].map(([v,l])=>option(v,l)).join('')}</select></label>
@@ -4023,7 +4024,6 @@ function timeEpisodePageHTML(clock,participants){
  <p class="hc-hint" id="episode-progress-explanation" data-episode-progress-explanation role="status"></p><label data-episode-direction-row hidden>Direction Hazard (d10) · při chybějícím Bearing ${episodeRuleHelp('Direction Hazard','HMK 148: není-li pokryt potřebný Bearing, hází se samostatný d10 za každý chybějící bod: 1–4 Lost Time (další Slow), 5–9 Misdirection, 10 Lost. Některé následky vyžadují navazující GM rozhodnutí, ne automatické zrušení stavu.')}<span class="hc-episode-die"><input name="directionD10" placeholder="např. 3,7" title="Jeden skutečný d10 za každý chybějící Bearing. Hod 1–4 = Lost Time, 5–9 = Misdirection, 10 = Lost (HMK 148)."><button type="button" data-episode-direction-die>+ d10</button></span></label>
  <p class="hc-hint" data-episode-direction-explanation role="status"></p>
  <details class="hc-episode-suboptions"><summary>Volitelné režimy a zatížení</summary><div class="hmk-trek-grid">
- <label class="hc-check" data-episode-load-bypass><input name="loadBypass" type="checkbox"> Místo automaticky zjištěného Loaded zaplatit vyšší únavu podle ENC (HMK 145)</label>
  
  <div class="hc-episode-dice-by-person"><strong>ENC ze skutečného inventáře</strong><div data-episode-enc-readout role="status">Po výběru účastníků se zobrazí jejich vypočítané ENC.</div></div>
  <label class="hc-check" data-episode-animal-loaded><input name="loaded" type="checkbox"> GM: Loaded pro další zvíře bez doložené stájové váhy (pouze výjimka)</label><p class="hc-hint" data-episode-stable-load-info role="status">U vybraných stájových zvířat se ENC a Loaded zjistí automaticky. Vlastní Combat State se nepáruje podle jména.</p>
@@ -35545,8 +35545,16 @@ function episodePreviewFromForm(form,clock){
  const walking=v.conveyance==='foot'?members:walkingHandlerIds;
  const loadedByPeople=walking.some(id=>encByActor[id]>=10);
  const loadedByAnimal=stableAnimals.some(a=>a.loaded)||!!v.loaded;
- if(v.loadBypass&&(loadedByAnimal||!loadedByPeople))
-  throw Error('Zrušení Loaded vyžaduje doloženou pěší zátěž a nesmí obejít zátěž zvířete.');
+ const animalLoadRate=stableAnimals.filter(a=>a.loaded).reduce((sum,a)=>sum+Math.floor(a.enc/20)*10,0);
+ const animalLoadBypass=v.loadBypass&&animalLoadRate>0&&!waitingForComplication;
+ if(v.loadBypass&&(v.conveyance!=='foot'||v.loaded||!loadedByPeople&&!animalLoadRate))
+  throw Error('Zrušení Loaded vyžaduje doložené pěší ENC nebo skutečné ENC zvířete vedeného pěšky.');
+ if(animalLoadBypass){
+  const droverProof=data.journal.find(j=>j.id===orientation?.droverSkillId&&j.calendarCampaignId===campaignKey(clock));
+  if(droverProof?.characterId!==drover.actorId)
+   throw Error('Zrušení Loaded vyžaduje aktuálního doloženého vodiče; proveďte nový Orienteering a Drover Test.');
+  episodeRequireTravelOperator93865(drover.actorId,members,'Vodič naložených zvířat');
+ }
  const actualLoaded=(loadedByPeople||loadedByAnimal)&&!v.loadBypass;
  const wearied=travelHealth.some(p=>p.fatigue>=20)||animalHealth.some(a=>a.fatigue>=20);
  const injured=travelHealth.some(p=>p.injured)||animalHealth.some(a=>a.injured);
@@ -35618,7 +35626,7 @@ function episodePreviewFromForm(form,clock){
   previousCarry:carry,mapScale:Number(v.mapScale),
   movementMinutes:kind==='travel'?actualGroupMovement93868({minutes,incomingDelay:equipmentDelayIn,atMinute:incidentStop93868}):null,
   doubleTime:!!v.doubleTime,loadBypass:!!v.loadBypass,dunesSlow:!!v.dunesSlow,
-  encByActor,forcedBearing,waitingForComplication,
+  encByActor,animalLoadSurcharge:animalLoadBypass?{[drover.actorId]:animalLoadRate}:{},forcedBearing,waitingForComplication,
   trackingBearingPolicy:waitingForComplication?null:EPISODE_TRACKING_BEARING_POLICY_93904,
   walkingHandlerIds,enduranceRoles,mixedPacePolicy:walkingHandlerIds.length||hasOtherMounts?EPISODE_MIXED_PACE_93945:null,hasOtherMounts,
   previousDistanceFraction:lastTimeEpisodeDistanceFraction(data.journal,campaignKey(clock),clock.minute,kind==='travel'?members:null),
@@ -35682,6 +35690,7 @@ function episodePreviewFromForm(form,clock){
    awarenessSkillId:awareness?.skillId||null};
  }
  result.stableAnimalLoad=stableAnimals;
+ if(animalLoadBypass)result.animalLoadBypass={droverId:drover.actorId,rate:animalLoadRate};
  // Snapshot the canonical at-departure animal health for replay and audit.
  // Actual post-episode changes remain with the animal's Combat State.
  if(animalHealth.length)result.animalHealth=animalHealth;
@@ -38137,7 +38146,7 @@ function updateEpisodePreview(form){
  const loadBypass=form.querySelector('[data-episode-load-bypass]');if(loadBypass){
   let trulyLoaded=false;try{trulyLoaded=v.conveyance==='foot'&&Object.values(episodePartyLoad(v.memberIds||[],v.conveyance,v)).some(n=>n>=10)||
    (selectedStable.some(a=>a.loaded)||!!form.elements.namedItem('loaded').checked);}catch{}
-  const hasUnprovenAnimal=selectedStable.some(a=>a.loaded)||!!form.elements.namedItem('loaded').checked;
+  const hasUnprovenAnimal=!!form.elements.namedItem('loaded').checked;
   loadBypass.hidden=!travel||!trulyLoaded||hasUnprovenAnimal||v.conveyance!=='foot';
   if(!trulyLoaded||hasUnprovenAnimal||v.conveyance!=='foot')form.elements.namedItem('loadBypass').checked=false;
  }
@@ -38454,7 +38463,7 @@ function updateEpisodePreview(form){
     <p><strong>Uraženo:</strong> ${result.distanceMeters} m (${(result.distanceMeters/1000).toLocaleString('cs-CZ',{maximumFractionDigits:3})} km)</p>
     <p><strong>Na mapě:</strong> ${result.mapCentimetres} cm.</p>
     ${result.actors.map(a=>`<p>${esc(character(a.id)?.name||a.id)}: ${a.endNotRequired?(a.endNotRequired.reason==='equipment-delay'?'Bez chůze: doložená překážka · END se neprovádí':a.endNotRequired.reason==='transported'?'GM potvrdil převoz ve voze/káře · END a aktivní cestovní únava se neprovádí':'END se neprovádí · zdravotní neschopnost od '+esc(displayCampaignMinute(a.endNotRequired.minute))):
-    'END '+(a.hourlyEndSR?'(hodinové d10: '+a.hourlyEndSR.map(x=>x.roll+' '+(x.success?'S':'F')).join(', ')+')':'(d10: '+a.roll+'), TN '+a.sr.tn+' · '+(a.sr.success?'úspěch':'neúspěch'))}; Weariness +${a.delta}${a.weatherFatigueUnits?' (včetně počasí '+(a.weatherFatigueUnits/240).toFixed(2)+' bodu)':''}${a.carryOut?' (přenáší se nevyčerpaný zlomek)':''}.</p>`).join('')}${result.stableAnimalLoad?.length?result.stableAnimalLoad.map(a=>`<p>Stáj: ${esc(a.name)} · ENC ${a.enc}${a.loaded?' · Loaded':' · bez Loaded'} (skutečná výstroj a náklad).</p>`).join(''):''}${result.animals?.length?result.animals.map(a=>`<p>Zvíře ${esc(character(a.id)?.name||a.id)}: Weariness +${a.delta} · GM analogie.</p>`).join(''):''}`:
+    'END '+(a.hourlyEndSR?'(hodinové d10: '+a.hourlyEndSR.map(x=>x.roll+' '+(x.success?'S':'F')).join(', ')+')':'(d10: '+a.roll+'), TN '+a.sr.tn+' · '+(a.sr.success?'úspěch':'neúspěch'))}; Weariness +${a.delta}${a.weatherFatigueUnits?' (včetně počasí '+(a.weatherFatigueUnits/240).toFixed(2)+' bodu)':''}${a.carryOut?' (přenáší se nevyčerpaný zlomek)':''}.</p>`).join('')}${result.stableAnimalLoad?.length?result.stableAnimalLoad.map(a=>`<p>Stáj: ${esc(a.name)} · ENC ${a.enc}${a.loaded?(result.animalLoadBypass?' · Loaded nahrazen příplatkem vodiče':' · Loaded'):' · bez Loaded'} (skutečná výstroj a náklad).</p>`).join(''):''}${result.animals?.length?result.animals.map(a=>`<p>Zvíře ${esc(character(a.id)?.name||a.id)}: Weariness +${a.delta} · GM analogie.</p>`).join(''):''}`:
    `${result.recoveryPreview?.length?result.recoveryPreview.map(p=>{const w=result.weatherRestFatigue?.find(x=>x.id===p.id);return `<p>${esc(character(p.id)?.name||p.id)} · zotavení ${p.recovered} bodů, klimatická únava +${w?.delta||0} bodů${w?.addedUnits?' (minutově '+w.addedUnits+' jednotek; převod zbytku '+w.carryOut+')':''}. ${p.next.carry?'Nevyčerpaná část zotavení přenesena.':''}</p>`;}).join(''):'<p>Bez přesunu. Příslušné testy se řeší v původních Skill Tests.</p>'}`;
   out.innerHTML=`<p><b>${esc(displayCampaignMinute(result.startMinute))}–${esc(displayCampaignMinute(result.endMinute))}</b> · ${result.minutes} minut</p>
     ${result.generalStop93869?`<p><strong>Přerušený výkon:</strong> ${result.generalStop93869.performedMinutes} / ${result.minutes} min, příčina: ${esc(UNIVERSAL_STOP_REASONS_93869[result.generalStop93869.reason])}; celý kalendářní interval zůstává. Následky budou vyhodnoceny až po jeho uzavření.</p>`:''}

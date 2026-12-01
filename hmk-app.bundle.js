@@ -77431,7 +77431,7 @@ function equipmentHazardSkill93843(item6) {
   return { skill: null, source: "unknown", reason: "Katalog nedokl\xE1d\xE1 materi\xE1l ani vhodnou oprav\xE1\u0159skou dovednost. Pro opravu zvolte p\u0159edm\u011Bt s dolo\u017Een\xFDm materi\xE1lem; neh\xE1zejte n\xE1hodnou dovednost." };
 }
 
-// qa-94303-ox/src/integration/hmk-livestock-562.js?v=94.300
+// qa-94303-animal-loaded/src/integration/hmk-livestock-562.js?v=94.300
 var stats2 = Object.freeze({
   "Bovine (Oxen)": { breed: "bovine", bodyWeightLb: 1500, str: 32, move: 80, role: "V\u016Fl \xB7 n\xE1klad / tah" },
   Camel: { breed: "camel", bodyWeightLb: 1100, str: 28, move: 120, role: "Velbloud \xB7 n\xE1klad / j\xEDzda" },
@@ -77730,7 +77730,7 @@ function validateStableTravel575(data2) {
   return true;
 }
 
-// qa-94303-ox/src/integration/hmk-transport-passengers-93816.js?v=94.300
+// qa-94303-animal-loaded/src/integration/hmk-transport-passengers-93816.js?v=94.300
 var fail23 = (s) => {
   throw Error("P\u0159eprava: " + s);
 };
@@ -77892,7 +77892,7 @@ function loadedStableAnimalIds93879(data2, campaignId3) {
   return verifiedLivestock(data2, campaignId3).flatMap((carrier) => stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.filter((e) => e.carriedAnimalId).map((e) => e.carriedAnimalId));
 }
 
-// qa-94303-ox/src/integration/hmk-travel-vehicle-93756.js?v=94.300
+// qa-94303-animal-loaded/src/integration/hmk-travel-vehicle-93756.js?v=94.300
 var insist4 = (yes, message) => {
   if (!yes) throw Error("P\u0159evoz \u2013 vozidlo: " + message);
 };
@@ -78047,7 +78047,7 @@ function validateTransportVehicleHistory93756(data2) {
   return true;
 }
 
-// qa-94303-ox/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
+// qa-94303-animal-loaded/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
 var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
 var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
 var isOx = (a) => a?.spec?.breed === "bovine";
@@ -86534,7 +86534,7 @@ function applyEquipmentDamage93845(item6, { result: result4, sourceEpisodeId, re
   return item6;
 }
 
-// qa-94299-healing-minute/src/integration/hmk-transport-passengers-93816.js
+// qa-94303-animal-loaded/src/integration/hmk-transport-passengers-93816.js
 var fail27 = (s) => {
   throw Error("P\u0159eprava: " + s);
 };
@@ -86588,7 +86588,7 @@ function validateTransportMassEvidence938162(p, memberIds2, patientIds, actualPa
   return true;
 }
 
-// qa-94299-healing-minute/src/integration/hmk-time-episodes.js?v=94.286
+// qa-94303-animal-loaded/src/integration/hmk-time-episodes.js?v=94.304
 var EPISODE_FORMAT = "hmk-gm-time-episode-v1";
 var DEFAULT_EPISODE_MAP_SCALE = 4e5;
 var EPISODE_TRACKING_BEARING_POLICY_93904 = "hmk-tracking-cf-free-bearing-v93.904";
@@ -86697,6 +86697,7 @@ function calculateTimeEpisode({
   survivalD10 = null,
   doubleTime = false,
   loadBypass = false,
+  animalLoadSurcharge = {},
   encByActor = {},
   dunesSlow = false,
   forcedBearing = 0,
@@ -86840,7 +86841,7 @@ function calculateTimeEpisode({
         };
       }
       const onFoot = conveyance === "foot" || walkingHandlerIds.includes(id4);
-      const extraFatigue = loadBypass ? Math.floor(enc / (onFoot ? 10 : 20)) * 10 : 0;
+      const extraFatigue = loadBypass ? Math.floor(enc / (onFoot ? 10 : 20)) * 10 + (animalLoadSurcharge[id4] ?? 0) : 0;
       const duneFatigue = terrain2 === "dunes" && onFoot && !dunesSlow ? 5 : 0;
       if (activeMinutes === 0) return {
         id: id4,
@@ -88478,6 +88479,22 @@ function validateTimeEpisodes(journal = []) {
         must13(
           a.delta === Math.floor(units2 / 240) && a.carryOut === units2 % 240,
           "\xDAnava zv\xED\u0159at nebyla p\u0159epo\u010Dtena na skute\u010Dn\xFD \u010Das pohybu."
+        );
+      }
+    }
+    if (e.animalLoadBypass || e.loadBypass && !e.waitingForComplication && e.stableAnimalLoad?.some((a) => a.loaded)) {
+      const proof2 = e.animalLoadBypass, loads = (e.stableAnimalLoad || []).filter((a) => a.loaded);
+      const memo = e.orientation;
+      const drover = journal.find((x) => x.id === memo?.droverSkillId && x.calendarCampaignId === j.calendarCampaignId)?.characterId;
+      const sourceMemo = memo?.sourceMode === "reuse" ? prior.find((x) => x.id === memo.reusedFromEpisodeId)?.calendarTimeEpisode?.orientation : memo;
+      const rate = loads.reduce((sum, a) => sum + Math.floor(a.enc / 20) * 10, 0);
+      must13(e.kind === "travel" && e.conveyance === "foot" && e.loadBypass === true && !e.motion?.loaded && e.settings?.loaded !== true && proof2?.droverId === drover && e.memberIds.includes(drover) && e.enduranceRoles?.[drover] === "drover" && sourceMemo?.droverSkillId === memo?.droverSkillId && loads.length > 0 && loads.every((a) => whole41(a.enc, 20, 1e3) && e.settings?.stableAnimalIds?.includes(a.id)) && proof2.rate === rate, "Zru\u0161en\xED Animal Loaded neodpov\xEDd\xE1 dolo\u017Een\xE9mu ENC zv\xED\u0159at a jejich vodi\u010Di.");
+      for (const a of e.actors) {
+        const active3 = a.earlyIncapacity?.activeMovementMinutes ?? e.movementMinutes ?? e.minutes;
+        const extra = a.endNotRequired ? 0 : Math.floor(a.enc / 10) * 10 + (a.id === drover ? rate : 0);
+        must13(
+          a.extraFatigue === extra && (!a.endNotRequired && !e.doubleTime ? a.movementFatigueUnits === active3 * ((a.sr.success ? 0 : 5) + extra + a.duneFatigue) : true),
+          "P\u0159\xEDplatek za Animal Loaded mus\xED b\xFDt zapo\u010Dten pr\xE1v\u011B jednou podle minut pohybu."
         );
       }
     }
@@ -103966,7 +103983,7 @@ function validateExtendedShockAidJournal(journal) {
   }
 }
 
-// qa-94303-ox/app.js
+// qa-94303-animal-loaded/app.js
 var SCHEMA_VERSION = 1;
 var kernelUUID = () => crypto.randomUUID();
 function KernelCharacter({ id: id4 = kernelUUID(), name: name6, attributes = {}, skills: skills2 = {}, handedness = "right", notes = "" }) {
@@ -103989,7 +104006,7 @@ function ArmourArticle({ id: id4 = kernelUUID(), definitionId, ownerId = null, l
 }
 var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
 var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-var APP_VERSION = "94.303";
+var APP_VERSION = "94.304";
 var projectCashScale = 1e6;
 var STORAGE = "hmk-keepers-ledger-v1";
 var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -107764,6 +107781,7 @@ function timeEpisodePageHTML(clock, participants) {
  <label data-episode-landscape-terrain>Typ krajiny / cesta<select name="terrain">${[["paved-road", "Zpevn\u011Bn\xE1 cesta"], ["unpaved-road", "Nezpevn\u011Bn\xE1 cesta"], ["rural-track", "Venkovsk\xE1 cesta"], ["wilderness-trail", "Lesn\xED stezka"], ["cropland-grassland", "Louky a pole"], ["mixed-woodland", "\u0158\xEDdk\xFD les"], ["cold-woodland", "Chladn\xFD les"], ["mixed-forest", "Sm\xED\u0161en\xFD les"], ["needleleaf-forest", "Jehli\u010Dnat\xFD les"], ["heath-moor", "V\u0159esovi\u0161t\u011B"], ["dunes", "Duny"], ["desert-flats", "Pou\u0161tn\xED skalnat\xE9 pl\xE1n\u011B \xB7 bez zjevn\xE9 cesty"], ["wetlands", "Mok\u0159ady"], ["alpine-vegetation", "Alpsk\xFD ter\xE9n"], ["ice-snow-rockfield", "Sn\xEDh / sk\xE1ly"]].map(([v, l]) => option(v, l)).join("")}</select></label>
  
  <label class="hc-check" data-episode-travel-geography><input name="doubleTime" type="checkbox"> Double Time \xB7 dvojn\xE1sobn\xE1 rychlost jen bez Slow a Loaded (HMK 146, 150) ${episodeRuleHelp("Double Time", "Pohyb se zdvojn\xE1sob\xED pouze p\u0159i nulov\xFDch zb\xFDvaj\xEDc\xEDch Slow a bez Loaded. \xDAnava se po\u010D\xEDt\xE1 po skute\u010Dn\xFDch minut\xE1ch: p\u011B\u0161\xED 10/h (\xFAsp\u011B\u0161n\xFD END SR sni\u017Euje o 5/h); drover 5/h. D\u016Fsledky Danger z\u016Fst\xE1vaj\xED dolo\u017Een\xE9.")}</label>
+ <label class="hc-check" data-episode-load-bypass hidden><input name="loadBypass" type="checkbox"> Zru\u0161it Loaded za vy\u0161\u0161\xED Weariness p\u011B\u0161\xEDch cestuj\xEDc\xEDch a vodi\u010De nalo\u017Een\xFDch zv\xED\u0159at (HMK 145, 150)</label>
  <label data-episode-travel-geography>M\u011B\u0159\xEDtko mapy 1 : <input name="mapScale" type="number" min="100" max="10000000" value="${DEFAULT_EPISODE_MAP_SCALE}" title="P\u0159i v\xFDchoz\xEDm m\u011B\u0159\xEDtku 1 : 400 000 odpov\xEDd\xE1 1 cm na map\u011B 4 km."></label>
  </div><p class="hc-hint" data-episode-global-weather-lock-note role="status" hidden></p><p class="hc-episode-weather-outcome" data-episode-trek-table-ref hidden role="status"></p> <div class="hc-episode-local-weather" data-episode-local-weather><div class="hmk-trek-grid">
  <label data-episode-manual-season>Ro\u010Dn\xED obdob\xED<select name="season">${[["spring", "Jaro"], ["summer", "L\xE9to"], ["autumn", "Podzim"], ["winter", "Zima"]].map(([v, l]) => option(v, l)).join("")}</select></label>
@@ -107928,7 +107946,6 @@ function timeEpisodePageHTML(clock, participants) {
  <p class="hc-hint" id="episode-progress-explanation" data-episode-progress-explanation role="status"></p><label data-episode-direction-row hidden>Direction Hazard (d10) \xB7 p\u0159i chyb\u011Bj\xEDc\xEDm Bearing ${episodeRuleHelp("Direction Hazard", "HMK 148: nen\xED-li pokryt pot\u0159ebn\xFD Bearing, h\xE1z\xED se samostatn\xFD d10 za ka\u017Ed\xFD chyb\u011Bj\xEDc\xED bod: 1\u20134 Lost Time (dal\u0161\xED Slow), 5\u20139 Misdirection, 10 Lost. N\u011Bkter\xE9 n\xE1sledky vy\u017Eaduj\xED navazuj\xEDc\xED GM rozhodnut\xED, ne automatick\xE9 zru\u0161en\xED stavu.")}<span class="hc-episode-die"><input name="directionD10" placeholder="nap\u0159. 3,7" title="Jeden skute\u010Dn\xFD d10 za ka\u017Ed\xFD chyb\u011Bj\xEDc\xED Bearing. Hod 1\u20134 = Lost Time, 5\u20139 = Misdirection, 10 = Lost (HMK 148)."><button type="button" data-episode-direction-die>+ d10</button></span></label>
  <p class="hc-hint" data-episode-direction-explanation role="status"></p>
  <details class="hc-episode-suboptions"><summary>Voliteln\xE9 re\u017Eimy a zat\xED\u017Een\xED</summary><div class="hmk-trek-grid">
- <label class="hc-check" data-episode-load-bypass><input name="loadBypass" type="checkbox"> M\xEDsto automaticky zji\u0161t\u011Bn\xE9ho Loaded zaplatit vy\u0161\u0161\xED \xFAnavu podle ENC (HMK 145)</label>
  
  <div class="hc-episode-dice-by-person"><strong>ENC ze skute\u010Dn\xE9ho invent\xE1\u0159e</strong><div data-episode-enc-readout role="status">Po v\xFDb\u011Bru \xFA\u010Dastn\xEDk\u016F se zobraz\xED jejich vypo\u010D\xEDtan\xE9 ENC.</div></div>
  <label class="hc-check" data-episode-animal-loaded><input name="loaded" type="checkbox"> GM: Loaded pro dal\u0161\xED zv\xED\u0159e bez dolo\u017Een\xE9 st\xE1jov\xE9 v\xE1hy (pouze v\xFDjimka)</label><p class="hc-hint" data-episode-stable-load-info role="status">U vybran\xFDch st\xE1jov\xFDch zv\xED\u0159at se ENC a Loaded zjist\xED automaticky. Vlastn\xED Combat State se nep\xE1ruje podle jm\xE9na.</p>
@@ -149544,8 +149561,16 @@ function episodePreviewFromForm(form, clock) {
   const walking = v.conveyance === "foot" ? members : walkingHandlerIds;
   const loadedByPeople = walking.some((id4) => encByActor[id4] >= 10);
   const loadedByAnimal = stableAnimals.some((a) => a.loaded) || !!v.loaded;
-  if (v.loadBypass && (loadedByAnimal || !loadedByPeople))
-    throw Error("Zru\u0161en\xED Loaded vy\u017Eaduje dolo\u017Eenou p\u011B\u0161\xED z\xE1t\u011B\u017E a nesm\xED obej\xEDt z\xE1t\u011B\u017E zv\xED\u0159ete.");
+  const animalLoadRate = stableAnimals.filter((a) => a.loaded).reduce((sum, a) => sum + Math.floor(a.enc / 20) * 10, 0);
+  const animalLoadBypass = v.loadBypass && animalLoadRate > 0 && !waitingForComplication;
+  if (v.loadBypass && (v.conveyance !== "foot" || v.loaded || !loadedByPeople && !animalLoadRate))
+    throw Error("Zru\u0161en\xED Loaded vy\u017Eaduje dolo\u017Een\xE9 p\u011B\u0161\xED ENC nebo skute\u010Dn\xE9 ENC zv\xED\u0159ete veden\xE9ho p\u011B\u0161ky.");
+  if (animalLoadBypass) {
+    const droverProof = data.journal.find((j) => j.id === orientation?.droverSkillId && j.calendarCampaignId === campaignKey4(clock));
+    if (droverProof?.characterId !== drover.actorId)
+      throw Error("Zru\u0161en\xED Loaded vy\u017Eaduje aktu\xE1ln\xEDho dolo\u017Een\xE9ho vodi\u010De; prove\u010Fte nov\xFD Orienteering a Drover Test.");
+    episodeRequireTravelOperator93865(drover.actorId, members, "Vodi\u010D nalo\u017Een\xFDch zv\xED\u0159at");
+  }
   const actualLoaded = (loadedByPeople || loadedByAnimal) && !v.loadBypass;
   const wearied = travelHealth.some((p) => p.fatigue >= 20) || animalHealth.some((a) => a.fatigue >= 20);
   const injured = travelHealth.some((p) => p.injured) || animalHealth.some((a) => a.injured);
@@ -149626,6 +149651,7 @@ function episodePreviewFromForm(form, clock) {
     loadBypass: !!v.loadBypass,
     dunesSlow: !!v.dunesSlow,
     encByActor,
+    animalLoadSurcharge: animalLoadBypass ? { [drover.actorId]: animalLoadRate } : {},
     forcedBearing,
     waitingForComplication,
     trackingBearingPolicy: waitingForComplication ? null : EPISODE_TRACKING_BEARING_POLICY_93904,
@@ -149750,6 +149776,7 @@ function episodePreviewFromForm(form, clock) {
     };
   }
   result4.stableAnimalLoad = stableAnimals;
+  if (animalLoadBypass) result4.animalLoadBypass = { droverId: drover.actorId, rate: animalLoadRate };
   if (animalHealth.length) result4.animalHealth = animalHealth;
   result4.movementRolls = { progressD10, directionD10 };
   result4.movementRollSources = { progress: null, direction: null };
@@ -152338,7 +152365,7 @@ function updateEpisodePreview(form) {
       trulyLoaded = v.conveyance === "foot" && Object.values(episodePartyLoad(v.memberIds || [], v.conveyance, v)).some((n) => n >= 10) || (selectedStable.some((a) => a.loaded) || !!form.elements.namedItem("loaded").checked);
     } catch {
     }
-    const hasUnprovenAnimal = selectedStable.some((a) => a.loaded) || !!form.elements.namedItem("loaded").checked;
+    const hasUnprovenAnimal = !!form.elements.namedItem("loaded").checked;
     loadBypass.hidden = !travel || !trulyLoaded || hasUnprovenAnimal || v.conveyance !== "foot";
     if (!trulyLoaded || hasUnprovenAnimal || v.conveyance !== "foot") form.elements.namedItem("loadBypass").checked = false;
   }
@@ -152656,7 +152683,7 @@ function updateEpisodePreview(form) {
     <p><strong>\u010Cas pohybu:</strong> ${result4.movementMinutes ?? result4.minutes} z ${result4.minutes} minut${result4.travelDelay?.applied ? ", zdr\u017Een\xED " + result4.travelDelay.applied + " minut" : ""}.</p>
     <p><strong>Ura\u017Eeno:</strong> ${result4.distanceMeters} m (${(result4.distanceMeters / 1e3).toLocaleString("cs-CZ", { maximumFractionDigits: 3 })} km)</p>
     <p><strong>Na map\u011B:</strong> ${result4.mapCentimetres} cm.</p>
-    ${result4.actors.map((a) => `<p>${esc3(character(a.id)?.name || a.id)}: ${a.endNotRequired ? a.endNotRequired.reason === "equipment-delay" ? "Bez ch\u016Fze: dolo\u017Een\xE1 p\u0159ek\xE1\u017Eka \xB7 END se neprov\xE1d\xED" : a.endNotRequired.reason === "transported" ? "GM potvrdil p\u0159evoz ve voze/k\xE1\u0159e \xB7 END a aktivn\xED cestovn\xED \xFAnava se neprov\xE1d\xED" : "END se neprov\xE1d\xED \xB7 zdravotn\xED neschopnost od " + esc3(displayCampaignMinute2(a.endNotRequired.minute)) : "END " + (a.hourlyEndSR ? "(hodinov\xE9 d10: " + a.hourlyEndSR.map((x) => x.roll + " " + (x.success ? "S" : "F")).join(", ") + ")" : "(d10: " + a.roll + "), TN " + a.sr.tn + " \xB7 " + (a.sr.success ? "\xFAsp\u011Bch" : "ne\xFAsp\u011Bch"))}; Weariness +${a.delta}${a.weatherFatigueUnits ? " (v\u010Detn\u011B po\u010Das\xED " + (a.weatherFatigueUnits / 240).toFixed(2) + " bodu)" : ""}${a.carryOut ? " (p\u0159en\xE1\u0161\xED se nevy\u010Derpan\xFD zlomek)" : ""}.</p>`).join("")}${result4.stableAnimalLoad?.length ? result4.stableAnimalLoad.map((a) => `<p>St\xE1j: ${esc3(a.name)} \xB7 ENC ${a.enc}${a.loaded ? " \xB7 Loaded" : " \xB7 bez Loaded"} (skute\u010Dn\xE1 v\xFDstroj a n\xE1klad).</p>`).join("") : ""}${result4.animals?.length ? result4.animals.map((a) => `<p>Zv\xED\u0159e ${esc3(character(a.id)?.name || a.id)}: Weariness +${a.delta} \xB7 GM analogie.</p>`).join("") : ""}` : `${result4.recoveryPreview?.length ? result4.recoveryPreview.map((p) => {
+    ${result4.actors.map((a) => `<p>${esc3(character(a.id)?.name || a.id)}: ${a.endNotRequired ? a.endNotRequired.reason === "equipment-delay" ? "Bez ch\u016Fze: dolo\u017Een\xE1 p\u0159ek\xE1\u017Eka \xB7 END se neprov\xE1d\xED" : a.endNotRequired.reason === "transported" ? "GM potvrdil p\u0159evoz ve voze/k\xE1\u0159e \xB7 END a aktivn\xED cestovn\xED \xFAnava se neprov\xE1d\xED" : "END se neprov\xE1d\xED \xB7 zdravotn\xED neschopnost od " + esc3(displayCampaignMinute2(a.endNotRequired.minute)) : "END " + (a.hourlyEndSR ? "(hodinov\xE9 d10: " + a.hourlyEndSR.map((x) => x.roll + " " + (x.success ? "S" : "F")).join(", ") + ")" : "(d10: " + a.roll + "), TN " + a.sr.tn + " \xB7 " + (a.sr.success ? "\xFAsp\u011Bch" : "ne\xFAsp\u011Bch"))}; Weariness +${a.delta}${a.weatherFatigueUnits ? " (v\u010Detn\u011B po\u010Das\xED " + (a.weatherFatigueUnits / 240).toFixed(2) + " bodu)" : ""}${a.carryOut ? " (p\u0159en\xE1\u0161\xED se nevy\u010Derpan\xFD zlomek)" : ""}.</p>`).join("")}${result4.stableAnimalLoad?.length ? result4.stableAnimalLoad.map((a) => `<p>St\xE1j: ${esc3(a.name)} \xB7 ENC ${a.enc}${a.loaded ? result4.animalLoadBypass ? " \xB7 Loaded nahrazen p\u0159\xEDplatkem vodi\u010De" : " \xB7 Loaded" : " \xB7 bez Loaded"} (skute\u010Dn\xE1 v\xFDstroj a n\xE1klad).</p>`).join("") : ""}${result4.animals?.length ? result4.animals.map((a) => `<p>Zv\xED\u0159e ${esc3(character(a.id)?.name || a.id)}: Weariness +${a.delta} \xB7 GM analogie.</p>`).join("") : ""}` : `${result4.recoveryPreview?.length ? result4.recoveryPreview.map((p) => {
       const w = result4.weatherRestFatigue?.find((x) => x.id === p.id);
       return `<p>${esc3(character(p.id)?.name || p.id)} \xB7 zotaven\xED ${p.recovered} bod\u016F, klimatick\xE1 \xFAnava +${w?.delta || 0} bod\u016F${w?.addedUnits ? " (minutov\u011B " + w.addedUnits + " jednotek; p\u0159evod zbytku " + w.carryOut + ")" : ""}. ${p.next.carry ? "Nevy\u010Derpan\xE1 \u010D\xE1st zotaven\xED p\u0159enesena." : ""}</p>`;
     }).join("") : "<p>Bez p\u0159esunu. P\u0159\xEDslu\u0161n\xE9 testy se \u0159e\u0161\xED v p\u016Fvodn\xEDch Skill Tests.</p>"}`;
