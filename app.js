@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.310';
+const APP_VERSION='94.311';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -20677,7 +20677,9 @@ document.addEventListener('submit',event=>{
     after.extendedShock?'Extended Shock Course je splatný '+displayCampaignMinute(rerollMinute+240)+'. Otevři jej v Kalendáři tlačítkem Kontrola.':
     alchemy?(still?'Postava je STN. Po další skutečné akci potvrď nový Shock d100.':'Tělesný Shock skončil. Aural Shock má samostatnou povinnost pro zotavení.'):
     still?'Shock stále trvá: další test je samostatná následná povinnost. Treatment zůstává pozastaven.':pendingWeatherMishap?'Nyní následuje Injury Mishap.':pendingWeatherMorale?'Nyní následuje Injury Morale.':'Nyní pokračuj vyhodnocením jednotlivých ran a Treatment v této záložce.')};
-  openNextNoncombatHealthTerm(actor);
+  const interrupted=after.shock==='NONE'&&interruptedTreatment(actor);
+  if(interrupted)openWoundMedicalStep(actor,interrupted.woundId,{healerId:interrupted.healerId});
+  else openNextNoncombatHealthTerm(actor);
  }catch(err){if(out)out.textContent='Weather Shock nelze zapsat: '+err.message;}
 },true);
 document.addEventListener('submit',event=>{

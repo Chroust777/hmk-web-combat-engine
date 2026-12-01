@@ -104030,7 +104030,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.310";
+  var APP_VERSION = "94.311";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -127237,7 +127237,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const pendingWeatherMishap = unresolvedInjuryMishaps2(after).some((m) => after.wounds.some((w) => w.id === m.woundId && isNoncombatMedicalOrigin2(medicalOriginOfWound2(w, after.events))));
       const pendingWeatherMorale = dueInjuryMorale2(after).some((m) => after.wounds.some((w) => w.id === m.woundId && isNoncombatMedicalOrigin2(medicalOriginOfWound2(w, after.events))));
       hskWeatherHealthLastReceipt = { actorId: actor.id, campaignId: campaignKey4(data.campaignClock), message: "Shock d100 " + roll3 + " \u2192 " + sl + " byl zaps\xE1n v " + displayCampaignMinute2(clock.minute) + ". Aktu\xE1ln\xED Shock: " + after.shock + ". " + (after.coma?.active ? "V Kalend\xE1\u0159i jsou term\xEDny Coma Course" + (after.extendedShock ? " a Extended Shock Course" : "") + ". Otev\u0159i splatn\xFD krok tla\u010D\xEDtkem Kontrola." : after.extendedShock ? "Extended Shock Course je splatn\xFD " + displayCampaignMinute2(rerollMinute + 240) + ". Otev\u0159i jej v Kalend\xE1\u0159i tla\u010D\xEDtkem Kontrola." : alchemy ? still ? "Postava je STN. Po dal\u0161\xED skute\u010Dn\xE9 akci potvr\u010F nov\xFD Shock d100." : "T\u011Blesn\xFD Shock skon\u010Dil. Aural Shock m\xE1 samostatnou povinnost pro zotaven\xED." : still ? "Shock st\xE1le trv\xE1: dal\u0161\xED test je samostatn\xE1 n\xE1sledn\xE1 povinnost. Treatment z\u016Fst\xE1v\xE1 pozastaven." : pendingWeatherMishap ? "Nyn\xED n\xE1sleduje Injury Mishap." : pendingWeatherMorale ? "Nyn\xED n\xE1sleduje Injury Morale." : "Nyn\xED pokra\u010Duj vyhodnocen\xEDm jednotliv\xFDch ran a Treatment v t\xE9to z\xE1lo\u017Ece.") };
-      openNextNoncombatHealthTerm(actor);
+      const interrupted = after.shock === "NONE" && interruptedTreatment(actor);
+      if (interrupted) openWoundMedicalStep(actor, interrupted.woundId, { healerId: interrupted.healerId });
+      else openNextNoncombatHealthTerm(actor);
     } catch (err2) {
       if (out) out.textContent = "Weather Shock nelze zapsat: " + err2.message;
     }
