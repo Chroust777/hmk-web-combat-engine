@@ -81740,7 +81740,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
     );
   }
-  function applyConfirmedInfectionCourse2({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
+  function applyConfirmedInfectionCourse2({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, sourceResumption = null, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
     const s = begin3(state, { round: round7, eventId, daySinceInjury });
     const w = wound3(s, woundId), h = w.healing;
     verifyWoundDay3(s, woundId, daySinceInjury);
@@ -81787,8 +81787,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       setInfectionWeakness2(s, w, 0);
       if (!s.wounds.some((x) => x.healing?.infected)) {
         if (!h.noMundaneHealing) {
-          h.nextHealingDay = daySinceInjury + 5;
-          resumed.push({ woundId, confirmedElapsedDays: daySinceInjury, nextHealingDay: h.nextHealingDay });
+          const day2 = sourceResumption?.day ?? daySinceInjury;
+          if (sourceResumption) {
+            const offset = sourceResumption.minuteOffset;
+            requireRule4(int41(day2, daySinceInjury, 1e5) && int41(offset, 0, 1439), "Neplatn\xFD \u010Das obnoven\xED hojen\xED po infekci");
+            if (offset) h.courseMinuteOffset = offset;
+            else delete h.courseMinuteOffset;
+          }
+          h.nextHealingDay = day2 + 5;
+          resumed.push({
+            woundId,
+            confirmedElapsedDays: day2,
+            nextHealingDay: h.nextHealingDay,
+            ...sourceResumption?.minuteOffset ? { courseMinuteOffset: sourceResumption.minuteOffset } : {}
+          });
         }
         resumed.push(...resumeOtherInjuryHealing(s, woundId, otherWoundDays, otherWoundMinuteOffsets));
       }
@@ -104018,7 +104030,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.306";
+  var APP_VERSION = "94.307";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -142140,17 +142152,34 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         const due2 = care?.nextInfectionDay;
         const historicalEvidence = historicalCourseEvidence(f, v, clock, origin3, due2, care?.courseMinuteOffset);
         const otherWoundMinuteOffsets = {};
-        if (historicalEvidence) args.daySinceInjury = due2;
+        let resumptionMinute = historicalEvidence?.dueMinute ?? clock?.minute;
+        let sourceResumption = null;
+        if (historicalEvidence) {
+          args.daySinceInjury = due2;
+          const recordedMinutes = new Map(clock.events.filter((e2) => e2.type === "resolution" && e2.characterId === c.id).map((e2) => [e2.sourceEventId, e2.minute]));
+          for (const event of medicalState.events) {
+            const recordedMinute = recordedMinutes.get(event.id);
+            if (!Number.isSafeInteger(recordedMinute)) continue;
+            const details = event.details;
+            if (event.type === "infection-course" && details?.defeated)
+              resumptionMinute = Math.max(resumptionMinute, details.historicalEvidence?.dueMinute ?? recordedMinute);
+            if (event.type === "infection-amputation-treatment" && details?.infectionDefeated)
+              resumptionMinute = Math.max(resumptionMinute, details.procedureTime?.endMinute ?? recordedMinute);
+          }
+          const elapsed2 = resumptionMinute - origin3.minute;
+          sourceResumption = { day: Math.floor(elapsed2 / DAY_MINUTES3), minuteOffset: elapsed2 % DAY_MINUTES3 };
+        }
         const otherWoundDays = Object.fromEntries([...form.entries()].filter(([k]) => k.startsWith("resumeDay:") && k.slice(10)).map(([k, val2]) => [k.slice(10), val2 === "" ? null : Number(val2)]));
-        if (data.campaignClock) for (const other of persistentStateOf(c).wounds) {
+        if (clock) for (const other of medicalState.wounds) {
           if (other.id === woundId || other.healed || !other.healing?.treated || other.healing?.noMundaneHealing) continue;
           const otherAnchor = getCampaignAnchor3(clock, "wound", c.id, other.id);
-          const n = historicalEvidence && otherAnchor ? Math.floor((historicalEvidence.dueMinute - otherAnchor.minute) / DAY_MINUTES3) : elapsedCalendarDays(clock, "wound", c.id, other.id);
-          if (n === null) throw Error("Kalend\xE1\u0159: p\u0159ed Infection Course ukotv\u011Bte tak\xE9 r\xE1nu " + other.id);
-          otherWoundDays[other.id] = n;
-          otherWoundMinuteOffsets[other.id] = (historicalEvidence?.dueMinute ?? clock.minute) - otherAnchor.minute - n * DAY_MINUTES3;
+          if (!otherAnchor) throw Error("Kalend\xE1\u0159: p\u0159ed Infection Course ukotv\u011Bte tak\xE9 r\xE1nu " + other.id);
+          const elapsed2 = resumptionMinute - otherAnchor.minute;
+          const days = Math.floor(elapsed2 / DAY_MINUTES3);
+          otherWoundDays[other.id] = days;
+          otherWoundMinuteOffsets[other.id] = elapsed2 - days * DAY_MINUTES3;
         }
-        t = applyConfirmedInfectionCourse2({ ...args, endurance: Number(v.endurance), will: Number(v.will), roll: Number(v.roll), physicianSV: Number(v.physicianSV), otherWoundDays, otherWoundMinuteOffsets, herbalContext: historicalEvidence ? null : herbalContext, historicalEvidence });
+        t = applyConfirmedInfectionCourse2({ ...args, endurance: Number(v.endurance), will: Number(v.will), roll: Number(v.roll), physicianSV: Number(v.physicianSV), otherWoundDays, otherWoundMinuteOffsets, sourceResumption, herbalContext: historicalEvidence ? null : herbalContext, historicalEvidence });
       }
       if (environmentalCare && directTreatmentFinish && !infectionAmputation) {
         const optionalCareInteger = (name6) => {

@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.306';
+const APP_VERSION='94.307';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -30101,18 +30101,35 @@ document.addEventListener('submit',e=>{
    const due=care?.nextInfectionDay;
    const historicalEvidence=historicalCourseEvidence(f,v,clock,origin,due,care?.courseMinuteOffset);
    const otherWoundMinuteOffsets={};
-   if(historicalEvidence)args.daySinceInjury=due;
-   const otherWoundDays=Object.fromEntries([...form.entries()].filter(([k])=>k.startsWith('resumeDay:')&&k.slice(10)).map(([k,val])=>[k.slice(10),val===''?null:Number(val)]));
-   if(data.campaignClock)for(const other of persistentStateOf(c).wounds){if(other.id===woundId||other.healed||!other.healing?.treated||other.healing?.noMundaneHealing)continue;
-    const otherAnchor=getCampaignAnchor(clock,'wound',c.id,other.id);
-    const n=historicalEvidence&&otherAnchor?
-     Math.floor((historicalEvidence.dueMinute-otherAnchor.minute)/DAY_MINUTES):
-     elapsedCalendarDays(clock,'wound',c.id,other.id);
-    if(n===null)throw Error('Kalendář: před Infection Course ukotvěte také ránu '+other.id);
-    otherWoundDays[other.id]=n;
-    otherWoundMinuteOffsets[other.id]=(historicalEvidence?.dueMinute??clock.minute)-otherAnchor.minute-n*DAY_MINUTES;
+   let resumptionMinute=historicalEvidence?.dueMinute??clock?.minute;
+   let sourceResumption=null;
+   if(historicalEvidence){
+    args.daySinceInjury=due;
+    // The patient recovers at the last actual clearance, independent of entry order.
+    const recordedMinutes=new Map(clock.events.filter(e=>e.type==='resolution'&&e.characterId===c.id)
+     .map(e=>[e.sourceEventId,e.minute]));
+    for(const event of medicalState.events){
+     const recordedMinute=recordedMinutes.get(event.id);
+     if(!Number.isSafeInteger(recordedMinute))continue;
+     const details=event.details;
+     if(event.type==='infection-course'&&details?.defeated)
+      resumptionMinute=Math.max(resumptionMinute,details.historicalEvidence?.dueMinute??recordedMinute);
+     if(event.type==='infection-amputation-treatment'&&details?.infectionDefeated)
+      resumptionMinute=Math.max(resumptionMinute,details.procedureTime?.endMinute??recordedMinute);
+    }
+    const elapsed=resumptionMinute-origin.minute;
+    sourceResumption={day:Math.floor(elapsed/DAY_MINUTES),minuteOffset:elapsed%DAY_MINUTES};
    }
-   t=applyConfirmedInfectionCourse({...args,endurance:Number(v.endurance),will:Number(v.will),roll:Number(v.roll),physicianSV:Number(v.physicianSV),otherWoundDays,otherWoundMinuteOffsets,herbalContext:historicalEvidence?null:herbalContext,historicalEvidence});}
+   const otherWoundDays=Object.fromEntries([...form.entries()].filter(([k])=>k.startsWith('resumeDay:')&&k.slice(10)).map(([k,val])=>[k.slice(10),val===''?null:Number(val)]));
+   if(clock)for(const other of medicalState.wounds){if(other.id===woundId||other.healed||!other.healing?.treated||other.healing?.noMundaneHealing)continue;
+    const otherAnchor=getCampaignAnchor(clock,'wound',c.id,other.id);
+    if(!otherAnchor)throw Error('Kalendář: před Infection Course ukotvěte také ránu '+other.id);
+    const elapsed=resumptionMinute-otherAnchor.minute;
+    const days=Math.floor(elapsed/DAY_MINUTES);
+    otherWoundDays[other.id]=days;
+    otherWoundMinuteOffsets[other.id]=elapsed-days*DAY_MINUTES;
+   }
+   t=applyConfirmedInfectionCourse({...args,endurance:Number(v.endurance),will:Number(v.will),roll:Number(v.roll),physicianSV:Number(v.physicianSV),otherWoundDays,otherWoundMinuteOffsets,sourceResumption,herbalContext:historicalEvidence?null:herbalContext,historicalEvidence});}
   // HMK 178: an unperformed Treatment blocks the calendar at the injury's
   // minute. If its procedure time is still ahead, resolve that one obligation
   // and the exact elapsed time as ONE transaction. Project only the closure of

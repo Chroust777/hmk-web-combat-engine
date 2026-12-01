@@ -292,7 +292,7 @@ function verifyHistoricalCourse(evidence,day,offset=0){
   evidence.origin.trim().length>=6&&evidence.origin.trim().length<=500,
   'Historický zdravotní hod vyžaduje původní doklad a přesnou překročenou minutu.');
 }
-export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySinceInjury,endurance,will,roll,physicianSV=0,otherWoundDays={},otherWoundMinuteOffsets={},herbalContext=null,historicalEvidence=null,arcaneFreeRoll=false,gmConfirmed=false}={}){
+export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySinceInjury,endurance,will,roll,physicianSV=0,otherWoundDays={},otherWoundMinuteOffsets={},sourceResumption=null,herbalContext=null,historicalEvidence=null,arcaneFreeRoll=false,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId),h=w.healing;verifyWoundDay(s,woundId,daySinceInjury);
  requireRule(gmConfirmed===true&&h?.infected,'Neexistuje aktivní infekce této rány');
  requireRule(arcaneFreeRoll||daySinceInjury===h.nextInfectionDay,'Infection Course je splatný v den '+h.nextInfectionDay);
@@ -319,7 +319,18 @@ export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySi
   h.infected=false;h.nextInfectionDay=null;setInfectionWeakness(s,w,0);
   // Another active infection continues the patient-wide freeze.
   if(!s.wounds.some(x=>x.healing?.infected)){
-   if(!h.noMundaneHealing){h.nextHealingDay=daySinceInjury+5;resumed.push({woundId,confirmedElapsedDays:daySinceInjury,nextHealingDay:h.nextHealingDay});}
+   if(!h.noMundaneHealing){
+    const day=sourceResumption?.day??daySinceInjury;
+    if(sourceResumption){
+     const offset=sourceResumption.minuteOffset;
+     requireRule(int(day,daySinceInjury,100000)&&int(offset,0,1439),'Neplatný čas obnovení hojení po infekci');
+     if(offset)h.courseMinuteOffset=offset;
+     else delete h.courseMinuteOffset;
+    }
+    h.nextHealingDay=day+5;
+    resumed.push({woundId,confirmedElapsedDays:day,nextHealingDay:h.nextHealingDay,
+     ...(sourceResumption?.minuteOffset?{courseMinuteOffset:sourceResumption.minuteOffset}:{})});
+   }
    resumed.push(...resumeOtherInjuryHealing(s,woundId,otherWoundDays,otherWoundMinuteOffsets));
   }
  }else if(result.active){if(!arcaneFreeRoll)h.nextInfectionDay=daySinceInjury+1;setInfectionWeakness(s,w,result.weaknessFatigue);}
