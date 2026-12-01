@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.293';
+const APP_VERSION='94.294';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1838,7 +1838,8 @@ function refreshCalendarHealingFields(form){
    if(amputation)amputation.hidden=!canAmputateInfectedLimb(actualWound)||
     openConcurrentProcedures(data.campaignClock).some(p=>p.characterId===id&&p.woundId===woundId);
    const care=actualWound?.healing;
-   const due=infection?care?.nextInfectionDay:care?.nextHealingDay;
+   const mundaneHealingBlocked=!infection&&care?.noMundaneHealing===true;
+   const due=infection?care?.nextInfectionDay:mundaneHealingBlocked?null:care?.nextHealingDay;
    const clock=data.campaignClock;
    const anchor=getCampaignAnchor(clock,'wound',id,woundId);
    const term=anchor&&Number.isSafeInteger(due)?anchor.minute+DAY_MINUTES*due:null;
@@ -1866,7 +1867,11 @@ function refreshCalendarHealingFields(form){
    }else if(generator?.dataset.hmkCalendarAutoDie==='true')generator.disabled=!ready;
    syncWoundCourseSubmit(form);
    const status=form.querySelector('[data-weather-care-due]');
-   if(status)status.textContent=healingSuspended?'Hojení je pozastavené do odeznění všech aktivních infekcí postavy.':
+   const horseFracture=actualWound?.bodyKind==='horse'&&Number.isInteger(actualWound.mountedLegTreatmentHRModifier);
+   const blockedMessage=mundaneHealingBlocked&&(horseFracture?
+    'Zlomenina nohy koně má po ošetření HR '+care.healingRate+'. Při HR 2 nebo méně se běžný Healing Roll neprovádí (HMK 354).':
+    'Podle zdravotního záznamu se u této rány běžný Healing Roll neprovádí.');
+   if(status)status.textContent=mundaneHealingBlocked?blockedMessage:healingSuspended?'Hojení je pozastavené do odeznění všech aktivních infekcí postavy.':
     overdue?(infection?'Zmeškaný Infection Course':'Zmeškaný Healing Roll')+' · původní termín '+displayCampaignMinute(term)+
      '. Zadejte pouze doložený výsledek z tohoto termínu.':
     ready?'Hoďte d100 nebo zadejte skutečný výsledek 1–100 a potvrďte zápis.':
@@ -31025,6 +31030,19 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
   kind='infection';source=infection?.woundId||infection?.sourceId||w.id;
  }else if(!lateTreatment&&w.healing?.treated&&(w.healing.grimWound||isSevereThermalAreaWound(w))&&nextOf('grim',w.id)&&
    (nextOf('grim',w.id).minute<=(nextOf('healing',w.id)?.minute??Infinity))){kind='grim';}
+ else if(weather&&isStableAnimalProfile93813(actor)&&!lateTreatment&&w.healing?.treated&&w.healing.noMundaneHealing){
+  weatherCareActiveSection='healing';
+  openHealthPatient952(actor);
+  const form=document.querySelector('[data-stable-health-patient] #hmk-healing-roll-form');
+  const picker=form?.elements.namedItem('wound');
+  if(picker&&[...picker.options].some(option=>option.value===actor.id+'::'+w.id)){
+   picker.value=actor.id+'::'+w.id;
+   picker.dispatchEvent(new Event('change',{bubbles:true}));
+   const status=form.querySelector('[data-weather-care-due]');
+   if(status){status.tabIndex=-1;status.focus();}
+  }
+  return;
+ }
  else if(!lateTreatment&&w.healing?.treated&&!w.healing.noMundaneHealing&&!isSevereThermalAreaWound(w)&&w.healing.nextHealingDay!=null){kind='healing';}
  const scheduled=nextOf(kind,source);
  const event=scheduled||{kind,sourceId:source};
