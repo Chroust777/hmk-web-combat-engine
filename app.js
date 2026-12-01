@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.301';
+const APP_VERSION='94.302';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -27210,6 +27210,25 @@ document.addEventListener('click',e=>{
   if(loadedStableAnimalIds93879(data,cid).includes(actorId)||stable.vehicleCargo.some(load=>load.carriedAnimalId))
    throw Error('Nejdříve ve Stáji vyložte zvíře z vozu nebo vyložte zvířecího pacienta z jeho vozu.');
   if(stable.rider)throw Error('Nejdříve ve Stáji u koně zvolte „Potvrdit sesednutí“.');
+  const form=btn.closest('#hmk-time-episode-form');
+  const currentField=name=>{
+   const field=form?.elements.namedItem(name);
+   return field instanceof HTMLSelectElement&&!field.disabled&&!field.closest('[hidden]')?field:null;
+  };
+  const riderField=currentField('travelRideRiderId');
+  const companionField=currentField('packHandler_'+actorId);
+  const patientMountField=currentField('transportMountAnimalId');
+  const primaryRider=riderField?.value&&currentField('travelRideAnimalId')?.value===actorId;
+  const companionRider=travelCompanionAssignment93956(companionField?.value).position==='mounted';
+  const patientOnMount=patientMountField?.value===actorId&&
+   !!form.querySelector('input[name="transportedMemberIds"]:checked');
+  if(primaryRider||companionRider||patientOnMount){
+   const field=primaryRider?riderField:companionRider?companionField:patientMountField;
+   alert(patientOnMount?'Nejdříve v tomto intervalu změňte koně určeného k převozu pacienta nebo ukončete tuto přepravu.':
+    'Nejdříve v tomto intervalu zrušte přiřazení jezdce k tomuto koni.');
+   field.focus();
+   return;
+  }
   const cargoIds=[...new Set([
    ...data.inventory.filter(i=>i.characterId===actorId&&i.slot!=='chest'&&i.slot!=='stable').map(i=>i.id),
    ...stable.inventoryItems.map(item=>item.inventoryId),

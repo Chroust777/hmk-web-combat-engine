@@ -77431,7 +77431,7 @@ function equipmentHazardSkill93843(item6) {
   return { skill: null, source: "unknown", reason: "Katalog nedokl\xE1d\xE1 materi\xE1l ani vhodnou oprav\xE1\u0159skou dovednost. Pro opravu zvolte p\u0159edm\u011Bt s dolo\u017Een\xFDm materi\xE1lem; neh\xE1zejte n\xE1hodnou dovednost." };
 }
 
-// qa-94301-departure/src/integration/hmk-livestock-562.js?v=94.300
+// qa-94302-departure/src/integration/hmk-livestock-562.js?v=94.300
 var stats2 = Object.freeze({
   "Bovine (Oxen)": { breed: "bovine", bodyWeightLb: 1500, str: 32, move: 80, role: "V\u016Fl \xB7 n\xE1klad / tah" },
   Camel: { breed: "camel", bodyWeightLb: 1100, str: 28, move: 120, role: "Velbloud \xB7 n\xE1klad / j\xEDzda" },
@@ -77730,7 +77730,7 @@ function validateStableTravel575(data2) {
   return true;
 }
 
-// qa-94301-departure/src/integration/hmk-transport-passengers-93816.js?v=94.300
+// qa-94302-departure/src/integration/hmk-transport-passengers-93816.js?v=94.300
 var fail23 = (s) => {
   throw Error("P\u0159eprava: " + s);
 };
@@ -77892,7 +77892,7 @@ function loadedStableAnimalIds93879(data2, campaignId3) {
   return verifiedLivestock(data2, campaignId3).flatMap((carrier) => stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.filter((e) => e.carriedAnimalId).map((e) => e.carriedAnimalId));
 }
 
-// qa-94301-departure/src/integration/hmk-travel-vehicle-93756.js?v=94.300
+// qa-94302-departure/src/integration/hmk-travel-vehicle-93756.js?v=94.300
 var insist4 = (yes, message) => {
   if (!yes) throw Error("P\u0159evoz \u2013 vozidlo: " + message);
 };
@@ -78047,7 +78047,7 @@ function validateTransportVehicleHistory93756(data2) {
   return true;
 }
 
-// qa-94301-departure/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
+// qa-94302-departure/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
 var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
 var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
 var isOx = (a) => a?.spec?.breed === "bovine";
@@ -103966,7 +103966,7 @@ function validateExtendedShockAidJournal(journal) {
   }
 }
 
-// qa-94301-departure/app.js
+// qa-94302-departure/app.js
 var SCHEMA_VERSION = 1;
 var kernelUUID = () => crypto.randomUUID();
 function KernelCharacter({ id: id4 = kernelUUID(), name: name6, attributes = {}, skills: skills2 = {}, handedness = "right", notes = "" }) {
@@ -103989,7 +103989,7 @@ function ArmourArticle({ id: id4 = kernelUUID(), definitionId, ownerId = null, l
 }
 var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
 var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-var APP_VERSION = "94.301";
+var APP_VERSION = "94.302";
 var projectCashScale = 1e6;
 var STORAGE = "hmk-keepers-ledger-v1";
 var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -137479,6 +137479,23 @@ document.addEventListener("click", (e) => {
     if (loadedStableAnimalIds93879(data, cid).includes(actorId) || stable.vehicleCargo.some((load) => load.carriedAnimalId))
       throw Error("Nejd\u0159\xEDve ve St\xE1ji vylo\u017Ete zv\xED\u0159e z vozu nebo vylo\u017Ete zv\xED\u0159ec\xEDho pacienta z jeho vozu.");
     if (stable.rider) throw Error("Nejd\u0159\xEDve ve St\xE1ji u kon\u011B zvolte \u201EPotvrdit sesednut\xED\u201C.");
+    const form = btn2.closest("#hmk-time-episode-form");
+    const currentField = (name6) => {
+      const field3 = form?.elements.namedItem(name6);
+      return field3 instanceof HTMLSelectElement && !field3.disabled && !field3.closest("[hidden]") ? field3 : null;
+    };
+    const riderField = currentField("travelRideRiderId");
+    const companionField = currentField("packHandler_" + actorId);
+    const patientMountField = currentField("transportMountAnimalId");
+    const primaryRider = riderField?.value && currentField("travelRideAnimalId")?.value === actorId;
+    const companionRider = travelCompanionAssignment93956(companionField?.value).position === "mounted";
+    const patientOnMount = patientMountField?.value === actorId && !!form.querySelector('input[name="transportedMemberIds"]:checked');
+    if (primaryRider || companionRider || patientOnMount) {
+      const field3 = primaryRider ? riderField : companionRider ? companionField : patientMountField;
+      alert(patientOnMount ? "Nejd\u0159\xEDve v tomto intervalu zm\u011B\u0148te kon\u011B ur\u010Den\xE9ho k p\u0159evozu pacienta nebo ukon\u010Dete tuto p\u0159epravu." : "Nejd\u0159\xEDve v tomto intervalu zru\u0161te p\u0159i\u0159azen\xED jezdce k tomuto koni.");
+      field3.focus();
+      return;
+    }
     const cargoIds = [.../* @__PURE__ */ new Set([
       ...data.inventory.filter((i) => i.characterId === actorId && i.slot !== "chest" && i.slot !== "stable").map((i) => i.id),
       ...stable.inventoryItems.map((item6) => item6.inventoryId),
