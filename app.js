@@ -201,13 +201,13 @@ import {survivalAccidentVictimPool93846} from './src/integration/hmk-survival-ac
 import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} from './src/integration/hmk-fate-routine-93866.js';
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
 import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js';
-import {verifiedLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js';
-import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=93.956';
+import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
+import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
 import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
 import {stableAnimalZones575,stableTraining575,effectiveStableBeast575,stableHauling575,validateStableTravel575} from './src/integration/hmk-stable-operations-575.js';
-import {availableTransportVehicles93756,transportVehicleReceipt93756,validateTransportVehicleHistory93756} from './src/integration/hmk-travel-vehicle-93756.js?v=93.956';
+import {availableTransportVehicles93756,transportVehicleReceipt93756,validateTransportVehicleHistory93756} from './src/integration/hmk-travel-vehicle-93756.js?v=94.300';
 import {carriedStableAnimal93879,loadedStableAnimalIds93879} from './src/integration/hmk-transport-animal-cargo-93879.js';
-import {certifiedTransportMass93816,securedMountedPassenger93816,validateTransportMassEvidence93816} from './src/integration/hmk-transport-passengers-93816.js?v=94.247';
+import {certifiedTransportMass93816,securedMountedPassenger93816,validateTransportMassEvidence93816} from './src/integration/hmk-transport-passengers-93816.js?v=94.300';
 import {validateTravelPositions93764} from './src/integration/hmk-trek-positions-93764.js';
 import {releaseCalendarMembers93765} from './src/integration/hmk-calendar-member-release-93765.js';
 import {BESTIARY_ANIMALS_563,livestockMatcher,newEncounterBeastProof,encounterBeastHistory,validateLivestockTrainingRefs,assertBestiaryAppendOnly} from './src/integration/hmk-bestiary-563.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.299';
+const APP_VERSION='94.300';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -3320,7 +3320,7 @@ function episodeLoadPatients93821(form){
  let desired=v.conveyance;
  if(!['cart','wagon','mount'].includes(desired)){
   const available=[...new Set(cars.map(x=>x.conveyance))];
-  const horses=verifiedLivestock(data,cid).filter(a=>['palfrey','courser','charger','destrier','pony'].includes(a.spec.breed));
+  const horses=travellingLivestock(data,cid).filter(a=>['palfrey','courser','charger','destrier','pony'].includes(a.spec.breed));
   desired=available.length===1?available[0]:available.length===0&&horses.length===1?'mount':'cart';
   conveyance.value=desired;
  }
@@ -3333,7 +3333,7 @@ function episodeLoadPatients93821(form){
  // the cart/harness has been assigned. This exposes the existing free/gift
  // equipment buttons rather than trapping the user in an empty checklist.
  if(['cart','wagon'].includes(desired)){
-  const real=verifiedLivestock(data,cid).filter(a=>
+  const real=travellingLivestock(data,cid).filter(a=>
    ['bovine','palfrey','courser','charger','destrier','pony'].includes(a.spec.breed)&&
    !!form.querySelector('[name="stableAnimalIds"][value="'+CSS.escape(a.id)+'"]'));
   let chosenAnimalIds=[];
@@ -3350,7 +3350,7 @@ function episodeLoadPatients93821(form){
   }
  }
  if(desired==='mount'){
-  const horses=verifiedLivestock(data,cid).filter(a=>['palfrey','courser','charger','destrier','pony'].includes(a.spec.breed));
+  const horses=travellingLivestock(data,cid).filter(a=>['palfrey','courser','charger','destrier','pony'].includes(a.spec.breed));
   const mountField=form.elements.namedItem('transportMountAnimalId');
   if(mountField&&!mountField.value&&horses.length===1)mountField.value=horses[0].id;
   const guideField=form.elements.namedItem('transportMountHandlerId');
@@ -3454,7 +3454,7 @@ function episodeSetupIssue(form){
     const gear=planTravelEquipment93812(data,cid,v).checks.find(check=>check.status==='missing'&&
      (check.id.startsWith('gear:')||check.id.startsWith('packHandler_')));
     if(gear)return {field:'stableAnimalIds',message:gear.title+'. '+gear.detail};
-    const roster=verifiedLivestock(data,cid);
+    const roster=travellingLivestock(data,cid);
     for(const ride of occupancy.riders)episodeMountLoad93956(ride,roster,cid);
     if(['cart','wagon'].includes(v.conveyance))episodePassengerMass93816(v);
     slowestEpisodeConveyance(v.topography,v.terrain,v.conveyance,occupancy.walkingMemberIds.length>0,
@@ -3730,7 +3730,7 @@ function timeEpisodePageHTML(clock,participants){
  `<p>Byliny #${l.resultIndex+1} · ${l.remaining} dávek (${esc(l.herbName||'druh neurčen')}); rezervace a zpracování v evidenci Foraging/Herbalism.</p>`).join('')||'<p>Všechny nalezené zásoby byly vydány nebo spotřebovány. Zápisy a původní hody zůstávají v kronice.</p>'}
  </details>`:'';
  const animalRoster=data.characters.filter(a=>a.hmk?.verifiedMountedBreed&&a.hmk?.healthState&&(clock.characterIds??[]).includes(a.id));
- const stableTravelRoster=verifiedLivestock(data,campaignKey(clock)).filter(a=>a.spec?.breed&&Number.isFinite(a.spec?.str));
+ const stableTravelRoster=travellingLivestock(data,campaignKey(clock)).filter(a=>a.spec?.breed&&Number.isFinite(a.spec?.str));
  const otherGroupAnimals93848=episodeAnimalReservations93848();
  const transportVehicleRows=availableTransportVehicles93756(data,campaignKey(clock));
  // A vehicle bought in the Library is initially a carried inventory item.
@@ -11789,7 +11789,7 @@ function stableTravelRiderCard93823(animal,campaignId,burden){
    const ids=[v.transportedMemberIds[0],...(v.transportMountHandlerPosition==='mounted'?[v.transportMountHandlerId||v.guideId]:[])].filter(Boolean);
    draft={ids,handler:v.transportMountHandlerId||v.guideId,position:v.transportMountHandlerPosition||'leading'};
   }else if(v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length){
-   const chosen=resolveTravelMount93837(verifiedLivestock(data,campaignKey(data.campaignClock)),v.stableAnimalIds||[],v.travelRideAnimalId||'').animal;
+   const chosen=resolveTravelMount93837(travellingLivestock(data,campaignKey(data.campaignClock)),v.stableAnimalIds||[],v.travelRideAnimalId||'').animal;
    if(chosen?.id===animal.id)draft={ids:[v.travelRideRiderId||v.guideId].filter(Boolean),position:'mounted'};
   }
   const extra=travelCompanionAssignment93956(v['packHandler_'+animal.id]||'');
@@ -27198,24 +27198,36 @@ document.addEventListener('click',e=>{
    throw Error('Nejprve uzavřete nebo zrušte rozpracovanou cestovní epizodu či Initiative.');
   const active=activeHMKActivities(data.journal,clock).filter(r=>r.characterId===actorId);
   if(active.length)throw Error('Nejdříve dokončete rozběhnutou činnost zvířete.');
-  const cargo=data.inventory.filter(i=>i.characterId===actorId&&i.slot!=='chest');
-  if(!uiConfirm('Opustit '+animal.name+' v aktuální minutě? Zvíře a jeho Combat State zůstanou zachovány mimo aktivní družinu. '+
-    'Nesených inventárních položek: '+cargo.length+'. Ty zůstanou u opuštěného zvířete a družina je nebude moci používat. '+
-    'Pokud je chcete zachránit, stiskněte Zrušit a nejprve je převeďte v inventáři.'))return;
-  const cid=campaignKey(clock),ids=(clock.characterIds||[]).filter(id=>id!==actorId);
+  const cid=campaignKey(clock);
+  const stable=stableHubProjection(data,cid,actorId);
+  if(loadedStableAnimalIds93879(data,cid).includes(actorId)||stable.vehicleCargo.some(load=>load.carriedAnimalId))
+   throw Error('Nejdříve ve Stáji vyložte zvíře z vozu nebo vyložte zvířecího pacienta z jeho vozu.');
+  if(stable.rider)throw Error('Nejdříve nechte jezdce ve Stáji sesednout.');
+  const cargoIds=[...new Set([
+   ...data.inventory.filter(i=>i.characterId===actorId&&i.slot!=='chest'&&i.slot!=='stable').map(i=>i.id),
+   ...stable.inventoryItems.map(item=>item.inventoryId),
+   ...stable.cargo.map(item=>item.entryId),
+   ...stable.vehicleCargo.map(item=>item.entryId)
+  ])];
+  const tackIds=stable.tack.map(item=>item.entryId);
+  const vehicleIds=stable.vehicles.map(item=>item.entryId);
+  const leftSummary='Ponechané položky nákladu: '+cargoIds.length+' · výstroj: '+tackIds.length+' · vozidla: '+vehicleIds.length+'.';
+  if(!uiConfirm('Opustit '+animal.name+' v aktuální minutě? Zvíře zůstane se svým zdravotním stavem mimo aktivní družinu. '+
+    leftSummary+' Pro převod nákladu nebo vozidla zvolte Zrušit a převeďte je ve Stáji.'))return;
+  const ids=(clock.characterIds||[]).filter(id=>id!==actorId);
   if(!ids.length)throw Error('Nelze opustit posledního aktivního člena kalendáře.');
   assertCompatibleLiveEffectTimeAxis(clock,data.calendarEvidenceArchives??[],data.characters,ids);
   const revised=recoverCalendarEvidence(clock,data.calendarEvidenceArchives??[],ids,{idFactory:uuid});
   revised.clock.events.push({id:uuid(),type:'membership',minute:clock.minute,
    reason:'GM: opuštění zvířete '+animal.name+' včetně ponechaného nákladu'});
   const receipt={format:'hmk-trek-animal-departure-v1',actorId,campaignId:cid,minute:clock.minute,
-   cargoIds:cargo.map(i=>i.id),disposition:'left-with-animal',gmConfirmed:true};
+   cargoIds,tackIds,vehicleIds,disposition:'left-with-animal',gmConfirmed:true};
   if(mutate(()=>{
    const updated=syncCampaignMembership(data,revised.clock);
    data.campaignClock=updated.campaignClock;data.campaignActorBranches=updated.campaignActorBranches;
    data.characters=updated.characters;data.inventory=updated.inventory;
    data.journal.push({id:uuid(),characterId:actorId,calendarCampaignId:cid,campaignMinute:clock.minute,
-    createdAt:stamp(),title:'HMK · zvíře opuštěno na cestě',body:'Bez pohybu zvířete, bez posunu GM času. '+cargo.length+' položek zůstává u zvířete.',
+    createdAt:stamp(),title:'HMK · zvíře opuštěno na cestě',body:animal.name+' · '+leftSummary,
     calendarTrekAnimalDeparture:receipt});
   }))notice=animal.name+' bylo vyřazeno z aktivní cestující družiny. Historie a ponechaný náklad zůstávají zachované.';
  }catch(err){alert('Opuštění zvířete: '+err.message)}
@@ -35070,7 +35082,7 @@ function episodeOccupancy93956(v,clock){
  const selected=v.stableAnimalIds||[];
  if(!(v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length||wheeled&&selected.some(id=>!team.includes(id))))return null;
  const cid=campaignKey(clock);
- return travelOccupancy93956({v,roster:verifiedLivestock(data,cid),droverId:episodeDroverRequirement93851(v).actorId,
+ return travelOccupancy93956({v,roster:travellingLivestock(data,cid),droverId:episodeDroverRequirement93851(v).actorId,
   canOperate:id=>episodeTravelRoleEligibility93865(id).eligible,
   hasVehicle:animal=>stableBurden(data,cid,animal).vehicles.length>0});
 }
@@ -35123,7 +35135,7 @@ function episodeStableAnimals(stableIds,clock){
  const result=[];if(!stableIds?.length)return result;
  const loaded=new Set(loadedStableAnimalIds93879(data,campaignKey(clock)));
  if(stableIds.some(id=>loaded.has(id)))throw Error('Zvíře naložené ve voze nemůže současně samostatně cestovat; nejprve je fyzicky vyložte.');
- const candidates=new Map(verifiedLivestock(data,campaignKey(clock)).map(a=>[a.id,a]));
+ const candidates=new Map(travellingLivestock(data,campaignKey(clock)).map(a=>[a.id,a]));
  const unique=new Set();
  for(const id of stableIds){
   if(unique.has(id))throw Error('Stejné stájové zvíře bylo zařazeno dvakrát.');
@@ -37432,7 +37444,7 @@ function episodeGroupRoleChoices93856(form,v){
  if(v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length){
   try{
    const available=(v.stableAnimalIds||[]).filter(id=>!reservations.has(id));
-   const riderMount=resolveTravelMount93837(verifiedLivestock(data,campaignKey(data.campaignClock)),available,v.travelRideAnimalId||'');
+   const riderMount=resolveTravelMount93837(travellingLivestock(data,campaignKey(data.campaignClock)),available,v.travelRideAnimalId||'');
    const gear=planTravelEquipment93812(data,campaignKey(data.campaignClock),{...v,stableAnimalIds:available});
    mountReady=!!riderMount.animal&&!gear.checks.some(c=>c.status==='missing');
   }catch{mountReady=false;}
@@ -37483,7 +37495,7 @@ function episodeGroupRoleChoices93856(form,v){
  const healthyRide=v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length;
  const wheeled=['cart','wagon'].includes(v.conveyance);
  const selectedCompanions=(v.stableAnimalIds||[]).filter(id=>!reservations.has(id));
- const mountId=healthyRide?resolveTravelMount93837(verifiedLivestock(data,campaignKey(data.campaignClock)),selectedCompanions,v.travelRideAnimalId||'').animal?.id:null;
+ const mountId=healthyRide?resolveTravelMount93837(travellingLivestock(data,campaignKey(data.campaignClock)),selectedCompanions,v.travelRideAnimalId||'').animal?.id:null;
  const mixedRide=healthyRide&&selectedCompanions.some(id=>id!==mountId);
  const rider=setChoices('travelRideRiderId',mountReady?'— Vyberte konkrétního jezdce —':'— Nejdříve zvolte vybavené dostupné zvíře —',mountReady);
  if(rider)v.travelRideRiderId=rider.value;
@@ -38065,7 +38077,7 @@ function updateEpisodePreview(form){
  const healthyRideMass=form.querySelector('[data-episode-healthy-ride-mass]');
  if(healthyRideMass&&transportActivity&&v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length){
   try{
-   const clock=data.campaignClock,cid=campaignKey(clock),roster=verifiedLivestock(data,cid);
+   const clock=data.campaignClock,cid=campaignKey(clock),roster=travellingLivestock(data,cid);
    const roles=episodeOccupancy93956(v,clock);
    healthyRideMass.textContent=roles.riders.map(ride=>{
     const load=episodeMountLoad93956(ride,roster,cid);
@@ -39553,7 +39565,7 @@ document.addEventListener('click',e=>{
    if(!gear||!['Cart, 2-wheel','Wagon, 4-wheel'].includes(gear.name)||
     i.sourceItemId!=='hmk:stable-gear:'+gear.id||!['none','carried'].includes(i.slot)||i.quantity!==1||
     i.snapshot?.properties?.weightLb!==gear.weightLb)return [];
-   return verifiedLivestock(data,campaignKey(data.campaignClock)).filter(a=>a.ownerId===i.characterId&&!stableBurden(data,campaignKey(data.campaignClock),a).exit)
+   return travellingLivestock(data,campaignKey(data.campaignClock)).filter(a=>a.ownerId===i.characterId&&!stableBurden(data,campaignKey(data.campaignClock),a).exit)
     .map(a=>({inventoryId:i.id,animalId:a.id,animalName:a.name,gearName:gear.name}));
   });
   if(!Number.isSafeInteger(idx)||idx<0||idx>=list.length)throw Error('Vyberte platnou dvojici vozidlo a zvíře ze Stáje.');
