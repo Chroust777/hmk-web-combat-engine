@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.300';
+const APP_VERSION='94.301';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -11955,9 +11955,16 @@ function stableHubAnimalHTML(a,campaignId){
  <p>Výcvik: ${training.length} identitou propojených dokladů · encountery: ${encounters.length} · ${health?`aktivní rány ${activeWoundCount} · Shock ${esc(health.shock)} · Blood loss ${health.bloodLoss.bp} BP`:'žádný doložený zdravotní stav (nikoli automaticky zdravé zvíře)'}</p>
  ${last?`<p>Poslední encounter: ${esc(last.name)}. Zdravotní historie pokračuje pod trvalou identitou.</p>`:''}
  <div class="actions"><button type="button" class="secondary hc-small" data-hmk-stable-go-travel>Otevřít cestovní interval</button></div></section>
- <section class="hmk-stable-block"><h4>Jezdec · stav z Pochodu (pouze zobrazení)</h4>
+ <section class="hmk-stable-block"><h4>Jezdec · stav z Pochodu</h4>
  ${stableTravelRiderCard93823(a,campaignId,p)}
- <p class="hmk-stable-ref-small">Nasednutí a sesednutí se nastavuje výhradně při vyhodnocení Pochodu. Stáj nemá samostatné tlačítko pro změnu jezdce. Starší stájové doklady nasednutí zůstávají v historii, ale neovlivňují aktuální přepravu ani ENC.</p>
+ <p class="hmk-stable-ref-small">Polohu jezdce pro aktuální interval nastavíte v Pochodu.</p>
+ ${!dead&&p.legacyStableRider?`<form data-hmk-stable-event>
+  <input type="hidden" name="animalId" value="${esc(a.id)}">
+  <input type="hidden" name="type" value="rider-dismount">
+  <input type="hidden" name="riderId" value="${esc(p.legacyStableRider.characterId)}">
+  <input type="hidden" name="reason" value="GM potvrdil sesednutí jezdce ze staršího stájového dokladu.">
+  <p>Starší otevřený doklad nasednutí · ${esc(character(p.legacyStableRider.characterId)?.name||p.legacyStableRider.characterId)}.</p>
+  <button type="submit" class="secondary hc-small">Potvrdit sesednutí</button></form>`:''}
  </section>
  <section class="hmk-stable-block hmk-stable-logistics-93840"><h4>Výstroj, náklad a vozidla · HMK 122</h4><div class="hmk-stable-load-stats" aria-label="Zatížení, kapacita a rychlost"><div><small>Výstroj</small><strong>${p.tackLb} lb</strong></div><div><small>Náklad</small><strong>${p.cargoLb} lb</strong></div><div><small>Volná kapacita</small><strong>${p.capacity===null?'—':Math.max(0,p.capacity-p.cargoLb)+' lb'}</strong></div><div><small>ENC / Move</small><strong>${p.adjustedENC??'—'} / ${Number.isFinite(a.spec.move)&&Number.isFinite(p.adjustedENC)?Math.max(0,a.spec.move-p.adjustedENC):'—'}</strong></div></div><details class="hmk-stable-load-explain"><summary>Výpočet zatížení, PF a nosnosti · podrobnosti</summary>
  <p><b>Na zvířeti:</b> postroje a výstroj ${p.tackLb} lb + náklad ${p.cargoLb} lb${p.riderWeightLb>0?` + osoby skutečně jedoucí při posledním Pochodu ${p.riderWeightLb} lb`:''} = <strong>${p.minimumLb} lb</strong>${p.riderWeightLb>0?' včetně doložených cestujících':' bez cestujících'}.  ${p.capacity===null?'Kapacita nákladního postroje není doložena.':`Prostor vyhrazený pro náklad ${p.capacity} lb; v nákladním prostoru zbývá ${Math.max(0,p.capacity-p.cargoLb)} lb.`} <em>Limit brašen nebo pack harness není celkovou nosností koně; hmotnost jezdce a výstroje se přitom vždy započítává do ENC/PF.</em></p>
@@ -27202,7 +27209,7 @@ document.addEventListener('click',e=>{
   const stable=stableHubProjection(data,cid,actorId);
   if(loadedStableAnimalIds93879(data,cid).includes(actorId)||stable.vehicleCargo.some(load=>load.carriedAnimalId))
    throw Error('Nejdříve ve Stáji vyložte zvíře z vozu nebo vyložte zvířecího pacienta z jeho vozu.');
-  if(stable.rider)throw Error('Nejdříve nechte jezdce ve Stáji sesednout.');
+  if(stable.rider)throw Error('Nejdříve ve Stáji u koně zvolte „Potvrdit sesednutí“.');
   const cargoIds=[...new Set([
    ...data.inventory.filter(i=>i.characterId===actorId&&i.slot!=='chest'&&i.slot!=='stable').map(i=>i.id),
    ...stable.inventoryItems.map(item=>item.inventoryId),
@@ -28282,21 +28289,13 @@ document.addEventListener('submit',e=>{
   if(!animal)throw Error('Zvíře není aktivní ve stáji této kampaně.');
   const owner=character(animal.ownerId),type=String(raw.type),reason=String(raw.reason||'').trim(),p=stableBurden(data,campaignId,animal);
   if(type==='stable-gear-move'){stableGearMove93838(raw,animal,owner,campaignId,minute,p);return;}
-  if(type==='rider-mount'||type==='rider-dismount')throw Error('Nasednutí a sesednutí se nyní nastavuje jen v Pochodu. Stáj stav pouze zobrazuje.');
+  if(type==='rider-mount')throw Error('Jezdce pro aktuální interval vybíráte v Pochodu.');
   if(!owner||activeCampaignCashKey(owner)===undefined||reason.length<3||reason.length>240)throw Error('Chybí aktivní vlastník nebo potvrzený skutečný původ / důvod úkonu.');
   const event={format:STABLE_HUB_FORMAT_574,animalId:animal.id,ownerId:animal.ownerId,type,reason};
   const asInt=(v,name)=>{if(!/^\d+$/.test(String(v??'')))throw Error('Vyplňte celé nezáporné číslo: '+name);const num=Number(v);if(!Number.isSafeInteger(num)||num>1000000)throw Error('Neplatný rozsah: '+name);return num;};
   let cashDelta=0;
-  if(type==='rider-mount'){
-   const rider=character(raw.riderId),weightProof=stableRiderWeight584(rider);
-   if(!weightProof.ready)throw Error(weightProof.reason);
-   if(!rider||rider.archived||p.rider||!animal.spec.breed||!animal.spec.str)
-    throw Error('Jezdec není platný nebo zvíře již nese jezdce.');
-   if(verifiedLivestock(data,campaignId).some(other=>other.id!==animal.id&&stableBurden(data,campaignId,other).rider?.characterId===rider.id))throw Error('Tato postava již sedí na jiném zvířeti.');
-   Object.assign(event,{riderId:rider.id,riderWeightLb:weightProof.totalLb,riderBodyLb:weightProof.bodyLb,
-    riderGearLb:weightProof.gearLb,riderItems:weightProof.items,riderWeightSource:'inventory-auto-584'});
-  }else if(type==='rider-dismount'){
-   if(!p.rider||p.rider.characterId!==raw.riderId)throw Error('Jezdec na tomto zvířeti nesedí.');
+  if(type==='rider-dismount'){
+   if(p.legacyStableRider?.characterId!==raw.riderId)throw Error('Pro tohoto jezdce není otevřený stájový doklad nasednutí.');
    event.riderId=raw.riderId;
   }else if(type==='tack-add'){
    const item=VEHICLES_TACK_P122.find(t=>t.id===raw.itemId);
