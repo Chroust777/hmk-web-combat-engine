@@ -7,11 +7,11 @@ import {bleedingEligibleForInjury,compoundCompatible,compoundInjury,severityFrom
 import {TREATMENT_ROLL_TABLE,treatmentContract,canPerformTreatment,resolveTreatmentTable,treatmentRollEMLFromInjury,
  healingBase,resolveInjuryHealingRoll,healingFailureIsCritical,healingStageZoneEffect,
  severityFromInjuryLevel,permanentHealingImpairment,infectionInitialHR,infectionCourseEML,
- resolveInfectionCourse,infectionWeaknessFatigue,resolveBloodLossHealing,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay} from '../rules/healing.js?v=94.273';
+ resolveInfectionCourse,infectionWeaknessFatigue,resolveBloodLossHealing,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay,woundCourseMinute} from '../rules/healing.js?v=94.299';
 import {validateCombatState,initialCombatState} from './persistent-combat-state.js';
 import {hmkHumanLocationSymbols,hmkAmputationAssessment,hmkInjuryMishaps} from './injury-special-hmk.js';
 import {calculateShockState,applyShockState,SHOCK_STATE} from '../rules/shock.js';
-import {treatmentDurationMinutes} from '../rules/healing.js?v=94.273';
+import {treatmentDurationMinutes} from '../rules/healing.js?v=94.299';
 import {curativeHealingEvidence} from './hmk-herbal-healing-bridge.js?v=94.031';
 import {medicalOriginOfWound,isNoncombatMedicalOrigin,MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.113';
 const int=(x,lo=0,hi=999999)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
@@ -205,7 +205,7 @@ export function applyConfirmedInjuryHealing({state,round,eventId,woundId,daySinc
   const {dueMinute,recordedAtMinute,woundOnsetMinute,recordedAtDay}=historicalEvidence;
   const timed=[dueMinute,recordedAtMinute,woundOnsetMinute].some(value=>value!==undefined);
   const overdue=timed?int(woundOnsetMinute,0,1e9)&&int(dueMinute,0,1e9)&&
-   dueMinute===woundOnsetMinute+daySinceInjury*1440&&int(recordedAtMinute,dueMinute+1,1e9)&&
+   dueMinute===woundCourseMinute(woundOnsetMinute,daySinceInjury,h.courseMinuteOffset)&&int(recordedAtMinute,dueMinute+1,1e9)&&
    recordedAtDay===Math.floor((recordedAtMinute-woundOnsetMinute)/1440):
    int(recordedAtDay,daySinceInjury+1,100000);
   requireRule(gmConfirmed===true&&historicalEvidence.gmConfirmed===true&&overdue&&
@@ -257,7 +257,7 @@ export function infectionResumptionRequirements(state,sourceWoundId){
   !x.healing.noMundaneHealing).map(x=>({woundId:x.id,location:x.location,
    label:`${x.location} ${x.severity}${x.level}`}));
 }
-function resumeOtherInjuryHealing(s,woundId,otherWoundDays){
+function resumeOtherInjuryHealing(s,woundId,otherWoundDays,minuteOffsets={}){
  const required=infectionResumptionRequirements(s,woundId);
  const resumed=[];
  requireRule(otherWoundDays&&typeof otherWoundDays==='object'&&!Array.isArray(otherWoundDays),
@@ -273,23 +273,27 @@ function resumeOtherInjuryHealing(s,woundId,otherWoundDays){
   requireRule(previousDays.length===0||elapsed>=Math.max(...previousDays),
    'Dny od poranění jiné rány nemohou běžet zpět: '+item.woundId);
   accruePermanentImpairment(other,elapsed);
+  const offset=minuteOffsets[item.woundId]??0;
+  requireRule(int(offset,0,1439),'Neplatná minuta hojení jiné rány: '+item.woundId);
+  if(offset)other.healing.courseMinuteOffset=offset;
+  else delete other.healing.courseMinuteOffset;
   other.healing.nextHealingDay=elapsed+5;
-  resumed.push({woundId:item.woundId,confirmedElapsedDays:elapsed,nextHealingDay:other.healing.nextHealingDay});
+  resumed.push({woundId:item.woundId,confirmedElapsedDays:elapsed,nextHealingDay:other.healing.nextHealingDay,...(offset?{courseMinuteOffset:offset}:{})});
  }
  return resumed;
 }
-function verifyHistoricalCourse(evidence,day){
- requireRule(int(evidence.onsetMinute,0,1e9)&&evidence.dueMinute===evidence.onsetMinute+1440*day&&
+function verifyHistoricalCourse(evidence,day,offset=0){
+ requireRule(int(evidence.onsetMinute,0,1e9)&&evidence.dueMinute===woundCourseMinute(evidence.onsetMinute,day,offset)&&
   int(evidence.recordedAtMinute,evidence.dueMinute+1,1e9)&&typeof evidence.origin==='string'&&
   evidence.origin.trim().length>=6&&evidence.origin.trim().length<=500,
   'Historický zdravotní hod vyžaduje původní doklad a přesnou překročenou minutu.');
 }
-export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySinceInjury,endurance,will,roll,physicianSV=0,otherWoundDays={},herbalContext=null,historicalEvidence=null,arcaneFreeRoll=false,gmConfirmed=false}={}){
+export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySinceInjury,endurance,will,roll,physicianSV=0,otherWoundDays={},otherWoundMinuteOffsets={},herbalContext=null,historicalEvidence=null,arcaneFreeRoll=false,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId),h=w.healing;verifyWoundDay(s,woundId,daySinceInjury);
  requireRule(gmConfirmed===true&&h?.infected,'Neexistuje aktivní infekce této rány');
  requireRule(arcaneFreeRoll||daySinceInjury===h.nextInfectionDay,'Infection Course je splatný v den '+h.nextInfectionDay);
  if(historicalEvidence){
-  verifyHistoricalCourse(historicalEvidence,daySinceInjury);
+  verifyHistoricalCourse(historicalEvidence,daySinceInjury,h.courseMinuteOffset);
   requireRule(!arcaneFreeRoll&&herbalContext===null,'Historický Infection Course vyžaduje původní údaje.');
  }
  requireRule(int(roll,1,100)&&int(physicianSV,-20,30),'Neplatný Infection Roll nebo Physician SV');
@@ -312,7 +316,7 @@ export function applyConfirmedInfectionCourse({state,round,eventId,woundId,daySi
   // Another active infection continues the patient-wide freeze.
   if(!s.wounds.some(x=>x.healing?.infected)){
    if(!h.noMundaneHealing){h.nextHealingDay=daySinceInjury+5;resumed.push({woundId,confirmedElapsedDays:daySinceInjury,nextHealingDay:h.nextHealingDay});}
-   resumed.push(...resumeOtherInjuryHealing(s,woundId,otherWoundDays));
+   resumed.push(...resumeOtherInjuryHealing(s,woundId,otherWoundDays,otherWoundMinuteOffsets));
   }
  }else if(result.active){if(!arcaneFreeRoll)h.nextInfectionDay=daySinceInjury+1;setInfectionWeakness(s,w,result.weaknessFatigue);}
  if(result.dead){s.shockOriginRound=round;s.bloodShockPending=false;}

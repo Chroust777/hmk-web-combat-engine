@@ -1,4 +1,4 @@
-import {isSevereThermalAreaWound,grimWoundDueDay} from '../rules/healing.js?v=94.273';
+import {isSevereThermalAreaWound,grimWoundDueDay,woundCourseMinute} from '../rules/healing.js?v=94.299';
 import {deceasedCalendarActors} from './hmk-calendar-deceased.js';
 import {noncombatHealthDestination} from './hmk-calendar-event-routing.js?v=94.262';
 import {medicalOriginOfWound,MEDICAL_ORIGIN,isNoncombatMedicalOrigin,projectLegacyGrimShock,projectLegacyAlchemyShock,projectLegacyFireShock,projectLegacyTravelTrauma} from './hmk-medical-origin.js?v=94.276';
@@ -209,11 +209,12 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
  const deceased=deceasedCalendarActors(characters);
  const aliveOwner=x=>!deceased.has(x.characterId);
  const all=[],unknown=[],suspended=[];
- const add=(c,kind,description,daysOrHours,woundId=null,unit='days',extra={})=>{
+ const add=(c,kind,description,daysOrHours,woundId=null,unit='days',extra={},minuteOffset=0)=>{
   const anchor=getCampaignAnchor(clock,kind==='healing'||kind==='infection'||kind==='grim'?'wound':kind,c.id,woundId);
   const route=noncombatHealthDestination({kind,woundId,...extra},c.hmk?.healthState)?{route:'hazards'}:{};
   if(!anchor){unknown.push({characterId:c.id,name:c.name,kind,woundId,description,reason:'Chybí potvrzený okamžik začátku',...extra,...route});return;}
-  const minute=anchor.minute+daysOrHours*(unit==='hours'?60:DAY_MINUTES);
+  const minute=unit==='hours'?anchor.minute+daysOrHours*60:woundCourseMinute(anchor.minute,daysOrHours,minuteOffset);
+  if(minute===null){unknown.push({characterId:c.id,name:c.name,kind,woundId,description,reason:'Neplatný termín',...extra,...route});return;}
   all.push({id:KEY(kind,c.id,woundId),characterId:c.id,name:c.name,kind,woundId,
    description,minute,anchorMinute:anchor.minute,status:minute<=clock.minute?'due':'future',...extra,...route});
  };
@@ -324,7 +325,7 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
     if(!validDueDay(h.nextInfectionDay)||!Number.isSafeInteger(h.infectionHR)||h.infectionHR<1||h.infectionHR>5){
      unresolved(w,'infection','Aktivní infekce bez platného dalšího Infection Course / HR',
       'Doložte aktuální Infection HR a termín denního Course v původní zdravotní evidenci; čas nelze bezpečně posunout');
-    }else add(c,'infection','Infection Course (denně)',h.nextInfectionDay,w.id);
+    }else add(c,'infection','Infection Course (denně)',h.nextInfectionDay,w.id,'days',{},h.courseMinuteOffset);
    }
    if(severeArea||h.treated&&h.noMundaneHealing){
     // Horse fractures and other explicitly blocked mundane recovery are NOT
@@ -347,7 +348,7 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
     }else if(!validDueDay(h.nextHealingDay)||!Number.isSafeInteger(h.healingRate)||h.healingRate<1||h.healingRate>6){
      unresolved(w,'healing','Ošetřená rána bez doloženého termínu Healing Roll / HR',
       'Doložte Healing Rate a pětidení termín této rány; zmeškané hody nelze automaticky doplnit');
-    }else add(c,'healing','Injury Healing Roll',h.nextHealingDay,w.id);
+    }else add(c,'healing','Injury Healing Roll',h.nextHealingDay,w.id,'days',{},h.courseMinuteOffset);
    }
   }
  }
