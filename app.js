@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.292';
+const APP_VERSION='94.293';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -2756,7 +2756,7 @@ function trekDieOutcomeHelp(name,form){
  if(name==='trekDieEncounter'){
   const env=form.elements.namedItem('environ')?.value||'highway',night=form.elements.namedItem('night')?.checked;
   const threshold={highway:[2,1],rural:[4,1],wilderness:[1,1],underworld:[9,9]}[env]?.[night?1:0];
-  return prefix+'\n'+d10.map(n=>n+' = '+(threshold===undefined?'dle tabulky':n<=threshold?'nastává setkání':'bez setkání')).join('\n')+'\nDivočina v noci: kontrola jen v každé druhé hlídce. Setkání následně vyhodnocuje samostatná procedura (HMK 150).';
+  return prefix+'\n'+d10.map(n=>n+' = '+(threshold===undefined?'dle tabulky':n<=threshold?'nastává setkání':'bez setkání')).join('\n')+'\nDivočina v noci: podle tabulky HMK připadá jedna kontrola setkání na osm hodin. Setkání následně vyhodnocuje samostatná procedura (HMK 150).';
  }
  if(name.startsWith('trekDieProgress')){
   let base=null;try{base=trekMovement({topography:form.elements.namedItem('landscape')?.value,terrain:form.elements.namedItem('terrain')?.value,conveyance:form.elements.namedItem('conveyance')?.value,progress:0,slow:0,bearing:0,progressD10:[]}).baseLPW;}catch{}
@@ -5293,7 +5293,7 @@ function campaignCalendarView(){
  <label>Skutečný výsledek GM<select name="outcome" required>${d==='misdirection'?`<option value="course-displaced">Skupina pokračuje mimo správnou trasu (nepředstírat opravu)</option><option value="course-restored" ${awareness.length?'':'disabled'}>Skupina chybu poznala a vrací se (doložené Awareness S/CS)</option>`:`<option value="still-lost">Skupina zůstává ztracena (trasa se sama neopraví)</option><option value="new-bearing">Průvodce získal nový zvláštní Bearing Mode (GM)</option>`}</select></label>
  ${d==='misdirection'?`<label>Doložený úspěšný Awareness (jen pro opravený směr)<select name="awarenessProofId"><option value="">— žádný úspěch nevydávat za jistý —</option>${awareness.map(x=>`<option value="${esc(x.id)}">${esc(String((x.skillTestProof?.a||x.skillTestProof?.result)?.roll??'d100'))} · ${esc((x.skillTestProof?.a||x.skillTestProof?.result)?.level)} · ${esc(x.id)}</option>`).join('')}</select></label>`:''}
  <label>Popis skutečné trasy a výsledku testů<textarea name="note" minlength="12" maxlength="600" rows="2" required placeholder="Který hex nebo úsek byl zasažen, zda bylo bloudění rozpoznáno a kam družina skutečně došla"></textarea></label><button type="submit" class="hc-small">Doložit Direction Hazard · bez posunu času</button><output role="status"></output></form>`;}).join('')||'<p class="hc-hint">Žádný nevyřízený Direction Hazard z doložených intervalů.</p>'}
- ${(()=>{const last=lastDocumentedDirectionStatus(data.journal,campaignKey(clock));return last&&['course-displaced','still-lost'].includes(last.outcome)?`<p class="notice"><strong>Poslední doložená orientace:</strong> ${esc(last.original)} · ${esc(last.outcome)}. Družina nebyla automaticky vrácena na správný hex; v další hlídce musí GM vycházet ze skutečné polohy a zvoleného směru.</p>`:'';})()}
+ ${(()=>{const last=lastDocumentedDirectionStatus(data.journal,campaignKey(clock));return last&&['course-displaced','still-lost'].includes(last.outcome)?`<p class="notice"><strong>Poslední doložená orientace:</strong> ${esc(last.original)} · ${esc(last.outcome)}. Družina nebyla automaticky vrácena na správný hex; v dalším intervalu musí GM vycházet ze skutečné polohy a zvoleného směru.</p>`:'';})()}
  <h4>Encounter · pouze oznámení a rozhodnutí GM (HMK 150)</h4>
  <p class="hc-hint">Náhodný hod znamená vznik setkání, nikoli povinný boj. Pokud družina kolemjdoucího jen pozdraví nebo se nic dalšího neděje, GM může setkání uzavřít bez dalších kostek. Pokud následovala jiná skutečná procedura, dokončete ji před potvrzením. Tento doklad nemění původní Encounter d10 ani čas.</p>
  ${data.journal.filter(j=>j.calendarCampaignId===campaignKey(clock)&&j.calendarTrekProof?.encounter?.encounter&&!encounterGMResolution(data.journal,j.id,campaignKey(clock))).map(j=>`<form data-trek-encounter-gm><strong>${esc(j.calendarTrekProof.area)} · ${esc(character(j.characterId)?.name||j.characterId)} · ${esc(displayCampaignMinute(j.campaignMinute))}</strong><input type="hidden" name="sourceId" value="${esc(j.id)}"><label>Jak GM setkání vyhodnotil?<select name="disposition"><option value="no-further-action">Bez dalších následků – např. kolemjdoucí</option><option value="adjudicated">GM vyhodnotil setkání mimo aplikaci (případný Combat zahajuje výhradně ručně)</option></select></label><label>Poznámka GM (nepovinná)<input name="note" maxlength="500" placeholder="Např. kolemjdoucí pozdravil"></label><button type="submit" class="hc-small">Potvrdit uzavření setkání</button></form>`).join('')||'<p class="hc-hint">Žádné čekající setkání k uzavření GM.</p>'}
@@ -8840,7 +8840,7 @@ function legacyEquipmentRepairCandidate(item){
 function characterInventoryOverview(c,inv){
  const cold=coldInventoryChoices(data.inventory,c.id);
  const best=cold.automatic.reduce((best,x)=>!best||x.rule.av>best.rule.av?x:best,null);
- const coldSummary=`<p class="hc-inventory-cold-summary"><strong>Ochrana před chladem (HMK 149):</strong> ${best?esc(best.item.snapshot.name)+' · automatický bonus Cold AV +'+best.rule.av:'Bez doloženého skutečně oblečeného pláště.'} Zbroj přispívá ještě svým F-aspect Area AV. Další používané bedrolly, přikrývky, úkryt a oheň se ověřují při příslušné cestovní hlídce.</p>`;
+ const coldSummary=`<p class="hc-inventory-cold-summary"><strong>Ochrana před chladem (HMK 149):</strong> ${best?esc(best.item.snapshot.name)+' · automatický bonus Cold AV +'+best.rule.av:'Bez doloženého skutečně oblečeného pláště.'} Zbroj přispívá ještě svým F-aspect Area AV. Další používané bedrolly, přikrývky, úkryt a oheň se ověřují v příslušném cestovním intervalu.</p>`;
  const sourceRows=projectInventoryRows(activeRationInventory().filter(item=>item.characterId===c.id));
  const rows=sourceRows,totals=inventoryTotals(sourceRows);
  const onPerson=inventoryTotals(sourceRows.filter(r=>!['chest','stable'].includes(r.kind)));
@@ -23489,7 +23489,7 @@ document.addEventListener('submit',e=>{
    title:'HMK Trekking · Tracking · '+source.calendarTrekProof.area,
    body:'Původní Tracking SV '+proof.rawSV+'; situační modifikátor '+proof.modifier.delta+
     '; výsledný SV '+proof.score.adjustedSV+'; spoor stars '+proof.score.spoorStars+
-    (proof.score.nextWatchBearingOnCF?'; po CF Bearing v následující hlídce':''),
+    (proof.score.nextWatchBearingOnCF?'; po CF Bearing v následujícím intervalu':''),
    calendarTrekTrackingProof:proof})))notice='Tracking bylo propojeno s původním Skill Testem bez druhého hodu či posunu času.';
  }catch(err){alert('Tracking nebylo uloženo: '+err.message)}
 },true);
@@ -26450,7 +26450,7 @@ document.addEventListener('submit',e=>{
     diceOrigins:origins,uniquenessPolicy:'area-day-v93.620'}};
   if(!entry.characterId)throw Error('Přidejte do kampaně alespoň jednu postavu.');
   if(!mutate(()=>{data.journal.push(entry)}))throw Error('Počasí nebylo uloženo.');
-  notice='Denní počasí doloženo. Dvě denní d10 se v následující hlídce znovu nehází; po časové změně GM platí nové doložené výsledky.';
+  notice='Denní počasí doloženo. Dvě denní d10 se v dalším intervalu téhož dne znovu nehází; po časové změně GM platí nové doložené výsledky.';
  }catch(err){if(out){out.textContent=err.message;out.style.color='#922b22';}}
 },true);
 function openCalendarWeatherRoll(actor,source){
@@ -35665,7 +35665,7 @@ function episodePreviewFromForm(form,clock){
    const failedComplication=relevant?.hazard==='complication'&&['long-delay','irreparable'].includes(outcome);
    const obstacleMinute=Number(v.hazardAtMinute);
    if(failedComplication&&(!/^[1-9]\d*$/.test(String(v.hazardAtMinute||''))||
-      obstacleMinute>minutes))throw Error('Complication F/CF: GM musí doložit přesnou minutu překážky v aktuální hlídce.');
+      obstacleMinute>minutes))throw Error('Complication F/CF: GM musí doložit přesnou minutu překážky v aktuálním intervalu.');
    // Equipment repair work is independent of Travel; only actual Complication blocks travel.
    if(generalStop93869&&result.hazardDetails.some(h=>h.hazard==='accident'||h.hazard==='complication'&&['F','CF','long-delay','irreparable'].includes(h.result)))
     throw Error('Přerušení: Survival Accident nebo Complication má vlastní potvrzenou minutu. Nedoplňujte druhé zastavení stejné činnosti.');
