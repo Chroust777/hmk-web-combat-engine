@@ -104030,7 +104030,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.307";
+  var APP_VERSION = "94.308";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -136102,7 +136102,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const clock = data.campaignClock, state = persistentStateOf(actor);
     const agenda = clock && campaignCalendarAgenda3(clock, data.characters, data.journal, data.inventory);
     const next = agenda?.all.find((x) => x.characterId === actor.id && x.requiresAction !== false && noncombatHealthDestination(x, state));
-    const pending = agenda?.deferred.find((x) => x.characterId === actor.id && x.minute <= clock.minute && (x.kind === "weather-course" || noncombatTraumaKinds.has(x.kind) && noncombatHealthDestination(x, state)));
+    const pending = agenda?.deferred.find((x) => x.characterId === actor.id && x.minute <= clock.minute && (x.kind === "weather-course" || (x.kind === "infection" || noncombatTraumaKinds.has(x.kind)) && noncombatHealthDestination(x, state)));
     if (pending && (!next || pending.minute < next.minute)) return openNoncombatHealthTerm(actor, pending);
     if (next) openNoncombatHealthTerm(actor, next);
     else openHealthPatient952(actor);

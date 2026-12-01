@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.307';
+const APP_VERSION='94.308';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -26208,7 +26208,8 @@ function openNextNoncombatHealthTerm(actor){
  const agenda=clock&&campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
  const next=agenda?.all.find(x=>x.characterId===actor.id&&x.requiresAction!==false&&noncombatHealthDestination(x,state));
  const pending=agenda?.deferred.find(x=>x.characterId===actor.id&&x.minute<=clock.minute&&
-  (x.kind==='weather-course'||noncombatTraumaKinds.has(x.kind)&&noncombatHealthDestination(x,state)));
+  (x.kind==='weather-course'||(x.kind==='infection'||noncombatTraumaKinds.has(x.kind))&&
+   noncombatHealthDestination(x,state)));
  if(pending&&(!next||pending.minute<next.minute))return openNoncombatHealthTerm(actor,pending);
  if(next)openNoncombatHealthTerm(actor,next);
  else openHealthPatient952(actor);
