@@ -104030,7 +104030,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.309";
+  var APP_VERSION = "94.310";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -118562,12 +118562,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     return "Treatment";
   }
   var blockedTreatmentReason = "Z\xE1krok p\u0159eru\u0161en na potvrzen\xED GM. Dokon\u010Den\xED blokuje ";
-  function interruptedTreatmentWound(actor) {
+  function interruptedTreatment(actor) {
     const rows2 = data.campaignClock?.concurrentProcedures || [];
     const state = persistentStateOf(actor);
     const terminal = new Map(rows2.filter((x) => x.type !== "start").map((x) => [x.startId, x]));
-    const latest2 = new Map(rows2.filter((x) => x.type === "start" && x.procedure.characterId === actor.id).map((x) => [x.procedure.woundId, x.id]));
-    return [...latest2].find(([woundId, startId]) => terminal.get(startId)?.reason?.startsWith(blockedTreatmentReason) && state.wounds.some((w) => w.id === woundId && !w.healed))?.[0] ?? null;
+    const latest2 = new Map(rows2.filter((x) => x.type === "start" && x.procedure.characterId === actor.id).map((x) => [x.procedure.woundId, x]));
+    return [...latest2.values()].find((start) => terminal.get(start.id)?.reason?.startsWith(blockedTreatmentReason) && state.wounds.some((w) => w.id === start.procedure.woundId && !w.healed))?.procedure ?? null;
   }
   function concurrentMedicalBlocker(operation, patient, wound5, clock) {
     if (!patient || !wound5 || wound5.healed) return "r\xE1na u\u017E nen\xED dostupn\xE1";
@@ -126780,8 +126780,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         campaignId: campaignKey4(clock),
         message: (kind2 === "coma" ? "Coma Course" : "Extended Shock Course") + " byl zaps\xE1n v " + displayCampaignMinute2(clock.minute) + ". Aktu\xE1ln\xED Shock: " + result4.state.shock + "."
       };
-      const follow = interruptedTreatmentWound(actor);
-      if (follow && result4.state.shock !== "KIA") openWoundMedicalStep(actor, follow);
+      const follow = interruptedTreatment(actor);
+      if (follow && result4.state.shock !== "KIA") openWoundMedicalStep(actor, follow.woundId, { healerId: follow.healerId });
       else openNextNoncombatHealthTerm(actor);
     } catch (error) {
       if (out) out.textContent = "Weather Course nebyl zaps\xE1n: " + error.message;
@@ -126982,8 +126982,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         selected = actor.id;
         activeSheetSection = "hazards";
       }
-      const follow = !stableRoute && interruptedTreatmentWound(actor);
-      if (follow && outcome2.state.shock !== "KIA") openWoundMedicalStep(actor, follow);
+      const follow = !stableRoute && interruptedTreatment(actor);
+      if (follow && outcome2.state.shock !== "KIA") openWoundMedicalStep(actor, follow.woundId, { healerId: follow.healerId });
       else openNextNoncombatHealthTerm(actor);
     } catch (error) {
       if (out) out.textContent = "Blood Stoppage nebyl zaps\xE1n: " + error.message;
@@ -137162,7 +137162,11 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     }
     if (form?.id === "hmk-frost-amputation-form") kind2 = "frost-amputation";
     if (form) {
-      if (healerId && ["treatment", "frost-amputation"].includes(kind2)) choose3(form, "healerId", healerId);
+      if (healerId && ["treatment", "frost-amputation"].includes(kind2)) {
+        const picker = form.elements.namedItem("healerId");
+        if (picker instanceof HTMLSelectElement && [...picker.options].some((option) => option.value === healerId && !option.disabled))
+          choose3(form, "healerId", healerId);
+      }
       if (view === "skills" && activeSkillTab === "followups" && form.hasAttribute("data-hmk-followup-entry-598")) {
         const chooser = document.querySelector("[data-hmk-followup-choice-598]");
         if (chooser) {
@@ -143753,7 +143757,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const locations = JOURNAL_ANATOMICAL_LOCATIONS.map(([code2, name6]) => `<option value="${esc3(code2)}">${esc3(name6)} (${esc3(code2)})</option>`).join("");
     const label4 = (w) => medicalWoundOptionLabel(c, w, live3.wounds.findIndex((x) => x.id === w.id) + 1).slice(c.name.length + 3);
     const options = open.map((w) => `<option value="${esc3(w.id)}">${esc3(label4(w))}</option>`).join("");
-    const resumeWound = interruptedTreatmentWound(c), shockAid = extendedShockAidContext965(c);
+    const resumeWound = interruptedTreatment(c)?.woundId, shockAid = extendedShockAidContext965(c);
     const deceased = live3.shock === "KIA";
     const treatmentReady = !deceased && !concurrentTreatmentBlockerText(concurrentTreatmentBlockers(live3)) && !unresolvedInjuryMishaps2(live3).length && !dueInjuryMorale2(live3).length && !live3.wounds.some((w) => w.healing?.infected);
     const woundRows = open.map((w) => {

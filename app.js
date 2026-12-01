@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.309';
+const APP_VERSION='94.310';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -13628,14 +13628,14 @@ function medicalProcedureName(actor,wound,operation){
  return 'Treatment';
 }
 const blockedTreatmentReason='Zákrok přerušen na potvrzení GM. Dokončení blokuje ';
-function interruptedTreatmentWound(actor){
+function interruptedTreatment(actor){
  const rows=data.campaignClock?.concurrentProcedures||[];
  const state=persistentStateOf(actor);
  const terminal=new Map(rows.filter(x=>x.type!=='start').map(x=>[x.startId,x]));
  const latest=new Map(rows.filter(x=>x.type==='start'&&x.procedure.characterId===actor.id)
-  .map(x=>[x.procedure.woundId,x.id]));
- return [...latest].find(([woundId,startId])=>terminal.get(startId)?.reason?.startsWith(blockedTreatmentReason)&&
-  state.wounds.some(w=>w.id===woundId&&!w.healed))?.[0]??null;
+  .map(x=>[x.procedure.woundId,x]));
+ return [...latest.values()].find(start=>terminal.get(start.id)?.reason?.startsWith(blockedTreatmentReason)&&
+  state.wounds.some(w=>w.id===start.procedure.woundId&&!w.healed))?.procedure??null;
 }
 function concurrentMedicalBlocker(operation,patient,wound,clock){
  if(!patient||!wound||wound.healed)return 'rána už není dostupná';
@@ -20330,8 +20330,8 @@ document.addEventListener('submit',event=>{
   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(clock),
    message:(kind==='coma'?'Coma Course':'Extended Shock Course')+' byl zapsán v '+
     displayCampaignMinute(clock.minute)+'. Aktuální Shock: '+result.state.shock+'.'};
-  const follow=interruptedTreatmentWound(actor);
-  if(follow&&result.state.shock!=='KIA')openWoundMedicalStep(actor,follow);
+  const follow=interruptedTreatment(actor);
+  if(follow&&result.state.shock!=='KIA')openWoundMedicalStep(actor,follow.woundId,{healerId:follow.healerId});
   else openNextNoncombatHealthTerm(actor);
  }catch(error){if(out)out.textContent='Weather Course nebyl zapsán: '+error.message;}
 },true);
@@ -20499,8 +20499,8 @@ document.addEventListener('submit',event=>{
     (outcome.nextDueMinute?' · další interval '+displayCampaignMinute(outcome.nextDueMinute):'')};
   if(stableRoute){selected=actor.hmk.livestockOwnerId;stableOwnerFocusedId=actor.id;activeSheetSection='stable';}
   else{selected=actor.id;activeSheetSection='hazards';}
-  const follow=!stableRoute&&interruptedTreatmentWound(actor);
-  if(follow&&outcome.state.shock!=='KIA')openWoundMedicalStep(actor,follow);
+  const follow=!stableRoute&&interruptedTreatment(actor);
+  if(follow&&outcome.state.shock!=='KIA')openWoundMedicalStep(actor,follow.woundId,{healerId:follow.healerId});
   else openNextNoncombatHealthTerm(actor);
  }catch(error){if(out)out.textContent='Blood Stoppage nebyl zapsán: '+error.message;
   else alert('Blood Stoppage nebyl zapsán: '+error.message);
@@ -26895,7 +26895,11 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
  }
  if(form?.id==='hmk-frost-amputation-form')kind='frost-amputation';
  if(form){
-  if(healerId&&['treatment','frost-amputation'].includes(kind))choose(form,'healerId',healerId);
+  if(healerId&&['treatment','frost-amputation'].includes(kind)){
+   const picker=form.elements.namedItem('healerId');
+   if(picker instanceof HTMLSelectElement&&[...picker.options].some(option=>option.value===healerId&&!option.disabled))
+    choose(form,'healerId',healerId);
+  }
   // The follow-up tab keeps its real rule forms in a hidden source container.
   // Merely scrolling to that hidden form was a false handoff. Select the exact
   // journal-source form and expose it via the existing tab's own open button.
@@ -31039,7 +31043,7 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
  const locations=JOURNAL_ANATOMICAL_LOCATIONS.map(([code,name])=>`<option value="${esc(code)}">${esc(name)} (${esc(code)})</option>`).join('');
  const label=w=>medicalWoundOptionLabel(c,w,live.wounds.findIndex(x=>x.id===w.id)+1).slice(c.name.length+3);
  const options=open.map(w=>`<option value="${esc(w.id)}">${esc(label(w))}</option>`).join('');
- const resumeWound=interruptedTreatmentWound(c),shockAid=extendedShockAidContext965(c);
+ const resumeWound=interruptedTreatment(c)?.woundId,shockAid=extendedShockAidContext965(c);
  const deceased=live.shock==='KIA';
  const treatmentReady=!deceased&&!concurrentTreatmentBlockerText(concurrentTreatmentBlockers(live))&&
   !unresolvedInjuryMishaps(live).length&&!dueInjuryMorale(live).length&&
