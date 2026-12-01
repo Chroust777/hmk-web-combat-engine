@@ -129,7 +129,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   const winner=treatments.find(x=>x.sl===SL.CF)??treatments.slice().sort((a,b)=>b.sl-a.sl)[0];
   const treatment=resolveTreatmentTable({aspect,injuryLevel:w.level,sl:winner.sl,physicianIndex:winner.physicianIndex,broadhead,area});
   if(treatment.result.kind==='edge-injury')throw Error('Navazující amputace vyžaduje samostatnou návaznost');
-  if(treatment.result.immediateHeal){w.healed=true;w.healing={...(w.healing??{}),treated:true,treatments,healingRate:0,healedDay:daySinceInjury,permanentImpairment:0,confirmedBy: eventId};}
+  if(treatment.result.immediateHeal){w.healed=true;w.healing={...(w.healing??{}),treated:true,treatments,healingRate:0,healedDay:daySinceInjury,permanentImpairment:w.healing?.permanentImpairment??0,confirmedBy: eventId};}
   else {
    const prior=w.healing??{};
    w.healing={...prior,treated:true,treatments,healingRate:Math.max(1,correctedMountedHealingRate(w,treatment.result.healingRate).rate-(w.aggravationUntreatedReduction??0)),
