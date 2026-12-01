@@ -77431,7 +77431,7 @@ function equipmentHazardSkill93843(item6) {
   return { skill: null, source: "unknown", reason: "Katalog nedokl\xE1d\xE1 materi\xE1l ani vhodnou oprav\xE1\u0159skou dovednost. Pro opravu zvolte p\u0159edm\u011Bt s dolo\u017Een\xFDm materi\xE1lem; neh\xE1zejte n\xE1hodnou dovednost." };
 }
 
-// qa-94303-animal-loaded/src/integration/hmk-livestock-562.js?v=94.300
+// qa-94305-treatment-audit/src/integration/hmk-livestock-562.js?v=94.300
 var stats2 = Object.freeze({
   "Bovine (Oxen)": { breed: "bovine", bodyWeightLb: 1500, str: 32, move: 80, role: "V\u016Fl \xB7 n\xE1klad / tah" },
   Camel: { breed: "camel", bodyWeightLb: 1100, str: 28, move: 120, role: "Velbloud \xB7 n\xE1klad / j\xEDzda" },
@@ -77730,7 +77730,7 @@ function validateStableTravel575(data2) {
   return true;
 }
 
-// qa-94303-animal-loaded/src/integration/hmk-transport-passengers-93816.js?v=94.300
+// qa-94305-treatment-audit/src/integration/hmk-transport-passengers-93816.js?v=94.300
 var fail23 = (s) => {
   throw Error("P\u0159eprava: " + s);
 };
@@ -77892,7 +77892,7 @@ function loadedStableAnimalIds93879(data2, campaignId3) {
   return verifiedLivestock(data2, campaignId3).flatMap((carrier) => stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.filter((e) => e.carriedAnimalId).map((e) => e.carriedAnimalId));
 }
 
-// qa-94303-animal-loaded/src/integration/hmk-travel-vehicle-93756.js?v=94.300
+// qa-94305-treatment-audit/src/integration/hmk-travel-vehicle-93756.js?v=94.300
 var insist4 = (yes, message) => {
   if (!yes) throw Error("P\u0159evoz \u2013 vozidlo: " + message);
 };
@@ -78047,7 +78047,7 @@ function validateTransportVehicleHistory93756(data2) {
   return true;
 }
 
-// qa-94303-animal-loaded/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
+// qa-94305-treatment-audit/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
 var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
 var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
 var isOx = (a) => a?.spec?.breed === "bovine";
@@ -81354,7 +81354,7 @@ function registerInitiallyLoadedCrossbow({
   return { sequence: validateEncounterSequence2(next), inventory: nextInventory, proof: proof2 };
 }
 
-// qa-94299-healing-minute/src/integration/hmk-healing-persistence.js?v=94.299
+// qa-94305-treatment-audit/src/integration/hmk-healing-persistence.js?v=94.305
 var int41 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
 var requireRule4 = (ok16, message) => {
   if (!ok16) throw Error(message);
@@ -81427,6 +81427,7 @@ function applyConfirmedTreatment2({
   physicianML: physicianML2 = null,
   physicianIndex = null,
   physicianRoll = null,
+  healerId = null,
   dexSecondaryModifier = 0,
   veterinaryModifier = null,
   available: available2 = [],
@@ -81455,6 +81456,14 @@ function applyConfirmedTreatment2({
     requireRule4(int41(physicianIndex, 0, 20) && int41(physicianML2, 0, 200) && int41(physicianRoll, 1, 100), "Chyb\xED Physician Index / ML nebo skute\u010Dn\xFD d100");
     requireRule4(int41(dexSecondaryModifier, -100, 100), "Neplatn\xFD DEX Secondary Modifier");
     const previous = w.healing?.treatments ?? [];
+    requireRule4(
+      healerId === null || typeof healerId === "string" && healerId.length > 0 && healerId.length <= 200,
+      "Neplatn\xFD doklad toto\u017Enosti l\xE9\u010Ditele"
+    );
+    requireRule4(
+      healerId === null || !previous.some((x) => x.healerId === healerId),
+      "Tent\xFD\u017E l\xE9\u010Ditel u\u017E tuto r\xE1nu o\u0161et\u0159oval (HMK str.180)."
+    );
     requireRule4(!isThermalAreaWound(w) || !previous.length, "Plo\u0161n\xE9 Fire/Frost poran\u011Bn\xED m\xE1 jedin\xFD Treatment Roll (HMK str.179).");
     requireRule4(previous.length === 0 || physicianIndex > Math.max(...previous.map((x) => x.physicianIndex)), "N\xE1sleduj\xEDc\xED l\xE9\u010Ditel mus\xED m\xEDt vy\u0161\u0161\xED Physician Index");
     requireRule4(
@@ -81491,6 +81500,7 @@ function applyConfirmedTreatment2({
       physicianRoll,
       rawEML: eml2,
       sl,
+      ...healerId ? { healerId } : {},
       ...veterinaryEvidence,
       slName: Object.keys(SL).find((k) => SL[k] === sl),
       result: result5.result,
@@ -86534,7 +86544,7 @@ function applyEquipmentDamage93845(item6, { result: result4, sourceEpisodeId, re
   return item6;
 }
 
-// qa-94303-animal-loaded/src/integration/hmk-transport-passengers-93816.js
+// qa-94305-treatment-audit/src/integration/hmk-transport-passengers-93816.js
 var fail27 = (s) => {
   throw Error("P\u0159eprava: " + s);
 };
@@ -86588,7 +86598,7 @@ function validateTransportMassEvidence938162(p, memberIds2, patientIds, actualPa
   return true;
 }
 
-// qa-94303-animal-loaded/src/integration/hmk-time-episodes.js?v=94.304
+// qa-94305-treatment-audit/src/integration/hmk-time-episodes.js?v=94.305
 var EPISODE_FORMAT = "hmk-gm-time-episode-v1";
 var DEFAULT_EPISODE_MAP_SCALE = 4e5;
 var EPISODE_TRACKING_BEARING_POLICY_93904 = "hmk-tracking-cf-free-bearing-v93.904";
@@ -103983,7 +103993,7 @@ function validateExtendedShockAidJournal(journal) {
   }
 }
 
-// qa-94303-animal-loaded/app.js
+// qa-94305-treatment-audit/app.js
 var SCHEMA_VERSION = 1;
 var kernelUUID = () => crypto.randomUUID();
 function KernelCharacter({ id: id4 = kernelUUID(), name: name6, attributes = {}, skills: skills2 = {}, handedness = "right", notes = "" }) {
@@ -104006,7 +104016,7 @@ function ArmourArticle({ id: id4 = kernelUUID(), definitionId, ownerId = null, l
 }
 var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
 var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-var APP_VERSION = "94.304";
+var APP_VERSION = "94.305";
 var projectCashScale = 1e6;
 var STORAGE = "hmk-keepers-ledger-v1";
 var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -106020,10 +106030,23 @@ function weatherHealerOptionHTML(h) {
   const label4 = h.name + (h.ml === null ? "" : " \xB7 Physician ML " + h.ml + " \xB7 Index " + h.index) + (h.self ? " \xB7 vlastn\xED o\u0161et\u0159en\xED M/S" : "") + (h.unavailable ? " \xB7 " + h.unavailable : "");
   return `<option value="${esc3(h.id)}"${h.unavailable ? " disabled" : ""}>${esc3(label4)}</option>`;
 }
+function previousWoundTreatmentHealers(patient, wound5, clock) {
+  const known2 = new Set((wound5?.healing?.treatments ?? []).map((attempt) => attempt.healerId).filter(Boolean));
+  const rows2 = clock?.concurrentProcedures ?? [];
+  const completed = new Set(rows2.filter((row) => row.type === "finish").map((row) => row.startId));
+  for (const row of rows2) {
+    const operation = row.procedure;
+    if (row.type === "start" && completed.has(row.id) && operation?.formId === "hmk-treatment-form" && operation.characterId === patient?.id && operation.woundId === wound5?.id)
+      known2.add(operation.healerId);
+  }
+  return known2;
+}
 function availableWoundTreatmentHealers966(patient, wound5, { includeUnavailable = false, amputation = false } = {}) {
   const party = data.campaignClock ? calendarMemberIds(data.campaignClock, data.characters) : data.characters;
   const excluded = new Map(busyWeatherHealers().map((p) => [p.healerId, "prov\xE1d\xED jin\xFD z\xE1krok"]));
   if (amputation && patient) excluded.set(patient.id, "vlastn\xED amputace nen\xED mo\u017En\xE1");
+  if (!amputation) for (const id4 of previousWoundTreatmentHealers(patient, wound5, data.campaignClock))
+    excluded.set(id4, "u\u017E tuto r\xE1nu o\u0161et\u0159oval");
   const options = weatherHealerOptions(patient, wound5, party, { requireHigherTreatmentIndex: !amputation, excluded });
   return includeUnavailable ? options : options.filter((h) => !h.unavailable);
 }
@@ -141885,6 +141908,7 @@ document.addEventListener("click", (e) => {
     if (op.formId === "hmk-treatment-form") done = applyConfirmedTreatment2({
       ...core,
       untreated: false,
+      healerId: op.healerId,
       available: op.args.available,
       broadhead: false,
       veterinaryModifier: op.args.veterinaryModifier ?? null
@@ -142029,6 +142053,7 @@ document.addEventListener("submit", (e) => {
     if (f.id === "hmk-treatment-form") t = applyConfirmedTreatment2({
       ...args,
       untreated: v.untreated === "yes",
+      healerId: weatherHealer?.id ?? null,
       physicianML: actualPhysicianML,
       physicianIndex: actualPhysicianIndex,
       physicianRoll: v.physicianRoll === "" || v.physicianRoll === void 0 ? null : Number(v.physicianRoll),

@@ -236,7 +236,7 @@ import {resolveGuidedShieldUnsling,resolveGuidedWeaponStow,startGuidedBackpackGr
 import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,performGuidedFreeMissileLoad,performGuidedNearbyFreeMissileLoad,previewGuidedTestedNearbyFreeMissileLoad,performGuidedTestedNearbyFreeMissileLoad,registerInitiallyLoadedCrossbow,verifiedMissileAimBonus,completeGuidedMissilePreparation,requireLoadedMissile,consumeLoadedMissile} from './src/integration/hmk-guided-missile-preparation.js?v=94.009';
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
-import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.299';
+import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.305';
 import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
@@ -274,7 +274,7 @@ import {isTravelEpisodeReceipt} from './src/integration/hmk-episode-calendar-sco
 import {passiveWeatherResistance,verifyPassiveWeatherResistance} from './src/integration/hmk-weather-passive-93820.js';
 import {validateEquipmentTimeInventory93844} from './src/integration/hmk-equipment-time-work-93844.js';
 import {applyEquipmentDamage93845} from './src/integration/hmk-equipment-gm-93845.js';
-import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,episodeAllowsMisdirectionAwareness,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.304';
+import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,episodeAllowsMisdirectionAwareness,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.305';
 import {episodeEncounterSurprise,episodeEncounterDistance,episodeHazardFollowup,episodeTrackingFollowup,episodeAnimalScentTracking93936,episodeWeatherExposure,episodeWeatherFatigueUnits,episodeLightIntervals,EPISODE_DAYLIGHT_HOURS,DEVIATION_COMPASS_LABELS} from './src/integration/hmk-episode-travel-detail.js?v=94.160';
 import {truncateEpisodeBeforeEncounter} from './src/integration/hmk-episode-event-pause.js';
 import {TREK_ENCOUNTER_GM_FORMAT,encounterGMResolution,validateEncounterGMJournal,assertEncounterGMAppendOnly} from './src/integration/hmk-trekking-encounter-gm.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.304';
+const APP_VERSION='94.305';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -2033,10 +2033,24 @@ function weatherHealerOptionHTML(h){
   (h.self?' · vlastní ošetření M/S':'')+(h.unavailable?' · '+h.unavailable:'');
  return `<option value="${esc(h.id)}"${h.unavailable?' disabled':''}>${esc(label)}</option>`;
 }
+function previousWoundTreatmentHealers(patient,wound,clock){
+ const known=new Set((wound?.healing?.treatments??[]).map(attempt=>attempt.healerId).filter(Boolean));
+ const rows=clock?.concurrentProcedures??[];
+ const completed=new Set(rows.filter(row=>row.type==='finish').map(row=>row.startId));
+ for(const row of rows){
+  const operation=row.procedure;
+  if(row.type==='start'&&completed.has(row.id)&&operation?.formId==='hmk-treatment-form'&&
+     operation.characterId===patient?.id&&operation.woundId===wound?.id)
+   known.add(operation.healerId);
+ }
+ return known;
+}
 function availableWoundTreatmentHealers966(patient,wound,{includeUnavailable=false,amputation=false}={}){
  const party=data.campaignClock?calendarMemberIds(data.campaignClock,data.characters):data.characters;
  const excluded=new Map(busyWeatherHealers().map(p=>[p.healerId,'provádí jiný zákrok']));
  if(amputation&&patient)excluded.set(patient.id,'vlastní amputace není možná');
+ if(!amputation)for(const id of previousWoundTreatmentHealers(patient,wound,data.campaignClock))
+  excluded.set(id,'už tuto ránu ošetřoval');
  const options=weatherHealerOptions(patient,wound,party,{requireHigherTreatmentIndex:!amputation,excluded});
  return includeUnavailable?options:options.filter(h=>!h.unavailable);
 }
@@ -29910,7 +29924,7 @@ document.addEventListener('click',e=>{
    physicianIndex:op.args.physicianIndex,physicianRoll:op.args.physicianRoll,
    dexSecondaryModifier:op.args.dexSecondaryModifier,procedureTime:op.args.procedureTime,gmConfirmed:true};
   let done;
-  if(op.formId==='hmk-treatment-form')done=applyConfirmedTreatment({...core,untreated:false,
+  if(op.formId==='hmk-treatment-form')done=applyConfirmedTreatment({...core,untreated:false,healerId:op.healerId,
    available:op.args.available,broadhead:false,veterinaryModifier:op.args.veterinaryModifier??null});
   else{
    done=applyConfirmedFrostAmputation({...core,locationShock:op.args.locationShock,
@@ -30026,6 +30040,7 @@ document.addEventListener('submit',e=>{
   if(weatherHealer&&['sur','ext','amp'].includes(weatherPlan?.method)&&actualDexSecondary===null)
    throw Error('Léčitel nemá ověřenou Dexterity. Doplňte skutečný DEX do jeho profilu; hod nelze odhadnout.');
   if(f.id==='hmk-treatment-form')t=applyConfirmedTreatment({...args,untreated:v.untreated==='yes',
+   healerId:weatherHealer?.id??null,
    physicianML:actualPhysicianML,physicianIndex:actualPhysicianIndex,
    physicianRoll:v.physicianRoll===''||v.physicianRoll===undefined?null:Number(v.physicianRoll),
    dexSecondaryModifier:actualDexSecondary,broadhead:environmentalCare?false:v.broadhead==='yes',
