@@ -71,8 +71,8 @@ import {effectiveMasteryLevel} from './src/rules/tests.js';
 import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.290';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
-import {composeTravelChronicle,chronicleRollStories} from './src/integration/hmk-chronicle-travel-93951.js?v=94.137';
-import {chronicleCases,chronicleLanguage,knownChronicleCase} from './src/integration/hmk-chronicle-novel-93961.js?v=94.043';
+import {composeTravelChronicle,chronicleRollStories} from './src/integration/hmk-chronicle-travel-93951.js?v=94.326';
+import {chronicleCases,chronicleLanguage,knownChronicleCase} from './src/integration/hmk-chronicle-novel-93961.js?v=94.326';
 import {CHRONICLE_NOVEL_LAYOUT,chroniclePresentationSnapshot,validateChroniclePresentation93889,assertChroniclePresentationAppendOnly93889,recordChroniclePresentation93889,recordCampaignChronicleEdit} from './src/integration/hmk-chronicle-presentation-93889.js?v=93.962';
 import {historyBelongsToCharacter,historyDisplayTitle,groupHistoryByCharacter} from './src/integration/hmk-opposed-history-555.js';
 import {SKILL_CHECK_LEVELS,characterLogbookSkillChecks,summarizeLogbookSkillChecks} from './src/integration/hmk-logbook-skill-stats.js?v=94.324';
@@ -306,7 +306,7 @@ import {TIMBER_SPECIES,TIMBER_PHASES,startTimberWork,timberWork,planTimberRound,
 import {alchemyDoseProof,startingDoseProofFromCharacter,assertAlchemyStartingDoses,assertAlchemyStartingDosesAppendOnly} from './src/integration/hmk-alchemy-starting-doses.js?v=94.039';
 import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExaminations,validateAlchemyExaminations,assertAlchemyExaminationsAppendOnly} from './src/integration/hmk-alchemy-examination.js?v=94.039';
 import {alchemyElixirStrength,alchemyElixirStates,pendingAlchemyDecay,createAlchemyDecay,requireAlchemyDecayGMTimeMayAdvance,validateAlchemyDecayJournal,assertAlchemyDecayAppendOnly} from './src/integration/hmk-alchemy-decay.js?v=94.170';
-import {alchemyVialBinding,alchemyVialState,createAlchemyVialBinding,createAlchemyVialEmpty,projectAlchemyVialInventory,validateAlchemyVialJournal,assertAlchemyVialAppendOnly,assertActiveAlchemyVials} from './src/integration/hmk-alchemy-vial-ledger.js';
+import {alchemyVialBinding,alchemyVialState,createAlchemyVialBinding,createAlchemyVialEmpty,projectAlchemyVialInventory,validateAlchemyVialJournal,assertAlchemyVialAppendOnly,assertActiveAlchemyVials} from './src/integration/hmk-alchemy-vial-ledger.js?v=94.327';
 import {activeEgosight,createAlchemyEgosightImbibing,applyAlchemyEgosightAural,createEgosightProfusionIll,applyEgosightProfusionAural,validateEgosightProfusionJournal,assertEgosightProfusionAppendOnly,activeErudition,createAlchemyEruditionImbibing,applyAlchemyEruditionAural,activeFootpad,createAlchemyFootpadImbibing,applyAlchemyFootpadAural,activeDarkvision,createAlchemyPhysicImbibing,applyAlchemyPhysicAural,createAlchemyDarkvisionImbibing,createDarkvisionProfusionIll,createEruditionProfusionIll,applyEruditionProfusionAural,createFootpadProfusionIll,applyFootpadProfusionAural,validateFootpadProfusionJournal,assertFootpadProfusionAppendOnly,validateEruditionProfusionJournal,assertEruditionProfusionAppendOnly,validateDarkvisionProfusionJournal,assertDarkvisionProfusionAppendOnly,validateAlchemyImbibingJournal,assertAlchemyImbibingAppendOnly,createAlchemyHealingImbibing,createAlchemyVerityImbibing,applyAlchemyVerityAural,createVerityProfusionIll,applyVerityProfusionAural,validateVerityProfusionJournal,assertVerityProfusionAppendOnly,createExtendedAlchemyImbibing} from './src/integration/hmk-alchemy-imbibing.js?v=94.174';
 import {prepareAlchemyHealingUse,advanceAlchemyHealingRecovery,alchemyHealingRollPlan,pendingAlchemyHealing,assertAlchemyHealingMayAdvance,validateAlchemyHealingRecovery,assertAlchemyHealingRecoveryAppendOnly,healingArcaneRollAlreadyUsed,prepareAlchemyHealingInteractions,closeResolvedAlchemyHealing} from './src/integration/hmk-alchemy-healing-recovery.js?v=94.174';
 import {darkvisionHealingState,pendingDarkvisionHealing,createDarkvisionHealingStart,createDarkvisionHealingRoll,requireDarkvisionHealingGMTimeMayAdvance,validateDarkvisionHealingJournal,assertDarkvisionHealingAppendOnly} from './src/integration/hmk-alchemy-darkvision-healing.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.325';
+const APP_VERSION='94.327';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -18801,7 +18801,6 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
     (proof?.skill===gm.skill||proof?.skills?.[0]===gm.skill)&&
     data.campaignClock.minute>=(gmPlan.trigger==='end'?gmPlan.endMinute:gmPlan.minute)&&
     !data.journal.some(j=>j.calendarGMTestPlanId===gmPlan.id)?gmPlan.id:null;
-  if(view==='skills'&&activeSkillTab==='value'&&skillSVChoice595?.actorId===selected&&skillSVChoice595.kind==='timed'&&skillSVChoice595.value==='fishing'&&(proof?.skills?.[0]||proof?.skill)!=='Fishing')throw Error('Časovaný Fishing vyžaduje původní Fishing Success Value; jiné dovednosti tento termín nemohou dokončit.');
   const trappingSkill=proof?.type==='secondary-mastery-value-test'&&(proof?.skills?.[0]||proof?.skill)==='Survival'&&
    view==='skills'&&activeSkillTab==='value'&&skillSVChoice595?.actorId===selected&&
    skillSVChoice595?.kind==='timed'&&skillSVChoice595.value==='trapping';
@@ -18818,9 +18817,7 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
    {format:'hmk-trapping-sv-93908-v1',startId:trappingStart.id,dueMinute:trappingStart.calendarTrappingStart93908.dueMinute}):null;
   const fishingSkill=proof?.type==='secondary-mastery-value-test'&&(proof?.skills?.[0]||proof?.skill)==='Fishing';
   const fishingCampaign=campaignKey(data.campaignClock);
-  const fishingStarts=fishingSkill?projectJournal().filter(j=>j.characterId===selected&&j.calendarCampaignId===fishingCampaign&&j.calendarFishingStart590):[];
-  const usedFishingStart=new Set(projectJournal().filter(j=>j.calendarFishingSVStart590).map(j=>j.calendarFishingSVStart590.startId));
-  const fishingStart=fishingStarts.findLast(j=>!usedFishingStart.has(j.id));
+  const fishingStart=fishingSkill?pendingFishing93910(selected,fishingCampaign):null;
   // HMK 65: a new Animalcraft SV opened from Stable is bound to this
   // particular animal and six-month training start, never an unrelated SV.
   const animalSVSource=isSV&&actualSkill==='Animalcraft'&&pendingStableAnimalcraftId&&
@@ -18843,7 +18840,7 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   if(fishingStart&&(fishingProgress?fishingProgress.remainingMinutes>0:
    data.campaignClock.minute<fishingStart.calendarFishingStart590.dueMinute))
    throw Error('Fishing: je nutné doložit všech 240 skutečně odpracovaných minut; další Success Value nelze uložit.');
-  if(view==='skills'&&activeSkillTab==='value'&&skillSVChoice595?.actorId===selected&&skillSVChoice595.kind==='timed'&&skillSVChoice595.value==='fishing'&&!fishingStart)throw Error('Časovaný Fishing: před SV nejprve založte skutečné 4 hodiny rybolovu v kalendáři.');
+  if(isSV&&currentChoice?.kind==='timed'&&currentChoice.value==='fishing'&&!fishingStart)throw Error('Časovaný Fishing: před SV nejprve založte skutečné 4 hodiny rybolovu v kalendáři.');
   const fishingLink=fishingStart?(fishingProgress?
    fishingSVLink93910({journal:projectJournal(),campaignId:fishingCampaign,actorId:selected,
     minute:data.campaignClock.minute,startId:fishingStart.id}):
@@ -19022,7 +19019,10 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   }
   const episodeRibbon=document.querySelector('.hc-episode-skill-handoff');
   if(episodeRibbon)episodeRibbon.outerHTML=episodeSkillReturnBannerHTML();
-  output.innerHTML=hskResultRichHTML(savedProof,body)+hskJumpingDistanceForm(savedRow,selected)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceMovementForm(savedRow,selected)+skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup(savedRow,selected)+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
+  const catchForm=[...app.querySelectorAll('form[data-hmk-fishing-catch]')].find(form=>
+   !output.contains(form)&&form.elements.namedItem('origin')?.value===savedId&&form.getClientRects().length>0);
+  const specificNext=catchForm?'':skillSpecificNextHTML(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId);
+  output.innerHTML=hskResultRichHTML(savedProof,body)+hskJumpingDistanceForm(savedRow,selected)+hskCriticalNextHTML(savedId,savedProof,{includeAdvisory:true,actorId:selected})+hskBalanceMovementForm(savedRow,selected)+specificNext+trappingResultNextHTML93908(data.journal,selected,data.campaignClock?campaignKey(data.campaignClock):null,savedId)+hskSkillEnvironmentFollowup(savedRow,selected)+hskSeriousAggravationForm({id:savedId,skillTestProof:proof})+hskTrekkingWeatherForm({id:savedId,skillTestProof:proof});
   if(proof?.type==='special-secondary-roll'){
    const details=output.closest('details');if(details)details.open=true;
    const selection=details?.querySelector('[name="specialRoutine"]');
@@ -26927,9 +26927,10 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
  case 'engineering-project':{
   const source=data.journal.find(row=>row.calendarSkillProjectSV591?.startId===sourceId);
   const schedule=data.journal.some(row=>row.calendarEngineeringDesignTiming?.startId===sourceId);
+  skillCompletion93928=null;
   selected=actor.id;view='skills';
   activeSkillTab=source&&!schedule?'followups':'value';
-  skillSVChoice595={actorId:actor.id,kind:'timed',value:'engineering'};
+  skillSVChoice595={actorId:actor.id,kind:'timed',value:'engineering',projectId:sourceId};
   render();
   form=schedule?q('form[data-engineering-finish]').find(f=>f.elements.namedItem('startId')?.value===sourceId):
    source?q('form[data-hmk-engineering-design]').find(f=>f.elements.namedItem('origin')?.value===source.id):document.getElementById('skill-value-form');
@@ -26942,9 +26943,9 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
   break;
  case 'printed-craft-project':
  case 'fletching-project':
-  if(kind==='printed-craft-project')skillCompletion93928=null;
+  skillCompletion93928=null;
   selected=actor.id;view='skills';activeSkillTab='value';skillSVChoice595={actorId:actor.id,kind:'timed',
-   value:data.journal.find(j=>j.id===sourceId)?.calendarSkillProjectStart591?.kind??'fletching'};
+   value:data.journal.find(j=>j.id===sourceId)?.calendarSkillProjectStart591?.kind??'fletching',projectId:sourceId};
   render();
   form=q('form[data-fletching-finish]').find(f=>f.elements.namedItem('startId')?.value===sourceId)||
    document.querySelector('#skill-value-form');
@@ -31631,7 +31632,13 @@ document.addEventListener('click',e=>{
  }
 
  if(action==='sale'){
-  if(!data.campaignClock)return alert('Prodej vyžaduje otevřenou kampaň a skutečný čas GM.');
+  if(!clockNow)return alert('Prodej vyžaduje otevřenou kampaň a skutečný čas GM.');
+  const fullAlchemyVial=data.journal.some(row=>{
+   const binding=row.calendarAlchemyVialBinding;
+   return binding&&row.calendarCampaignId===campaignIdNow&&binding.minute<=minuteNow&&ids.includes(binding.vialId)&&
+    alchemyVialState(data.journal,campaignIdNow,binding.finishId,minuteNow)?.full;
+  });
+  if(fullAlchemyVial)return alert('Plnou alchymistickou lahvičku nelze prodat z inventáře. Obsah vyprázdněte v Alchymii, nebo předejte plnou lahvičku jiné postavě v kampani.');
   const cash=cashForCharacter(character(selected));if(!cash.ok)return alert('Peníze nelze ověřit: '+cash.reason);
   const chestPlaces=[...new Set(ids.map(id=>data.inventory.find(x=>x.id===id)).filter(x=>x.slot==='chest').map(x=>x.chestLocation))];
   if(chestPlaces.length>1)return alert('Při společném prodeji lze vybírat jen věci z jedné truhly.');
