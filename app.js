@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.324';
+const APP_VERSION='94.325';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -4315,14 +4315,34 @@ function chronicleNarrativeHTML953(_entry,{legacy,beats,rolls,encounter,shared},
   ...rolls,
   ...prose.filter(beat=>beat.kind==='aftermath')
  ];
- if(encounter?.count)story.push({kind:'encounter',encounter,before:'Výprava měla také společnost na cestě.',after:'Podrobnosti jsou zapsány v Kronice epizod.'});
+ if(encounter?.count)story.push({kind:'encounter',encounter,before:'Výprava měla také společnost na cestě.'});
  return story.map(beat=>beat.html||chronicleBeatHTML953(beat,null,name)).join('');
 }
+let chronicleDayFilter={campaignId:'',day:null};
+function chronicleEpisodeDayRange(episode){
+ return {
+  first:Math.floor(episode.startMinute/DAY_MINUTES)+1,
+  last:Math.floor(Math.max(episode.startMinute,episode.endMinute-1)/DAY_MINUTES)+1
+ };
+}
 function personalTimeEpisodeChronicleHTML(clock,personalId,{gm=false}={}){
- const rows=episodeTimeline(data.journal,campaignKey(clock),personalId);
+ const campaignId=campaignKey(clock);
+ const rows=episodeTimeline(data.journal,campaignId,personalId);
+ const days=new Set();
+ const datedRows=rows.map(row=>{
+  const {first,last}=chronicleEpisodeDayRange(row.calendarTimeEpisode);
+  for(let day=first;day<=last;day++)days.add(day);
+  return {row,first,last};
+ });
+ const selectedDay=chronicleDayFilter.campaignId===campaignId&&days.has(chronicleDayFilter.day)?
+  chronicleDayFilter.day:null;
+ const filteredRows=datedRows.filter(({first,last})=>selectedDay===null||first<=selectedDay&&selectedDay<=last);
+ const dayFilter=days.size?'<label>Den kroniky <select data-chronicle-day><option value="">Všechny dny</option>'+
+  [...days].sort((a,b)=>a-b).map(day=>`<option value="${day}" ${day===selectedDay?'selected':''}>Pouze den ${day}</option>`).join('')+
+  '</select></label>':'';
  const source=chronicleEvidence951(clock),{name}=source;
  const suppressed=[];
- const results=rows.reverse().map(entry=>{
+ const results=filteredRows.reverse().map(({row:entry})=>{
   const presentation=chroniclePresentationSnapshot(data,personalId,entry.id,campaignKey(clock));
   if(presentation.hidden){suppressed.push(entry);return null;}
   const p=entry.calendarTimeEpisode, activity=personalEpisodeActivities(p);
@@ -4348,12 +4368,22 @@ function personalTimeEpisodeChronicleHTML(clock,personalId,{gm=false}={}){
  const recent=sorted.slice(0,5).join('');
  const restore=suppressed.length?`<details class="hc-personal-archive hc-chronicle-hidden"><summary>Skryté zápisy – obnovit (${suppressed.length})</summary>${suppressed.map(row=>`<div class="hc-chronicle-hidden-item"><span>${esc(displayCampaignMinute(row.calendarTimeEpisode.startMinute))} · ${esc(personalEpisodeActivities(row.calendarTimeEpisode))}</span><button type="button" class="secondary hc-small" data-chronicle-restore="${esc(row.id)}" data-chronicle-actor="${esc(personalId)}">Obnovit zápis</button></div>`).join('')}</details>`:'';
  const archive=sorted.length>5?`<details class="hc-personal-archive"><summary>Příloha · starší cestovní zápisy (${sorted.length-5})</summary><div class="hc-personal-archive__items">${sorted.slice(5).join('')}</div></details>`:'';
- const body=`<div class="hc-episode-chronicle__body">${recent||'<p>Žádná viditelná cestovní epizoda.</p>'}${archive}${restore}</div>`;
+ const body=`<div class="hc-episode-chronicle__body">${dayFilter}${recent||'<p>Žádná viditelná cestovní epizoda.</p>'}${archive}${restore}</div>`;
  const caption=`${gm?'Kronika epizod':'Osobní zápis cestování'} <small>(${sorted.length})</small>`;
  const klass='hc-calendar hc-episode-chronicle hc-episode-chronicle--personal';
  return gm?`<section class="${klass} hc-episode-chronicle--gm" data-personal-chronicle><h3>${caption}</h3>${body}</section>`:
   `<details class="${klass}" data-personal-chronicle><summary><strong>${caption}</strong></summary>${body}</details>`;
 }
+document.addEventListener('change',event=>{
+ const select=event.target;
+ if(!select?.matches('[data-chronicle-day]')||!data.campaignClock)return;
+ chronicleDayFilter={campaignId:campaignKey(data.campaignClock),day:select.value?Number(select.value):null};
+ render();
+ const replacement=document.querySelector('[data-chronicle-day]');
+ const panel=replacement?.closest('details[data-personal-chronicle]');
+ if(panel)panel.open=true;
+ replacement?.focus({preventScroll:true});
+});
 function chronicleWeather954(episode,cid){
  const hourly=episode?travelWeatherDisplay(data.journal,cid,episode):[];
  const weather=episode?.weather||episode?.precipitation?.precipitation?
