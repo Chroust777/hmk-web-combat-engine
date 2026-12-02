@@ -88,6 +88,7 @@ import {WILD_FRESH_CARRY_93912,wildFreshState93912,wildSpoilage93912,wildSaltSta
 import {animalTrainingCandidate,resolveAnimalTraining} from './src/integration/hmk-animal-training-548.js';
 import {ENGINEERING_DESIGN_DAYS,engineeringDesignCandidate,resolveEngineeringDesign,engineeringDesignWorkMinutes,engineeringSecondarySkill} from './src/integration/hmk-engineering-design-548.js?v=94.046';
 import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,isUnusableBrewingSV,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.224';
+import {lockPickingStatus,resolveLockPickingRoll,resolveLockPicking,validateLockPickingJournal,assertLockPickingAppendOnly} from './src/integration/hmk-lock-picking.js?v=94.329';
 import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,projectProductSpecification,projectProductReceipt,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.328';
 import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.275';
 import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.270';
@@ -438,7 +439,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.328';
+const APP_VERSION='94.329';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -759,6 +760,7 @@ function validate(d){
  const rawJournal=d.journal||[];
  validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);validateEnergyWieldingJournal(rawJournal);validateViewJournal(rawJournal);validateMediumJournal(rawJournal);validateMediumShadeJournal(rawJournal);validateMediumConflictJournal(rawJournal);
  validateTimberWork(rawJournal);
+ validateLockPickingJournal(rawJournal);
  validateCookeryMeals(rawJournal);
  validateTravelWind(rawJournal);
  validateDalmorvrinRepairLinks(rawJournal);
@@ -1284,7 +1286,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
    if(data.campaignClock.minute>previous.campaignClock.minute)requireExtendedAlchemyTime({actors:data.characters,
     clock:data.campaignClock,journal:data.journal,campaignId:campaignKey(data.campaignClock),afterMinute:data.campaignClock.minute});
   }
-  validateChestTransferJournal(data.journal);validateTrekLinkedEvidence(data.journal);assertCashLedgerAppendOnly(previous,data);assertLivestockAppendOnly(previous,data);assertStableHubAppendOnly(previous,data);assertAnimalTrainingCalendarAppendOnly590(previous,data);assertTrainingInterruptionAppendOnly93902(previous.journal,data.journal);assertAnimalTrainingWorkAppendOnly93914(previous.journal,data.journal);assertSkillTimedAppendOnly591(previous,data);assertFaerieAppendOnly(previous.journal,data.journal);assertConstructionAppendOnly(previous.journal,data.journal);assertCookeryAppendOnly(previous.journal,data.journal);assertShipwrightAppendOnly(previous.journal,data.journal);assertScriptCopiesAppendOnly(previous.journal,data.journal);assertReadingAppendOnly(previous.journal,data.journal);assertBestiaryAppendOnly(previous,data);assertAnimalTraumaAppendOnly567(previous.journal,data.journal);// Temporary Bestiary participants never impose calendar healing obligations;
+  validateChestTransferJournal(data.journal);validateTrekLinkedEvidence(data.journal);assertCashLedgerAppendOnly(previous,data);assertLivestockAppendOnly(previous,data);assertStableHubAppendOnly(previous,data);assertAnimalTrainingCalendarAppendOnly590(previous,data);assertTrainingInterruptionAppendOnly93902(previous.journal,data.journal);assertAnimalTrainingWorkAppendOnly93914(previous.journal,data.journal);assertLockPickingAppendOnly(previous.journal,data.journal);assertSkillTimedAppendOnly591(previous,data);assertFaerieAppendOnly(previous.journal,data.journal);assertConstructionAppendOnly(previous.journal,data.journal);assertCookeryAppendOnly(previous.journal,data.journal);assertShipwrightAppendOnly(previous.journal,data.journal);assertScriptCopiesAppendOnly(previous.journal,data.journal);assertReadingAppendOnly(previous.journal,data.journal);assertBestiaryAppendOnly(previous,data);assertAnimalTraumaAppendOnly567(previous.journal,data.journal);// Temporary Bestiary participants never impose calendar healing obligations;
   // permanent PC/NPC health deadlines remain enforced by the original agenda.assertCreationHistoryAppendOnly(previous,data);assertSkillProofAppendOnly(previous,data);assertCampaignActorTimeIsolation(previous,data);assertCampaignPortfolioAppendOnly(previous,data);assertCalendarEvidenceAppendOnly(previous,data);assertLegacyMutationDoesNotChangeCombat(previous,data,{sequence:combatInitiativeSequence,participantIds:combatInitiativeSequence?.order??[]});
   assertGlobalActionLedgerAppendOnly(previous,data);assertChroniclePresentationAppendOnly93889(previous,data);
   assertAlchemyHealingRecoveryAppendOnly(previous.journal,data.journal);
@@ -10647,6 +10649,126 @@ document.addEventListener('submit',event=>{
  }catch(error){uiAlert(error.message);}
 },true);
 
+const lockPickKitId='hmk:gear:hmk-p120-016';
+function lockPickingInventory(actor,cid){
+ const products=new Map(data.journal.filter(row=>row.calendarCampaignId===cid&&row.calendarProjectProduct?.complexity)
+  .map(row=>[row.calendarProjectProduct.inventoryId,row.calendarProjectProduct.complexity]));
+ const gear=data.inventory.filter(item=>item.characterId===actor.id&&item.quantity>0&&
+  ['carried','none','main_hand','off_hand','worn'].includes(item.slot));
+ return {kit:gear.find(item=>item.sourceItemId===lockPickKitId&&item.snapshot?.id===lockPickKitId),
+  locks:gear.filter(item=>products.has(item.id)).map(item=>({id:item.id,label:item.snapshot.name,complexity:products.get(item.id)}))};
+}
+function lockPickingJournal(actor,cid){
+ return data.journal.filter(row=>row.characterId===actor.id&&row.calendarCampaignId===cid&&row.calendarLockPicking);
+}
+function lockPickingPanel(actor,clock){
+ const cid=campaignKey(clock),{kit,locks}=lockPickingInventory(actor,cid);
+ const history=lockPickingJournal(actor,cid),last=history.at(-1)?.calendarLockPicking;
+ const currentLock=locks.find(lock=>lock.id===last?.lockId);
+ const die=(name,faces)=>`<label>${faces===100?'Lockcraft d100':'Doba · '+name.at(-1)+'. d6'}
+  <input type="number" name="${name}" min="1" max="${faces}" step="1" required></label>
+  <button type="button" class="secondary" data-lock-picking-die="${name}">⚄ Vygenerovat d${faces}</button>`;
+ const form=`<form data-lock-picking class="hsk-form-grid">
+  <label>Zámek<select name="lockId"><option value="">Zámek ve scéně</option>${locks.map(lock=>
+   `<option value="${esc(lock.id)}" ${currentLock===lock?'selected':''}>${esc(lock.label)} · Complexity ${lock.complexity}</option>`).join('')}</select></label>
+  <label>Označení zámku ve scéně<input name="lockLabel" maxlength="100" value="${esc(last?.lockId? '':last?.label??'')}"
+   placeholder="Např. dveře sklepa u mlýna"></label>
+  <label>Complexity<input type="number" name="complexity" min="1" max="9" step="1" value="${currentLock?.complexity??last?.complexity??''}"></label>
+  <p data-lock-picking-preview aria-live="polite"></p>
+  ${die('d100',100)}<button type="button" class="secondary" data-lock-picking-confirm>Potvrdit d100</button>
+  <fieldset data-lock-picking-duration hidden disabled><legend>Doba pokusu po vyhodnocení d100</legend>
+   ${die('d6_1',6)}${die('d6_2',6)}${die('d6_3',6)}
+   <button type="submit">Uložit pokus</button></fieldset><output role="status"></output>
+ </form>`;
+ return {html:projectResourcesHTML('Je třeba mít u sebe Lockpicks. U zámku ze scény používejte při opakování stejné označení.')+
+  (kit?form:'<p>V dostupné výbavě postavy chybí Lockpicks.</p><button type="button" disabled>Ověřit pokus o otevření</button>'),
+  progress:history.slice().reverse().map(row=>`<article class="hc-event"><strong>${esc(row.title)}</strong>
+   <p>${esc(displayCampaignMinute(row.campaignMinute))} · ${esc(row.body)}</p></article>`).join('')};
+}
+function lockPickingInput(form,actor,clock){
+ if(!clock||!actor||!calendarMemberIds(clock,[actor]).length||form.dataset.projectReadOnly==='yes')
+  throw Error('Pokus vyžaduje postavu v otevřené kampani.');
+ if(combatActorLocked93725(actor.id)||!episodeActorCanAct(persistentStateOf(actor)))
+  throw Error('Postava teď nemůže otevření zámku provést.');
+ const cid=campaignKey(clock),fields=form.elements;
+ const {kit,locks}=lockPickingInventory(actor,cid);
+ if(!kit)throw Error('Postava nemá dostupné Lockpicks.');
+ const lockId=fields.lockId.value||null;
+ const lock=locks.find(item=>item.id===lockId);
+ if(lockId&&!lock)throw Error('Vyrobený zámek už není dostupný.');
+ const label=lock?.label??fields.lockLabel.value.trim();
+ if(!label)throw Error('Zadejte označení zámku ve scéně.');
+ const complexity=lock?.complexity??fields.complexity.valueAsNumber;
+ const ml=skillActorMastery(actor,'Lockcraft').ml,modifier=skillAutoFor(actor,'Lockcraft').modifier;
+ const history=lockPickingJournal(actor,cid).map(row=>row.calendarLockPicking);
+ return {history,params:{lockId,label,complexity,ml,modifier,toolId:kit.id}};
+}
+function refreshLockPicking(form){
+ if(!form||form.dataset.projectReadOnly==='yes')return;
+ const fields=form.elements, manual=!fields.lockId.value;
+ fields.lockLabel.closest('label').hidden=fields.complexity.closest('label').hidden=!manual;
+ const preview=form.querySelector('[data-lock-picking-preview]');
+ const confirm=form.querySelector('[data-lock-picking-confirm]');
+ try{
+  const {history,params}=lockPickingInput(form,character(selected),data.campaignClock);
+  const status=lockPickingStatus(history,params);
+  preview.textContent=`ML ${params.ml} · Complexity −${params.complexity*10} ML · předchozí CF ${status.complicationPenalty} ML · upravené ML ${status.adjustedML}`+
+   (status.eml===null?'. Pokus není možný.':` · aktuální další modifikátory ${params.modifier} · EML ${status.eml}.`);
+  confirm.disabled=status.eml===null||!fields.d100.value||!fields.d100.validity.valid;
+ }catch(error){preview.textContent=error.message;confirm.disabled=true;}
+}
+function resetLockPickingRoll(form){
+ delete form.dataset.confirmedLockRoll;
+ const duration=form.querySelector('[data-lock-picking-duration]');
+ duration.hidden=duration.disabled=true;
+ for(const die of duration.querySelectorAll('input'))die.value='';
+ form.querySelector('output').textContent='';
+ refreshLockPicking(form);
+}
+document.addEventListener('input',event=>{
+ const field=event.target;
+ if(field.form?.matches('[data-lock-picking]')&&['lockId','lockLabel','complexity','d100'].includes(field.name))
+  resetLockPickingRoll(field.form);
+});
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-lock-picking-die], [data-lock-picking-confirm]');
+ if(!button||button.disabled||button.form.dataset.projectReadOnly==='yes')return;
+ const form=button.form,fields=form.elements;
+ if(button.dataset.lockPickingDie){
+  const field=fields.namedItem(button.dataset.lockPickingDie);
+  field.value=String(secureAutoDie(Number(field.max)));
+  if(field.name==='d100')resetLockPickingRoll(form);
+  return;
+ }
+ try{
+  const {history,params}=lockPickingInput(form,character(selected),data.campaignClock);
+  const roll=fields.d100.valueAsNumber;
+  const preview=resolveLockPickingRoll(history,{...params,d100:roll});
+  form.dataset.confirmedLockRoll=String(roll);
+  const duration=form.querySelector('[data-lock-picking-duration]');
+  duration.hidden=duration.disabled=false;
+  form.querySelector('output').textContent=preview.level+' · nyní hoďte 3d6 pro dobu pokusu.';
+  fields.d6_1.focus();
+ }catch(error){form.querySelector('output').textContent=error.message;}
+});
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form.matches?.('[data-lock-picking]'))return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const actor=character(selected),clock=data.campaignClock,fields=form.elements;
+ try{
+  if(form.dataset.confirmedLockRoll!==fields.d100.value)throw Error('Nejprve potvrďte d100.');
+  const {history,params}=lockPickingInput(form,actor,clock);
+  const attempt=resolveLockPicking(history,{...params,d100:fields.d100.valueAsNumber,
+   durationDice:[fields.d6_1.valueAsNumber,fields.d6_2.valueAsNumber,fields.d6_3.valueAsNumber]});
+  const body=`${attempt.level} · ${attempt.opened?'zámek otevřen':'zámek zůstal zavřený'} · d100 ${attempt.d100} proti EML ${attempt.eml} · ${attempt.rounds} kol (${attempt.seconds} s)`+
+   (attempt.level==='CF'?' · další pokus s tímto zámkem má další −20 ML':'');
+  mutate(()=>data.journal.push({id:uuid(),createdAt:stamp(),characterId:actor.id,calendarCampaignId:campaignKey(clock),
+   campaignMinute:clock.minute,title:'Lockcraft · '+attempt.label,body,calendarLockPicking:attempt}));
+ }catch(error){form.querySelector('output').textContent=error.message;}
+},true);
+
 function characterProjectsChapter(actor){
  const disciplines=characterProjectDisciplines(actor);
  const section=disciplines.find(item=>item.id===characterProjectSelections.get(actor.id))||disciplines[0];
@@ -10792,6 +10914,11 @@ function characterProjectsChapter(actor){
   for(const procedure of procedures.filter(item=>item.id===kind||kind==='writing'&&['copy','reading','reading-register'].includes(item.id))){
    procedure.html=projectRulesFor(kind)+procedure.html;
   }
+ }
+ if(section?.id==='work:Lockcraft'){
+  const picking=lockPickingPanel(actor,clock);
+  procedures.push({id:'lock-picking',label:'Otevírání zámku (HMK str. 78)',requirements:[projectSkill('Lockcraft')],html:picking.html});
+  if(active&&picking.progress)progress.push('<section class="hmk-project-kind"><h4>Pokusy o otevření zámku</h4>'+picking.progress+'</section>');
  }
  const left=`<section class="panel panel--chapter hmk-project-page"><label>Obor<select data-character-project-discipline ${options?'':'disabled'}>${options||'<option>Žádný dostupný obor</option>'}</select></label>
   <h3>Co může postava dělat</h3>
@@ -16155,6 +16282,7 @@ function render(){
  initializeTimeEpisodeForm(app.querySelector('#hmk-time-episode-form'));
  scheduleStableAutoMigration93861();
  decorateTimeEpisodeExclusiveLock(app);
+ refreshLockPicking(app.querySelector('[data-lock-picking]'));
  for(const form of app.querySelectorAll('[data-field-craft="forecast"]'))refreshFieldForecast(form);
  for(const form of app.querySelectorAll('[data-field-craft="farm"]'))refreshAgricultureForm(form);
  for(const form of app.querySelectorAll('[data-field-craft="batch"],[data-field-craft="sale"]'))refreshPerfumeryForm(form);

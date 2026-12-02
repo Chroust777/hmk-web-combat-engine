@@ -40350,7 +40350,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { workerCount, averageML: Math.floor(totalML / workerCount) };
   }
 
-  // qa-94328-audit/src/integration/hmk-shipwright.js?v=94.328
+  // qa-94329-audit/src/integration/hmk-shipwright.js?v=94.328
   var carvel = "carvel";
   var clinker = "clinker";
   var SHIPWRIGHT_VESSELS = Object.freeze(Object.fromEntries([
@@ -52345,7 +52345,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return beats;
   }
 
-  // qa-94328-audit/src/integration/hmk-chronicle-novel-93961.js?v=94.326
+  // qa-94329-audit/src/integration/hmk-chronicle-novel-93961.js?v=94.326
   var terrainGroups = {
     "needleleaf-forest": "needles",
     "coniferous-forest": "needles",
@@ -52553,7 +52553,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ].filter((_, i) => i !== 1 || metres >= 5));
   }
 
-  // qa-94328-audit/src/integration/hmk-chronicle-travel-93951.js?v=94.326
+  // qa-94329-audit/src/integration/hmk-chronicle-travel-93951.js?v=94.326
   var list2 = (values3) => new Intl.ListFormat("cs").format(values3);
   var unique4 = (values3) => [...new Set(values3.filter(Boolean))];
   var number5 = new Intl.NumberFormat("cs", { maximumFractionDigits: 2 });
@@ -53398,7 +53398,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return appendChronicleRevision(database, { id: id5, campaignId: campaignId3, createdAt, action: "edit-campaign-episode", episodeId, paragraphs, layout, ...shared2 ? { shared: true } : {} });
   }
 
-  // qa-94328-audit/src/integration/hmk-logbook-skill-stats.js?v=94.324
+  // qa-94329-audit/src/integration/hmk-logbook-skill-stats.js?v=94.324
   var SKILL_CHECK_LEVELS = ["S", "CS", "F", "CF"];
   var VALUE_TESTS = /* @__PURE__ */ new Set(["success-value-test", "success-value-specific", "secondary-mastery-value-test", "skill-value-result"]);
   var SUCCESS_TESTS = /* @__PURE__ */ new Set(["success-test", "secondary-mastery-test", "opposed-success-test", "assistance-success-test"]);
@@ -54529,7 +54529,83 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // qa-94328-audit/src/integration/hmk-skill-timed-work-591.js?v=94.328
+  // qa-94329-audit/src/integration/hmk-lock-picking.js?v=94.329
+  var integerIn = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
+  var cleanLabel = (label4) => String(label4 ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
+  var sourceKey = ({ lockId, label: label4 }) => lockId ? "inventory:" + lockId : "scene:" + cleanLabel(label4).toLocaleLowerCase("cs");
+  function lockPickingStatus(attempts2, { lockId, label: label4, complexity, ml: ml2, modifier }) {
+    const key7 = sourceKey({ lockId, label: label4 });
+    const related = attempts2.filter((attempt) => attempt.lockKey === key7);
+    if (!integerIn(complexity, 1, 9) || !integerIn(ml2, 1, 1e3) || !Number.isSafeInteger(modifier))
+      throw Error("Vyberte slo\u017Eitost 1\u20139 a postavu s dolo\u017Een\xFDm Lockcraft ML.");
+    if (related.some((attempt) => attempt.complexity !== complexity))
+      throw Error("Slo\u017Eitost tohoto z\xE1mku se li\u0161\xED od d\u0159\xEDve potvrzen\xE9 hodnoty.");
+    const complicationPenalty = -20 * related.filter((attempt) => attempt.level === "CF").length || 0;
+    const adjustedML = ml2 - complexity * 10 + complicationPenalty;
+    return { lockKey: key7, complicationPenalty, adjustedML, eml: adjustedML > 0 ? effectiveMasteryLevel(adjustedML + modifier) : null };
+  }
+  function resolveLockPickingRoll(attempts2, params) {
+    const status2 = lockPickingStatus(attempts2, params);
+    if (status2.eml === null) throw Error("Upraven\xE9 Lockcraft ML je 0 nebo m\xE9n\u011B. Pokus nen\xED mo\u017En\xFD.");
+    const sl = successLevel(params.d100, status2.eml);
+    return { ...status2, level: ["CF", "F", "S", "CS"][sl], opened: sl >= SL.S };
+  }
+  function resolveLockPicking(attempts2, { lockId = null, label: label4, complexity, toolId, ml: ml2, modifier, d100: d1002, durationDice }) {
+    label4 = cleanLabel(label4);
+    if (!label4 || label4.length > 100 || lockId !== null && (typeof lockId !== "string" || !lockId) || typeof toolId !== "string" || !toolId)
+      throw Error("Dolo\u017Ete z\xE1mek a dostupn\xE9 pakl\xED\u010De.");
+    const result4 = resolveLockPickingRoll(attempts2, { lockId, label: label4, complexity, ml: ml2, modifier, d100: d1002 });
+    if (!Array.isArray(durationDice) || durationDice.length !== 3 || !durationDice.every((die15) => integerIn(die15, 1, 6)))
+      throw Error("Zadejte t\u0159i v\xFDsledky d6 pro dobu pokusu.");
+    const baseRounds = durationDice.reduce((sum, roll3) => sum + roll3, 0);
+    const rounds = result4.level === "CS" ? Math.round(baseRounds / 2) : baseRounds;
+    return {
+      lockId,
+      label: label4,
+      complexity,
+      toolId,
+      ml: ml2,
+      modifier,
+      d100: d1002,
+      durationDice: [...durationDice],
+      ...result4,
+      rounds,
+      seconds: rounds * 5
+    };
+  }
+  function validateLockPickingJournal(journal) {
+    const histories = /* @__PURE__ */ new Map(), products = /* @__PURE__ */ new Map(), ids4 = /* @__PURE__ */ new Set();
+    for (const row of journal) {
+      const product = row.calendarProjectProduct;
+      if (product?.complexity) products.set(product.inventoryId, row);
+      const attempt = row.calendarLockPicking;
+      if (!attempt) continue;
+      const { id: id5, characterId, calendarCampaignId, campaignMinute } = row;
+      if (!id5 || ids4.has(id5) || !characterId || !calendarCampaignId || !integerIn(campaignMinute, 0, 1e9))
+        throw Error("Pokus Lockcraft nem\xE1 jednozna\u010Dnou postavu, kampa\u0148 nebo minutu.");
+      if (attempt.lockId) {
+        const source4 = products.get(attempt.lockId);
+        if (source4?.calendarCampaignId !== calendarCampaignId || source4.campaignMinute > campaignMinute || source4.calendarProjectProduct.complexity !== attempt.complexity)
+          throw Error("Pokus Lockcraft neodpov\xEDd\xE1 dolo\u017Een\xE9mu v\xFDrobku.");
+      }
+      const key7 = JSON.stringify([calendarCampaignId, characterId]);
+      const history = histories.get(key7) ?? [];
+      if (JSON.stringify(resolveLockPicking(history, attempt)) !== JSON.stringify(attempt))
+        throw Error("Ulo\u017Een\xFD v\xFDsledek Lockcraft neodpov\xEDd\xE1 hod\u016Fm a p\u0159edchoz\xEDm pokus\u016Fm.");
+      history.push(attempt);
+      histories.set(key7, history);
+      ids4.add(id5);
+    }
+  }
+  function assertLockPickingAppendOnly(before, after) {
+    const saved = new Map(after.filter((row) => row.calendarLockPicking).map((row) => [row.id, row]));
+    for (const row of before) {
+      if (row.calendarLockPicking && JSON.stringify(saved.get(row.id)) !== JSON.stringify(row))
+        throw Error("Potvrzen\xFD pokus Lockcraft nelze zm\u011Bnit ani odstranit.");
+    }
+  }
+
+  // qa-94329-audit/src/integration/hmk-skill-timed-work-591.js?v=94.328
   var assert11 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -56417,7 +56493,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // qa-94328-audit/src/integration/persistent-combat-state.js
+  // qa-94329-audit/src/integration/persistent-combat-state.js
   var SHOCK4 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE4 = Object.fromEntries(Object.entries(SHOCK4).map(([k, v]) => [v, k]));
   var slValues4 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -56674,7 +56750,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
 
-  // qa-94328-audit/src/integration/hmk-accident-agility-gate-93864.js
+  // qa-94329-audit/src/integration/hmk-accident-agility-gate-93864.js
   var must9 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -57544,7 +57620,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, cancelled, postureCleared: state.posture?.prone === true && s.posture?.prone === false };
   }
 
-  // qa-94328-audit/src/integration/hmk-concurrent-procedures.js
+  // qa-94329-audit/src/integration/hmk-concurrent-procedures.js
   var requireFact6 = (test5, message) => {
     if (!test5) throw Error(message);
   };
@@ -81787,7 +81863,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: validateEncounterSequence2(next), inventory: nextInventory, proof: proof2 };
   }
 
-  // qa-94328-audit/src/integration/hmk-healing-persistence.js?v=94.305
+  // qa-94329-audit/src/integration/hmk-healing-persistence.js?v=94.305
   var int41 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var requireRule4 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -82759,7 +82835,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // qa-94328-audit/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
+  // qa-94329-audit/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
   var check55 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -85145,7 +85221,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  ${create}`;
   }
 
-  // qa-94328-audit/src/integration/hmk-skill-timed-work-591.js?v=94.018
+  // qa-94329-audit/src/integration/hmk-skill-timed-work-591.js?v=94.018
   var WRITING_WORK_MINUTES_5913 = Object.freeze({ missive: 10, tract: 5 * 1440, treatise: 30 * 1440, disquisition: 120 * 1440 });
   var TIMED_CRAFT_ITEMS_5993 = Object.freeze({
     glassworking: Object.freeze({
@@ -85190,7 +85266,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     breadBaking: { skill: "Cookery", label: "Pe\u010Den\xED chleba \xB7 Cookery \xB7 HMK 80" }
   });
 
-  // qa-94328-audit/src/integration/hmk-calendar-automatic-followups.js?v=94.297
+  // qa-94329-audit/src/integration/hmk-calendar-automatic-followups.js?v=94.297
   function episodeWeatherAftercareId2(episodeId, actorId, kind2) {
     return ["episode-weather", episodeId, actorId, kind2].map((x) => encodeURIComponent(String(x))).join(":");
   }
@@ -91386,7 +91462,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check65(equal(row, next.get(row.id)), "Potvrzen\xE9 Recognise / Identify nelze p\u0159epsat ani odstranit.");
   }
 
-  // qa-94328-audit/src/integration/hmk-alchemy-vial-ledger.js?v=94.327
+  // qa-94329-audit/src/integration/hmk-alchemy-vial-ledger.js?v=94.327
   var ALCHEMY_VIAL_FORMAT2 = "hmk-alchemy-vial-binding-v1";
   var ALCHEMY_VIAL_EMPTY_FORMAT2 = "hmk-alchemy-vial-empty-v1";
   var ALCHEMY_VIAL_FULL_LB2 = 0.5;
@@ -100714,7 +100790,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4, sequence: next, event: result4.events.at(-1) };
   }
 
-  // qa-94328-audit/src/integration/persistent-combat-state.js?v=94.282
+  // qa-94329-audit/src/integration/persistent-combat-state.js?v=94.282
   var SHOCK7 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE6 = Object.fromEntries(Object.entries(SHOCK7).map(([k, v]) => [v, k]));
   var slValues6 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -104777,7 +104853,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // qa-94328-audit/app.js
+  // qa-94329-audit/app.js
   var SCHEMA_VERSION = 1;
   var kernelUUID = () => crypto.randomUUID();
   function KernelCharacter({ id: id5 = kernelUUID(), name: name6, attributes = {}, skills: skills2 = {}, handedness = "right", notes = "" }) {
@@ -104800,7 +104876,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.328";
+  var APP_VERSION = "94.329";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -105175,6 +105251,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     validateMediumShadeJournal(rawJournal);
     validateMediumConflictJournal(rawJournal);
     validateTimberWork(rawJournal);
+    validateLockPickingJournal(rawJournal);
     validateCookeryMeals(rawJournal);
     validateTravelWind(rawJournal);
     validateDalmorvrinRepairLinks(rawJournal);
@@ -106005,6 +106082,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       assertAnimalTrainingCalendarAppendOnly590(previous, data);
       assertTrainingInterruptionAppendOnly93902(previous.journal, data.journal);
       assertAnimalTrainingWorkAppendOnly93914(previous.journal, data.journal);
+      assertLockPickingAppendOnly(previous.journal, data.journal);
       assertSkillTimedAppendOnly591(previous, data);
       assertFaerieAppendOnly(previous.journal, data.journal);
       assertConstructionAppendOnly(previous.journal, data.journal);
@@ -115888,6 +115966,141 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       uiAlert(error.message);
     }
   }, true);
+  var lockPickKitId = "hmk:gear:hmk-p120-016";
+  function lockPickingInventory(actor, cid) {
+    const products = new Map(data.journal.filter((row) => row.calendarCampaignId === cid && row.calendarProjectProduct?.complexity).map((row) => [row.calendarProjectProduct.inventoryId, row.calendarProjectProduct.complexity]));
+    const gear2 = data.inventory.filter((item6) => item6.characterId === actor.id && item6.quantity > 0 && ["carried", "none", "main_hand", "off_hand", "worn"].includes(item6.slot));
+    return {
+      kit: gear2.find((item6) => item6.sourceItemId === lockPickKitId && item6.snapshot?.id === lockPickKitId),
+      locks: gear2.filter((item6) => products.has(item6.id)).map((item6) => ({ id: item6.id, label: item6.snapshot.name, complexity: products.get(item6.id) }))
+    };
+  }
+  function lockPickingJournal(actor, cid) {
+    return data.journal.filter((row) => row.characterId === actor.id && row.calendarCampaignId === cid && row.calendarLockPicking);
+  }
+  function lockPickingPanel(actor, clock) {
+    const cid = campaignKey4(clock), { kit, locks } = lockPickingInventory(actor, cid);
+    const history = lockPickingJournal(actor, cid), last = history.at(-1)?.calendarLockPicking;
+    const currentLock = locks.find((lock) => lock.id === last?.lockId);
+    const die15 = (name6, faces) => `<label>${faces === 100 ? "Lockcraft d100" : "Doba \xB7 " + name6.at(-1) + ". d6"}
+  <input type="number" name="${name6}" min="1" max="${faces}" step="1" required></label>
+  <button type="button" class="secondary" data-lock-picking-die="${name6}">\u2684 Vygenerovat d${faces}</button>`;
+    const form = `<form data-lock-picking class="hsk-form-grid">
+  <label>Z\xE1mek<select name="lockId"><option value="">Z\xE1mek ve sc\xE9n\u011B</option>${locks.map((lock) => `<option value="${esc3(lock.id)}" ${currentLock === lock ? "selected" : ""}>${esc3(lock.label)} \xB7 Complexity ${lock.complexity}</option>`).join("")}</select></label>
+  <label>Ozna\u010Den\xED z\xE1mku ve sc\xE9n\u011B<input name="lockLabel" maxlength="100" value="${esc3(last?.lockId ? "" : last?.label ?? "")}"
+   placeholder="Nap\u0159. dve\u0159e sklepa u ml\xFDna"></label>
+  <label>Complexity<input type="number" name="complexity" min="1" max="9" step="1" value="${currentLock?.complexity ?? last?.complexity ?? ""}"></label>
+  <p data-lock-picking-preview aria-live="polite"></p>
+  ${die15("d100", 100)}<button type="button" class="secondary" data-lock-picking-confirm>Potvrdit d100</button>
+  <fieldset data-lock-picking-duration hidden disabled><legend>Doba pokusu po vyhodnocen\xED d100</legend>
+   ${die15("d6_1", 6)}${die15("d6_2", 6)}${die15("d6_3", 6)}
+   <button type="submit">Ulo\u017Eit pokus</button></fieldset><output role="status"></output>
+ </form>`;
+    return {
+      html: projectResourcesHTML("Je t\u0159eba m\xEDt u sebe Lockpicks. U z\xE1mku ze sc\xE9ny pou\u017E\xEDvejte p\u0159i opakov\xE1n\xED stejn\xE9 ozna\u010Den\xED.") + (kit ? form : '<p>V dostupn\xE9 v\xFDbav\u011B postavy chyb\xED Lockpicks.</p><button type="button" disabled>Ov\u011B\u0159it pokus o otev\u0159en\xED</button>'),
+      progress: history.slice().reverse().map((row) => `<article class="hc-event"><strong>${esc3(row.title)}</strong>
+   <p>${esc3(displayCampaignMinute2(row.campaignMinute))} \xB7 ${esc3(row.body)}</p></article>`).join("")
+    };
+  }
+  function lockPickingInput(form, actor, clock) {
+    if (!clock || !actor || !calendarMemberIds(clock, [actor]).length || form.dataset.projectReadOnly === "yes")
+      throw Error("Pokus vy\u017Eaduje postavu v otev\u0159en\xE9 kampani.");
+    if (combatActorLocked93725(actor.id) || !episodeActorCanAct(persistentStateOf(actor)))
+      throw Error("Postava te\u010F nem\u016F\u017Ee otev\u0159en\xED z\xE1mku prov\xE9st.");
+    const cid = campaignKey4(clock), fields2 = form.elements;
+    const { kit, locks } = lockPickingInventory(actor, cid);
+    if (!kit) throw Error("Postava nem\xE1 dostupn\xE9 Lockpicks.");
+    const lockId = fields2.lockId.value || null;
+    const lock = locks.find((item6) => item6.id === lockId);
+    if (lockId && !lock) throw Error("Vyroben\xFD z\xE1mek u\u017E nen\xED dostupn\xFD.");
+    const label4 = lock?.label ?? fields2.lockLabel.value.trim();
+    if (!label4) throw Error("Zadejte ozna\u010Den\xED z\xE1mku ve sc\xE9n\u011B.");
+    const complexity = lock?.complexity ?? fields2.complexity.valueAsNumber;
+    const ml2 = skillActorMastery(actor, "Lockcraft").ml, modifier = skillAutoFor(actor, "Lockcraft").modifier;
+    const history = lockPickingJournal(actor, cid).map((row) => row.calendarLockPicking);
+    return { history, params: { lockId, label: label4, complexity, ml: ml2, modifier, toolId: kit.id } };
+  }
+  function refreshLockPicking(form) {
+    if (!form || form.dataset.projectReadOnly === "yes") return;
+    const fields2 = form.elements, manual = !fields2.lockId.value;
+    fields2.lockLabel.closest("label").hidden = fields2.complexity.closest("label").hidden = !manual;
+    const preview = form.querySelector("[data-lock-picking-preview]");
+    const confirm3 = form.querySelector("[data-lock-picking-confirm]");
+    try {
+      const { history, params } = lockPickingInput(form, character(selected), data.campaignClock);
+      const status2 = lockPickingStatus(history, params);
+      preview.textContent = `ML ${params.ml} \xB7 Complexity \u2212${params.complexity * 10} ML \xB7 p\u0159edchoz\xED CF ${status2.complicationPenalty} ML \xB7 upraven\xE9 ML ${status2.adjustedML}` + (status2.eml === null ? ". Pokus nen\xED mo\u017En\xFD." : ` \xB7 aktu\xE1ln\xED dal\u0161\xED modifik\xE1tory ${params.modifier} \xB7 EML ${status2.eml}.`);
+      confirm3.disabled = status2.eml === null || !fields2.d100.value || !fields2.d100.validity.valid;
+    } catch (error) {
+      preview.textContent = error.message;
+      confirm3.disabled = true;
+    }
+  }
+  function resetLockPickingRoll(form) {
+    delete form.dataset.confirmedLockRoll;
+    const duration2 = form.querySelector("[data-lock-picking-duration]");
+    duration2.hidden = duration2.disabled = true;
+    for (const die15 of duration2.querySelectorAll("input")) die15.value = "";
+    form.querySelector("output").textContent = "";
+    refreshLockPicking(form);
+  }
+  document.addEventListener("input", (event) => {
+    const field3 = event.target;
+    if (field3.form?.matches("[data-lock-picking]") && ["lockId", "lockLabel", "complexity", "d100"].includes(field3.name))
+      resetLockPickingRoll(field3.form);
+  });
+  document.addEventListener("click", (event) => {
+    const button2 = event.target.closest?.("[data-lock-picking-die], [data-lock-picking-confirm]");
+    if (!button2 || button2.disabled || button2.form.dataset.projectReadOnly === "yes") return;
+    const form = button2.form, fields2 = form.elements;
+    if (button2.dataset.lockPickingDie) {
+      const field3 = fields2.namedItem(button2.dataset.lockPickingDie);
+      field3.value = String(secureAutoDie(Number(field3.max)));
+      if (field3.name === "d100") resetLockPickingRoll(form);
+      return;
+    }
+    try {
+      const { history, params } = lockPickingInput(form, character(selected), data.campaignClock);
+      const roll3 = fields2.d100.valueAsNumber;
+      const preview = resolveLockPickingRoll(history, { ...params, d100: roll3 });
+      form.dataset.confirmedLockRoll = String(roll3);
+      const duration2 = form.querySelector("[data-lock-picking-duration]");
+      duration2.hidden = duration2.disabled = false;
+      form.querySelector("output").textContent = preview.level + " \xB7 nyn\xED ho\u010Fte 3d6 pro dobu pokusu.";
+      fields2.d6_1.focus();
+    } catch (error) {
+      form.querySelector("output").textContent = error.message;
+    }
+  });
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!form.matches?.("[data-lock-picking]")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const actor = character(selected), clock = data.campaignClock, fields2 = form.elements;
+    try {
+      if (form.dataset.confirmedLockRoll !== fields2.d100.value) throw Error("Nejprve potvr\u010Fte d100.");
+      const { history, params } = lockPickingInput(form, actor, clock);
+      const attempt = resolveLockPicking(history, {
+        ...params,
+        d100: fields2.d100.valueAsNumber,
+        durationDice: [fields2.d6_1.valueAsNumber, fields2.d6_2.valueAsNumber, fields2.d6_3.valueAsNumber]
+      });
+      const body2 = `${attempt.level} \xB7 ${attempt.opened ? "z\xE1mek otev\u0159en" : "z\xE1mek z\u016Fstal zav\u0159en\xFD"} \xB7 d100 ${attempt.d100} proti EML ${attempt.eml} \xB7 ${attempt.rounds} kol (${attempt.seconds} s)` + (attempt.level === "CF" ? " \xB7 dal\u0161\xED pokus s t\xEDmto z\xE1mkem m\xE1 dal\u0161\xED \u221220 ML" : "");
+      mutate(() => data.journal.push({
+        id: uuid(),
+        createdAt: stamp3(),
+        characterId: actor.id,
+        calendarCampaignId: campaignKey4(clock),
+        campaignMinute: clock.minute,
+        title: "Lockcraft \xB7 " + attempt.label,
+        body: body2,
+        calendarLockPicking: attempt
+      }));
+    } catch (error) {
+      form.querySelector("output").textContent = error.message;
+    }
+  }, true);
   function characterProjectsChapter(actor) {
     const disciplines = characterProjectDisciplines(actor);
     const section2 = disciplines.find((item6) => item6.id === characterProjectSelections.get(actor.id)) || disciplines[0];
@@ -116027,6 +116240,11 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       for (const procedure of procedures.filter((item6) => item6.id === kind2 || kind2 === "writing" && ["copy", "reading", "reading-register"].includes(item6.id))) {
         procedure.html = projectRulesFor(kind2) + procedure.html;
       }
+    }
+    if (section2?.id === "work:Lockcraft") {
+      const picking = lockPickingPanel(actor, clock);
+      procedures.push({ id: "lock-picking", label: "Otev\xEDr\xE1n\xED z\xE1mku (HMK str. 78)", requirements: [projectSkill("Lockcraft")], html: picking.html });
+      if (active3 && picking.progress) progress.push('<section class="hmk-project-kind"><h4>Pokusy o otev\u0159en\xED z\xE1mku</h4>' + picking.progress + "</section>");
     }
     const left = `<section class="panel panel--chapter hmk-project-page"><label>Obor<select data-character-project-discipline ${options ? "" : "disabled"}>${options || "<option>\u017D\xE1dn\xFD dostupn\xFD obor</option>"}</select></label>
   <h3>Co m\u016F\u017Ee postava d\u011Blat</h3>
@@ -122622,6 +122840,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     initializeTimeEpisodeForm(app2.querySelector("#hmk-time-episode-form"));
     scheduleStableAutoMigration93861();
     decorateTimeEpisodeExclusiveLock(app2);
+    refreshLockPicking(app2.querySelector("[data-lock-picking]"));
     for (const form of app2.querySelectorAll('[data-field-craft="forecast"]')) refreshFieldForecast(form);
     for (const form of app2.querySelectorAll('[data-field-craft="farm"]')) refreshAgricultureForm(form);
     for (const form of app2.querySelectorAll('[data-field-craft="batch"],[data-field-craft="sale"]')) refreshPerfumeryForm(form);
