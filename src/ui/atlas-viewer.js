@@ -1,8 +1,8 @@
-import {atlasCartographyPanel,mountAtlasCartography,atlasProjectPoint,atlasSectorAt} from './atlas-cartography.js?v=94.098';
+import {atlasCartographyPanel,mountAtlasCartography,atlasProjectPoint,atlasSectorAt,ATLAS_DETAIL_IDS} from './atlas-cartography.js?v=94.335';
 /**
  * Hârn Atlas v94.083 — custom markers persist in the existing private GitHub campaign snapshot.
  * Overview: I4–L7 and 16 selectable sectors.
- * Detail: K5 from the user's untouched, vector K5.pdf, rendered on demand using PDF.js.
+ * Details: untouched user PDFs, rendered on demand using PDF.js.
  * Measurement stays ephemeral. Markers share the existing guarded campaign JSON / GitHub Cloud pipeline.
  */
 const OVERVIEW=Object.freeze({
@@ -17,15 +17,15 @@ const OVERVIEW=Object.freeze({
  scaleNote:'1 hex = 5 hârnických lig ≈ 20 km',
  pixelsPerKm:300/2.54/20
 });
-const DETAIL_K5=Object.freeze({
- id:'K5', width:4172,height:4031,margin:0,
- pdf:'./assets/atlas/k5-detail-map.pdf',
- key:'./assets/atlas/k5-detail-legend.webp',
- title:'Atlas Hârnica · K5',
- subtitle:'Detailní mapa sektoru K5 · originální kresba a všechny místní názvy',
- legendTitle:'Legenda sektoru K5',legendNote:'',
- legendWidth:814,legendHeight:2981,
- legendAlt:'Legenda mapy K5: vegetace, sněhové oblasti, reliéf, brody, cesty, sídla, oblasti a grafické měřítko v ligách',
+const detailMap=(id)=>Object.freeze({
+ id, width:4172,height:4031,margin:0,
+ pdf:`./assets/atlas/${id.toLowerCase()}-detail-map.pdf`,
+ key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp`,
+ title:`Atlas Hârnica · ${id}`,
+ subtitle:`Detailní mapa sektoru ${id} · originální kresba a všechny místní názvy`,
+ legendTitle:`Legenda sektoru ${id}`,legendNote:'',
+ legendWidth:id==='K4'?880:814,legendHeight:id==='K4'?3001:2981,
+ legendAlt:`Legenda mapy ${id}: vegetace, sněhové oblasti, reliéf, brody, cesty, sídla, oblasti a grafické měřítko v ligách`,
  scaleNote:'0–5 lig na původní mapě ≈ 0–20 km',
  // The five-league bar measured from PDF vector text positions spans 141.28 pt.
  // The K5 stage reproduces the same source PDF crop at 400/72 screen px per pt.
@@ -33,21 +33,22 @@ const DETAIL_K5=Object.freeze({
  // Rect in the original PDF's ROTATED, landscape page coordinates (points).
  pdfCrop:Object.freeze({x:340.3,y:31.1,w:750.8,h:725.4})
 });
-// PDF.js loads only when K5 is opened; no external JS is loaded on the overview.
+// PDF.js loads only when a detail is opened; no external JS is loaded on the overview.
 const PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';
 const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-const MAPS=Object.freeze({overview:OVERVIEW,K5:DETAIL_K5});
+const MAPS=Object.freeze({overview:OVERVIEW,...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailMap(id)]))});
+const detailList=[...ATLAS_DETAIL_IDS].sort().join(' a ');
 const LETTERS=Object.freeze(['I','J','K','L']);
 const ROWS=Object.freeze([4,5,6,7]);
 export const ATLAS_SECTORS=Object.freeze(ROWS.flatMap(row=>LETTERS.map(column=>Object.freeze({
- id:`${column}${row}`,column,row,detailMap:column==='K'&&row===5?'K5':null
+ id:`${column}${row}`,column,row,detailMap:ATLAS_DETAIL_IDS.includes(`${column}${row}`)?`${column}${row}`:null
 }))));
 let currentMapId='overview';
 
-const rememberedByMap={overview:{initialized:false},K5:{initialized:false}};
+const rememberedByMap=Object.fromEntries(Object.keys(MAPS).map(id=>[id,{initialized:false}]));
 // Measurement is intentionally ephemeral and independent of campaign/game data.
 // Coordinates are in original map pixels, never viewport/screen pixels.
-const measurementsByMap={overview:{active:false,points:[]},K5:{active:false,points:[]}};
+const measurementsByMap=Object.fromEntries(Object.keys(MAPS).map(id=>[id,{active:false,points:[]}]));
 
 // Atlas markers are a separate top-level field in the EXISTING campaign JSON.
 // The persisted coordinates are source-map pixels; this data does not affect travel,
@@ -55,7 +56,7 @@ const measurementsByMap={overview:{active:false,points:[]},K5:{active:false,poin
 const MARKER_TYPES=Object.freeze({party:{label:'Pozice družiny',symbol:'♟'},village:{label:'Vesnice',symbol:'⌂'},camp:{label:'Tábor',symbol:'⚑'},discovery:{label:'Nález',symbol:'✦'},danger:{label:'Nebezpečí',symbol:'!'},other:{label:'Jiné',symbol:'●'}});
 const markerDisplayName=item=>item.name||MARKER_TYPES[item.type]?.label||'Značka';
 const MARKER_EVENTS=Object.freeze({discovery:'Objeveno',visit:'Navštíveno',departure:'Opuštěno',other:'Poznámka'});
-const markersByMap={overview:[],K5:[]};
+const markersByMap=Object.fromEntries(Object.keys(MAPS).map(id=>[id,[]]));
 let markerStoreLoaded=false,markerSequence=0,markerPersistence=null,atlasPartySave=null,atlasMarkerChanged=null;
 const cleanMarker=(item,map)=>{
  if(!item||typeof item!=='object'||typeof item.id!=='string'||item.id.length>90)return null;
@@ -67,7 +68,7 @@ const cleanMarker=(item,map)=>{
  const events=Array.isArray(item.events)?item.events.slice(0,80).map(e=>({id:String(e.id||'').slice(0,90),kind:Object.hasOwn(MARKER_EVENTS,e.kind)?e.kind:'other',date:typeof e.date==='string'?e.date.slice(0,80):'',note:typeof e.note==='string'?e.note.slice(0,500):''})):[];
  return {id:item.id,x:item.x,y:item.y,name,description,type,events};
 };
-const atlasEmptyMarkers=()=>({overview:[],K5:[]});
+const atlasEmptyMarkers=()=>Object.fromEntries(Object.keys(MAPS).map(id=>[id,[]]));
 function parseMarkers(document){
  const out=atlasEmptyMarkers();
  for(const mapId of Object.keys(MAPS)){
@@ -158,7 +159,7 @@ export function atlasRouteDistancesKm(mapId,points){
 
 const sectorButtons=()=>ATLAS_SECTORS.map(sector=>{
  const ready=!!sector.detailMap;
- return `<button type="button" class="atlas-sector${ready?' atlas-sector--has-detail':''}" data-atlas-sector="${sector.id}" aria-label="Sektor ${sector.id}${ready?', otevřít detailní mapu':' – detailní mapa zatím nepřipojena'}" title="${ready?'Otevřít detailní mapu K5':'Sektor '+sector.id+' · detailní mapa bude přidána později'}" tabindex="0"></button>`;
+ return `<button type="button" class="atlas-sector${ready?' atlas-sector--has-detail':''}" data-atlas-sector="${sector.id}" aria-label="Sektor ${sector.id}${ready?', otevřít detailní mapu':' – detailní mapa zatím nepřipojena'}" title="${ready?'Otevřít detailní mapu '+sector.id:'Sektor '+sector.id+' · detailní mapa bude přidána později'}" tabindex="0"></button>`;
 }).join('');
 
 export function atlasView(){
@@ -167,9 +168,9 @@ export function atlasView(){
  const margin=map.margin;
  const stageW=map.width+margin,stageH=map.height+margin;
  const axes=overview?`<div class="atlas-letters" aria-hidden="true" style="left:${margin}px;width:${map.width}px">${LETTERS.map(letter=>`<span>${letter}</span>`).join('')}</div><div class="atlas-numbers" aria-hidden="true" style="top:${margin}px;height:${map.height}px">${ROWS.map(num=>`<span>${num}</span>`).join('')}</div>`:'';
- const grid=overview?`<div class="atlas-sector-grid" aria-label="Mřížka 16 sektorů; K5 otevírá detailní mapu">${sectorButtons()}</div>`:'';
- const hint=overview?'Kliknutím na K5 otevřete podrobnou mapu. Ostatní sektory zatím pouze označíte.':'Vektorové PDF K5 · při změně přiblížení se znovu ostře vykreslí viditelná oblast. Zpět vrací hlavní mapu.';
- return `<section class="atlas-workspace${overview?' atlas-workspace--overview':' atlas-workspace--detail'}" data-atlas-map="${map.id}" aria-label="Atlas Hârnu: ${overview?'přehled sektorů I4–L7':'detail K5'}">
+ const grid=overview?`<div class="atlas-sector-grid" aria-label="Mřížka 16 sektorů; ${detailList} otevírají detailní mapy">${sectorButtons()}</div>`:'';
+ const hint=overview?`Kliknutím na ${detailList} otevřete podrobnou mapu. Ostatní sektory zatím pouze označíte.`:`Vektorové PDF ${map.id} · při změně přiblížení se znovu ostře vykreslí viditelná oblast. Zpět vrací hlavní mapu.`;
+ return `<section class="atlas-workspace${overview?' atlas-workspace--overview':' atlas-workspace--detail'}" data-atlas-map="${map.id}" aria-label="Atlas Hârnu: ${overview?'přehled sektorů I4–L7':'detail '+map.id}">
   <header class="atlas-header"><div><p class="atlas-eyebrow">HÂRNWORLD · KARTOGRAFICKÁ KNIHOVNA</p><h1>${map.title}</h1><p>${map.subtitle}</p></div>
   ${overview?'':'<button type="button" class="atlas-back" data-atlas-back>← Zpět na hlavní mapu</button>'}
   </header>
@@ -188,11 +189,11 @@ export function atlasView(){
      <details class="atlas-toolbar-layers"><summary aria-label="Zobrazit vrstvy mapy">Vrstvy mapy</summary><div data-carto-layers class="atlas-carto-layers"></div></details>
      <div class="atlas-toolbar-help">Kolečko myši nebo dva prsty: přiblížení · tažení: posun</div>
     </div>
-    <div class="atlas-viewport" data-atlas-viewport tabindex="0" role="region" aria-label="${overview?'Mapa I4–L7, K5 je klikací sektor':'Mapa K5'}, kolečko myši přibližuje, tažení posouvá, klávesy se šipkami posouvají">
+    <div class="atlas-viewport" data-atlas-viewport tabindex="0" role="region" aria-label="${overview?`Mapa I4–L7, ${detailList} jsou klikací sektory`:'Mapa '+map.id}, kolečko myši přibližuje, tažení posouvá, klávesy se šipkami posouvají">
      <div class="atlas-stage" data-atlas-stage style="width:${stageW}px;height:${stageH}px">
       ${axes}
       <div class="atlas-image-layer" style="left:${margin}px;top:${margin}px;width:${map.width}px;height:${map.height}px">
-       ${overview?`<img src="${map.image}" data-atlas-image alt="Přehledová mapa Hârnu, sektory I4 až L7" width="${map.width}" height="${map.height}" draggable="false" decoding="async">`:`<div class="atlas-pdf-layer" data-atlas-pdf-layer aria-label="Vektorová detailní mapa K5 z PDF"><span class="atlas-pdf-loading" data-atlas-pdf-loading>Načítám vektorovou mapu K5…</span></div>`}
+       ${overview?`<img src="${map.image}" data-atlas-image alt="Přehledová mapa Hârnu, sektory I4 až L7" width="${map.width}" height="${map.height}" draggable="false" decoding="async">`:`<div class="atlas-pdf-layer" data-atlas-pdf-layer aria-label="Vektorová detailní mapa ${map.id} z PDF"><span class="atlas-pdf-loading" data-atlas-pdf-loading>Načítám vektorovou mapu ${map.id}…</span></div>`}
        ${grid}
       </div>
      </div>
@@ -254,7 +255,7 @@ export function atlasView(){
  </section>`;
 }
 
-/** Bind per-view ephemeral controls; only Atlas DOM is replaced when K5 opens. */
+/** Bind per-view ephemeral controls; only Atlas DOM is replaced when a detail opens. */
 export function mountAtlasView(root,persistence=null,partyTarget=null){
  // The application owns persistence. Atlas never receives the GitHub token and
  // cannot write its own unguarded JSON; it uses the existing CAS/cloud writer.
@@ -415,7 +416,7 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
   markerAdd.textContent=genericActive?'Zrušit umístění':'Přidat značku';
   // This button always identifies/navigates to the party; it is not a 'delete position' toggle.
   markerParty.textContent='Pozice družiny';
-  markerParty.disabled=!mapMarkers.some(item=>item.type==='party')&&!(overview&&markersByMap.K5.some(item=>item.type==='party'));
+  markerParty.disabled=!mapMarkers.some(item=>item.type==='party')&&!(overview&&ATLAS_DETAIL_IDS.some(id=>markersByMap[id].some(item=>item.type==='party')));
   markerParty.title=markerParty.disabled?'Nejdříve vytvořte značku typu Pozice družiny přes Přidat značku.':'Zobrazit pozici družiny';
   markerAdd.setAttribute('aria-pressed',String(genericActive));
   markerParty.setAttribute('aria-pressed',String(partyActive));
@@ -585,9 +586,12 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
   if(atlasCarto?.mode==='party-edit'){workspace.querySelector('[data-carto-party-section]').open=true;return;}
   const party=mapMarkers.find(item=>item.type==='party');
   if(overview){
-   const detailed=markersByMap.K5.find(item=>item.type==='party');
-   if(detailed){switchTo('K5',{id:detailed.id,point:detailed});return;}
-   if(party&&atlasSectorAt(party)==='K5'){switchTo('K5',{point:atlasProjectPoint(party,'overview','K5')});return;}
+   const sector=party&&atlasSectorAt(party);
+   if(ATLAS_DETAIL_IDS.includes(sector)){
+    const detailed=markersByMap[sector].find(item=>item.type==='party');
+    switchTo(sector,detailed?{id:detailed.id,point:detailed}:{point:atlasProjectPoint(party,'overview',sector)});return;
+   }
+   for(const id of ATLAS_DETAIL_IDS){const detailed=markersByMap[id].find(item=>item.type==='party');if(detailed){switchTo(id,{id:detailed.id,point:detailed});return;}}
   }
   if(party){
    if(atlasCarto?.stop()===false)return;measurement.active=false;measurement.points=[];paintMeasurement();
@@ -733,7 +737,7 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
   paintMeasurement();status.textContent=`Poslední bod byl odebrán. Nyní je na mapě ${measurement.points.length} bodů.`;
  });
 
- // K5: draw only the visible PDF rectangle (+overscan), not a giant canvas.
+ // Detail: draw only the visible PDF rectangle (+overscan), not a giant canvas.
  // PDF.js keeps the original vector paths and font glyphs, so new zoom levels
  // are independently rasterized at the actual screen pixel density.
  const loadPdf=()=>{
@@ -762,9 +766,9 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
   try{loaded=await loadPdf();}
   catch(error){
    if(epoch===pdfEpoch&&!pdfDisposed){
-    const failure=`K5 PDF nelze načíst: ${error?.message||error}. Zkontrolujte soubor assets/atlas/k5-detail-map.pdf a přístup k PDF.js.`;
+    const failure=`${map.id} PDF nelze načíst: ${error?.message||error}. Zkontrolujte soubor ${map.pdf} a přístup k PDF.js.`;
     status.textContent=failure;
-    pdfLayer.querySelector('[data-atlas-pdf-loading]')?.replaceChildren(document.createTextNode('Nelze načíst PDF mapu K5.'));
+    pdfLayer.querySelector('[data-atlas-pdf-loading]')?.replaceChildren(document.createTextNode(`Nelze načíst PDF mapu ${map.id}.`));
    }
    return;
   }
@@ -807,7 +811,7 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
    pdfLayer.querySelector('[data-atlas-pdf-loading]')?.remove();
   }catch(error){
    if(error?.name!=='RenderingCancelledException'&&epoch===pdfEpoch&&!pdfDisposed){
-    status.textContent=`PDF K5 nelze vykreslit: ${error?.message||error}`;
+    status.textContent=`PDF ${map.id} nelze vykreslit: ${error?.message||error}`;
    }
   }
  };
@@ -870,7 +874,7 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
  const clickSector=id=>{
   const def=ATLAS_SECTORS.find(s=>s.id===id);if(!def||!overview)return;
   if(def.detailMap){switchTo(def.detailMap);return;}
-  status.textContent=`Sektor ${id} zatím nemá připojenou detailní mapu. K dispozici je nyní K5.`;
+  status.textContent=`Sektor ${id} zatím nemá připojenou detailní mapu. K dispozici jsou nyní ${detailList}.`;
  };
  workspace.querySelector('[data-atlas-back]')?.addEventListener('click',()=>switchTo('overview'));
  workspace.querySelectorAll('[data-atlas-control]').forEach(button=>button.addEventListener('click',()=>{

@@ -12,8 +12,8 @@ import {recordEnergyRite,recordEnergyOracle,validateEnergyRiteJournal,assertEner
 import {deceasedCalendarActors,livingPersonalCalendarSources} from './src/integration/hmk-calendar-deceased.js';
 import {installChat} from './src/ui/chat.js?v=94.106';
 import {gmNavigationMarkup,gmPageAttribute,isGameMasterActive} from './src/ui/gm-mode.js?v=94.152';
-import {atlasView,mountAtlasView,validateAtlasMarkers} from './src/ui/atlas-viewer.js?v=94.098';
-import {validateAtlasCartography} from './src/ui/atlas-cartography.js?v=94.098';
+import {atlasView,mountAtlasView,validateAtlasMarkers} from './src/ui/atlas-viewer.js?v=94.335';
+import {validateAtlasCartography} from './src/ui/atlas-cartography.js?v=94.335';
 import {SHIPWRIGHT_VESSELS,SHIPWRIGHT_REGIONS,shipwrightHomeStyle,shipwrightStylePenalty,shipwrightPlan,resolveShipwrightRoll,resolveShipwrightFactors,shipwrightHandoff,shipwrightInventoryItem,validateShipwright,assertShipwrightAppendOnly} from './src/integration/hmk-shipwright.js?v=94.332';
 import {cookeryNauseaTest,isPersuasionSkill,cookeryPersuasionContext,validateCookeryMeals,assertCookeryAppendOnly} from './src/integration/hmk-cookery-meal.js?v=94.223';
 import {CONSTRUCTION_STRUCTURES,formatConstructionWork,constructionPlan,constructionDesignModifier,resolveConstruction,validateConstruction,assertConstructionAppendOnly} from './src/integration/hmk-construction.js?v=94.007';
@@ -444,7 +444,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.334';
+const APP_VERSION='94.335';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -753,7 +753,7 @@ function assertAnimalTrainingCalendarAppendOnly590(before,after){
 }
 function validate(d){
  validateAtlasMarkers(d?.atlasMarkers);
- validateAtlasCartography(d?.atlasCartography,{overview:{width:2449,height:2363},K5:{width:4172,height:4031}});
+ validateAtlasCartography(d?.atlasCartography);
  assertFiniteState93897(d);
  validateGMHealthOverrideEvidence(d?.characters||[],d?.journal||[],d?.trash||[],{
   activeCampaignId:d?.campaignClock?campaignKey(d.campaignClock):null,
@@ -945,7 +945,7 @@ const atlasPersistence={
  writeBundle:(nextMarkers,nextCartography)=>{
   try{
    validateAtlasMarkers(nextMarkers);
-   validateAtlasCartography(nextCartography,{overview:{width:2449,height:2363},K5:{width:4172,height:4031}});
+   validateAtlasCartography(nextCartography);
   }catch(err){notice='Atlas: '+String(err.message||err);return false;}
   const beforeMarkers=data.atlasMarkers,beforeCartography=data.atlasCartography;
   data.atlasMarkers=structuredClone(nextMarkers);
@@ -955,7 +955,7 @@ const atlasPersistence={
   return true;
  },
  writeCartography:next=>{
-  try{validateAtlasCartography(next,{overview:{width:2449,height:2363},K5:{width:4172,height:4031}})}catch(err){notice='Atlas: '+String(err.message||err);return false;}
+  try{validateAtlasCartography(next)}catch(err){notice='Atlas: '+String(err.message||err);return false;}
   const before=data.atlasCartography;
   data.atlasCartography=structuredClone(next);
   const ok=save();

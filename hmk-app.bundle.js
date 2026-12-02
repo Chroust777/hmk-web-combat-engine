@@ -37884,1931 +37884,1165 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // qa-94334-audit/src/ui/atlas-cartography.js?v=94.098
-  var MAP_IDS = ["overview", "K5"];
-  var GEO = { overview: { width: 2449, height: 2363, pixelsPerKm: 300 / 2.54 / 20 }, K5: { width: 4172, height: 4031, pixelsPerKm: 141.28 * (400 / 72) / 20 } };
-  var K5_RECT = { x: GEO.overview.width / 2, y: GEO.overview.height / 4, width: GEO.overview.width / 4, height: GEO.overview.height / 4 };
-  function mapTransform(from5, to) {
-    if (from5 === to) return { x: 0, y: 0, sx: 1, sy: 1 };
-    const sx = K5_RECT.width / GEO.K5.width, sy = K5_RECT.height / GEO.K5.height;
-    return from5 === "K5" ? { x: K5_RECT.x, y: K5_RECT.y, sx, sy } : { x: -K5_RECT.x / sx, y: -K5_RECT.y / sy, sx: 1 / sx, sy: 1 / sy };
+  // Atlas v94.335: isolated source modules
+  const {ATLAS_DETAIL_IDS,atlasProjectPoint,atlasSectorAt,atlasCartographyEmpty,validateAtlasCartography,normalizeAtlasCartography,atlasCartographyPanel,mountAtlasCartography} = (()=>{
+/** Hârn Atlas cartography v94.084. Independent annotations only, no rules engine linkage. */
+// Registered detail maps; keep K5's established source coordinates unchanged.
+const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4']);
+const detailGeometry=Object.freeze({width:4172,height:4031,pixelsPerKm:141.28*(400/72)/20});
+const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailGeometry]))};
+const MAP_IDS=['overview',...ATLAS_DETAIL_IDS];
+const sectorWidth=GEO.overview.width/4,sectorHeight=GEO.overview.height/4;
+const sectorRect=id=>({x:'IJKL'.indexOf(id[0])*sectorWidth,y:(Number(id[1])-4)*sectorHeight,width:sectorWidth,height:sectorHeight});
+const toOverview=id=>{if(id==='overview')return {x:0,y:0,sx:1,sy:1};const r=sectorRect(id);return {x:r.x,y:r.y,sx:r.width/GEO[id].width,sy:r.height/GEO[id].height};};
+function mapTransform(from,to){
+ if(from===to)return {x:0,y:0,sx:1,sy:1};
+ const a=toOverview(from),b=toOverview(to);
+ return {x:(a.x-b.x)/b.sx,y:(a.y-b.y)/b.sy,sx:a.sx/b.sx,sy:a.sy/b.sy};
+}
+function atlasProjectPoint(point,from,to){const t=mapTransform(from,to);return {x:t.x+point.x*t.sx,y:t.y+point.y*t.sy};}
+function atlasSectorAt(point){
+ if(!point||point.x<0||point.y<0||point.x>=GEO.overview.width||point.y>=GEO.overview.height)return null;
+ return 'IJKL'[Math.floor(point.x/sectorWidth)]+(4+Math.floor(point.y/sectorHeight));
+}
+// Clip a stroke to its source map, then project it. Test segment intersection
+// with the expanded sector bounds even when both brush samples lie outside.
+function intersectsSector(stroke,id){
+ const rect=sectorRect(id);
+ if(stroke.wholeMap)return true;
+ const radius=stroke.radiusKm*GEO.overview.pixelsPerKm;
+ const x0=rect.x-radius,y0=rect.y-radius,x1=rect.x+sectorWidth+radius,y1=rect.y+sectorHeight+radius;
+ const points=stroke.points;
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[i+1]||a;let lo=0,hi=1;
+  for(const [p,d,min,max] of [[a.x,b.x-a.x,x0,x1],[a.y,b.y-a.y,y0,y1]]){
+   if(!d){if(p<min||p>max){lo=1;hi=0;}continue;}
+   const u=(min-p)/d,v=(max-p)/d;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
   }
-  function atlasProjectPoint(point2, from5, to) {
-    const t = mapTransform(from5, to);
-    return { x: t.x + point2.x * t.sx, y: t.y + point2.y * t.sy };
+  if(lo<=hi)return true;
+ }
+ return false;
+}
+function nextFogOrder(snapshot){return 1+Math.max(0,...MAP_IDS.flatMap(id=>snapshot.maps[id].fog.strokes.map(s=>s.syncOrder||0)));}
+function linkedFogStrokes(snapshot){return MAP_IDS.flatMap(id=>snapshot.maps[id].fog.strokes.filter(s=>s.syncOrder!==undefined).map(stroke=>({id,stroke}))).sort((a,b)=>a.stroke.syncOrder-b.stroke.syncOrder);}
+
+const FEATURE_TYPES=['route','area','radius','draw','arrow','text'];
+const singleAnchor=type=>type==='text'||type==='radius';
+const LAYERS=['route','area','radius','draw','arrow','text','markers','partyHistory','fog'];
+const VISIBLE_LAYER_TOGGLES=LAYERS.filter(key=>key!=='fog');
+const DEFAULT_LAYERS=Object.freeze(Object.fromEntries(LAYERS.map(key=>[key,true])));
+const COLORS=['#a03b24','#246d83','#547036','#724b94','#bb7622','#473629'];
+const MAX_ITEMS=400,MAX_POINTS=750,MAX_FOG=1400;
+const finite=n=>typeof n==='number'&&Number.isFinite(n);
+const validPoint=(p,map)=>p&&finite(p.x)&&finite(p.y)&&p.x>=0&&p.y>=0&&p.x<=map.width&&p.y<=map.height;
+const makeId=()=>`a-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`;
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const safeText=(s,max)=>typeof s==='string'?s.slice(0,max):'';
+const blankMap=()=>({features:[],bookmarks:[],partyHistory:[],fog:{enabled:false,strokes:[]},layers:{...DEFAULT_LAYERS}});
+const atlasCartographyEmpty=()=>({version:1,maps:Object.fromEntries(MAP_IDS.map(id=>[id,blankMap()]))});
+// Reject corrupted cloud snapshots rather than silently deleting records.
+function validateAtlasCartography(value,maps=GEO){
+ if(value===undefined)return true;
+ if(!value||value.version!==1||!value.maps||typeof value.maps!=='object')throw Error('Atlas: neplatné kartografické údaje.');
+ const fogOrders=new Set();
+ for(const [id,mapData] of Object.entries(value.maps)){
+  const map=maps[id];if(!map||!mapData||typeof mapData!=='object')throw Error('Atlas: neplatná mapa kartografie.');
+  const {features,bookmarks,partyHistory,fog,layers}=mapData;
+  if(!Array.isArray(features)||features.length>MAX_ITEMS||!Array.isArray(bookmarks)||bookmarks.length>150||!Array.isArray(partyHistory)||partyHistory.length>1000||!fog||typeof fog.enabled!=='boolean'||!Array.isArray(fog.strokes)||fog.strokes.length>MAX_FOG||!layers||typeof layers!=='object')throw Error('Atlas: neplatný počet či struktura mapových objektů.');
+  for(const [k,v] of Object.entries(layers))if(!LAYERS.includes(k)||typeof v!=='boolean')throw Error('Atlas: neplatná vrstva.');
+  for(const feature of features){
+   if(!feature||typeof feature.id!=='string'||feature.id.length>90||!FEATURE_TYPES.includes(feature.type)||typeof feature.title!=='string'||feature.title.length>120||typeof feature.note!=='string'||feature.note.length>1500||typeof feature.date!=='string'||feature.date.length>80||!COLORS.includes(feature.color)||!Array.isArray(feature.points)||feature.points.length>MAX_POINTS||feature.points.some(p=>!validPoint(p,map))||!['route','area','draw','arrow'].includes(feature.type)&&!validPoint(feature.points[0],map))throw Error('Atlas: neplatný uložený objekt.');
+   if(['route','area','draw','arrow'].includes(feature.type)&&feature.points.length<(feature.type==='area'?3:2))throw Error('Atlas: objekt má příliš málo bodů.');
+   if(feature.opacity!==undefined&&(!finite(feature.opacity)||feature.opacity<.05||feature.opacity>.8))throw Error('Atlas: neplatná průhlednost.');
+   if(feature.type==='radius'&&(!finite(feature.radiusKm)||feature.radiusKm<=0||feature.radiusKm>20000))throw Error('Atlas: chybná kružnice.');
   }
-  function atlasSectorAt(point2) {
-    if (!point2 || point2.x < 0 || point2.y < 0 || point2.x >= GEO.overview.width || point2.y >= GEO.overview.height) return null;
-    return "IJKL"[Math.floor(point2.x / K5_RECT.width)] + (4 + Math.floor(point2.y / K5_RECT.height));
+  for(const b of bookmarks)if(typeof b.id!=='string'||typeof b.title!=='string'||b.title.length>120||!finite(b.x)||!finite(b.y)||!finite(b.zoom)||b.zoom<=0||!validPoint({x:b.x,y:b.y},map))throw Error('Atlas: neplatná záložka.');
+  for(const h of partyHistory)if(typeof h.id!=='string'||!validPoint(h,map)||typeof h.date!=='string'||h.date.length>80||typeof h.note!=='string'||h.note.length>500)throw Error('Atlas: neplatná historie družiny.');
+  if(fog.baseK5Only!==undefined&&(id!=='overview'||typeof fog.baseK5Only!=='boolean'))throw Error('Atlas: neplatný základ mlhy.');
+  if(fog.baseDetailSectors!==undefined&&(id!=='overview'||!Array.isArray(fog.baseDetailSectors)||!fog.baseDetailSectors.length||new Set(fog.baseDetailSectors).size!==fog.baseDetailSectors.length||fog.baseDetailSectors.some(id=>!ATLAS_DETAIL_IDS.includes(id))))throw Error('Atlas: neplatné sektory základu mlhy.');
+  for(const s of fog.strokes){
+   if(!s||!['reveal','cover'].includes(s.action)||!finite(s.radiusKm)||s.radiusKm<=0||s.radiusKm>10000||!Array.isArray(s.points)||s.points.length>MAX_POINTS||s.points.some(p=>!validPoint(p,map)))throw Error('Atlas: neplatná mlha války.');
+   if(s.syncOrder!==undefined){if(!Number.isSafeInteger(s.syncOrder)||s.syncOrder<1||fogOrders.has(s.syncOrder))throw Error('Atlas: neplatné pořadí mlhy.');fogOrders.add(s.syncOrder);}
+   if(s.wholeMap!==undefined&&(s.wholeMap!==true||s.syncOrder===undefined||s.points.length!==0))throw Error('Atlas: neplatná celoplošná mlha.');
   }
-  function intersectsK5(stroke) {
-    if (stroke.wholeMap) return true;
-    const radius2 = stroke.radiusKm * GEO.overview.pixelsPerKm;
-    const x0 = K5_RECT.x - radius2, y0 = K5_RECT.y - radius2, x1 = K5_RECT.x + K5_RECT.width + radius2, y1 = K5_RECT.y + K5_RECT.height + radius2;
-    const points = stroke.points;
-    for (let i = 0; i < points.length; i++) {
-      const a = points[i], b = points[i + 1] || a;
-      let lo = 0, hi = 1;
-      for (const [p, d, min2, max] of [[a.x, b.x - a.x, x0, x1], [a.y, b.y - a.y, y0, y1]]) {
-        if (!d) {
-          if (p < min2 || p > max) {
-            lo = 1;
-            hi = 0;
-          }
-          continue;
-        }
-        const u = (min2 - p) / d, v = (max - p) / d;
-        lo = Math.max(lo, Math.min(u, v));
-        hi = Math.min(hi, Math.max(u, v));
-      }
-      if (lo <= hi) return true;
-    }
-    return false;
-  }
-  function nextFogOrder(snapshot3) {
-    return 1 + Math.max(0, ...MAP_IDS.flatMap((id4) => snapshot3.maps[id4].fog.strokes.map((s) => s.syncOrder || 0)));
-  }
-  function linkedFogStrokes(snapshot3) {
-    return MAP_IDS.flatMap((id4) => snapshot3.maps[id4].fog.strokes.filter((s) => s.syncOrder !== void 0).map((stroke) => ({ id: id4, stroke }))).sort((a, b) => a.stroke.syncOrder - b.stroke.syncOrder);
-  }
-  var FEATURE_TYPES = ["route", "area", "radius", "draw", "arrow", "text"];
-  var singleAnchor = (type) => type === "text" || type === "radius";
-  var LAYERS = ["route", "area", "radius", "draw", "arrow", "text", "markers", "partyHistory", "fog"];
-  var VISIBLE_LAYER_TOGGLES = LAYERS.filter((key7) => key7 !== "fog");
-  var DEFAULT_LAYERS = Object.freeze(Object.fromEntries(LAYERS.map((key7) => [key7, true])));
-  var COLORS = ["#a03b24", "#246d83", "#547036", "#724b94", "#bb7622", "#473629"];
-  var MAX_ITEMS = 400;
-  var MAX_POINTS = 750;
-  var MAX_FOG = 1400;
-  var finite = (n) => typeof n === "number" && Number.isFinite(n);
-  var validPoint = (p, map) => p && finite(p.x) && finite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= map.width && p.y <= map.height;
-  var makeId = () => `a-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  var safeText = (s, max) => typeof s === "string" ? s.slice(0, max) : "";
-  var blankMap = () => ({ features: [], bookmarks: [], partyHistory: [], fog: { enabled: false, strokes: [] }, layers: { ...DEFAULT_LAYERS } });
-  var atlasCartographyEmpty = () => ({ version: 1, maps: { overview: blankMap(), K5: blankMap() } });
-  function validateAtlasCartography(value2, maps) {
-    if (value2 === void 0) return true;
-    if (!value2 || value2.version !== 1 || !value2.maps || typeof value2.maps !== "object") throw Error("Atlas: neplatn\xE9 kartografick\xE9 \xFAdaje.");
-    const fogOrders = /* @__PURE__ */ new Set();
-    for (const [id4, mapData] of Object.entries(value2.maps)) {
-      const map = maps[id4];
-      if (!map || !mapData || typeof mapData !== "object") throw Error("Atlas: neplatn\xE1 mapa kartografie.");
-      const { features, bookmarks, partyHistory, fog, layers } = mapData;
-      if (!Array.isArray(features) || features.length > MAX_ITEMS || !Array.isArray(bookmarks) || bookmarks.length > 150 || !Array.isArray(partyHistory) || partyHistory.length > 1e3 || !fog || typeof fog.enabled !== "boolean" || !Array.isArray(fog.strokes) || fog.strokes.length > MAX_FOG || !layers || typeof layers !== "object") throw Error("Atlas: neplatn\xFD po\u010Det \u010Di struktura mapov\xFDch objekt\u016F.");
-      for (const [k, v] of Object.entries(layers)) if (!LAYERS.includes(k) || typeof v !== "boolean") throw Error("Atlas: neplatn\xE1 vrstva.");
-      for (const feature of features) {
-        if (!feature || typeof feature.id !== "string" || feature.id.length > 90 || !FEATURE_TYPES.includes(feature.type) || typeof feature.title !== "string" || feature.title.length > 120 || typeof feature.note !== "string" || feature.note.length > 1500 || typeof feature.date !== "string" || feature.date.length > 80 || !COLORS.includes(feature.color) || !Array.isArray(feature.points) || feature.points.length > MAX_POINTS || feature.points.some((p) => !validPoint(p, map)) || !["route", "area", "draw", "arrow"].includes(feature.type) && !validPoint(feature.points[0], map)) throw Error("Atlas: neplatn\xFD ulo\u017Een\xFD objekt.");
-        if (["route", "area", "draw", "arrow"].includes(feature.type) && feature.points.length < (feature.type === "area" ? 3 : 2)) throw Error("Atlas: objekt m\xE1 p\u0159\xEDli\u0161 m\xE1lo bod\u016F.");
-        if (feature.opacity !== void 0 && (!finite(feature.opacity) || feature.opacity < 0.05 || feature.opacity > 0.8)) throw Error("Atlas: neplatn\xE1 pr\u016Fhlednost.");
-        if (feature.type === "radius" && (!finite(feature.radiusKm) || feature.radiusKm <= 0 || feature.radiusKm > 2e4)) throw Error("Atlas: chybn\xE1 kru\u017Enice.");
-      }
-      for (const b of bookmarks) if (typeof b.id !== "string" || typeof b.title !== "string" || b.title.length > 120 || !finite(b.x) || !finite(b.y) || !finite(b.zoom) || b.zoom <= 0 || !validPoint({ x: b.x, y: b.y }, map)) throw Error("Atlas: neplatn\xE1 z\xE1lo\u017Eka.");
-      for (const h of partyHistory) if (typeof h.id !== "string" || !validPoint(h, map) || typeof h.date !== "string" || h.date.length > 80 || typeof h.note !== "string" || h.note.length > 500) throw Error("Atlas: neplatn\xE1 historie dru\u017Einy.");
-      if (fog.baseK5Only !== void 0 && (id4 !== "overview" || typeof fog.baseK5Only !== "boolean")) throw Error("Atlas: neplatn\xFD z\xE1klad mlhy.");
-      for (const s of fog.strokes) {
-        if (!s || !["reveal", "cover"].includes(s.action) || !finite(s.radiusKm) || s.radiusKm <= 0 || s.radiusKm > 1e4 || !Array.isArray(s.points) || s.points.length > MAX_POINTS || s.points.some((p) => !validPoint(p, map))) throw Error("Atlas: neplatn\xE1 mlha v\xE1lky.");
-        if (s.syncOrder !== void 0) {
-          if (!Number.isSafeInteger(s.syncOrder) || s.syncOrder < 1 || fogOrders.has(s.syncOrder)) throw Error("Atlas: neplatn\xE9 po\u0159ad\xED mlhy.");
-          fogOrders.add(s.syncOrder);
-        }
-        if (s.wholeMap !== void 0 && (s.wholeMap !== true || s.syncOrder === void 0 || s.points.length !== 0)) throw Error("Atlas: neplatn\xE1 celoplo\u0161n\xE1 mlha.");
-      }
-      for (const arr of [features, bookmarks, partyHistory]) if (new Set(arr.map((x) => x.id)).size !== arr.length) throw Error("Atlas: duplicitn\xED identifik\xE1tory.");
-    }
-    return true;
-  }
-  function normalizeAtlasCartography(value2, maps) {
-    const result4 = atlasCartographyEmpty();
-    if (value2 === void 0) return result4;
-    validateAtlasCartography(value2, maps);
-    for (const id4 of MAP_IDS) {
-      if (!value2.maps[id4]) continue;
-      const src = value2.maps[id4];
-      result4.maps[id4] = { ...structuredClone(src), layers: { ...DEFAULT_LAYERS, ...src.layers } };
-    }
-    return result4;
-  }
-  var formatKm = (km) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 }).format(km);
-  var formatRouteSegment = (km) => km < 1 ? `${Math.round(km * 1e3).toLocaleString("cs-CZ")} m` : `${formatKm(km)} km`;
-  var distance2 = (a, b, map) => Math.hypot(a.x - b.x, a.y - b.y) / map.pixelsPerKm;
-  var routeLength = (pts, map) => pts.slice(1).reduce((acc, p, i) => acc + distance2(pts[i], p, map), 0);
-  var polygonArea = (pts, map) => Math.abs(pts.reduce((sum, p, i) => {
-    const q = pts[(i + 1) % pts.length];
-    return sum + p.x * q.y - p.y * q.x;
-  }, 0)) / (2 * map.pixelsPerKm ** 2);
-  var names5 = { route: "Trasa", area: "Oblast", radius: "Dosah", draw: "Kresba", arrow: "\u0160ipka", text: "Text" };
-  function atlasCartographyPanel() {
-    return `<section class="atlas-tool-card atlas-cartography" aria-label="Kartografick\xE9 n\xE1stroje" data-atlas-carto>
- <details class="atlas-tool-fold" data-carto-party-section><summary>Historie pohybu dru\u017Einy</summary>
+  for(const arr of [features,bookmarks,partyHistory])if(new Set(arr.map(x=>x.id)).size!==arr.length)throw Error('Atlas: duplicitní identifikátory.');
+ }
+ return true;
+}
+function normalizeAtlasCartography(value,maps=GEO){
+ const result=atlasCartographyEmpty();
+ if(value===undefined)return result;
+ validateAtlasCartography(value,maps);
+ for(const id of MAP_IDS){if(!value.maps[id])continue;const src=value.maps[id];result.maps[id]={...structuredClone(src),layers:{...DEFAULT_LAYERS,...src.layers}};}
+ const fog=result.maps.overview.fog;
+ if(fog.baseK5Only){fog.baseDetailSectors=[...new Set(['K5',...(fog.baseDetailSectors||[])])];}
+ delete fog.baseK5Only;
+ return result;
+}
+const formatKm=km=>new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2}).format(km);
+const formatRouteSegment=km=>km<1?`${Math.round(km*1000).toLocaleString('cs-CZ')} m`:`${formatKm(km)} km`;
+
+const distance=(a,b,map)=>Math.hypot(a.x-b.x,a.y-b.y)/map.pixelsPerKm;
+const routeLength=(pts,map)=>pts.slice(1).reduce((acc,p,i)=>acc+distance(pts[i],p,map),0);
+const polygonArea=(pts,map)=>Math.abs(pts.reduce((sum,p,i)=>{const q=pts[(i+1)%pts.length];return sum+p.x*q.y-p.y*q.x;},0))/(2*map.pixelsPerKm**2);
+const names={route:'Trasa',area:'Oblast',radius:'Dosah',draw:'Kresba',arrow:'Šipka',text:'Text'};
+function atlasCartographyPanel(){
+ return `<section class="atlas-tool-card atlas-cartography" aria-label="Kartografické nástroje" data-atlas-carto>
+ <details class="atlas-tool-fold" data-carto-party-section><summary>Historie pohybu družiny</summary>
   <div class="atlas-party-points" data-carto-party-list></div>
   <p class="atlas-carto-hint" data-carto-party-hint></p>
  </details>
- <details class="atlas-tool-fold"><summary>Trasy, oblasti a kreslen\xED</summary>
-  <label>N\xE1stroj<select data-carto-mode><option value="">\u2014 Vyberte n\xE1stroj \u2014</option><option value="route">Zakreslit trasu</option><option value="area">Zakreslit oblast / zm\u011B\u0159it plochu</option><option value="radius">Kru\u017Enice dosahu (ta\u017Een\xEDm)</option><option value="draw">Kreslen\xED od ruky</option><option value="arrow">\u0160ipka</option><option value="text">Text na map\u011B</option></select></label>
+ <details class="atlas-tool-fold"><summary>Trasy, oblasti a kreslení</summary>
+  <label>Nástroj<select data-carto-mode><option value="">— Vyberte nástroj —</option><option value="route">Zakreslit trasu</option><option value="area">Zakreslit oblast / změřit plochu</option><option value="radius">Kružnice dosahu (tažením)</option><option value="draw">Kreslení od ruky</option><option value="arrow">Šipka</option><option value="text">Text na mapě</option></select></label>
   <div class="atlas-carto-fields" data-carto-fields hidden>
-   <label data-carto-for="route area radius draw arrow text">N\xE1zev / text<input data-carto-title maxlength="120" placeholder="Voliteln\xFD n\xE1zev objektu"></label>
-   <label data-carto-for="route area radius draw arrow text">Pozn\xE1mka<textarea data-carto-note maxlength="1500" rows="2" placeholder="Zobraz\xED se po najet\xED na mapov\xFD objekt"></textarea></label>
-   <label data-carto-for="route area radius draw arrow text">Barva<select data-carto-color>${COLORS.map((c, i) => `<option value="${c}">${["\u010Cerven\xE1", "Modr\xE1", "Zelen\xE1", "Fialov\xE1", "Zlat\xE1", "Hn\u011Bd\xE1"][i]}</option>`).join("")}</select></label>
-   <label data-carto-for="area radius">Pr\u016Fhlednost vypln\u011Bn\xED<select data-carto-opacity><option value="0.10">10 %</option><option value="0.18" selected>18 %</option><option value="0.35">35 %</option><option value="0.50">50 %</option></select></label>
+   <label data-carto-for="route area radius draw arrow text">Název / text<input data-carto-title maxlength="120" placeholder="Volitelný název objektu"></label>
+   <label data-carto-for="route area radius draw arrow text">Poznámka<textarea data-carto-note maxlength="1500" rows="2" placeholder="Zobrazí se po najetí na mapový objekt"></textarea></label>
+   <label data-carto-for="route area radius draw arrow text">Barva<select data-carto-color>${COLORS.map((c,i)=>`<option value="${c}">${['Červená','Modrá','Zelená','Fialová','Zlatá','Hnědá'][i]}</option>`).join('')}</select></label>
+   <label data-carto-for="area radius">Průhlednost vyplnění<select data-carto-opacity><option value="0.10">10 %</option><option value="0.18" selected>18 %</option><option value="0.35">35 %</option><option value="0.50">50 %</option></select></label>
   </div>
-  <p class="atlas-carto-hint" data-carto-hint>Vyberte n\xE1stroj. Kru\u017Enici vytvo\u0159\xEDte p\u0159\xEDmo ta\u017Een\xEDm od st\u0159edu k okraji; jej\xED dosah se p\u0159i kreslen\xED zobrazuje na map\u011B.</p>
-  <div class="atlas-carto-actions"><button type="button" data-carto-save-meta hidden>Ulo\u017Eit zm\u011Bny</button><button type="button" data-carto-delete-route hidden>Odebrat celou trasu</button><button data-carto-finish type="button" hidden disabled>Dokon\u010Dit objekt</button><button data-carto-point-undo type="button" hidden disabled>Odebrat bod</button></div>
-  <details class="atlas-feature-history" data-carto-feature-history><summary>Historie mapov\xFDch objekt\u016F (<span data-carto-feature-count>0</span>)</summary>
+  <p class="atlas-carto-hint" data-carto-hint>Vyberte nástroj. Kružnici vytvoříte přímo tažením od středu k okraji; její dosah se při kreslení zobrazuje na mapě.</p>
+  <div class="atlas-carto-actions"><button type="button" data-carto-save-meta hidden>Uložit změny</button><button type="button" data-carto-delete-route hidden>Odebrat celou trasu</button><button data-carto-finish type="button" hidden disabled>Dokončit objekt</button><button data-carto-point-undo type="button" hidden disabled>Odebrat bod</button></div>
+  <details class="atlas-feature-history" data-carto-feature-history><summary>Historie mapových objektů (<span data-carto-feature-count>0</span>)</summary>
    <div class="atlas-carto-list" data-carto-feature-list></div>
   </details>
  </details>
- <details class="atlas-tool-fold" data-carto-fog-section data-hmk-gm-only><summary>Zakryt\xED mapy</summary><p class="atlas-carto-hint">Dr\u017Ete tla\u010D\xEDtko my\u0161i a p\u0159ej\xED\u017Ed\u011Bjte \u0161t\u011Btcem po map\u011B. Velikost kruhu \u0161t\u011Btce je p\u0159i pohybu vid\u011Bt na map\u011B. Tahy se prom\xEDtaj\xED i do odpov\xEDdaj\xEDc\xED \u010D\xE1sti druh\xE9 mapy. Vypnut\xED mlhy a pr\u016Fsvitnost m\u011Bn\xED pouze n\xE1hled GM; hr\xE1\u010Di vid\xED jen odhalen\xE9 \xFAzem\xED.</p>
-  <label>Polom\u011Br \u0161t\u011Btce mlhy (km)<input type="number" data-carto-fog-radius min="0.01" max="500" step="0.1" value="5"></label>
-  <label class="atlas-fog-transparency">Pr\u016Fsvitnost mlhy (GM): <span data-carto-fog-transparency-value>0 %</span><input type="range" data-carto-fog-transparency min="0" max="100" step="1" value="0" aria-label="Pr\u016Fsvitnost mlhy (GM)" aria-valuetext="0 %"></label>
-  <div class="atlas-carto-actions"><button type="button" data-carto-fog-brush="fog-reveal">Odhalovat</button><button type="button" data-carto-fog-brush="fog-cover">Vr\xE1tit mlhu</button></div>
+ <details class="atlas-tool-fold" data-carto-fog-section data-hmk-gm-only><summary>Zakrytí mapy</summary><p class="atlas-carto-hint">Držte tlačítko myši a přejíždějte štětcem po mapě. Velikost kruhu štětce je při pohybu vidět na mapě. Tahy se promítají i do odpovídající části druhé mapy. Vypnutí mlhy a průsvitnost mění pouze náhled GM; hráči vidí jen odhalené území.</p>
+  <label>Poloměr štětce mlhy (km)<input type="number" data-carto-fog-radius min="0.01" max="500" step="0.1" value="5"></label>
+  <label class="atlas-fog-transparency">Průsvitnost mlhy (GM): <span data-carto-fog-transparency-value>0 %</span><input type="range" data-carto-fog-transparency min="0" max="100" step="1" value="0" aria-label="Průsvitnost mlhy (GM)" aria-valuetext="0 %"></label>
+  <div class="atlas-carto-actions"><button type="button" data-carto-fog-brush="fog-reveal">Odhalovat</button><button type="button" data-carto-fog-brush="fog-cover">Vrátit mlhu</button></div>
   <div class="atlas-carto-actions"><button type="button" data-carto-fog-toggle>Zapnout mlhu</button></div>
-  <details class="atlas-fog-advanced" data-carto-fog-advanced><summary>Dal\u0161\xED mo\u017Enosti zakryt\xED</summary>
-   <div class="atlas-carto-actions"><button type="button" data-carto-fog-reset>\xDApln\u011B zahalit</button><button type="button" data-carto-fog-clear>Odstranit mlhu</button></div>
+  <details class="atlas-fog-advanced" data-carto-fog-advanced><summary>Další možnosti zakrytí</summary>
+   <div class="atlas-carto-actions"><button type="button" data-carto-fog-reset>Úplně zahalit</button><button type="button" data-carto-fog-clear>Odstranit mlhu</button></div>
   </details>
  </details>
  </section>`;
-  }
-  function mountAtlasCartography({ workspace, viewport, map, read, write, screenPoint, inMap, getCamera, setCamera, zoomTo, markers, selectMarker, openSector, status: status2, onModeStart, onLayersChange, restoreMarkers, readMarkers, writeBundle, onPartyPreview }) {
-    const area2 = workspace.querySelector("[data-atlas-carto]");
-    const svg = workspace.querySelector("[data-atlas-carto-overlay]");
-    const partySvg = workspace.querySelector("[data-atlas-party-history-overlay]");
-    const fogCanvas = workspace.querySelector("[data-atlas-fog]");
-    const hoverDelete = workspace.querySelector("[data-carto-hover-delete]");
-    const brushCursor = workspace.querySelector("[data-carto-fog-cursor]");
-    if (!area2 || !svg || !partySvg || !fogCanvas) return null;
-    let snapshot3, corrupt = false;
-    try {
-      snapshot3 = normalizeAtlasCartography(read?.(), { overview: { width: 2449, height: 2363 }, K5: { width: 4172, height: 4031 } });
-    } catch (e) {
-      console.error("Atlas cartography:", e);
-      snapshot3 = atlasCartographyEmpty();
-      corrupt = true;
-      status2.textContent = "Atlas: ulo\u017Een\xE1 kartografie je neplatn\xE1. Z\xE1pisy jsou zablokov\xE1ny, aby se nep\u0159epsala p\u016Fvodn\xED data.";
-    }
-    const local = snapshot3.maps[map.id], undo2 = [], redo = [];
-    const loadSnapshot = (source4) => {
-      const copy21 = structuredClone(source4);
-      Object.assign(local, copy21.maps[map.id]);
-      snapshot3 = copy21;
-      snapshot3.maps[map.id] = local;
-    };
-    let mode2 = "", draft2 = [], painting = false, currentBrush = null, highlightId = null, editingFeatureId = null, editVertex = null, editOriginal = null, editStartClient = null, routeExtendEndpoint = null;
-    let partyDraft = [], partyBefore = [], partyUndo = [], partyRedo = [], partySelected = -1, partyGesture = null, partyExtend = false, partyAppendDrag = false, partyNoteId = null, partyNotesOnly = false;
-    const partyMode = () => mode2 === "party-edit";
-    const isGM = () => document.documentElement.dataset.hmkGm === "true";
-    const canMoveParty = () => isGM() && !partyNotesOnly;
-    const geometry = (points) => JSON.stringify(points.map(({ note: note3, ...p }) => p));
-    const partyPositions = (maps) => JSON.stringify(MAP_IDS.map((id4) => maps?.[id4]?.filter((p) => p.type === "party").map(({ id: id5, x, y }) => ({ id: id5, x, y })) || []));
-    const snapshotAllowed = (entry6, redoAction = false) => {
-      if (!entry6) return false;
-      if (isGM()) return true;
-      const next = entry6.kind === "bundle" ? redoAction ? entry6.after : entry6.before : entry6.kind === "carto" ? entry6.snapshot : null;
-      if (next && MAP_IDS.some((id4) => geometry(next.maps[id4].partyHistory) !== geometry(snapshot3.maps[id4].partyHistory) || JSON.stringify(next.maps[id4].fog) !== JSON.stringify(snapshot3.maps[id4].fog))) return false;
-      if (entry6.kind === "bundle" || entry6.kind === "markers") {
-        const pins = entry6.kind === "bundle" ? redoAction ? entry6.afterMarkers : entry6.beforeMarkers : redoAction ? entry6.after : entry6.before;
-        if (partyPositions(pins) !== partyPositions(readMarkers?.())) return false;
-      }
-      return true;
-    };
-    const partyMarker = () => markers?.().find((p) => p.type === "party");
-    const partyPoint = (p) => ({ x: Math.max(0, Math.min(map.width - 0.01, p.x)), y: Math.max(0, Math.min(map.height - 0.01, p.y)) });
-    const newPartyPoint = (p) => ({ id: makeId(), ...partyPoint(p), date: "", note: "" });
-    const $ = (selector) => area2.querySelector(selector);
-    const undoBtn = workspace.querySelector("[data-carto-undo]");
-    const redoBtn = workspace.querySelector("[data-carto-redo]");
-    const modeField = $("[data-carto-mode]"), title2 = $("[data-carto-title]"), note2 = $("[data-carto-note]"), color = $("[data-carto-color]"), opacity = $("[data-carto-opacity]");
-    const fogRadius = $("[data-carto-fog-radius]"), layerArea = workspace.querySelector("[data-carto-layers]");
-    const defaultFogRadius = map.id === "K5" ? 0.2 : 5;
-    fogRadius.value = String(defaultFogRadius);
-    const fogSection = $("[data-carto-fog-section]");
-    const fogAdvanced = $("[data-carto-fog-advanced]");
-    const fogTransparency = $("[data-carto-fog-transparency]"), fogTransparencyValue = $("[data-carto-fog-transparency-value]");
-    const updateFogTransparency = () => {
-      const percent = isGM() && fogSection.open ? Number(fogTransparency.value) : 0;
-      fogCanvas.style.opacity = String(1 - percent / 100);
-      fogTransparencyValue.textContent = `${percent} %`;
-      fogTransparency.setAttribute("aria-valuetext", `${percent} %`);
-    };
-    const resetFogTransparency = () => {
-      fogTransparency.value = "0";
-      updateFogTransparency();
-    };
-    fogTransparency.addEventListener("input", updateFogTransparency);
-    fogSection.addEventListener("toggle", () => {
-      if (!fogSection.open) {
-        resetFogTransparency();
-        fogAdvanced.open = false;
-        if (mode2.startsWith("fog-")) clearMode();
-      }
-    });
-    workspace.addEventListener("hmk-gm-mode-change", (event) => {
-      if (!event.detail.active) {
-        fogSection.open = false;
-        fogAdvanced.open = false;
-        resetFogTransparency();
-        if (mode2.startsWith("fog-")) clearMode();
-        if (partyMode() && !partyNotesOnly) {
-          const notes = new Map(partyDraft.map((p) => [p.id, p.note]));
-          const next = local.partyHistory.map((p) => ({ ...p, note: notes.get(p.id) ?? p.note }));
-          const changed = geometry(partyDraft) !== geometry(local.partyHistory);
-          partyDraft = structuredClone(next);
-          partyBefore = structuredClone(local.partyHistory);
-          partyUndo = [];
-          partyRedo = [];
-          partyGesture = null;
-          painting = false;
-          partyExtend = false;
-          partyAppendDrag = false;
-          partyNotesOnly = true;
-          partySelected = partyDraft.findIndex((p) => p.id === partyNoteId);
-          if (partySelected < 0) partyNoteId = null;
-          if (!partyDraft.length) clearMode();
-          if (changed) showStatus("Neulo\u017Een\xE9 zm\u011Bny polohy dru\u017Einy byly p\u0159i odhl\xE1\u0161en\xED zru\u0161eny. Pozn\xE1mky existuj\xEDc\xEDch bod\u016F lze ulo\u017Eit kl\xE1vesou Esc.");
-        }
-      }
-      hideHover();
-      redraw();
-    });
-    const getFogRadius = () => Math.max(0.01, Math.min(500, Number(fogRadius.value) || defaultFogRadius));
-    let draftRadiusKm = 0;
-    let hovered = null, selectedHit = null, hoverTimer = null, suppressHover = false;
-    const hitMatches = (a, kind2, id4, index) => !!a && a.kind === kind2 && a.id === id4 && a.index === index;
-    const hideHover = () => {
-      hovered = null;
-      selectedHit = null;
-      clearTimeout(hoverTimer);
-      if (hoverDelete) {
-        hoverDelete.hidden = true;
-        hoverDelete.classList.remove("is-party-history", "atlas-carto-tip-only");
-      }
-    };
-    const showHover = (kind2, id4, index, clientX, clientY) => {
-      if (suppressHover || mode2 && mode2 !== "edit-points") return;
-      const chosen = hitMatches(selectedHit, kind2, id4, index);
-      if (selectedHit && !chosen) return;
-      const same25 = hitMatches(hovered, kind2, id4, index);
-      clearTimeout(hoverTimer);
-      hovered = { kind: kind2, id: id4, index };
-      if (!hoverDelete) return;
-      if (!same25) {
-        const rect = viewport.getBoundingClientRect(), w = rect.width, h = rect.height;
-        const x = clientX - rect.left, y = clientY - rect.top;
-        hoverDelete.style.left = `${Math.max(48, Math.min(w - 48, x))}px`;
-        hoverDelete.style.top = `${Math.max(4, Math.min(h - 84, y + 12))}px`;
-      }
-      const f = kind2 === "feature" || kind2 === "vertex" ? local.features.find((f2) => f2.id === id4) : null;
-      hoverDelete.classList.toggle("is-party-history", kind2 === "history");
-      hoverDelete.classList.toggle("atlas-carto-tip-only", !chosen);
-      const tip = hoverDelete.querySelector("[data-carto-hover-tip]");
-      const historyNote = kind2 === "history" ? local.partyHistory[index]?.note : "";
-      if (tip) {
-        const hasTip = !!historyNote || !!f?.note;
-        tip.textContent = historyNote || (hasTip ? `${f.title || names5[f.type]}: ${f.note}` : "");
-        tip.hidden = !hasTip;
-      }
-      const edit = hoverDelete.querySelector("[data-carto-hover-edit]");
-      if (edit) edit.hidden = !chosen || !(kind2 === "history" || kind2 === "feature" || kind2 === "vertex" && f?.type === "route");
-      const del = hoverDelete.querySelector("[data-carto-hover-remove]");
-      if (del) {
-        const isWholeRoute = kind2 === "feature" && f?.type === "route";
-        del.hidden = !chosen || isWholeRoute || kind2 === "history" && !isGM();
-        del.title = kind2 === "history" ? "Odstranit bod a v\u0161echny n\xE1sleduj\xEDc\xED body historie dru\u017Einy" : kind2 === "vertex" ? "Zkr\xE1tit trasu k tomuto bodu" : "Odstranit mapov\xFD objekt";
-      }
-      hoverDelete.hidden = !chosen && !tip?.textContent;
-    };
-    const refreshBrushCursor = (clientX, clientY) => {
-      if (!brushCursor) return;
-      if (!mode2.startsWith("fog-") || !local.fog.enabled || clientX === null || !inMap(clientX, clientY)) {
-        brushCursor.hidden = true;
-        return;
-      }
-      const r = getFogRadius() * map.pixelsPerKm * getCamera().zoom, rect = viewport.getBoundingClientRect();
-      brushCursor.style.left = `${clientX - rect.left}px`;
-      brushCursor.style.top = `${clientY - rect.top}px`;
-      brushCursor.style.width = `${2 * r}px`;
-      brushCursor.style.height = `${2 * r}px`;
-      brushCursor.hidden = false;
-    };
-    const showStatus = (s) => {
-      status2.textContent = s;
-    };
-    const save3 = (before, description = "Zm\u011Bna") => {
-      const state = structuredClone(snapshot3);
-      let ok16 = false;
-      try {
-        if (!corrupt) ok16 = write?.(state) === true;
-      } catch (e) {
-        console.error(e);
-      }
-      if (ok16) {
-        undo2.push({ kind: "carto", snapshot: before });
-        if (undo2.length > 30) undo2.shift();
-        redo.length = 0;
-        showStatus(`${description} byla ulo\u017Eena do kampan\u011B.`);
-      } else {
-        loadSnapshot(before);
-        showStatus("Atlas: cloudov\xFD z\xE1pis se nezda\u0159il. Zm\u011Bna byla vr\xE1cena.");
-      }
-      redraw();
-      return ok16;
-    };
-    const commit = (change, label4) => {
-      const before = structuredClone(snapshot3);
-      change();
-      return save3(before, label4);
-    };
-    const commitBundle = (nextMarkers, nextCartography, label4, beforeMarkers = readMarkers?.()) => {
-      const before = structuredClone(snapshot3);
-      let ok16 = false;
-      try {
-        if (!corrupt) ok16 = writeBundle?.(structuredClone(nextMarkers), structuredClone(nextCartography)) === true;
-      } catch (e) {
-        console.error(e);
-      }
-      if (ok16) {
-        undo2.push({ kind: "bundle", before, after: structuredClone(nextCartography), beforeMarkers: structuredClone(beforeMarkers), afterMarkers: structuredClone(nextMarkers) });
-        if (undo2.length > 30) undo2.shift();
-        redo.length = 0;
-        loadSnapshot(nextCartography);
-        showStatus(`${label4}: ulo\u017Eeno do kampan\u011B.`);
-      } else showStatus("Atlas: spole\u010Dn\xFD z\xE1pis polohy a historie se nezda\u0159il. Ulo\u017Een\xE1 data nebyla zm\u011Bn\u011Bna.");
-      redraw();
-      return ok16;
-    };
-    const savePartyPoints = (pts, label4) => {
-      if (!pts.length || !partyMarker()) return false;
-      const next = structuredClone(snapshot3), nextMarkers = structuredClone(readMarkers?.());
-      next.maps[map.id].partyHistory = structuredClone(pts);
-      const pin = nextMarkers[map.id].find((p) => p.type === "party");
-      if (!pin) return false;
-      Object.assign(pin, partyPoint(pts.at(-1)));
-      return commitBundle(nextMarkers, next, label4);
-    };
-    const applySnapshot = (target, to, redoAction = false) => {
-      if (!snapshotAllowed(target.at(-1), redoAction)) return;
-      const entry6 = target.pop();
-      if (!entry6) return;
-      if (entry6.kind === "bundle") {
-        const next2 = redoAction ? entry6.after : entry6.before, pins = redoAction ? entry6.afterMarkers : entry6.beforeMarkers;
-        let ok17 = false;
-        try {
-          if (!corrupt) ok17 = writeBundle?.(structuredClone(pins), structuredClone(next2)) === true;
-        } catch (e) {
-          console.error(e);
-        }
-        if (ok17) {
-          to.push(entry6);
-          loadSnapshot(next2);
-          hideHover();
-          showStatus("Poloha i historie dru\u017Einy byly vr\xE1ceny/obnoveny.");
-        } else {
-          target.push(entry6);
-          showStatus("Atlas: vr\xE1cen\xED polohy nebylo mo\u017En\xE9 ulo\u017Eit.");
-        }
-        redraw();
-        return;
-      }
-      if (entry6.kind === "markers") {
-        if (!corrupt && restoreMarkers?.(redoAction ? entry6.after : entry6.before)) {
-          to.push(entry6);
-          showStatus("Zm\u011Bna vlastn\xED zna\u010Dky byla vr\xE1cena/obnovena.");
-        } else {
-          target.push(entry6);
-          showStatus("Zna\u010Dku nebylo mo\u017En\xE9 obnovit v cloudu.");
-        }
-        redraw();
-        return;
-      }
-      const current2 = structuredClone(snapshot3), next = entry6.snapshot;
-      let ok16 = false;
-      try {
-        if (!corrupt) ok16 = write?.(structuredClone(next)) === true;
-      } catch (e) {
-        console.error(e);
-      }
-      if (ok16) {
-        to.push({ kind: "carto", snapshot: current2 });
-        loadSnapshot(next);
-        showStatus("Zm\u011Bna Atlasu byla vr\xE1cena/obnovena.");
-      } else {
-        target.push(entry6);
-        showStatus("Atlas: vr\xE1cen\xED nebylo mo\u017En\xE9 ulo\u017Eit.");
-      }
-      redraw();
-    };
-    const paintSvg = () => {
-      svg.replaceChildren();
-      partySvg.replaceChildren();
-      let target = svg;
-      const ns = "http://www.w3.org/2000/svg";
-      const add = (tag, attrs, text2) => {
-        const el = document.createElementNS(ns, tag);
-        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-        if (text2 !== void 0) el.textContent = text2;
-        target.appendChild(el);
-        return el;
-      };
-      const path = (points, close = false) => points.map((p, i) => `${i ? "L" : "M"}${screenPoint(p).x.toFixed(1)},${screenPoint(p).y.toFixed(1)}`).join(" ") + (close ? " Z" : "");
-      const draw = (f, temporary = false) => {
-        const pts = f.points || [];
-        if (!pts.length) return;
-        const c = f.color || "#a03b24", sel2 = highlightId === f.id, sw = sel2 ? 5 : temporary ? 3 : 2.6;
-        if (f.type === "radius") {
-          const p = screenPoint(pts[0]);
-          const r = (f.radiusKm || 0) * map.pixelsPerKm * getCamera().zoom;
-          add("circle", { cx: p.x, cy: p.y, r, stroke: c, "stroke-width": sw, fill: c, "fill-opacity": f.opacity ?? ".10", "stroke-dasharray": "7 5" });
-          add("text", { x: p.x + 10, y: p.y - 9, fill: c, "font-size": "12", "font-weight": "bold" }, `${formatKm(f.radiusKm)} km`);
-        } else if (f.type === "text") {
-          const p = screenPoint(pts[0]);
-          if (sel2 && !temporary) add("circle", { cx: p.x, cy: p.y, r: 7, fill: "none", stroke: c, "stroke-width": 2, "pointer-events": "none" });
-          add("text", { x: p.x + 6, y: p.y - 7, fill: c, "font-size": "14", "font-weight": "bold", stroke: "#f6e8cc", "stroke-width": "3", "paint-order": "stroke" }, f.title || "Text");
-        } else {
-          if (pts.length < 2) return;
-          add("path", { d: path(pts, f.type === "area"), stroke: c, "stroke-width": sw, "stroke-linejoin": "round", "stroke-linecap": "round", fill: f.type === "area" ? c : "none", "fill-opacity": f.opacity ?? ".18", "stroke-dasharray": temporary ? "4 3" : "none" });
-          if (f.type === "arrow") {
-            const a = screenPoint(pts[pts.length - 2]), b = screenPoint(pts[pts.length - 1]);
-            const ang = Math.atan2(b.y - a.y, b.x - a.x), sz = 13;
-            const q1 = { x: b.x - sz * Math.cos(ang - 0.53), y: b.y - sz * Math.sin(ang - 0.53) }, q2 = { x: b.x - sz * Math.cos(ang + 0.53), y: b.y - sz * Math.sin(ang + 0.53) };
-            add("path", { d: `M${q1.x} ${q1.y} L${b.x} ${b.y} L${q2.x} ${q2.y}`, fill: "none", stroke: c, "stroke-width": sw });
-          }
-          const center = screenPoint(pts[Math.floor(pts.length / 2)]);
-          const label4 = f.type === "route" ? (f.title ? `${f.title} \xB7 ` : "") + `${formatKm(routeLength(pts, map))} km` : f.type === "area" ? `${f.title || "Oblast"} \xB7 ${formatKm(polygonArea(pts, map))} km\xB2` : f.title;
-          if (label4) add("text", { x: center.x + 8, y: center.y - 21, fill: c, "font-size": "12", "font-weight": "bold", stroke: "#f6e8cc", "stroke-width": "3", "paint-order": "stroke", "pointer-events": "none" }, label4.slice(0, 76));
-          if (f.type === "route") {
-            pts.forEach((pt4, i) => {
-              const sp = screenPoint(pt4);
-              add("circle", { cx: sp.x, cy: sp.y, r: 3.9, fill: "#fff5db", stroke: c, "stroke-width": "2", "pointer-events": "none" });
-              if (i === 0) return;
-              const a = screenPoint(pts[i - 1]), dx = sp.x - a.x, dy = sp.y - a.y, len = Math.hypot(dx, dy);
-              if (len < 1) return;
-              const offset = 14 * (i % 2 ? -1 : 1), mx = (a.x + sp.x) / 2 - dy / len * offset, my = (a.y + sp.y) / 2 + dx / len * offset;
-              const label5 = formatRouteSegment(distance2(pts[i - 1], pt4, map));
-              const width = Math.max(42, label5.length * 6.3 + 11);
-              add("rect", { x: mx - width / 2, y: my - 10, width, height: 20, rx: 4, fill: "#fff3db", "fill-opacity": ".96", stroke: c, "stroke-width": ".9", "pointer-events": "none" });
-              add("text", { x: mx, y: my + 3.5, "text-anchor": "middle", fill: "#443026", "font-size": "11", "font-weight": "bold", "pointer-events": "none" }, label5);
-            });
-          }
-        }
-        if (!temporary) {
-          const hitAttrs = { "data-carto-hit": "feature", "data-carto-id": f.id, "class": "atlas-carto-hit", fill: "transparent", stroke: "transparent", "stroke-width": Math.max(18, sw + 12), "pointer-events": "stroke" };
-          if (f.type === "radius") {
-            const center = screenPoint(pts[0]);
-            add("circle", { ...hitAttrs, cx: center.x, cy: center.y, r: f.radiusKm * map.pixelsPerKm * getCamera().zoom, fill: "none" });
-            add("circle", { "data-carto-hit": "feature", "data-carto-id": f.id, "class": "atlas-carto-hit", cx: center.x, cy: center.y, r: 17, stroke: "transparent", fill: "transparent", "pointer-events": "all" });
-          } else if (f.type === "text") {
-            const p = screenPoint(pts[0]);
-            add("rect", { ...hitAttrs, x: p.x, y: p.y - 26, width: Math.max(28, Math.min(230, (f.title || "Text").length * 9)), height: 33, fill: "transparent", "pointer-events": "all" });
-          } else add("path", { ...hitAttrs, d: path(pts, f.type === "area"), fill: f.type === "area" ? "transparent" : "none", "pointer-events": f.type === "area" ? "all" : "stroke" });
-          if (f.type === "route") {
-            pts.forEach((pt4, i) => {
-              const p = screenPoint(pt4), chosen = selectedHit?.kind === "vertex" && selectedHit.id === f.id && selectedHit.index === i;
-              add("circle", {
-                "data-carto-hit": "vertex",
-                "data-carto-id": f.id,
-                "data-carto-index": i,
-                "class": "atlas-carto-hit atlas-carto-route-vertex",
-                cx: p.x,
-                cy: p.y,
-                r: chosen ? 13 : 12,
-                fill: "transparent",
-                stroke: "transparent",
-                "pointer-events": "all",
-                cursor: "pointer"
-              });
-              if (chosen) add("circle", { cx: p.x, cy: p.y, r: 6.7, fill: "#e9ca72", stroke: c, "stroke-width": 2, "pointer-events": "none" });
-            });
-          }
-        }
-      };
-      for (const f of local.features) if ((local.layers[f.type] || !mode2 && highlightId === f.id) && !(mode2 === "edit-points" && editingFeatureId === f.id)) draw(f);
-      if (mode2 === "edit-points" && editingFeatureId) {
-        const f = local.features.find((x) => x.id === editingFeatureId);
-        if (f) {
-          const points = singleAnchor(f.type) ? (draft2.length ? draft2 : f.points).slice(0, 1) : draft2.length ? draft2 : f.points;
-          draw({ ...f, points, radiusKm: f.type === "radius" ? draftRadiusKm : f.radiusKm }, true);
-          points.forEach((pt4, i) => {
-            const sp = screenPoint(pt4), chosen = selectedHit?.kind === "vertex" && selectedHit.id === f.id && selectedHit.index === i;
-            add("circle", { cx: sp.x, cy: sp.y, r: chosen ? 10 : 8, fill: chosen ? "#e9ca72" : "#fff6e5", stroke: "#b73520", "stroke-width": 2, "pointer-events": "all", cursor: "grab", "data-carto-hit": "vertex", "data-carto-id": f.id, "data-carto-index": i });
-          });
-          if (f.type === "radius") {
-            const center = screenPoint(points[0]);
-            add("circle", { cx: center.x + draftRadiusKm * map.pixelsPerKm * getCamera().zoom, cy: center.y, r: 9, fill: "#fff8e4", stroke: "#1c5e78", "stroke-width": 3, "pointer-events": "all", cursor: "ew-resize" });
-          }
-        }
-      }
-      target = partySvg;
-      if ((local.layers.partyHistory || partyMode()) && (partyMode() ? partyDraft.length : local.partyHistory.length)) {
-        const pts = partyMode() ? partyDraft : local.partyHistory;
-        add("path", { d: path(pts), stroke: "#33694e", "stroke-width": "2.5", "stroke-dasharray": partyMode() ? "3 3" : "5 5", fill: "none" });
-        pts.forEach((p, i) => {
-          const s = screenPoint(p), chosen = partyMode() ? partySelected === i : selectedHit?.kind === "history" && selectedHit.index === i;
-          add("circle", { cx: s.x, cy: s.y, r: chosen ? 7.2 : 4.5, fill: chosen ? "#e5c766" : partyMode() ? "#fff4db" : "#33694e", stroke: "#fff4db", "stroke-width": chosen ? 2.4 : 1.5 });
-          add("circle", { cx: s.x, cy: s.y, r: 12, fill: "transparent", stroke: "none", "pointer-events": "all", "class": "atlas-carto-hit", "data-carto-hit": "history", "data-carto-index": i, cursor: partyMode() && canMoveParty() ? "grab" : "pointer" });
-        });
-        if (partyMode() && canMoveParty() && pts.length > 1) pts.forEach((p, i) => {
-          const sp = screenPoint(p), x = sp.x + 16, y = sp.y - 16;
-          const control = add("g", { "data-party-cross": i, role: "button", tabindex: 0, "aria-label": i === 0 ? "Zkr\xE1tit historii na v\xFDchoz\xED bod" : `Odstranit bod ${i + 1} a v\u0161echny n\xE1sleduj\xEDc\xED`, cursor: "pointer", "pointer-events": "all" });
-          const addChild = (tag, attrs, text2) => {
-            const el = document.createElementNS(ns, tag);
-            for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-            if (text2) el.textContent = text2;
-            control.append(el);
-          };
-          addChild("title", {}, i === 0 ? "Zkr\xE1tit historii na v\xFDchoz\xED bod" : `Odstranit bod ${i + 1} a v\u0161echny n\xE1sleduj\xEDc\xED`);
-          addChild("circle", { cx: x, cy: y, r: 9, fill: "#fff5e4", stroke: "#a03b24", "stroke-width": 1.3 });
-          addChild("text", { x, y: y + 4.2, "text-anchor": "middle", fill: "#a03b24", "font-size": 14, "font-weight": "bold", "pointer-events": "none" }, "\xD7");
-          control.addEventListener("pointerdown", (e) => {
-            if (e.button !== 0) return;
-            e.preventDefault();
-            e.stopPropagation();
-            removePartyPoint(i);
-          });
-          control.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              e.stopPropagation();
-              removePartyPoint(i);
-            }
-          });
-        });
-      }
-      target = svg;
-      if (draft2.length && mode2 !== "edit-points") draw({ type: mode2 === "fog-reveal" || mode2 === "fog-cover" ? "draw" : mode2, points: draft2, color: color.value, title: "", radiusKm: draftRadiusKm, opacity: Number(opacity.value) }, true);
-    };
-    const fogTexture = document.createElement("canvas"), fogMask = document.createElement("canvas");
-    let fogTextureWidth = 0, fogTextureHeight = 0;
-    const paintFog = () => {
-      const ctx = fogCanvas.getContext("2d");
-      if (!ctx) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1), w = viewport.clientWidth, h = viewport.clientHeight;
-      if (!w || !h) return;
-      const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
-      if (fogCanvas.width !== bw || fogCanvas.height !== bh) {
-        fogCanvas.width = bw;
-        fogCanvas.height = bh;
-      }
-      fogCanvas.style.width = `${w}px`;
-      fogCanvas.style.height = `${h}px`;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, bw, bh);
-      const gm2 = isGM(), visible3 = !gm2 || local.fog.enabled;
-      if (!gm2) fogCanvas.style.opacity = "1";
-      viewport.classList.toggle("atlas-fog-visible", visible3);
-      if (!visible3) {
-        refreshBrushCursor(null, null);
-        return;
-      }
-      if (fogTextureWidth !== bw || fogTextureHeight !== bh) {
-        fogTextureWidth = bw;
-        fogTextureHeight = bh;
-        fogTexture.width = bw;
-        fogTexture.height = bh;
-        const t = fogTexture.getContext("2d");
-        t.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const base3 = t.createLinearGradient(0, 0, w, h);
-        base3.addColorStop(0, "#626a72");
-        base3.addColorStop(0.45, "#424d58");
-        base3.addColorStop(1, "#313d49");
-        t.fillStyle = base3;
-        t.fillRect(0, 0, w, h);
-        for (let i = 0; i < 65; i++) {
-          const xx = (Math.sin(i * 127.1 + 17.7) * 43758.5453 % 1 + 1) % 1 * w;
-          const yy = (Math.sin(i * 91.7 + 72.3) * 12745.239 % 1 + 1) % 1 * h;
-          const r = Math.max(24, Math.min(w, h) * (0.13 + i % 7 * 0.045));
-          const g = t.createRadialGradient(xx, yy, 0, xx, yy, r);
-          g.addColorStop(0, i % 3 === 0 ? "rgba(225,233,232,.18)" : "rgba(20,29,36,.12)");
-          g.addColorStop(1, "rgba(160,170,177,0)");
-          t.fillStyle = g;
-          t.fillRect(xx - r, yy - r, 2 * r, 2 * r);
-        }
-      }
-      if (fogMask.width !== bw || fogMask.height !== bh) {
-        fogMask.width = bw;
-        fogMask.height = bh;
-      }
-      const m = fogMask.getContext("2d");
-      m.setTransform(dpr, 0, 0, dpr, 0, 0);
-      m.globalCompositeOperation = "source-over";
-      m.clearRect(0, 0, w, h);
-      const camera = getCamera(), mapOrigin = screenPoint({ x: 0, y: 0 });
-      m.save();
-      m.beginPath();
-      m.rect(mapOrigin.x, mapOrigin.y, map.width * camera.zoom, map.height * camera.zoom);
-      m.clip();
-      m.fillStyle = "#000";
-      if (gm2 && local.fog.baseK5Only) {
-        const start = screenPoint(K5_RECT);
-        m.fillRect(start.x, start.y, K5_RECT.width * camera.zoom, K5_RECT.height * camera.zoom);
-      } else m.fillRect(0, 0, w, h);
-      const applyStroke = (stroke, sourceId = map.id) => {
-        const source4 = GEO[sourceId], t = mapTransform(sourceId, map.id), origin3 = screenPoint(t);
-        const r = stroke.radiusKm * source4.pixelsPerKm;
-        m.save();
-        m.translate(origin3.x, origin3.y);
-        m.scale(t.sx * camera.zoom, t.sy * camera.zoom);
-        m.beginPath();
-        m.rect(0, 0, source4.width, source4.height);
-        m.clip();
-        m.globalCompositeOperation = stroke.action === "reveal" ? "destination-out" : "source-over";
-        m.strokeStyle = "#000";
-        m.fillStyle = "#000";
-        m.lineWidth = 2 * r;
-        m.lineJoin = "round";
-        m.lineCap = "round";
-        if (stroke.wholeMap) {
-          m.fillRect(0, 0, source4.width, source4.height);
-          m.restore();
-          return;
-        }
-        if (!stroke.points.length) {
-          m.restore();
-          return;
-        }
-        const path = stroke.points;
-        m.beginPath();
-        m.moveTo(path[0].x, path[0].y);
-        for (let i = 1; i < path.length; i++) m.lineTo(path[i].x, path[i].y);
-        if (path.length > 1) m.stroke();
-        for (const pt4 of [path[0], ...path.length > 1 ? [path[path.length - 1]] : []]) {
-          m.beginPath();
-          m.arc(pt4.x, pt4.y, r, 0, Math.PI * 2);
-          m.fill();
-        }
-        m.restore();
-      };
-      for (const stroke of local.fog.strokes) if (stroke.syncOrder === void 0) applyStroke(stroke);
-      for (const { id: id4, stroke } of linkedFogStrokes(snapshot3)) applyStroke(stroke, id4);
-      if (gm2 && painting && currentBrush) applyStroke(currentBrush);
-      m.restore();
-      ctx.drawImage(fogTexture, 0, 0);
-      ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(fogMask, 0, 0);
-      ctx.globalCompositeOperation = "source-over";
-    };
-    const list3 = (selector, items) => {
-      $(selector).replaceChildren();
-      items.forEach((el) => $(selector).appendChild(el));
-    };
-    const button2 = (label4, action, id4) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label4;
-      b.dataset.cartoAction = action;
-      b.dataset.cartoId = id4;
-      return b;
-    };
-    const entry5 = (heading, actions, description = "") => {
-      const row = document.createElement("div");
-      row.className = "atlas-carto-row";
-      const label4 = document.createElement("div");
-      label4.textContent = heading;
-      label4.className = "atlas-carto-row-title";
-      row.append(label4);
-      if (description) {
-        const sub2 = document.createElement("small");
-        sub2.textContent = description;
-        row.append(sub2);
-      }
-      const controls = document.createElement("div");
-      controls.className = "atlas-carto-row-actions";
-      for (const a of actions) controls.appendChild(button2(a[0], a[1], a[2]));
-      row.appendChild(controls);
-      return row;
-    };
-    const centerAt = (p) => zoomTo(p, 1.07);
-    const objectPoint = (f) => f.points[Math.floor(f.points.length / 2)];
-    const prepareFeatureHistory = () => {
-      if (partyMode()) {
-        if (!finishParty()) return false;
-      } else if (mode2) {
-        const editing = local.features.find((f) => f.id === editingFeatureId);
-        const pending = editing ? title2.value !== editing.title || note2.value !== editing.note || color.value !== editing.color || Number(opacity.value) !== (editing.opacity ?? 0.18) : !!(draft2.length || currentBrush?.points.length || FEATURE_TYPES.includes(mode2) && (title2.value || note2.value));
-        if (pending && !window.confirm("Ukon\u010Dit rozpracovan\xFD objekt bez ulo\u017Een\xED dosud neulo\u017Een\xFDch zm\u011Bn?")) return false;
-        clearMode();
-      }
-      return true;
-    };
-    const locateFeature = (id4) => {
-      if (!prepareFeatureHistory()) return;
-      const f = local.features.find((item6) => item6.id === id4);
-      if (!f || !f.points.length) return;
-      onModeStart?.();
-      hideHover();
-      suppressHover = false;
-      highlightId = f.id;
-      const points = singleAnchor(f.type) ? f.points.slice(0, 1) : f.points;
-      const radius2 = f.type === "radius" ? f.radiusKm * map.pixelsPerKm : 0;
-      const minX = Math.min(...points.map((p) => p.x)) - radius2, maxX = Math.max(...points.map((p) => p.x)) + radius2;
-      const minY = Math.min(...points.map((p) => p.y)) - radius2, maxY = Math.max(...points.map((p) => p.y)) + radius2;
-      const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
-      const fit = Math.min(Math.max(1, viewport.clientWidth - 96) / Math.max(1, maxX - minX), Math.max(1, viewport.clientHeight - 96) / Math.max(1, maxY - minY));
-      zoomTo(center, Math.min(Math.max(getCamera().zoom, 1.07), fit));
-      const sp = screenPoint(objectPoint({ ...f, points })), rect = viewport.getBoundingClientRect();
-      selectedHit = { kind: "feature", id: f.id, index: -1 };
-      showHover("feature", f.id, -1, rect.left + sp.x, rect.top + sp.y);
-      showStatus(`Mapov\xFD objekt: ${f.title || names5[f.type]}.${local.layers[f.type] ? "" : " Skryt\xE1 vrstva: objekt je zobrazen do\u010Dasn\u011B."}`);
-      redrawList();
-      paintSvg();
-    };
-    const deleteFeatureFromHistory = (id4) => {
-      const f = local.features.find((item6) => item6.id === id4);
-      if (!f) return;
-      if (!window.confirm(`Opravdu odstranit cel\xFD objekt \u201E${f.title || names5[f.type]}\u201C v\u010Detn\u011B v\u0161ech jeho bod\u016F?`)) return;
-      if (!prepareFeatureHistory()) return;
-      hideHover();
-      if (commit(() => {
-        local.features = local.features.filter((item6) => item6.id !== id4);
-      }, "Odstran\u011Bn\xED mapov\xE9ho objektu")) {
-        if (highlightId === id4) highlightId = null;
-        redrawList();
-        paintSvg();
-      }
-    };
-    const redrawFeatureHistory = () => {
-      const container = $("[data-carto-feature-list]");
-      container.replaceChildren();
-      $("[data-carto-feature-count]").textContent = String(local.features.length);
-      if (!local.features.length) {
-        const empty = document.createElement("p");
-        empty.className = "atlas-carto-hint";
-        empty.textContent = "Na t\xE9to map\u011B zat\xEDm nejsou \u017E\xE1dn\xE9 ulo\u017Een\xE9 objekty.";
-        container.append(empty);
-        return;
-      }
-      const counts = {};
-      local.features.forEach((f) => {
-        const row = document.createElement("div");
-        row.className = "atlas-feature-history-row";
-        row.dataset.cartoFeatureId = f.id;
-        row.classList.toggle("is-selected", highlightId === f.id);
-        const typeLabel = f.type === "radius" ? "Kru\u017Enice dosahu" : names5[f.type];
-        const objectTitle = f.title.trim();
-        const label4 = objectTitle ? `${typeLabel} - ${objectTitle}` : `${typeLabel} ${counts[f.type] = (counts[f.type] || 0) + 1}`;
-        const locate = button2(label4, "locate-feature", f.id);
-        locate.title = "Zobrazit cel\xFD objekt na map\u011B";
-        locate.addEventListener("click", () => locateFeature(f.id));
-        const erase = button2("Smazat", "delete-feature", f.id);
-        erase.title = "Smazat cel\xFD objekt v\u010Detn\u011B v\u0161ech bod\u016F";
-        erase.setAttribute("aria-label", `Smazat ${label4}`);
-        erase.addEventListener("click", () => deleteFeatureFromHistory(f.id));
-        row.append(locate, erase);
-        container.append(row);
-      });
-    };
-    const redrawList = () => {
-      redrawFeatureHistory();
-      undoBtn.disabled = partyMode() ? partyUndo.length === 0 : !snapshotAllowed(undo2.at(-1));
-      redoBtn.disabled = partyMode() ? partyRedo.length === 0 : !snapshotAllowed(redo.at(-1), true);
-      const hasParty = !!partyMarker(), activeParty = partyMode(), pts = activeParty ? partyDraft : local.partyHistory;
-      const partyList = $("[data-carto-party-list]");
-      partyList.replaceChildren();
-      pts.forEach((p, i) => {
-        const noteOpen = activeParty && partyNoteId === p.id;
-        if (!p.note.trim() && !noteOpen) return;
-        const row = document.createElement("div");
-        row.className = "atlas-party-point-row";
-        row.dataset.partyPointId = p.id;
-        row.classList.toggle("is-selected", activeParty && partySelected === i);
-        const pointButton = document.createElement("button");
-        pointButton.type = "button";
-        pointButton.textContent = `Bod ${i + 1}${i === pts.length - 1 ? " \xB7 dru\u017Eina" : ""}`;
-        pointButton.title = activeParty ? "Zobrazit bod na map\u011B" : "Zobrazit a upravit bod na map\u011B";
-        pointButton.addEventListener("click", () => {
-          centerAt(p);
-          if (activeParty) {
-            openPartyNote(i);
-          } else {
-            const sp = screenPoint(p), r = viewport.getBoundingClientRect();
-            selectedHit = { kind: "history", id: void 0, index: i };
-            hovered = null;
-            suppressHover = false;
-            showHover("history", void 0, i, r.left + sp.x, r.top + sp.y);
-            paintSvg();
-          }
-        });
-        const controls = document.createElement("div");
-        controls.className = "atlas-party-point-actions";
-        controls.append(pointButton);
-        const erase = document.createElement("button");
-        erase.type = "button";
-        erase.textContent = "Smazat text";
-        erase.dataset.partyNoteDelete = p.id;
-        erase.title = "Smazat pouze pozn\xE1mku, nikoli bod trasy";
-        erase.setAttribute("aria-label", `Smazat text bodu ${i + 1}`);
-        erase.addEventListener("click", () => removePartyNote(p.id));
-        controls.append(erase);
-        row.append(controls);
-        if (noteOpen) {
-          const input = document.createElement("textarea");
-          input.rows = 2;
-          input.maxLength = 500;
-          input.placeholder = "Pozn\xE1mka k bodu";
-          input.value = p.note;
-          input.setAttribute("aria-label", `Pozn\xE1mka k bodu ${i + 1}`);
-          let recorded = false;
-          input.addEventListener("focus", () => {
-            recorded = false;
-            partySelected = i;
-            paintSvg();
-          });
-          input.addEventListener("input", () => {
-            if (!recorded) {
-              partyUndo.push(structuredClone(partyDraft));
-              partyRedo = [];
-              recorded = true;
-            }
-            partyDraft[i].note = safeText(input.value, 500);
-            undoBtn.disabled = false;
-            redoBtn.disabled = true;
-            previewParty();
-          });
-          row.append(input);
-        } else if (p.note.trim()) {
-          const text2 = document.createElement("small");
-          text2.textContent = p.note;
-          row.append(text2);
-        }
-        partyList.append(row);
-      });
-      $("[data-carto-party-hint]").textContent = !canMoveParty() ? activeParty ? "Upravte pozn\xE1mku bodu vpravo. Esc ulo\u017E\xED zm\u011Bny. Poloha dru\u017Einy a trasa jsou beze zm\u011Bny." : "Kliknut\xEDm na bod a tu\u017Eku otev\u0159ete jeho pozn\xE1mku." : activeParty ? `P\u0159etahujte star\u0161\xED body, k\u0159\xED\u017Ekem zkr\xE1t\xEDte trasu v\u010Detn\u011B v\u0161ech n\xE1sleduj\xEDc\xEDch bod\u016F.${partyAppendDrag ? " P\u0159eta\u017Een\xEDm dru\u017Einy p\u0159id\xE1te dal\u0161\xED bod." : " Tu\u017Eka umo\u017E\u0148uje p\u0159esun existuj\xEDc\xEDch bod\u016F."}${partyExtend ? " Kliknut\xEDm do mapy p\u0159id\xE1te dal\u0161\xED bod." : ""} Kliknut\xEDm na te\u010Dku otev\u0159ete jej\xED pozn\xE1mku vpravo. Esc ulo\u017E\xED zm\u011Bny.` : hasParty ? "Zobrazuj\xED se pouze body s pozn\xE1mkou. Body uprav\xEDte tu\u017Ekou na map\u011B; p\u0159eta\u017Een\xEDm ikonky dru\u017Einy p\u0159id\xE1te nov\xFD bod." : "Nejd\u0159\xEDve vytvo\u0159te zna\u010Dku Pozice dru\u017Einy.";
-      const editing = editingFeatureId ? local.features.find((f) => f.id === editingFeatureId) : null;
-      const kind2 = editing?.type || mode2;
-      const fields2 = $("[data-carto-fields]");
-      fields2.hidden = !FEATURE_TYPES.includes(kind2);
-      fields2.querySelectorAll("[data-carto-for]").forEach((el) => {
-        el.hidden = !el.dataset.cartoFor.split(" ").includes(kind2);
-      });
-      const saveMeta = $("[data-carto-save-meta]");
-      saveMeta.hidden = !editing;
-      saveMeta.disabled = !editing;
-      const deleteRoute = $("[data-carto-delete-route]");
-      deleteRoute.hidden = !(editing?.type === "route");
-      deleteRoute.disabled = !(editing?.type === "route");
-      const finish3 = $("[data-carto-finish]");
-      finish3.hidden = !["route", "area"].includes(mode2);
-      finish3.disabled = !(draft2.length >= (mode2 === "area" ? 3 : 2));
-      const pointUndo = $("[data-carto-point-undo]");
-      pointUndo.hidden = !["route", "area"].includes(mode2);
-      pointUndo.disabled = !draft2.length;
-      const hint = $("[data-carto-hint]");
-      hint.textContent = editing ? editing.type === "text" ? "Text m\xE1 jedin\xFD kotevn\xED bod. P\u0159et\xE1hn\u011Bte jej pro zm\u011Bnu polohy; kliknut\xEDm do mapy dal\u0161\xED body nevznikaj\xED. Zm\u011Bnu textu ulo\u017Ete tla\u010D\xEDtkem. Esc ukon\u010D\xED \xFApravy." : editing.type === "radius" ? "Kru\u017Enice m\xE1 jedin\xFD st\u0159ed. P\u0159et\xE1hn\u011Bte st\u0159ed nebo modr\xFD \xFAchyt polom\u011Bru. Klik\xE1n\xEDm nevznikaj\xED dal\u0161\xED body. Zm\u011Bnu popisu ulo\u017Ete tla\u010D\xEDtkem. Esc ukon\u010D\xED \xFApravy." : editing.type === "route" ? routeExtendEndpoint !== null ? `Prodlu\u017Eov\xE1n\xED trasy: dal\u0161\xEDm kliknut\xEDm do mapy p\u0159id\xE1te nov\xFD bod ${routeExtendEndpoint === "start" ? "na za\u010D\xE1tek" : "na konec"}. Body lze i p\u0159etahovat; Esc zachov\xE1 ulo\u017Een\xE9 zm\u011Bny.` : "Body trasy lze pouze p\u0159emis\u0165ovat ta\u017Een\xEDm. Nov\xFD \xFAsek p\u0159ipoj\xEDte tu\u017Ekou na prvn\xEDm nebo posledn\xEDm bodu. Kliknut\xED do pr\xE1zdn\xE9 mapy zde nov\xFD bod nevytvo\u0159\xED." : "Vybran\xFD objekt: ta\u017Een\xEDm zm\u011B\u0148te polohu jeho bod\u016F, kliknut\xEDm na mapu m\u016F\u017Eete p\u0159idat dal\u0161\xED bod. Zm\u011Bnu popisu ulo\u017Ete tla\u010D\xEDtkem. Esc ukon\u010D\xED \xFApravy." : mode2 === "radius" ? "Stiskn\u011Bte na map\u011B st\u0159ed kru\u017Enice, t\xE1hn\u011Bte k okraji a pus\u0165te. Velikost i vzd\xE1lenost kruhu jsou vid\u011Bt b\u011Bhem ta\u017Een\xED." : mode2 === "route" || mode2 === "area" ? "Klik\xE1n\xEDm ozna\u010Dte body. Nakonec stiskn\u011Bte \u201EDokon\u010Dit objekt\u201C." : mode2 === "draw" || mode2 === "arrow" ? "Dr\u017Ete tla\u010D\xEDtko my\u0161i, nakreslete objekt a pus\u0165te." : "Vyberte typ objektu. Jeho pozn\xE1mku m\u016F\u017Eete kdykoliv upravit tu\u017Ekou p\u0159\xEDmo na map\u011B.";
-      $("[data-carto-fog-toggle]").textContent = local.fog.enabled ? "Vypnout mlhu (GM)" : "Zapnout mlhu (GM)";
-      area2.querySelectorAll("[data-carto-fog-brush]").forEach((btn2) => btn2.setAttribute("aria-pressed", String(mode2 === btn2.dataset.cartoFogBrush)));
-      if (layerArea) {
-        layerArea.replaceChildren();
-        for (const key7 of VISIBLE_LAYER_TOGGLES) {
-          const label4 = document.createElement("label"), input = document.createElement("input");
-          input.type = "checkbox";
-          input.checked = local.layers[key7];
-          input.dataset.cartoLayer = key7;
-          label4.append(input, document.createTextNode(" " + { route: "Trasy", area: "Oblasti", radius: "Kru\u017Enice dosahu", draw: "Voln\xE9 kreslen\xED", arrow: "\u0160ipky", text: "Texty", markers: "Vlastn\xED zna\u010Dky", partyHistory: "Historie dru\u017Einy", fog: "Mlha v\xE1lky" }[key7]));
-          layerArea.appendChild(label4);
-        }
-      }
-    };
-    const previewParty = () => onPartyPreview?.(partyMode() && canMoveParty() ? partyDraft.at(-1) : null);
-    const redraw = () => {
-      paintSvg();
-      previewParty();
-      paintFog();
-      redrawList();
-      onLayersChange?.();
-    };
-    const clearMode = () => {
-      partyDraft = [];
-      partyBefore = [];
-      partyUndo = [];
-      partyRedo = [];
-      partySelected = -1;
-      partyGesture = null;
-      partyExtend = false;
-      partyAppendDrag = false;
-      partyNoteId = null;
-      partyNotesOnly = false;
-      mode2 = "";
-      routeExtendEndpoint = null;
-      draft2 = [];
-      draftRadiusKm = 0;
-      painting = false;
-      currentBrush = null;
-      editingFeatureId = null;
-      highlightId = null;
-      editVertex = null;
-      editOriginal = null;
-      editStartClient = null;
-      modeField.value = "";
-      viewport.classList.remove("is-cartographing");
-      hideHover();
-      refreshBrushCursor(null, null);
-      redraw();
-    };
-    const enableLinkedTarget = (stroke) => {
-      if (map.id === "overview" && !intersectsK5(stroke)) return;
-      const other = snapshot3.maps[map.id === "overview" ? "K5" : "overview"].fog;
-      if (!other.enabled && map.id === "K5" && !other.strokes.length && other.baseK5Only === void 0) other.baseK5Only = true;
-      other.enabled = true;
-    };
-    const appendLinkedFog = (stroke) => {
-      const linked = { ...stroke, syncOrder: nextFogOrder(snapshot3) };
-      enableLinkedTarget(linked);
-      local.fog.enabled = true;
-      local.fog.strokes.push(linked);
-    };
-    const setMode = (value2) => {
-      if (partyMode() && !finishParty()) {
-        modeField.value = "";
-        return;
-      }
-      if (value2) onModeStart?.();
-      if (FEATURE_TYPES.includes(value2)) {
-        title2.value = "";
-        note2.value = "";
-      }
-      mode2 = value2;
-      routeExtendEndpoint = null;
-      draft2 = [];
-      draftRadiusKm = 0;
-      painting = false;
-      currentBrush = null;
-      hideHover();
-      editingFeatureId = null;
-      highlightId = null;
-      modeField.value = mode2.startsWith("fog-") ? "" : value2;
-      viewport.classList.toggle("is-cartographing", !!mode2);
-      if (mode2.startsWith("fog-") && !local.fog.enabled) {
-        commit(() => {
-          local.fog.enabled = true;
-        }, "Zakryt\xED mapy");
-      }
-      refreshBrushCursor(null, null);
-      redraw();
-    };
-    const partyChange = (next) => {
-      if (JSON.stringify(next) === JSON.stringify(partyDraft)) return;
-      partyUndo.push(structuredClone(partyDraft));
-      partyRedo = [];
-      partyDraft = next;
-      partySelected = partyDraft.findIndex((p) => p.id === partyNoteId);
-      if (partySelected < 0) partyNoteId = null;
-      hideHover();
-      redraw();
-    };
-    const partyStep = (from5, to) => {
-      if (!from5.length) return;
-      to.push(structuredClone(partyDraft));
-      partyDraft = from5.pop();
-      partySelected = -1;
-      if (!partyDraft.some((p) => p.id === partyNoteId)) partyNoteId = null;
-      hideHover();
-      redraw();
-    };
-    const removePartyNote = (id4) => {
-      if (partyMode()) {
-        const index = partyDraft.findIndex((p) => p.id === id4);
-        if (index < 0) return;
-        if (partyNoteId === id4) {
-          partyNoteId = null;
-          partySelected = -1;
-        }
-        if (!partyDraft[index].note) {
-          hideHover();
-          redraw();
-          return;
-        }
-        partyChange(partyDraft.map((p) => p.id === id4 ? { ...p, note: "" } : p));
-        return;
-      }
-      const point2 = local.partyHistory.find((p) => p.id === id4);
-      if (!point2?.note) return;
-      hideHover();
-      commit(() => {
-        point2.note = "";
-      }, "Pozn\xE1mka dru\u017Einy");
-    };
-    const removePartyPoint = (i) => {
-      if (!canMoveParty()) return;
-      if (partyDraft.length <= 1) {
-        showStatus("V\xFDchoz\xED bod dru\u017Einy mus\xED z\u016Fstat zachov\xE1n.");
-        return;
-      }
-      if (!Number.isInteger(i) || i < 0 || i >= partyDraft.length) return;
-      partyExtend = true;
-      partyAppendDrag = true;
-      partyChange(partyDraft.slice(0, Math.max(1, i)));
-    };
-    const finishParty = () => {
-      if (!partyMode()) return true;
-      if (partyNotesOnly || !isGM()) {
-        const notes = new Map(partyDraft.map((p) => [p.id, p.note]));
-        const next = local.partyHistory.map((p) => ({ ...p, note: notes.get(p.id) ?? p.note }));
-        if (JSON.stringify(next) !== JSON.stringify(local.partyHistory) && !commit(() => {
-          local.partyHistory = next;
-        }, "Pozn\xE1mka dru\u017Einy")) {
-          showStatus("Atlas: z\xE1pis pozn\xE1mky se nezda\u0159il. Esc zkus\xED ulo\u017Een\xED znovu.");
-          return false;
-        }
-        clearMode();
-        return true;
-      }
-      if ((JSON.stringify(partyDraft) !== JSON.stringify(partyBefore) || partyDraft.at(-1)?.x !== partyMarker()?.x || partyDraft.at(-1)?.y !== partyMarker()?.y) && !savePartyPoints(partyDraft, "Historie dru\u017Einy")) {
-        showStatus("Atlas: z\xE1pis historie se nezda\u0159il. \xDApravy z\u016Fst\xE1vaj\xED rozpracovan\xE9; Esc zkus\xED ulo\u017Een\xED znovu.");
-        return false;
-      }
-      clearMode();
-      return true;
-    };
-    const openPartyNote = (i) => {
-      if (!partyMode() && !startParty(false, null, i)) return;
-      const p = partyDraft[i];
-      if (!p) return;
-      partyNoteId = p.id;
-      partySelected = i;
-      $("[data-carto-party-section]").open = true;
-      redraw();
-      const field3 = [...$("[data-carto-party-list]").querySelectorAll("[data-party-point-id]")].find((row) => row.dataset.partyPointId === p.id)?.querySelector("textarea");
-      field3?.focus({ preventScroll: true });
-      field3?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    };
-    const appendParty = (pt4) => {
-      if (!canMoveParty()) return;
-      if (partyDraft.length >= 1e3) {
-        showStatus("Atlas: dosa\u017Een limit 1000 bod\u016F historie dru\u017Einy.");
-        return;
-      }
-      const p = partyPoint(pt4), last = partyDraft.at(-1);
-      if (last && last.x === p.x && last.y === p.y) return;
-      partyChange([...partyDraft, newPartyPoint(p)]);
-    };
-    const startParty = (extend = true, point2 = null, index = -1) => {
-      const pin = partyMarker();
-      if (!pin || point2 && !isGM()) return false;
-      if (!isGM()) {
-        extend = false;
-        point2 = null;
-        if (!local.partyHistory.length) return false;
-      }
-      if (partyMode()) {
-        partyExtend = extend;
-        partyAppendDrag = !!point2;
-        if (point2) appendParty(point2);
-        else redraw();
-        return true;
-      }
-      clearMode();
-      onModeStart?.();
-      mode2 = "party-edit";
-      partyNotesOnly = !isGM();
-      partyExtend = extend;
-      partyAppendDrag = !!point2;
-      partyDraft = structuredClone(local.partyHistory);
-      if (!partyDraft.length) partyDraft.push(newPartyPoint(pin));
-      partyBefore = structuredClone(partyDraft);
-      partySelected = index;
-      $("[data-carto-party-section]").open = true;
-      viewport.classList.add("is-cartographing");
-      if (point2) appendParty(point2);
-      else redraw();
-      showStatus(canMoveParty() ? "Historie dru\u017Einy: body lze p\u0159etahovat, k\u0159\xED\u017Ekem odstranit; Esc ulo\u017E\xED zm\u011Bny." : "Historie dru\u017Einy: upravte pozn\xE1mku; Esc ulo\u017E\xED zm\u011Bny.");
-      return true;
-    };
-    modeField.addEventListener("change", () => setMode(modeField.value));
-    const featureFromDraft = () => ({ id: makeId(), type: mode2, title: safeText(title2.value, 120), note: safeText(note2.value, 1500), date: "", color: color.value, opacity: Number(opacity.value), points: structuredClone(singleAnchor(mode2) ? draft2.slice(0, 1) : draft2), ...mode2 === "radius" ? { radiusKm: draftRadiusKm } : {} });
-    const finishFeature = () => {
-      if (!draft2.length) return;
-      if (["route", "area", "draw", "arrow"].includes(mode2) && draft2.length < (mode2 === "area" ? 3 : 2)) return;
-      if (mode2 === "radius" && draftRadiusKm < 0.01) return;
-      if (local.features.length >= MAX_ITEMS) {
-        showStatus("Atlas: dosa\u017Een limit mapov\xFDch objekt\u016F.");
-        return;
-      }
-      const obj = featureFromDraft();
-      if (commit(() => {
-        local.features.push(obj);
-      }, "Mapov\xFD objekt")) {
-        if (obj.type === "text") openFeatureEditor(obj);
-        else clearMode();
-      }
-    };
-    const addPoint = (pt4) => {
-      if (!mode2 || !pt4) return false;
-      if (partyMode()) {
-        if (canMoveParty() && partyExtend) appendParty(pt4);
-        return true;
-      }
-      if (mode2 === "edit-points") {
-        const f = local.features.find((x) => x.id === editingFeatureId);
-        if (!f || singleAnchor(f.type) || f.points.length >= MAX_POINTS) return true;
-        const pts = structuredClone(f.points);
-        let insert = pts.length;
-        if (f.type === "route") {
-          if (routeExtendEndpoint === null) return true;
-          insert = routeExtendEndpoint === "start" ? 0 : pts.length;
-        } else {
-          let best = Infinity;
-          for (let i = 0; i < pts.length - (f.type === "area" ? 0 : 1); i++) {
-            const a = pts[i], b = pts[(i + 1) % pts.length], dx = b.x - a.x, dy = b.y - a.y;
-            const t = Math.max(0, Math.min(1, ((pt4.x - a.x) * dx + (pt4.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-            const d = Math.hypot(pt4.x - a.x - dx * t, pt4.y - a.y - dy * t);
-            if (d < best) {
-              best = d;
-              insert = i + 1;
-            }
-          }
-        }
-        pts.splice(insert, 0, pt4);
-        const id4 = f.id;
-        const ok16 = commit(() => {
-          f.points = pts;
-        }, f.type === "route" ? "Prodlou\u017Een\xED trasy" : "Nov\xFD vrchol");
-        draft2 = structuredClone(local.features.find((item6) => item6.id === id4)?.points || []);
-        if (ok16) hideHover();
-        redraw();
-        return true;
-      }
-      if (["fog-reveal", "fog-cover"].includes(mode2)) {
-        if (!currentBrush) {
-          if (local.fog.strokes.length >= MAX_FOG) {
-            showStatus("Atlas: limit \u0161t\u011Btcov\xFDch tah\u016F.");
-            return true;
-          }
-          currentBrush = { action: mode2 === "fog-reveal" ? "reveal" : "cover", radiusKm: getFogRadius(), points: [] };
-        }
-        const prev = currentBrush.points.at(-1), step = currentBrush.radiusKm * map.pixelsPerKm * 0.45;
-        if (prev && Math.hypot(pt4.x - prev.x, pt4.y - prev.y) < step) return true;
-        if (prev) {
-          const count = Math.min(30, Math.floor(Math.hypot(pt4.x - prev.x, pt4.y - prev.y) / Math.max(2, step)));
-          for (let i = 1; i < count; i++) currentBrush.points.push({ x: prev.x + (pt4.x - prev.x) * i / count, y: prev.y + (pt4.y - prev.y) * i / count });
-        }
-        currentBrush.points.push(pt4);
-        if (currentBrush.points.length > MAX_POINTS) currentBrush.points.splice(0, currentBrush.points.length - MAX_POINTS);
-        paintFog();
-        return true;
-      }
-      if (mode2 === "radius") {
-        if (!draft2.length) {
-          draft2 = [pt4];
-          draftRadiusKm = 0;
-        } else {
-          draftRadiusKm = distance2(draft2[0], pt4, map);
-          finishFeature();
-        }
-        paintSvg();
-        return true;
-      }
-      if (mode2 === "text") {
-        draft2 = [pt4];
-        finishFeature();
-        return true;
-      }
-      if (draft2.length < MAX_POINTS) {
-        draft2.push(pt4);
-        paintSvg();
-        redrawList();
-      }
-      return true;
-    };
-    const pointerStart = (e) => {
-      if (!mode2 || e.button !== 0) return false;
-      const pt4 = inMap(e.clientX, e.clientY);
-      if (!pt4) return false;
-      if (partyMode()) {
-        const rect = viewport.getBoundingClientRect();
-        let nearest = -1, d = Infinity;
-        partyDraft.forEach((p, i) => {
-          const v = screenPoint(p), dd = Math.hypot(v.x - e.clientX + rect.left, v.y - e.clientY + rect.top);
-          if (dd <= d) {
-            d = dd;
-            nearest = i;
-          }
-        });
-        const hit = e.target.closest?.('[data-carto-hit="history"]');
-        if (hit) {
-          nearest = Number(hit.dataset.cartoIndex);
-          d = 0;
-        }
-        if (d > 19) return false;
-        partyGesture = { index: nearest, append: partyAppendDrag && nearest === partyDraft.length - 1, pointId: makeId(), before: structuredClone(partyDraft), x: e.clientX, y: e.clientY, moved: false };
-        painting = true;
-        hideHover();
-        return true;
-      }
-      if (mode2 === "edit-points") {
-        const f = local.features.find((x) => x.id === editingFeatureId);
-        if (!f) return true;
-        const points = singleAnchor(f.type) ? (draft2.length ? draft2 : f.points).slice(0, 1) : draft2.length ? draft2 : f.points;
-        let nearest = -1, dist9 = Infinity;
-        points.forEach((p, i) => {
-          const v = screenPoint(p), d = Math.hypot(v.x - (e.clientX - viewport.getBoundingClientRect().left), v.y - (e.clientY - viewport.getBoundingClientRect().top));
-          if (d < dist9) {
-            dist9 = d;
-            nearest = i;
-          }
-        });
-        if (f.type === "radius") {
-          const center = screenPoint(points[0]), handleX = center.x + draftRadiusKm * map.pixelsPerKm * getCamera().zoom;
-          const pointerX = e.clientX - viewport.getBoundingClientRect().left, pointerY = e.clientY - viewport.getBoundingClientRect().top;
-          if (Math.hypot(handleX - pointerX, center.y - pointerY) <= 22) {
-            editVertex = "radius";
-            editOriginal = f.radiusKm;
-            painting = true;
-            return true;
-          }
-        }
-        if (dist9 <= 19) {
-          hideHover();
-          editVertex = nearest;
-          editOriginal = structuredClone(f.points);
-          draft2 = structuredClone(singleAnchor(f.type) ? f.points.slice(0, 1) : f.points);
-          editStartClient = { x: e.clientX, y: e.clientY };
-          painting = true;
-        }
-        return true;
-      }
-      if (mode2 === "radius") {
-        if (!draft2.length) draft2 = [pt4];
-        painting = true;
-        draftRadiusKm = Math.max(0, distance2(draft2[0], pt4, map));
-        paintSvg();
-        return true;
-      }
-      if (!["draw", "arrow", "fog-reveal", "fog-cover"].includes(mode2)) return true;
-      painting = true;
-      if (["draw", "arrow"].includes(mode2)) draft2 = [pt4];
-      else {
-        currentBrush = null;
-        addPoint(pt4);
-      }
-      return true;
-    };
-    const pointerMove = (e) => {
-      if (!painting) return false;
-      const pt4 = inMap(e.clientX, e.clientY);
-      if (!pt4) return true;
-      if (partyMode() && partyGesture) {
-        const g = partyGesture;
-        if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 4) return true;
-        if (!canMoveParty()) {
-          g.blocked = true;
-          return true;
-        }
-        if (g.append && g.before.length >= 1e3) {
-          g.blocked = true;
-          showStatus("Atlas: dosa\u017Een limit 1000 bod\u016F historie dru\u017Einy.");
-          return true;
-        }
-        g.moved = true;
-        partyDraft = structuredClone(g.before);
-        if (g.append) {
-          const p = partyPoint(pt4), last = g.before.at(-1);
-          if (p.x !== last.x || p.y !== last.y) partyDraft.push({ id: g.pointId, ...p, date: "", note: "" });
-        } else Object.assign(partyDraft[g.index], partyPoint(pt4));
-        paintSvg();
-        previewParty();
-        return true;
-      }
-      if (mode2 === "edit-points" && editVertex !== null) {
-        if (editStartClient && Math.hypot(e.clientX - editStartClient.x, e.clientY - editStartClient.y) < 4) return true;
-        editStartClient = null;
-        if (editVertex === "radius") draftRadiusKm = Math.max(0.01, distance2(draft2[0], pt4, map));
-        else draft2[editVertex] = pt4;
-        paintSvg();
-        return true;
-      }
-      if (mode2 === "radius") {
-        draftRadiusKm = distance2(draft2[0], pt4, map);
-        paintSvg();
-        return true;
-      }
-      if (["draw", "arrow"].includes(mode2)) {
-        if (draft2.length < MAX_POINTS && (draft2.length === 0 || Math.hypot(draft2.at(-1).x - pt4.x, draft2.at(-1).y - pt4.y) > 2 / getCamera().zoom)) {
-          draft2.push(pt4);
-          paintSvg();
-        }
-      } else if (mode2.startsWith("fog-")) addPoint(pt4);
-      return true;
-    };
-    const pointerEnd = () => {
-      if (!painting) return false;
-      painting = false;
-      if (partyMode() && partyGesture) {
-        const g = partyGesture;
-        partyGesture = null;
-        if (g.moved) {
-          const next = partyDraft;
-          partyDraft = g.before;
-          partyChange(next);
-        } else if (!g.blocked) {
-          openPartyNote(g.index);
-        }
-        return true;
-      }
-      if (mode2 === "edit-points" && editVertex !== null) {
-        const f = local.features.find((x) => x.id === editingFeatureId), vertex = editVertex, start = editStartClient;
-        editVertex = null;
-        editStartClient = null;
-        if (f && start && f.type === "route" && Number.isInteger(vertex)) {
-          selectedHit = { kind: "vertex", id: f.id, index: vertex };
-          const pt4 = screenPoint(f.points[vertex]), rect = viewport.getBoundingClientRect();
-          showHover("vertex", f.id, vertex, rect.left + pt4.x, rect.top + pt4.y);
-          paintSvg();
-          return true;
-        }
-        if (f && vertex === "radius" && Math.abs(f.radiusKm - draftRadiusKm) > 1e-5) {
-          const next = draftRadiusKm, id4 = f.id;
-          commit(() => {
-            f.radiusKm = next;
-            f.points = f.points.slice(0, 1);
-          }, "Zm\u011Bna polom\u011Bru kru\u017Enice");
-          const savedFeature = local.features.find((item6) => item6.id === id4);
-          if (savedFeature) {
-            draftRadiusKm = savedFeature.radiusKm;
-            draft2 = structuredClone(savedFeature.points.slice(0, 1));
-            paintSvg();
-          }
-        } else if (f && vertex !== "radius" && !(singleAnchor(f.type) && start) && JSON.stringify(f.points) !== JSON.stringify(draft2)) {
-          const next = structuredClone(draft2);
-          commit(() => {
-            f.points = next;
-          }, "P\u0159em\xEDst\u011Bn\xED vrcholu");
-        }
-        return true;
-      }
-      if (mode2 === "radius") {
-        if (draftRadiusKm >= 0.01) finishFeature();
-        else {
-          draft2 = [];
-          draftRadiusKm = 0;
-          paintSvg();
-        }
-        return true;
-      }
-      if (mode2.startsWith("fog-")) {
-        const brush = currentBrush;
-        currentBrush = null;
-        if (brush?.points.length) commit(() => appendLinkedFog(brush), "Tah mlhy");
-      } else if (["draw", "arrow"].includes(mode2)) finishFeature();
-      return true;
-    };
-    $("[data-carto-finish]").addEventListener("click", finishFeature);
-    $("[data-carto-point-undo]").addEventListener("click", () => {
-      if (mode2 === "edit-points") {
-        const f = local.features.find((x) => x.id === editingFeatureId), min2 = f?.type === "area" ? 3 : 2;
-        if (f && f.points.length > min2) {
-          commit(() => {
-            f.points.pop();
-          }, "Odebr\xE1n\xED vrcholu");
-          draft2 = structuredClone(f.points);
-        } else return;
-      } else draft2.pop();
-      redraw();
-    });
-    $("[data-carto-save-meta]").addEventListener("click", () => {
-      const f = local.features.find((x) => x.id === editingFeatureId);
-      if (!f) return;
-      const newTitle = title2.value.slice(0, 120), newNote = note2.value.slice(0, 1500), newColor = COLORS.includes(color.value) ? color.value : COLORS[0];
-      const newOpacity = Number(opacity.value);
-      if (commit(() => {
-        f.title = newTitle;
-        f.note = newNote;
-        f.color = newColor;
-        f.opacity = newOpacity;
-        if (singleAnchor(f.type)) f.points = f.points.slice(0, 1);
-      }, "Popis mapov\xE9ho objektu")) clearMode();
-    });
-    $("[data-carto-delete-route]").addEventListener("click", () => {
-      const f = local.features.find((x) => x.id === editingFeatureId);
-      if (!f || f.type !== "route") return;
-      if (!window.confirm(`Opravdu odebrat celou trasu \u201E${f.title || "Trasa"}\u201C?`)) return;
-      if (commit(() => {
-        local.features.splice(local.features.indexOf(f), 1);
-      }, "Odstran\u011Bn\xED cel\xE9 trasy")) clearMode();
-    });
-    undoBtn.addEventListener("click", () => partyMode() ? partyStep(partyUndo, partyRedo) : applySnapshot(undo2, redo));
-    redoBtn.addEventListener("click", () => partyMode() ? partyStep(partyRedo, partyUndo) : applySnapshot(redo, undo2, true));
-    layerArea?.addEventListener("change", (e) => {
-      const key7 = e.target.dataset.cartoLayer;
-      if (LAYERS.includes(key7)) {
-        commit(() => {
-          local.layers[key7] = e.target.checked;
-        }, "Viditelnost vrstvy");
-        paintSvg();
-        paintFog();
-        onLayersChange?.();
-      }
-    });
-    const savePartyMarkerChange = (before, after) => {
-      if (!isGM()) return false;
-      const old = before[map.id]?.find((p) => p.type === "party"), pin = after[map.id]?.find((p) => p.type === "party");
-      const next = structuredClone(snapshot3), pts = next.maps[map.id].partyHistory;
-      if (!pin) next.maps[map.id].partyHistory = [];
-      else {
-        if (old && !pts.length) pts.push(newPartyPoint(old));
-        if (pts.length >= 1e3) {
-          showStatus("Atlas: historie dru\u017Einy je pln\xE1.");
-          return false;
-        }
-        pts.push(newPartyPoint(pin));
-      }
-      return commitBundle(after, next, "Pozice dru\u017Einy", before);
-    };
-    $("[data-carto-fog-toggle]").addEventListener("click", () => {
-      if (mode2.startsWith("fog-")) clearMode();
-      commit(() => {
-        local.fog.enabled = !local.fog.enabled;
-      }, "Viditelnost mlhy");
-    });
-    area2.querySelectorAll("[data-carto-fog-brush]").forEach((btn2) => btn2.addEventListener("click", () => {
-      const next = mode2 === btn2.dataset.cartoFogBrush ? "" : btn2.dataset.cartoFogBrush;
-      setMode(next);
-    }));
-    fogRadius.addEventListener("input", () => refreshBrushCursor(null, null));
-    const wholeFog = (action) => {
-      if (mode2.startsWith("fog-")) clearMode();
-      commit(() => {
-        if (map.id === "overview") {
-          for (const id4 of MAP_IDS) {
-            const f = snapshot3.maps[id4].fog;
-            f.strokes = [];
-            f.enabled = action === "cover";
-            delete f.baseK5Only;
-          }
-          if (action === "reveal") local.fog.strokes.push({ action, radiusKm: 1, points: [], wholeMap: true, syncOrder: 1 });
-        } else {
-          const order = nextFogOrder(snapshot3);
-          local.fog.strokes = [];
-          const stroke = { action, radiusKm: 1, points: [], wholeMap: true, syncOrder: order };
-          enableLinkedTarget(stroke);
-          local.fog.strokes.push(stroke);
-          local.fog.enabled = action === "cover";
-        }
-      }, "Zakryt\xED mapy");
-    };
-    $("[data-carto-fog-reset]").addEventListener("click", () => {
-      if (window.confirm(map.id === "overview" ? "Znovu zakr\xFDt celou hlavn\xED mapu v\u010Detn\u011B detailu K5 a odstranit p\u0159edchoz\xED odhalen\xED?" : "Znovu zakr\xFDt cel\xFD sektor K5 na obou map\xE1ch?")) wholeFog("cover");
-    });
-    $("[data-carto-fog-clear]").addEventListener("click", () => {
-      if (window.confirm(map.id === "overview" ? "Odstranit mlhu z hlavn\xED mapy i detailu K5?" : "Odstranit mlhu v sektoru K5 na obou map\xE1ch?")) wholeFog("reveal");
-    });
-    const openFeatureEditor = (f, argumentsVertex = null) => {
-      if (!f) return;
-      if (partyMode() && !finishParty()) return;
-      clearMode();
-      editingFeatureId = f.id;
-      highlightId = f.id;
-      mode2 = "edit-points";
-      draft2 = structuredClone(singleAnchor(f.type) ? f.points.slice(0, 1) : f.points);
-      draftRadiusKm = f.type === "radius" ? f.radiusKm : 0;
-      routeExtendEndpoint = f.type === "route" && Number.isInteger(argumentsVertex) ? argumentsVertex === 0 ? "start" : argumentsVertex === f.points.length - 1 ? "end" : null : null;
-      title2.value = f.title;
-      note2.value = f.note;
-      color.value = f.color;
-      opacity.value = String(f.opacity ?? 0.18);
-      modeField.closest("details").open = true;
-      viewport.classList.add("is-cartographing");
-      showStatus("Vybran\xFD objekt: body uprav\xEDte p\u0159\xEDmo na map\u011B a pozn\xE1mku vpravo. Esc ukon\u010D\xED \xFApravu.");
-      redraw();
-    };
-    const deleteHovered = () => {
-      if (!hovered) return;
-      const h = hovered;
-      if (h.kind === "vertex") {
-        const f = local.features.find((item6) => item6.id === h.id);
-        if (!f || f.type !== "route" || mode2 && !(mode2 === "edit-points" && editingFeatureId === f.id)) return;
-        const index = h.index;
-        if (!Number.isInteger(index) || index < 0 || index >= f.points.length) return;
-        const keep = index === f.points.length - 1 ? index : index + 1;
-        if (keep < 2) {
-          showStatus("Trasa mus\xED m\xEDt alespo\u0148 dva body. Pro odstran\u011Bn\xED cel\xE9 trasy pou\u017Eijte tla\u010D\xEDtko vpravo.");
-          hideHover();
-          paintSvg();
-          return;
-        }
-        if (keep >= f.points.length) {
-          hideHover();
-          return;
-        }
-        if (!window.confirm(`Opravdu zkr\xE1tit trasu \u201E${f.title || "Trasa"}\u201C k vybran\xE9mu bodu?`)) return;
-        hideHover();
-        const remaining = f.points.slice(0, keep);
-        commit(() => {
-          f.points = remaining;
-        }, "Zkr\xE1cen\xED trasy");
-        const latest2 = local.features.find((item6) => item6.id === f.id);
-        if (latest2) draft2 = structuredClone(latest2.points);
-        paintSvg();
-        return;
-      }
-      if (h.kind === "feature") {
-        const f = local.features.find((f2) => f2.id === h.id);
-        if (!f || !window.confirm(`Opravdu odstranit ${names5[f.type].toLowerCase()} \u201E${f.title || names5[f.type]}\u201C z mapy?`)) return;
-        hideHover();
-        if (f) commit(() => {
-          local.features.splice(local.features.indexOf(f), 1);
-          if (highlightId === f.id) highlightId = null;
-          if (editingFeatureId === f.id) {
-            editingFeatureId = null;
-            clearMode();
-          }
-        }, "Odstran\u011Bn\xED objektu");
-      } else if (h.kind === "history") {
-        if (!isGM()) return;
-        const pts = local.partyHistory;
-        if (!Number.isInteger(h.index) || h.index < 0 || h.index >= pts.length || !partyMarker()) return;
-        if (pts.length <= 1) {
-          showStatus("V\xFDchoz\xED bod dru\u017Einy mus\xED z\u016Fstat zachov\xE1n.");
-          return;
-        }
-        hideHover();
-        if (startParty(false, null, h.index)) removePartyPoint(h.index);
-      }
-    };
-    hoverDelete?.querySelector("[data-carto-hover-remove]")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      deleteHovered();
-    });
-    hoverDelete?.querySelector("[data-carto-hover-edit]")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      const selected2 = hovered ? { ...hovered } : null;
-      if (selected2?.kind === "history") {
-        hideHover();
-        if (startParty(selected2.index === local.partyHistory.length - 1, null, selected2.index)) openPartyNote(selected2.index);
-        return;
-      }
-      const f = local.features.find((item6) => item6.id === selected2?.id);
-      if (f) {
-        hideHover();
-        openFeatureEditor(f, selected2?.kind === "vertex" ? selected2.index : null);
-        if (selected2?.kind !== "vertex") note2.focus({ preventScroll: true });
-      }
-    });
-    hoverDelete?.addEventListener("pointerenter", () => clearTimeout(hoverTimer));
-    hoverDelete?.addEventListener("pointerleave", () => {
-      hoverTimer = setTimeout(hideHover, 600);
-    });
-    hoverDelete?.addEventListener("pointerdown", (e) => e.stopPropagation());
-    for (const overlay2 of [svg, partySvg]) {
-      overlay2.addEventListener("pointerover", (e) => {
-        const hit = e.target.closest?.("[data-carto-hit]");
-        if (!hit || mode2 && mode2 !== "edit-points") return;
-        showHover(hit.dataset.cartoHit, hit.dataset.cartoId, Number(hit.dataset.cartoIndex ?? -1), e.clientX, e.clientY);
-      });
-      overlay2.addEventListener("pointermove", (e) => {
-        suppressHover = false;
-        const hit = e.target.closest?.("[data-carto-hit]");
-        if (!hit || mode2 && mode2 !== "edit-points") return;
-        showHover(hit.dataset.cartoHit, hit.dataset.cartoId, Number(hit.dataset.cartoIndex ?? -1), e.clientX, e.clientY);
-      });
-      overlay2.addEventListener("pointerout", (e) => {
-        if (selectedHit || !e.target.closest?.("[data-carto-hit]")) return;
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(hideHover, 350);
-      });
-      overlay2.addEventListener("pointerdown", (e) => {
-        const hit = e.target.closest?.("[data-carto-hit]");
-        if (!hit || mode2 && mode2 !== "edit-points") return;
-        if (mode2 === "edit-points" && hit.dataset.cartoHit === "vertex") return;
-        e.preventDefault();
-        e.stopPropagation();
-        const kind2 = hit.dataset.cartoHit, id4 = hit.dataset.cartoId, index = Number(hit.dataset.cartoIndex ?? -1);
-        suppressHover = false;
-        if (hitMatches(selectedHit, kind2, id4, index)) {
-          hideHover();
-        } else {
-          selectedHit = { kind: kind2, id: id4, index };
-          hovered = null;
-          showHover(kind2, id4, index, e.clientX, e.clientY);
-        }
-        paintSvg();
-      });
-    }
-    viewport.addEventListener("pointerdown", (e) => {
-      if (selectedHit && !e.target.closest?.("[data-carto-hit],[data-atlas-marker],.atlas-carto-hover-delete")) {
-        hideHover();
-        paintSvg();
-      }
-    }, true);
-    const trackBrush = (e) => {
-      if (!mode2.startsWith("fog-") || e.pointerType === "touch") return;
-      refreshBrushCursor(e.clientX, e.clientY);
-    };
-    viewport.addEventListener("pointermove", trackBrush);
-    viewport.addEventListener("pointerleave", () => refreshBrushCursor(null, null));
-    redraw();
-    return {
-      get active() {
-        return !!mode2;
-      },
-      get mode() {
-        return mode2;
-      },
-      pointerStart,
-      pointerMove,
-      pointerEnd,
-      cancelGesture() {
-        if (partyGesture) {
-          partyDraft = partyGesture.before;
-          partyGesture = null;
-        }
-        painting = false;
-        currentBrush = null;
-        if (["draw", "arrow", "radius"].includes(mode2)) {
-          draft2 = [];
-          draftRadiusKm = 0;
-        }
-        redraw();
-      },
-      handleClick(clientX, clientY) {
-        return !!mode2 && addPoint(inMap(clientX, clientY));
-      },
-      repaint() {
-        paintSvg();
-        paintFog();
-        refreshBrushCursor(null, null);
-      },
-      stop() {
-        if (partyMode()) return finishParty();
-        clearMode();
-        return true;
-      },
-      escape() {
-        let handled = false;
-        if (partyMode()) {
-          painting = false;
-          partyGesture = null;
-          finishParty();
-          handled = true;
-        } else if (mode2 || painting || editingFeatureId) {
-          painting = false;
-          currentBrush = null;
-          editVertex = null;
-          clearMode();
-          handled = true;
-        }
-        if (hovered || !hoverDelete.hidden || highlightId) {
-          suppressHover = true;
-          highlightId = null;
-          hideHover();
-          clearTimeout(hoverTimer);
-          paintSvg();
-          redrawList();
-          handled = true;
-        }
-        if (fogSection.open) {
-          fogSection.open = false;
-          resetFogTransparency();
-          handled = true;
-        }
-        return handled;
-      },
-      // Atlas markers are stored separately; layers hide them without touching the record.
-      markersVisible() {
-        return local.layers.markers;
-      },
-      startPartyMove(point2) {
-        return startParty(true, point2);
-      },
-      selectPartyEndpoint() {
-        if (mode2 || !local.layers.partyHistory || !local.partyHistory.length) return false;
-        const index = local.partyHistory.length - 1, p = partyMarker() || local.partyHistory[index], sp = screenPoint(p), r = viewport.getBoundingClientRect();
-        suppressHover = false;
-        if (hitMatches(selectedHit, "history", void 0, index)) {
-          hideHover();
-        } else {
-          selectedHit = { kind: "history", id: void 0, index };
-          hovered = null;
-          showHover("history", void 0, index, r.left + sp.x, r.top + sp.y);
-        }
-        paintSvg();
-        return true;
-      },
-      partyPreview() {
-        return partyMode() && canMoveParty() ? partyDraft.at(-1) : null;
-      },
-      partyLastNote() {
-        return (partyMode() ? partyDraft : local.partyHistory).at(-1)?.note || "";
-      },
-      savePartyMarkerChange,
-      refreshParty() {
-        redrawList();
-      },
-      recordMarkerChange(before, after) {
-        undo2.push({ kind: "markers", before: structuredClone(before), after: structuredClone(after) });
-        if (undo2.length > 30) undo2.shift();
-        redo.length = 0;
-        redrawList();
-      },
-      onLayerChange: () => {
-        onLayersChange?.();
-      }
-    };
-  }
+}
 
-  // qa-94334-audit/src/ui/atlas-viewer.js?v=94.098
-  var OVERVIEW = Object.freeze({
-    id: "overview",
-    width: 2449,
-    height: 2363,
-    margin: 48,
-    image: "./assets/atlas/harn-I4-L7.webp",
-    key: "./assets/atlas/harn-map-key.webp",
-    title: "Atlas H\xE2rnu",
-    subtitle: "P\u0159ehledov\xE1 mapa I4\u2013L7 \xB7 vyberte sektor, pro kter\xFD je p\u0159ipravena detailn\xED mapa",
-    legendTitle: "Legenda hlavn\xED mapy",
-    legendNote: "Origin\xE1ln\xED vysv\u011Btlivky H\xE2rnWorld",
-    legendWidth: 647,
-    legendHeight: 3254,
-    legendAlt: "Vysv\u011Btlivky p\u016Fvodn\xED mapy H\xE2rnWorld: krajiny, lesy, vody, hory, cesty a s\xEDdla",
-    scaleNote: "1 hex = 5 h\xE2rnick\xFDch lig \u2248 20 km",
-    pixelsPerKm: 300 / 2.54 / 20
-  });
-  var DETAIL_K5 = Object.freeze({
-    id: "K5",
-    width: 4172,
-    height: 4031,
-    margin: 0,
-    pdf: "./assets/atlas/k5-detail-map.pdf",
-    key: "./assets/atlas/k5-detail-legend.webp",
-    title: "Atlas H\xE2rnica \xB7 K5",
-    subtitle: "Detailn\xED mapa sektoru K5 \xB7 origin\xE1ln\xED kresba a v\u0161echny m\xEDstn\xED n\xE1zvy",
-    legendTitle: "Legenda sektoru K5",
-    legendNote: "",
-    legendWidth: 814,
-    legendHeight: 2981,
-    legendAlt: "Legenda mapy K5: vegetace, sn\u011Bhov\xE9 oblasti, reli\xE9f, brody, cesty, s\xEDdla, oblasti a grafick\xE9 m\u011B\u0159\xEDtko v lig\xE1ch",
-    scaleNote: "0\u20135 lig na p\u016Fvodn\xED map\u011B \u2248 0\u201320 km",
-    // The five-league bar measured from PDF vector text positions spans 141.28 pt.
-    // The K5 stage reproduces the same source PDF crop at 400/72 screen px per pt.
-    pixelsPerKm: 141.28 * (400 / 72) / 20,
-    // Rect in the original PDF's ROTATED, landscape page coordinates (points).
-    pdfCrop: Object.freeze({ x: 340.3, y: 31.1, w: 750.8, h: 725.4 })
-  });
-  var PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
-  var PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
-  var MAPS = Object.freeze({ overview: OVERVIEW, K5: DETAIL_K5 });
-  var LETTERS = Object.freeze(["I", "J", "K", "L"]);
-  var ROWS = Object.freeze([4, 5, 6, 7]);
-  var ATLAS_SECTORS = Object.freeze(ROWS.flatMap((row) => LETTERS.map((column3) => Object.freeze({
-    id: `${column3}${row}`,
-    column: column3,
-    row,
-    detailMap: column3 === "K" && row === 5 ? "K5" : null
-  }))));
-  var currentMapId = "overview";
-  var rememberedByMap = { overview: { initialized: false }, K5: { initialized: false } };
-  var measurementsByMap = { overview: { active: false, points: [] }, K5: { active: false, points: [] } };
-  var MARKER_TYPES = Object.freeze({ party: { label: "Pozice dru\u017Einy", symbol: "\u265F" }, village: { label: "Vesnice", symbol: "\u2302" }, camp: { label: "T\xE1bor", symbol: "\u2691" }, discovery: { label: "N\xE1lez", symbol: "\u2726" }, danger: { label: "Nebezpe\u010D\xED", symbol: "!" }, other: { label: "Jin\xE9", symbol: "\u25CF" } });
-  var markerDisplayName = (item6) => item6.name || MARKER_TYPES[item6.type]?.label || "Zna\u010Dka";
-  var MARKER_EVENTS = Object.freeze({ discovery: "Objeveno", visit: "Nav\u0161t\xEDveno", departure: "Opu\u0161t\u011Bno", other: "Pozn\xE1mka" });
-  var markersByMap = { overview: [], K5: [] };
-  var markerStoreLoaded = false;
-  var markerSequence = 0;
-  var markerPersistence = null;
-  var atlasPartySave = null;
-  var atlasMarkerChanged = null;
-  var cleanMarker = (item6, map) => {
-    if (!item6 || typeof item6 !== "object" || typeof item6.id !== "string" || item6.id.length > 90) return null;
-    if (!Number.isFinite(item6.x) || !Number.isFinite(item6.y) || item6.x < 0 || item6.y < 0 || item6.x >= map.width || item6.y >= map.height) return null;
-    const type = Object.hasOwn(MARKER_TYPES, item6.type) ? item6.type : "other";
-    const name6 = typeof item6.name === "string" ? item6.name.trim().slice(0, 90) : "";
-    const description = typeof item6.description === "string" ? item6.description.slice(0, 1e3) : "";
-    const events2 = Array.isArray(item6.events) ? item6.events.slice(0, 80).map((e) => ({ id: String(e.id || "").slice(0, 90), kind: Object.hasOwn(MARKER_EVENTS, e.kind) ? e.kind : "other", date: typeof e.date === "string" ? e.date.slice(0, 80) : "", note: typeof e.note === "string" ? e.note.slice(0, 500) : "" })) : [];
-    return { id: item6.id, x: item6.x, y: item6.y, name: name6, description, type, events: events2 };
+/** The caller owns the map view and the EXISTING guarded campaign persistence. */
+function mountAtlasCartography({workspace,viewport,map,read,write,screenPoint,inMap,getCamera,setCamera,zoomTo,markers,selectMarker,openSector,status,onModeStart,onLayersChange,restoreMarkers,readMarkers,writeBundle,onPartyPreview}){
+ const area=workspace.querySelector('[data-atlas-carto]');
+ const svg=workspace.querySelector('[data-atlas-carto-overlay]');
+ const partySvg=workspace.querySelector('[data-atlas-party-history-overlay]');
+ const fogCanvas=workspace.querySelector('[data-atlas-fog]');
+ const hoverDelete=workspace.querySelector('[data-carto-hover-delete]');
+ const brushCursor=workspace.querySelector('[data-carto-fog-cursor]');
+ if(!area||!svg||!partySvg||!fogCanvas)return null;
+ let snapshot,corrupt=false;try{snapshot=normalizeAtlasCartography(read?.());}catch(e){console.error('Atlas cartography:',e);snapshot=atlasCartographyEmpty();corrupt=true;status.textContent='Atlas: uložená kartografie je neplatná. Zápisy jsou zablokovány, aby se nepřepsala původní data.';}
+ const local=snapshot.maps[map.id],undo=[],redo=[];
+ const loadSnapshot=source=>{const copy=structuredClone(source);Object.assign(local,copy.maps[map.id]);snapshot=copy;snapshot.maps[map.id]=local;};
+ let mode='',draft=[],painting=false,currentBrush=null,highlightId=null,editingFeatureId=null,editVertex=null,editOriginal=null,editStartClient=null,routeExtendEndpoint=null;
+ let partyDraft=[],partyBefore=[],partyUndo=[],partyRedo=[],partySelected=-1,partyGesture=null,partyExtend=false,partyAppendDrag=false,partyNoteId=null,partyNotesOnly=false;
+ const partyMode=()=>mode==='party-edit';
+ const isGM=()=>document.documentElement.dataset.hmkGm==='true';
+ const canMoveParty=()=>isGM()&&!partyNotesOnly;
+ const geometry=points=>JSON.stringify(points.map(({note,...p})=>p));
+ const partyPositions=maps=>JSON.stringify(MAP_IDS.map(id=>maps?.[id]?.filter(p=>p.type==='party').map(({id,x,y})=>({id,x,y}))||[]));
+ const snapshotAllowed=(entry,redoAction=false)=>{
+  if(!entry)return false;if(isGM())return true;
+  const next=entry.kind==='bundle'?(redoAction?entry.after:entry.before):entry.kind==='carto'?entry.snapshot:null;
+  if(next&&MAP_IDS.some(id=>geometry(next.maps[id].partyHistory)!==geometry(snapshot.maps[id].partyHistory)||JSON.stringify(next.maps[id].fog)!==JSON.stringify(snapshot.maps[id].fog)))return false;
+  if(entry.kind==='bundle'||entry.kind==='markers'){const pins=entry.kind==='bundle'?(redoAction?entry.afterMarkers:entry.beforeMarkers):(redoAction?entry.after:entry.before);if(partyPositions(pins)!==partyPositions(readMarkers?.()))return false;}
+  return true;
+ };
+ const partyMarker=()=>markers?.().find(p=>p.type==='party');
+ const partyPoint=p=>({x:Math.max(0,Math.min(map.width-.01,p.x)),y:Math.max(0,Math.min(map.height-.01,p.y))});
+ const newPartyPoint=p=>({id:makeId(),...partyPoint(p),date:'',note:''});
+ const $=selector=>area.querySelector(selector);
+ const undoBtn=workspace.querySelector('[data-carto-undo]');
+ const redoBtn=workspace.querySelector('[data-carto-redo]');
+ const modeField=$('[data-carto-mode]'),title=$('[data-carto-title]'),note=$('[data-carto-note]'),color=$('[data-carto-color]'),opacity=$('[data-carto-opacity]');
+ const fogRadius=$('[data-carto-fog-radius]'),layerArea=workspace.querySelector('[data-carto-layers]');
+ // Per-map default brush size (km); the user can still change it during this view.
+ const defaultFogRadius=map.id==='overview'?5:0.2;
+ fogRadius.value=String(defaultFogRadius);
+ const fogSection=$('[data-carto-fog-section]');
+ const fogAdvanced=$('[data-carto-fog-advanced]');
+ const fogTransparency=$('[data-carto-fog-transparency]'),fogTransparencyValue=$('[data-carto-fog-transparency-value]');
+ // Local GM preview only: fade the final composited canvas, never the coverage mask or campaign data.
+ const updateFogTransparency=()=>{
+  const percent=isGM()&&fogSection.open?Number(fogTransparency.value):0;
+  fogCanvas.style.opacity=String(1-percent/100);
+  fogTransparencyValue.textContent=`${percent} %`;
+  fogTransparency.setAttribute('aria-valuetext',`${percent} %`);
+ };
+ const resetFogTransparency=()=>{fogTransparency.value='0';updateFogTransparency();};
+ fogTransparency.addEventListener('input',updateFogTransparency);
+ fogSection.addEventListener('toggle',()=>{
+  if(!fogSection.open){resetFogTransparency();fogAdvanced.open=false;if(mode.startsWith('fog-'))clearMode();}
+ });
+ // Only the interface role changes; the saved fog mask remains intact.
+ workspace.addEventListener('hmk-gm-mode-change',event=>{
+  if(!event.detail.active){
+   fogSection.open=false;fogAdvanced.open=false;resetFogTransparency();
+   if(mode.startsWith('fog-'))clearMode();
+   if(partyMode()&&!partyNotesOnly){
+    const notes=new Map(partyDraft.map(p=>[p.id,p.note]));
+    const next=local.partyHistory.map(p=>({...p,note:notes.get(p.id)??p.note}));
+    const changed=geometry(partyDraft)!==geometry(local.partyHistory);
+    partyDraft=structuredClone(next);partyBefore=structuredClone(local.partyHistory);partyUndo=[];partyRedo=[];partyGesture=null;painting=false;partyExtend=false;partyAppendDrag=false;partyNotesOnly=true;
+    partySelected=partyDraft.findIndex(p=>p.id===partyNoteId);if(partySelected<0)partyNoteId=null;
+    if(!partyDraft.length)clearMode();
+    if(changed)showStatus('Neuložené změny polohy družiny byly při odhlášení zrušeny. Poznámky existujících bodů lze uložit klávesou Esc.');
+   }
+  }
+  hideHover();redraw();
+ });
+ const getFogRadius=()=>Math.max(.01,Math.min(500,Number(fogRadius.value)||defaultFogRadius));
+ let draftRadiusKm=0;
+ let hovered=null,selectedHit=null,hoverTimer=null,suppressHover=false;
+ const hitMatches=(a,kind,id,index)=>!!a&&a.kind===kind&&a.id===id&&a.index===index;
+ const hideHover=()=>{
+  hovered=null;selectedHit=null;clearTimeout(hoverTimer);
+  if(hoverDelete){hoverDelete.hidden=true;hoverDelete.classList.remove('is-party-history','atlas-carto-tip-only');}
+ };
+ const showHover=(kind,id,index,clientX,clientY)=>{
+  if(suppressHover||mode&&mode!=='edit-points')return;
+  // Hover can show an object's textual note, never the edit/delete controls.
+  // A clicked selection stays fixed even when the pointer moves off the hit area.
+  const chosen=hitMatches(selectedHit,kind,id,index);
+  if(selectedHit&&!chosen)return;
+  const same=hitMatches(hovered,kind,id,index);
+  clearTimeout(hoverTimer);hovered={kind,id,index};if(!hoverDelete)return;
+  if(!same){
+   const rect=viewport.getBoundingClientRect(),w=rect.width,h=rect.height;
+   const x=clientX-rect.left,y=clientY-rect.top;
+   hoverDelete.style.left=`${Math.max(48,Math.min(w-48,x))}px`;
+   hoverDelete.style.top=`${Math.max(4,Math.min(h-84,y+12))}px`;
+  }
+  const f=(kind==='feature'||kind==='vertex')?local.features.find(f=>f.id===id):null;
+  hoverDelete.classList.toggle('is-party-history',kind==='history');
+  hoverDelete.classList.toggle('atlas-carto-tip-only',!chosen);
+  const tip=hoverDelete.querySelector('[data-carto-hover-tip]');
+  const historyNote=kind==='history'?local.partyHistory[index]?.note:'';
+  // A text label is already visible on the map, but its separate note must
+  // remain available in the same popup as the notes of other map objects.
+  if(tip){const hasTip=!!historyNote||!!f?.note;tip.textContent=historyNote|| (hasTip?`${f.title||names[f.type]}: ${f.note}`:'');tip.hidden=!hasTip;}
+  // On a saved route vertex, offer BOTH editing (pencil) and shortening (cross).
+  const edit=hoverDelete.querySelector('[data-carto-hover-edit]');if(edit)edit.hidden=!chosen||!(kind==='history'||kind==='feature'||kind==='vertex'&&f?.type==='route');
+  const del=hoverDelete.querySelector('[data-carto-hover-remove]');if(del){
+   const isWholeRoute=kind==='feature'&&f?.type==='route';
+   del.hidden=!chosen||isWholeRoute||kind==='history'&&!isGM();
+   del.title=kind==='history'?'Odstranit bod a všechny následující body historie družiny':kind==='vertex'?'Zkrátit trasu k tomuto bodu':'Odstranit mapový objekt';
+  }
+  hoverDelete.hidden=!chosen&&!tip?.textContent;
+ };
+ const refreshBrushCursor=(clientX,clientY)=>{
+  if(!brushCursor)return;
+  if(!mode.startsWith('fog-')||!local.fog.enabled||clientX===null||!inMap(clientX,clientY)){brushCursor.hidden=true;return;}
+  const r=getFogRadius()*map.pixelsPerKm*getCamera().zoom,rect=viewport.getBoundingClientRect();
+  brushCursor.style.left=`${clientX-rect.left}px`;brushCursor.style.top=`${clientY-rect.top}px`;
+  brushCursor.style.width=`${2*r}px`;brushCursor.style.height=`${2*r}px`;brushCursor.hidden=false;
+ };
+ const showStatus=s=>{status.textContent=s;};
+ const save=(before,description='Změna')=>{
+  const state=structuredClone(snapshot);
+  let ok=false;try{if(!corrupt)ok=write?.(state)===true;}catch(e){console.error(e)}
+  if(ok){undo.push({kind:'carto',snapshot:before});if(undo.length>30)undo.shift();redo.length=0;showStatus(`${description} byla uložena do kampaně.`);}
+  else{loadSnapshot(before);showStatus('Atlas: cloudový zápis se nezdařil. Změna byla vrácena.');}
+  redraw();return ok;
+ };
+ const commit=(change,label)=>{const before=structuredClone(snapshot);change();return save(before,label);};
+ const commitBundle=(nextMarkers,nextCartography,label,beforeMarkers=readMarkers?.())=>{
+  const before=structuredClone(snapshot);let ok=false;
+  try{if(!corrupt)ok=writeBundle?.(structuredClone(nextMarkers),structuredClone(nextCartography))===true;}catch(e){console.error(e);}
+  if(ok){undo.push({kind:'bundle',before,after:structuredClone(nextCartography),beforeMarkers:structuredClone(beforeMarkers),afterMarkers:structuredClone(nextMarkers)});if(undo.length>30)undo.shift();redo.length=0;loadSnapshot(nextCartography);showStatus(`${label}: uloženo do kampaně.`);}
+  else showStatus('Atlas: společný zápis polohy a historie se nezdařil. Uložená data nebyla změněna.');
+  redraw();return ok;
+ };
+ const savePartyPoints=(pts,label)=>{
+  if(!pts.length||!partyMarker())return false;
+  const next=structuredClone(snapshot),nextMarkers=structuredClone(readMarkers?.());
+  next.maps[map.id].partyHistory=structuredClone(pts);
+  const pin=nextMarkers[map.id].find(p=>p.type==='party');if(!pin)return false;
+  Object.assign(pin,partyPoint(pts.at(-1)));return commitBundle(nextMarkers,next,label);
+ };
+ const applySnapshot=(target,to,redoAction=false)=>{
+  if(!snapshotAllowed(target.at(-1),redoAction))return;
+  const entry=target.pop();if(!entry)return;
+  if(entry.kind==='bundle'){
+   const next=redoAction?entry.after:entry.before, pins=redoAction?entry.afterMarkers:entry.beforeMarkers;
+   let ok=false;try{if(!corrupt)ok=writeBundle?.(structuredClone(pins),structuredClone(next))===true;}catch(e){console.error(e);}
+   if(ok){to.push(entry);loadSnapshot(next);hideHover();showStatus('Poloha i historie družiny byly vráceny/obnoveny.');}else{target.push(entry);showStatus('Atlas: vrácení polohy nebylo možné uložit.');}
+   redraw();return;
+  }
+  if(entry.kind==='markers'){
+   if(!corrupt&&restoreMarkers?.(redoAction?entry.after:entry.before)){
+    to.push(entry);showStatus('Změna vlastní značky byla vrácena/obnovena.');
+   }else{target.push(entry);showStatus('Značku nebylo možné obnovit v cloudu.');}
+   redraw();return;
+  }
+  const current=structuredClone(snapshot),next=entry.snapshot;
+  let ok=false;try{if(!corrupt)ok=write?.(structuredClone(next))===true;}catch(e){console.error(e)}
+  if(ok){to.push({kind:'carto',snapshot:current});loadSnapshot(next);showStatus('Změna Atlasu byla vrácena/obnovena.');}
+  else{target.push(entry);showStatus('Atlas: vrácení nebylo možné uložit.');}
+  redraw();
+ };
+ const paintSvg=()=>{
+  svg.replaceChildren();partySvg.replaceChildren();let target=svg;const ns='http://www.w3.org/2000/svg';
+  const add=(tag,attrs,text)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;target.appendChild(el);return el;};
+  const path=(points,close=false)=>points.map((p,i)=>`${i?'L':'M'}${screenPoint(p).x.toFixed(1)},${screenPoint(p).y.toFixed(1)}`).join(' ')+(close?' Z':'');
+  const draw=(f,temporary=false)=>{
+   const pts=f.points||[];if(!pts.length)return;
+   const c=f.color||'#a03b24',sel=highlightId===f.id,sw=sel?5:temporary?3:2.6;
+   if(f.type==='radius'){
+    const p=screenPoint(pts[0]);const r=(f.radiusKm||0)*map.pixelsPerKm*getCamera().zoom;
+    add('circle',{cx:p.x,cy:p.y,r,stroke:c,'stroke-width':sw,fill:c,'fill-opacity':f.opacity??'.10','stroke-dasharray':'7 5'});
+    add('text',{x:p.x+10,y:p.y-9,fill:c,'font-size':'12','font-weight':'bold'},`${formatKm(f.radiusKm)} km`);
+   }else if(f.type==='text'){
+    const p=screenPoint(pts[0]);if(sel&&!temporary)add('circle',{cx:p.x,cy:p.y,r:7,fill:'none',stroke:c,'stroke-width':2,'pointer-events':'none'});add('text',{x:p.x+6,y:p.y-7,fill:c,'font-size':'14','font-weight':'bold',stroke:'#f6e8cc','stroke-width':'3','paint-order':'stroke'},f.title||'Text');
+   }else{
+    if(pts.length<2)return;
+    add('path',{d:path(pts,f.type==='area'),stroke:c,'stroke-width':sw,'stroke-linejoin':'round','stroke-linecap':'round',fill:f.type==='area'?c:'none','fill-opacity':f.opacity??'.18','stroke-dasharray':temporary?'4 3':'none'});
+    if(f.type==='arrow'){
+     const a=screenPoint(pts[pts.length-2]),b=screenPoint(pts[pts.length-1]);const ang=Math.atan2(b.y-a.y,b.x-a.x),sz=13;
+     const q1={x:b.x-sz*Math.cos(ang-.53),y:b.y-sz*Math.sin(ang-.53)},q2={x:b.x-sz*Math.cos(ang+.53),y:b.y-sz*Math.sin(ang+.53)};
+     add('path',{d:`M${q1.x} ${q1.y} L${b.x} ${b.y} L${q2.x} ${q2.y}`,fill:'none',stroke:c,'stroke-width':sw});
+    }
+    const center=screenPoint(pts[Math.floor(pts.length/2)]);
+    const label=f.type==='route'?(f.title?`${f.title} · `:'')+`${formatKm(routeLength(pts,map))} km`:f.type==='area'?`${f.title||'Oblast'} · ${formatKm(polygonArea(pts,map))} km²`:f.title;
+    if(label)add('text',{x:center.x+8,y:center.y-21,fill:c,'font-size':'12','font-weight':'bold',stroke:'#f6e8cc','stroke-width':'3','paint-order':'stroke','pointer-events':'none'},label.slice(0,76));
+    if(f.type==='route'){
+     // Vertex dots and independent live segment lengths, also for drafts and edits.
+     // Distances come from map coordinates, so moving a vertex recalculates them.
+     pts.forEach((pt,i)=>{
+      const sp=screenPoint(pt);
+      add('circle',{cx:sp.x,cy:sp.y,r:3.9,fill:'#fff5db',stroke:c,'stroke-width':'2','pointer-events':'none'});
+      if(i===0)return;
+      const a=screenPoint(pts[i-1]),dx=sp.x-a.x,dy=sp.y-a.y,len=Math.hypot(dx,dy);
+      if(len<1)return;
+      const offset=14*((i%2)?-1:1),mx=(a.x+sp.x)/2-dy/len*offset,my=(a.y+sp.y)/2+dx/len*offset;
+      const label=formatRouteSegment(distance(pts[i-1],pt,map));
+      const width=Math.max(42,label.length*6.3+11);
+      add('rect',{x:mx-width/2,y:my-10,width,height:20,rx:4,fill:'#fff3db','fill-opacity':'.96',stroke:c,'stroke-width':'.9','pointer-events':'none'});
+      add('text',{x:mx,y:my+3.5,'text-anchor':'middle',fill:'#443026','font-size':'11','font-weight':'bold','pointer-events':'none'},label);
+     });
+    }
+   }
+   if(!temporary){
+    const hitAttrs={'data-carto-hit':'feature','data-carto-id':f.id,'class':'atlas-carto-hit',fill:'transparent',stroke:'transparent','stroke-width':Math.max(18,sw+12),'pointer-events':'stroke'};
+    if(f.type==='radius'){
+     const center=screenPoint(pts[0]);add('circle',{...hitAttrs,cx:center.x,cy:center.y,r:f.radiusKm*map.pixelsPerKm*getCamera().zoom,fill:'none'});
+     // A broad center target makes even very large circles easy to select.
+     add('circle',{'data-carto-hit':'feature','data-carto-id':f.id,'class':'atlas-carto-hit',cx:center.x,cy:center.y,r:17,stroke:'transparent',fill:'transparent','pointer-events':'all'});
+    }else if(f.type==='text'){
+     const p=screenPoint(pts[0]);add('rect',{...hitAttrs,x:p.x,y:p.y-26,width:Math.max(28,Math.min(230,(f.title||'Text').length*9)),height:33,fill:'transparent','pointer-events':'all'});
+    }else add('path',{...hitAttrs,d:path(pts,f.type==='area'),fill:f.type==='area'?'transparent':'none','pointer-events':f.type==='area'?'all':'stroke'});
+    if(f.type==='route'){
+     // The saved route's nodes must be clickable BEFORE opening its editor.
+     // Hit disks are placed AFTER the wide route hit path so the line's pencil
+     // cannot intercept the node's shorten-route cross.
+     pts.forEach((pt,i)=>{
+      const p=screenPoint(pt),chosen=selectedHit?.kind==='vertex'&&selectedHit.id===f.id&&selectedHit.index===i;
+      add('circle',{'data-carto-hit':'vertex','data-carto-id':f.id,'data-carto-index':i,
+       'class':'atlas-carto-hit atlas-carto-route-vertex',cx:p.x,cy:p.y,r:chosen?13:12,
+       fill:'transparent',stroke:'transparent','pointer-events':'all',cursor:'pointer'});
+      if(chosen)add('circle',{cx:p.x,cy:p.y,r:6.7,fill:'#e9ca72',stroke:c,'stroke-width':2,'pointer-events':'none'});
+     });
+    }
+   }
   };
-  var atlasEmptyMarkers = () => ({ overview: [], K5: [] });
-  function parseMarkers(document2) {
-    const out = atlasEmptyMarkers();
-    for (const mapId of Object.keys(MAPS)) {
-      const rows2 = document2?.[mapId];
-      if (!Array.isArray(rows2)) continue;
-      const ids4 = /* @__PURE__ */ new Set();
-      let partySeen = false;
-      out[mapId] = rows2.slice(0, 250).map((row) => cleanMarker(row, MAPS[mapId])).filter((item6) => {
-        if (!item6 || ids4.has(item6.id) || item6.type === "party" && partySeen) return false;
-        ids4.add(item6.id);
-        if (item6.type === "party") partySeen = true;
-        return true;
-      });
-    }
-    return out;
+  for(const f of local.features)if((local.layers[f.type]||(!mode&&highlightId===f.id))&&!(mode==='edit-points'&&editingFeatureId===f.id))draw(f);
+  if(mode==='edit-points'&&editingFeatureId){
+   const f=local.features.find(x=>x.id===editingFeatureId);
+   if(f){const points=singleAnchor(f.type)?(draft.length?draft:f.points).slice(0,1):draft.length?draft:f.points;draw({...f,points,radiusKm:f.type==='radius'?draftRadiusKm:f.radiusKm},true);
+    points.forEach((pt,i)=>{const sp=screenPoint(pt),chosen=selectedHit?.kind==='vertex'&&selectedHit.id===f.id&&selectedHit.index===i;
+     add('circle',{cx:sp.x,cy:sp.y,r:chosen?10:8,fill:chosen?'#e9ca72':'#fff6e5',stroke:'#b73520','stroke-width':2,'pointer-events':'all',cursor:'grab', 'data-carto-hit':'vertex','data-carto-id':f.id,'data-carto-index':i});
+    });
+    if(f.type==='radius'){const center=screenPoint(points[0]);add('circle',{cx:center.x+draftRadiusKm*map.pixelsPerKm*getCamera().zoom,cy:center.y,r:9,fill:'#fff8e4',stroke:'#1c5e78','stroke-width':3,'pointer-events':'all',cursor:'ew-resize'});}
+   }
   }
-  function validateAtlasMarkers(document2) {
-    if (document2 === void 0) return true;
-    if (!document2 || typeof document2 !== "object" || Array.isArray(document2)) throw Error("Atlas: neplatn\xE1 struktura zna\u010Dek.");
-    for (const [mapId, rows2] of Object.entries(document2)) {
-      if (!Object.hasOwn(MAPS, mapId) || !Array.isArray(rows2) || rows2.length > 250) throw Error("Atlas: neplatn\xE1 mapa nebo po\u010Det zna\u010Dek.");
-      const ids4 = /* @__PURE__ */ new Set();
-      let partySeen = false;
-      for (const row of rows2) {
-        const marker = cleanMarker(row, MAPS[mapId]);
-        if (!marker || !Object.hasOwn(MARKER_TYPES, row.type) || ids4.has(marker.id) || marker.type === "party" && partySeen)
-          throw Error("Atlas: po\u0161kozen\xE1, duplicitn\xED nebo neplatn\xE1 zna\u010Dka na " + mapId + ".");
-        if (row.events !== void 0 && (!Array.isArray(row.events) || row.events.length > 80 || row.events.some((e) => !e || typeof e.id !== "string" || e.id.length > 90 || !Object.hasOwn(MARKER_EVENTS, e.kind) || typeof e.date !== "string" || e.date.length > 80 || typeof e.note !== "string" || e.note.length > 500) || JSON.stringify(row.events) !== JSON.stringify(marker.events))) throw Error("Atlas: neplatn\xE9 \u010Dasov\xE9 pozn\xE1mky u zna\u010Dky.");
-        if (row.name !== marker.name || row.description !== marker.description || row.type !== marker.type)
-          throw Error("Atlas: nesouhlas\xED \xFAdaje zna\u010Dky na " + mapId + ".");
-        ids4.add(marker.id);
-        if (marker.type === "party") partySeen = true;
-      }
-    }
-    return true;
+  target=partySvg;
+  if((local.layers.partyHistory||partyMode())&&(partyMode()?partyDraft.length:local.partyHistory.length)){
+   const pts=partyMode()?partyDraft:local.partyHistory;
+   add('path',{d:path(pts),stroke:'#33694e','stroke-width':'2.5','stroke-dasharray':partyMode()?'3 3':'5 5',fill:'none'});
+   pts.forEach((p,i)=>{const s=screenPoint(p),chosen=partyMode()?partySelected===i:selectedHit?.kind==='history'&&selectedHit.index===i;
+    add('circle',{cx:s.x,cy:s.y,r:chosen?7.2:4.5,fill:chosen?'#e5c766':partyMode()?'#fff4db':'#33694e',stroke:'#fff4db','stroke-width':chosen?2.4:1.5});
+    add('circle',{cx:s.x,cy:s.y,r:12,fill:'transparent',stroke:'none','pointer-events':'all','class':'atlas-carto-hit','data-carto-hit':'history','data-carto-index':i,cursor:partyMode()&&canMoveParty()?'grab':'pointer'});
+   });
+   if(partyMode()&&canMoveParty()&&pts.length>1)pts.forEach((p,i)=>{
+    const sp=screenPoint(p),x=sp.x+16,y=sp.y-16;
+    const control=add('g',{'data-party-cross':i,role:'button',tabindex:0,'aria-label':i===0?'Zkrátit historii na výchozí bod':`Odstranit bod ${i+1} a všechny následující`,cursor:'pointer','pointer-events':'all'});
+    const addChild=(tag,attrs,text)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text)el.textContent=text;control.append(el);};
+    addChild('title',{},i===0?'Zkrátit historii na výchozí bod':`Odstranit bod ${i+1} a všechny následující`);
+    addChild('circle',{cx:x,cy:y,r:9,fill:'#fff5e4',stroke:'#a03b24','stroke-width':1.3});
+    addChild('text',{x,y:y+4.2,'text-anchor':'middle',fill:'#a03b24','font-size':14,'font-weight':'bold','pointer-events':'none'},'×');
+    // Handle pointerdown before the viewport captures the gesture. The SVG is
+    // redrawn immediately, so a later click on the removed node is not reliable.
+    control.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();removePartyPoint(i);});
+    control.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();removePartyPoint(i);}});
+   });
+
   }
-  function replaceMarkersInPlace(document2) {
-    const next = parseMarkers(document2);
-    for (const mapId of Object.keys(MAPS)) markersByMap[mapId].splice(0, markersByMap[mapId].length, ...next[mapId]);
+  target=svg;
+  if(draft.length&&mode!=='edit-points')draw({type:mode==='fog-reveal'||mode==='fog-cover'?'draw':mode,points:draft,color:color.value,title:'',radiusKm:draftRadiusKm,opacity:Number(opacity.value)},true);
+ };
+ // An opaque fog texture is rendered once per viewport size. A single binary
+ // coverage mask controls exposure; repainting a covered area cannot stack fog.
+ const fogTexture=document.createElement('canvas'),fogMask=document.createElement('canvas');
+ let fogTextureWidth=0,fogTextureHeight=0;
+ const paintFog=()=>{
+  const ctx=fogCanvas.getContext('2d');if(!ctx)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=viewport.clientWidth,h=viewport.clientHeight;
+  if(!w||!h)return;
+  const bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+  if(fogCanvas.width!==bw||fogCanvas.height!==bh){fogCanvas.width=bw;fogCanvas.height=bh;}
+  fogCanvas.style.width=`${w}px`;fogCanvas.style.height=`${h}px`;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,bw,bh);
+  // Players always see the discovery mask, independent of the GM display toggle.
+  const gm=isGM(),visible=!gm||local.fog.enabled;
+  if(!gm)fogCanvas.style.opacity='1';
+  viewport.classList.toggle('atlas-fog-visible',visible);
+  if(!visible){refreshBrushCursor(null,null);return;}
+  if(fogTextureWidth!==bw||fogTextureHeight!==bh){
+   fogTextureWidth=bw;fogTextureHeight=bh;fogTexture.width=bw;fogTexture.height=bh;
+   const t=fogTexture.getContext('2d');t.setTransform(dpr,0,0,dpr,0,0);
+   const base=t.createLinearGradient(0,0,w,h);base.addColorStop(0,'#626a72');base.addColorStop(.45,'#424d58');base.addColorStop(1,'#313d49');
+   t.fillStyle=base;t.fillRect(0,0,w,h); // Fully opaque: no details are visible underneath.
+   // Subtle cloudy, non-repeating highlights and shadow eddies.
+   for(let i=0;i<65;i++){
+    const xx=(Math.sin(i*127.1+17.7)*43758.5453%1+1)%1*w;
+    const yy=(Math.sin(i*91.7+72.3)*12745.239%1+1)%1*h;
+    const r=Math.max(24,Math.min(w,h)*(.13+(i%7)*.045));
+    const g=t.createRadialGradient(xx,yy,0,xx,yy,r);
+    g.addColorStop(0,i%3===0?'rgba(225,233,232,.18)':'rgba(20,29,36,.12)');g.addColorStop(1,'rgba(160,170,177,0)');
+    t.fillStyle=g;t.fillRect(xx-r,yy-r,2*r,2*r);
+   }
   }
-  var lastCommittedMarkers = atlasEmptyMarkers();
-  function loadAtlasMarkers() {
-    const persisted = markerPersistence?.read?.();
-    const received = parseMarkers(persisted);
-    if (markerStoreLoaded && JSON.stringify(received) === JSON.stringify(lastCommittedMarkers)) return;
-    markerStoreLoaded = true;
-    replaceMarkersInPlace(persisted);
-    lastCommittedMarkers = received;
-  }
-  function saveAtlasMarkers() {
-    if (!markerPersistence?.write) return false;
-    const next = parseMarkers(markersByMap);
-    try {
-      const oldParty = lastCommittedMarkers[currentMapId]?.find((m) => m.type === "party");
-      const newParty = next[currentMapId]?.find((m) => m.type === "party");
-      const partyChanged = !!oldParty !== !!newParty || !!newParty && (!oldParty || oldParty.x !== newParty.x || oldParty.y !== newParty.y);
-      if (partyChanged) {
-        if (atlasPartySave?.(parseMarkers(lastCommittedMarkers), next)) return true;
-        replaceMarkersInPlace(lastCommittedMarkers);
-        return false;
-      }
-      const ok16 = markerPersistence.write(next) === true;
-      if (ok16) {
-        const previous = parseMarkers(lastCommittedMarkers);
-        lastCommittedMarkers = parseMarkers(next);
-        atlasMarkerChanged?.(previous, next);
-        return true;
-      }
-    } catch (err2) {
-      console.error("Atlas cloud save:", err2);
-    }
-    replaceMarkersInPlace(lastCommittedMarkers);
-    return false;
-  }
-  var LEAGUE_KM = 4;
-  var formatDistance = (km) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: km < 1 ? 3 : 2 }).format(km);
-  var formatSegment = (km) => km < 1 ? `${new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: km < 0.1 ? 1 : 0 }).format(km * 1e3)} m` : `${formatDistance(km)} km`;
-  var pointLabel = (index) => {
-    let i = index + 1, out = "";
-    while (i) {
-      i--;
-      out = String.fromCharCode(65 + i % 26) + out;
-      i = Math.floor(i / 26);
-    }
-    return out;
+  if(fogMask.width!==bw||fogMask.height!==bh){fogMask.width=bw;fogMask.height=bh;}
+  const m=fogMask.getContext('2d');m.setTransform(dpr,0,0,dpr,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,w,h);
+  // Fog belongs ONLY to the cartographic image, not to the brown viewport,
+  // row/column coordinate strips, or empty space exposed by zooming out.
+  // Clip the actual coverage mask, including all cover/reveal brush strokes,
+  // to the map image's projected rectangle in viewport coordinates.
+  const camera=getCamera(),mapOrigin=screenPoint({x:0,y:0});
+  m.save();m.beginPath();m.rect(mapOrigin.x,mapOrigin.y,map.width*camera.zoom,map.height*camera.zoom);m.clip();
+  m.fillStyle='#000';
+  if(gm&&local.fog.baseDetailSectors){for(const id of local.fog.baseDetailSectors){const start=screenPoint(sectorRect(id));m.fillRect(start.x,start.y,sectorWidth*camera.zoom,sectorHeight*camera.zoom);}}
+  else m.fillRect(0,0,w,h);
+  const applyStroke=(stroke,sourceId=map.id)=>{
+   const source=GEO[sourceId],t=mapTransform(sourceId,map.id),origin=screenPoint(t);
+   const r=stroke.radiusKm*source.pixelsPerKm;
+   m.save();m.translate(origin.x,origin.y);m.scale(t.sx*camera.zoom,t.sy*camera.zoom);
+   m.beginPath();m.rect(0,0,source.width,source.height);m.clip();
+   m.globalCompositeOperation=stroke.action==='reveal'?'destination-out':'source-over';
+   m.strokeStyle='#000';m.fillStyle='#000';m.lineWidth=2*r;m.lineJoin='round';m.lineCap='round';
+   if(stroke.wholeMap){m.fillRect(0,0,source.width,source.height);m.restore();return;}
+   if(!stroke.points.length){m.restore();return;}
+   const path=stroke.points;
+   m.beginPath();m.moveTo(path[0].x,path[0].y);
+   for(let i=1;i<path.length;i++)m.lineTo(path[i].x,path[i].y);
+   if(path.length>1)m.stroke();
+   // Single-click stroke must erase/fill one complete circular brush footprint.
+   for(const pt of [path[0],...(path.length>1?[path[path.length-1]]:[])]){m.beginPath();m.arc(pt.x,pt.y,r,0,Math.PI*2);m.fill();}
+   m.restore();
   };
-  function atlasDistanceKm(mapId, a, b) {
-    const map = MAPS[mapId];
-    if (!map || !a || !b) throw new Error("Atlas: invalid map or points");
-    return Math.hypot(b.x - a.x, b.y - a.y) / map.pixelsPerKm;
+  // Legacy per-map masks stay intact; ordered new strokes override them in both views.
+  for(const stroke of local.fog.strokes)if(stroke.syncOrder===undefined)applyStroke(stroke);
+  for(const {id,stroke} of linkedFogStrokes(snapshot))if(id===map.id||id==='overview'||map.id==='overview')applyStroke(stroke,id);
+  if(gm&&painting&&currentBrush)applyStroke(currentBrush);
+  m.restore(); // End map-only clip before composing the texture with the mask.
+  ctx.drawImage(fogTexture,0,0);
+  ctx.globalCompositeOperation='destination-in';ctx.drawImage(fogMask,0,0);ctx.globalCompositeOperation='source-over';
+ };
+ const list=(selector,items)=>{$(selector).replaceChildren();items.forEach(el=>$(selector).appendChild(el));};
+ const button=(label,action,id)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.cartoAction=action;b.dataset.cartoId=id;return b;};
+ const entry=(heading,actions,description='')=>{const row=document.createElement('div');row.className='atlas-carto-row';const label=document.createElement('div');label.textContent=heading;label.className='atlas-carto-row-title';row.append(label);if(description){const sub=document.createElement('small');sub.textContent=description;row.append(sub);}const controls=document.createElement('div');controls.className='atlas-carto-row-actions';for(const a of actions)controls.appendChild(button(a[0],a[1],a[2]));row.appendChild(controls);return row;};
+ const centerAt=p=>zoomTo(p,1.07);
+ const objectPoint=f=>f.points[Math.floor(f.points.length/2)];
+ // Navigation never writes campaign data or changes the saved layer flags.
+ const prepareFeatureHistory=()=>{
+  if(partyMode()){if(!finishParty())return false;}
+  else if(mode){
+   const editing=local.features.find(f=>f.id===editingFeatureId);
+   const pending=editing?(title.value!==editing.title||note.value!==editing.note||color.value!==editing.color||Number(opacity.value)!==(editing.opacity??.18)):!!(draft.length||currentBrush?.points.length||FEATURE_TYPES.includes(mode)&&(title.value||note.value));
+   if(pending&&!window.confirm('Ukončit rozpracovaný objekt bez uložení dosud neuložených změn?'))return false;
+   clearMode();
   }
-  function atlasRouteDistancesKm(mapId, points) {
-    if (!Array.isArray(points)) throw new Error("Atlas: points must be an array");
-    const segments = points.slice(1).map((p, i) => atlasDistanceKm(mapId, points[i], p));
-    return { segments, totalKm: segments.reduce((total, segment) => total + segment, 0) };
+  return true;
+ };
+ const locateFeature=id=>{
+  if(!prepareFeatureHistory())return;
+  const f=local.features.find(item=>item.id===id);if(!f||!f.points.length)return;
+  onModeStart?.();hideHover();suppressHover=false;highlightId=f.id;
+  const points=singleAnchor(f.type)?f.points.slice(0,1):f.points;
+  const radius=f.type==='radius'?f.radiusKm*map.pixelsPerKm:0;
+  const minX=Math.min(...points.map(p=>p.x))-radius,maxX=Math.max(...points.map(p=>p.x))+radius;
+  const minY=Math.min(...points.map(p=>p.y))-radius,maxY=Math.max(...points.map(p=>p.y))+radius;
+  const center={x:(minX+maxX)/2,y:(minY+maxY)/2};
+  const fit=Math.min(Math.max(1,viewport.clientWidth-96)/Math.max(1,maxX-minX),Math.max(1,viewport.clientHeight-96)/Math.max(1,maxY-minY));
+  zoomTo(center,Math.min(Math.max(getCamera().zoom,1.07),fit));
+  const sp=screenPoint(objectPoint({...f,points})),rect=viewport.getBoundingClientRect();
+  selectedHit={kind:'feature',id:f.id,index:-1};showHover('feature',f.id,-1,rect.left+sp.x,rect.top+sp.y);
+  showStatus(`Mapový objekt: ${f.title||names[f.type]}.${local.layers[f.type]?'':' Skrytá vrstva: objekt je zobrazen dočasně.'}`);redrawList();paintSvg();
+ };
+ const deleteFeatureFromHistory=id=>{
+  const f=local.features.find(item=>item.id===id);if(!f)return;
+  if(!window.confirm(`Opravdu odstranit celý objekt „${f.title||names[f.type]}“ včetně všech jeho bodů?`))return;
+  if(!prepareFeatureHistory())return;
+  hideHover();if(commit(()=>{local.features=local.features.filter(item=>item.id!==id);},'Odstranění mapového objektu')){if(highlightId===id)highlightId=null;redrawList();paintSvg();}
+ };
+ const redrawFeatureHistory=()=>{
+  const container=$('[data-carto-feature-list]');container.replaceChildren();
+  $('[data-carto-feature-count]').textContent=String(local.features.length);
+  if(!local.features.length){const empty=document.createElement('p');empty.className='atlas-carto-hint';empty.textContent='Na této mapě zatím nejsou žádné uložené objekty.';container.append(empty);return;}
+  const counts={};
+  local.features.forEach(f=>{
+   const row=document.createElement('div');row.className='atlas-feature-history-row';row.dataset.cartoFeatureId=f.id;row.classList.toggle('is-selected',highlightId===f.id);
+   const typeLabel=f.type==='radius'?'Kružnice dosahu':names[f.type];
+   const objectTitle=f.title.trim();
+   // Number only unnamed objects, independently for each type.
+   const label=objectTitle?`${typeLabel} - ${objectTitle}`:`${typeLabel} ${counts[f.type]=(counts[f.type]||0)+1}`;
+   const locate=button(label,'locate-feature',f.id);locate.title='Zobrazit celý objekt na mapě';locate.addEventListener('click',()=>locateFeature(f.id));
+   const erase=button('Smazat','delete-feature',f.id);erase.title='Smazat celý objekt včetně všech bodů';erase.setAttribute('aria-label',`Smazat ${label}`);erase.addEventListener('click',()=>deleteFeatureFromHistory(f.id));
+   row.append(locate,erase);container.append(row);
+  });
+ };
+ const redrawList=()=>{
+  redrawFeatureHistory();
+  undoBtn.disabled=partyMode()?partyUndo.length===0:!snapshotAllowed(undo.at(-1));redoBtn.disabled=partyMode()?partyRedo.length===0:!snapshotAllowed(redo.at(-1),true);
+  const hasParty=!!partyMarker(),activeParty=partyMode(),pts=activeParty?partyDraft:local.partyHistory;
+  const partyList=$('[data-carto-party-list]');partyList.replaceChildren();
+  pts.forEach((p,i)=>{
+   const noteOpen=activeParty&&partyNoteId===p.id;
+   if(!p.note.trim()&&!noteOpen)return;
+   const row=document.createElement('div');row.className='atlas-party-point-row';row.dataset.partyPointId=p.id;row.classList.toggle('is-selected',activeParty&&partySelected===i);
+   const pointButton=document.createElement('button');pointButton.type='button';pointButton.textContent=`Bod ${i+1}${i===pts.length-1?' · družina':''}`;pointButton.title=activeParty?'Zobrazit bod na mapě':'Zobrazit a upravit bod na mapě';
+   pointButton.addEventListener('click',()=>{
+    centerAt(p);
+    if(activeParty){openPartyNote(i);}
+    else{const sp=screenPoint(p),r=viewport.getBoundingClientRect();selectedHit={kind:'history',id:undefined,index:i};hovered=null;suppressHover=false;showHover('history',undefined,i,r.left+sp.x,r.top+sp.y);paintSvg();}
+   });
+   const controls=document.createElement('div');controls.className='atlas-party-point-actions';controls.append(pointButton);
+   const erase=document.createElement('button');erase.type='button';erase.textContent='Smazat text';erase.dataset.partyNoteDelete=p.id;erase.title='Smazat pouze poznámku, nikoli bod trasy';erase.setAttribute('aria-label',`Smazat text bodu ${i+1}`);
+   erase.addEventListener('click',()=>removePartyNote(p.id));controls.append(erase);row.append(controls);
+   if(noteOpen){
+    const input=document.createElement('textarea');input.rows=2;input.maxLength=500;input.placeholder='Poznámka k bodu';input.value=p.note;input.setAttribute('aria-label',`Poznámka k bodu ${i+1}`);let recorded=false;
+    input.addEventListener('focus',()=>{recorded=false;partySelected=i;paintSvg();});
+    input.addEventListener('input',()=>{if(!recorded){partyUndo.push(structuredClone(partyDraft));partyRedo=[];recorded=true;}partyDraft[i].note=safeText(input.value,500);undoBtn.disabled=false;redoBtn.disabled=true;previewParty();});
+    row.append(input);
+   }else if(p.note.trim()){const text=document.createElement('small');text.textContent=p.note;row.append(text);}
+   partyList.append(row);
+  });
+  $('[data-carto-party-hint]').textContent=!canMoveParty()?(activeParty?'Upravte poznámku bodu vpravo. Esc uloží změny. Poloha družiny a trasa jsou beze změny.':'Kliknutím na bod a tužku otevřete jeho poznámku.'):activeParty?`Přetahujte starší body, křížkem zkrátíte trasu včetně všech následujících bodů.${partyAppendDrag?' Přetažením družiny přidáte další bod.':' Tužka umožňuje přesun existujících bodů.'}${partyExtend?' Kliknutím do mapy přidáte další bod.':''} Kliknutím na tečku otevřete její poznámku vpravo. Esc uloží změny.`:hasParty?'Zobrazují se pouze body s poznámkou. Body upravíte tužkou na mapě; přetažením ikonky družiny přidáte nový bod.':'Nejdříve vytvořte značku Pozice družiny.';
+  const editing=editingFeatureId?local.features.find(f=>f.id===editingFeatureId):null;
+  const kind=editing?.type||mode;
+  const fields=$('[data-carto-fields]');fields.hidden=!FEATURE_TYPES.includes(kind);
+  fields.querySelectorAll('[data-carto-for]').forEach(el=>{el.hidden=!el.dataset.cartoFor.split(' ').includes(kind);});
+  const saveMeta=$('[data-carto-save-meta]');saveMeta.hidden=!editing;saveMeta.disabled=!editing;
+  const deleteRoute=$('[data-carto-delete-route]');deleteRoute.hidden=!(editing?.type==='route');deleteRoute.disabled=!(editing?.type==='route');
+  const finish=$('[data-carto-finish]');finish.hidden=!(['route','area'].includes(mode));finish.disabled=!(draft.length>=(mode==='area'?3:2));
+  const pointUndo=$('[data-carto-point-undo]');pointUndo.hidden=!(['route','area'].includes(mode));pointUndo.disabled=!draft.length;
+  const hint=$('[data-carto-hint]');
+  hint.textContent=editing?(editing.type==='text'?'Text má jediný kotevní bod. Přetáhněte jej pro změnu polohy; kliknutím do mapy další body nevznikají. Změnu textu uložte tlačítkem. Esc ukončí úpravy.':editing.type==='radius'?'Kružnice má jediný střed. Přetáhněte střed nebo modrý úchyt poloměru. Klikáním nevznikají další body. Změnu popisu uložte tlačítkem. Esc ukončí úpravy.':editing.type==='route'?(routeExtendEndpoint!==null?`Prodlužování trasy: dalším kliknutím do mapy přidáte nový bod ${routeExtendEndpoint==='start'?'na začátek':'na konec'}. Body lze i přetahovat; Esc zachová uložené změny.`:'Body trasy lze pouze přemisťovat tažením. Nový úsek připojíte tužkou na prvním nebo posledním bodu. Kliknutí do prázdné mapy zde nový bod nevytvoří.'):'Vybraný objekt: tažením změňte polohu jeho bodů, kliknutím na mapu můžete přidat další bod. Změnu popisu uložte tlačítkem. Esc ukončí úpravy.'):mode==='radius'?'Stiskněte na mapě střed kružnice, táhněte k okraji a pusťte. Velikost i vzdálenost kruhu jsou vidět během tažení.':mode==='route'||mode==='area'?'Klikáním označte body. Nakonec stiskněte „Dokončit objekt“.':mode==='draw'||mode==='arrow'?'Držte tlačítko myši, nakreslete objekt a pusťte.':'Vyberte typ objektu. Jeho poznámku můžete kdykoliv upravit tužkou přímo na mapě.';
+  $('[data-carto-fog-toggle]').textContent=local.fog.enabled?'Vypnout mlhu (GM)':'Zapnout mlhu (GM)';
+  area.querySelectorAll('[data-carto-fog-brush]').forEach(btn=>btn.setAttribute('aria-pressed',String(mode===btn.dataset.cartoFogBrush)));
+  if(layerArea){layerArea.replaceChildren();for(const key of VISIBLE_LAYER_TOGGLES){
+   const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=local.layers[key];input.dataset.cartoLayer=key;
+   label.append(input,document.createTextNode(' '+({route:'Trasy',area:'Oblasti',radius:'Kružnice dosahu',draw:'Volné kreslení',arrow:'Šipky',text:'Texty',markers:'Vlastní značky',partyHistory:'Historie družiny',fog:'Mlha války'}[key])));layerArea.appendChild(label);
+  }}
+ };
+ const previewParty=()=>onPartyPreview?.(partyMode()&&canMoveParty()?partyDraft.at(-1):null);
+ const redraw=()=>{paintSvg();previewParty();paintFog();redrawList();onLayersChange?.();};
+ const clearMode=()=>{partyDraft=[];partyBefore=[];partyUndo=[];partyRedo=[];partySelected=-1;partyGesture=null;partyExtend=false;partyAppendDrag=false;partyNoteId=null;partyNotesOnly=false;mode='';routeExtendEndpoint=null;draft=[];draftRadiusKm=0;painting=false;currentBrush=null;editingFeatureId=null;highlightId=null;editVertex=null;editOriginal=null;editStartClient=null;modeField.value='';viewport.classList.remove('is-cartographing');hideHover();refreshBrushCursor(null,null);redraw();};
+ const enableLinkedTarget=stroke=>{
+  if(map.id==='overview'){
+   for(const id of ATLAS_DETAIL_IDS)if(intersectsSector(stroke,id))snapshot.maps[id].fog.enabled=true;
+   return;
   }
-  var sectorButtons = () => ATLAS_SECTORS.map((sector) => {
-    const ready6 = !!sector.detailMap;
-    return `<button type="button" class="atlas-sector${ready6 ? " atlas-sector--has-detail" : ""}" data-atlas-sector="${sector.id}" aria-label="Sektor ${sector.id}${ready6 ? ", otev\u0159\xEDt detailn\xED mapu" : " \u2013 detailn\xED mapa zat\xEDm nep\u0159ipojena"}" title="${ready6 ? "Otev\u0159\xEDt detailn\xED mapu K5" : "Sektor " + sector.id + " \xB7 detailn\xED mapa bude p\u0159id\xE1na pozd\u011Bji"}" tabindex="0"></button>`;
-  }).join("");
-  function atlasView() {
-    const map = MAPS[currentMapId] || OVERVIEW;
-    const overview = map.id === "overview";
-    const margin = map.margin;
-    const stageW = map.width + margin, stageH = map.height + margin;
-    const axes = overview ? `<div class="atlas-letters" aria-hidden="true" style="left:${margin}px;width:${map.width}px">${LETTERS.map((letter) => `<span>${letter}</span>`).join("")}</div><div class="atlas-numbers" aria-hidden="true" style="top:${margin}px;height:${map.height}px">${ROWS.map((num5) => `<span>${num5}</span>`).join("")}</div>` : "";
-    const grid = overview ? `<div class="atlas-sector-grid" aria-label="M\u0159\xED\u017Eka 16 sektor\u016F; K5 otev\xEDr\xE1 detailn\xED mapu">${sectorButtons()}</div>` : "";
-    const hint = overview ? "Kliknut\xEDm na K5 otev\u0159ete podrobnou mapu. Ostatn\xED sektory zat\xEDm pouze ozna\u010D\xEDte." : "Vektorov\xE9 PDF K5 \xB7 p\u0159i zm\u011Bn\u011B p\u0159ibl\xED\u017Een\xED se znovu ost\u0159e vykresl\xED viditeln\xE1 oblast. Zp\u011Bt vrac\xED hlavn\xED mapu.";
-    return `<section class="atlas-workspace${overview ? " atlas-workspace--overview" : " atlas-workspace--detail"}" data-atlas-map="${map.id}" aria-label="Atlas H\xE2rnu: ${overview ? "p\u0159ehled sektor\u016F I4\u2013L7" : "detail K5"}">
-  <header class="atlas-header"><div><p class="atlas-eyebrow">H\xC2RNWORLD \xB7 KARTOGRAFICK\xC1 KNIHOVNA</p><h1>${map.title}</h1><p>${map.subtitle}</p></div>
-  ${overview ? "" : '<button type="button" class="atlas-back" data-atlas-back>\u2190 Zp\u011Bt na hlavn\xED mapu</button>'}
+  const other=snapshot.maps.overview.fog;
+  if(other.baseDetailSectors){if(!other.baseDetailSectors.includes(map.id))other.baseDetailSectors.push(map.id);}
+  else if(!other.enabled&&!other.strokes.length)other.baseDetailSectors=[map.id];
+  other.enabled=true;
+ };
+ const appendLinkedFog=stroke=>{
+  const linked={...stroke,syncOrder:nextFogOrder(snapshot)};
+  enableLinkedTarget(linked);local.fog.enabled=true;local.fog.strokes.push(linked);
+ };
+ const setMode=value=>{if(partyMode()&&!finishParty()){modeField.value='';return;}if(value)onModeStart?.();if(FEATURE_TYPES.includes(value)){title.value='';note.value='';}mode=value;routeExtendEndpoint=null;draft=[];draftRadiusKm=0;painting=false;currentBrush=null;hideHover();editingFeatureId=null;highlightId=null;modeField.value=mode.startsWith('fog-')?'':value;viewport.classList.toggle('is-cartographing',!!mode);if(mode.startsWith('fog-')&&!local.fog.enabled){commit(()=>{local.fog.enabled=true;},'Zakrytí mapy');}refreshBrushCursor(null,null);redraw();};
+ const partyChange=next=>{
+  if(JSON.stringify(next)===JSON.stringify(partyDraft))return;
+  partyUndo.push(structuredClone(partyDraft));partyRedo=[];partyDraft=next;partySelected=partyDraft.findIndex(p=>p.id===partyNoteId);if(partySelected<0)partyNoteId=null;hideHover();redraw();
+ };
+ const partyStep=(from,to)=>{if(!from.length)return;to.push(structuredClone(partyDraft));partyDraft=from.pop();partySelected=-1;if(!partyDraft.some(p=>p.id===partyNoteId))partyNoteId=null;hideHover();redraw();};
+ // Notes are independent of the path geometry. A saved note can be erased
+ // directly; in an existing history edit it participates in its undo/Esc flow.
+ const removePartyNote=id=>{
+  if(partyMode()){
+   const index=partyDraft.findIndex(p=>p.id===id);if(index<0)return;
+   if(partyNoteId===id){partyNoteId=null;partySelected=-1;}
+   if(!partyDraft[index].note){hideHover();redraw();return;}
+   partyChange(partyDraft.map(p=>p.id===id?{...p,note:''}:p));return;
+  }
+  const point=local.partyHistory.find(p=>p.id===id);if(!point?.note)return;
+  hideHover();commit(()=>{point.note='';},'Poznámka družiny');
+ };
+ const removePartyPoint=i=>{if(!canMoveParty())return;if(partyDraft.length<=1){showStatus('Výchozí bod družiny musí zůstat zachován.');return;}if(!Number.isInteger(i)||i<0||i>=partyDraft.length)return;partyExtend=true;partyAppendDrag=true;partyChange(partyDraft.slice(0,Math.max(1,i)));};
+ const finishParty=()=>{if(!partyMode())return true;
+  if(partyNotesOnly||!isGM()){
+   const notes=new Map(partyDraft.map(p=>[p.id,p.note]));const next=local.partyHistory.map(p=>({...p,note:notes.get(p.id)??p.note}));
+   if(JSON.stringify(next)!==JSON.stringify(local.partyHistory)&&!commit(()=>{local.partyHistory=next;},'Poznámka družiny')){showStatus('Atlas: zápis poznámky se nezdařil. Esc zkusí uložení znovu.');return false;}
+   clearMode();return true;
+  }
+  if((JSON.stringify(partyDraft)!==JSON.stringify(partyBefore)||partyDraft.at(-1)?.x!==partyMarker()?.x||partyDraft.at(-1)?.y!==partyMarker()?.y)&&!savePartyPoints(partyDraft,'Historie družiny')){showStatus('Atlas: zápis historie se nezdařil. Úpravy zůstávají rozpracované; Esc zkusí uložení znovu.');return false;}clearMode();return true;};
+ const openPartyNote=i=>{
+  if(!partyMode()&&!startParty(false,null,i))return;
+  const p=partyDraft[i];if(!p)return;
+  partyNoteId=p.id;partySelected=i;$('[data-carto-party-section]').open=true;redraw();
+  const field=[...$('[data-carto-party-list]').querySelectorAll('[data-party-point-id]')].find(row=>row.dataset.partyPointId===p.id)?.querySelector('textarea');
+  field?.focus({preventScroll:true});field?.scrollIntoView({block:'nearest',inline:'nearest'});
+ };
+ const appendParty=pt=>{
+  if(!canMoveParty())return;
+  if(partyDraft.length>=1000){showStatus('Atlas: dosažen limit 1000 bodů historie družiny.');return;}
+  const p=partyPoint(pt),last=partyDraft.at(-1);if(last&&last.x===p.x&&last.y===p.y)return;
+  partyChange([...partyDraft,newPartyPoint(p)]);
+ };
+ const startParty=(extend=true,point=null,index=-1)=>{
+  const pin=partyMarker();if(!pin||point&&!isGM())return false;
+  if(!isGM()){extend=false;point=null;if(!local.partyHistory.length)return false;}
+  if(partyMode()){partyExtend=extend;partyAppendDrag=!!point;if(point)appendParty(point);else redraw();return true;}
+  clearMode();onModeStart?.();mode='party-edit';partyNotesOnly=!isGM();partyExtend=extend;partyAppendDrag=!!point;
+  partyDraft=structuredClone(local.partyHistory);
+  // Existing history is authoritative while editing. Never append a hidden
+  // legacy marker position: deleting the endpoint must expose the preceding point.
+  if(!partyDraft.length)partyDraft.push(newPartyPoint(pin));
+  partyBefore=structuredClone(partyDraft);partySelected=index;
+  $('[data-carto-party-section]').open=true;viewport.classList.add('is-cartographing');
+  if(point)appendParty(point);else redraw();
+  showStatus(canMoveParty()?'Historie družiny: body lze přetahovat, křížkem odstranit; Esc uloží změny.':'Historie družiny: upravte poznámku; Esc uloží změny.');return true;
+ };
+ modeField.addEventListener('change',()=>setMode(modeField.value));
+ const featureFromDraft=()=>({id:makeId(),type:mode,title:safeText(title.value,120),note:safeText(note.value,1500),date:'',color:color.value,opacity:Number(opacity.value),points:structuredClone(singleAnchor(mode)?draft.slice(0,1):draft),...(mode==='radius'?{radiusKm:draftRadiusKm}:{})});
+ const finishFeature=()=>{
+  if(!draft.length)return;
+  if(['route','area','draw','arrow'].includes(mode)&&draft.length<(mode==='area'?3:2))return;
+  if(mode==='radius'&&draftRadiusKm<.01)return;
+  if(local.features.length>=MAX_ITEMS){showStatus('Atlas: dosažen limit mapových objektů.');return;}
+  const obj=featureFromDraft();
+  if(commit(()=>{local.features.push(obj);},'Mapový objekt')){
+   // Keep the newly placed label's metadata editor visible, but never keep
+   // the placement tool armed. Choosing Text again starts a fresh object.
+   if(obj.type==='text')openFeatureEditor(obj);else clearMode();
+  }
+ };
+ const addPoint=pt=>{
+  if(!mode||!pt)return false;
+  if(partyMode()){if(canMoveParty()&&partyExtend)appendParty(pt);return true;}
+  if(mode==='edit-points'){
+   const f=local.features.find(x=>x.id===editingFeatureId);if(!f||singleAnchor(f.type)||f.points.length>=MAX_POINTS)return true;
+   const pts=structuredClone(f.points);
+   let insert=pts.length;
+   // A saved route is extendable ONLY from one of its two endpoints.
+   // Editing a middle vertex (or the line itself) must never add a branch
+   // or insert an extra node by clicking on an empty part of the map.
+   if(f.type==='route'){
+    if(routeExtendEndpoint===null)return true;
+    insert=routeExtendEndpoint==='start'?0:pts.length;
+   }else{
+    // Non-route polygons retain their existing closest-segment insertion.
+    let best=Infinity;
+    for(let i=0;i<pts.length-(f.type==='area'?0:1);i++){
+     const a=pts[i],b=pts[(i+1)%pts.length],dx=b.x-a.x,dy=b.y-a.y;
+     const t=Math.max(0,Math.min(1,((pt.x-a.x)*dx+(pt.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+     const d=Math.hypot(pt.x-a.x-dx*t,pt.y-a.y-dy*t);if(d<best){best=d;insert=i+1;}
+    }
+   }
+   pts.splice(insert,0,pt);
+   const id=f.id;
+   const ok=commit(()=>{f.points=pts;},f.type==='route'?'Prodloužení trasy':'Nový vrchol');
+   // Always restore the draft from the authoritative snapshot, including on
+   // failed cloud writes, which may replace the feature object on rollback.
+   draft=structuredClone(local.features.find(item=>item.id===id)?.points||[]);
+   if(ok)hideHover();redraw();return true;
+  }
+  if(['fog-reveal','fog-cover'].includes(mode)){
+   if(!currentBrush){if(local.fog.strokes.length>=MAX_FOG){showStatus('Atlas: limit štětcových tahů.');return true;}currentBrush={action:mode==='fog-reveal'?'reveal':'cover',radiusKm:getFogRadius(),points:[]};}
+   const prev=currentBrush.points.at(-1),step=currentBrush.radiusKm*map.pixelsPerKm*.45;
+   if(prev&&Math.hypot(pt.x-prev.x,pt.y-prev.y)<step)return true;
+   if(prev){const count=Math.min(30,Math.floor(Math.hypot(pt.x-prev.x,pt.y-prev.y)/Math.max(2,step)));for(let i=1;i<count;i++)currentBrush.points.push({x:prev.x+(pt.x-prev.x)*i/count,y:prev.y+(pt.y-prev.y)*i/count});}
+   currentBrush.points.push(pt);if(currentBrush.points.length>MAX_POINTS)currentBrush.points.splice(0,currentBrush.points.length-MAX_POINTS);paintFog();return true;
+  }
+  if(mode==='radius'){if(!draft.length){draft=[pt];draftRadiusKm=0;}else{draftRadiusKm=distance(draft[0],pt,map);finishFeature();}paintSvg();return true;}
+  if(mode==='text'){draft=[pt];finishFeature();return true;}
+  if(draft.length<MAX_POINTS){draft.push(pt);paintSvg();redrawList();}return true;
+ };
+ const pointerStart=(e)=>{
+  if(!mode||e.button!==0)return false;
+  const pt=inMap(e.clientX,e.clientY);if(!pt)return false;
+  if(partyMode()){
+   const rect=viewport.getBoundingClientRect();let nearest=-1,d=Infinity;
+   partyDraft.forEach((p,i)=>{const v=screenPoint(p),dd=Math.hypot(v.x-e.clientX+rect.left,v.y-e.clientY+rect.top);if(dd<=d){d=dd;nearest=i;}});
+   const hit=e.target.closest?.('[data-carto-hit="history"]');
+   if(hit){nearest=Number(hit.dataset.cartoIndex);d=0;}
+   if(d>19)return false; // Empty space belongs to the viewer's pan gesture.
+   // A drag at the current endpoint in movement mode appends ONE point per gesture.
+   // A pencil edit, or dragging an earlier vertex, still relocates an existing point.
+   partyGesture={index:nearest,append:partyAppendDrag&&nearest===partyDraft.length-1,pointId:makeId(),before:structuredClone(partyDraft),x:e.clientX,y:e.clientY,moved:false};painting=true;hideHover();
+   return true;
+  }
+  if(mode==='edit-points'){
+   const f=local.features.find(x=>x.id===editingFeatureId);if(!f)return true;
+   const points=singleAnchor(f.type)?(draft.length?draft:f.points).slice(0,1):draft.length?draft:f.points;
+   let nearest=-1,dist=Infinity;
+   points.forEach((p,i)=>{const v=screenPoint(p),d=Math.hypot(v.x-(e.clientX-viewport.getBoundingClientRect().left),v.y-(e.clientY-viewport.getBoundingClientRect().top));if(d<dist){dist=d;nearest=i;}});
+   if(f.type==='radius'){
+    const center=screenPoint(points[0]),handleX=center.x+draftRadiusKm*map.pixelsPerKm*getCamera().zoom;
+    const pointerX=e.clientX-viewport.getBoundingClientRect().left,pointerY=e.clientY-viewport.getBoundingClientRect().top;
+    if(Math.hypot(handleX-pointerX,center.y-pointerY)<=22){editVertex='radius';editOriginal=f.radiusKm;painting=true;return true;}
+   }
+   if(dist<=19){
+    hideHover();editVertex=nearest;editOriginal=structuredClone(f.points);draft=structuredClone(singleAnchor(f.type)?f.points.slice(0,1):f.points);
+    editStartClient={x:e.clientX,y:e.clientY};painting=true;
+   }
+   return true;
+  }
+  if(mode==='radius'){if(!draft.length)draft=[pt];painting=true;draftRadiusKm=Math.max(0,distance(draft[0],pt,map));paintSvg();return true;}
+  if(!['draw','arrow','fog-reveal','fog-cover'].includes(mode))return true;
+  painting=true;
+  if(['draw','arrow'].includes(mode))draft=[pt];else{currentBrush=null;addPoint(pt);}
+  return true;
+ };
+ const pointerMove=e=>{
+  if(!painting)return false;
+  const pt=inMap(e.clientX,e.clientY);if(!pt)return true;
+  if(partyMode()&&partyGesture){
+   const g=partyGesture;if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<4)return true;
+   if(!canMoveParty()){g.blocked=true;return true;}
+   if(g.append&&g.before.length>=1000){g.blocked=true;showStatus('Atlas: dosažen limit 1000 bodů historie družiny.');return true;}
+   g.moved=true;partyDraft=structuredClone(g.before);
+   if(g.append){
+    const p=partyPoint(pt),last=g.before.at(-1);
+    if(p.x!==last.x||p.y!==last.y)partyDraft.push({id:g.pointId,...p,date:'',note:''});
+   }else Object.assign(partyDraft[g.index],partyPoint(pt));
+   paintSvg();previewParty();return true;
+  }
+  if(mode==='edit-points'&&editVertex!==null){
+   if(editStartClient&&Math.hypot(e.clientX-editStartClient.x,e.clientY-editStartClient.y)<4)return true;
+   editStartClient=null;
+   if(editVertex==='radius')draftRadiusKm=Math.max(.01,distance(draft[0],pt,map));else draft[editVertex]=pt;
+   paintSvg();return true;
+  }
+  if(mode==='radius'){draftRadiusKm=distance(draft[0],pt,map);paintSvg();return true;}
+  if(['draw','arrow'].includes(mode)){
+   if(draft.length<MAX_POINTS&&(draft.length===0||Math.hypot(draft.at(-1).x-pt.x,draft.at(-1).y-pt.y)>2/getCamera().zoom)){draft.push(pt);paintSvg();}
+  }else if(mode.startsWith('fog-'))addPoint(pt);
+  return true;
+ };
+ const pointerEnd=()=>{
+  if(!painting)return false;painting=false;
+  if(partyMode()&&partyGesture){
+   const g=partyGesture;partyGesture=null;
+   if(g.moved){const next=partyDraft;partyDraft=g.before;partyChange(next);}
+   else if(!g.blocked){openPartyNote(g.index);}
+   return true;
+  }
+  if(mode==='edit-points'&&editVertex!==null){
+   const f=local.features.find(x=>x.id===editingFeatureId),vertex=editVertex,start=editStartClient;
+   editVertex=null;editStartClient=null;
+   if(f&&start&&f.type==='route'&&Number.isInteger(vertex)){
+    // No movement: select one vertex and offer a small, anchored delete control.
+    selectedHit={kind:'vertex',id:f.id,index:vertex};
+    const pt=screenPoint(f.points[vertex]),rect=viewport.getBoundingClientRect();
+    showHover('vertex',f.id,vertex,rect.left+pt.x,rect.top+pt.y);
+    paintSvg();return true;
+   }
+   if(f&&vertex==='radius'&&Math.abs(f.radiusKm-draftRadiusKm)>.00001){const next=draftRadiusKm,id=f.id;commit(()=>{f.radiusKm=next;f.points=f.points.slice(0,1);},'Změna poloměru kružnice');const savedFeature=local.features.find(item=>item.id===id);if(savedFeature){draftRadiusKm=savedFeature.radiusKm;draft=structuredClone(savedFeature.points.slice(0,1));paintSvg();}}
+   else if(f&&vertex!=='radius'&&!(singleAnchor(f.type)&&start)&&JSON.stringify(f.points)!==JSON.stringify(draft)){const next=structuredClone(draft);commit(()=>{f.points=next;},'Přemístění vrcholu');}
+   return true;
+  }
+  if(mode==='radius'){if(draftRadiusKm>=.01)finishFeature();else{draft=[];draftRadiusKm=0;paintSvg();}return true;}
+  if(mode.startsWith('fog-')){
+   const brush=currentBrush;currentBrush=null;
+   if(brush?.points.length)commit(()=>appendLinkedFog(brush),'Tah mlhy');
+  }else if(['draw','arrow'].includes(mode))finishFeature();
+  return true;
+ };
+ $('[data-carto-finish]').addEventListener('click',finishFeature);
+ $('[data-carto-point-undo]').addEventListener('click',()=>{
+  if(mode==='edit-points'){
+   const f=local.features.find(x=>x.id===editingFeatureId),min=f?.type==='area'?3:2;
+   if(f&&f.points.length>min){commit(()=>{f.points.pop();},'Odebrání vrcholu');draft=structuredClone(f.points);}else return;
+  }else draft.pop();redraw();
+ });
+ $('[data-carto-save-meta]').addEventListener('click',()=>{
+  const f=local.features.find(x=>x.id===editingFeatureId);if(!f)return;
+  const newTitle=title.value.slice(0,120),newNote=note.value.slice(0,1500),newColor=COLORS.includes(color.value)?color.value:COLORS[0];
+  const newOpacity=Number(opacity.value);
+  if(commit(()=>{f.title=newTitle;f.note=newNote;f.color=newColor;f.opacity=newOpacity;if(singleAnchor(f.type))f.points=f.points.slice(0,1);},'Popis mapového objektu'))clearMode();
+ });
+ $('[data-carto-delete-route]').addEventListener('click',()=>{
+  const f=local.features.find(x=>x.id===editingFeatureId);
+  if(!f||f.type!=='route')return;
+  if(!window.confirm(`Opravdu odebrat celou trasu „${f.title||'Trasa'}“?`))return;
+  if(commit(()=>{local.features.splice(local.features.indexOf(f),1);},'Odstranění celé trasy'))clearMode();
+ });
+ undoBtn.addEventListener('click',()=>partyMode()?partyStep(partyUndo,partyRedo):applySnapshot(undo,redo));
+ redoBtn.addEventListener('click',()=>partyMode()?partyStep(partyRedo,partyUndo):applySnapshot(redo,undo,true));
+ layerArea?.addEventListener('change',e=>{const key=e.target.dataset.cartoLayer;if(LAYERS.includes(key)){commit(()=>{local.layers[key]=e.target.checked;},'Viditelnost vrstvy');paintSvg();paintFog();onLayersChange?.();}});
+ const savePartyMarkerChange=(before,after)=>{
+  if(!isGM())return false;
+  const old=before[map.id]?.find(p=>p.type==='party'),pin=after[map.id]?.find(p=>p.type==='party');
+  const next=structuredClone(snapshot),pts=next.maps[map.id].partyHistory;
+  if(!pin)next.maps[map.id].partyHistory=[];
+  else{
+   if(old&&!pts.length)pts.push(newPartyPoint(old));
+   if(pts.length>=1000){showStatus('Atlas: historie družiny je plná.');return false;}
+   pts.push(newPartyPoint(pin));
+  }
+  return commitBundle(after,next,'Pozice družiny',before);
+ };
+ $('[data-carto-fog-toggle]').addEventListener('click',()=>{if(mode.startsWith('fog-'))clearMode();commit(()=>{local.fog.enabled=!local.fog.enabled;},'Viditelnost mlhy');});
+ area.querySelectorAll('[data-carto-fog-brush]').forEach(btn=>btn.addEventListener('click',()=>{const next=mode===btn.dataset.cartoFogBrush?'':btn.dataset.cartoFogBrush;setMode(next);}));
+ fogRadius.addEventListener('input',()=>refreshBrushCursor(null,null));
+ const wholeFog=action=>{
+  if(mode.startsWith('fog-'))clearMode();
+  commit(()=>{
+   if(map.id==='overview'){
+    // The overview contains the entire detail; a confirmed whole-map reset
+    // supersedes every previous stroke on both maps.
+    for(const id of MAP_IDS){const f=snapshot.maps[id].fog;f.strokes=[];f.enabled=action==='cover';delete f.baseK5Only;delete f.baseDetailSectors;}
+    // Unlike the display toggle, a confirmed full reveal is an actual discovery.
+    // Record it explicitly so player masks can distinguish it from untouched maps.
+    if(action==='reveal')local.fog.strokes.push({action,radiusKm:1,points:[],wholeMap:true,syncOrder:1});
+   }else{
+    // Old detail strokes cannot affect the overview outside their sector. Compact them
+    // into a single later rectangle; retain all overview strokes.
+    const order=nextFogOrder(snapshot);local.fog.strokes=[];
+    const stroke={action,radiusKm:1,points:[],wholeMap:true,syncOrder:order};
+    enableLinkedTarget(stroke);local.fog.strokes.push(stroke);local.fog.enabled=action==='cover';
+   }
+  },'Zakrytí mapy');
+ };
+ $('[data-carto-fog-reset]').addEventListener('click',()=>{if(window.confirm(map.id==='overview'?'Znovu zakrýt celou hlavní mapu včetně všech detailů a odstranit předchozí odhalení?':`Znovu zakrýt celý sektor ${map.id} na obou mapách?`))wholeFog('cover');});
+ $('[data-carto-fog-clear]').addEventListener('click',()=>{if(window.confirm(map.id==='overview'?'Odstranit mlhu z hlavní mapy i všech detailů?':`Odstranit mlhu v sektoru ${map.id} na obou mapách?`))wholeFog('reveal');});
+ const openFeatureEditor=(f,argumentsVertex=null)=>{
+  if(!f)return;
+  if(partyMode()&&!finishParty())return;
+  clearMode();editingFeatureId=f.id;highlightId=f.id;mode='edit-points';draft=structuredClone(singleAnchor(f.type)?f.points.slice(0,1):f.points);draftRadiusKm=f.type==='radius'?f.radiusKm:0;
+  // Only the first and last route vertices may extend the route.
+  // A middle vertex opens movement-only edit mode (no click-to-insert).
+  routeExtendEndpoint=f.type==='route'&&Number.isInteger(argumentsVertex)
+   ?(argumentsVertex===0?'start':argumentsVertex===f.points.length-1?'end':null):null;
+  title.value=f.title;note.value=f.note;color.value=f.color;opacity.value=String(f.opacity??.18);
+  modeField.closest('details').open=true;viewport.classList.add('is-cartographing');
+  showStatus('Vybraný objekt: body upravíte přímo na mapě a poznámku vpravo. Esc ukončí úpravu.');
+  redraw();
+ };
+ const deleteHovered=()=>{
+  if(!hovered)return;
+  const h=hovered;
+  if(h.kind==='vertex'){
+   const f=local.features.find(item=>item.id===h.id);
+   // A route can be shortened by selecting one of its visible nodes directly,
+   // whether or not its detailed editor is currently open.
+   if(!f||f.type!=='route'||(mode&&!(mode==='edit-points'&&editingFeatureId===f.id)))return;
+   const index=h.index;
+   if(!Number.isInteger(index)||index<0||index>=f.points.length)return;
+   // Keep the chosen vertex and all preceding segments. At the last vertex,
+   // remove that terminal vertex/segment instead; never persist an invalid 1-point route.
+   const keep=index===f.points.length-1?index:index+1;
+   if(keep<2){showStatus('Trasa musí mít alespoň dva body. Pro odstranění celé trasy použijte tlačítko vpravo.');hideHover();paintSvg();return;}
+   if(keep>=f.points.length){hideHover();return;}
+   if(!window.confirm(`Opravdu zkrátit trasu „${f.title||'Trasa'}“ k vybranému bodu?`))return;
+   hideHover();const remaining=f.points.slice(0,keep);
+   commit(()=>{f.points=remaining;},'Zkrácení trasy');
+   const latest=local.features.find(item=>item.id===f.id);if(latest)draft=structuredClone(latest.points);
+   paintSvg();return;
+  }
+  if(h.kind==='feature'){
+   const f=local.features.find(f=>f.id===h.id);
+   if(!f||!window.confirm(`Opravdu odstranit ${names[f.type].toLowerCase()} „${f.title||names[f.type]}“ z mapy?`))return;
+   hideHover();
+   if(f)commit(()=>{local.features.splice(local.features.indexOf(f),1);if(highlightId===f.id)highlightId=null;if(editingFeatureId===f.id){editingFeatureId=null;clearMode();}},'Odstranění objektu');
+  }else if(h.kind==='history'){
+   if(!isGM())return;
+   const pts=local.partyHistory;
+   if(!Number.isInteger(h.index)||h.index<0||h.index>=pts.length||!partyMarker())return;
+   if(pts.length<=1){showStatus('Výchozí bod družiny musí zůstat zachován.');return;}
+   hideHover();if(startParty(false,null,h.index))removePartyPoint(h.index);
+  }
+ };
+ hoverDelete?.querySelector('[data-carto-hover-remove]')?.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();deleteHovered();});
+ hoverDelete?.querySelector('[data-carto-hover-edit]')?.addEventListener('click',e=>{
+  e.stopPropagation();e.preventDefault();
+  const selected=hovered?{...hovered}:null;
+  if(selected?.kind==='history'){hideHover();if(startParty(selected.index===local.partyHistory.length-1,null,selected.index))openPartyNote(selected.index);return;}
+  const f=local.features.find(item=>item.id===selected?.id);
+  if(f){hideHover();openFeatureEditor(f,selected?.kind==='vertex'?selected.index:null);
+   // Do not open the mobile soft keyboard when the user wants to extend a route.
+   if(selected?.kind!=='vertex')note.focus({preventScroll:true});}
+ });
+ hoverDelete?.addEventListener('pointerenter',()=>clearTimeout(hoverTimer));
+ hoverDelete?.addEventListener('pointerleave',()=>{hoverTimer=setTimeout(hideHover,600);});
+ hoverDelete?.addEventListener('pointerdown',e=>e.stopPropagation());
+ for(const overlay of [svg,partySvg]){
+ overlay.addEventListener('pointerover',e=>{
+  const hit=e.target.closest?.('[data-carto-hit]');if(!hit||(mode&&mode!=='edit-points'))return;
+  showHover(hit.dataset.cartoHit,hit.dataset.cartoId,Number(hit.dataset.cartoIndex??-1),e.clientX,e.clientY);
+ });
+ overlay.addEventListener('pointermove',e=>{
+  suppressHover=false; // A real new pointer movement can show a note again after Esc.
+  const hit=e.target.closest?.('[data-carto-hit]');if(!hit||(mode&&mode!=='edit-points'))return;
+  showHover(hit.dataset.cartoHit,hit.dataset.cartoId,Number(hit.dataset.cartoIndex??-1),e.clientX,e.clientY);
+ });
+ overlay.addEventListener('pointerout',e=>{
+  if(selectedHit||!e.target.closest?.('[data-carto-hit]'))return;
+  clearTimeout(hoverTimer);hoverTimer=setTimeout(hideHover,350);
+ });
+ overlay.addEventListener('pointerdown',e=>{
+  const hit=e.target.closest?.('[data-carto-hit]');if(!hit||(mode&&mode!=='edit-points'))return;
+  if(mode==='edit-points'&&hit.dataset.cartoHit==='vertex')return; // keep draggable vertices
+  e.preventDefault();e.stopPropagation();
+  const kind=hit.dataset.cartoHit,id=hit.dataset.cartoId,index=Number(hit.dataset.cartoIndex??-1);
+  suppressHover=false;
+  if(hitMatches(selectedHit,kind,id,index)){hideHover();}
+  else{selectedHit={kind,id,index};hovered=null;showHover(kind,id,index,e.clientX,e.clientY);}
+  paintSvg(); // The clicked party-history dot grows slightly until dismissed.
+ });
+ }
+ viewport.addEventListener('pointerdown',e=>{
+  if(selectedHit&&!e.target.closest?.('[data-carto-hit],[data-atlas-marker],.atlas-carto-hover-delete')){hideHover();paintSvg();}
+ },true);
+ const trackBrush=e=>{if(!mode.startsWith('fog-')||e.pointerType==='touch')return;refreshBrushCursor(e.clientX,e.clientY);};
+ viewport.addEventListener('pointermove',trackBrush);
+ viewport.addEventListener('pointerleave',()=>refreshBrushCursor(null,null));
+ redraw();
+ return {
+  get active(){return !!mode;},
+  get mode(){return mode;},
+  pointerStart,pointerMove,pointerEnd,
+  cancelGesture(){if(partyGesture){partyDraft=partyGesture.before;partyGesture=null;}painting=false;currentBrush=null;if(['draw','arrow','radius'].includes(mode)){draft=[];draftRadiusKm=0;}redraw();},
+  handleClick(clientX,clientY){return !!mode&&addPoint(inMap(clientX,clientY));},
+  repaint(){paintSvg();paintFog();refreshBrushCursor(null,null);},
+  stop(){if(partyMode())return finishParty();clearMode();return true;},
+  escape(){
+   let handled=false;
+   if(partyMode()){painting=false;partyGesture=null;finishParty();handled=true;}
+   else if(mode||painting||editingFeatureId){
+    painting=false;currentBrush=null;editVertex=null;clearMode();handled=true;
+   }
+   if(hovered||!hoverDelete.hidden||highlightId){suppressHover=true;highlightId=null;hideHover();clearTimeout(hoverTimer);paintSvg();redrawList();handled=true;}
+   if(fogSection.open){fogSection.open=false;resetFogTransparency();handled=true;}
+   return handled;
+  },
+  // Atlas markers are stored separately; layers hide them without touching the record.
+  markersVisible(){return local.layers.markers;},
+  startPartyMove(point){return startParty(true,point);},
+  selectPartyEndpoint(){
+   if(mode||!local.layers.partyHistory||!local.partyHistory.length)return false;
+   const index=local.partyHistory.length-1,p=partyMarker()||local.partyHistory[index],sp=screenPoint(p),r=viewport.getBoundingClientRect();
+   suppressHover=false;
+   if(hitMatches(selectedHit,'history',undefined,index)){hideHover();}
+   else{selectedHit={kind:'history',id:undefined,index};hovered=null;showHover('history',undefined,index,r.left+sp.x,r.top+sp.y);}
+   paintSvg();return true;
+  },
+  partyPreview(){return partyMode()&&canMoveParty()?partyDraft.at(-1):null;},
+  partyLastNote(){return (partyMode()?partyDraft:local.partyHistory).at(-1)?.note||'';},
+  savePartyMarkerChange,
+  refreshParty(){redrawList();},
+  recordMarkerChange(before,after){undo.push({kind:'markers',before:structuredClone(before),after:structuredClone(after)});if(undo.length>30)undo.shift();redo.length=0;redrawList();},
+  onLayerChange:()=>{onLayersChange?.();}
+ };
+}
+
+return {ATLAS_DETAIL_IDS,atlasProjectPoint,atlasSectorAt,atlasCartographyEmpty,validateAtlasCartography,normalizeAtlasCartography,atlasCartographyPanel,mountAtlasCartography};
+})();
+  const {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm,atlasView,mountAtlasView} = (()=>{
+/**
+ * Hârn Atlas v94.083 — custom markers persist in the existing private GitHub campaign snapshot.
+ * Overview: I4–L7 and 16 selectable sectors.
+ * Details: untouched user PDFs, rendered on demand using PDF.js.
+ * Measurement stays ephemeral. Markers share the existing guarded campaign JSON / GitHub Cloud pipeline.
+ */
+const OVERVIEW=Object.freeze({
+ id:'overview', width:2449,height:2363,margin:48,
+ image:'./assets/atlas/harn-I4-L7.webp',
+ key:'./assets/atlas/harn-map-key.webp',
+ title:'Atlas Hârnu',
+ subtitle:'Přehledová mapa I4–L7 · vyberte sektor, pro který je připravena detailní mapa',
+ legendTitle:'Legenda hlavní mapy',legendNote:'Originální vysvětlivky HârnWorld',
+ legendWidth:647,legendHeight:3254,
+ legendAlt:'Vysvětlivky původní mapy HârnWorld: krajiny, lesy, vody, hory, cesty a sídla',
+ scaleNote:'1 hex = 5 hârnických lig ≈ 20 km',
+ pixelsPerKm:300/2.54/20
+});
+const detailMap=(id)=>Object.freeze({
+ id, width:4172,height:4031,margin:0,
+ pdf:`./assets/atlas/${id.toLowerCase()}-detail-map.pdf`,
+ key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp`,
+ title:`Atlas Hârnica · ${id}`,
+ subtitle:`Detailní mapa sektoru ${id} · originální kresba a všechny místní názvy`,
+ legendTitle:`Legenda sektoru ${id}`,legendNote:'',
+ legendWidth:id==='K4'?880:814,legendHeight:id==='K4'?3001:2981,
+ legendAlt:`Legenda mapy ${id}: vegetace, sněhové oblasti, reliéf, brody, cesty, sídla, oblasti a grafické měřítko v ligách`,
+ scaleNote:'0–5 lig na původní mapě ≈ 0–20 km',
+ // The five-league bar measured from PDF vector text positions spans 141.28 pt.
+ // The K5 stage reproduces the same source PDF crop at 400/72 screen px per pt.
+ pixelsPerKm:141.28*(400/72)/20,
+ // Rect in the original PDF's ROTATED, landscape page coordinates (points).
+ pdfCrop:Object.freeze({x:340.3,y:31.1,w:750.8,h:725.4})
+});
+// PDF.js loads only when a detail is opened; no external JS is loaded on the overview.
+const PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';
+const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+const MAPS=Object.freeze({overview:OVERVIEW,...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailMap(id)]))});
+const detailList=[...ATLAS_DETAIL_IDS].sort().join(' a ');
+const LETTERS=Object.freeze(['I','J','K','L']);
+const ROWS=Object.freeze([4,5,6,7]);
+const ATLAS_SECTORS=Object.freeze(ROWS.flatMap(row=>LETTERS.map(column=>Object.freeze({
+ id:`${column}${row}`,column,row,detailMap:ATLAS_DETAIL_IDS.includes(`${column}${row}`)?`${column}${row}`:null
+}))));
+let currentMapId='overview';
+
+const rememberedByMap=Object.fromEntries(Object.keys(MAPS).map(id=>[id,{initialized:false}]));
+// Measurement is intentionally ephemeral and independent of campaign/game data.
+// Coordinates are in original map pixels, never viewport/screen pixels.
+const measurementsByMap=Object.fromEntries(Object.keys(MAPS).map(id=>[id,{active:false,points:[]}]));
+
+// Atlas markers are a separate top-level field in the EXISTING campaign JSON.
+// The persisted coordinates are source-map pixels; this data does not affect travel,
+// time, health, or any other rules module.
+const MARKER_TYPES=Object.freeze({party:{label:'Pozice družiny',symbol:'♟'},village:{label:'Vesnice',symbol:'⌂'},camp:{label:'Tábor',symbol:'⚑'},discovery:{label:'Nález',symbol:'✦'},danger:{label:'Nebezpečí',symbol:'!'},other:{label:'Jiné',symbol:'●'}});
+const markerDisplayName=item=>item.name||MARKER_TYPES[item.type]?.label||'Značka';
+const MARKER_EVENTS=Object.freeze({discovery:'Objeveno',visit:'Navštíveno',departure:'Opuštěno',other:'Poznámka'});
+const markersByMap=Object.fromEntries(Object.keys(MAPS).map(id=>[id,[]]));
+let markerStoreLoaded=false,markerSequence=0,markerPersistence=null,atlasPartySave=null,atlasMarkerChanged=null;
+const cleanMarker=(item,map)=>{
+ if(!item||typeof item!=='object'||typeof item.id!=='string'||item.id.length>90)return null;
+ if(!Number.isFinite(item.x)||!Number.isFinite(item.y)||item.x<0||item.y<0||item.x>=map.width||item.y>=map.height)return null;
+ const type=Object.hasOwn(MARKER_TYPES,item.type)?item.type:'other';
+ // Names and notes are optional for ALL types, including the party position.
+ const name=typeof item.name==='string'?item.name.trim().slice(0,90):'';
+ const description=typeof item.description==='string'?item.description.slice(0,1000):'';
+ const events=Array.isArray(item.events)?item.events.slice(0,80).map(e=>({id:String(e.id||'').slice(0,90),kind:Object.hasOwn(MARKER_EVENTS,e.kind)?e.kind:'other',date:typeof e.date==='string'?e.date.slice(0,80):'',note:typeof e.note==='string'?e.note.slice(0,500):''})):[];
+ return {id:item.id,x:item.x,y:item.y,name,description,type,events};
+};
+const atlasEmptyMarkers=()=>Object.fromEntries(Object.keys(MAPS).map(id=>[id,[]]));
+function parseMarkers(document){
+ const out=atlasEmptyMarkers();
+ for(const mapId of Object.keys(MAPS)){
+  const rows=document?.[mapId];
+  if(!Array.isArray(rows))continue;
+  const ids=new Set();let partySeen=false;
+  out[mapId]=rows.slice(0,250).map(row=>cleanMarker(row,MAPS[mapId])).filter(item=>{
+   if(!item||ids.has(item.id)||item.type==='party'&&partySeen)return false;
+   ids.add(item.id);if(item.type==='party')partySeen=true;return true;
+  });
+ }
+ return out;
+}
+// Validate rather than silently sanitize a received cloud snapshot. Old snapshots
+// without an Atlas field are valid and acquire it only on the next Atlas edit.
+function validateAtlasMarkers(document){
+ if(document===undefined)return true;
+ if(!document||typeof document!=='object'||Array.isArray(document))throw Error('Atlas: neplatná struktura značek.');
+ for(const [mapId,rows] of Object.entries(document)){
+  if(!Object.hasOwn(MAPS,mapId)||!Array.isArray(rows)||rows.length>250)throw Error('Atlas: neplatná mapa nebo počet značek.');
+  const ids=new Set();let partySeen=false;
+  for(const row of rows){
+   const marker=cleanMarker(row,MAPS[mapId]);
+   if(!marker||!Object.hasOwn(MARKER_TYPES,row.type)||ids.has(marker.id)||marker.type==='party'&&partySeen)
+    throw Error('Atlas: poškozená, duplicitní nebo neplatná značka na '+mapId+'.');
+   if(row.events!==undefined&&(!Array.isArray(row.events)||row.events.length>80||row.events.some(e=>!e||typeof e.id!=='string'||e.id.length>90||!Object.hasOwn(MARKER_EVENTS,e.kind)||typeof e.date!=='string'||e.date.length>80||typeof e.note!=='string'||e.note.length>500)||JSON.stringify(row.events)!==JSON.stringify(marker.events)))throw Error('Atlas: neplatné časové poznámky u značky.');
+   if(row.name!==marker.name||row.description!==marker.description||row.type!==marker.type)
+    throw Error('Atlas: nesouhlasí údaje značky na '+mapId+'.');
+   ids.add(marker.id);if(marker.type==='party')partySeen=true;
+  }
+ }
+ return true;
+}
+function replaceMarkersInPlace(document){
+ const next=parseMarkers(document);
+ for(const mapId of Object.keys(MAPS))markersByMap[mapId].splice(0,markersByMap[mapId].length,...next[mapId]);
+}
+let lastCommittedMarkers=atlasEmptyMarkers();
+function loadAtlasMarkers(){
+ // Reload from the authoritative shared campaign whenever a view remounts.
+ // A GitHub Cloud refresh may replace the campaign while the app is open.
+ const persisted=markerPersistence?.read?.();
+ const received=parseMarkers(persisted);
+ if(markerStoreLoaded&&JSON.stringify(received)===JSON.stringify(lastCommittedMarkers))return;
+ markerStoreLoaded=true;
+ replaceMarkersInPlace(persisted);
+ lastCommittedMarkers=received;
+}
+function saveAtlasMarkers(){
+ if(!markerPersistence?.write)return false;
+ const next=parseMarkers(markersByMap);
+ try{
+  const oldParty=lastCommittedMarkers[currentMapId]?.find(m=>m.type==='party');
+  const newParty=next[currentMapId]?.find(m=>m.type==='party');
+  const partyChanged=!!oldParty!==!!newParty||!!newParty&&(!oldParty||oldParty.x!==newParty.x||oldParty.y!==newParty.y);
+  if(partyChanged){
+   if(atlasPartySave?.(parseMarkers(lastCommittedMarkers),next))return true;
+   replaceMarkersInPlace(lastCommittedMarkers);return false;
+  }
+  const ok=markerPersistence.write(next)===true;
+  if(ok){
+   const previous=parseMarkers(lastCommittedMarkers);
+   lastCommittedMarkers=parseMarkers(next);
+   atlasMarkerChanged?.(previous,next);
+   return true;
+  }
+ }catch(err){console.error('Atlas cloud save:',err)}
+ // CAS, cloud lock, quota or validation refused: always revert visual markers.
+ replaceMarkersInPlace(lastCommittedMarkers);
+ return false;
+}
+const LEAGUE_KM=4; // 1 Hârnic league = 4 km, confirmed by both source map scales.
+const formatDistance=(km)=>new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:km<1?3:2}).format(km);
+const formatSegment=(km)=>km<1?`${new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:km<.1?1:0}).format(km*1000)} m`:`${formatDistance(km)} km`;
+const pointLabel=index=>{let i=index+1,out='';while(i){i--;out=String.fromCharCode(65+i%26)+out;i=Math.floor(i/26);}return out;};
+// Reusable physical-distance calculator in unscaled source-map coordinates.
+function atlasDistanceKm(mapId,a,b){
+ const map=MAPS[mapId];if(!map||!a||!b)throw new Error('Atlas: invalid map or points');
+ return Math.hypot(b.x-a.x,b.y-a.y)/map.pixelsPerKm;
+}
+// Returns each consecutive segment and their sum, INDEPENDENT of the viewport zoom.
+function atlasRouteDistancesKm(mapId,points){
+ if(!Array.isArray(points))throw new Error('Atlas: points must be an array');
+ const segments=points.slice(1).map((p,i)=>atlasDistanceKm(mapId,points[i],p));
+ return {segments,totalKm:segments.reduce((total,segment)=>total+segment,0)};
+}
+
+
+const sectorButtons=()=>ATLAS_SECTORS.map(sector=>{
+ const ready=!!sector.detailMap;
+ return `<button type="button" class="atlas-sector${ready?' atlas-sector--has-detail':''}" data-atlas-sector="${sector.id}" aria-label="Sektor ${sector.id}${ready?', otevřít detailní mapu':' – detailní mapa zatím nepřipojena'}" title="${ready?'Otevřít detailní mapu '+sector.id:'Sektor '+sector.id+' · detailní mapa bude přidána později'}" tabindex="0"></button>`;
+}).join('');
+
+function atlasView(){
+ const map=MAPS[currentMapId]||OVERVIEW;
+ const overview=map.id==='overview';
+ const margin=map.margin;
+ const stageW=map.width+margin,stageH=map.height+margin;
+ const axes=overview?`<div class="atlas-letters" aria-hidden="true" style="left:${margin}px;width:${map.width}px">${LETTERS.map(letter=>`<span>${letter}</span>`).join('')}</div><div class="atlas-numbers" aria-hidden="true" style="top:${margin}px;height:${map.height}px">${ROWS.map(num=>`<span>${num}</span>`).join('')}</div>`:'';
+ const grid=overview?`<div class="atlas-sector-grid" aria-label="Mřížka 16 sektorů; ${detailList} otevírají detailní mapy">${sectorButtons()}</div>`:'';
+ const hint=overview?`Kliknutím na ${detailList} otevřete podrobnou mapu. Ostatní sektory zatím pouze označíte.`:`Vektorové PDF ${map.id} · při změně přiblížení se znovu ostře vykreslí viditelná oblast. Zpět vrací hlavní mapu.`;
+ return `<section class="atlas-workspace${overview?' atlas-workspace--overview':' atlas-workspace--detail'}" data-atlas-map="${map.id}" aria-label="Atlas Hârnu: ${overview?'přehled sektorů I4–L7':'detail '+map.id}">
+  <header class="atlas-header"><div><p class="atlas-eyebrow">HÂRNWORLD · KARTOGRAFICKÁ KNIHOVNA</p><h1>${map.title}</h1><p>${map.subtitle}</p></div>
+  ${overview?'':'<button type="button" class="atlas-back" data-atlas-back>← Zpět na hlavní mapu</button>'}
   </header>
   <div class="atlas-body">
-   <aside class="atlas-legend" aria-label="${map.legendTitle}"><h2>${map.legendTitle}</h2>${map.legendNote ? `<p class="atlas-legend-note">${map.legendNote}</p>` : ""}
+   <aside class="atlas-legend" aria-label="${map.legendTitle}"><h2>${map.legendTitle}</h2>${map.legendNote?`<p class="atlas-legend-note">${map.legendNote}</p>`:''}
     <div class="atlas-legend-scroll"><img src="${map.key}" alt="${map.legendAlt}" width="${map.legendWidth}" height="${map.legendHeight}" draggable="false"></div>
-    <div class="atlas-legend-scale"><strong>Origin\xE1ln\xED m\u011B\u0159\xEDtko</strong><span>${map.scaleNote}</span></div>
+    <div class="atlas-legend-scale"><strong>Originální měřítko</strong><span>${map.scaleNote}</span></div>
    </aside>
    <div class="atlas-map-pane">
-    <div class="atlas-toolbar" role="toolbar" aria-label="Ovl\xE1d\xE1n\xED mapy">
-     <button type="button" data-atlas-control="minus" aria-label="Odd\xE1lit mapu" title="Odd\xE1lit">\u2212</button>
+    <div class="atlas-toolbar" role="toolbar" aria-label="Ovládání mapy">
+     <button type="button" data-atlas-control="minus" aria-label="Oddálit mapu" title="Oddálit">−</button>
      <output class="atlas-zoom-label" data-atlas-zoom aria-live="off">100 %</output>
-     <button type="button" data-atlas-control="plus" aria-label="P\u0159ibl\xED\u017Eit mapu" title="P\u0159ibl\xED\u017Eit">+</button>
-     <button type="button" data-atlas-control="fit" class="atlas-fit" title="Zobrazit celou mapu">Cel\xE1 mapa</button>
-     <button type="button" data-atlas-marker-party class="atlas-party-position" aria-pressed="false" title="Zobrazit nebo um\xEDstit pozici dru\u017Einy">Pozice dru\u017Einy</button>
+     <button type="button" data-atlas-control="plus" aria-label="Přiblížit mapu" title="Přiblížit">+</button>
+     <button type="button" data-atlas-control="fit" class="atlas-fit" title="Zobrazit celou mapu">Celá mapa</button>
+     <button type="button" data-atlas-marker-party class="atlas-party-position" aria-pressed="false" title="Zobrazit nebo umístit pozici družiny">Pozice družiny</button>
      <details class="atlas-toolbar-layers"><summary aria-label="Zobrazit vrstvy mapy">Vrstvy mapy</summary><div data-carto-layers class="atlas-carto-layers"></div></details>
-     <div class="atlas-toolbar-help">Kole\u010Dko my\u0161i nebo dva prsty: p\u0159ibl\xED\u017Een\xED \xB7 ta\u017Een\xED: posun</div>
+     <div class="atlas-toolbar-help">Kolečko myši nebo dva prsty: přiblížení · tažení: posun</div>
     </div>
-    <div class="atlas-viewport" data-atlas-viewport tabindex="0" role="region" aria-label="${overview ? "Mapa I4\u2013L7, K5 je klikac\xED sektor" : "Mapa K5"}, kole\u010Dko my\u0161i p\u0159ibli\u017Euje, ta\u017Een\xED posouv\xE1, kl\xE1vesy se \u0161ipkami posouvaj\xED">
+    <div class="atlas-viewport" data-atlas-viewport tabindex="0" role="region" aria-label="${overview?`Mapa I4–L7, ${detailList} jsou klikací sektory`:'Mapa '+map.id}, kolečko myši přibližuje, tažení posouvá, klávesy se šipkami posouvají">
      <div class="atlas-stage" data-atlas-stage style="width:${stageW}px;height:${stageH}px">
       ${axes}
       <div class="atlas-image-layer" style="left:${margin}px;top:${margin}px;width:${map.width}px;height:${map.height}px">
-       ${overview ? `<img src="${map.image}" data-atlas-image alt="P\u0159ehledov\xE1 mapa H\xE2rnu, sektory I4 a\u017E L7" width="${map.width}" height="${map.height}" draggable="false" decoding="async">` : `<div class="atlas-pdf-layer" data-atlas-pdf-layer aria-label="Vektorov\xE1 detailn\xED mapa K5 z PDF"><span class="atlas-pdf-loading" data-atlas-pdf-loading>Na\u010D\xEDt\xE1m vektorovou mapu K5\u2026</span></div>`}
+       ${overview?`<img src="${map.image}" data-atlas-image alt="Přehledová mapa Hârnu, sektory I4 až L7" width="${map.width}" height="${map.height}" draggable="false" decoding="async">`:`<div class="atlas-pdf-layer" data-atlas-pdf-layer aria-label="Vektorová detailní mapa ${map.id} z PDF"><span class="atlas-pdf-loading" data-atlas-pdf-loading>Načítám vektorovou mapu ${map.id}…</span></div>`}
        ${grid}
       </div>
      </div>
@@ -39818,1305 +39052,959 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       <g data-atlas-measure-segments></g>
       <g data-atlas-measure-markers></g>
      </svg>
-     <div class="atlas-custom-marker-overlay" data-atlas-custom-marker-overlay aria-label="Vlastn\xED zna\u010Dky na map\u011B"></div>
-     <svg class="atlas-cartography-overlay atlas-feature-overlay" data-atlas-carto-overlay aria-label="Mapov\xE9 objekty"></svg>
-     <svg class="atlas-cartography-overlay atlas-party-history-overlay" data-atlas-party-history-overlay aria-label="Body trasy dru\u017Einy"></svg>
+     <div class="atlas-custom-marker-overlay" data-atlas-custom-marker-overlay aria-label="Vlastní značky na mapě"></div>
+     <svg class="atlas-cartography-overlay atlas-feature-overlay" data-atlas-carto-overlay aria-label="Mapové objekty"></svg>
+     <svg class="atlas-cartography-overlay atlas-party-history-overlay" data-atlas-party-history-overlay aria-label="Body trasy družiny"></svg>
      <canvas class="atlas-fog-overlay" data-atlas-fog aria-hidden="true"></canvas>
-     <div class="atlas-carto-hover-delete" data-carto-hover-delete hidden><div class="atlas-carto-hover-tip" data-carto-hover-tip hidden></div><div class="atlas-carto-hover-actions"><button type="button" data-carto-hover-edit aria-label="Upravit pozn\xE1mku nebo body objektu" title="Upravit objekt">\u270E</button><button type="button" data-carto-hover-remove aria-label="Smazat objekt nebo navazuj\xEDc\xED trasu" title="Smazat">\xD7</button></div></div>
+     <div class="atlas-carto-hover-delete" data-carto-hover-delete hidden><div class="atlas-carto-hover-tip" data-carto-hover-tip hidden></div><div class="atlas-carto-hover-actions"><button type="button" data-carto-hover-edit aria-label="Upravit poznámku nebo body objektu" title="Upravit objekt">✎</button><button type="button" data-carto-hover-remove aria-label="Smazat objekt nebo navazující trasu" title="Smazat">×</button></div></div>
      <div class="atlas-fog-brush-cursor" data-carto-fog-cursor hidden aria-hidden="true"></div>
-     <div class="atlas-scale" aria-label="Grafick\xE9 m\u011B\u0159\xEDtko mapy"><div data-atlas-scale-line class="atlas-scale-line"></div><span data-atlas-scale-label>\u2248 20 km</span></div>
+     <div class="atlas-scale" aria-label="Grafické měřítko mapy"><div data-atlas-scale-line class="atlas-scale-line"></div><span data-atlas-scale-label>≈ 20 km</span></div>
     </div>
     <div class="atlas-status" role="status" aria-live="polite" data-atlas-status>${hint}</div>
    </div>
-   <aside class="atlas-tools" aria-label="N\xE1stroje mapy">
-    <div class="atlas-tools-head"><h2>\u270E Kartografick\xE9 n\xE1stroje</h2><div class="atlas-carto-top" role="group" aria-label="Historie \xFAprav kartografie"><button type="button" data-carto-undo disabled>Zp\u011Bt</button><button type="button" data-carto-redo disabled>Znovu</button></div></div>
-    <details class="atlas-tool-fold"><summary>\u219D M\u011B\u0159en\xED trasy</summary><section class="atlas-tool-card" aria-label="M\u011B\u0159en\xED vzd\xE1lenosti">
-     <button type="button" class="atlas-tool-action" data-atlas-measure-toggle aria-pressed="false">Zapnout m\u011B\u0159en\xED</button>
+   <aside class="atlas-tools" aria-label="Nástroje mapy">
+    <div class="atlas-tools-head"><h2>✎ Kartografické nástroje</h2><div class="atlas-carto-top" role="group" aria-label="Historie úprav kartografie"><button type="button" data-carto-undo disabled>Zpět</button><button type="button" data-carto-redo disabled>Znovu</button></div></div>
+    <details class="atlas-tool-fold"><summary>↝ Měření trasy</summary><section class="atlas-tool-card" aria-label="Měření vzdálenosti">
+     <button type="button" class="atlas-tool-action" data-atlas-measure-toggle aria-pressed="false">Zapnout měření</button>
      <div class="atlas-measure-instructions" data-atlas-measure-help role="status" aria-live="polite" hidden></div>
      <div class="atlas-measure-results" data-atlas-measure-result aria-live="polite" hidden>
-      <div class="atlas-measure-total-caption">Celkov\xE1 d\xE9lka trasy</div>
-      <div class="atlas-measure-distance" data-atlas-measure-km>\u2014</div>
-      <div class="atlas-measure-units"><span data-atlas-measure-m>\u2014</span><span data-atlas-measure-leagues>\u2014</span></div>
-      <div class="atlas-measure-segments-title" data-atlas-measure-count>\xDAseky trasy</div>
+      <div class="atlas-measure-total-caption">Celková délka trasy</div>
+      <div class="atlas-measure-distance" data-atlas-measure-km>—</div>
+      <div class="atlas-measure-units"><span data-atlas-measure-m>—</span><span data-atlas-measure-leagues>—</span></div>
+      <div class="atlas-measure-segments-title" data-atlas-measure-count>Úseky trasy</div>
       <ol class="atlas-measure-segments-list" data-atlas-measure-segment-list></ol>
      </div>
      <div class="atlas-measure-actions">
-      <button type="button" data-atlas-measure-undo disabled>Odebrat posledn\xED bod</button>
-      <button type="button" data-atlas-measure-reset disabled>Nov\xE9 m\u011B\u0159en\xED</button>
+      <button type="button" data-atlas-measure-undo disabled>Odebrat poslední bod</button>
+      <button type="button" data-atlas-measure-reset disabled>Nové měření</button>
      </div>
-     <p class="atlas-tool-footnote">1 h\xE2rnick\xE1 liga \u2248 4 km.</p>
+     <p class="atlas-tool-footnote">1 hârnická liga ≈ 4 km.</p>
     </section></details>
-    <details class="atlas-tool-fold" data-hmk-gm-only><summary>\u2316 Vlastn\xED zna\u010Dky</summary><section class="atlas-tool-card atlas-custom-section" aria-label="Vlastn\xED zna\u010Dky mapy">
+    <details class="atlas-tool-fold" data-hmk-gm-only><summary>⌖ Vlastní značky</summary><section class="atlas-tool-card atlas-custom-section" aria-label="Vlastní značky mapy">
      <div class="atlas-marker-placement-controls">
-      <button type="button" class="atlas-tool-action" data-atlas-marker-add aria-pressed="false">P\u0159idat zna\u010Dku</button>
+      <button type="button" class="atlas-tool-action" data-atlas-marker-add aria-pressed="false">Přidat značku</button>
      </div>
      <div class="atlas-marker-editor" data-atlas-marker-editor hidden>
       <form data-atlas-marker-form>
-       <h4 data-atlas-marker-form-title>Nov\xE1 zna\u010Dka</h4>
-       <label>Typ zna\u010Dky <select data-atlas-marker-type><option value="party">\u265F Pozice dru\u017Einy</option><option value="village">\u2302 Vesnice</option><option value="camp">\u2691 T\xE1bor</option><option value="discovery">\u2726 N\xE1lez</option><option value="danger">! Nebezpe\u010D\xED</option><option value="other">\u25CF Jin\xE9</option></select></label>
-       <label data-atlas-marker-name-wrap>N\xE1zev zna\u010Dky (voliteln\xE9) <input data-atlas-marker-name type="text" maxlength="90" autocomplete="off" placeholder="Nap\u0159. Opu\u0161t\u011Bn\xE1 vesnice"></label>
-       <label data-atlas-marker-description-wrap>Popisek <textarea data-atlas-marker-description maxlength="1000" rows="4" placeholder="Co dru\u017Eina na tomto m\xEDst\u011B objevila\u2026"></textarea></label>
-       <div class="atlas-marker-form-actions"><button type="submit">Ulo\u017Eit zna\u010Dku</button><button type="button" data-atlas-marker-cancel>Zru\u0161it</button></div>
+       <h4 data-atlas-marker-form-title>Nová značka</h4>
+       <label>Typ značky <select data-atlas-marker-type><option value="party">♟ Pozice družiny</option><option value="village">⌂ Vesnice</option><option value="camp">⚑ Tábor</option><option value="discovery">✦ Nález</option><option value="danger">! Nebezpečí</option><option value="other">● Jiné</option></select></label>
+       <label data-atlas-marker-name-wrap>Název značky (volitelné) <input data-atlas-marker-name type="text" maxlength="90" autocomplete="off" placeholder="Např. Opuštěná vesnice"></label>
+       <label data-atlas-marker-description-wrap>Popisek <textarea data-atlas-marker-description maxlength="1000" rows="4" placeholder="Co družina na tomto místě objevila…"></textarea></label>
+       <div class="atlas-marker-form-actions"><button type="submit">Uložit značku</button><button type="button" data-atlas-marker-cancel>Zrušit</button></div>
       </form>
      </div>
-     <details class="atlas-marker-index"><summary>Zna\u010Dky na t\xE9to map\u011B (<span data-atlas-marker-count>0</span>)</summary>
-      <div class="atlas-marker-list" data-atlas-marker-list aria-label="Seznam zna\u010Dek na aktu\xE1ln\xED map\u011B"></div>
+     <details class="atlas-marker-index"><summary>Značky na této mapě (<span data-atlas-marker-count>0</span>)</summary>
+      <div class="atlas-marker-list" data-atlas-marker-list aria-label="Seznam značek na aktuální mapě"></div>
      </details>
-     <p class="atlas-marker-save-note">Zna\u010Dky jsou sou\u010D\xE1st\xED spole\u010Dn\xE9ho JSON kampan\u011B. Pro \xFApravu nebo smaz\xE1n\xED p\u0159ejd\u011Bte p\u0159\xEDmo na zna\u010Dku na map\u011B.</p>
+     <p class="atlas-marker-save-note">Značky jsou součástí společného JSON kampaně. Pro úpravu nebo smazání přejděte přímo na značku na mapě.</p>
     </section></details>
     ${atlasCartographyPanel()}
    </aside>
   </div>
  </section>`;
-  }
-  function mountAtlasView(root2, persistence = null, partyTarget = null) {
-    if (persistence && typeof persistence.read === "function" && typeof persistence.write === "function") markerPersistence = persistence;
-    const workspace = root2.querySelector(".atlas-workspace");
-    const viewport = workspace?.querySelector("[data-atlas-viewport]");
-    if (!workspace || !viewport) return;
-    const mapId = workspace.dataset.atlasMap;
-    const map = MAPS[mapId] || OVERVIEW;
-    const overview = map.id === "overview";
-    const stage = workspace.querySelector("[data-atlas-stage]");
-    const zoomLabel = workspace.querySelector("[data-atlas-zoom]");
-    const scaleLine = workspace.querySelector("[data-atlas-scale-line]");
-    const scaleLabel = workspace.querySelector("[data-atlas-scale-label]");
-    const status2 = workspace.querySelector("[data-atlas-status]");
-    const overlay2 = workspace.querySelector("[data-atlas-measure-overlay]");
-    const measureToggle = workspace.querySelector("[data-atlas-measure-toggle]");
-    const measureReset = workspace.querySelector("[data-atlas-measure-reset]");
-    const measureUndo = workspace.querySelector("[data-atlas-measure-undo]");
-    const measureHelp = workspace.querySelector("[data-atlas-measure-help]");
-    const measureResult = workspace.querySelector("[data-atlas-measure-result]");
-    const measureKm = workspace.querySelector("[data-atlas-measure-km]");
-    const measureMeters = workspace.querySelector("[data-atlas-measure-m]");
-    const measureLeagues = workspace.querySelector("[data-atlas-measure-leagues]");
-    const measureCount = workspace.querySelector("[data-atlas-measure-count]");
-    const measureSegmentList = workspace.querySelector("[data-atlas-measure-segment-list]");
-    loadAtlasMarkers();
-    const measurement = measurementsByMap[map.id];
-    const mapMarkers = markersByMap[map.id];
-    const customMarkerOverlay = workspace.querySelector("[data-atlas-custom-marker-overlay]");
-    const markerAdd = workspace.querySelector("[data-atlas-marker-add]");
-    const markerParty = workspace.querySelector("[data-atlas-marker-party]");
-    const markerList = workspace.querySelector("[data-atlas-marker-list]");
-    const markerCount = workspace.querySelector("[data-atlas-marker-count]");
-    const markerEditor = workspace.querySelector("[data-atlas-marker-editor]");
-    const markerForm = workspace.querySelector("[data-atlas-marker-form]");
-    const markerFormTitle = workspace.querySelector("[data-atlas-marker-form-title]");
-    const markerName = workspace.querySelector("[data-atlas-marker-name]");
-    const markerType = workspace.querySelector("[data-atlas-marker-type]");
-    const markerDescription = workspace.querySelector("[data-atlas-marker-description]");
-    const markerNameWrap = workspace.querySelector("[data-atlas-marker-name-wrap]");
-    const markerDescriptionWrap = workspace.querySelector("[data-atlas-marker-description-wrap]");
-    let pendingMarkerEvents = [];
-    const markerNodes = /* @__PURE__ */ new Map(), markerButtons = /* @__PURE__ */ new Map();
-    let markerPlacement = false, markerPlacementType = "village", markerDraft = null, editingMarkerId = null, selectedMarkerId = null;
-    let markerDrag = null, suppressMarkerClick = null;
-    let atlasCarto = null, cartoPointer = null, restoringMarkerUndo = false;
-    const frameW = map.width + map.margin, frameH = map.height + map.margin;
-    const pdfLayer = workspace.querySelector("[data-atlas-pdf-layer]");
-    let pdfLoading = null, pdfRenderTask = null, pdfRenderTimer = null, pdfEpoch = 0, pdfDisposed = false;
-    const state = { ...rememberedByMap[map.id] };
-    let fitZoom = 1;
-    let drag = null;
-    let ignoreClick = false;
-    const activeTouches = /* @__PURE__ */ new Map();
-    let pinch = null;
-    const clamp = (v, min2, max) => Math.min(max, Math.max(min2, v));
-    const size = () => ({ w: viewport.clientWidth, h: viewport.clientHeight });
-    const bounds = () => {
-      const { w, h } = size(), ww = frameW * state.zoom, hh = frameH * state.zoom;
-      const limitX = ww <= w ? [(w - ww) / 2, (w - ww) / 2] : [w - ww, 0];
-      const limitY = hh <= h ? [(h - hh) / 2, (h - hh) / 2] : [h - hh, 0];
-      state.x = clamp(state.x, ...limitX);
-      state.y = clamp(state.y, ...limitY);
-    };
-    const remember = () => {
-      rememberedByMap[map.id] = { zoom: state.zoom, x: state.x, y: state.y, initialized: true };
-    };
-    const screenPoint = (p) => ({ x: state.x + (map.margin + p.x) * state.zoom, y: state.y + (map.margin + p.y) * state.zoom });
-    const inMap = (clientX, clientY) => {
-      const rect = viewport.getBoundingClientRect();
-      const x = (clientX - rect.left - state.x) / state.zoom - map.margin;
-      const y = (clientY - rect.top - state.y) / state.zoom - map.margin;
-      if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x >= map.width || y < 0 || y >= map.height) return null;
-      return { x, y };
-    };
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svgAdd = (parent, name6, attrs, caption) => {
-      const el = document.createElementNS(svgNS, name6);
-      for (const [key7, value2] of Object.entries(attrs)) el.setAttribute(key7, String(value2));
-      if (caption !== void 0) el.textContent = caption;
-      parent.appendChild(el);
-      return el;
-    };
-    const linePath = overlay2.querySelector("[data-atlas-measure-line]");
-    const outlinePath = overlay2.querySelector("[data-atlas-measure-outline]");
-    const segmentLayer = overlay2.querySelector("[data-atlas-measure-segments]");
-    const markerLayer = overlay2.querySelector("[data-atlas-measure-markers]");
-    const paintMeasurement = () => {
-      const pts = measurement.points;
-      const positions = pts.map(screenPoint);
-      const { segments, totalKm } = atlasRouteDistancesKm(map.id, pts);
-      viewport.classList.toggle("is-measuring", measurement.active);
-      measureToggle.setAttribute("aria-pressed", String(measurement.active));
-      measureToggle.textContent = measurement.active ? "Ukon\u010Dit m\u011B\u0159en\xED" : "Zapnout m\u011B\u0159en\xED";
-      measureReset.disabled = pts.length === 0;
-      measureUndo.disabled = pts.length === 0;
-      measureHelp.textContent = measurement.active ? pts.length === 0 ? "Kliknut\xEDm na mapu ozna\u010Dte bod A. Ta\u017Een\xEDm m\u016F\u017Eete mapu posouvat." : `Bod ${pointLabel(pts.length - 1)} je ozna\u010Den. Klikn\u011Bte na dal\u0161\xED m\xEDsto (${pointLabel(pts.length)}). Libovoln\xFD po\u010Det bod\u016F, ukon\u010Den\xED tla\u010D\xEDtkem naho\u0159e.` : "";
-      measureHelp.hidden = !measureHelp.textContent;
-      markerLayer.replaceChildren();
-      segmentLayer.replaceChildren();
-      if (pts.length >= 2) {
-        const path = positions.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ");
-        for (const el of [linePath, outlinePath]) {
-          el.setAttribute("d", path);
-          el.setAttribute("visibility", "visible");
-        }
-        segments.forEach((km, i) => {
-          const a = positions[i], b = positions[i + 1];
-          const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-          if (len < 1e-3) return;
-          const offset = 16 * (i % 2 === 0 ? -1 : 1);
-          const midX = (a.x + b.x) / 2 - dy / len * offset;
-          const midY = (a.y + b.y) / 2 + dx / len * offset;
-          const label4 = formatSegment(km), w = Math.max(47, label4.length * 7.1 + 16);
-          const group = svgAdd(segmentLayer, "g", { "class": "atlas-measure-segment-label", transform: `translate(${midX.toFixed(2)},${midY.toFixed(2)})` });
-          svgAdd(group, "rect", { x: -w / 2, y: -12, width: w, height: 24, rx: 5, ry: 5 });
-          svgAdd(group, "text", { "text-anchor": "middle", dy: "4.5" }, label4);
-        });
-        measureKm.textContent = `${formatDistance(totalKm)} km`;
-        measureMeters.textContent = `${Math.round(totalKm * 1e3).toLocaleString("cs-CZ")} m`;
-        measureLeagues.textContent = `${formatDistance(totalKm / LEAGUE_KM)} h\xE2rnick\xFDch lig`;
-        measureCount.textContent = `\xDAseky trasy (${segments.length})`;
-        measureSegmentList.replaceChildren();
-        segments.forEach((km, i) => {
-          const item6 = document.createElement("li");
-          const labels8 = document.createElement("span");
-          labels8.textContent = `${pointLabel(i)} \u2192 ${pointLabel(i + 1)}`;
-          const distance7 = document.createElement("strong");
-          distance7.textContent = formatSegment(km);
-          item6.append(labels8, distance7);
-          measureSegmentList.appendChild(item6);
-        });
-        measureResult.hidden = false;
-      } else {
-        linePath.setAttribute("visibility", "hidden");
-        outlinePath.setAttribute("visibility", "hidden");
-        measureResult.hidden = true;
-        measureSegmentList.replaceChildren();
-      }
-      positions.forEach((pos, i) => {
-        const label4 = pointLabel(i), r = Math.max(10, label4.length * 4 + 7);
-        const group = svgAdd(markerLayer, "g", { "class": "atlas-measure-point", transform: `translate(${pos.x.toFixed(2)},${pos.y.toFixed(2)})` });
-        svgAdd(group, "circle", { "class": "atlas-measure-marker-halo", r: r + 3 });
-        svgAdd(group, "circle", { "class": i === 0 ? "atlas-measure-marker-a" : "atlas-measure-marker-b", r });
-        svgAdd(group, "text", { "text-anchor": "middle", dy: "4.4" }, label4);
-      });
-    };
-    const recordPoint = (clientX, clientY) => {
-      if (!measurement.active) return false;
-      const pt4 = inMap(clientX, clientY);
-      if (!pt4) {
-        status2.textContent = "Bod mus\xED b\xFDt um\xEDst\u011Bn\xFD uvnit\u0159 mapy.";
-        return true;
-      }
-      measurement.points.push(pt4);
-      paintMeasurement();
-      if (measurement.points.length >= 2) {
-        const { totalKm } = atlasRouteDistancesKm(map.id, measurement.points);
-        status2.textContent = `Trasa m\xE1 ${measurement.points.length} bod\u016F a ${measurement.points.length - 1} \xFAsek\u016F: celkem ${formatDistance(totalKm)} km. Kliknut\xEDm p\u0159id\xE1te dal\u0161\xED bod.`;
-      } else status2.textContent = "Bod A je ozna\u010Den. Klikn\u011Bte na dal\u0161\xED m\xEDsto B.";
-      return true;
-    };
-    const markerScale = () => clamp(0.565 * Math.sqrt(state.zoom), 0.31, 1.05);
-    const refreshMarkerAdd = () => {
-      const partyActive = markerPlacement && markerPlacementType === "party";
-      const genericActive = markerPlacement && !partyActive;
-      markerAdd.textContent = genericActive ? "Zru\u0161it um\xEDst\u011Bn\xED" : "P\u0159idat zna\u010Dku";
-      markerParty.textContent = "Pozice dru\u017Einy";
-      markerParty.disabled = !mapMarkers.some((item6) => item6.type === "party") && !(overview && markersByMap.K5.some((item6) => item6.type === "party"));
-      markerParty.title = markerParty.disabled ? "Nejd\u0159\xEDve vytvo\u0159te zna\u010Dku typu Pozice dru\u017Einy p\u0159es P\u0159idat zna\u010Dku." : "Zobrazit pozici dru\u017Einy";
-      markerAdd.setAttribute("aria-pressed", String(genericActive));
-      markerParty.setAttribute("aria-pressed", String(partyActive));
-      viewport.classList.toggle("is-marking", markerPlacement);
-    };
-    const closeMarkerEditor = () => {
-      markerDraft = null;
-      editingMarkerId = null;
-      pendingMarkerEvents = [];
-      markerEditor.hidden = true;
-      markerForm.reset();
-      paintCustomMarkers();
-    };
-    const syncMarkerFormType = () => {
-      markerNameWrap.hidden = false;
-      markerDescriptionWrap.hidden = false;
-      markerName.required = false;
-      paintCustomMarkers();
-    };
-    markerType.addEventListener("change", syncMarkerFormType);
-    workspace.addEventListener("hmk-gm-mode-change", (event) => {
-      if (event.detail.active) return;
-      if (markerPlacement) {
-        markerPlacement = false;
-        refreshMarkerAdd();
-      }
-      if (markerDrag) {
-        const item6 = mapMarkers.find((p) => p.id === markerDrag.id);
-        if (item6?.type === "party") {
-          item6.x = markerDrag.x;
-          item6.y = markerDrag.y;
-          if (markerDrag.node.hasPointerCapture(markerDrag.pointerId)) markerDrag.node.releasePointerCapture(markerDrag.pointerId);
-          markerDrag = null;
-          paintCustomMarkers();
-        }
-      }
-    });
-    const canMoveParty = () => document.documentElement.dataset.hmkGm === "true";
-    const paintCustomMarkers = (partyPreview = void 0) => {
-      const present = new Set(mapMarkers.map((item6) => item6.id));
-      for (const [id4, node] of markerNodes) {
-        if (!present.has(id4)) {
-          node.remove();
-          markerNodes.delete(id4);
-          for (const btn2 of markerButtons.get(id4) || []) btn2.remove();
-          markerButtons.delete(id4);
-        }
-      }
-      for (const item6 of mapMarkers) {
-        let node = markerNodes.get(item6.id);
-        if (!node) {
-          node = document.createElement("button");
-          node.type = "button";
-          node.className = "atlas-custom-marker";
-          node.dataset.atlasMarker = item6.id;
-          const pin = document.createElement("span");
-          pin.className = "atlas-custom-pin";
-          const symbol = document.createElement("span");
-          symbol.className = "atlas-custom-symbol";
-          pin.appendChild(symbol);
-          const bubble = document.createElement("span");
-          bubble.className = "atlas-marker-tooltip";
-          const title2 = document.createElement("strong");
-          title2.className = "atlas-marker-tooltip-title";
-          const details = document.createElement("span");
-          details.className = "atlas-marker-tooltip-description";
-          bubble.append(title2, details);
-          node.append(pin, bubble);
-          customMarkerOverlay.appendChild(node);
-          markerNodes.set(item6.id, node);
-          const modify = document.createElement("button");
-          modify.type = "button";
-          modify.className = "atlas-marker-map-action atlas-marker-map-edit";
-          modify.textContent = "\u270E";
-          modify.title = "Upravit zna\u010Dku";
-          modify.setAttribute("aria-label", "Upravit zna\u010Dku");
-          modify.dataset.atlasMarkerEditId = item6.id;
-          modify.dataset.hmkGmOnly = "";
-          const deleteBtn = document.createElement("button");
-          deleteBtn.type = "button";
-          deleteBtn.className = "atlas-marker-map-action atlas-marker-map-delete";
-          deleteBtn.textContent = "\xD7";
-          deleteBtn.title = "Smazat zna\u010Dku";
-          deleteBtn.setAttribute("aria-label", "Smazat zna\u010Dku");
-          deleteBtn.dataset.atlasMarkerDeleteId = item6.id;
-          deleteBtn.dataset.hmkGmOnly = "";
-          customMarkerOverlay.append(modify, deleteBtn);
-          markerButtons.set(item6.id, [modify, deleteBtn]);
-        }
-        const pos = screenPoint(item6.type === "party" ? (partyPreview === void 0 ? atlasCarto?.partyPreview() : partyPreview) || item6 : item6);
-        node.style.left = `${pos.x}px`;
-        node.style.top = `${pos.y}px`;
-        const controls = markerButtons.get(item6.id);
-        if (controls) {
-          controls[0].style.left = `${pos.x - 17}px`;
-          controls[0].style.top = `${pos.y + 27}px`;
-          controls[1].style.left = `${pos.x + 17}px`;
-          controls[1].style.top = `${pos.y + 27}px`;
-        }
-        node.style.visibility = editingMarkerId === item6.id && markerDraft ? "hidden" : "";
-        const selected2 = item6.id === selectedMarkerId;
-        const iconZoom = markerScale();
-        node.style.setProperty("--atlas-pin-scale", String(iconZoom));
-        node.style.setProperty("--atlas-pin-selected-scale", String(iconZoom * 1.12));
-        node.style.setProperty("--atlas-hit-size", `${Math.max(24, Math.round(iconZoom * 35))}px`);
-        node.classList.toggle("is-party", item6.type === "party");
-        node.classList.toggle("is-selected", selected2);
-        node.classList.toggle("is-dragging", markerDrag?.id === item6.id && markerDrag.moved);
-        node.setAttribute("aria-expanded", String(selected2));
-        node.setAttribute("aria-pressed", String(selected2));
-        node.setAttribute("aria-label", `${MARKER_TYPES[item6.type].label}: ${markerDisplayName(item6)}${item6.description ? " \u2013 " + item6.description : ""}`);
-        node.querySelector(".atlas-custom-symbol").textContent = MARKER_TYPES[item6.type].symbol;
-        node.querySelector(".atlas-marker-tooltip-title").textContent = markerDisplayName(item6);
-        const oldNotes = (item6.events || []).map((ev) => ev.note || "").filter(Boolean);
-        const pointNote = item6.type === "party" ? atlasCarto?.partyLastNote() : "";
-        const tooltipText = [item6.description, ...oldNotes, pointNote].filter(Boolean).join("\n");
-        node.querySelector(".atlas-marker-tooltip-description").textContent = tooltipText;
-        node.querySelector(".atlas-marker-tooltip-description").hidden = !tooltipText;
-        const tipShift = pos.x < 125 ? 125 - pos.x : pos.x > viewport.clientWidth - 125 ? viewport.clientWidth - 125 - pos.x : 0;
-        node.style.setProperty("--atlas-tip-shift", `${tipShift}px`);
-      }
-      let draftNode = customMarkerOverlay.querySelector("[data-atlas-marker-draft]");
-      if (markerDraft) {
-        if (!draftNode) {
-          draftNode = document.createElement("div");
-          draftNode.className = "atlas-custom-marker atlas-custom-marker--draft";
-          draftNode.setAttribute("data-atlas-marker-draft", "");
-          draftNode.setAttribute("aria-hidden", "true");
-          const draftPin = document.createElement("span");
-          draftPin.className = "atlas-custom-pin";
-          const draftSymbol = document.createElement("span");
-          draftSymbol.className = "atlas-custom-symbol";
-          draftPin.appendChild(draftSymbol);
-          draftNode.appendChild(draftPin);
-          customMarkerOverlay.appendChild(draftNode);
-        }
-        const pos = screenPoint(markerDraft);
-        draftNode.style.left = `${pos.x}px`;
-        draftNode.style.top = `${pos.y}px`;
-        const iconZoom = markerScale();
-        draftNode.style.setProperty("--atlas-pin-scale", String(iconZoom));
-        draftNode.style.setProperty("--atlas-hit-size", `${Math.max(24, Math.round(iconZoom * 35))}px`);
-        draftNode.querySelector(".atlas-custom-symbol").textContent = MARKER_TYPES[markerType.value]?.symbol || MARKER_TYPES.other.symbol;
-      } else draftNode?.remove();
-    };
-    const renderMarkerList = () => {
-      const openGroups = new Set([...markerList.querySelectorAll(".atlas-marker-type-group[open]")].map((group) => group.dataset.atlasMarkerGroup));
-      const listed2 = mapMarkers.filter((item6) => item6.type !== "party");
-      markerCount.textContent = String(listed2.length);
-      markerList.replaceChildren();
-      if (!listed2.length) {
-        const empty = document.createElement("p");
-        empty.className = "atlas-marker-empty";
-        empty.textContent = "Zat\xEDm nem\xE1te na t\xE9to map\u011B \u017E\xE1dn\xE9 zna\u010Dky.";
-        markerList.appendChild(empty);
-        return;
-      }
-      for (const [type, kind2] of Object.entries(MARKER_TYPES)) {
-        if (type === "party") continue;
-        const items = listed2.filter((item6) => item6.type === type);
-        if (!items.length) continue;
-        const group = document.createElement("details");
-        group.className = "atlas-marker-type-group";
-        group.dataset.atlasMarkerGroup = type;
-        group.open = openGroups.has(type);
-        const heading = document.createElement("summary");
-        heading.textContent = `${kind2.symbol} ${kind2.label} (${items.length})`;
-        group.append(heading);
-        const entries3 = document.createElement("div");
-        entries3.className = "atlas-marker-type-entries";
-        for (const item6 of items) {
-          const row = document.createElement("div");
-          row.className = "atlas-marker-row";
-          row.classList.toggle("is-selected", item6.id === selectedMarkerId);
-          const nameBtn = document.createElement("button");
-          nameBtn.type = "button";
-          nameBtn.className = "atlas-marker-list-select";
-          nameBtn.dataset.atlasMarkerSelect = item6.id;
-          nameBtn.textContent = markerDisplayName(item6);
-          nameBtn.title = "P\u0159ej\xEDt na zna\u010Dku (107 %)";
-          row.append(nameBtn);
-          entries3.append(row);
-        }
-        group.append(entries3);
-        markerList.append(group);
-      }
-    };
-    const clearMarkerSelection = () => {
-      if (selectedMarkerId === null) return;
-      selectedMarkerId = null;
-      revealMarkerActions(null);
-      paintCustomMarkers();
-      renderMarkerList();
-    };
-    const selectMarker = (id4, centerOnMarker = true) => {
-      const item6 = mapMarkers.find((entry5) => entry5.id === id4);
-      if (!item6) return;
-      selectedMarkerId = centerOnMarker ? id4 : selectedMarkerId === id4 ? null : id4;
-      if (selectedMarkerId && centerOnMarker) {
-        state.zoom = 1.07;
-        state.x = viewport.clientWidth / 2 - (map.margin + item6.x) * state.zoom;
-        state.y = viewport.clientHeight / 2 - (map.margin + item6.y) * state.zoom;
-      }
-      repaint();
-      renderMarkerList();
-      revealMarkerActions(selectedMarkerId);
-      status2.textContent = selectedMarkerId ? `Zna\u010Dka \u201E${markerDisplayName(item6)}\u201C je vybr\xE1na.` : "Popisek zna\u010Dky byl zav\u0159en.";
-    };
-    const openMarkerEditor = (item6, position) => {
-      markerPlacement = false;
-      refreshMarkerAdd();
-      editingMarkerId = item6?.id || null;
-      markerDraft = position || null;
-      markerFormTitle.textContent = item6 ? "Upravit zna\u010Dku" : "Nov\xE1 zna\u010Dka";
-      markerName.value = item6?.name || "";
-      markerType.value = item6?.type || markerPlacementType;
-      markerDescription.value = item6?.description || "";
-      pendingMarkerEvents = structuredClone(item6?.events || []);
-      markerEditor.closest(".atlas-tool-fold").open = true;
-      markerEditor.hidden = false;
-      syncMarkerFormType();
-      markerType.focus({ preventScroll: true });
-    };
-    const toggleMarkerPlacement = (type) => {
-      if (markerPlacement && markerPlacementType === type) {
-        markerPlacement = false;
-        closeMarkerEditor();
-        status2.textContent = "Um\xEDs\u0165ov\xE1n\xED zna\u010Dky bylo zru\u0161eno.";
-      } else {
-        if (atlasCarto?.stop() === false) return;
-        measurement.active = false;
-        measurement.points = [];
-        paintMeasurement();
-        closeMarkerEditor();
-        clearMarkerSelection();
-        markerPlacement = true;
-        markerPlacementType = type;
-        status2.textContent = type === "party" ? "Klikn\u011Bte do mapy a um\xEDst\u011Bte pozici dru\u017Einy." : "Klikn\u011Bte do mapy, kam chcete p\u0159idat zna\u010Dku.";
-      }
-      refreshMarkerAdd();
-    };
-    markerAdd.addEventListener("click", () => toggleMarkerPlacement("village"));
-    markerParty.addEventListener("click", () => {
-      if (atlasCarto?.mode === "party-edit") {
-        workspace.querySelector("[data-carto-party-section]").open = true;
-        return;
-      }
-      const party = mapMarkers.find((item6) => item6.type === "party");
-      if (overview) {
-        const detailed = markersByMap.K5.find((item6) => item6.type === "party");
-        if (detailed) {
-          switchTo("K5", { id: detailed.id, point: detailed });
-          return;
-        }
-        if (party && atlasSectorAt(party) === "K5") {
-          switchTo("K5", { point: atlasProjectPoint(party, "overview", "K5") });
-          return;
-        }
-      }
-      if (party) {
-        if (atlasCarto?.stop() === false) return;
-        measurement.active = false;
-        measurement.points = [];
-        paintMeasurement();
-        markerPlacement = false;
-        closeMarkerEditor();
-        refreshMarkerAdd();
-        selectMarker(party.id, true);
-        status2.textContent = overview ? `Pozice dru\u017Einy \u2013 sektor ${atlasSectorAt(party)}. Detailn\xED mapa tohoto sektoru zat\xEDm nen\xED p\u0159ipojena.` : canMoveParty() ? "Pozice dru\u017Einy je zobrazena. Chcete-li ji p\u0159esunout, p\u0159et\xE1hn\u011Bte zna\u010Dku na map\u011B a zm\u011Bny ulo\u017Ete kl\xE1vesou Esc." : "Pozice dru\u017Einy je zobrazena. Kliknut\xEDm na bod m\u016F\u017Eete upravit jeho pozn\xE1mku.";
-      }
-    });
-    const placePartyPosition = (position) => {
-      if (!position) return;
-      const previous = mapMarkers.find((item6) => item6.type === "party") || null;
-      if (!previous && mapMarkers.length >= 250) {
-        status2.textContent = "Na jednu mapu lze ulo\u017Eit nejv\xFD\u0161e 250 zna\u010Dek.";
-        return;
-      }
-      openMarkerEditor(previous, position);
-      status2.textContent = "Pozice dru\u017Einy je p\u0159ipravena. N\xE1zev i popisek m\u016F\u017Eete nechat pr\xE1zdn\xE9; dokon\u010Dete tla\u010D\xEDtkem Ulo\u017Eit zna\u010Dku.";
-    };
-    workspace.querySelector("[data-atlas-marker-cancel]").addEventListener("click", () => {
-      closeMarkerEditor();
-      markerPlacement = false;
-      refreshMarkerAdd();
-    });
-    markerForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const type = markerType.value;
-      const name6 = markerName.value.trim();
-      if (!editingMarkerId && !markerDraft) {
-        status2.textContent = "Nejprve vyberte m\xEDsto zna\u010Dky na map\u011B.";
-        return;
-      }
-      if (!editingMarkerId && mapMarkers.length >= 250) {
-        status2.textContent = "Na jednu mapu lze ulo\u017Eit nejv\xFD\u0161e 250 zna\u010Dek.";
-        return;
-      }
-      const existing = editingMarkerId ? mapMarkers.find((item6) => item6.id === editingMarkerId) : null;
-      if (editingMarkerId && !existing) return;
-      if (type === "party" && mapMarkers.some((item6) => item6.type === "party" && item6.id !== existing?.id)) {
-        status2.textContent = "Na map\u011B u\u017E je pozice dru\u017Einy. Zvolte jej\xED tla\u010D\xEDtko pro \xFApravu nebo p\u0159em\xEDst\u011Bn\xED.";
-        return;
-      }
-      const position = markerDraft || existing;
-      const id4 = existing?.id || `m-${Date.now().toString(36)}-${(++markerSequence).toString(36)}`;
-      const marker = cleanMarker({ id: id4, x: position.x, y: position.y, name: name6, description: markerDescription.value, type, events: pendingMarkerEvents }, map);
-      if (!marker) return;
-      if (existing) Object.assign(existing, marker);
-      else mapMarkers.push(marker);
-      selectedMarkerId = null;
-      closeMarkerEditor();
-      markerNodes.get(marker.id)?.remove();
-      markerNodes.delete(marker.id);
-      for (const btn2 of markerButtons.get(marker.id) || []) btn2.remove();
-      markerButtons.delete(marker.id);
-      const saved = saveAtlasMarkers();
-      paintCustomMarkers();
-      renderMarkerList();
-      refreshMarkerAdd();
-      atlasCarto?.refreshParty();
-      status2.textContent = `Zna\u010Dka \u201E${markerDisplayName(marker)}\u201C ${existing ? "byla upravena" : "byla p\u0159id\xE1na"}.${saved ? "" : " Z\xE1pis do spole\u010Dn\xE9 kampan\u011B se nezda\u0159il; zm\u011Bna byla vr\xE1cena."}`;
-    });
-    const removeMarker = (id4) => {
-      const index = mapMarkers.findIndex((entry5) => entry5.id === id4);
-      if (index < 0) return;
-      const item6 = mapMarkers[index];
-      mapMarkers.splice(index, 1);
-      if (selectedMarkerId === id4) selectedMarkerId = null;
-      if (editingMarkerId === id4) closeMarkerEditor();
-      const saved = saveAtlasMarkers();
-      paintCustomMarkers();
-      renderMarkerList();
-      refreshMarkerAdd();
-      atlasCarto?.refreshParty();
-      status2.textContent = `Zna\u010Dka \u201E${markerDisplayName(item6)}\u201C ${saved ? "byla odstran\u011Bna." : "nebyla odstran\u011Bna; cloudov\xFD z\xE1pis byl odm\xEDtnut."}`;
-    };
-    markerList.addEventListener("click", (e) => {
-      const selectId = e.target.closest("[data-atlas-marker-select]")?.dataset.atlasMarkerSelect;
-      if (selectId) selectMarker(selectId);
-    });
-    customMarkerOverlay.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("[data-atlas-marker-edit-id],[data-atlas-marker-delete-id]")) e.stopPropagation();
-    });
-    customMarkerOverlay.addEventListener("click", (e) => {
-      const editId = e.target.closest("[data-atlas-marker-edit-id]")?.dataset.atlasMarkerEditId;
-      const removeId = e.target.closest("[data-atlas-marker-delete-id]")?.dataset.atlasMarkerDeleteId;
-      if (editId) {
-        e.stopPropagation();
-        const item6 = mapMarkers.find((x) => x.id === editId);
-        if (item6) {
-          clearMarkerSelection();
-          openMarkerEditor(item6);
-        }
-        return;
-      }
-      if (removeId) {
-        e.stopPropagation();
-        const item6 = mapMarkers.find((x) => x.id === removeId);
-        if (item6 && window.confirm(`Opravdu odstranit zna\u010Dku \u201E${markerDisplayName(item6)}\u201C${item6.type === "party" ? " i celou historii jej\xEDho pohybu na t\xE9to map\u011B" : ""}?`)) removeMarker(removeId);
-      }
-    });
-    let markerActionTimer = null;
-    const revealMarkerActions = (id4) => {
-      for (const [key7, buttons] of markerButtons) buttons.forEach((btn2) => btn2.classList.toggle("atlas-marker-action-visible", key7 === id4));
-    };
-    customMarkerOverlay.addEventListener("pointerdown", (e) => {
-      const node = e.target.closest("[data-atlas-marker]");
-      if (pinch || activeTouches.size > 1 || !node || e.button !== 0 || measurement.active || markerPlacement || atlasCarto?.active) return;
-      const item6 = mapMarkers.find((entry5) => entry5.id === node.dataset.atlasMarker);
-      if (!item6 || item6.type === "party" && !canMoveParty()) return;
-      e.stopPropagation();
-      e.preventDefault();
-      markerDrag = {
-        id: item6.id,
-        pointerId: e.pointerId,
-        node,
-        startX: e.clientX,
-        startY: e.clientY,
-        x: item6.x,
-        y: item6.y,
-        moved: false
-      };
-      node.setPointerCapture(e.pointerId);
-    });
-    customMarkerOverlay.addEventListener("pointermove", (e) => {
-      if (pinch || !markerDrag || markerDrag.pointerId !== e.pointerId) return;
-      e.stopPropagation();
-      const dx = e.clientX - markerDrag.startX, dy = e.clientY - markerDrag.startY;
-      if (!markerDrag.moved && Math.hypot(dx, dy) < 4) return;
-      if (!markerDrag.moved) {
-        markerDrag.moved = true;
-        clearMarkerSelection();
-      }
-      const item6 = mapMarkers.find((entry5) => entry5.id === markerDrag.id);
-      if (!item6) return;
-      item6.x = clamp(markerDrag.x + dx / state.zoom, 0, map.width - 0.01);
-      item6.y = clamp(markerDrag.y + dy / state.zoom, 0, map.height - 0.01);
-      paintCustomMarkers();
-    });
-    const finishMarkerDrag = (e, cancel = false) => {
-      if (!markerDrag || markerDrag.pointerId !== e.pointerId) return;
-      e.stopPropagation();
-      const gesture = markerDrag;
-      markerDrag = null;
-      if (gesture.node.hasPointerCapture(e.pointerId)) gesture.node.releasePointerCapture(e.pointerId);
-      if (gesture.moved) {
-        const item6 = mapMarkers.find((entry5) => entry5.id === gesture.id);
-        if (item6) {
-          if (cancel) {
-            item6.x = gesture.x;
-            item6.y = gesture.y;
-          } else if (item6.type === "party" && !canMoveParty()) {
-            item6.x = gesture.x;
-            item6.y = gesture.y;
-          } else {
-            suppressMarkerClick = { id: gesture.id, at: Date.now() };
-            if (item6.type === "party") {
-              const point2 = { x: item6.x, y: item6.y };
-              item6.x = gesture.x;
-              item6.y = gesture.y;
-              atlasCarto?.startPartyMove(point2);
-              paintCustomMarkers();
-              renderMarkerList();
-              return;
-            }
-            const saved = saveAtlasMarkers();
-            status2.textContent = `Zna\u010Dka \u201E${markerDisplayName(item6)}\u201C byla p\u0159em\xEDst\u011Bna.${saved ? "" : " Z\xE1pis do spole\u010Dn\xE9 kampan\u011B se nezda\u0159il; p\u016Fvodn\xED poloha byla obnovena."}`;
-          }
-        }
-        paintCustomMarkers();
-        renderMarkerList();
-      }
-    };
-    customMarkerOverlay.addEventListener("pointerup", (e) => finishMarkerDrag(e));
-    customMarkerOverlay.addEventListener("pointercancel", (e) => finishMarkerDrag(e, true));
-    customMarkerOverlay.addEventListener("click", (e) => {
-      const pin = e.target.closest("[data-atlas-marker]");
-      if (!pin || measurement.active || markerPlacement || atlasCarto?.active) return;
-      e.stopPropagation();
-      if (suppressMarkerClick?.id === pin.dataset.atlasMarker && Date.now() - suppressMarkerClick.at < 500) {
-        suppressMarkerClick = null;
-        return;
-      }
-      suppressMarkerClick = null;
-      const item6 = mapMarkers.find((entry5) => entry5.id === pin.dataset.atlasMarker);
-      if (item6?.type === "party" && atlasCarto?.selectPartyEndpoint()) {
-        clearMarkerSelection();
-        return;
-      }
-      selectMarker(pin.dataset.atlasMarker, false);
-    });
-    renderMarkerList();
-    refreshMarkerAdd();
-    measureToggle.addEventListener("click", () => {
-      if (measurement.active) {
-        measurement.active = false;
-        measurement.points = [];
-        paintMeasurement();
-        status2.textContent = "M\u011B\u0159en\xED ukon\u010Deno. Body, spojnice i vzd\xE1lenosti byly odstran\u011Bny.";
-      } else {
-        if (atlasCarto?.stop() === false) return;
-        closeMarkerEditor();
-        markerPlacement = false;
-        refreshMarkerAdd();
-        measurement.points = [];
-        measurement.active = true;
-        paintMeasurement();
-        status2.textContent = "M\u011B\u0159en\xED trasy: kliknut\xEDm do mapy ozna\u010Dte bod A.";
-      }
-    });
-    measureReset.addEventListener("click", () => {
-      measurement.points = [];
-      measurement.active = true;
-      paintMeasurement();
-      status2.textContent = "Nov\xE9 m\u011B\u0159en\xED: ozna\u010Dte na map\u011B bod A.";
-    });
-    measureUndo.addEventListener("click", () => {
-      const removed = measurement.points.pop();
-      if (!removed) return;
-      paintMeasurement();
-      status2.textContent = `Posledn\xED bod byl odebr\xE1n. Nyn\xED je na map\u011B ${measurement.points.length} bod\u016F.`;
-    });
-    const loadPdf = () => {
-      if (!pdfLoading) {
-        pdfLoading = (async () => {
-          const pdfjs = await import(PDFJS_URL);
-          pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-          const task = pdfjs.getDocument({ url: new URL(map.pdf, document.baseURI).href, isEvalSupported: false, useSystemFonts: true });
-          const doc = await task.promise;
-          const page = await doc.getPage(1);
-          return { task, doc, page };
-        })();
-      }
-      return pdfLoading;
-    };
-    const releasePdf = () => {
-      pdfDisposed = true;
-      ++pdfEpoch;
-      if (pdfRenderTimer !== null) {
-        clearTimeout(pdfRenderTimer);
-        pdfRenderTimer = null;
-      }
-      try {
-        pdfRenderTask?.cancel();
-      } catch (_) {
-      }
-      if (pdfLoading) pdfLoading.then(({ doc }) => doc.destroy()).catch(() => {
-      });
-    };
-    const drawPdf = async (epoch) => {
-      if (!pdfLayer || pdfDisposed || !pdfLayer.isConnected) return;
-      let loaded;
-      try {
-        loaded = await loadPdf();
-      } catch (error) {
-        if (epoch === pdfEpoch && !pdfDisposed) {
-          const failure = `K5 PDF nelze na\u010D\xEDst: ${error?.message || error}. Zkontrolujte soubor assets/atlas/k5-detail-map.pdf a p\u0159\xEDstup k PDF.js.`;
-          status2.textContent = failure;
-          pdfLayer.querySelector("[data-atlas-pdf-loading]")?.replaceChildren(document.createTextNode("Nelze na\u010D\xEDst PDF mapu K5."));
-        }
-        return;
-      }
-      if (epoch !== pdfEpoch || pdfDisposed || !pdfLayer.isConnected) return;
-      const { page } = loaded, pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      const overscan = 100;
-      const x0 = clamp((-state.x - overscan) / state.zoom, 0, map.width);
-      const y0 = clamp((-state.y - overscan) / state.zoom, 0, map.height);
-      const x1 = clamp((viewport.clientWidth - state.x + overscan) / state.zoom, 0, map.width);
-      const y1 = clamp((viewport.clientHeight - state.y + overscan) / state.zoom, 0, map.height);
-      if (x1 <= x0 || y1 <= y0) return;
-      const surfaceW = Math.ceil((x1 - x0) * state.zoom * pixelRatio);
-      const surfaceH = Math.ceil((y1 - y0) * state.zoom * pixelRatio);
-      const canvas = document.createElement("canvas");
-      canvas.width = surfaceW;
-      canvas.height = surfaceH;
-      canvas.className = "atlas-pdf-canvas";
-      canvas.style.left = `${x0}px`;
-      canvas.style.top = `${y0}px`;
-      canvas.style.width = `${x1 - x0}px`;
-      canvas.style.height = `${y1 - y0}px`;
-      const ctx = canvas.getContext("2d", { alpha: false });
-      if (!ctx) return;
-      const pxPerPdfPt = map.width / map.pdfCrop.w;
-      const pdfScale = pxPerPdfPt * state.zoom * pixelRatio;
-      const pdfViewport = page.getViewport({ scale: pdfScale });
-      const xOffset = map.pdfCrop.x * pdfScale + x0 * state.zoom * pixelRatio;
-      const yOffset = map.pdfCrop.y * pdfScale + y0 * state.zoom * pixelRatio;
-      try {
-        pdfRenderTask?.cancel();
-      } catch (_) {
-      }
-      try {
-        const task = page.render({
-          canvasContext: ctx,
-          viewport: pdfViewport,
-          transform: [1, 0, 0, 1, -xOffset, -yOffset],
-          background: "#f2e7ca"
-        });
-        pdfRenderTask = task;
-        await task.promise;
-        if (epoch !== pdfEpoch || pdfDisposed || !pdfLayer.isConnected) return;
-        pdfLayer.querySelectorAll(".atlas-pdf-canvas").forEach((old) => old.remove());
-        pdfLayer.appendChild(canvas);
-        pdfLayer.querySelector("[data-atlas-pdf-loading]")?.remove();
-      } catch (error) {
-        if (error?.name !== "RenderingCancelledException" && epoch === pdfEpoch && !pdfDisposed) {
-          status2.textContent = `PDF K5 nelze vykreslit: ${error?.message || error}`;
-        }
-      }
-    };
-    const schedulePdf = (delay = 170) => {
-      if (!pdfLayer || pdfDisposed) return;
-      const epoch = ++pdfEpoch;
-      if (pdfRenderTimer !== null) clearTimeout(pdfRenderTimer);
-      pdfRenderTimer = setTimeout(() => {
-        pdfRenderTimer = null;
-        void drawPdf(epoch);
-      }, delay);
-    };
-    const repaint = () => {
-      bounds();
-      stage.style.transform = `translate3d(${state.x}px,${state.y}px,0) scale(${state.zoom})`;
-      zoomLabel.textContent = `${Math.round(state.zoom * 100)} %`;
-      const pixelPerKm = map.pixelsPerKm * state.zoom;
-      const scales = [5e-3, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1e3, 2e3, 5e3];
-      const maxWidth = Math.max(32, Math.min(165, viewport.clientWidth * 0.43));
-      const candidates = scales.filter((km) => km * pixelPerKm <= maxWidth);
-      const labelKm = (candidates.length ? candidates : scales).reduce((best, km) => Math.abs(km * pixelPerKm - Math.min(120, maxWidth)) < Math.abs(best * pixelPerKm - Math.min(120, maxWidth)) ? km : best);
-      scaleLine.style.width = `${labelKm * pixelPerKm}px`;
-      scaleLabel.textContent = labelKm < 1 ? `\u2248 ${Math.round(labelKm * 1e3)} m` : `\u2248 ${labelKm} km`;
-      paintMeasurement();
-      paintCustomMarkers();
-      atlasCarto?.repaint();
-      remember();
-      if (pdfLayer) schedulePdf();
-    };
-    const fullFit = () => {
-      const { w, h } = size();
-      if (!w || !h) return;
-      fitZoom = Math.min(w / frameW, h / frameH);
-      state.zoom = fitZoom;
-      state.x = (w - frameW * fitZoom) / 2;
-      state.y = (h - frameH * fitZoom) / 2;
-      repaint();
-    };
-    const zoomLimits = () => [Math.max(0.06, fitZoom * 0.7), Math.max(4, fitZoom * 8)];
-    const zoomAt = (next, cx, cy) => {
-      const rect = viewport.getBoundingClientRect(), px = cx - rect.left, py = cy - rect.top;
-      const old = state.zoom;
-      state.zoom = clamp(next, ...zoomLimits());
-      const ratio = state.zoom / old;
-      state.x = px - (px - state.x) * ratio;
-      state.y = py - (py - state.y) * ratio;
-      repaint();
-    };
-    const center = () => {
-      const r = viewport.getBoundingClientRect();
-      return [r.left + r.width / 2, r.top + r.height / 2];
-    };
-    const switchTo = (nextMap, partyTarget2 = null) => {
-      if (!MAPS[nextMap] || nextMap === currentMapId) return;
-      if (atlasCarto?.mode === "party-edit" && atlasCarto.stop() === false) return;
-      for (const entry5 of Object.values(measurementsByMap)) {
-        entry5.active = false;
-        entry5.points = [];
-      }
-      remember();
-      if (pdfLayer) releasePdf();
-      currentMapId = nextMap;
-      workspace.outerHTML = atlasView();
-      mountAtlasView(root2, null, partyTarget2);
-      root2.querySelector("[data-atlas-viewport]")?.focus({ preventScroll: true });
-    };
-    const clickSector = (id4) => {
-      const def = ATLAS_SECTORS.find((s) => s.id === id4);
-      if (!def || !overview) return;
-      if (def.detailMap) {
-        switchTo(def.detailMap);
-        return;
-      }
-      status2.textContent = `Sektor ${id4} zat\xEDm nem\xE1 p\u0159ipojenou detailn\xED mapu. K dispozici je nyn\xED K5.`;
-    };
-    workspace.querySelector("[data-atlas-back]")?.addEventListener("click", () => switchTo("overview"));
-    workspace.querySelectorAll("[data-atlas-control]").forEach((button2) => button2.addEventListener("click", () => {
-      if (button2.dataset.atlasControl === "fit") return fullFit();
-      const [x, y] = center();
-      zoomAt(state.zoom * (button2.dataset.atlasControl === "plus" ? 1.25 : 0.8), x, y);
-    }));
-    viewport.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      zoomAt(state.zoom * Math.exp(-clamp(e.deltaY, -350, 350) * 165e-5), e.clientX, e.clientY);
-    }, { passive: false });
-    viewport.addEventListener("dblclick", (e) => {
-      e.preventDefault();
-      zoomAt(state.zoom * 1.6, e.clientX, e.clientY);
-    });
-    const startPinch = () => {
-      const [a, b] = [...activeTouches.values()].slice(0, 2);
-      if (!a || !b) return;
-      const rect = viewport.getBoundingClientRect();
-      const midX = (a.x + b.x) / 2 - rect.left, midY = (a.y + b.y) / 2 - rect.top;
-      atlasCarto?.cancelGesture();
-      cartoPointer = null;
-      if (markerDrag) {
-        const item6 = mapMarkers.find((entry5) => entry5.id === markerDrag.id);
-        if (item6) {
-          item6.x = markerDrag.x;
-          item6.y = markerDrag.y;
-        }
-        try {
-          if (markerDrag.node.hasPointerCapture(markerDrag.pointerId)) markerDrag.node.releasePointerCapture(markerDrag.pointerId);
-        } catch (_) {
-        }
-        markerDrag = null;
-        paintCustomMarkers();
-      }
-      if (drag) {
-        try {
-          if (viewport.hasPointerCapture(drag.id)) viewport.releasePointerCapture(drag.id);
-        } catch (_) {
-        }
-        drag = null;
-        viewport.classList.remove("is-dragging");
-      }
-      pinch = {
-        ids: [...activeTouches.keys()].slice(0, 2),
-        distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
-        zoom: state.zoom,
-        anchorX: (midX - state.x) / state.zoom,
-        anchorY: (midY - state.y) / state.zoom
-      };
-      for (const id4 of pinch.ids) {
-        try {
-          viewport.setPointerCapture(id4);
-        } catch (_) {
-        }
-      }
-      ignoreClick = true;
-    };
-    viewport.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "touch") return;
-      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (activeTouches.size === 2) {
-        startPinch();
-        e.preventDefault();
-      }
-    }, true);
-    viewport.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "touch" || !activeTouches.has(e.pointerId)) return;
-      activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (!pinch) return;
-      const a = activeTouches.get(pinch.ids[0]), b = activeTouches.get(pinch.ids[1]);
-      if (!a || !b) return;
-      const rect = viewport.getBoundingClientRect();
-      const midX = (a.x + b.x) / 2 - rect.left, midY = (a.y + b.y) / 2 - rect.top;
-      const distance7 = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
-      state.zoom = clamp(pinch.zoom * distance7 / pinch.distance, ...zoomLimits());
-      state.x = midX - pinch.anchorX * state.zoom;
-      state.y = midY - pinch.anchorY * state.zoom;
-      repaint();
-      e.stopPropagation();
-      e.preventDefault();
-    }, true);
-    const finishTouch = (e) => {
-      if (e.pointerType !== "touch") return;
-      if (pinch) {
-        ignoreClick = true;
-        e.stopPropagation();
-      }
-      activeTouches.delete(e.pointerId);
-      if (pinch && (pinch.ids.includes(e.pointerId) || activeTouches.size < 2)) {
-        pinch = null;
-        if (pdfLayer) schedulePdf(30);
-      }
-    };
-    viewport.addEventListener("pointerup", finishTouch, true);
-    viewport.addEventListener("pointercancel", finishTouch, true);
-    viewport.addEventListener("pointerdown", (e) => {
-      if (pinch || e.button !== 0) return;
-      let partyPan = false;
-      if (atlasCarto?.active) {
-        if (e.pointerType === "touch" && activeTouches.size > 1) return;
-        const claimed = atlasCarto.pointerStart(e);
-        if (atlasCarto.mode === "party-edit" && !claimed) {
-          partyPan = true;
-        } else {
-          cartoPointer = e.pointerId;
-          try {
-            viewport.setPointerCapture(e.pointerId);
-          } catch (_) {
-          }
-          return;
-        }
-      }
-      if (!partyPan && e.target.closest?.("[data-atlas-marker]")) return;
-      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, initialX: state.x, initialY: state.y, moved: false, partyPan };
-      viewport.setPointerCapture(e.pointerId);
-      viewport.classList.add("is-dragging");
-    });
-    viewport.addEventListener("pointermove", (e) => {
-      if (pinch) return;
-      if (cartoPointer === e.pointerId) {
-        atlasCarto?.pointerMove(e);
-        return;
-      }
-      if (!drag || drag.id !== e.pointerId) return;
-      const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
-      if (Math.hypot(dx, dy) > 5) drag.moved = true;
-      if (!drag.moved) return;
-      state.x = drag.initialX + dx;
-      state.y = drag.initialY + dy;
-      repaint();
-    });
-    const endDrag = (e) => {
-      if (pinch) return;
-      if (cartoPointer === e.pointerId) {
-        cartoPointer = null;
-        if (["draw", "arrow", "radius", "fog-reveal", "fog-cover"].includes(atlasCarto?.mode)) atlasCarto?.pointerEnd();
-        else if (["edit-points", "party-edit"].includes(atlasCarto?.mode)) {
-          if (!atlasCarto.pointerEnd()) atlasCarto.handleClick(e.clientX, e.clientY);
-        } else atlasCarto?.handleClick(e.clientX, e.clientY);
-        if (viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
-        return;
-      }
-      if (!drag || drag.id !== e.pointerId) return;
-      const { moved: didMove, partyPan } = drag;
-      drag = null;
-      viewport.classList.remove("is-dragging");
-      if (viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
-      if (didMove) {
-        ignoreClick = true;
-        if (pdfLayer) schedulePdf(25);
-        return;
-      }
-      if (partyPan) {
-        if (atlasCarto?.mode === "party-edit") atlasCarto.handleClick(e.clientX, e.clientY);
-        return;
-      }
-      if (measurement.active) {
-        recordPoint(e.clientX, e.clientY);
-        return;
-      }
-      clearMarkerSelection();
-      if (markerPlacement) {
-        const pt4 = inMap(e.clientX, e.clientY);
-        if (pt4) {
-          if (markerPlacementType === "party") placePartyPosition(pt4);
-          else {
-            openMarkerEditor(null, pt4);
-            status2.textContent = "Zna\u010Dka je p\u0159ipravena; n\xE1zev i popisek jsou voliteln\xE9.";
-          }
-        } else status2.textContent = "Vyberte m\xEDsto uvnit\u0159 mapy.";
-        return;
-      }
-      if (!overview) return;
-      const rect = viewport.getBoundingClientRect();
-      const localX = (e.clientX - rect.left - state.x) / state.zoom - map.margin;
-      const localY = (e.clientY - rect.top - state.y) / state.zoom - map.margin;
-      if (localX < 0 || localX >= map.width || localY < 0 || localY >= map.height) return;
-      const col = LETTERS[Math.floor(localX / map.width * 4)];
-      const row = ROWS[Math.floor(localY / map.height * 4)];
-      clickSector(col + row);
-    };
-    viewport.addEventListener("pointerup", endDrag);
-    viewport.addEventListener("pointercancel", (e) => {
-      if (cartoPointer === e.pointerId) {
-        atlasCarto?.cancelGesture();
-        cartoPointer = null;
-      }
-      if (drag && drag.id === e.pointerId) {
-        drag = null;
-        viewport.classList.remove("is-dragging");
-      }
-    });
-    viewport.addEventListener("click", (e) => {
-      if (e.detail !== 0) {
-        ignoreClick = false;
-        return;
-      }
-      ignoreClick = false;
-      const button2 = e.target.closest?.("[data-atlas-sector]");
-      if (button2) clickSector(button2.dataset.atlasSector);
-    });
-    const escapeAtlas = () => {
-      let handled = false;
-      const layers = workspace.querySelector(".atlas-toolbar-layers");
-      if (layers?.open) {
-        layers.open = false;
-        handled = true;
-      }
-      const markerIndex = workspace.querySelector(".atlas-marker-index");
-      if (markerIndex?.open) {
-        markerIndex.open = false;
-        handled = true;
-      }
-      clearTimeout(markerActionTimer);
-      if ([...markerButtons.values()].some((buttons) => buttons.some((btn2) => btn2.classList.contains("atlas-marker-action-visible")))) {
-        revealMarkerActions(null);
-        handled = true;
-      }
-      if (markerDrag) {
-        const gesture = markerDrag;
-        markerDrag = null;
-        const pin = mapMarkers.find((x) => x.id === gesture.id);
-        if (pin) {
-          pin.x = gesture.x;
-          pin.y = gesture.y;
-        }
-        try {
-          if (gesture.node.hasPointerCapture(gesture.pointerId)) gesture.node.releasePointerCapture(gesture.pointerId);
-        } catch (_) {
-        }
-        paintCustomMarkers();
-        handled = true;
-      }
-      if (cartoPointer !== null) {
-        atlasCarto?.cancelGesture();
-        try {
-          if (viewport.hasPointerCapture(cartoPointer)) viewport.releasePointerCapture(cartoPointer);
-        } catch (_) {
-        }
-        cartoPointer = null;
-        handled = true;
-      }
-      if (atlasCarto?.escape?.()) handled = true;
-      if (!markerEditor.hidden || markerDraft) {
-        closeMarkerEditor();
-        handled = true;
-      }
-      if (markerPlacement) {
-        markerPlacement = false;
-        refreshMarkerAdd();
-        handled = true;
-      }
-      if (selectedMarkerId) {
-        clearMarkerSelection();
-        handled = true;
-      }
-      if (measurement.active || measurement.points.length) {
-        measurement.active = false;
-        measurement.points = [];
-        paintMeasurement();
-        handled = true;
-      }
-      if (drag) {
-        try {
-          if (viewport.hasPointerCapture(drag.id)) viewport.releasePointerCapture(drag.id);
-        } catch (_) {
-        }
-        drag = null;
-        viewport.classList.remove("is-dragging");
-        handled = true;
-      }
-      if (handled && atlasCarto?.mode !== "party-edit") status2.textContent = "Aktivn\xED ovl\xE1d\xE1n\xED bylo ukon\u010Deno. Ji\u017E ulo\u017Een\xE9 zm\u011Bny z\u016Fst\xE1vaj\xED zachovan\xE9.";
-      return handled;
-    };
-    const escapeListener = new AbortController();
-    window.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || !workspace.isConnected || e.target?.closest?.("[data-hmk-gm-dialog]")) return;
-      if (escapeAtlas()) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    }, { capture: true, signal: escapeListener.signal });
-    viewport.addEventListener("keydown", (e) => {
-      if (atlasCarto?.active && (e.key === "Enter" || e.key === " ") && e.target === viewport) {
-        e.preventDefault();
-        const [x, y] = center();
-        atlasCarto.handleClick(x, y);
-        return;
-      }
-      if (measurement.active && (e.key === "Enter" || e.key === " ") && e.target === viewport) {
-        e.preventDefault();
-        const [x, y] = center();
-        recordPoint(x, y);
-        return;
-      }
-      if (markerPlacement && (e.key === "Enter" || e.key === " ") && e.target === viewport) {
-        e.preventDefault();
-        const [x, y] = center();
-        const pt4 = inMap(x, y);
-        if (pt4) {
-          if (markerPlacementType === "party") placePartyPosition(pt4);
-          else {
-            openMarkerEditor(null, pt4);
-            status2.textContent = "Zna\u010Dka je p\u0159ipravena; n\xE1zev i popisek jsou voliteln\xE9.";
-          }
-        }
-        return;
-      }
-      const arrows = { ArrowLeft: [75, 0], ArrowRight: [-75, 0], ArrowUp: [0, 75], ArrowDown: [0, -75] };
-      if (arrows[e.key]) {
-        e.preventDefault();
-        state.x += arrows[e.key][0];
-        state.y += arrows[e.key][1];
-        repaint();
-        return;
-      }
-      if (["+", "=", "-"].includes(e.key)) {
-        e.preventDefault();
-        const [x, y] = center();
-        zoomAt(state.zoom * (e.key === "-" ? 0.8 : 1.25), x, y);
-      }
-    });
-    viewport.querySelector("[data-atlas-image]")?.addEventListener("error", () => {
-      status2.textContent = `Nepoda\u0159ilo se na\u010D\xEDst mapu ${map.id}. Zkontrolujte, zda je na GitHubu soubor ${map.image.replace("./", "")}.`;
-    });
-    const initialize = () => {
-      const { w, h } = size();
-      if (!w || !h) return;
-      fitZoom = Math.min(w / frameW, h / frameH);
-      if (!state.initialized) fullFit();
-      else repaint();
-    };
-    initialize();
-    atlasCarto = mountAtlasCartography({
-      workspace,
-      viewport,
-      map,
-      read: () => markerPersistence?.readCartography?.(),
-      write: (next) => markerPersistence?.writeCartography?.(next),
-      readMarkers: () => parseMarkers(lastCommittedMarkers),
-      writeBundle: (nextMarkers, nextCartography) => {
-        const ok16 = markerPersistence?.writeBundle?.(nextMarkers, nextCartography) === true;
-        if (ok16) {
-          lastCommittedMarkers = parseMarkers(nextMarkers);
-          replaceMarkersInPlace(nextMarkers);
-          paintCustomMarkers();
-          renderMarkerList();
-          refreshMarkerAdd();
-        }
-        return ok16;
-      },
-      onPartyPreview: (point2) => paintCustomMarkers(point2),
-      screenPoint,
-      inMap,
-      markers: () => mapMarkers,
-      selectMarker,
-      openSector: clickSector,
-      getCamera: () => ({ zoom: state.zoom, centerX: (viewport.clientWidth / 2 - state.x) / state.zoom - map.margin, centerY: (viewport.clientHeight / 2 - state.y) / state.zoom - map.margin }),
-      setCamera: (cam) => {
-        state.zoom = clamp(cam.zoom, ...zoomLimits());
-        state.x = viewport.clientWidth / 2 - (map.margin + cam.centerX) * state.zoom;
-        state.y = viewport.clientHeight / 2 - (map.margin + cam.centerY) * state.zoom;
-        repaint();
-      },
-      zoomTo: (point2, zoom) => {
-        state.zoom = clamp(zoom, ...zoomLimits());
-        state.x = viewport.clientWidth / 2 - (map.margin + point2.x) * state.zoom;
-        state.y = viewport.clientHeight / 2 - (map.margin + point2.y) * state.zoom;
-        repaint();
-      },
-      onModeStart: () => {
-        measurement.active = false;
-        measurement.points = [];
-        paintMeasurement();
-        markerPlacement = false;
-        closeMarkerEditor();
-        refreshMarkerAdd();
-        clearMarkerSelection();
-      },
-      onLayersChange: () => {
-        viewport.classList.toggle("atlas-hide-own-markers", atlasCarto?.markersVisible() === false);
-      },
-      restoreMarkers: (items) => {
-        restoringMarkerUndo = true;
-        const old = parseMarkers(markersByMap);
-        replaceMarkersInPlace(items);
-        const ok16 = saveAtlasMarkers();
-        if (!ok16) replaceMarkersInPlace(old);
-        restoringMarkerUndo = false;
-        paintCustomMarkers();
-        renderMarkerList();
-        refreshMarkerAdd();
-        return ok16;
-      },
-      status: status2
-    });
-    paintCustomMarkers();
-    atlasPartySave = (before, after) => atlasCarto?.savePartyMarkerChange(before, after);
-    atlasMarkerChanged = (before, after) => {
-      if (!restoringMarkerUndo) atlasCarto?.recordMarkerChange(before, after);
-    };
-    viewport.classList.toggle("atlas-hide-own-markers", atlasCarto?.markersVisible() === false);
-    if (partyTarget) {
-      const pin = mapMarkers.find((item6) => item6.type === "party" && item6.id === partyTarget.id);
-      if (pin) {
-        selectMarker(pin.id, true);
-        status2.textContent = "Pozice dru\u017Einy \u2013 sektor " + map.id + ".";
-      } else if (partyTarget.point) {
-        const p = partyTarget.point;
-        state.zoom = clamp(1.07, ...zoomLimits());
-        state.x = viewport.clientWidth / 2 - (map.margin + p.x) * state.zoom;
-        state.y = viewport.clientHeight / 2 - (map.margin + p.y) * state.zoom;
-        repaint();
-        status2.textContent = "Pozice dru\u017Einy z hlavn\xED mapy \u2013 sektor " + map.id + ". V detailu zat\xEDm nen\xED samostatn\xE1 zna\u010Dka.";
-      }
-    }
-    if (typeof ResizeObserver === "function") {
-      const observer = new ResizeObserver(() => {
-        const { w, h } = size();
-        if (!w || !h) return;
-        fitZoom = Math.min(w / frameW, h / frameH);
-        if (!state.initialized) fullFit();
-        else repaint();
-      });
-      observer.observe(viewport);
-      const disconnect = new MutationObserver(() => {
-        if (!viewport.isConnected) {
-          observer.disconnect();
-          disconnect.disconnect();
-          escapeListener.abort();
-          if (pdfLayer && !pdfDisposed) releasePdf();
-        }
-      });
-      disconnect.observe(root2, { childList: true, subtree: true });
-    }
-  }
+}
 
+/** Bind per-view ephemeral controls; only Atlas DOM is replaced when a detail opens. */
+function mountAtlasView(root,persistence=null,partyTarget=null){
+ // The application owns persistence. Atlas never receives the GitHub token and
+ // cannot write its own unguarded JSON; it uses the existing CAS/cloud writer.
+ if(persistence&&typeof persistence.read==='function'&&typeof persistence.write==='function')markerPersistence=persistence;
+ const workspace=root.querySelector('.atlas-workspace');
+ const viewport=workspace?.querySelector('[data-atlas-viewport]');
+ if(!workspace||!viewport)return;
+ const mapId=workspace.dataset.atlasMap;
+ const map=MAPS[mapId]||OVERVIEW;
+ const overview=map.id==='overview';
+ const stage=workspace.querySelector('[data-atlas-stage]');
+ const zoomLabel=workspace.querySelector('[data-atlas-zoom]');
+ const scaleLine=workspace.querySelector('[data-atlas-scale-line]');
+ const scaleLabel=workspace.querySelector('[data-atlas-scale-label]');
+ const status=workspace.querySelector('[data-atlas-status]');
+ const overlay=workspace.querySelector('[data-atlas-measure-overlay]');
+ const measureToggle=workspace.querySelector('[data-atlas-measure-toggle]');
+ const measureReset=workspace.querySelector('[data-atlas-measure-reset]');
+ const measureUndo=workspace.querySelector('[data-atlas-measure-undo]');
+ const measureHelp=workspace.querySelector('[data-atlas-measure-help]');
+ const measureResult=workspace.querySelector('[data-atlas-measure-result]');
+ const measureKm=workspace.querySelector('[data-atlas-measure-km]');
+ const measureMeters=workspace.querySelector('[data-atlas-measure-m]');
+ const measureLeagues=workspace.querySelector('[data-atlas-measure-leagues]');
+ const measureCount=workspace.querySelector('[data-atlas-measure-count]');
+ const measureSegmentList=workspace.querySelector('[data-atlas-measure-segment-list]');
+ loadAtlasMarkers();
+ const measurement=measurementsByMap[map.id];
+ const mapMarkers=markersByMap[map.id];
+ const customMarkerOverlay=workspace.querySelector('[data-atlas-custom-marker-overlay]');
+ const markerAdd=workspace.querySelector('[data-atlas-marker-add]');
+ const markerParty=workspace.querySelector('[data-atlas-marker-party]');
+ const markerList=workspace.querySelector('[data-atlas-marker-list]');
+ const markerCount=workspace.querySelector('[data-atlas-marker-count]');
+ const markerEditor=workspace.querySelector('[data-atlas-marker-editor]');
+ const markerForm=workspace.querySelector('[data-atlas-marker-form]');
+ const markerFormTitle=workspace.querySelector('[data-atlas-marker-form-title]');
+ const markerName=workspace.querySelector('[data-atlas-marker-name]');
+ const markerType=workspace.querySelector('[data-atlas-marker-type]');
+ const markerDescription=workspace.querySelector('[data-atlas-marker-description]');
+ const markerNameWrap=workspace.querySelector('[data-atlas-marker-name-wrap]');
+ const markerDescriptionWrap=workspace.querySelector('[data-atlas-marker-description-wrap]');
+ let pendingMarkerEvents=[];
+ const markerNodes=new Map(),markerButtons=new Map();
+ let markerPlacement=false,markerPlacementType='village',markerDraft=null,editingMarkerId=null,selectedMarkerId=null;
+ let markerDrag=null,suppressMarkerClick=null;
+ let atlasCarto=null,cartoPointer=null,restoringMarkerUndo=false;
+ const frameW=map.width+map.margin,frameH=map.height+map.margin;
+ const pdfLayer=workspace.querySelector('[data-atlas-pdf-layer]');
+ let pdfLoading=null, pdfRenderTask=null, pdfRenderTimer=null, pdfEpoch=0, pdfDisposed=false;
+ const state={...rememberedByMap[map.id]};
+ let fitZoom=1;
+ let drag=null;
+ let ignoreClick=false;
+ const activeTouches=new Map();
+ let pinch=null;
+ const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+ const size=()=>({w:viewport.clientWidth,h:viewport.clientHeight});
+ const bounds=()=>{
+  const {w,h}=size(),ww=frameW*state.zoom,hh=frameH*state.zoom;
+  const limitX=ww<=w?[(w-ww)/2,(w-ww)/2]:[w-ww,0];
+  const limitY=hh<=h?[(h-hh)/2,(h-hh)/2]:[h-hh,0];
+  state.x=clamp(state.x,...limitX);
+  state.y=clamp(state.y,...limitY);
+ };
+ const remember=()=>{rememberedByMap[map.id]={zoom:state.zoom,x:state.x,y:state.y,initialized:true};};
+ const screenPoint=p=>({x:state.x+(map.margin+p.x)*state.zoom,y:state.y+(map.margin+p.y)*state.zoom});
+ const inMap=(clientX,clientY)=>{
+  const rect=viewport.getBoundingClientRect();
+  const x=(clientX-rect.left-state.x)/state.zoom-map.margin;
+  const y=(clientY-rect.top-state.y)/state.zoom-map.margin;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>=map.width||y<0||y>=map.height)return null;
+  return {x,y};
+ };
+ const svgNS='http://www.w3.org/2000/svg';
+ const svgAdd=(parent,name,attrs,caption)=>{
+  const el=document.createElementNS(svgNS,name);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));
+  if(caption!==undefined)el.textContent=caption;
+  parent.appendChild(el);return el;
+ };
+ const linePath=overlay.querySelector('[data-atlas-measure-line]');
+ const outlinePath=overlay.querySelector('[data-atlas-measure-outline]');
+ const segmentLayer=overlay.querySelector('[data-atlas-measure-segments]');
+ const markerLayer=overlay.querySelector('[data-atlas-measure-markers]');
+ const paintMeasurement=()=>{
+  const pts=measurement.points;
+  const positions=pts.map(screenPoint);
+  const {segments,totalKm}=atlasRouteDistancesKm(map.id,pts);
+  viewport.classList.toggle('is-measuring',measurement.active);
+  measureToggle.setAttribute('aria-pressed',String(measurement.active));
+  measureToggle.textContent=measurement.active?'Ukončit měření':'Zapnout měření';
+  measureReset.disabled=pts.length===0;
+  measureUndo.disabled=pts.length===0;
+  measureHelp.textContent=measurement.active
+   ?(pts.length===0?'Kliknutím na mapu označte bod A. Tažením můžete mapu posouvat.':`Bod ${pointLabel(pts.length-1)} je označen. Klikněte na další místo (${pointLabel(pts.length)}). Libovolný počet bodů, ukončení tlačítkem nahoře.`)
+   :'';
+  measureHelp.hidden=!measureHelp.textContent;
+  markerLayer.replaceChildren();segmentLayer.replaceChildren();
+  if(pts.length>=2){
+   const path=positions.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
+   for(const el of [linePath,outlinePath]){el.setAttribute('d',path);el.setAttribute('visibility','visible');}
+   segments.forEach((km,i)=>{
+    const a=positions[i],b=positions[i+1];
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    if(len<.001)return;
+    // Labels remain readable in SCREEN pixels; the actual distances stay in MAP coordinates.
+    const offset=16*(i%2===0?-1:1);
+    const midX=(a.x+b.x)/2-(dy/len)*offset;
+    const midY=(a.y+b.y)/2+(dx/len)*offset;
+    const label=formatSegment(km),w=Math.max(47,label.length*7.1+16);
+    const group=svgAdd(segmentLayer,'g',{'class':'atlas-measure-segment-label',transform:`translate(${midX.toFixed(2)},${midY.toFixed(2)})`});
+    svgAdd(group,'rect',{x:-w/2,y:-12,width:w,height:24,rx:5,ry:5});
+    svgAdd(group,'text',{'text-anchor':'middle',dy:'4.5'},label);
+   });
+   measureKm.textContent=`${formatDistance(totalKm)} km`;
+   measureMeters.textContent=`${Math.round(totalKm*1000).toLocaleString('cs-CZ')} m`;
+   measureLeagues.textContent=`${formatDistance(totalKm/LEAGUE_KM)} hârnických lig`;
+   measureCount.textContent=`Úseky trasy (${segments.length})`;
+   measureSegmentList.replaceChildren();
+   segments.forEach((km,i)=>{
+    const item=document.createElement('li');
+    const labels=document.createElement('span');labels.textContent=`${pointLabel(i)} → ${pointLabel(i+1)}`;
+    const distance=document.createElement('strong');distance.textContent=formatSegment(km);
+    item.append(labels,distance);measureSegmentList.appendChild(item);
+   });
+   measureResult.hidden=false;
+  }else{
+   linePath.setAttribute('visibility','hidden');outlinePath.setAttribute('visibility','hidden');
+   measureResult.hidden=true;measureSegmentList.replaceChildren();
+  }
+  positions.forEach((pos,i)=>{
+   const label=pointLabel(i),r=Math.max(10,label.length*4+7);
+   const group=svgAdd(markerLayer,'g',{'class':'atlas-measure-point',transform:`translate(${pos.x.toFixed(2)},${pos.y.toFixed(2)})`});
+   svgAdd(group,'circle',{'class':'atlas-measure-marker-halo',r:r+3});
+   svgAdd(group,'circle',{'class':i===0?'atlas-measure-marker-a':'atlas-measure-marker-b',r});
+   svgAdd(group,'text',{'text-anchor':'middle',dy:'4.4'},label);
+  });
+ };
+ const recordPoint=(clientX,clientY)=>{
+  if(!measurement.active)return false;
+  const pt=inMap(clientX,clientY);
+  if(!pt){status.textContent='Bod musí být umístěný uvnitř mapy.';return true;}
+  measurement.points.push(pt);
+  paintMeasurement();
+  if(measurement.points.length>=2){
+   const {totalKm}=atlasRouteDistancesKm(map.id,measurement.points);
+   status.textContent=`Trasa má ${measurement.points.length} bodů a ${measurement.points.length-1} úseků: celkem ${formatDistance(totalKm)} km. Kliknutím přidáte další bod.`;
+  }else status.textContent='Bod A je označen. Klikněte na další místo B.';
+  return true;
+ };
+ // Slightly larger at all zoom levels while remaining proportional to the map.
+ // Keep a generously sized invisible touch target even for tiny visual pins.
+ const markerScale=()=>clamp(.565*Math.sqrt(state.zoom),.31,1.05);
+ const refreshMarkerAdd=()=>{
+  const partyActive=markerPlacement&&markerPlacementType==='party';
+  const genericActive=markerPlacement&&!partyActive;
+  markerAdd.textContent=genericActive?'Zrušit umístění':'Přidat značku';
+  // This button always identifies/navigates to the party; it is not a 'delete position' toggle.
+  markerParty.textContent='Pozice družiny';
+  markerParty.disabled=!mapMarkers.some(item=>item.type==='party')&&!(overview&&ATLAS_DETAIL_IDS.some(id=>markersByMap[id].some(item=>item.type==='party')));
+  markerParty.title=markerParty.disabled?'Nejdříve vytvořte značku typu Pozice družiny přes Přidat značku.':'Zobrazit pozici družiny';
+  markerAdd.setAttribute('aria-pressed',String(genericActive));
+  markerParty.setAttribute('aria-pressed',String(partyActive));
+  viewport.classList.toggle('is-marking',markerPlacement);
+ };
+ const closeMarkerEditor=()=>{
+  markerDraft=null;editingMarkerId=null;pendingMarkerEvents=[];markerEditor.hidden=true;markerForm.reset();
+  paintCustomMarkers(); // Remove an unsaved preview immediately on cancel/save.
+ };
+ const syncMarkerFormType=()=>{
+  // Name and description are always optional, even for the party icon.
+  markerNameWrap.hidden=false;markerDescriptionWrap.hidden=false;
+  markerName.required=false;
+  paintCustomMarkers(); // The preview icon changes instantly when its type changes.
+ };
+ markerType.addEventListener('change',syncMarkerFormType);
+ workspace.addEventListener('hmk-gm-mode-change',event=>{
+  if(event.detail.active)return;
+  if(markerPlacement){markerPlacement=false;refreshMarkerAdd();}
+  if(markerDrag){const item=mapMarkers.find(p=>p.id===markerDrag.id);if(item?.type==='party'){item.x=markerDrag.x;item.y=markerDrag.y;if(markerDrag.node.hasPointerCapture(markerDrag.pointerId))markerDrag.node.releasePointerCapture(markerDrag.pointerId);markerDrag=null;paintCustomMarkers();}}
+ });
+ const canMoveParty=()=>document.documentElement.dataset.hmkGm==='true';
+ const paintCustomMarkers=(partyPreview=undefined)=>{
+  const present=new Set(mapMarkers.map(item=>item.id));
+  for(const [id,node] of markerNodes){if(!present.has(id)){node.remove();markerNodes.delete(id);for(const btn of markerButtons.get(id)||[])btn.remove();markerButtons.delete(id);}}
+  for(const item of mapMarkers){
+   let node=markerNodes.get(item.id);
+   if(!node){
+    node=document.createElement('button');node.type='button';node.className='atlas-custom-marker';
+    node.dataset.atlasMarker=item.id;
+    const pin=document.createElement('span');pin.className='atlas-custom-pin';
+    const symbol=document.createElement('span');symbol.className='atlas-custom-symbol';pin.appendChild(symbol);
+    const bubble=document.createElement('span');bubble.className='atlas-marker-tooltip';
+    const title=document.createElement('strong');title.className='atlas-marker-tooltip-title';
+    const details=document.createElement('span');details.className='atlas-marker-tooltip-description';
+    bubble.append(title,details);node.append(pin,bubble);
+    customMarkerOverlay.appendChild(node);markerNodes.set(item.id,node);
+    const modify=document.createElement('button');modify.type='button';modify.className='atlas-marker-map-action atlas-marker-map-edit';modify.textContent='✎';modify.title='Upravit značku';modify.setAttribute('aria-label','Upravit značku');modify.dataset.atlasMarkerEditId=item.id;modify.dataset.hmkGmOnly="";
+    const deleteBtn=document.createElement('button');deleteBtn.type='button';deleteBtn.className='atlas-marker-map-action atlas-marker-map-delete';deleteBtn.textContent='×';deleteBtn.title='Smazat značku';deleteBtn.setAttribute('aria-label','Smazat značku');deleteBtn.dataset.atlasMarkerDeleteId=item.id;deleteBtn.dataset.hmkGmOnly="";
+    customMarkerOverlay.append(modify,deleteBtn);markerButtons.set(item.id,[modify,deleteBtn]);
+   }
+   const pos=screenPoint(item.type==='party'?((partyPreview===undefined?atlasCarto?.partyPreview():partyPreview)||item):item);
+   node.style.left=`${pos.x}px`;node.style.top=`${pos.y}px`;
+   // Actions are BELOW the pin, never above it where the text balloon opens.
+   const controls=markerButtons.get(item.id);if(controls){controls[0].style.left=`${pos.x-17}px`;controls[0].style.top=`${pos.y+27}px`;controls[1].style.left=`${pos.x+17}px`;controls[1].style.top=`${pos.y+27}px`;}
+   // When relocating a party icon, show the draft in the new location until Save.
+   node.style.visibility=editingMarkerId===item.id&&markerDraft?'hidden':'';
+   const selected=item.id===selectedMarkerId;
+   const iconZoom=markerScale();
+   node.style.setProperty('--atlas-pin-scale',String(iconZoom));
+   node.style.setProperty('--atlas-pin-selected-scale',String(iconZoom*1.12));
+   node.style.setProperty('--atlas-hit-size',`${Math.max(24,Math.round(iconZoom*35))}px`);
+   node.classList.toggle('is-party',item.type==='party');
+   node.classList.toggle('is-selected',selected);
+   node.classList.toggle('is-dragging',markerDrag?.id===item.id&&markerDrag.moved);
+   node.setAttribute('aria-expanded',String(selected));
+   node.setAttribute('aria-pressed',String(selected));
+   node.setAttribute('aria-label',`${MARKER_TYPES[item.type].label}: ${markerDisplayName(item)}${item.description?' – '+item.description:''}`);
+   node.querySelector('.atlas-custom-symbol').textContent=MARKER_TYPES[item.type].symbol;
+   node.querySelector('.atlas-marker-tooltip-title').textContent=markerDisplayName(item);
+   // Legacy event entries are preserved in stored JSON; only their freeform notes
+   // remain visible. The event/date editor has been removed from the Atlas UI.
+   const oldNotes=(item.events||[]).map(ev=>ev.note||'').filter(Boolean);
+   const pointNote=item.type==='party'?atlasCarto?.partyLastNote():'';
+   const tooltipText=[item.description,...oldNotes,pointNote].filter(Boolean).join('\n');
+   node.querySelector('.atlas-marker-tooltip-description').textContent=tooltipText;
+   node.querySelector('.atlas-marker-tooltip-description').hidden=!tooltipText;
+   const tipShift=pos.x<125?125-pos.x:pos.x>viewport.clientWidth-125?viewport.clientWidth-125-pos.x:0;
+   node.style.setProperty('--atlas-tip-shift',`${tipShift}px`);
+  }
+  // An unsubmitted marker has its own temporary visual pin. It is NOT stored
+  // or listed until Save; cancelling removes it without a trace.
+  let draftNode=customMarkerOverlay.querySelector('[data-atlas-marker-draft]');
+  if(markerDraft){
+   if(!draftNode){
+    draftNode=document.createElement('div');
+    draftNode.className='atlas-custom-marker atlas-custom-marker--draft';
+    draftNode.setAttribute('data-atlas-marker-draft','');
+    draftNode.setAttribute('aria-hidden','true');
+    const draftPin=document.createElement('span');draftPin.className='atlas-custom-pin';
+    const draftSymbol=document.createElement('span');draftSymbol.className='atlas-custom-symbol';
+    draftPin.appendChild(draftSymbol);draftNode.appendChild(draftPin);
+    customMarkerOverlay.appendChild(draftNode);
+   }
+   const pos=screenPoint(markerDraft);
+   draftNode.style.left=`${pos.x}px`;draftNode.style.top=`${pos.y}px`;
+   const iconZoom=markerScale();
+   draftNode.style.setProperty('--atlas-pin-scale',String(iconZoom));
+   draftNode.style.setProperty('--atlas-hit-size',`${Math.max(24,Math.round(iconZoom*35))}px`);
+   draftNode.querySelector('.atlas-custom-symbol').textContent=MARKER_TYPES[markerType.value]?.symbol||MARKER_TYPES.other.symbol;
+  }else draftNode?.remove();
+ };
+ const renderMarkerList=()=>{
+  const openGroups=new Set([...markerList.querySelectorAll('.atlas-marker-type-group[open]')].map(group=>group.dataset.atlasMarkerGroup));
+  const listed=mapMarkers.filter(item=>item.type!=='party');
+  markerCount.textContent=String(listed.length);
+  markerList.replaceChildren();
+  if(!listed.length){
+   const empty=document.createElement('p');empty.className='atlas-marker-empty';
+   empty.textContent='Zatím nemáte na této mapě žádné značky.';markerList.appendChild(empty);return;
+  }
+  // Type-by-type collapsible index. Preserve which groups the GM has opened
+  // when a marker is selected or renamed, instead of folding them on every rerender.
+  for(const [type,kind] of Object.entries(MARKER_TYPES)){
+   if(type==='party')continue; // Party has its own button in the map toolbar.
+   const items=listed.filter(item=>item.type===type);
+   if(!items.length)continue;
+   const group=document.createElement('details');group.className='atlas-marker-type-group';group.dataset.atlasMarkerGroup=type;
+   group.open=openGroups.has(type);
+   const heading=document.createElement('summary');heading.textContent=`${kind.symbol} ${kind.label} (${items.length})`;
+   group.append(heading);
+   const entries=document.createElement('div');entries.className='atlas-marker-type-entries';
+   for(const item of items){
+    const row=document.createElement('div');row.className='atlas-marker-row';row.classList.toggle('is-selected',item.id===selectedMarkerId);
+    const nameBtn=document.createElement('button');nameBtn.type='button';nameBtn.className='atlas-marker-list-select';
+    nameBtn.dataset.atlasMarkerSelect=item.id;
+    nameBtn.textContent=markerDisplayName(item);
+    nameBtn.title='Přejít na značku (107 %)';
+    row.append(nameBtn);entries.append(row);
+   }
+   group.append(entries);markerList.append(group);
+  }
+ };
+ const clearMarkerSelection=()=>{
+  if(selectedMarkerId===null)return;
+  selectedMarkerId=null;revealMarkerActions(null);paintCustomMarkers();renderMarkerList();
+ };
+ const selectMarker=(id,centerOnMarker=true)=>{
+  const item=mapMarkers.find(entry=>entry.id===id);if(!item)return;
+  // The list action ALWAYS navigates to the icon at exactly 107% absolute zoom.
+  // Clicking an icon on the map still toggles its highlight/description.
+  selectedMarkerId=centerOnMarker?id:(selectedMarkerId===id?null:id);
+  if(selectedMarkerId&&centerOnMarker){
+   state.zoom=1.07;
+   state.x=viewport.clientWidth/2-(map.margin+item.x)*state.zoom;
+   state.y=viewport.clientHeight/2-(map.margin+item.y)*state.zoom;
+  }
+  repaint();renderMarkerList();revealMarkerActions(selectedMarkerId);
+  status.textContent=selectedMarkerId?`Značka „${markerDisplayName(item)}“ je vybrána.`:'Popisek značky byl zavřen.';
+ };
+ const openMarkerEditor=(item,position)=>{
+  markerPlacement=false;refreshMarkerAdd();
+  editingMarkerId=item?.id||null;markerDraft=position||null;
+  markerFormTitle.textContent=item?'Upravit značku':'Nová značka';
+  markerName.value=item?.name||'';
+  markerType.value=item?.type||markerPlacementType;
+  markerDescription.value=item?.description||'';
+  pendingMarkerEvents=structuredClone(item?.events||[]);
+  // The party shortcut now lives in the map toolbar: reveal its editor in the folded sidebar.
+  markerEditor.closest('.atlas-tool-fold').open=true;
+  markerEditor.hidden=false;
+  syncMarkerFormType();
+  markerType.focus({preventScroll:true});
+ };
+ const toggleMarkerPlacement=type=>{
+  if(markerPlacement&&markerPlacementType===type){
+   markerPlacement=false;closeMarkerEditor();status.textContent='Umísťování značky bylo zrušeno.';
+  }else{
+   if(atlasCarto?.stop()===false)return;measurement.active=false;measurement.points=[];paintMeasurement();closeMarkerEditor();
+   clearMarkerSelection();markerPlacement=true;markerPlacementType=type;
+   status.textContent=type==='party'?'Klikněte do mapy a umístěte pozici družiny.':'Klikněte do mapy, kam chcete přidat značku.';
+  }
+  refreshMarkerAdd();
+ };
+ markerAdd.addEventListener('click',()=>toggleMarkerPlacement('village'));
+ markerParty.addEventListener('click',()=>{
+  if(atlasCarto?.mode==='party-edit'){workspace.querySelector('[data-carto-party-section]').open=true;return;}
+  const party=mapMarkers.find(item=>item.type==='party');
+  if(overview){
+   const sector=party&&atlasSectorAt(party);
+   if(ATLAS_DETAIL_IDS.includes(sector)){
+    const detailed=markersByMap[sector].find(item=>item.type==='party');
+    switchTo(sector,detailed?{id:detailed.id,point:detailed}:{point:atlasProjectPoint(party,'overview',sector)});return;
+   }
+   for(const id of ATLAS_DETAIL_IDS){const detailed=markersByMap[id].find(item=>item.type==='party');if(detailed){switchTo(id,{id:detailed.id,point:detailed});return;}}
+  }
+  if(party){
+   if(atlasCarto?.stop()===false)return;measurement.active=false;measurement.points=[];paintMeasurement();
+   markerPlacement=false;closeMarkerEditor();refreshMarkerAdd();
+   selectMarker(party.id,true);
+   status.textContent=overview?`Pozice družiny – sektor ${atlasSectorAt(party)}. Detailní mapa tohoto sektoru zatím není připojena.`:(canMoveParty()?'Pozice družiny je zobrazena. Chcete-li ji přesunout, přetáhněte značku na mapě a změny uložte klávesou Esc.':'Pozice družiny je zobrazena. Kliknutím na bod můžete upravit jeho poznámku.');
+  }
+ });
+ const placePartyPosition=position=>{
+  if(!position)return;
+  // One party marker per map. While editing, the existing one is untouched.
+  const previous=mapMarkers.find(item=>item.type==='party')||null;
+  if(!previous&&mapMarkers.length>=250){status.textContent='Na jednu mapu lze uložit nejvýše 250 značek.';return;}
+  openMarkerEditor(previous,position);
+  status.textContent='Pozice družiny je připravena. Název i popisek můžete nechat prázdné; dokončete tlačítkem Uložit značku.';
+ };
+ workspace.querySelector('[data-atlas-marker-cancel]').addEventListener('click',()=>{
+  closeMarkerEditor();markerPlacement=false;refreshMarkerAdd();
+ });
+ markerForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const type=markerType.value;
+  const name=markerName.value.trim();
+  if(!editingMarkerId&&!markerDraft){status.textContent='Nejprve vyberte místo značky na mapě.';return;}
+  if(!editingMarkerId&&mapMarkers.length>=250){status.textContent='Na jednu mapu lze uložit nejvýše 250 značek.';return;}
+  const existing=editingMarkerId?mapMarkers.find(item=>item.id===editingMarkerId):null;
+  if(editingMarkerId&&!existing)return;
+  if(type==='party'&&mapMarkers.some(item=>item.type==='party'&&item.id!==existing?.id)){
+   status.textContent='Na mapě už je pozice družiny. Zvolte její tlačítko pro úpravu nebo přemístění.';return;
+  }
+  const position=markerDraft||existing;
+  const id=existing?.id||`m-${Date.now().toString(36)}-${(++markerSequence).toString(36)}`;
+  const marker=cleanMarker({id,x:position.x,y:position.y,name,description:markerDescription.value,type,events:pendingMarkerEvents},map);
+  if(!marker)return;
+  if(existing)Object.assign(existing,marker);else mapMarkers.push(marker);
+  // Creating or editing never auto-opens a tooltip or leaves a yellow halo.
+  selectedMarkerId=null;
+  closeMarkerEditor();
+  markerNodes.get(marker.id)?.remove();markerNodes.delete(marker.id);for(const btn of markerButtons.get(marker.id)||[])btn.remove();markerButtons.delete(marker.id);
+  const saved=saveAtlasMarkers();paintCustomMarkers();renderMarkerList();refreshMarkerAdd();atlasCarto?.refreshParty();
+  status.textContent=`Značka „${markerDisplayName(marker)}“ ${existing?'byla upravena':'byla přidána'}.${saved?'':' Zápis do společné kampaně se nezdařil; změna byla vrácena.'}`;
+ });
+ const removeMarker=id=>{
+  const index=mapMarkers.findIndex(entry=>entry.id===id);if(index<0)return;
+  const item=mapMarkers[index];mapMarkers.splice(index,1);
+  if(selectedMarkerId===id)selectedMarkerId=null;
+  if(editingMarkerId===id)closeMarkerEditor();
+  const saved=saveAtlasMarkers();paintCustomMarkers();renderMarkerList();refreshMarkerAdd();atlasCarto?.refreshParty();
+  status.textContent=`Značka „${markerDisplayName(item)}“ ${saved?'byla odstraněna.':'nebyla odstraněna; cloudový zápis byl odmítnut.'}`;
+ };
+ markerList.addEventListener('click',e=>{
+  const selectId=e.target.closest('[data-atlas-marker-select]')?.dataset.atlasMarkerSelect;
+  if(selectId)selectMarker(selectId);
+ });
+ customMarkerOverlay.addEventListener('pointerdown',e=>{
+  if(e.target.closest('[data-atlas-marker-edit-id],[data-atlas-marker-delete-id]'))e.stopPropagation();
+ });
+ customMarkerOverlay.addEventListener('click',e=>{
+  const editId=e.target.closest('[data-atlas-marker-edit-id]')?.dataset.atlasMarkerEditId;
+  const removeId=e.target.closest('[data-atlas-marker-delete-id]')?.dataset.atlasMarkerDeleteId;
+  if(editId){e.stopPropagation();const item=mapMarkers.find(x=>x.id===editId);if(item){clearMarkerSelection();openMarkerEditor(item);}return;}
+  if(removeId){e.stopPropagation();const item=mapMarkers.find(x=>x.id===removeId);if(item&&window.confirm(`Opravdu odstranit značku „${markerDisplayName(item)}“${item.type==='party'?' i celou historii jejího pohybu na této mapě':''}?`))removeMarker(removeId);}
+ });
+ // The edit/delete pair opens ONLY after clicking the pin (or navigating to
+ // it from the type index). Hovering cannot open it. Esc closes the selection.
+ let markerActionTimer=null;
+ const revealMarkerActions=id=>{for(const [key,buttons] of markerButtons)buttons.forEach(btn=>btn.classList.toggle('atlas-marker-action-visible',key===id));};
+ // Marker pointer capture is independent from the map's pan gesture.
+ // Drag directly: no 'move' mode, no confirmation, save at pointer release.
+ customMarkerOverlay.addEventListener('pointerdown',e=>{
+  const node=e.target.closest('[data-atlas-marker]');
+  if(pinch||activeTouches.size>1||!node||e.button!==0||measurement.active||markerPlacement||atlasCarto?.active)return;
+  const item=mapMarkers.find(entry=>entry.id===node.dataset.atlasMarker);if(!item||item.type==='party'&&!canMoveParty())return;
+  e.stopPropagation();e.preventDefault();
+  markerDrag={id:item.id,pointerId:e.pointerId,node,startX:e.clientX,startY:e.clientY,
+   x:item.x,y:item.y,moved:false};
+  node.setPointerCapture(e.pointerId);
+ });
+ customMarkerOverlay.addEventListener('pointermove',e=>{
+  if(pinch||!markerDrag||markerDrag.pointerId!==e.pointerId)return;
+  e.stopPropagation();
+  const dx=e.clientX-markerDrag.startX,dy=e.clientY-markerDrag.startY;
+  if(!markerDrag.moved&&Math.hypot(dx,dy)<4)return;
+  if(!markerDrag.moved){markerDrag.moved=true;clearMarkerSelection();}
+  const item=mapMarkers.find(entry=>entry.id===markerDrag.id);if(!item)return;
+  item.x=clamp(markerDrag.x+dx/state.zoom,0,map.width-.01);
+  item.y=clamp(markerDrag.y+dy/state.zoom,0,map.height-.01);
+  paintCustomMarkers();
+ });
+ const finishMarkerDrag=(e,cancel=false)=>{
+  if(!markerDrag||markerDrag.pointerId!==e.pointerId)return;
+  e.stopPropagation();
+  const gesture=markerDrag;markerDrag=null;
+  if(gesture.node.hasPointerCapture(e.pointerId))gesture.node.releasePointerCapture(e.pointerId);
+  if(gesture.moved){
+   const item=mapMarkers.find(entry=>entry.id===gesture.id);
+   if(item){
+    if(cancel){item.x=gesture.x;item.y=gesture.y;}
+    else if(item.type==='party'&&!canMoveParty()){item.x=gesture.x;item.y=gesture.y;}
+    else{
+     suppressMarkerClick={id:gesture.id,at:Date.now()};
+     if(item.type==='party'){
+      const point={x:item.x,y:item.y};item.x=gesture.x;item.y=gesture.y;
+      atlasCarto?.startPartyMove(point);paintCustomMarkers();renderMarkerList();return;
+     }
+     const saved=saveAtlasMarkers();
+     status.textContent=`Značka „${markerDisplayName(item)}“ byla přemístěna.${saved?'':' Zápis do společné kampaně se nezdařil; původní poloha byla obnovena.'}`;
+    }
+   }
+   paintCustomMarkers();renderMarkerList();
+  }
+ };
+ customMarkerOverlay.addEventListener('pointerup',e=>finishMarkerDrag(e));
+ customMarkerOverlay.addEventListener('pointercancel',e=>finishMarkerDrag(e,true));
+ customMarkerOverlay.addEventListener('click',e=>{
+  const pin=e.target.closest('[data-atlas-marker]');if(!pin||measurement.active||markerPlacement||atlasCarto?.active)return;
+  e.stopPropagation();
+  if(suppressMarkerClick?.id===pin.dataset.atlasMarker&&Date.now()-suppressMarkerClick.at<500){
+   suppressMarkerClick=null;return;
+  }
+  suppressMarkerClick=null;
+  const item=mapMarkers.find(entry=>entry.id===pin.dataset.atlasMarker);
+  if(item?.type==='party'&&atlasCarto?.selectPartyEndpoint()){clearMarkerSelection();return;}
+  selectMarker(pin.dataset.atlasMarker,false);
+ });
+ renderMarkerList();refreshMarkerAdd();
+ measureToggle.addEventListener('click',()=>{
+  if(measurement.active){
+   measurement.active=false;measurement.points=[];paintMeasurement();
+   status.textContent='Měření ukončeno. Body, spojnice i vzdálenosti byly odstraněny.';
+  }else{
+   if(atlasCarto?.stop()===false)return;closeMarkerEditor();markerPlacement=false;refreshMarkerAdd();
+   measurement.points=[];measurement.active=true;paintMeasurement();
+   status.textContent='Měření trasy: kliknutím do mapy označte bod A.';
+  }
+ });
+ measureReset.addEventListener('click',()=>{
+  measurement.points=[];measurement.active=true;paintMeasurement();
+  status.textContent='Nové měření: označte na mapě bod A.';
+ });
+ measureUndo.addEventListener('click',()=>{
+  const removed=measurement.points.pop();if(!removed)return;
+  paintMeasurement();status.textContent=`Poslední bod byl odebrán. Nyní je na mapě ${measurement.points.length} bodů.`;
+ });
+
+ // Detail: draw only the visible PDF rectangle (+overscan), not a giant canvas.
+ // PDF.js keeps the original vector paths and font glyphs, so new zoom levels
+ // are independently rasterized at the actual screen pixel density.
+ const loadPdf=()=>{
+  if(!pdfLoading){
+   pdfLoading=(async()=>{
+    const pdfjs=await import(PDFJS_URL);
+    pdfjs.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
+    const task=pdfjs.getDocument({url:new URL(map.pdf,document.baseURI).href, isEvalSupported:false, useSystemFonts:true});
+    const doc=await task.promise;
+    const page=await doc.getPage(1);
+    return {task,doc,page};
+   })();
+  }
+  return pdfLoading;
+ };
+ const releasePdf=()=>{
+  pdfDisposed=true;
+  ++pdfEpoch;
+  if(pdfRenderTimer!==null){clearTimeout(pdfRenderTimer);pdfRenderTimer=null;}
+  try{pdfRenderTask?.cancel();}catch(_){}
+  if(pdfLoading)pdfLoading.then(({doc})=>doc.destroy()).catch(()=>{});
+ };
+ const drawPdf=async epoch=>{
+  if(!pdfLayer||pdfDisposed||!pdfLayer.isConnected)return;
+  let loaded;
+  try{loaded=await loadPdf();}
+  catch(error){
+   if(epoch===pdfEpoch&&!pdfDisposed){
+    const failure=`${map.id} PDF nelze načíst: ${error?.message||error}. Zkontrolujte soubor ${map.pdf} a přístup k PDF.js.`;
+    status.textContent=failure;
+    pdfLayer.querySelector('[data-atlas-pdf-loading]')?.replaceChildren(document.createTextNode(`Nelze načíst PDF mapu ${map.id}.`));
+   }
+   return;
+  }
+  if(epoch!==pdfEpoch||pdfDisposed||!pdfLayer.isConnected)return;
+  const {page}=loaded, pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  // Rectangle of the original map which is currently on screen.
+  const overscan=100;
+  const x0=clamp((-state.x-overscan)/state.zoom,0,map.width);
+  const y0=clamp((-state.y-overscan)/state.zoom,0,map.height);
+  const x1=clamp((viewport.clientWidth-state.x+overscan)/state.zoom,0,map.width);
+  const y1=clamp((viewport.clientHeight-state.y+overscan)/state.zoom,0,map.height);
+  if(x1<=x0||y1<=y0)return;
+  const surfaceW=Math.ceil((x1-x0)*state.zoom*pixelRatio);
+  const surfaceH=Math.ceil((y1-y0)*state.zoom*pixelRatio);
+  const canvas=document.createElement('canvas');
+  canvas.width=surfaceW;canvas.height=surfaceH;
+  canvas.className='atlas-pdf-canvas';
+  canvas.style.left=`${x0}px`;canvas.style.top=`${y0}px`;
+  canvas.style.width=`${x1-x0}px`;canvas.style.height=`${y1-y0}px`;
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)return;
+  // Source PDF is already rotated to landscape in page.getViewport().
+  const pxPerPdfPt=map.width/map.pdfCrop.w;
+  const pdfScale=pxPerPdfPt*state.zoom*pixelRatio;
+  const pdfViewport=page.getViewport({scale:pdfScale});
+  const xOffset=map.pdfCrop.x*pdfScale+x0*state.zoom*pixelRatio;
+  const yOffset=map.pdfCrop.y*pdfScale+y0*state.zoom*pixelRatio;
+  try{
+   pdfRenderTask?.cancel();
+  }catch(_){}
+  try{
+   // Rendering into a NEW canvas avoids conflicts with a cancelled task.
+   const task=page.render({canvasContext:ctx,viewport:pdfViewport,
+    transform:[1,0,0,1,-xOffset,-yOffset],background:'#f2e7ca'});
+   pdfRenderTask=task;
+   await task.promise;
+   if(epoch!==pdfEpoch||pdfDisposed||!pdfLayer.isConnected)return;
+   pdfLayer.querySelectorAll('.atlas-pdf-canvas').forEach(old=>old.remove());
+   pdfLayer.appendChild(canvas);
+   pdfLayer.querySelector('[data-atlas-pdf-loading]')?.remove();
+  }catch(error){
+   if(error?.name!=='RenderingCancelledException'&&epoch===pdfEpoch&&!pdfDisposed){
+    status.textContent=`PDF ${map.id} nelze vykreslit: ${error?.message||error}`;
+   }
+  }
+ };
+ const schedulePdf=(delay=170)=>{
+  if(!pdfLayer||pdfDisposed)return;
+  const epoch=++pdfEpoch;
+  if(pdfRenderTimer!==null)clearTimeout(pdfRenderTimer);
+  pdfRenderTimer=setTimeout(()=>{pdfRenderTimer=null;void drawPdf(epoch);},delay);
+ };
+ const repaint=()=>{
+  bounds();
+  stage.style.transform=`translate3d(${state.x}px,${state.y}px,0) scale(${state.zoom})`;
+  zoomLabel.textContent=`${Math.round(state.zoom*100)} %`;
+  const pixelPerKm=map.pixelsPerKm*state.zoom;
+  // Choose a real source-scaled length; never let CSS clamp the bar to a misleading length.
+  const scales=[.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000];
+  const maxWidth=Math.max(32,Math.min(165,viewport.clientWidth*.43));
+  const candidates=scales.filter(km=>km*pixelPerKm<=maxWidth);
+  const labelKm=(candidates.length?candidates:scales).reduce((best,km)=>Math.abs(km*pixelPerKm-Math.min(120,maxWidth))<Math.abs(best*pixelPerKm-Math.min(120,maxWidth))?km:best);
+  scaleLine.style.width=`${labelKm*pixelPerKm}px`;
+  scaleLabel.textContent=labelKm<1?`≈ ${Math.round(labelKm*1000)} m`:`≈ ${labelKm} km`;
+  paintMeasurement();
+  paintCustomMarkers();
+  atlasCarto?.repaint();
+  remember();
+  if(pdfLayer)schedulePdf();
+ };
+ const fullFit=()=>{
+  const {w,h}=size();if(!w||!h)return;
+  fitZoom=Math.min(w/frameW,h/frameH);
+  state.zoom=fitZoom;
+  state.x=(w-frameW*fitZoom)/2;
+  state.y=(h-frameH*fitZoom)/2;
+  repaint();
+ };
+ const zoomLimits=()=>[Math.max(.06,fitZoom*.7),Math.max(4,fitZoom*8)];
+ const zoomAt=(next,cx,cy)=>{
+  const rect=viewport.getBoundingClientRect(),px=cx-rect.left,py=cy-rect.top;
+  const old=state.zoom;
+  state.zoom=clamp(next,...zoomLimits());
+  const ratio=state.zoom/old;
+  state.x=px-(px-state.x)*ratio;
+  state.y=py-(py-state.y)*ratio;
+  repaint();
+ };
+ const center=()=>{const r=viewport.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
+ const switchTo=(nextMap,partyTarget=null)=>{
+  if(!MAPS[nextMap]||nextMap===currentMapId)return;
+  if(atlasCarto?.mode==='party-edit'&&atlasCarto.stop()===false)return;
+  // Switching maps ends measurement everywhere and removes all route graphics.
+  // Permanent custom markers on each individual map are unaffected.
+  for(const entry of Object.values(measurementsByMap)){entry.active=false;entry.points=[];}
+  remember();
+  if(pdfLayer)releasePdf();
+  currentMapId=nextMap;
+  workspace.outerHTML=atlasView();
+  mountAtlasView(root,null,partyTarget);
+  root.querySelector('[data-atlas-viewport]')?.focus({preventScroll:true});
+ };
+ const clickSector=id=>{
+  const def=ATLAS_SECTORS.find(s=>s.id===id);if(!def||!overview)return;
+  if(def.detailMap){switchTo(def.detailMap);return;}
+  status.textContent=`Sektor ${id} zatím nemá připojenou detailní mapu. K dispozici jsou nyní ${detailList}.`;
+ };
+ workspace.querySelector('[data-atlas-back]')?.addEventListener('click',()=>switchTo('overview'));
+ workspace.querySelectorAll('[data-atlas-control]').forEach(button=>button.addEventListener('click',()=>{
+  if(button.dataset.atlasControl==='fit')return fullFit();
+  const [x,y]=center();zoomAt(state.zoom*(button.dataset.atlasControl==='plus'?1.25:.8),x,y);
+ }));
+ viewport.addEventListener('wheel',e=>{
+  e.preventDefault();
+  zoomAt(state.zoom*Math.exp(-clamp(e.deltaY,-350,350)*.00165),e.clientX,e.clientY);
+ },{passive:false});
+ viewport.addEventListener('dblclick',e=>{e.preventDefault();zoomAt(state.zoom*1.6,e.clientX,e.clientY);});
+ // Real two-finger pinch-to-zoom and simultaneous pan around the gesture midpoint.
+ // Capture phase also observes touches beginning on a marker. No touch may be
+ // interpreted as adding a point/marking a sector after a pinch gesture.
+ const startPinch=()=>{
+  const [a,b]=[...activeTouches.values()].slice(0,2);
+  if(!a||!b)return;
+  const rect=viewport.getBoundingClientRect();
+  const midX=(a.x+b.x)/2-rect.left,midY=(a.y+b.y)/2-rect.top;
+  // Revert a tentative one-finger marker drag before switching to pinch.
+  atlasCarto?.cancelGesture();cartoPointer=null;
+  if(markerDrag){
+   const item=mapMarkers.find(entry=>entry.id===markerDrag.id);
+   if(item){item.x=markerDrag.x;item.y=markerDrag.y;}
+   try{if(markerDrag.node.hasPointerCapture(markerDrag.pointerId))markerDrag.node.releasePointerCapture(markerDrag.pointerId);}catch(_){}
+   markerDrag=null;paintCustomMarkers();
+  }
+  if(drag){
+   try{if(viewport.hasPointerCapture(drag.id))viewport.releasePointerCapture(drag.id);}catch(_){}
+   drag=null;viewport.classList.remove('is-dragging');
+  }
+  pinch={ids:[...activeTouches.keys()].slice(0,2),
+   distance:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),zoom:state.zoom,
+   anchorX:(midX-state.x)/state.zoom,anchorY:(midY-state.y)/state.zoom};
+  for(const id of pinch.ids){try{viewport.setPointerCapture(id);}catch(_){}}
+  ignoreClick=true;
+ };
+ viewport.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch')return;
+  activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(activeTouches.size===2){startPinch();e.preventDefault();}
+ },true);
+ viewport.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'||!activeTouches.has(e.pointerId))return;
+  activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!pinch)return;
+  const a=activeTouches.get(pinch.ids[0]),b=activeTouches.get(pinch.ids[1]);
+  if(!a||!b)return;
+  const rect=viewport.getBoundingClientRect();
+  const midX=(a.x+b.x)/2-rect.left,midY=(a.y+b.y)/2-rect.top;
+  const distance=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y));
+  state.zoom=clamp(pinch.zoom*distance/pinch.distance,...zoomLimits());
+  state.x=midX-pinch.anchorX*state.zoom;
+  state.y=midY-pinch.anchorY*state.zoom;
+  repaint();e.stopPropagation();e.preventDefault();
+ },true);
+ const finishTouch=e=>{
+  if(e.pointerType!=='touch')return;
+  if(pinch){ignoreClick=true;e.stopPropagation();}
+  activeTouches.delete(e.pointerId);
+  if(pinch&&(pinch.ids.includes(e.pointerId)||activeTouches.size<2)){
+   pinch=null;
+   if(pdfLayer)schedulePdf(30);
+  }
+ };
+ viewport.addEventListener('pointerup',finishTouch,true);
+ viewport.addEventListener('pointercancel',finishTouch,true);
+ viewport.addEventListener('pointerdown',e=>{
+  if(pinch||e.button!==0)return;
+  let partyPan=false;
+  if(atlasCarto?.active){
+   if(e.pointerType==='touch'&&activeTouches.size>1)return;
+   const claimed=atlasCarto.pointerStart(e);
+   if(atlasCarto.mode==='party-edit'&&!claimed){
+    // A tap may append a point; a drag pans instead, without changing the draft.
+    partyPan=true;
+   }else{
+    cartoPointer=e.pointerId;
+    try{viewport.setPointerCapture(e.pointerId);}catch(_){}
+    return;
+   }
+  }
+  if(!partyPan&&e.target.closest?.('[data-atlas-marker]'))return;
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,initialX:state.x,initialY:state.y,moved:false,partyPan};
+  viewport.setPointerCapture(e.pointerId);
+  viewport.classList.add('is-dragging');
+ });
+ viewport.addEventListener('pointermove',e=>{
+  if(pinch)return;
+  if(cartoPointer===e.pointerId){atlasCarto?.pointerMove(e);return;}
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+  if(Math.hypot(dx,dy)>5)drag.moved=true;
+  if(!drag.moved)return;
+  state.x=drag.initialX+dx;state.y=drag.initialY+dy;repaint();
+ });
+ const endDrag=e=>{
+  if(pinch)return;
+  if(cartoPointer===e.pointerId){
+   cartoPointer=null;
+   if(['draw','arrow','radius','fog-reveal','fog-cover'].includes(atlasCarto?.mode))atlasCarto?.pointerEnd();
+   else if(['edit-points','party-edit'].includes(atlasCarto?.mode)){if(!atlasCarto.pointerEnd())atlasCarto.handleClick(e.clientX,e.clientY);}
+   else atlasCarto?.handleClick(e.clientX,e.clientY);
+   if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);
+   return;
+  }
+  if(!drag||drag.id!==e.pointerId)return;
+  const {moved:didMove,partyPan}=drag;
+  drag=null;
+  viewport.classList.remove('is-dragging');
+  if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);
+  if(didMove){ignoreClick=true;if(pdfLayer)schedulePdf(25);return;}
+  if(partyPan){if(atlasCarto?.mode==='party-edit')atlasCarto.handleClick(e.clientX,e.clientY);return;}
+  if(measurement.active){recordPoint(e.clientX,e.clientY);return;}
+  clearMarkerSelection();
+  if(markerPlacement){
+   const pt=inMap(e.clientX,e.clientY);
+   if(pt){if(markerPlacementType==='party')placePartyPosition(pt);else{openMarkerEditor(null,pt);status.textContent='Značka je připravena; název i popisek jsou volitelné.';}}
+   else status.textContent='Vyberte místo uvnitř mapy.';
+   return;
+  }
+  if(!overview)return;
+  // Native click may be retargeted to viewport by pointer capture.
+  const rect=viewport.getBoundingClientRect();
+  const localX=(e.clientX-rect.left-state.x)/state.zoom-map.margin;
+  const localY=(e.clientY-rect.top-state.y)/state.zoom-map.margin;
+  if(localX<0||localX>=map.width||localY<0||localY>=map.height)return;
+  const col=LETTERS[Math.floor(localX/map.width*4)];
+  const row=ROWS[Math.floor(localY/map.height*4)];
+  clickSector(col+row);
+ };
+ viewport.addEventListener('pointerup',endDrag);
+ viewport.addEventListener('pointercancel',e=>{if(cartoPointer===e.pointerId){atlasCarto?.cancelGesture();cartoPointer=null;}if(drag&&drag.id===e.pointerId){drag=null;viewport.classList.remove('is-dragging');}});
+ viewport.addEventListener('click',e=>{
+  // Only keyboard/programmatic sector activation is handled here. Pointer
+  // taps are resolved on pointerup; pinch must never block a later Enter.
+  if(e.detail!==0){ignoreClick=false;return;}
+  ignoreClick=false;
+  const button=e.target.closest?.('[data-atlas-sector]');
+  if(button)clickSector(button.dataset.atlasSector);
+ });
+ // Escape works anywhere inside the Atlas, not only with focus on the map.
+ // It dismisses temporary UI without undoing completed/saved map movements.
+ const escapeAtlas=()=>{
+  let handled=false;
+  const layers=workspace.querySelector('.atlas-toolbar-layers');
+  if(layers?.open){layers.open=false;handled=true;}
+  const markerIndex=workspace.querySelector('.atlas-marker-index');
+  if(markerIndex?.open){markerIndex.open=false;handled=true;}
+  clearTimeout(markerActionTimer);
+  if([...markerButtons.values()].some(buttons=>buttons.some(btn=>btn.classList.contains('atlas-marker-action-visible')))){
+   revealMarkerActions(null);handled=true;
+  }
+  if(markerDrag){
+   // Only an unfinished pointer gesture is cancelled. Released moves are preserved.
+   const gesture=markerDrag;markerDrag=null;
+   const pin=mapMarkers.find(x=>x.id===gesture.id);
+   if(pin){pin.x=gesture.x;pin.y=gesture.y;}
+   try{if(gesture.node.hasPointerCapture(gesture.pointerId))gesture.node.releasePointerCapture(gesture.pointerId);}catch(_){}
+   paintCustomMarkers();handled=true;
+  }
+  if(cartoPointer!==null){
+   atlasCarto?.cancelGesture();
+   try{if(viewport.hasPointerCapture(cartoPointer))viewport.releasePointerCapture(cartoPointer);}catch(_){}
+   cartoPointer=null;handled=true;
+  }
+  if(atlasCarto?.escape?.())handled=true;
+  if(!markerEditor.hidden||markerDraft){closeMarkerEditor();handled=true;}
+  if(markerPlacement){markerPlacement=false;refreshMarkerAdd();handled=true;}
+  if(selectedMarkerId){clearMarkerSelection();handled=true;}
+  if(measurement.active||measurement.points.length){
+   measurement.active=false;measurement.points=[];paintMeasurement();handled=true;
+  }
+  if(drag){try{if(viewport.hasPointerCapture(drag.id))viewport.releasePointerCapture(drag.id);}catch(_){}
+   drag=null;viewport.classList.remove('is-dragging');handled=true;}
+  if(handled&&atlasCarto?.mode!=='party-edit')status.textContent='Aktivní ovládání bylo ukončeno. Již uložené změny zůstávají zachované.';
+  return handled;
+ };
+ const escapeListener=new AbortController();
+ window.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!workspace.isConnected||e.target?.closest?.('[data-hmk-gm-dialog]'))return;
+  if(escapeAtlas()){e.preventDefault();e.stopImmediatePropagation();}
+ },{capture:true,signal:escapeListener.signal});
+ viewport.addEventListener('keydown',e=>{
+  if(atlasCarto?.active&&(e.key==='Enter'||e.key===' ')&&e.target===viewport){
+   e.preventDefault();const [x,y]=center();atlasCarto.handleClick(x,y);return;
+  }
+  if(measurement.active&&(e.key==='Enter'||e.key===' ')&&e.target===viewport){
+   e.preventDefault();const [x,y]=center();recordPoint(x,y);return;
+  }
+  if(markerPlacement&&(e.key==='Enter'||e.key===' ')&&e.target===viewport){
+   e.preventDefault();const [x,y]=center();const pt=inMap(x,y);
+   if(pt){if(markerPlacementType==='party')placePartyPosition(pt);else{openMarkerEditor(null,pt);status.textContent='Značka je připravena; název i popisek jsou volitelné.';}}
+   return;
+  }
+  const arrows={ArrowLeft:[75,0],ArrowRight:[-75,0],ArrowUp:[0,75],ArrowDown:[0,-75]};
+  if(arrows[e.key]){e.preventDefault();state.x+=arrows[e.key][0];state.y+=arrows[e.key][1];repaint();return;}
+  if(['+','=','-'].includes(e.key)){
+   e.preventDefault();const [x,y]=center();zoomAt(state.zoom*(e.key==='-'?.8:1.25),x,y);
+  }
+ });
+ viewport.querySelector('[data-atlas-image]')?.addEventListener('error',()=>{
+  status.textContent=`Nepodařilo se načíst mapu ${map.id}. Zkontrolujte, zda je na GitHubu soubor ${map.image.replace('./','')}.`;
+ });
+ const initialize=()=>{
+  const {w,h}=size();if(!w||!h)return;
+  fitZoom=Math.min(w/frameW,h/frameH);
+  if(!state.initialized)fullFit();else repaint();
+ };
+ initialize();
+ atlasCarto=mountAtlasCartography({
+  workspace,viewport,map,
+  read:()=>markerPersistence?.readCartography?.(),
+  write:next=>markerPersistence?.writeCartography?.(next),
+  readMarkers:()=>parseMarkers(lastCommittedMarkers),
+  writeBundle:(nextMarkers,nextCartography)=>{
+   const ok=markerPersistence?.writeBundle?.(nextMarkers,nextCartography)===true;
+   if(ok){lastCommittedMarkers=parseMarkers(nextMarkers);replaceMarkersInPlace(nextMarkers);paintCustomMarkers();renderMarkerList();refreshMarkerAdd();}
+   return ok;
+  },
+  onPartyPreview:point=>paintCustomMarkers(point),
+  screenPoint,inMap,markers:()=>mapMarkers,selectMarker,openSector:clickSector,
+  getCamera:()=>({zoom:state.zoom,centerX:(viewport.clientWidth/2-state.x)/state.zoom-map.margin,centerY:(viewport.clientHeight/2-state.y)/state.zoom-map.margin}),
+  setCamera:cam=>{
+   state.zoom=clamp(cam.zoom,...zoomLimits());
+   state.x=viewport.clientWidth/2-(map.margin+cam.centerX)*state.zoom;
+   state.y=viewport.clientHeight/2-(map.margin+cam.centerY)*state.zoom;
+   repaint();
+  },
+  zoomTo:(point,zoom)=>{
+   state.zoom=clamp(zoom,...zoomLimits());
+   state.x=viewport.clientWidth/2-(map.margin+point.x)*state.zoom;
+   state.y=viewport.clientHeight/2-(map.margin+point.y)*state.zoom;
+   repaint();
+  },
+  onModeStart:()=>{
+   measurement.active=false;measurement.points=[];paintMeasurement();
+   markerPlacement=false;closeMarkerEditor();refreshMarkerAdd();clearMarkerSelection();
+  },
+  onLayersChange:()=>{
+   viewport.classList.toggle('atlas-hide-own-markers',atlasCarto?.markersVisible()===false);
+  },
+  restoreMarkers:items=>{
+   restoringMarkerUndo=true;
+   const old=parseMarkers(markersByMap);
+   replaceMarkersInPlace(items);
+   const ok=saveAtlasMarkers();
+   if(!ok)replaceMarkersInPlace(old);
+   restoringMarkerUndo=false;
+   paintCustomMarkers();renderMarkerList();refreshMarkerAdd();return ok;
+  },
+  status
+ });
+ paintCustomMarkers();
+ atlasPartySave=(before,after)=>atlasCarto?.savePartyMarkerChange(before,after);
+ atlasMarkerChanged=(before,after)=>{if(!restoringMarkerUndo)atlasCarto?.recordMarkerChange(before,after);};
+ viewport.classList.toggle('atlas-hide-own-markers',atlasCarto?.markersVisible()===false);
+ if(partyTarget){
+  const pin=mapMarkers.find(item=>item.type==='party'&&item.id===partyTarget.id);
+  if(pin){selectMarker(pin.id,true);status.textContent='Pozice družiny – sektor '+map.id+'.';}
+  else if(partyTarget.point){
+   const p=partyTarget.point;state.zoom=clamp(1.07,...zoomLimits());state.x=viewport.clientWidth/2-(map.margin+p.x)*state.zoom;state.y=viewport.clientHeight/2-(map.margin+p.y)*state.zoom;repaint();
+   status.textContent='Pozice družiny z hlavní mapy – sektor '+map.id+'. V detailu zatím není samostatná značka.';
+  }
+ }
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(()=>{
+   const {w,h}=size();if(!w||!h)return;
+   fitZoom=Math.min(w/frameW,h/frameH);
+   if(!state.initialized)fullFit();else repaint();
+  });
+  observer.observe(viewport);
+  const disconnect=new MutationObserver(()=>{
+   if(!viewport.isConnected){observer.disconnect();disconnect.disconnect();escapeListener.abort();if(pdfLayer&&!pdfDisposed)releasePdf();}
+  });
+  disconnect.observe(root,{childList:true,subtree:true});
+ }
+}
+
+return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm,atlasView,mountAtlasView};
+})();
   // qa-94334-audit/src/integration/hmk-construction.js?v=94.000
   var masonry = [
     ["Castle, large", 15700, 9400],
@@ -105481,7 +104369,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.334";
+  var APP_VERSION = "94.335";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -105838,7 +104726,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function validate(d) {
     validateAtlasMarkers(d?.atlasMarkers);
-    validateAtlasCartography(d?.atlasCartography, { overview: { width: 2449, height: 2363 }, K5: { width: 4172, height: 4031 } });
+    validateAtlasCartography(d?.atlasCartography);
     assertFiniteState93897(d);
     validateGMHealthOverrideEvidence(d?.characters || [], d?.journal || [], d?.trash || [], {
       activeCampaignId: d?.campaignClock ? campaignKey4(d.campaignClock) : null,
@@ -106156,7 +105044,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     writeBundle: (nextMarkers, nextCartography) => {
       try {
         validateAtlasMarkers(nextMarkers);
-        validateAtlasCartography(nextCartography, { overview: { width: 2449, height: 2363 }, K5: { width: 4172, height: 4031 } });
+        validateAtlasCartography(nextCartography);
       } catch (err2) {
         notice = "Atlas: " + String(err2.message || err2);
         return false;
@@ -106174,7 +105062,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     },
     writeCartography: (next) => {
       try {
-        validateAtlasCartography(next, { overview: { width: 2449, height: 2363 }, K5: { width: 4172, height: 4031 } });
+        validateAtlasCartography(next);
       } catch (err2) {
         notice = "Atlas: " + String(err2.message || err2);
         return false;

@@ -1,25 +1,29 @@
 /** Hârn Atlas cartography v94.084. Independent annotations only, no rules engine linkage. */
-const MAP_IDS=['overview','K5'];
-// One registration for navigation and fog. K5 occupies column 3, row 2
-// of the overview's 4 x 4 image grid; margins are not map coordinates.
-const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},K5:{width:4172,height:4031,pixelsPerKm:141.28*(400/72)/20}};
-const K5_RECT={x:GEO.overview.width/2,y:GEO.overview.height/4,width:GEO.overview.width/4,height:GEO.overview.height/4};
+// Registered detail maps; keep K5's established source coordinates unchanged.
+export const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4']);
+const detailGeometry=Object.freeze({width:4172,height:4031,pixelsPerKm:141.28*(400/72)/20});
+const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailGeometry]))};
+const MAP_IDS=['overview',...ATLAS_DETAIL_IDS];
+const sectorWidth=GEO.overview.width/4,sectorHeight=GEO.overview.height/4;
+const sectorRect=id=>({x:'IJKL'.indexOf(id[0])*sectorWidth,y:(Number(id[1])-4)*sectorHeight,width:sectorWidth,height:sectorHeight});
+const toOverview=id=>{if(id==='overview')return {x:0,y:0,sx:1,sy:1};const r=sectorRect(id);return {x:r.x,y:r.y,sx:r.width/GEO[id].width,sy:r.height/GEO[id].height};};
 function mapTransform(from,to){
  if(from===to)return {x:0,y:0,sx:1,sy:1};
- const sx=K5_RECT.width/GEO.K5.width,sy=K5_RECT.height/GEO.K5.height;
- return from==='K5'?{x:K5_RECT.x,y:K5_RECT.y,sx,sy}:{x:-K5_RECT.x/sx,y:-K5_RECT.y/sy,sx:1/sx,sy:1/sy};
+ const a=toOverview(from),b=toOverview(to);
+ return {x:(a.x-b.x)/b.sx,y:(a.y-b.y)/b.sy,sx:a.sx/b.sx,sy:a.sy/b.sy};
 }
 export function atlasProjectPoint(point,from,to){const t=mapTransform(from,to);return {x:t.x+point.x*t.sx,y:t.y+point.y*t.sy};}
 export function atlasSectorAt(point){
  if(!point||point.x<0||point.y<0||point.x>=GEO.overview.width||point.y>=GEO.overview.height)return null;
- return 'IJKL'[Math.floor(point.x/K5_RECT.width)]+(4+Math.floor(point.y/K5_RECT.height));
+ return 'IJKL'[Math.floor(point.x/sectorWidth)]+(4+Math.floor(point.y/sectorHeight));
 }
 // Clip a stroke to its source map, then project it. Test segment intersection
 // with the expanded sector bounds even when both brush samples lie outside.
-function intersectsK5(stroke){
+function intersectsSector(stroke,id){
+ const rect=sectorRect(id);
  if(stroke.wholeMap)return true;
  const radius=stroke.radiusKm*GEO.overview.pixelsPerKm;
- const x0=K5_RECT.x-radius,y0=K5_RECT.y-radius,x1=K5_RECT.x+K5_RECT.width+radius,y1=K5_RECT.y+K5_RECT.height+radius;
+ const x0=rect.x-radius,y0=rect.y-radius,x1=rect.x+sectorWidth+radius,y1=rect.y+sectorHeight+radius;
  const points=stroke.points;
  for(let i=0;i<points.length;i++){
   const a=points[i],b=points[i+1]||a;let lo=0,hi=1;
@@ -47,9 +51,9 @@ const makeId=()=>`a-${Date.now().toString(36)}-${Math.random().toString(36).slic
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const safeText=(s,max)=>typeof s==='string'?s.slice(0,max):'';
 const blankMap=()=>({features:[],bookmarks:[],partyHistory:[],fog:{enabled:false,strokes:[]},layers:{...DEFAULT_LAYERS}});
-export const atlasCartographyEmpty=()=>({version:1,maps:{overview:blankMap(),K5:blankMap()}});
+export const atlasCartographyEmpty=()=>({version:1,maps:Object.fromEntries(MAP_IDS.map(id=>[id,blankMap()]))});
 // Reject corrupted cloud snapshots rather than silently deleting records.
-export function validateAtlasCartography(value,maps){
+export function validateAtlasCartography(value,maps=GEO){
  if(value===undefined)return true;
  if(!value||value.version!==1||!value.maps||typeof value.maps!=='object')throw Error('Atlas: neplatné kartografické údaje.');
  const fogOrders=new Set();
@@ -67,6 +71,7 @@ export function validateAtlasCartography(value,maps){
   for(const b of bookmarks)if(typeof b.id!=='string'||typeof b.title!=='string'||b.title.length>120||!finite(b.x)||!finite(b.y)||!finite(b.zoom)||b.zoom<=0||!validPoint({x:b.x,y:b.y},map))throw Error('Atlas: neplatná záložka.');
   for(const h of partyHistory)if(typeof h.id!=='string'||!validPoint(h,map)||typeof h.date!=='string'||h.date.length>80||typeof h.note!=='string'||h.note.length>500)throw Error('Atlas: neplatná historie družiny.');
   if(fog.baseK5Only!==undefined&&(id!=='overview'||typeof fog.baseK5Only!=='boolean'))throw Error('Atlas: neplatný základ mlhy.');
+  if(fog.baseDetailSectors!==undefined&&(id!=='overview'||!Array.isArray(fog.baseDetailSectors)||!fog.baseDetailSectors.length||new Set(fog.baseDetailSectors).size!==fog.baseDetailSectors.length||fog.baseDetailSectors.some(id=>!ATLAS_DETAIL_IDS.includes(id))))throw Error('Atlas: neplatné sektory základu mlhy.');
   for(const s of fog.strokes){
    if(!s||!['reveal','cover'].includes(s.action)||!finite(s.radiusKm)||s.radiusKm<=0||s.radiusKm>10000||!Array.isArray(s.points)||s.points.length>MAX_POINTS||s.points.some(p=>!validPoint(p,map)))throw Error('Atlas: neplatná mlha války.');
    if(s.syncOrder!==undefined){if(!Number.isSafeInteger(s.syncOrder)||s.syncOrder<1||fogOrders.has(s.syncOrder))throw Error('Atlas: neplatné pořadí mlhy.');fogOrders.add(s.syncOrder);}
@@ -76,11 +81,14 @@ export function validateAtlasCartography(value,maps){
  }
  return true;
 }
-export function normalizeAtlasCartography(value,maps){
+export function normalizeAtlasCartography(value,maps=GEO){
  const result=atlasCartographyEmpty();
  if(value===undefined)return result;
  validateAtlasCartography(value,maps);
  for(const id of MAP_IDS){if(!value.maps[id])continue;const src=value.maps[id];result.maps[id]={...structuredClone(src),layers:{...DEFAULT_LAYERS,...src.layers}};}
+ const fog=result.maps.overview.fog;
+ if(fog.baseK5Only){fog.baseDetailSectors=[...new Set(['K5',...(fog.baseDetailSectors||[])])];}
+ delete fog.baseK5Only;
  return result;
 }
 const formatKm=km=>new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2}).format(km);
@@ -131,7 +139,7 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
  const hoverDelete=workspace.querySelector('[data-carto-hover-delete]');
  const brushCursor=workspace.querySelector('[data-carto-fog-cursor]');
  if(!area||!svg||!partySvg||!fogCanvas)return null;
- let snapshot,corrupt=false;try{snapshot=normalizeAtlasCartography(read?.(),{overview:{width:2449,height:2363},K5:{width:4172,height:4031}});}catch(e){console.error('Atlas cartography:',e);snapshot=atlasCartographyEmpty();corrupt=true;status.textContent='Atlas: uložená kartografie je neplatná. Zápisy jsou zablokovány, aby se nepřepsala původní data.';}
+ let snapshot,corrupt=false;try{snapshot=normalizeAtlasCartography(read?.());}catch(e){console.error('Atlas cartography:',e);snapshot=atlasCartographyEmpty();corrupt=true;status.textContent='Atlas: uložená kartografie je neplatná. Zápisy jsou zablokovány, aby se nepřepsala původní data.';}
  const local=snapshot.maps[map.id],undo=[],redo=[];
  const loadSnapshot=source=>{const copy=structuredClone(source);Object.assign(local,copy.maps[map.id]);snapshot=copy;snapshot.maps[map.id]=local;};
  let mode='',draft=[],painting=false,currentBrush=null,highlightId=null,editingFeatureId=null,editVertex=null,editOriginal=null,editStartClient=null,routeExtendEndpoint=null;
@@ -157,7 +165,7 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
  const modeField=$('[data-carto-mode]'),title=$('[data-carto-title]'),note=$('[data-carto-note]'),color=$('[data-carto-color]'),opacity=$('[data-carto-opacity]');
  const fogRadius=$('[data-carto-fog-radius]'),layerArea=workspace.querySelector('[data-carto-layers]');
  // Per-map default brush size (km); the user can still change it during this view.
- const defaultFogRadius=map.id==='K5'?0.2:5;
+ const defaultFogRadius=map.id==='overview'?5:0.2;
  fogRadius.value=String(defaultFogRadius);
  const fogSection=$('[data-carto-fog-section]');
  const fogAdvanced=$('[data-carto-fog-advanced]');
@@ -421,7 +429,7 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
   const camera=getCamera(),mapOrigin=screenPoint({x:0,y:0});
   m.save();m.beginPath();m.rect(mapOrigin.x,mapOrigin.y,map.width*camera.zoom,map.height*camera.zoom);m.clip();
   m.fillStyle='#000';
-  if(gm&&local.fog.baseK5Only){const start=screenPoint(K5_RECT);m.fillRect(start.x,start.y,K5_RECT.width*camera.zoom,K5_RECT.height*camera.zoom);}
+  if(gm&&local.fog.baseDetailSectors){for(const id of local.fog.baseDetailSectors){const start=screenPoint(sectorRect(id));m.fillRect(start.x,start.y,sectorWidth*camera.zoom,sectorHeight*camera.zoom);}}
   else m.fillRect(0,0,w,h);
   const applyStroke=(stroke,sourceId=map.id)=>{
    const source=GEO[sourceId],t=mapTransform(sourceId,map.id),origin=screenPoint(t);
@@ -442,7 +450,7 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
   };
   // Legacy per-map masks stay intact; ordered new strokes override them in both views.
   for(const stroke of local.fog.strokes)if(stroke.syncOrder===undefined)applyStroke(stroke);
-  for(const {id,stroke} of linkedFogStrokes(snapshot))applyStroke(stroke,id);
+  for(const {id,stroke} of linkedFogStrokes(snapshot))if(id===map.id||id==='overview'||map.id==='overview')applyStroke(stroke,id);
   if(gm&&painting&&currentBrush)applyStroke(currentBrush);
   m.restore(); // End map-only clip before composing the texture with the mask.
   ctx.drawImage(fogTexture,0,0);
@@ -549,9 +557,13 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
  const redraw=()=>{paintSvg();previewParty();paintFog();redrawList();onLayersChange?.();};
  const clearMode=()=>{partyDraft=[];partyBefore=[];partyUndo=[];partyRedo=[];partySelected=-1;partyGesture=null;partyExtend=false;partyAppendDrag=false;partyNoteId=null;partyNotesOnly=false;mode='';routeExtendEndpoint=null;draft=[];draftRadiusKm=0;painting=false;currentBrush=null;editingFeatureId=null;highlightId=null;editVertex=null;editOriginal=null;editStartClient=null;modeField.value='';viewport.classList.remove('is-cartographing');hideHover();refreshBrushCursor(null,null);redraw();};
  const enableLinkedTarget=stroke=>{
-  if(map.id==='overview'&&!intersectsK5(stroke))return;
-  const other=snapshot.maps[map.id==='overview'?'K5':'overview'].fog;
-  if(!other.enabled&&map.id==='K5'&&!other.strokes.length&&other.baseK5Only===undefined)other.baseK5Only=true;
+  if(map.id==='overview'){
+   for(const id of ATLAS_DETAIL_IDS)if(intersectsSector(stroke,id))snapshot.maps[id].fog.enabled=true;
+   return;
+  }
+  const other=snapshot.maps.overview.fog;
+  if(other.baseDetailSectors){if(!other.baseDetailSectors.includes(map.id))other.baseDetailSectors.push(map.id);}
+  else if(!other.enabled&&!other.strokes.length)other.baseDetailSectors=[map.id];
   other.enabled=true;
  };
  const appendLinkedFog=stroke=>{
@@ -800,12 +812,12 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
    if(map.id==='overview'){
     // The overview contains the entire detail; a confirmed whole-map reset
     // supersedes every previous stroke on both maps.
-    for(const id of MAP_IDS){const f=snapshot.maps[id].fog;f.strokes=[];f.enabled=action==='cover';delete f.baseK5Only;}
+    for(const id of MAP_IDS){const f=snapshot.maps[id].fog;f.strokes=[];f.enabled=action==='cover';delete f.baseK5Only;delete f.baseDetailSectors;}
     // Unlike the display toggle, a confirmed full reveal is an actual discovery.
     // Record it explicitly so player masks can distinguish it from untouched maps.
     if(action==='reveal')local.fog.strokes.push({action,radiusKm:1,points:[],wholeMap:true,syncOrder:1});
    }else{
-    // Old K5 strokes cannot affect the overview outside K5. Compact them
+    // Old detail strokes cannot affect the overview outside their sector. Compact them
     // into a single later rectangle; retain all overview strokes.
     const order=nextFogOrder(snapshot);local.fog.strokes=[];
     const stroke={action,radiusKm:1,points:[],wholeMap:true,syncOrder:order};
@@ -813,8 +825,8 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
    }
   },'Zakrytí mapy');
  };
- $('[data-carto-fog-reset]').addEventListener('click',()=>{if(window.confirm(map.id==='overview'?'Znovu zakrýt celou hlavní mapu včetně detailu K5 a odstranit předchozí odhalení?':'Znovu zakrýt celý sektor K5 na obou mapách?'))wholeFog('cover');});
- $('[data-carto-fog-clear]').addEventListener('click',()=>{if(window.confirm(map.id==='overview'?'Odstranit mlhu z hlavní mapy i detailu K5?':'Odstranit mlhu v sektoru K5 na obou mapách?'))wholeFog('reveal');});
+ $('[data-carto-fog-reset]').addEventListener('click',()=>{if(window.confirm(map.id==='overview'?'Znovu zakrýt celou hlavní mapu včetně všech detailů a odstranit předchozí odhalení?':`Znovu zakrýt celý sektor ${map.id} na obou mapách?`))wholeFog('cover');});
+ $('[data-carto-fog-clear]').addEventListener('click',()=>{if(window.confirm(map.id==='overview'?'Odstranit mlhu z hlavní mapy i všech detailů?':`Odstranit mlhu v sektoru ${map.id} na obou mapách?`))wholeFog('reveal');});
  const openFeatureEditor=(f,argumentsVertex=null)=>{
   if(!f)return;
   if(partyMode()&&!finishParty())return;
