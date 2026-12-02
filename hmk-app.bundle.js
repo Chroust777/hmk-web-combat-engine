@@ -53660,7 +53660,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return appendChronicleRevision(database, { id: id4, campaignId: campaignId3, createdAt, action: "edit-campaign-episode", episodeId, paragraphs, layout, ...shared2 ? { shared: true } : {} });
   }
 
-  // src/integration/hmk-logbook-skill-stats.js?v=94.197
+  // src/integration/hmk-logbook-skill-stats.js?v=94.324
   var SKILL_CHECK_LEVELS = ["S", "CS", "F", "CF"];
   var VALUE_TESTS = /* @__PURE__ */ new Set(["success-value-test", "success-value-specific", "secondary-mastery-value-test", "skill-value-result"]);
   var SUCCESS_TESTS = /* @__PURE__ */ new Set(["success-test", "secondary-mastery-test", "opposed-success-test", "assistance-success-test"]);
@@ -53693,7 +53693,6 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         stars: null,
         travel: true,
         die: "d10",
-        episodeRoll: !!episode,
         order: index
       }];
     });
@@ -53772,7 +53771,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const check85 = journalSkillCheck(entry5, actorId);
       if (check85) checks.push(check85);
-      checks.push(...travelEndChecks(entry5, actorId), ...energyRiteChecks(entry5, actorId), ...ivashuSkillChecks(entry5, actorId), ...energyWieldingChecks(entry5, actorId), ...mediumInvocationCheck(entry5, actorId));
+      const projected = [
+        ...travelEndChecks(entry5, actorId),
+        ...energyRiteChecks(entry5, actorId),
+        ...ivashuSkillChecks(entry5, actorId),
+        ...energyWieldingChecks(entry5, actorId),
+        ...mediumInvocationCheck(entry5, actorId)
+      ];
+      projected.forEach((row, index) => checks.push({ ...row, logbookRowId: `skill-check:${entry5.id}:${index}` }));
     }
     for (const check85 of checks) {
       const { entry: entry5 } = check85;
@@ -104135,7 +104141,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.323";
+  var APP_VERSION = "94.324";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -113546,18 +113552,19 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       const recorded = String(b.entry.createdAt ?? "").localeCompare(String(a.entry.createdAt ?? ""));
       return (gm2 ? campaign || recorded : recorded || campaign) || (b.order ?? 0) - (a.order ?? 0);
     });
-    const visible3 = rows2.filter((row) => !hidden.has(row.entry.id)), removed = rows2.filter((row) => hidden.has(row.entry.id));
-    const table4 = (items) => `<div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Datum a \u010Das</th><th>Test</th><th>EML / TN</th><th>V\xFDsledek</th><th data-hmk-gm-only>Akce</th></tr></thead><tbody>${items.map(({ entry: entry5, result: result4, sv, name: name6, stars: stars2, travel, die: die15, episodeRoll }) => {
+    const isHidden = ({ entry: entry5, logbookRowId }) => hidden.has(entry5.id) || hidden.has(logbookRowId);
+    const visible3 = rows2.filter((row) => !isHidden(row)), removed = rows2.filter(isHidden);
+    const table4 = (items, restoring = false) => `<div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Datum a \u010Das</th><th>Test</th><th>EML / TN</th><th>V\xFDsledek</th><th data-hmk-gm-only>Akce</th></tr></thead><tbody>${items.map(({ entry: entry5, result: result4, sv, name: name6, stars: stars2, travel, die: die15, logbookRowId }) => {
       const roll3 = result4.roll ?? result4.d100;
       const levelHelp = die15 === "d10" && ["S", "F"].includes(result4.level) ? result4.level === "S" ? "\xDAsp\u011Bch \xB7 hod d10 je roven nebo ni\u017E\u0161\xED ne\u017E c\xEDlov\xE9 \u010D\xEDslo (TN)." : "Ne\xFAsp\u011Bch \xB7 hod d10 p\u0159ev\xFD\u0161il c\xEDlov\xE9 \u010D\xEDslo (TN)." : SKILL_CHECK_LEVELS.includes(result4.level) ? MALNUTRITION_HELP_611[result4.level] : null;
       const svStars = Number.isInteger(sv) ? Number.isInteger(stars2) ? stars2 : successValueTier3(sv).stars : null;
       return `<tr><td>${esc3(personalNoteGameMoment(entry5))}</td><td>${journalTerm(name6, chronicleSkillHelp953(name6))}${travel ? "<br><small>Cestov\xE1n\xED</small>" : ""}</td>
    <td>${esc3(result4.eml ?? result4.finalEML ?? "\u2014")}</td><td>${roll3 != null && roll3 !== "" ? esc3((die15 ?? "d100") + " (" + roll3 + ")") + " \xB7 " : ""}${journalTerm(result4.level, levelHelp)}${svStars === null ? "" : " \xB7 SV " + esc3(sv) + " \xB7 " + journalTerm(svStars + " \u2605", SKILL_HISTORY_SV_HELP)}</td>
-   <td data-hmk-gm-only>${episodeRoll ? "\u2014" : `<button type="button" class="secondary hc-small" data-${hidden.has(entry5.id) ? "restore" : "hide"}-log="${esc3(entry5.id)}">${hidden.has(entry5.id) ? "Obnovit" : "Smazat"}</button>`}</td></tr>`;
+   <td data-hmk-gm-only><button type="button" class="secondary hc-small" data-${restoring ? "restore" : "hide"}-log="${esc3(logbookRowId ?? entry5.id)}"${logbookRowId ? ` data-skill-history-source="${esc3(entry5.id)}"` : ""}>${restoring ? "Obnovit" : "Smazat"}</button></td></tr>`;
     }).join("")}</tbody></table></div>`;
     return `<details class="hc-personal-archive" data-personal-skill-history open><summary>Historie Skill Check\u016F \xB7 posledn\xEDch ${latest2} hod\u016F</summary>${visible3.length ? table4(visible3.slice(0, latest2)) : "<p>\u017D\xE1dn\xE9 dolo\u017Een\xE9 testy.</p>"}
  ${visible3.length > latest2 ? `<details><summary>P\u0159\xEDloha \xB7 star\u0161\xED Skill Checky</summary>${table4(visible3.slice(latest2))}</details>` : ""}
- ${removed.length ? `<details data-hmk-gm-only><summary>Smazan\xE9 ze z\xE1pisn\xEDku \xB7 obnovit</summary>${table4(removed)}</details>` : ""}</details>`;
+ ${removed.length ? `<details data-hmk-gm-only><summary>Smazan\xE9 ze z\xE1pisn\xEDku \xB7 obnovit</summary>${table4(removed, true)}</details>` : ""}</details>`;
   }
   function characterSkillStatistics(checks) {
     const skills2 = summarizeLogbookSkillChecks(checks);
@@ -140111,8 +140118,11 @@ ${reason}${cashDelta ? "\nZm\u011Bna hotovosti " + cashDelta + "d" : ""}`)) retu
     const actorId = view === "gmhistory" ? gmChronicleActor953 : view === "sheet" && ["notes", "hazards"].includes(activeSheetSection) ? selected : null;
     if (!actorId) return;
     const id4 = button2.dataset.hideLog || button2.dataset.restoreLog;
+    const sourceId = button2.dataset.skillHistorySource;
     const actor = character(actorId);
-    const current2 = data.journal.some((j) => j.id === id4 && historyBelongsToCharacter(j, actorId));
+    const source4 = sourceId && button2.closest("[data-personal-skill-history]") ? data.journal.find((j) => j.id === sourceId) : null;
+    const projected = source4 ? characterLogbookSkillChecks([source4], actorId).filter((row) => row.logbookRowId) : [];
+    const current2 = sourceId ? projected.some((row) => row.logbookRowId === id4) : data.journal.some((j) => j.id === id4 && historyBelongsToCharacter(j, actorId));
     const account = data.campaignClock && actor?.hmk?.campaignCashAccounts?.[campaignKey4(data.campaignClock)];
     const cash = id4.startsWith("cash-purchase:") ? (account?.purchases || []).some((p) => "cash-purchase:" + p.id === id4) : id4.startsWith("cash-adjustment:") ? (account?.adjustments || []).some((p) => "cash-adjustment:" + p.id === id4) : false;
     const ownHealthEvent = activeSheetSection === "hazards" && id4.startsWith("health-event:") && (persistentStateOf(actor).events || []).some((e2) => "health-event:" + e2.id === id4 && HEALTH_EVENT_LABELS_950[e2.type]);
@@ -140120,7 +140130,13 @@ ${reason}${cashDelta ? "\nZm\u011Bna hotovosti " + cashDelta + "d" : ""}`)) retu
     if (button2.dataset.hideLog) {
       if (!ask("Skr\xFDt tuto polo\u017Eku z osobn\xEDho logu? Pravidlov\xFD d\u016Fkaz z\u016Fstane ulo\u017Een a polo\u017Eku lze vr\xE1tit.")) return;
       mutate(() => logbookHideEntry(data, actorId, id4));
-    } else mutate(() => logbookRestoreEntry(data, actorId, id4));
+    } else mutate(() => {
+      if (source4 && hiddenLogbookIds(data, actorId).has(sourceId)) {
+        logbookRestoreEntry(data, actorId, sourceId);
+        for (const row of projected) if (row.logbookRowId !== id4) logbookHideEntry(data, actorId, row.logbookRowId);
+      }
+      logbookRestoreEntry(data, actorId, id4);
+    });
   }, true);
   document.addEventListener("click", (e) => {
     const t = e.target.closest?.("[data-gm-history-open],[data-gm-history-procedure]");
