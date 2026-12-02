@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.311';
+const APP_VERSION='94.312';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -17395,6 +17395,13 @@ function closeDeterministicWeatherAftercare(){
  }
  return applied;
 }
+function pendingFreezingWaterReroll(state,sourceId){
+ const reroll=state.shockFollowup;
+ // The same immersion's HR2 exposure would otherwise project INC over an
+ // unresolved acute STN. Resolve the original reroll before projecting it.
+ return reroll?.kind==='STN'&&reroll.sourceId===sourceId&&state.events.some(e=>
+  e.id==='skill-cold-shock:'+sourceId&&e.details?.report?.condition==='freezingWater');
+}
 function hskEpisodeWeatherOnsetForms(actorId){
  if(!data.campaignClock)return '';
  const camp=campaignKey(data.campaignClock),now=data.campaignClock.minute;
@@ -17424,6 +17431,10 @@ function hskEpisodeWeatherOnsetForms(actorId){
     <div class="field-grid">${[1,2,3].map(i=>`<label>d6 č. ${i}<input name="d6_${i}" type="number" min="1" max="6" required></label>`).join('')}
     <label>Cold Shock Endurance d100<input name="enduranceD100" type="number" min="1" max="100" required></label></div>
     <button type="submit">Vyhodnotit a uložit Cold Shock</button><output role="status" aria-live="polite"></output></form></details>`);
+    continue;
+   }
+   if(water&&['CF','F'].includes(onsetLevel)&&pendingFreezingWaterReroll(persistentStateOf(character(actorId)),sourceId)){
+    forms.push('<p class="hc-hint">Po ponoření do ledové vody nejdřív dokončete Shock Reroll. Poté potvrďte samostatnou Cold Exposure v Kalendáři.</p>');
     continue;
    }
    forms.push(`<details class="hsk-climb-fall"><summary>${w.kind==='cold'?'Cold':'Heat'} Hazard – zdravotní následek v ${esc(displayCampaignMinute(episode.endMinute))} · HMK 149,185</summary>
@@ -20104,6 +20115,8 @@ document.addEventListener('submit',event=>{
    if(die&&!die.calendarTrekWeatherRoll.exposed)throw Error('Bez expozice se Endurance test nesmí zapisovat');
    if(form.elements.namedItem('kind')?.value!==kind)throw Error('Typ Cold/Heat musí odpovídat doloženému počasí');
   }
+  if(coldCondition==='freezingWater'&&['CF','F'].includes(result.level)&&pendingFreezingWaterReroll(persistentStateOf(actor),sourceId))
+   throw Error('Nejdřív dokončete Shock Reroll po ponoření do ledové vody.');
   const outcome=prepareTrekkingWeatherTest({state:persistentStateOf(actor),sourceId,
    round:Math.max(1,combatClock.round||1,persistentStateOf(actor).lastRound||0),kind,
    originalSL:result.level,coldCondition,weatherHazardConfirmed:true,
@@ -26109,6 +26122,11 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  const wound=state.wounds.find(w=>w.id===woundId&&!w.healed)||
   state.wounds.find(w=>w.id===actionWoundId&&!w.healed);
  if(!noncombat&&!wound)return false;
+ if(clock&&kind==='weather-onset'&&pendingFreezingWaterReroll(state,source)){
+  const reroll=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory).due.find(t=>
+   t.characterId===actor.id&&t.kind==='weather-shock'&&t.sourceId===source);
+  if(reroll)return openNoncombatHealthTerm(actor,{...reroll,description:'Před Cold Exposure dokončete Shock Reroll po ponoření do ledové vody'});
+ }
  if(clock&&noncombat&&noncombatTraumaKinds.has(kind)&&Number.isSafeInteger(event.minute)){
   const older=earlierNoncombatTraumaCourse(actor,state,event.minute);
   if(older)return openNoncombatHealthTerm(actor,{...older,description:'Nejprve starší Course · '+older.description});
