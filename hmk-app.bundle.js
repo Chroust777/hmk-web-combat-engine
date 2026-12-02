@@ -40350,7 +40350,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { workerCount, averageML: Math.floor(totalML / workerCount) };
   }
 
-  // qa-94330-audit/src/integration/hmk-shipwright.js?v=94.328
+  // qa-94331-audit/src/integration/hmk-shipwright.js?v=94.328
   var carvel = "carvel";
   var clinker = "clinker";
   var SHIPWRIGHT_VESSELS = Object.freeze(Object.fromEntries([
@@ -52345,7 +52345,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return beats;
   }
 
-  // qa-94330-audit/src/integration/hmk-chronicle-novel-93961.js?v=94.326
+  // qa-94331-audit/src/integration/hmk-chronicle-novel-93961.js?v=94.326
   var terrainGroups = {
     "needleleaf-forest": "needles",
     "coniferous-forest": "needles",
@@ -52553,7 +52553,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ].filter((_, i) => i !== 1 || metres >= 5));
   }
 
-  // qa-94330-audit/src/integration/hmk-chronicle-travel-93951.js?v=94.326
+  // qa-94331-audit/src/integration/hmk-chronicle-travel-93951.js?v=94.326
   var list2 = (values3) => new Intl.ListFormat("cs").format(values3);
   var unique4 = (values3) => [...new Set(values3.filter(Boolean))];
   var number5 = new Intl.NumberFormat("cs", { maximumFractionDigits: 2 });
@@ -53398,7 +53398,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return appendChronicleRevision(database, { id: id5, campaignId: campaignId3, createdAt, action: "edit-campaign-episode", episodeId, paragraphs, layout, ...shared2 ? { shared: true } : {} });
   }
 
-  // qa-94330-audit/src/integration/hmk-logbook-skill-stats.js?v=94.324
+  // qa-94331-audit/src/integration/hmk-logbook-skill-stats.js?v=94.324
   var SKILL_CHECK_LEVELS = ["S", "CS", "F", "CF"];
   var VALUE_TESTS = /* @__PURE__ */ new Set(["success-value-test", "success-value-specific", "secondary-mastery-value-test", "skill-value-result"]);
   var SUCCESS_TESTS = /* @__PURE__ */ new Set(["success-test", "secondary-mastery-test", "opposed-success-test", "assistance-success-test"]);
@@ -54529,7 +54529,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // qa-94330-audit/src/integration/hmk-mercantilism.js?v=94.330
+  // qa-94331-audit/src/integration/hmk-mercantilism.js?v=94.330
   var MERCANTILE_EXPERTISES = [
     "Agriculture",
     "Animalcraft",
@@ -54657,7 +54657,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // qa-94330-audit/src/integration/hmk-lock-picking.js?v=94.329
+  // qa-94331-audit/src/integration/hmk-lock-picking.js?v=94.329
   var integerIn2 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var cleanLabel = (label4) => String(label4 ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
   var sourceKey = ({ lockId, label: label4 }) => lockId ? "inventory:" + lockId : "scene:" + cleanLabel(label4).toLocaleLowerCase("cs");
@@ -54733,7 +54733,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // qa-94330-audit/src/integration/hmk-skill-timed-work-591.js?v=94.328
+  // qa-94331-audit/src/integration/hmk-skill-timed-work-591.js?v=94.328
   var assert11 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -56621,7 +56621,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // qa-94330-audit/src/integration/persistent-combat-state.js
+  // qa-94331-audit/src/integration/persistent-combat-state.js
   var SHOCK4 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE4 = Object.fromEntries(Object.entries(SHOCK4).map(([k, v]) => [v, k]));
   var slValues4 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -56878,7 +56878,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
 
-  // qa-94330-audit/src/integration/hmk-accident-agility-gate-93864.js
+  // qa-94331-audit/src/integration/hmk-accident-agility-gate-93864.js
   var must9 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -57748,7 +57748,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, cancelled, postureCleared: state.posture?.prone === true && s.posture?.prone === false };
   }
 
-  // qa-94330-audit/src/integration/hmk-concurrent-procedures.js
+  // qa-94331-audit/src/integration/hmk-concurrent-procedures.js
   var requireFact6 = (test5, message) => {
     if (!test5) throw Error(message);
   };
@@ -81991,7 +81991,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: validateEncounterSequence2(next), inventory: nextInventory, proof: proof2 };
   }
 
-  // qa-94330-audit/src/integration/hmk-healing-persistence.js?v=94.305
+  // qa-94331-audit/src/integration/hmk-healing-persistence.js?v=94.305
   var int41 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var requireRule4 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -82963,7 +82963,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // qa-94330-audit/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
+  // qa-94331-audit/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
   var check55 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -85349,7 +85349,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  ${create}`;
   }
 
-  // qa-94330-audit/src/integration/hmk-skill-timed-work-591.js?v=94.018
+  // qa-94331-audit/src/integration/hmk-skill-timed-work-591.js?v=94.018
   var WRITING_WORK_MINUTES_5913 = Object.freeze({ missive: 10, tract: 5 * 1440, treatise: 30 * 1440, disquisition: 120 * 1440 });
   var TIMED_CRAFT_ITEMS_5993 = Object.freeze({
     glassworking: Object.freeze({
@@ -85394,7 +85394,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     breadBaking: { skill: "Cookery", label: "Pe\u010Den\xED chleba \xB7 Cookery \xB7 HMK 80" }
   });
 
-  // qa-94330-audit/src/integration/hmk-calendar-automatic-followups.js?v=94.297
+  // qa-94331-audit/src/integration/hmk-calendar-automatic-followups.js?v=94.297
   function episodeWeatherAftercareId2(episodeId, actorId, kind2) {
     return ["episode-weather", episodeId, actorId, kind2].map((x) => encodeURIComponent(String(x))).join(":");
   }
@@ -91590,7 +91590,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check65(equal(row, next.get(row.id)), "Potvrzen\xE9 Recognise / Identify nelze p\u0159epsat ani odstranit.");
   }
 
-  // qa-94330-audit/src/integration/hmk-alchemy-vial-ledger.js?v=94.327
+  // qa-94331-audit/src/integration/hmk-alchemy-vial-ledger.js?v=94.327
   var ALCHEMY_VIAL_FORMAT2 = "hmk-alchemy-vial-binding-v1";
   var ALCHEMY_VIAL_EMPTY_FORMAT2 = "hmk-alchemy-vial-empty-v1";
   var ALCHEMY_VIAL_FULL_LB2 = 0.5;
@@ -100918,7 +100918,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4, sequence: next, event: result4.events.at(-1) };
   }
 
-  // qa-94330-audit/src/integration/persistent-combat-state.js?v=94.282
+  // qa-94331-audit/src/integration/persistent-combat-state.js?v=94.282
   var SHOCK7 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE6 = Object.fromEntries(Object.entries(SHOCK7).map(([k, v]) => [v, k]));
   var slValues6 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -104981,7 +104981,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // qa-94330-audit/app.js
+  // qa-94331-audit/app.js
   var SCHEMA_VERSION = 1;
   var kernelUUID = () => crypto.randomUUID();
   function KernelCharacter({ id: id5 = kernelUUID(), name: name6, attributes = {}, skills: skills2 = {}, handedness = "right", notes = "" }) {
@@ -105004,7 +105004,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.330";
+  var APP_VERSION = "94.331";
+  var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -105396,6 +105397,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     validateTrainingInterruption93902(d?.journal || []);
     validateAnimalTrainingCalendar590(workData);
     validateLogbookVisibility(d);
+    validateLogbookVisibility(d, DELETED_SKILL_HISTORY);
     validateLogbookVisibility(d, "hiddenProjectEntries");
     validateChroniclePresentation93889(d);
     validateLivestockEvidence(d);
@@ -114450,31 +114452,30 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       return [{ entry: entry5, result: result4, sv, die: die15, name: followupSkill || (proof2.skills?.[other ? 1 : 0] ?? proof2.skill ?? entry5.title) }];
     });
     const hidden = hiddenLogbookIds(data, c.id);
+    const deleted = hiddenLogbookIds(data, c.id, DELETED_SKILL_HISTORY);
     rows2.push(...checks);
     rows2.sort((a, b) => {
       const campaign = (b.entry.campaignMinute ?? -1) - (a.entry.campaignMinute ?? -1);
       const recorded = String(b.entry.createdAt ?? "").localeCompare(String(a.entry.createdAt ?? ""));
       return (gm2 ? campaign || recorded : recorded || campaign) || (b.order ?? 0) - (a.order ?? 0);
     });
-    const isHidden = ({ entry: entry5, logbookRowId }) => hidden.has(entry5.id) || hidden.has(logbookRowId);
-    const visible3 = rows2.filter((row) => !isHidden(row)), removed = rows2.filter(isHidden);
-    const table4 = (items, restoring = false) => `<div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Datum a \u010Das</th><th>Test</th><th>EML / TN</th><th>V\xFDsledek</th><th data-hmk-gm-only>Akce</th></tr></thead><tbody>${items.map(({ entry: entry5, result: result4, sv, name: name6, stars: stars2, travel, die: die15, logbookRowId }) => {
+    const visible3 = rows2.filter(({ entry: entry5, logbookRowId }) => !hidden.has(entry5.id) && !hidden.has(logbookRowId) && !deleted.has(logbookRowId ?? entry5.id));
+    const table4 = (items) => `<div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Datum a \u010Das</th><th>Test</th><th>EML / TN</th><th>V\xFDsledek</th><th data-hmk-gm-only>Akce</th></tr></thead><tbody>${items.map(({ entry: entry5, result: result4, sv, name: name6, stars: stars2, travel, die: die15, logbookRowId }) => {
       const roll3 = result4.roll ?? result4.d100;
       const levelHelp = die15 === "d10" && ["S", "F"].includes(result4.level) ? result4.level === "S" ? "\xDAsp\u011Bch \xB7 hod d10 je roven nebo ni\u017E\u0161\xED ne\u017E c\xEDlov\xE9 \u010D\xEDslo (TN)." : "Ne\xFAsp\u011Bch \xB7 hod d10 p\u0159ev\xFD\u0161il c\xEDlov\xE9 \u010D\xEDslo (TN)." : SKILL_CHECK_LEVELS.includes(result4.level) ? MALNUTRITION_HELP_611[result4.level] : null;
       const svStars = Number.isInteger(sv) ? Number.isInteger(stars2) ? stars2 : successValueTier3(sv).stars : null;
       return `<tr><td>${esc3(personalNoteGameMoment(entry5))}</td><td>${journalTerm(name6, chronicleSkillHelp953(name6))}${travel ? "<br><small>Cestov\xE1n\xED</small>" : ""}</td>
    <td>${esc3(result4.eml ?? result4.finalEML ?? "\u2014")}</td><td>${roll3 != null && roll3 !== "" ? esc3((die15 ?? "d100") + " (" + roll3 + ")") + " \xB7 " : ""}${journalTerm(result4.level, levelHelp)}${svStars === null ? "" : " \xB7 SV " + esc3(sv) + " \xB7 " + journalTerm(svStars + " \u2605", SKILL_HISTORY_SV_HELP)}</td>
-   <td data-hmk-gm-only><button type="button" class="secondary hc-small" data-${restoring ? "restore" : "hide"}-log="${esc3(logbookRowId ?? entry5.id)}"${logbookRowId ? ` data-skill-history-source="${esc3(entry5.id)}"` : ""}>${restoring ? "Obnovit" : "Smazat"}</button></td></tr>`;
+   <td data-hmk-gm-only><button type="button" class="secondary hc-small" data-delete-skill-history="${esc3(logbookRowId ?? entry5.id)}"${logbookRowId ? ` data-skill-history-source="${esc3(entry5.id)}"` : ""}>Smazat</button></td></tr>`;
     }).join("")}</tbody></table></div>`;
     return `<details class="hc-personal-archive" data-personal-skill-history open><summary>Historie Skill Check\u016F \xB7 posledn\xEDch ${latest2} hod\u016F</summary>${visible3.length ? table4(visible3.slice(0, latest2)) : "<p>\u017D\xE1dn\xE9 dolo\u017Een\xE9 testy.</p>"}
- ${visible3.length > latest2 ? `<details><summary>P\u0159\xEDloha \xB7 star\u0161\xED Skill Checky</summary>${table4(visible3.slice(latest2))}</details>` : ""}
- ${removed.length ? `<details data-hmk-gm-only><summary>Smazan\xE9 ze z\xE1pisn\xEDku \xB7 obnovit</summary>${table4(removed, true)}</details>` : ""}</details>`;
+ ${visible3.length > latest2 ? `<details><summary>P\u0159\xEDloha \xB7 star\u0161\xED Skill Checky</summary>${table4(visible3.slice(latest2))}</details>` : ""}</details>`;
   }
   function characterSkillStatistics(checks) {
     const skills2 = summarizeLogbookSkillChecks(checks);
     return `<details class="hc-personal-archive" data-personal-skill-statistics open>
   <summary>Statistika Skill Check\u016F</summary>
-  ${skills2.length ? `<p class="journal-minor">Dolo\u017Een\xE9 hody z cel\xE9 historie postavy v\u010Detn\u011B cestov\xE1n\xED a polo\u017Eek skryt\xFDch ze z\xE1pisn\xEDku.</p>
+  ${skills2.length ? `<p class="journal-minor">Dolo\u017Een\xE9 hody z cel\xE9 historie postavy v\u010Detn\u011B cestov\xE1n\xED a hod\u016F smazan\xFDch z Historie Skill Check\u016F.</p>
   <div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Dovednost</th>
   ${SKILL_CHECK_LEVELS.map((level3) => `<th scope="col">${level3}</th>`).join("")}
   <th scope="col">${journalTerm("SV \u2605 celkem", SKILL_HISTORY_SV_HELP)}</th><th scope="col">${journalTerm("SV \u2605 podle po\u010Dtu", SKILL_HISTORY_SV_HELP)}</th></tr></thead>
@@ -141413,33 +141414,36 @@ ${reason}${cashDelta ? "\nZm\u011Bna hotovosti " + cashDelta + "d" : ""}`)) retu
     }
   }, true);
   document.addEventListener("click", (e) => {
-    const button2 = e.target.closest?.("[data-hide-log],[data-restore-log]");
+    const button2 = e.target.closest?.("[data-delete-skill-history],[data-hide-log],[data-restore-log]");
     if (!button2) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (!isGameMasterActive()) return;
     const actorId = view === "gmhistory" ? gmChronicleActor953 : view === "sheet" && ["notes", "hazards"].includes(activeSheetSection) ? selected : null;
     if (!actorId) return;
-    const id5 = button2.dataset.hideLog || button2.dataset.restoreLog;
+    const skillHistory = button2.closest("[data-personal-skill-history]");
+    const deletingSkill = Boolean(button2.dataset.deleteSkillHistory);
+    if (deletingSkill !== Boolean(skillHistory)) return;
+    const id5 = button2.dataset.deleteSkillHistory || button2.dataset.hideLog || button2.dataset.restoreLog;
     const sourceId = button2.dataset.skillHistorySource;
     const actor = character(actorId);
-    const source4 = sourceId && button2.closest("[data-personal-skill-history]") ? data.journal.find((j) => j.id === sourceId) : null;
+    const source4 = sourceId && deletingSkill ? data.journal.find((j) => j.id === sourceId) : null;
     const projected = source4 ? characterLogbookSkillChecks([source4], actorId).filter((row) => row.logbookRowId) : [];
     const current2 = sourceId ? projected.some((row) => row.logbookRowId === id5) : data.journal.some((j) => j.id === id5 && historyBelongsToCharacter(j, actorId));
     const account = data.campaignClock && actor?.hmk?.campaignCashAccounts?.[campaignKey4(data.campaignClock)];
     const cash = id5.startsWith("cash-purchase:") ? (account?.purchases || []).some((p) => "cash-purchase:" + p.id === id5) : id5.startsWith("cash-adjustment:") ? (account?.adjustments || []).some((p) => "cash-adjustment:" + p.id === id5) : false;
     const ownHealthEvent = activeSheetSection === "hazards" && id5.startsWith("health-event:") && (persistentStateOf(actor).events || []).some((e2) => "health-event:" + e2.id === id5 && HEALTH_EVENT_LABELS_950[e2.type]);
+    if (deletingSkill) {
+      if (!current2) return alert("Polo\u017Eka nepat\u0159\xED vybran\xE9 postav\u011B.");
+      if (ask("Trvale smazat tento hod z Historie Skill Check\u016F? Z\u016Fstane zapo\u010D\xEDtan\xFD ve statistice."))
+        mutate(() => logbookHideEntry(data, actorId, id5, DELETED_SKILL_HISTORY));
+      return;
+    }
     if (!current2 && !cash && !ownHealthEvent) return alert("Polo\u017Eka nepat\u0159\xED vybran\xE9 postav\u011B.");
     if (button2.dataset.hideLog) {
-      if (!ask("Skr\xFDt tuto polo\u017Eku z osobn\xEDho logu? Pravidlov\xFD d\u016Fkaz z\u016Fstane ulo\u017Een a polo\u017Eku lze vr\xE1tit.")) return;
-      mutate(() => logbookHideEntry(data, actorId, id5));
-    } else mutate(() => {
-      if (source4 && hiddenLogbookIds(data, actorId).has(sourceId)) {
-        logbookRestoreEntry(data, actorId, sourceId);
-        for (const row of projected) if (row.logbookRowId !== id5) logbookHideEntry(data, actorId, row.logbookRowId);
-      }
-      logbookRestoreEntry(data, actorId, id5);
-    });
+      if (ask("Skr\xFDt tuto polo\u017Eku z osobn\xEDho logu? Pravidlov\xFD d\u016Fkaz z\u016Fstane ulo\u017Een a polo\u017Eku lze vr\xE1tit."))
+        mutate(() => logbookHideEntry(data, actorId, id5));
+    } else mutate(() => logbookRestoreEntry(data, actorId, id5));
   }, true);
   document.addEventListener("click", (e) => {
     const t = e.target.closest?.("[data-gm-history-open],[data-gm-history-procedure]");

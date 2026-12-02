@@ -440,7 +440,8 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.330';
+const APP_VERSION='94.331';
+const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -772,7 +773,7 @@ function validate(d){
  const workData=workJournal===rawJournal?d:{...d,journal:workJournal};
  validateFaeriecraft(workJournal);validateSkillTimedWork591(workData);validateConstruction(workJournal,d.characters);validateShipwright(workJournal,d.characters);validateScriptCopies(workJournal);validateReadingJournal(workJournal);
  validateTrainingInterruption93902(d?.journal||[]);validateAnimalTrainingCalendar590(workData);
- validateLogbookVisibility(d);validateLogbookVisibility(d,'hiddenProjectEntries');validateChroniclePresentation93889(d);
+ validateLogbookVisibility(d);validateLogbookVisibility(d,DELETED_SKILL_HISTORY);validateLogbookVisibility(d,'hiddenProjectEntries');validateChroniclePresentation93889(d);
  validateLivestockEvidence(d);
  validateStableAutoHealth93861(d);
  validateStableHub(d,livestockOffer);
@@ -9172,14 +9173,15 @@ function characterSkillHistory950(c,logs,{latest=5,gm=false,checks=[]}={}){
   return [{entry,result,sv,die,name:followupSkill||(proof.skills?.[other?1:0]??proof.skill??entry.title)}];
  });
  const hidden=hiddenLogbookIds(data,c.id);
+ const deleted=hiddenLogbookIds(data,c.id,DELETED_SKILL_HISTORY);
  rows.push(...checks);
  rows.sort((a,b)=>{const campaign=(b.entry.campaignMinute??-1)-(a.entry.campaignMinute??-1);
   const recorded=String(b.entry.createdAt??'').localeCompare(String(a.entry.createdAt??''));
   return (gm?campaign||recorded:recorded||campaign)||(b.order??0)-(a.order??0);
  });
- const isHidden=({entry,logbookRowId})=>hidden.has(entry.id)||hidden.has(logbookRowId);
- const visible=rows.filter(row=>!isHidden(row)),removed=rows.filter(isHidden);
- const table=(items,restoring=false)=>`<div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Datum a čas</th><th>Test</th><th>EML / TN</th><th>Výsledek</th><th data-hmk-gm-only>Akce</th></tr></thead><tbody>${items.map(({entry,result,sv,name,stars,travel,die,logbookRowId})=>{
+ const visible=rows.filter(({entry,logbookRowId})=>
+  !hidden.has(entry.id)&&!hidden.has(logbookRowId)&&!deleted.has(logbookRowId??entry.id));
+ const table=items=>`<div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Datum a čas</th><th>Test</th><th>EML / TN</th><th>Výsledek</th><th data-hmk-gm-only>Akce</th></tr></thead><tbody>${items.map(({entry,result,sv,name,stars,travel,die,logbookRowId})=>{
   const roll=result.roll??result.d100;
   const levelHelp=die==='d10'&&['S','F'].includes(result.level)?
    (result.level==='S'?'Úspěch · hod d10 je roven nebo nižší než cílové číslo (TN).':'Neúspěch · hod d10 převýšil cílové číslo (TN).'):
@@ -9187,17 +9189,16 @@ function characterSkillHistory950(c,logs,{latest=5,gm=false,checks=[]}={}){
   const svStars=Number.isInteger(sv)?Number.isInteger(stars)?stars:successValueTier(sv).stars:null;
   return `<tr><td>${esc(personalNoteGameMoment(entry))}</td><td>${journalTerm(name,chronicleSkillHelp953(name))}${travel?'<br><small>Cestování</small>':''}</td>
    <td>${esc(result.eml??result.finalEML??'—')}</td><td>${roll!=null&&roll!==''?esc((die??'d100')+' ('+roll+')')+' · ':''}${journalTerm(result.level,levelHelp)}${svStars===null?'':' · SV '+esc(sv)+' · '+journalTerm(svStars+' ★',SKILL_HISTORY_SV_HELP)}</td>
-   <td data-hmk-gm-only><button type="button" class="secondary hc-small" data-${restoring?'restore':'hide'}-log="${esc(logbookRowId??entry.id)}"${logbookRowId?` data-skill-history-source="${esc(entry.id)}"`:''}>${restoring?'Obnovit':'Smazat'}</button></td></tr>`;
+   <td data-hmk-gm-only><button type="button" class="secondary hc-small" data-delete-skill-history="${esc(logbookRowId??entry.id)}"${logbookRowId?` data-skill-history-source="${esc(entry.id)}"`:''}>Smazat</button></td></tr>`;
  }).join('')}</tbody></table></div>`;
  return `<details class="hc-personal-archive" data-personal-skill-history open><summary>Historie Skill Checků · posledních ${latest} hodů</summary>${visible.length?table(visible.slice(0,latest)):'<p>Žádné doložené testy.</p>'}
- ${visible.length>latest?`<details><summary>Příloha · starší Skill Checky</summary>${table(visible.slice(latest))}</details>`:''}
- ${removed.length?`<details data-hmk-gm-only><summary>Smazané ze zápisníku · obnovit</summary>${table(removed,true)}</details>`:''}</details>`;
+ ${visible.length>latest?`<details><summary>Příloha · starší Skill Checky</summary>${table(visible.slice(latest))}</details>`:''}</details>`;
 }
 function characterSkillStatistics(checks){
  const skills=summarizeLogbookSkillChecks(checks);
  return `<details class="hc-personal-archive" data-personal-skill-statistics open>
   <summary>Statistika Skill Checků</summary>
-  ${skills.length?`<p class="journal-minor">Doložené hody z celé historie postavy včetně cestování a položek skrytých ze zápisníku.</p>
+  ${skills.length?`<p class="journal-minor">Doložené hody z celé historie postavy včetně cestování a hodů smazaných z Historie Skill Checků.</p>
   <div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Dovednost</th>
   ${SKILL_CHECK_LEVELS.map(level=>`<th scope="col">${level}</th>`).join('')}
   <th scope="col">${journalTerm('SV ★ celkem',SKILL_HISTORY_SV_HELP)}</th><th scope="col">${journalTerm('SV ★ podle počtu',SKILL_HISTORY_SV_HELP)}</th></tr></thead>
@@ -29194,19 +29195,21 @@ document.addEventListener('change',event=>{
   if(selectedPerson&&visible)group.open=true;
  }
 },true);
-// Each log item can be removed from the personal view; HMK receipts remain
-// authoritative and restorable, with character-specific persisted selections.
+// History visibility is character-specific. HMK receipts remain authoritative.
 document.addEventListener('click',e=>{
- const button=e.target.closest?.('[data-hide-log],[data-restore-log]');if(!button)return;
+ const button=e.target.closest?.('[data-delete-skill-history],[data-hide-log],[data-restore-log]');if(!button)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(!isGameMasterActive())return;
  const actorId=view==='gmhistory'?gmChronicleActor953:
   view==='sheet'&&['notes','hazards'].includes(activeSheetSection)?selected:null;
  if(!actorId)return;
- const id=button.dataset.hideLog||button.dataset.restoreLog;
+ const skillHistory=button.closest('[data-personal-skill-history]');
+ const deletingSkill=Boolean(button.dataset.deleteSkillHistory);
+ if(deletingSkill!==Boolean(skillHistory))return;
+ const id=button.dataset.deleteSkillHistory||button.dataset.hideLog||button.dataset.restoreLog;
  const sourceId=button.dataset.skillHistorySource;
  const actor=character(actorId);
- const source=sourceId&&button.closest('[data-personal-skill-history]')?data.journal.find(j=>j.id===sourceId):null;
+ const source=sourceId&&deletingSkill?data.journal.find(j=>j.id===sourceId):null;
  const projected=source?characterLogbookSkillChecks([source],actorId).filter(row=>row.logbookRowId):[];
  const current=sourceId?projected.some(row=>row.logbookRowId===id):
   data.journal.some(j=>j.id===id&&historyBelongsToCharacter(j,actorId));
@@ -29215,16 +29218,17 @@ document.addEventListener('click',e=>{
   id.startsWith('cash-adjustment:')?(account?.adjustments||[]).some(p=>'cash-adjustment:'+p.id===id):false;
  const ownHealthEvent=activeSheetSection==='hazards'&&id.startsWith('health-event:')&&
   (persistentStateOf(actor).events||[]).some(e=>'health-event:'+e.id===id&&HEALTH_EVENT_LABELS_950[e.type]);
+ if(deletingSkill){
+  if(!current)return alert('Položka nepatří vybrané postavě.');
+  if(ask('Trvale smazat tento hod z Historie Skill Checků? Zůstane započítaný ve statistice.'))
+   mutate(()=>logbookHideEntry(data,actorId,id,DELETED_SKILL_HISTORY));
+  return;
+ }
  if(!current&&!cash&&!ownHealthEvent)return alert('Položka nepatří vybrané postavě.');
- if(button.dataset.hideLog){if(!ask('Skrýt tuto položku z osobního logu? Pravidlový důkaz zůstane uložen a položku lze vrátit.'))return;mutate(()=>logbookHideEntry(data,actorId,id));}
- else mutate(()=>{
-  if(source&&hiddenLogbookIds(data,actorId).has(sourceId)){
-   // Replace a legacy whole-entry hide with individual hidden rolls.
-   logbookRestoreEntry(data,actorId,sourceId);
-   for(const row of projected)if(row.logbookRowId!==id)logbookHideEntry(data,actorId,row.logbookRowId);
-  }
-  logbookRestoreEntry(data,actorId,id);
- });
+ if(button.dataset.hideLog){
+  if(ask('Skrýt tuto položku z osobního logu? Pravidlový důkaz zůstane uložen a položku lze vrátit.'))
+   mutate(()=>logbookHideEntry(data,actorId,id));
+ }else mutate(()=>logbookRestoreEntry(data,actorId,id));
 },true);
 document.addEventListener('click',e=>{
  const t=e.target.closest?.('[data-gm-history-open],[data-gm-history-procedure]');if(!t)return;
