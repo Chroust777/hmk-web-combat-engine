@@ -1,4 +1,4 @@
-import {isNoncombatMedicalOrigin,verifiedAlchemyComa} from './hmk-medical-origin.js?v=94.204';
+import {isNoncombatMedicalOrigin,medicalOriginOfWound,verifiedAlchemyComa} from './hmk-medical-origin.js?v=94.204';
 import {hasBraveFearSource} from './hmk-concurrent-fear.js';
 import {validateParallelColdShocks} from './hmk-parallel-cold-shock.js';
 /** HârnMaster: Roleplaying in the World of Kèthîra, printed pp.168–169, 176–178.
@@ -11,7 +11,7 @@ import {concurrentShockSources,projectConcurrentShock} from './hmk-concurrent-sh
 import {projectFearSources} from './hmk-concurrent-fear.js';
 import {bloodLossAdvanceTransition,bloodStoppageResult,BLOOD_LOSS_PERIOD_ROUNDS} from '../rules/bleeding.js';
 import {SL,successLevel,effectiveMasteryLevel} from '../rules/tests.js';
-import {compoundInjury,compoundCompatible} from '../rules/injury.js';
+import {bleedingEligibleForInjury,compoundInjury,compoundCompatible} from '../rules/injury.js';
 import {hmkHumanLocationSymbols,hmkBodyLocationSymbols,hmkAmputationAssessment,hmkInjuryMishaps,hmkMoraleTransition,hmkMishapTransition} from './injury-special-hmk.js';
 import {moraleActionPolicy} from '../rules/morale.js';
 import {projectileImpalement} from '../rules/injury-effects.js';
@@ -550,15 +550,26 @@ export function applyConfirmedHit({state,characterId,draft,round,eventId,adjudic
   return {id:`wound:${eventId}`,originDomain:injuryOrigin,location:draft.location,severity:fixedSeverity,level:fixedLevel,aspect:draft.aspect,bleeding:adjudication.bleeding,nextAdvanceRound:adjudication.bleeding?round+BLOOD_LOSS_PERIOD_ROUNDS:null,recordedRound:round,originEventId:eventId,compoundReviewed:!!adjudication.compoundReviewed,shockSL:draft.inputs?.shockLevel??null,side:adjudication.side??null,bodyKind,timelineId:adjudication.timelineId??null,amputation:amp&&!ampFromOld?{severed:amp.severed,triangleModifier:amp.triangleModifier,sl:amp.slName,roll:amp.roll,strengthML:amp.strengthML,shockTestModifier:amp.shockTestModifier}:null,moralePending:['S','G'].includes(fixedSeverity),projectileArrowOrBolt:adjudication.arrowOrBolt===true,impaled:projectileImpalement({projectile:adjudication.arrowOrBolt===true,severity:fixedSeverity,injuryLevel:fixedLevel})};
  })():null;
  if(wound)requireCond(!s.wounds.some(w=>w.id===wound.id),'Tato rána již byla potvrzena');
+ let reopenedBleederId=null;
  if(compound?.compoundedExisting){
   const prior=s.wounds.find(w=>w.id===compound.compoundedExisting.id);
   requireCond(!!prior,'Nenalezená původní rána Compound Injury');
-  const formerSeverity=prior.severity;
+  const formerSeverity=prior.severity,oldLevel=prior.level;
   prior.level=compound.compoundedExisting.level;prior.severity=compound.compoundedExisting.severity;
   if(formerSeverity==='M'&&['S','G'].includes(prior.severity))prior.moralePending=true;
   if(prior.severity==='G'&&formerSeverity!=='G'&&calculated!=='KIA'&&!amp?.dead){
    s.mishaps??=[];
    for(const kind of hmkInjuryMishaps(prior.location,'G',bodyKind))s.mishaps.push({id:`mishap:${eventId}:compound:${kind}`,woundId:prior.id,kind,resolved:false});
+  }
+  // On a registered animal, a new travelling accident may turn the
+  // compounded older wound into the Bleeder. Keep the two wound IDs distinct.
+  if(injuryOrigin==='travel-accident'&&bodyKind==='animal'&&calculated!=='KIA'&&
+   oldLevel===4&&prior.level===5&&!prior.bleeding&&
+   isNoncombatMedicalOrigin(medicalOriginOfWound(prior,s.events))&&
+   bleedingEligibleForInjury({bleedingClass:hmkBodyLocationSymbols(prior.location,bodyKind).bleeds,injury:prior})){
+   prior.bleeding=true;
+   prior.nextAdvanceRound=round+BLOOD_LOSS_PERIOD_ROUNDS;
+   reopenedBleederId=prior.id;
   }
   if(ampFromOld&&amp){
    prior.amputation={severed:amp.severed,triangleModifier:amp.triangleModifier,sl:amp.slName,roll:amp.roll,strengthML:amp.strengthML,shockTestModifier:amp.shockTestModifier};
@@ -580,7 +591,7 @@ export function applyConfirmedHit({state,characterId,draft,round,eventId,adjudic
   s.shockFollowup.originMinute=adjudication.originMinute;
  }
  record(s,eventId,injuryOrigin==='travel-weather'?'travel-weather-injury':injuryOrigin==='travel-accident'?'travel-accident-injury':injuryOrigin==='skill-fall'?'skill-fall-injury':injuryOrigin==='skill-fishing'?'skill-fishing-injury':'confirmed-hit',round,{domain:injuryOrigin,
-  ...(isNoncombatMedicalOrigin(injuryOrigin)?{sourceId:adjudication.weatherSourceId,originMinute:adjudication.originMinute}:{}),targetId:characterId,location:draft.location,aspect:draft.aspect,kind:inj.kind,injury:inj.injury??null,woundId:wound?.id??null,shock:s.shock,bleeding:wound?.bleeding??false,compound:compound?{d10:adjudication.compoundD10,success:compound.success,affectedId:compound.compoundedInjuryId??null}:null,impact:draft.impactResult?.effectiveImpact??null,proposalId:draft.proposalId??null,amputation:amp?{affectedWoundId:ampFromOld?priorCompounded.id:wound?.id??null,severed:amp.severed,dead:amp.dead,sl:amp.slName,roll:amp.roll,forcedBleeder:amp.forceBleeder,shockTestModifier:amp.shockTestModifier}:null,injuryMishaps:wound?hmkInjuryMishaps(wound.location,wound.severity,bodyKind):[],moralePending:wound?.moralePending??false,impaled:wound?.impaled??false,source:injuryOrigin==='travel-weather'?'HMK 185, 167–170; environmental injury & shared physical consequences':injuryOrigin==='travel-accident'?'HMK 148, 167–170; confirmed travel accident and shared physical consequences':injuryOrigin==='skill-fall'?'HMK 67, 167–170; confirmed falling injury':injuryOrigin==='skill-fishing'?'HMK 71, 167–170; Fishing injury':'HMK 161–162, 167–170; verified special consequences'});
+  ...(isNoncombatMedicalOrigin(injuryOrigin)?{sourceId:adjudication.weatherSourceId,originMinute:adjudication.originMinute}:{}),targetId:characterId,location:draft.location,aspect:draft.aspect,kind:inj.kind,injury:inj.injury??null,woundId:wound?.id??null,shock:s.shock,bleeding:wound?.bleeding??false,compound:compound?{d10:adjudication.compoundD10,success:compound.success,affectedId:compound.compoundedInjuryId??null,...(reopenedBleederId?{reopenedBleederId}:{})}:null,impact:draft.impactResult?.effectiveImpact??null,proposalId:draft.proposalId??null,amputation:amp?{affectedWoundId:ampFromOld?priorCompounded.id:wound?.id??null,severed:amp.severed,dead:amp.dead,sl:amp.slName,roll:amp.roll,forcedBleeder:amp.forceBleeder,shockTestModifier:amp.shockTestModifier}:null,injuryMishaps:wound?hmkInjuryMishaps(wound.location,wound.severity,bodyKind):[],moralePending:wound?.moralePending??false,impaled:wound?.impaled??false,source:injuryOrigin==='travel-weather'?'HMK 185, 167–170; environmental injury & shared physical consequences':injuryOrigin==='travel-accident'?'HMK 148, 167–170; confirmed travel accident and shared physical consequences':injuryOrigin==='skill-fall'?'HMK 67, 167–170; confirmed falling injury':injuryOrigin==='skill-fishing'?'HMK 71, 167–170; Fishing injury':'HMK 161–162, 167–170; verified special consequences'});
  return {state:s,wound};
 }
 /** HMK p271 direct Acid: successive successful rounds increase the SAME

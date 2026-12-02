@@ -82,6 +82,16 @@ export function travelBleedingTerm({clock,actorId,wound,state}={}){
    'Chybí doložený čas krvácení po zhoršení původní rány při amputaci');
   bleedingAnchorMinute=Math.max(bleedingAnchorMinute,end);
  }
+ const accidentOnset=state?.events?.findLast(e=>e.type==='travel-accident-injury'&&
+  e.details?.compound?.reopenedBleederId===wound.id);
+ if(accidentOnset){
+  const origin=accidentOnset.details.originMinute;
+  const newWoundAnchor=sourceAnchor(clock,actorId,accidentOnset.details.woundId);
+  check(integer(origin,anchor.minute,clock.minute)&&newWoundAnchor?.source==='confirmed-health'&&
+   newWoundAnchor.combatEventId===accidentOnset.id&&newWoundAnchor.minute===origin,
+   'Chybí doložený čas krvácení po zhoršení starší rány při cestovní nehodě');
+  bleedingAnchorMinute=Math.max(bleedingAnchorMinute,origin);
+ }
  // A previous completed bleed may retain its archived nextDueMinute. Only
  // replace that plan when a *later verified* Treatment made the wound bleed
  // again and the old treatment has no in-progress five-minute Staunch.

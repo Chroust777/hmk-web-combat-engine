@@ -21,9 +21,9 @@ export function inspectAccidentAgility93864({actor,state,inventory,round=1,sourc
  must(state.shock==='NONE'&&!state.coma?.active&&!state.extendedShock,
   'Agility nelze vyhodnotit při aktivním Shock/Coma; rozhodnutí náleží GM.');
  const injury=projectLiveInjuries({state,round,test:'agility',usedArms:['left','right'],timelineId:'skill:'+sourceId});
- must(injury.ready&&!injury.unusable&&!injury.stunned,
-  'Aktuální zranění neumožňují Agility: '+(injury.reason||'nedoložený zdravotní stav'));
  const animal=!!actor.hmk?.verifiedMountedBreed;
+ must(injury.ready&&(!injury.unusable||animal)&&!injury.stunned,
+  'Aktuální zranění neumožňují Agility: '+(injury.reason||'nedoložený zdravotní stav'));
  let loadPenalty=0;
  if(animal){
   must(Number.isSafeInteger(actor.hmk?.attributes?.agl),'Zvíře nemá ověřenou Agility.');
@@ -37,6 +37,10 @@ export function inspectAccidentAgility93864({actor,state,inventory,round=1,sourc
  }
  const eml=ml-combatFatigueTotals(state).total+loadPenalty+injury.modifier;
  must(Number.isSafeInteger(eml),'Agility EML není pravidlově doloženo.');
+ if(animal&&injury.unusable){
+  must(roll===null,'Automatický CF při nepoužitelné zóně nemá žádný d100.');
+  return {ml,eml,level:'CF',roll:null,automaticCF:true,failed:true};
+ }
  if(roll===null)return {ml,eml,level:null,roll:null};
  must(Number.isSafeInteger(roll)&&roll>=1&&roll<=100,'Agility d100 musí být celé číslo 1–100.');
  const level=['CF','F','S','CS'][successLevel(roll,eml)];

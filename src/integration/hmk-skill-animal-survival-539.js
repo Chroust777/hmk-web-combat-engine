@@ -24,8 +24,8 @@ export function prepareAnimalSurvivalAccident({actor,state,inventory,sourceId,ro
   'Zvíře v Shock/Coma vyžaduje rozhodnutí GM o schopnosti reagovat na nehodu');
  const evt='skill-injury:survival-accident:'+sourceId;
  requireFact(!state.events.some(x=>x.id===evt||x.id===evt+':complete'),'Nehoda zvířete již byla zapsána');
- requireFact(randomVictimConfirmed===true&&isDie(hazardD10,10)&&hazardD10>=4&&hazardD10<=6&&isDie(agilityD100,100),
-  'Potvrďte náhodnou oběť, Survival Hazard 4–6 a skutečný Agility d100');
+ requireFact(randomVictimConfirmed===true&&isDie(hazardD10,10)&&hazardD10>=4&&hazardD10<=6,
+  'Potvrďte náhodnou oběť a Survival Hazard 4–6');
  const agl=actor.hmk?.attributes?.agl;
  requireFact(Number.isSafeInteger(agl)&&agl>=1&&agl<=40,'Zvíře nemá doloženou AGL ze svého živého profilu');
  requireFact(!inventory.some(x=>x.characterId===actor.id&&x.slot==='worn'),
@@ -33,16 +33,20 @@ export function prepareAnimalSurvivalAccident({actor,state,inventory,sourceId,ro
  // Use the existing live impairment engine, which recognizes animal body
  // locations, but refuses unresolved sides and unverifiable injury onset.
  const impairment=projectLiveInjuries({state,round,test:'agility',usedArms:['left','right'],timelineId:'skill:'+sourceId});
- requireFact(impairment.ready&&!impairment.unusable&&!impairment.stunned,
+ requireFact(impairment.ready&&!impairment.stunned,
   'Agility zvířete nelze doložit při současných zraněních: '+(impairment.reason||'nepoužitelné končetiny'));
  const eml=agl*5-combatFatigueTotals(state).total+impairment.modifier;
- const sl=['CF','F','S','CS'][successLevel(agilityD100,eml)];
- const dice=[roll('hazardD10',10,hazardD10),roll('agilityD100',100,agilityD100)];
+ const automaticCF=impairment.unusable;
+ requireFact(automaticCF?agilityD100===null:isDie(agilityD100,100),
+  automaticCF?'Automatický CF nepřijímá Agility d100':'Chybí skutečný Agility d100');
+ const sl=automaticCF?'CF':['CF','F','S','CS'][successLevel(agilityD100,eml)];
+ const dice=[roll('hazardD10',10,hazardD10)];
+ if(!automaticCF)dice.push(roll('agilityD100',100,agilityD100));
  if(sl==='S'||sl==='CS'){
   requireFact([impactDie,zoneD10,locationD10,shockD100,compoundD10].every(x=>x===null),
    'Při úspěšné Agility nejsou potřeba Impact, ZD, LD, Shock ani Compound');
   const next=structuredClone(state);next.events.push({id:evt,type:'skill-survival-accident-avoided',round,
-   details:{sourceId,breed,bodyKind:'animal',hazardD10,agilityD100,eml,sl,physicalDice:dice,rulePage:148}});
+   details:{sourceId,breed,automaticCF,bodyKind:'animal',hazardD10,agilityD100,eml,sl,physicalDice:dice,rulePage:148}});
   next.lastRound=Math.max(next.lastRound,round);validateCombatState(next);
   return {state:next,kind:'survival-accident',sourceId,sl,eml,injury:null,avoided:true,physicalDice:dice,
    bodyKind:'animal',breed};
@@ -62,7 +66,7 @@ export function prepareAnimalSurvivalAccident({actor,state,inventory,sourceId,ro
   requireFact(shockD100===null&&compoundD10===null,
    'ZD minulo tělo zvířete: nesmí vzniknout neexistující Shock ani Compound');
   const next=structuredClone(state);next.events.push({id:evt,type:'skill-survival-accident-zone-miss',round,
-   details:{sourceId,breed,bodyKind:'animal',bodyTable:probe.bodyTable,hazardD10,agilityD100,
+   details:{sourceId,breed,automaticCF,bodyKind:'animal',bodyTable:probe.bodyTable,hazardD10,agilityD100,
     eml,sl,impact,zoneD10,locationD10,miss:true,physicalDice:dice,rulePages:[148,166,probe.sourcePage]}});
   next.lastRound=Math.max(next.lastRound,round);validateCombatState(next);
   return {state:next,kind:'survival-accident',sourceId,sl,eml,impact,aspect:'b',location:null,
@@ -82,7 +86,7 @@ export function prepareAnimalSurvivalAccident({actor,state,inventory,sourceId,ro
   injuryOrigin:'travel-accident',originMinute,medicalSourceId:sourceId});
  const next=structuredClone(applied.state);
  next.events.push({id:evt+':complete',type:'skill-physical-consequence',round,
-  details:{kind:'survival-accident',sourceId,breed,bodyKind:'animal',bodyTable:probe.bodyTable,hazardD10,agilityD100,eml,sl,
+  details:{kind:'survival-accident',sourceId,breed,automaticCF,bodyKind:'animal',bodyTable:probe.bodyTable,hazardD10,agilityD100,eml,sl,
    impact,aspect:'b',location:probe.location,side:probe.side,armourValue:av,
    effectiveImpact:applied.effectiveImpact,injury:applied.injury,physicalDice:dice,rulePage:148}});
  next.lastRound=Math.max(next.lastRound,round);validateCombatState(next);
