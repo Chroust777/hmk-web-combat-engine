@@ -104135,7 +104135,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.321";
+  var APP_VERSION = "94.322";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -113552,7 +113552,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       const levelHelp = die15 === "d10" && ["S", "F"].includes(result4.level) ? result4.level === "S" ? "\xDAsp\u011Bch \xB7 hod d10 je roven nebo ni\u017E\u0161\xED ne\u017E c\xEDlov\xE9 \u010D\xEDslo (TN)." : "Ne\xFAsp\u011Bch \xB7 hod d10 p\u0159ev\xFD\u0161il c\xEDlov\xE9 \u010D\xEDslo (TN)." : SKILL_CHECK_LEVELS.includes(result4.level) ? MALNUTRITION_HELP_611[result4.level] : null;
       const svStars = Number.isInteger(sv) ? Number.isInteger(stars2) ? stars2 : successValueTier3(sv).stars : null;
       return `<tr><td>${esc3(personalNoteGameMoment(entry5))}</td><td>${journalTerm(name6, chronicleSkillHelp953(name6))}${travel ? "<br><small>Cestov\xE1n\xED</small>" : ""}</td>
-   <td>${esc3(result4.eml ?? result4.finalEML ?? "\u2014")}</td><td>${roll3 != null && roll3 !== "" ? esc3((die15 ?? "d100") + " (" + roll3 + ")") + " \xB7 " : ""}${journalTerm(result4.level, levelHelp)}${svStars === null ? "" : " \xB7 SV " + esc3(sv) + " \xB7 " + journalTerm(svStars + " \u2605", SKILL_HISTORY_SV_HELP)}</td>
+   <td>${esc3(result4.eml ?? result4.finalEML ?? "\u2014")}</td><td>${journalTerm(result4.level, levelHelp)}${roll3 != null && roll3 !== "" ? " (" + esc3((die15 ?? "d100") + "=" + roll3) + ")" : ""}${svStars === null ? "" : " \xB7 SV " + esc3(sv) + " \xB7 " + journalTerm(svStars + " \u2605", SKILL_HISTORY_SV_HELP)}</td>
    <td data-hmk-gm-only>${episodeRoll ? "\u2014" : `<button type="button" class="secondary hc-small" data-${hidden.has(entry5.id) ? "restore" : "hide"}-log="${esc3(entry5.id)}">${hidden.has(entry5.id) ? "Obnovit" : "Smazat ze z\xE1pisn\xEDku"}</button>`}</td></tr>`;
     }).join("")}</tbody></table></div>`;
     return `<details class="hc-personal-archive" data-personal-skill-history open><summary>Historie Skill Check\u016F \xB7 posledn\xEDch ${latest2} hod\u016F</summary>${visible3.length ? table4(visible3.slice(0, latest2)) : "<p>\u017D\xE1dn\xE9 dolo\u017Een\xE9 testy.</p>"}
