@@ -23,6 +23,7 @@ function visible(input){
  return true;
 }
 function rollField(input){
+ if(input.dataset.hmkNoGenerator==='yes')return false;
  if(input.type!=='number'||!input.name||!FACES.has(Number(input.max))||Number(input.min)>1)return false;
  if(input.matches('[data-hmk-roll-queue],[data-hmk-one-roll-input],[data-hmk-one-roll-confirm],'+
   '[data-episode-roll-confirm],[data-episode-roll-field],[data-creation-roll],'+
