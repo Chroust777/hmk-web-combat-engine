@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.316';
+const APP_VERSION='94.317';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -20343,6 +20343,9 @@ document.addEventListener('submit',event=>{
   hskWeatherHealthLastReceipt={actorId:actor.id,campaignId:campaignKey(clock),
    message:(kind==='coma'?'Coma Course':'Extended Shock Course')+' byl zapsán v '+
     displayCampaignMinute(clock.minute)+'. Aktuální Shock: '+result.state.shock+'.'};
+  const nextCourse=campaignCalendarAgenda(data.campaignClock,data.characters,data.journal,data.inventory).due.find(t=>
+   t.characterId===actor.id&&t.minute<=clock.minute&&noncombatTraumaKinds.has(t.kind)&&noncombatHealthDestination(t,result.state));
+  if(nextCourse&&openNoncombatHealthTerm(actor,nextCourse))return;
   const follow=interruptedTreatment(actor);
   if(follow&&result.state.shock!=='KIA')openWoundMedicalStep(actor,follow.woundId,{healerId:follow.healerId});
   else openNextNoncombatHealthTerm(actor);

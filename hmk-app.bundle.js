@@ -104046,7 +104046,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.316";
+  var APP_VERSION = "94.317";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -126806,6 +126806,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         campaignId: campaignKey4(clock),
         message: (kind2 === "coma" ? "Coma Course" : "Extended Shock Course") + " byl zaps\xE1n v " + displayCampaignMinute2(clock.minute) + ". Aktu\xE1ln\xED Shock: " + result4.state.shock + "."
       };
+      const nextCourse = campaignCalendarAgenda3(data.campaignClock, data.characters, data.journal, data.inventory).due.find((t) => t.characterId === actor.id && t.minute <= clock.minute && noncombatTraumaKinds.has(t.kind) && noncombatHealthDestination(t, result4.state));
+      if (nextCourse && openNoncombatHealthTerm(actor, nextCourse)) return;
       const follow = interruptedTreatment(actor);
       if (follow && result4.state.shock !== "KIA") openWoundMedicalStep(actor, follow.woundId, { healerId: follow.healerId });
       else openNextNoncombatHealthTerm(actor);
