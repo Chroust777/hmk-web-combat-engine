@@ -104135,7 +104135,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.320";
+  var APP_VERSION = "94.321";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -105724,23 +105724,32 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const index = wounds.findIndex((w) => w.id === event.woundId);
     return index < 0 ? "" : medicalWoundOptionLabel(patient, wounds[index], index + 1, { includePatient: false });
   }
+  function stableGrimShockInputs(patient, wound5, state) {
+    if (!isStableAnimalProfile93813(patient) || !["animal", "horse"].includes(wound5?.bodyKind)) return null;
+    const anatomy = verifiedMountedAnimalAnatomy(patient.hmk.verifiedMountedBreed);
+    const code2 = String(wound5.location || "").toLowerCase();
+    const locationShock = anatomy?.locations.find((row) => row.code === code2)?.shock ?? null;
+    const ml2 = hskVerifiedNoncombatShockML(patient);
+    return { locationShock, eml: ml2 === null ? null : Math.min(95, Math.max(5, ml2 - combatFatigueTotals3(state).total)) };
+  }
   function syncCalendarMedicalDerivedRolls(form, patient, wound5) {
     if (!form?.closest(".hmk-weather-care") || !patient || !wound5) return;
     const state = persistentStateOf(patient);
     if (["hmk-frost-amputation-form", "hmk-grim-shock-form"].includes(form.id)) {
+      const animal = form.id === "hmk-grim-shock-form" ? stableGrimShockInputs(patient, wound5, state) : null;
       const ls = form.elements.namedItem("locationShock");
       if (ls) {
-        const shock5 = wound5.bodyKind === void 0 || wound5.bodyKind === null || wound5.bodyKind === "human" ? verifiedHumanLocationShock3(String(wound5.location || "").toLowerCase()) : null;
+        const shock5 = animal ? animal.locationShock : !wound5.bodyKind || wound5.bodyKind === "human" ? verifiedHumanLocationShock3(String(wound5.location || "").toLowerCase()) : null;
         ls.value = Number.isSafeInteger(shock5) ? String(shock5) : "";
         ls.readOnly = Number.isSafeInteger(shock5);
-        if (Number.isSafeInteger(shock5)) ls.dataset.hmkDerived = "verified-human-location";
+        if (Number.isSafeInteger(shock5)) ls.dataset.hmkDerived = animal ? "verified-animal-location" : "verified-human-location";
         else delete ls.dataset.hmkDerived;
       }
       const sh = form.elements.namedItem("shockML");
       if (sh) {
         const skills2 = availableMasteries2(patient).filter((x) => x.name === "Shock" && Number.isSafeInteger(x.ml) && x.ml >= 0);
         const ml2 = skills2.length === 1 ? skills2[0].ml : null;
-        const value2 = ml2 === null ? null : form.id === "hmk-grim-shock-form" ? Math.min(95, Math.max(5, ml2 - combatFatigueTotals3(state).total)) : ml2;
+        const value2 = animal ? animal.eml : ml2 === null ? null : form.id === "hmk-grim-shock-form" ? Math.min(95, Math.max(5, ml2 - combatFatigueTotals3(state).total)) : ml2;
         sh.value = value2 === null ? "" : String(value2);
         sh.readOnly = value2 !== null;
         if (value2 !== null) sh.dataset.hmkDerived = "verified-shock-skill";
@@ -105928,7 +105937,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           eml2.readOnly = false;
           delete eml2.dataset.hmkDerived;
         }
-        const ready6 = anchored && (data.campaignClock.minute === dueMinute || historical);
+        const location2 = form.elements.namedItem("locationShock");
+        const missingAnimalInputs = isStableAnimalProfile93813(patient) && (!location2.value || !historical && !eml2.value);
+        const ready6 = anchored && !missingAnimalInputs && (data.campaignClock.minute === dueMinute || historical);
         const die15 = form.elements.namedItem("roll");
         hmkSyncConditionalRollField(die15, ready6);
         const generator = die15.nextElementSibling;
@@ -105941,7 +105952,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         } else if (generator?.dataset.hmkCalendarAutoDie === "true") generator.disabled = !ready6;
         syncWoundCourseSubmit(form);
         const status2 = form.querySelector("[data-weather-care-due]");
-        if (status2) status2.textContent = historical ? "Zadejte zdroj, p\u016Fvodn\xED Shock EML a dolo\u017Een\xFD d100." : ready6 ? "Splatn\xFD Grim Wound. Ho\u010Fte d100 nebo zadejte skute\u010Dn\xFD v\xFDsledek 1\u2013100 a potvr\u010Fte z\xE1pis." : !anchored ? "Chyb\xED potvrzen\xFD term\xEDn Grim Wound v Kalend\xE1\u0159i." : overdue ? "Zme\u0161kan\xFD term\xEDn " + displayCampaignMinute2(anchor.minute + 1440 * due2) + ". K z\xE1pisu je pot\u0159eba p\u016Fvodn\xED v\xFDsledek." : "P\u0159\xED\u0161t\xED term\xEDn " + displayCampaignMinute2(anchor.minute + 1440 * due2) + ". Hod a potvrzen\xED se zp\u0159\xEDstupn\xED ve splatn\xFD den.";
+        if (status2) status2.textContent = missingAnimalInputs ? "Chyb\xED ov\u011B\u0159en\xE1 zv\xED\u0159ec\xED anatomie nebo Shock ML." : historical ? "Zadejte zdroj, p\u016Fvodn\xED Shock EML a dolo\u017Een\xFD d100." : ready6 ? "Splatn\xFD Grim Wound. Ho\u010Fte d100 nebo zadejte skute\u010Dn\xFD v\xFDsledek 1\u2013100 a potvr\u010Fte z\xE1pis." : !anchored ? "Chyb\xED potvrzen\xFD term\xEDn Grim Wound v Kalend\xE1\u0159i." : overdue ? "Zme\u0161kan\xFD term\xEDn " + displayCampaignMinute2(anchor.minute + 1440 * due2) + ". K z\xE1pisu je pot\u0159eba p\u016Fvodn\xED v\xFDsledek." : "P\u0159\xED\u0161t\xED term\xEDn " + displayCampaignMinute2(anchor.minute + 1440 * due2) + ". Hod a potvrzen\xED se zp\u0159\xEDstupn\xED ve splatn\xFD den.";
       }
       const cancelAmputation = form.querySelector("[data-infection-amputation-back]");
       if (cancelAmputation) cancelAmputation.hidden = !canAmputateInfectedLimb(actualWound);
@@ -141856,6 +141867,13 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
           args.daySinceInjury = due2;
         } else if (environmentalCare && clock?.minute !== dueMinute) {
           throw Error("Grim Shock je dostupn\xFD v p\u0159esn\xE9 minut\u011B term\xEDnu. Po term\xEDnu lze zapsat pouze p\u016Fvodn\xED dolo\u017Een\xFD d100.");
+        }
+        const animal = environmentalCare && stableGrimShockInputs(c, medicalState.wounds.find((w) => w.id === args.woundId), medicalState);
+        if (animal) {
+          if (animal.locationShock === null || !historicalEvidence && animal.eml === null)
+            throw Error("Grim Shock vy\u017Eaduje ov\u011B\u0159enou zv\xED\u0159ec\xED anatomii a Shock ML.");
+          args.locationShock = animal.locationShock;
+          if (!historicalEvidence) args.shockML = animal.eml;
         }
         r = applyConfirmedGrimWoundShock2({ ...args, originMinute, historicalEvidence });
       } else {

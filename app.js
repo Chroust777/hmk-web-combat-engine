@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.320';
+const APP_VERSION='94.321';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1614,17 +1614,26 @@ function calendarWoundLabel(event){
  const index=wounds.findIndex(w=>w.id===event.woundId);
  return index<0?'':medicalWoundOptionLabel(patient,wounds[index],index+1,{includePatient:false});
 }
+function stableGrimShockInputs(patient,wound,state){
+ if(!isStableAnimalProfile93813(patient)||!['animal','horse'].includes(wound?.bodyKind))return null;
+ const anatomy=verifiedMountedAnimalAnatomy(patient.hmk.verifiedMountedBreed);
+ const code=String(wound.location||'').toLowerCase();
+ const locationShock=anatomy?.locations.find(row=>row.code===code)?.shock??null;
+ const ml=hskVerifiedNoncombatShockML(patient);
+ return {locationShock,eml:ml===null?null:Math.min(95,Math.max(5,ml-combatFatigueTotals(state).total))};
+}
 function syncCalendarMedicalDerivedRolls(form,patient,wound){
  if(!form?.closest('.hmk-weather-care')||!patient||!wound)return;
  const state=persistentStateOf(patient);
  if(['hmk-frost-amputation-form','hmk-grim-shock-form'].includes(form.id)){
+  const animal=form.id==='hmk-grim-shock-form'?stableGrimShockInputs(patient,wound,state):null;
   const ls=form.elements.namedItem('locationShock');
   if(ls){
-   const shock=(wound.bodyKind===undefined||wound.bodyKind===null||wound.bodyKind==='human')?
+   const shock=animal?animal.locationShock:(!wound.bodyKind||wound.bodyKind==='human')?
     verifiedHumanLocationShock(String(wound.location||'').toLowerCase()):null;
    ls.value=Number.isSafeInteger(shock)?String(shock):'';
    ls.readOnly=Number.isSafeInteger(shock);
-   if(Number.isSafeInteger(shock))ls.dataset.hmkDerived='verified-human-location';
+   if(Number.isSafeInteger(shock))ls.dataset.hmkDerived=animal?'verified-animal-location':'verified-human-location';
    else delete ls.dataset.hmkDerived;
   }
   // Frost Amputation expects the BASE Shock ML and subtracts fatigue inside
@@ -1633,7 +1642,7 @@ function syncCalendarMedicalDerivedRolls(form,patient,wound){
   if(sh){
    const skills=availableMasteries(patient).filter(x=>x.name==='Shock'&&Number.isSafeInteger(x.ml)&&x.ml>=0);
    const ml=skills.length===1?skills[0].ml:null;
-   const value=ml===null?null:form.id==='hmk-grim-shock-form'?Math.min(95,Math.max(5,ml-combatFatigueTotals(state).total)):ml;
+   const value=animal?animal.eml:ml===null?null:form.id==='hmk-grim-shock-form'?Math.min(95,Math.max(5,ml-combatFatigueTotals(state).total)):ml;
    sh.value=value===null?'':String(value);
    sh.readOnly=value!==null;
    if(value!==null)sh.dataset.hmkDerived='verified-shock-skill';
@@ -1810,7 +1819,10 @@ function refreshCalendarHealingFields(form){
    const emlLabel=form.querySelector('[data-grim-eml-label]');
    emlLabel.textContent=historical?'Původní Shock EML':'Shock EML po Fatigue';
    if(historical){eml.value='';eml.readOnly=false;delete eml.dataset.hmkDerived;}
-   const ready=anchored&&(data.campaignClock.minute===dueMinute||historical);
+   const location=form.elements.namedItem('locationShock');
+   const missingAnimalInputs=isStableAnimalProfile93813(patient)&&
+    (!location.value||(!historical&&!eml.value));
+   const ready=anchored&&!missingAnimalInputs&&(data.campaignClock.minute===dueMinute||historical);
    const die=form.elements.namedItem('roll');
    hmkSyncConditionalRollField(die,ready);
    const generator=die.nextElementSibling;
@@ -1823,7 +1835,8 @@ function refreshCalendarHealingFields(form){
    }else if(generator?.dataset.hmkCalendarAutoDie==='true')generator.disabled=!ready;
    syncWoundCourseSubmit(form);
    const status=form.querySelector('[data-weather-care-due]');
-   if(status)status.textContent=historical?'Zadejte zdroj, původní Shock EML a doložený d100.':
+   if(status)status.textContent=missingAnimalInputs?'Chybí ověřená zvířecí anatomie nebo Shock ML.':
+    historical?'Zadejte zdroj, původní Shock EML a doložený d100.':
     ready?'Splatný Grim Wound. Hoďte d100 nebo zadejte skutečný výsledek 1–100 a potvrďte zápis.':
     !anchored?'Chybí potvrzený termín Grim Wound v Kalendáři.':
     overdue?'Zmeškaný termín '+displayCampaignMinute(anchor.minute+1440*due)+'. K zápisu je potřeba původní výsledek.':
@@ -29815,6 +29828,13 @@ document.addEventListener('submit',e=>{
     args.daySinceInjury=due;
    }else if(environmentalCare&&clock?.minute!==dueMinute){
     throw Error('Grim Shock je dostupný v přesné minutě termínu. Po termínu lze zapsat pouze původní doložený d100.');
+   }
+   const animal=environmentalCare&&stableGrimShockInputs(c,medicalState.wounds.find(w=>w.id===args.woundId),medicalState);
+   if(animal){
+    if(animal.locationShock===null||(!historicalEvidence&&animal.eml===null))
+     throw Error('Grim Shock vyžaduje ověřenou zvířecí anatomii a Shock ML.');
+    args.locationShock=animal.locationShock;
+    if(!historicalEvidence)args.shockML=animal.eml;
    }
    r=applyConfirmedGrimWoundShock({...args,originMinute,historicalEvidence});
   }else{
