@@ -1,6 +1,6 @@
 /** Hârn Atlas cartography v94.084. Independent annotations only, no rules engine linkage. */
 // Registered detail maps; keep K5's established source coordinates unchanged.
-export const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4','K6']);
+export const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4','K6','L4']);
 const detailGeometry=Object.freeze({width:4172,height:4031,pixelsPerKm:141.28*(400/72)/20});
 const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailGeometry]))};
 const MAP_IDS=['overview',...ATLAS_DETAIL_IDS];

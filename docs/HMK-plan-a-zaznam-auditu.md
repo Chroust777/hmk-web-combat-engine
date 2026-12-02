@@ -163,3 +163,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Navázáno na atlasový patch v94.335. Do Atlasu doplněn sektor K6 stejným způsobem jako K4/K5: originální vektorové PDF, samostatná legenda, stejná kalibrace, shodný detailní viewport a rozšířená společná logika Atlasu bez zásahu do ostatních modulů.
 - PASS: syntaxe JS, 75 převodů, měřítko, hranice K4/K5 a K5/K6, validace a migrace staršího snapshotu, vizuální kontrola PDF a legendy K6. Podrobnosti v `docs/HMK_ATLAS_PATCH_v94.336.md` a `tools/test-atlas-94336.*`.
 - ŽIVĚ NEOVĚŘENO: lokální browser test zablokován `ERR_BLOCKED_BY_ADMINISTRATOR`, takže skutečné vykreslení PDF.js, interakce a produkční běh v browseru nejsou v tomto prostředí potvrzeny. Bez nasazení.
+
+## Atlas · L4 · v94.337
+
+- Navázáno na atlasový patch v94.336. Do Atlasu doplněn sektor L4 stejným způsobem jako K4, K5 a K6: originální vektorové PDF, samostatná legenda, stejná kalibrace, shodný detailní viewport a rozšířená společná logika Atlasu bez zásahu do ostatních modulů.
+- PASS: syntaxe JS, 100 převodů, měřítko, hranice K4/K5, K5/K6 a K4/L4, validace a migrace staršího snapshotu, vizuální kontrola PDF a legendy L4. Podrobnosti v `docs/HMK_ATLAS_PATCH_v94.337.md` a `tools/test-atlas-94337.*`.
+- ŽIVĚ NEOVĚŘENO: lokální browser test zablokován `ERR_BLOCKED_BY_ADMINISTRATOR`, takže skutečné vykreslení PDF.js, interakce a produkční běh v browseru nejsou v tomto prostředí potvrzeny. Bez nasazení.
