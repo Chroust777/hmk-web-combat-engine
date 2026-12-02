@@ -58,7 +58,7 @@ export function pendingAlchemyPreparations(journal=[],campaignId){
 }
 export function createAlchemyStart({journal=[],campaignId,minute,actorId,alchemyML,elixirName,sunsign,
  workshopSource='private',wealth=null,workshopStars=null,workshopConfirmed=false,
- timeD6=[],timeOrigins=[],uniqueElixir=null,assistantPlan=null,requireLinkedRoll=false}={}){
+ timeD6=[],timeOrigins=[],uniqueElixir=null,assistantPlan=null,requireLinkedRoll=false,passionTrait=null}={}){
  ok(typeof campaignId==='string'&&campaignId&&typeof actorId==='string'&&actorId&&whole(minute,0,1e9),'Alchemy: chybí kampaň, postava nebo platný čas GM');
  ok(whole(alchemyML,60,1000),'Alchemy Create vyžaduje ML 60+');
  let elixir=CANONICAL_ALCHEMY_ELIXIRS.find(x=>x.name===elixirName);
@@ -135,6 +135,9 @@ export function createAlchemyStart({journal=[],campaignId,minute,actorId,alchemy
      'Alchemy: pomocník je již přidělen k jiné nepřerušené alchymistické přípravě');
   }
  }
+ if(passionTrait!==null)ok(elixirName==='Passion'&&typeof passionTrait==='string'&&
+  passionTrait===passionTrait.trim()&&passionTrait.length>=2&&passionTrait.length<=80,
+  'Passion: alchymista musí při přípravě určit Psyche nebo Sunsign trait.');
  const durationDays=10+timeD6.reduce((a,b)=>a+b,0),dueMinute=minute+durationDays*DAY;
  ok(whole(dueMinute,0,1e9),'Konec přípravy překračuje dostupnou časovou osu');
  return {format:ALCHEMY_START_FORMAT,campaignId,minute,actorId,alchemyML,elixirName,principle:elixir.principle,
@@ -142,7 +145,7 @@ export function createAlchemyStart({journal=[],campaignId,minute,actorId,alchemy
   workshopSource,wealth:workshopSource==='private'?wealth:null,workshopStars:stars,workshopConfirmed:true,
   timeD6:[...timeD6],timeOrigins:[...timeOrigins],durationDays,dueMinute,inventoryCreated:false,
   ...(assistantPlan!==null?{assistantPlan:assistantPlan.map(h=>({actorId:h.actorId,ml:h.ml}))}:{}),
-  ...(unique?{uniqueElixir:unique}:{}),...(requireLinkedRoll?{requireLinkedRoll:true}:{}),sourcePages:[265,266,267,268]};
+  ...(unique?{uniqueElixir:unique}:{}),...(passionTrait===null?{}:{passionTrait}),...(requireLinkedRoll?{requireLinkedRoll:true}:{}),sourcePages:[265,266,267,268]};
 }
 export function requireAlchemyGMTimeMayAdvance({journal=[],campaignId,beforeMinute,afterMinute}={}){
  for(const row of pendingAlchemyPreparations(journal,campaignId)){

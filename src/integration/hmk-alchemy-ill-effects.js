@@ -70,6 +70,12 @@ export function planAlchemyIllEffect({elixirName,baseAS,stage='on-cf'}={}){
  */
 export function supportedAlchemyConcurrentIllEffect(source){
  const name=source?.elixirName,baseAS=source?.asBefore;
+ if(['Aqua','Dreamwalk','Equipoise','Formfix','Ghostsight','Might','Passion','Shout','Soulbuffer','Sustenance','Traumashield','Wakefulness'].includes(name)){
+  if(typeof source.useId!=='string'||!source.useId)throw Error('Alchemy Ill Effects: chybí zdroj');
+  const plan=planAlchemyIllEffect({elixirName:name,baseAS});
+  return plan.kind==='weariness'?{sourceUseId:source.useId,kind:name.toLowerCase()+'-weariness',baseAS,amount:plan.amount}:
+   {sourceUseId:source.useId,kind:'remaining-ill',baseAS,sourceElixir:name,plan};
+ }
  if(!['Darkvision','Erudition','Footpad','Egosight','Healing','Verity','Mindsalve','Fireshield','Iceshield','Warmth','Soulcloak','Exsiccation','Shadowbreath','Airtap'].includes(name)||
   typeof source?.useId!=='string'||!source.useId)
   throw Error('Alchemy Ill Effects: aktivní zdroj nelze mechanicky doložit');

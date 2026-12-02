@@ -58,7 +58,7 @@ export function prepareColdWaterShock({actor,state,sourceId,round=1,condition,d6
  if(fate){
   requireIt(fate.actorId===actor.id&&fate.skill==='Endurance'&&fate.originalLevel===originalSL&&
    fate.originalD100===enduranceD100,'Fate neodpovídá tomuto Endurance hodu.');
-  sl=fateRoll93866({originalLevel:originalSL,eml:fate.eml,roll:fate.roll,csChoice:fate.csChoice??1}).afterLevel;
+  sl=fateRoll93866({originalLevel:originalSL,eml:fate.eml,roll:fate.roll,csChoice:fate.csChoice??1,equipoise:fate.equipoise??null}).afterLevel;
  }
  const base={coolWater:5,coldWater:6,freezingWater:7}[condition];
  const modifier={CF:2,F:1,S:0,CS:-1}[sl],index=base+modifier;

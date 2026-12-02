@@ -67,7 +67,7 @@ export function prepareSkillPhysicalInjury({kind,actor,inventory,state,sourceId,
    must(check.ok,check.reason||'Fate Agility není dovolen.');
    const fateEML=fateEML93866(actor,{skillGroup:'Physical',attributeTest:true,bonus:fateAgilityProof.emlProof?.bonus||0});
    const result=fateRoll93866({originalLevel:originalSL,eml:fateEML.eml,roll:fateAgilityProof.roll,
-    csChoice:fateAgilityProof.csChoice??1});
+    csChoice:fateAgilityProof.csChoice??1,equipoise:fateAgilityProof.equipoise??null});
    must(result.cost===fateAgilityProof.cost&&result.increase===fateAgilityProof.increase&&
     fateAgilityProof.eml===fateEML.eml,'Fate Agility má nedoložený výsledek.');
    sl=result.afterLevel;

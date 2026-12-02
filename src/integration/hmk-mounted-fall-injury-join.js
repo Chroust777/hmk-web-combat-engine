@@ -92,7 +92,7 @@ export function woundFromFall({state,character,round,timelineId,eventId,bodyKind
   required(eligibility.ok,eligibility.reason||'Fate není dovolen.');
   const emlProof=fateEML93866(character,{skillGroup:'Combat',bonus:fateShockProof.emlProof?.bonus||0});
   const verified=fateRoll93866({originalLevel:name[originalShockSL],roll:fateShockProof.roll,
-   eml:emlProof.eml,csChoice:fateShockProof.csChoice??1});
+   eml:emlProof.eml,csChoice:fateShockProof.csChoice??1,equipoise:fateShockProof.equipoise??null});
   required(verified.increase===fateShockProof.increase&&verified.cost===fateShockProof.cost&&
    fateShockProof.eml===emlProof.eml,'Fate Shock není doložen původními pravidlovými údaji.');
   shockSL=Math.min(SL.CS,originalShockSL+verified.increase);

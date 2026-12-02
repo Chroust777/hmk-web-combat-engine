@@ -24,6 +24,7 @@ export function waterContainerCapacity(item){
 }
 const fail=m=>{throw Error(m)};
 const check=(v,m)=>{if(!v)fail(m)};
+export const waterPrecision=x=>Math.round(x*1e6)/1e6;
 const isMinute=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e9;
 export function waterskinBalances(journal=[],campaignId,actorId,minute=1e9){
  const result=[],map=new Map();
@@ -31,11 +32,11 @@ export function waterskinBalances(journal=[],campaignId,actorId,minute=1e9){
   const f=row.calendarInventoryWaterFill;
   if(f){const rec={fillId:row.id,itemId:f.itemId,remaining:f.quantity,quantity:f.quantity,minute:f.minute};result.push(rec);map.set(row.id,rec);}
   const u=row.calendarInventoryWaterUse;
-  if(u&&map.has(u.fillId))map.get(u.fillId).remaining=Math.round((map.get(u.fillId).remaining-u.quantity)*2)/2;
+  if(u&&map.has(u.fillId))map.get(u.fillId).remaining=waterPrecision(map.get(u.fillId).remaining-u.quantity);
   const t=row.calendarInventoryWaterTransfer;
-  if(t&&map.has(t.donorFillId))map.get(t.donorFillId).remaining=Math.round((map.get(t.donorFillId).remaining-t.quantity)*2)/2;
+  if(t&&map.has(t.donorFillId))map.get(t.donorFillId).remaining=waterPrecision(map.get(t.donorFillId).remaining-t.quantity);
   const l=row.calendarInventoryWaterLoss;
-  if(l&&map.has(l.fillId))map.get(l.fillId).remaining=Math.round((map.get(l.fillId).remaining-l.quantity)*2)/2;
+  if(l&&map.has(l.fillId))map.get(l.fillId).remaining=waterPrecision(map.get(l.fillId).remaining-l.quantity);
  }
  return result;
 }
@@ -56,19 +57,19 @@ export function createPotableWaterFill({inventory=[],journal=[],campaignId,actor
   potableAndFilledConfirmedByGM:true,waterSource:waterSource.trim(),sourcePages:[120,121,186],
   ...(foragingSupplyUseId?{foragingSupplyUseId}:{}),...(waterTransferId?{waterTransferId}:{})};
 }
-export function availablePhysicalWater(journal=[],campaignId,actorId,minute){
- return waterskinBalances(journal,campaignId,actorId,minute).filter(x=>x.remaining>=0.5&&x.minute<=minute)
+export function availablePhysicalWater(journal=[],campaignId,actorId,minute,{minimum=0.5}={}){
+ return waterskinBalances(journal,campaignId,actorId,minute).filter(x=>x.remaining>=minimum&&x.minute<=minute)
   .sort((a,b)=>a.minute-b.minute||a.fillId.localeCompare(b.fillId));
 }
-export function createPhysicalWaterUse({journal=[],campaignId,actorId,minute,fillId,quantity=0.5}={}){
+export function createPhysicalWaterUse({journal=[],campaignId,actorId,minute,fillId,quantity=0.5,automaticFraction=false}={}){
  check(typeof campaignId==='string'&&campaignId&&typeof actorId==='string'&&actorId&&isMinute(minute)&&
-  typeof fillId==='string'&&fillId&&quantity===0.5,'Výdej vody musí být přesně půl galonu z doložené nádoby');
+  typeof fillId==='string'&&fillId&&(quantity===0.5||automaticFraction===true&&quantity>0&&quantity<0.5&&waterPrecision(quantity)===quantity),'Výdej vody musí být doložen z přístupné nádoby');
  const f=journal.find(x=>x.id===fillId&&x.calendarInventoryWaterFill);
  check(f&&f.characterId===actorId&&f.calendarCampaignId===campaignId&&f.campaignMinute<=minute,
   'Voda nepatří této postavě a kampani, nebo ještě nebyla doložena');
- const balance=availablePhysicalWater(journal,campaignId,actorId,minute).find(x=>x.fillId===fillId);
+ const balance=availablePhysicalWater(journal,campaignId,actorId,minute,{minimum:quantity}).find(x=>x.fillId===fillId);
  check(balance&&balance.remaining>=quantity,'Voda v nádobě nestačí nebo již byla vydána');
- return {format:WATER_USE,campaignId,actorId,minute,fillId,itemId:balance.itemId,quantity,unit:'waterDays',sourcePages:[120,121,186]};
+ return {format:WATER_USE,campaignId,actorId,minute,fillId,itemId:balance.itemId,quantity,unit:'waterDays',sourcePages:[120,121,186],...(automaticFraction?{automaticFraction:true}:{})};
 }
 
 /** A witnessed pour of already owned WATER CONTENTS (not a transfer of
@@ -141,7 +142,7 @@ export function recordPhysicalWaterLoss(database,{actorId,fillId,quantity,eventI
  check(!database.combatRuntime?.sequence?.active,'Ztrátu během Initiative řešte pravidlovou Combat akcí');
  check(confirmedByGM===true&&typeof reason==='string'&&reason.trim().length>=2&&reason.trim().length<=160,
   'GM musí potvrdit skutečnou ztrátu a její okolnosti');
- check([0.5,1].includes(quantity)&&typeof eventId==='string'&&eventId&&
+ check(Number.isFinite(quantity)&&quantity>0&&quantity<=1&&waterPrecision(quantity)===quantity&&typeof eventId==='string'&&eventId&&
   typeof createdAt==='string'&&createdAt&&!database.journal.some(j=>j.id===eventId),
   'Neplatný objem nebo duplicitní auditní ID');
  const fill=database.journal.find(j=>j.id===fillId&&j.calendarInventoryWaterFill&&
@@ -209,7 +210,8 @@ export function validatePhysicalWaterJournal(journal=[],inventory=null,database=
    }
   }
   if(u){const expected=createPhysicalWaterUse({journal:prior,campaignId:row.calendarCampaignId,
-   actorId:row.characterId,minute:row.campaignMinute,fillId:u.fillId,quantity:u.quantity});
+   actorId:row.characterId,minute:row.campaignMinute,fillId:u.fillId,quantity:u.quantity,automaticFraction:u.automaticFraction??false});
+   if(u.automaticFraction)check(typeof u.nutritionDayId==='string'&&u.nutritionDayId,'Částečný automatický výdej musí být v denním účtu.');
    if(u.nutritionDayId!==undefined){check(typeof u.nutritionDayId==='string'&&u.nutritionDayId,'Chybí denní vazba vody');expected.nutritionDayId=u.nutritionDayId;}
    check(JSON.stringify(expected)===JSON.stringify(u),'Pozměněný výdej fyzické vody');
   }
@@ -218,7 +220,7 @@ export function validatePhysicalWaterJournal(journal=[],inventory=null,database=
    const balance=waterskinBalances(prior,l.campaignId,l.actorId,l.minute).find(x=>x.fillId===l.fillId);
    check(l.format===WATER_LOSS&&l.campaignId===row.calendarCampaignId&&
     l.actorId===row.characterId&&l.minute===row.campaignMinute&&isMinute(l.minute)&&
-    [0.5,1].includes(l.quantity)&&origin&&origin.actorId===l.actorId&&
+    Number.isFinite(l.quantity)&&l.quantity>0&&l.quantity<=1&&waterPrecision(l.quantity)===l.quantity&&origin&&origin.actorId===l.actorId&&
     origin.itemId===l.itemId&&balance&&balance.remaining>=l.quantity&&
     l.unit==='waterDays'&&l.confirmedByGM===true&&
     typeof l.reason==='string'&&l.reason.length>=2&&l.reason.length<=160&&

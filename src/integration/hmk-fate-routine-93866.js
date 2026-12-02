@@ -19,12 +19,21 @@ export function fateEML93866(actor,{skillGroup='',attributeTest=false,healingRol
  const sunsign=attributeTest||healingRoll?0:(match?.value??0);
  return {baseML:actor.hmk.fateML,sunsign,bonus,attunement,eml:actor.hmk.fateML+sunsign+bonus+attunement};
 }
-export function fateRoll93866({originalLevel,eml,roll,csChoice=1}={}){
+export function fateRoll93866({originalLevel,eml,roll,csChoice=1,equipoise=null}={}){
  if(!LEVELS.includes(originalLevel)||!int(eml,0,400)||!int(roll,1,100)||![1,2].includes(csChoice))throw Error('Neplatný původní SL, EML, hod nebo CS volba.');
  // HMK standard level: doubles at/under EML are CS; 5/0-ending over EML are CF.
  // Use the original HMK p.60 convention in the client rule engine.
  const level=LEVELS[successLevel(roll,eml)];
- const increase=level==='S'?1:level==='CS'?csChoice:0;
+ let bonus=0;
+ if(equipoise){
+  const successful=level==='S'||level==='CS',die=equipoise.input?.d10,as=equipoise.asBefore;
+  if(equipoise.name!=='Equipoise'||equipoise.action!=='fate'||equipoise.input?.level!==level||
+   !int(as,1,12)||!(successful?int(die,1,10):die===null))throw Error('Equipoise: neověřená návaznost na Fate.');
+  bonus=Number(successful&&die<=as);
+  if(equipoise.effect?.benefit!==bonus||equipoise.loss!==(successful?1+bonus:0))
+   throw Error('Equipoise: nesprávný přínos dodatečného d10.');
+ }
+ const increase=(level==='S'?1:level==='CS'?csChoice:0)+bonus;
  const cost=level==='CF'||level==='S'||(level==='CS'&&csChoice===2)?1:0;
  const baseIndex=LEVELS.indexOf(originalLevel),newIndex=Math.min(3,baseIndex+increase);
  return {format:'hmk-fate-proof-v93.866',originalLevel,roll,eml,level,csChoice:level==='CS'?csChoice:null,

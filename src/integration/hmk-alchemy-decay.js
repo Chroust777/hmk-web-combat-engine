@@ -1,3 +1,4 @@
+import {REMAINING_ALCHEMY_INSTANT,remainingActionOutcome} from './hmk-alchemy-remaining-rules.js';
 import {alchemyDoseProof} from './hmk-alchemy-starting-doses.js';
 
 /** HMK v1.2 p.268 — canonical elixir decay on the existing GM campaign clock.
@@ -57,14 +58,14 @@ export function alchemyElixirStrength(journal=[],campaignId,finishId,minute=1e9)
   if(use?.finishId===finishId){
    requireTrue(!imbibingId&&emptied&&as>0&&use.asBefore===as&&
     use.finalAS===Math.max(0,as+use.modifier)&&
-    use.temporary===(use.finalAS>0&&!['Physic','Healing','Mindsalve','Poison'].includes(use.elixirName)),
+    use.temporary===(use.finalAS>0&&!['Physic','Healing','Mindsalve','Poison',...REMAINING_ALCHEMY_INSTANT].includes(use.elixirName)),
     'Alchemy Decay: neplatná změna AS po vypití');
    as=use.finalAS;imbibingId=row.id;activeTemporary=use.temporary;
   }
   // Instantaneous Physic (HMK p.273) reduces AS of each already active
   // temporary imbibed dose (including Footpad). The receipt is replayed in append order;
   // earlier Decay and Imbibing proofs are never edited or replaced.
-  if(use?.elixirName==='Physic'&&use.finishId!==finishId&&!['Healing','Mindsalve','Poison'].includes(proof.elixirName)){
+  if(use?.elixirName==='Physic'&&use.finishId!==finishId&&!['Healing','Mindsalve','Poison',...REMAINING_ALCHEMY_INSTANT].includes(proof.elixirName)){
    const effects=use.physicEffects??[];
    const e=effects.find(x=>x.finishId===finishId);
    if(e){
@@ -115,6 +116,14 @@ export function alchemyElixirStrength(journal=[],campaignId,finishId,minute=1e9)
     breath.asBefore===as&&breath.asAfter===as-1&&row.campaignMinute<dueMinute,
     expectedElixir+': nesouhlasí doložený úbytek AS.');
    as=breath.asAfter;
+  }
+  const action=row.calendarAlchemyRemainingAction;
+  if(action?.finishId===finishId&&action.loss>0){
+   const expected=remainingActionOutcome(proof.elixirName,as,action.action,action.input);
+   requireTrue(activeTemporary&&as>0&&action.useId===imbibingId&&action.asBefore===as&&
+    row.campaignMinute<dueMinute&&expected.loss===action.loss&&expected.asAfter===action.asAfter,
+    'Alchemy: nesouhlasí úbytek AS při skutečném účinku.');
+   as=expected.asAfter;
   }
   const d=row.calendarAlchemyDecay;
   if(!d||d.finishId!==finishId)continue;

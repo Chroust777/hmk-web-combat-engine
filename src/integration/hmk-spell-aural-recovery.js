@@ -36,7 +36,7 @@ function validateCandidate(document,characterId){
   !arc.astralState&&!arc.spiritState&&(!arc.possessed||typeof arc.mediumPossessionId==='string'),
   'Aural Recovery: nevyřešené mentální povinnosti / spirit-astral souběh');
  // We only resolve cases with a committed spell-origin causal event.
- check(state.events.some(e=>[MEDIUM_AURAL_EVENT,MEDIUM_SHADE_AURAL_EVENT,'hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural'].includes(e.type)&&
+ check(state.events.some(e=>[MEDIUM_AURAL_EVENT,MEDIUM_SHADE_AURAL_EVENT,'hmk-spell-misfire','hmk-spell-total-release','hmk-shaman-talisman-aural','hmk-shaman-rite-aural','hmk-astral-transcendence-aural','hmk-alchemy-dissolution-aural','hmk-alchemy-physic-aural','hmk-alchemy-erudition-aural','hmk-alchemy-footpad-aural','hmk-alchemy-egosight-aural','hmk-alchemy-verity-aural','hmk-alchemy-exsiccation-aural','hmk-alchemy-profusion-aural','hmk-alchemy-remaining-aural'].includes(e.type)&&
   whole(e.details?.auralShock,1,6)),
   'Aural Recovery: není doložen původ Aural Shock z podporovaného zdroje');
  const wil=person.hmk?.attributes?.wil;

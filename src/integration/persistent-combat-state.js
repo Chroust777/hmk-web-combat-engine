@@ -79,6 +79,20 @@ export function applyConfirmedAlchemyFumebombShock({state,round,eventId,sourceId
  * Combat State event stream; it is an Attribute loss, NOT Fatigue or injury.
  * There is no rule-based automatic recovery time to schedule here.
  */
+export function applyConfirmedAlchemyShoutShock({state,round,eventId,sourceId,level,minute,timelineId}={}){
+ const s=ready(state,round,eventId);
+ requireCond(s.shock!=='KIA'&&!s.extendedShock&&!s.coma?.active&&typeof sourceId==='string'&&sourceId&&whole(minute,0,1e9),
+  'Shout: cíli chybí použitelný zdravotní stav.');
+ const shock=calculateShockState({locationShock:6,injuryShock:0,shockSL:parsedSL(level)});
+ const before=s.shock;
+ s.shock=REVERSE[applyShockState(SHOCK[before],shock.state)];
+ applyShockProne(s);
+ if(s.shock!==before){
+  s.shockOriginRound=round;installShockFollowup(s,{round,timelineId});
+  if(s.shockFollowup)Object.assign(s.shockFollowup,{domain:'alchemy-shout',sourceId:eventId,originMinute:minute});
+ }
+ return record(s,eventId,'alchemy-shout-shock',round,{sourceId,level,index:shock.index,before,after:s.shock,timelineId,sourcePage:274});
+}
 export function applyConfirmedAlchemyWeakness({state,round,eventId,sourceId,timelineId,
  as,strengthBefore,gmConfirmed=false}={}){
  const s=ready(state,round,eventId);
@@ -103,6 +117,7 @@ export function validateCombatState(s){
 
  requireCond(s&&s.format==='hmk-character-health-v1'&&!Array.isArray(s),'Neznámý formát bojového stavu');
  requireCond(own(SHOCK,s.shock),'Neznámý Shock State');
+ if(s.alchemyMightStrength!==undefined)requireCond(s.alchemyMightStrength===4,'Neplatný doložený bonus Might.');
  if(s.alchemyDormancy!==undefined)requireCond(Array.isArray(s.alchemyDormancy)&&s.alchemyDormancy.length>0&&
   new Set(s.alchemyDormancy).size===s.alchemyDormancy.length&&s.alchemyDormancy.every(id=>typeof id==='string'&&id),
   'Quiescence: poškozený stav nehybnosti.');

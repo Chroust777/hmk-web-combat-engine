@@ -242,7 +242,7 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
      kind:'weather-shock',sourceId:q.sourceId,
      description:q.phase==='after-all-bleeding-stopped'?'Blood Loss Shock Reroll – ihned po zastavení všech Bleederů':q.domain==='gm-health'?(q.kind==='UNC'?'GM Shock Reroll – po 10 skutečných minutách':'GM Shock Reroll – po následující skutečné akci'):
       (q.sourceId.startsWith('mundane-fire:')?'Shock Reroll po požáru':q.domain===MEDICAL_ORIGIN.ALCHEMY?'Alchemy · zotavení ze '+q.kind+' po Crucial Dissolution':
-       q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po zranění při rybolovu':q.domain==='skill-fall'?'Shock Reroll po pádu':'Cestovní Shock Reroll')+(q.kind==='UNC'?' – po 10 minutách':(q.domain===MEDICAL_ORIGIN.ALCHEMY&&q.kind==='INC'?' – GM potvrdí konec příštího tahu':' – GM potvrdí další skutečnou akci')),
+       q.domain===MEDICAL_ORIGIN.SHOUT?'Shock Reroll po Shout':q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po zranění při rybolovu':q.domain==='skill-fall'?'Shock Reroll po pádu':'Cestovní Shock Reroll')+(q.kind==='UNC'?' – po 10 minutách':(q.domain===MEDICAL_ORIGIN.ALCHEMY&&q.kind==='INC'?' – GM potvrdí konec příštího tahu':' – GM potvrdí další skutečnou akci')),
      minute:dueMinute,anchorMinute:q.originMinute,status:dueMinute<=clock.minute?'due':'future'});
    }
   }else if(pendingReroll)unknown.push({characterId:c.id,name:c.name,kind:'shock-followup',

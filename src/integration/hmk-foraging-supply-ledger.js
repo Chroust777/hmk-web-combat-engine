@@ -36,19 +36,21 @@ export function supplyBalances(journal=[],campaignId){
  for(const l of lots){gross[l.unit]+=l.quantity;if(l.herbName)gross.herbs[l.herbName]=(gross.herbs[l.herbName]||0)+l.quantity}
  for(const row of journal){const p=row.calendarForagingSupplyUse;if(!p||row.calendarCampaignId!==campaignId)continue;
   const key=p.sourceId+':'+p.resultIndex+':'+p.unit;
-  left.set(key,Math.round(((left.get(key)??0)-p.quantity)*2)/2);
+  left.set(key,p.unit==='waterDays'?Math.round(((left.get(key)??0)-p.quantity)*1e6)/1e6:Math.round(((left.get(key)??0)-p.quantity)*2)/2);
  }
  for(const l of lots){const n=left.get(l.key);available[l.unit]+=n;if(l.herbName)available.herbs[l.herbName]=(available.herbs[l.herbName]||0)+n}
  return {gross,available,lots:lots.map(l=>({...l,remaining:left.get(l.key)}))};
 }
 export function availableSupplyLots(journal=[],campaignId){return supplyBalances(journal,campaignId).lots.filter(x=>x.remaining>0)};
 export function createSupplyUse({journal=[],campaignId,minute,sourceId,resultIndex,unit,quantity,
- actorId,disposition,purpose='',containerFillId=null}={}){
+ actorId,disposition,purpose='',containerFillId=null,automaticFraction=false}={}){
  requireIt(typeof campaignId==='string'&&campaignId&&Number.isSafeInteger(minute)&&minute>=0,
   'Zásoby vyžadují konkrétní kampaň a doloženou aktuální minutu');
  requireIt(typeof sourceId==='string'&&sourceId&&Number.isSafeInteger(resultIndex)&&resultIndex>=0&&
-  units.includes(unit)&&Number.isFinite(quantity)&&quantity>=0.5&&quantity<=999999&&
-  Number.isSafeInteger(quantity*(unit==='herbDoses'?1:2)),
+  units.includes(unit)&&Number.isFinite(quantity)&&quantity<=999999&&
+  (automaticFraction===true&&unit==='waterDays'&&disposition==='consumed'?
+   quantity>0&&Math.round(quantity*1e6)/1e6===quantity:
+   quantity>=0.5&&Number.isSafeInteger(quantity*(unit==='herbDoses'?1:2))),
   'Neplatný zdroj nebo množství zásob');
  requireIt(typeof actorId==='string'&&actorId.length>0,'Vyberte postavu, která zásobu používá');
  requireIt(unit==='herbDoses'?disposition==='ingredient-reserved':
@@ -70,7 +72,7 @@ export function createSupplyUse({journal=[],campaignId,minute,sourceId,resultInd
   disposition,purpose:disposition==='ingredient-reserved'?purpose.trim():'',
   herbName:unit==='herbDoses'?result.herbName:null,sourceMinute:origin.calendarTimeEpisode?.endMinute??origin.campaignMinute,
   minute,sourcePages:unit==='herbDoses'?[74,147]:[147,186],
-  ...(disposition==='stored-in-container'?{containerFillId}:{})};
+  ...(disposition==='stored-in-container'?{containerFillId}:{}),...(automaticFraction?{automaticFraction:true}:{})};
 }
 export function validateSupplyJournal(journal=[]){
  // Replay STRICTLY in insertion order: receipts must exist before debits and
@@ -82,7 +84,8 @@ export function validateSupplyJournal(journal=[]){
    const expected=createSupplyUse({journal:prior,campaignId:row.calendarCampaignId,
     minute:row.campaignMinute,sourceId:p.sourceId,resultIndex:p.resultIndex,
     unit:p.unit,quantity:p.quantity,actorId:p.actorId,disposition:p.disposition,purpose:p.purpose,
-    containerFillId:p.containerFillId});
+    containerFillId:p.containerFillId,automaticFraction:p.automaticFraction??false});
+   if(p.automaticFraction)requireIt(p.nutritionDayId,'Částečný výdej musí mít doklad denní spotřeby.');
    if(p.nutritionDayId!==undefined){
     requireIt(typeof p.nutritionDayId==='string'&&p.nutritionDayId.length>0,
      'Neplatná vazba automatického denního přídělu');

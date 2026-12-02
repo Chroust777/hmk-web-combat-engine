@@ -316,6 +316,10 @@ import {darkvisionSkillContext} from './src/integration/hmk-alchemy-darkvision-s
 import {eruditionSkillEvidence,applyEruditionSkillResult} from './src/integration/hmk-alchemy-erudition-skill.js';
 import {footpadSkillEvidence,footpadMastery} from './src/integration/hmk-alchemy-footpad-skill.js';
 import {footpadAcousticState,createFootpadAcousticObservation,validateFootpadAcousticJournal,assertFootpadAcousticAppendOnly} from './src/integration/hmk-alchemy-footpad-acoustics.js';
+import {REMAINING_ALCHEMY_NAMES,PSYCHE_ALCHEMY_TRAITS} from './src/integration/hmk-alchemy-remaining-rules.js';
+import {remainingAlchemyCondition,dreamwalkSources,remainingAuralChange,createRemainingAlchemyAction,resolveDreamwalkReturn,
+ validateRemainingAlchemy,assertRemainingAlchemyAppendOnly,aquaWaterNeed,sustenanceBalance,
+ remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime} from './src/integration/hmk-alchemy-remaining.js';
 import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
 import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits,airtapPeriodFatigue} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
@@ -412,7 +416,7 @@ import {prepareGMHealthOverride,gmWoundConsequenceAssessment,validateGMHealthOve
 import {extendedShockAidEpisode,extendedShockAids,bestExtendedShockAid,validateExtendedShockAidJournal} from './src/integration/hmk-extended-shock-aid-93965.js?v=93.965';
 import {weatherPhysicianCandidates} from './src/integration/hmk-weather-healer.js?v=94.268';
 import {activeFearSources} from './src/integration/hmk-concurrent-fear.js';
-import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.282';
+import {initialCombatState,validateCombatState,combatFatigueTotals,applyConfirmedAlchemyShoutShock,applyConfirmedHit,applyConfirmedAstralReembodiment,applyConfirmedBloodLoss,applyConfirmedBloodStoppage,applyConfirmedShockRecovery,verifiedImmersionComa952,applyConfirmedFatigue,dueBloodLoss,applyConfirmedWoundContext,shockFollowupReadiness,applyExtendedShockCourse,applyComaCourse,dueInjuryMorale,unresolvedInjuryMishaps,specialActionReadiness,applyConfirmedInjuryMishap,applyConfirmedInjuryMorale,applyConfirmedSpecialAftermath,applyConfirmedMoraleReaction,applyConfirmedBraveExpiry,beginConfirmedEncounter} from './src/integration/persistent-combat-state.js?v=94.282';
 // v60: Bundled domain contract constructors; the 3-file deployment is self-contained.
 /** HMK domain contracts. Runtime objects are plain JSON-serialisable data. */
 const SCHEMA_VERSION = 1;
@@ -440,7 +444,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.332';
+const APP_VERSION='94.333';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -813,7 +817,7 @@ function validate(d){
    event.details?.imbibingD100!==p.d100||event.details?.auralShock!==1||event.details?.weaknessAdded!==5)
    throw Error('Footpad CF: chybí neměnný Combat State důkaz');
  }
- validateVerityRevealJournal(d.journal);validateVerityProfusionJournal(d.journal);validateDarkvisionProfusionJournal(d.journal);validateEruditionProfusionJournal(d.journal);validateFootpadProfusionJournal(d.journal);
+ validateRemainingAlchemy(d.journal);validateVerityRevealJournal(d.journal);validateVerityProfusionJournal(d.journal);validateDarkvisionProfusionJournal(d.journal);validateEruditionProfusionJournal(d.journal);validateFootpadProfusionJournal(d.journal);
  for(const row of d.journal){
   const secondary=row.calendarAlchemyVerityProfusionIll??row.calendarAlchemyExsiccationProfusionIll,primary=row.calendarAlchemyImbibing;
   const proof=secondary??(['Verity','Exsiccation'].includes(primary?.elixirName)&&primary.illEffect?primary:null);
@@ -1279,12 +1283,20 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
    const updated=data.journal.find(j=>j.id===old.id);if(!updated||JSON.stringify(updated)!==JSON.stringify(old))
     throw Error('Trapping / úlovek: potvrzený historický doklad nelze změnit.');
   }assertEnergyRiteAppendOnly(previous.journal,data.journal);assertIvashuAppendOnly(previous.journal,data.journal);assertEnergyWieldingAppendOnly(previous.journal,data.journal);assertViewAppendOnly(previous.journal,data.journal);assertMediumAppendOnly(previous.journal,data.journal);assertMediumShadeAppendOnly(previous.journal,data.journal);assertMediumConflictAppendOnly(previous.journal,data.journal);
-  assertProjectCancellationsAppendOnly(previous.journal,data.journal);assertHerbalJournalAppendOnly(previous.journal,data.journal);assertMundaneHerbalAppendOnly(previous.journal,data.journal);assertAlchemyAppendOnly(previous.journal,data.journal);assertAlchemyDecayAppendOnly(previous.journal,data.journal);assertAlchemyVialAppendOnly(previous.journal,data.journal);assertAlchemyAcidAppendOnly(previous.journal,data.journal);assertAlchemyAppliedObjectAppendOnly(previous.journal,data.journal);assertAcidWeaponAppendOnly(previous.journal,data.journal);assertAcidArmourAppendOnly(previous.journal,data.journal);assertAcidFleshAppendOnly(previous.journal,data.journal);assertAcidThrownAppendOnly(previous.journal,data.journal);assertAlchemyAreaAppendOnly(previous.journal,data.journal);assertAlchemyImbibingAppendOnly(previous.journal,data.journal);assertEgosightTouchAppendOnly(previous.journal,data.journal);assertVerityRevealAppendOnly(previous.journal,data.journal);assertVerityProfusionAppendOnly(previous.journal,data.journal);assertEgosightProfusionAppendOnly(previous.journal,data.journal);assertFootpadAcousticAppendOnly(previous.journal,data.journal);assertDarkvisionProfusionAppendOnly(previous.journal,data.journal);assertEruditionProfusionAppendOnly(previous.journal,data.journal);assertFootpadProfusionAppendOnly(previous.journal,data.journal);assertDarkvisionHealingAppendOnly(previous.journal,data.journal);assertHerbVialAppendOnly(previous.journal,data.journal);assertHerbAdministrationAppendOnly(previous.journal,data.journal);assertHallucinogenicAppendOnly(previous.journal,data.journal);assertTranscendenceWillAppendOnly(previous.journal||[],data.journal||[]);assertHerbalPoisonExposureAppendOnly(previous.journal,data.journal);assertGreatPoisonAppendOnly(previous.journal,data.journal);assertHerbWeaponPasteAppendOnly(previous.journal,data.journal);assertWeaponPoisonResistanceAppendOnly(previous.journal,data.journal);assertStimulantInitiativeAppendOnly(previous.journal,data.journal);assertEmeticShockAppendOnly(previous.journal,data.journal);assertParalyticEnduranceAppendOnly(previous.journal,data.journal);assertSoporificAppendOnly(previous.journal,data.journal);assertPhysicalRationAppendOnly(previous.journal,data.journal);assertChestTransferAppendOnly(previous.journal,data.journal);assertInventoryDispositionAppendOnly(previous.journal,data.journal);assertWaterAppendOnly(previous.journal,data.journal);if(campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))assertWaterBacking(previous,data,campaignKey(data.campaignClock));assertPhysicalRationBacking(previous,data);assertTimeEpisodeAppendOnly(previous.journal,data.journal);assertTrekDayAppendOnly(previous.journal,data.journal);assertTrekDailyWeatherAppendOnly(previous.journal,data.journal);assertWeatherVoidAppendOnly(previous.journal,data.journal);assertWeatherShiftAppendOnly(previous.journal,data.journal);assertEncounterGMAppendOnly(previous.journal,data.journal);assertEpisodeEncounterGMAppendOnly93902(previous.journal,data.journal);assertDirectionGMAppendOnly(previous.journal,data.journal);assertNutritionJournalAppendOnly(previous.journal,data.journal);assertAssistedIntakeAppendOnly(previous.journal,data.journal);assertNutritionAnimalAppendOnly(previous.journal,data.journal);assertNutritionActivityAppendOnly(previous.journal,data.journal);assertMalnutritionMedicalAppendOnly(previous.journal,data.journal);const campaignSwitched=!!previous.campaignClock&&!!data.campaignClock&&campaignKey(previous.campaignClock)!==campaignKey(data.campaignClock);if(!campaignSwitched){synchronizeAutomaticCalendarOrigins(previous,data);annotateNewCalendarRolls(previous,data,calendarDiceWitness);reconcileTalismanPossession(previous,data);}
+  assertRemainingAlchemyAppendOnly(previous.journal,data.journal);assertProjectCancellationsAppendOnly(previous.journal,data.journal);assertHerbalJournalAppendOnly(previous.journal,data.journal);assertMundaneHerbalAppendOnly(previous.journal,data.journal);assertAlchemyAppendOnly(previous.journal,data.journal);assertAlchemyDecayAppendOnly(previous.journal,data.journal);assertAlchemyVialAppendOnly(previous.journal,data.journal);assertAlchemyAcidAppendOnly(previous.journal,data.journal);assertAlchemyAppliedObjectAppendOnly(previous.journal,data.journal);assertAcidWeaponAppendOnly(previous.journal,data.journal);assertAcidArmourAppendOnly(previous.journal,data.journal);assertAcidFleshAppendOnly(previous.journal,data.journal);assertAcidThrownAppendOnly(previous.journal,data.journal);assertAlchemyAreaAppendOnly(previous.journal,data.journal);assertAlchemyImbibingAppendOnly(previous.journal,data.journal);assertEgosightTouchAppendOnly(previous.journal,data.journal);assertVerityRevealAppendOnly(previous.journal,data.journal);assertVerityProfusionAppendOnly(previous.journal,data.journal);assertEgosightProfusionAppendOnly(previous.journal,data.journal);assertFootpadAcousticAppendOnly(previous.journal,data.journal);assertDarkvisionProfusionAppendOnly(previous.journal,data.journal);assertEruditionProfusionAppendOnly(previous.journal,data.journal);assertFootpadProfusionAppendOnly(previous.journal,data.journal);assertDarkvisionHealingAppendOnly(previous.journal,data.journal);assertHerbVialAppendOnly(previous.journal,data.journal);assertHerbAdministrationAppendOnly(previous.journal,data.journal);assertHallucinogenicAppendOnly(previous.journal,data.journal);assertTranscendenceWillAppendOnly(previous.journal||[],data.journal||[]);assertHerbalPoisonExposureAppendOnly(previous.journal,data.journal);assertGreatPoisonAppendOnly(previous.journal,data.journal);assertHerbWeaponPasteAppendOnly(previous.journal,data.journal);assertWeaponPoisonResistanceAppendOnly(previous.journal,data.journal);assertStimulantInitiativeAppendOnly(previous.journal,data.journal);assertEmeticShockAppendOnly(previous.journal,data.journal);assertParalyticEnduranceAppendOnly(previous.journal,data.journal);assertSoporificAppendOnly(previous.journal,data.journal);assertPhysicalRationAppendOnly(previous.journal,data.journal);assertChestTransferAppendOnly(previous.journal,data.journal);assertInventoryDispositionAppendOnly(previous.journal,data.journal);assertWaterAppendOnly(previous.journal,data.journal);if(campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))assertWaterBacking(previous,data,campaignKey(data.campaignClock));assertPhysicalRationBacking(previous,data);assertTimeEpisodeAppendOnly(previous.journal,data.journal);assertTrekDayAppendOnly(previous.journal,data.journal);assertTrekDailyWeatherAppendOnly(previous.journal,data.journal);assertWeatherVoidAppendOnly(previous.journal,data.journal);assertWeatherShiftAppendOnly(previous.journal,data.journal);assertEncounterGMAppendOnly(previous.journal,data.journal);assertEpisodeEncounterGMAppendOnly93902(previous.journal,data.journal);assertDirectionGMAppendOnly(previous.journal,data.journal);assertNutritionJournalAppendOnly(previous.journal,data.journal);assertAssistedIntakeAppendOnly(previous.journal,data.journal);assertNutritionAnimalAppendOnly(previous.journal,data.journal);assertNutritionActivityAppendOnly(previous.journal,data.journal);assertMalnutritionMedicalAppendOnly(previous.journal,data.journal);const campaignSwitched=!!previous.campaignClock&&!!data.campaignClock&&campaignKey(previous.campaignClock)!==campaignKey(data.campaignClock);if(!campaignSwitched){synchronizeAutomaticCalendarOrigins(previous,data);annotateNewCalendarRolls(previous,data,calendarDiceWitness);reconcileTalismanPossession(previous,data);}
   if(!episodeSkillStaging){
-   if(campaignSwitched)projectAlchemyDormancy(data);
-   else{settleResolvedAlchemyHealing();settleAlchemyExtendedEffects();}
+   projectAlchemyDormancy(data);
+   if(!campaignSwitched){
+    settleResolvedAlchemyHealing();settleAlchemyExtendedEffects();
+    if(data.campaignClock)for(const person of calendarMemberIds(data.campaignClock,data.characters)){
+     const priorLevels=previous.characters.find(c=>c.id===person.id)?.hmk?.arcane?.auralShockLevels??0;
+     if((person.hmk?.arcane?.auralShockLevels??0)>priorLevels)
+      absorbSoulbuffer(person,data.campaignClock,'Aural Shock '+uuid());
+    }
+   }
   }
   if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&!campaignSwitched){
+   requireRemainingAlchemyTime(data.journal,campaignKey(data.campaignClock),calendarMemberIds(data.campaignClock,data.characters),previous.campaignClock.minute,data.campaignClock.minute);
    assertAlchemyHealingMayAdvance(data.characters,data.campaignClock,campaignKey(data.campaignClock),data.campaignClock.minute);
    if(data.campaignClock.minute>previous.campaignClock.minute)requireExtendedAlchemyTime({actors:data.characters,
     clock:data.campaignClock,journal:data.journal,campaignId:campaignKey(data.campaignClock),afterMinute:data.campaignClock.minute});
@@ -2958,7 +2970,7 @@ function applyEpisodeSkillFate(database,rows){
   if(!row.calendarEpisodeSkillLink)continue;
   for(const fate of [row.skillTestProof?.fate,row.skillTestProof?.fateB]){
    if(fate)hmkApplyFateReceipt93866(fate,fate.actorId,undefined,
-    database.characters.find(actor=>actor.id===fate.actorId)??null);
+    database.characters.find(actor=>actor.id===fate.actorId)??null,database,{replay:true});
   }
  }
 }
@@ -4741,7 +4753,8 @@ function characterCraftPanel(clock,maker,discipline){
    const suffix=alchemyDoseSuffix(i);
    return `<fieldset data-alchemy-dose="${i+1}" ${i?'hidden disabled':''}>
     <legend>Dávka ${i+1}</legend>
-    ${chooseRecipe?alchemyElixirField(actor.id,suffix):''}
+    ${chooseRecipe?alchemyElixirField(actor.id,suffix)+`<label data-passion-trait hidden>Psyche nebo Sunsign trait pro Passion
+     <input name="passionTrait${suffix}" minlength="2" maxlength="80" placeholder="Určí alchymista při přípravě"></label>`:''}
     <div class="hc-fields">${[0,1,2].map(die=>`<label>Čas d6 #${die+1}<input name="timeD6${die}${suffix}" data-alchemy-time-die type="number" min="1" max="6" required></label>`).join('')}</div>
     <button type="button" class="hc-small" data-alchemy-roll-time>⚄ Generovat 3d6</button>
     <output data-alchemy-dose-duration aria-live="polite"></output>
@@ -4892,7 +4905,7 @@ ${data.journal.filter(j=>j.calendarCampaignId===campaignKey(clock)&&j.calendarAl
      target?.characterId===state.ownerId&&target?.slot===state.slot&&['carried','none'].includes(state.slot)?
      alchemyHealingUsePanel(x.id,state.ownerId,participants):''}
     ${state?.full&&a.elixirName==='Physic'&&alchemyStates.find(z=>z.finishId===x.id)?.currentAS>0&&target?.characterId===state.ownerId&&target?.slot===state.slot&&['carried','none'].includes(state.slot)?[...participants,...physicAnimals].map(c=>{const candidates=availableMasteries(c).filter(m=>m.name==='Aura'||m.name==='Alchemy');return candidates.length?`<form data-alchemy-physic><input type="hidden" name="finishId" value="${esc(x.id)}"><input type="hidden" name="actorId" value="${esc(state.ownerId)}"><input type="hidden" name="targetId" value="${esc(c.id)}"><strong>Vypít Physic · ${esc(c.name)}</strong><p>HMK 270/273: Physic nepodléhá Profusion. Výsledná AS se odečte od všech doložených aktivních Darkvision, Erudition, Footpad, Egosight, Healing, Verity, Fireshield, Iceshield, Warmth, Mindsalve, Poison, Quiescence, Soulcloak, Exsiccation, Shadowbreath a Airtap příjemce. Pokud existuje jiný elixír s nedoloženým koncem (např. Poison či Quiescence), operace se bezpečně odmítne bez spotřeby lahvičky. CF s účinnou AS zapisuje současně Aural Shock 1 a Weakness 5 do původního Combat State; příjemce čeká na standardní Aural Recovery.</p><label>Imbibing d100 proti Aura/Alchemy<select name="testSkill">${candidates.map(m=>`<option value="${esc(m.name)}">${esc(m.name)} ML ${m.ml}</option>`).join('')}</select></label><label>Skutečný d100<input name="d100" type="number" min="1" max="100" required></label><button type="button" class="hc-small" data-alchemy-roll-imbibing>⚄ Generovat d100</button>${activeDarkvision(data.journal,campaignKey(clock),c.id,clock.minute).map(source=>`<label>CF · povinný HP d6 za aktivní Darkvision (${esc(source.useId)}, základní AS ${source.asBefore})<input name="physicHp_${esc(source.useId)}" type="number" min="1" max="6"></label><button type="button" class="hc-small" data-alchemy-roll-profusion data-roll-target="physicHp_${esc(source.useId)}">⚄ d6</button>`).join('')}<p class="hc-hint">CF s kladnou AS vyvolá Aural Shock 1 a také vedlejší účinky dříve aktivních elixírů. Samostatný Healing Period d6 se hází za každý aktivní Darkvision.</p><label class="hc-check"><input name="confirmed" type="checkbox" required> GM potvrzuje úplné vypití nebo podání do jednoho kola, bez posunu kalendáře</label><button type="submit">Zapsat Physic a změny AS bez nového inventáře</button></form>`:''}).join(''):''}
-    ${state?.full&&['Mindsalve','Fireshield','Poison','Quiescence','Iceshield','Warmth','Soulcloak','Exsiccation','Shadowbreath','Airtap'].includes(a.elixirName)&&alchemyStates.some(z=>z.finishId===x.id&&z.currentAS>0)&&target?.characterId===state.ownerId&&target?.slot===state.slot&&['carried','none'].includes(state.slot)?(a.elixirName==='Airtap'?[...participants,...alchemyAnimals]:participants).map(c=>{
+    ${state?.full&&['Mindsalve','Fireshield','Poison','Quiescence','Iceshield','Warmth','Soulcloak','Exsiccation','Shadowbreath','Airtap',...REMAINING_ALCHEMY_NAMES].includes(a.elixirName)&&alchemyStates.some(z=>z.finishId===x.id&&z.currentAS>0)&&target?.characterId===state.ownerId&&target?.slot===state.slot&&['carried','none'].includes(state.slot)?(a.elixirName==='Airtap'?[...participants,...alchemyAnimals]:participants).map(c=>{
      const skills=availableMasteries(c).filter(m=>m.name==='Aura'||m.name==='Alchemy');
      if(!skills.length||c.hmk?.healthState?.shock==='KIA')return '';
      const plan=a.elixirName==='Mindsalve'?mindsalveRollPlan(c):[];
@@ -4902,9 +4915,10 @@ ${data.journal.filter(j=>j.calendarCampaignId===campaignKey(clock)&&j.calendarAl
       <input type="hidden" name="targetId" value="${esc(c.id)}">
       <label>Imbibing Roll<select name="testSkill">${skills.map(m=>`<option value="${esc(m.name)}">${esc(m.name)} ML ${m.ml}</option>`).join('')}</select></label>
       <label>d100<input name="d100" type="number" min="1" max="100" required></label><button type="button" class="hc-small" data-alchemy-roll-imbibing>⚄ d100</button>
+      ${remainingAlchemyUseFields(a.elixirName,x,c,clock)}
       ${plan.map((item,i)=>`<label>${esc(item.trait)} · okamžitý Will d100 <input name="mind${i}" type="number" min="1" max="100"></label>`).join('')}
       ${a.elixirName==='Poison'?Array.from({length:4},(_,i)=>`<label>Symptom ${i+1} · d10<input name="symptom${i}" type="number" min="1" max="10"></label>`).join(''):''}
-      ${['Fireshield','Iceshield','Warmth','Mindsalve','Soulcloak','Exsiccation','Shadowbreath','Airtap'].includes(a.elixirName)?activeDarkvision(data.journal,campaignKey(clock),c.id,clock.minute).map(source=>
+      ${['Fireshield','Iceshield','Warmth','Mindsalve','Soulcloak','Exsiccation','Shadowbreath','Airtap',...REMAINING_ALCHEMY_NAMES].includes(a.elixirName)?activeDarkvision(data.journal,campaignKey(clock),c.id,clock.minute).map(source=>
        `<label>Při účinném CF · HP d6 pro aktivní Darkvision<input name="extendedHp_${esc(source.useId)}" type="number" min="1" max="6"></label>`).join(''):''}
       <label class="hc-check"><input name="confirmed" type="checkbox" required> GM potvrzuje úplné vypití nebo podání během jednoho kola.</label>
       <button type="submit">Zapsat vypití</button></form></details>`;
@@ -16772,7 +16786,12 @@ document.addEventListener('click',e=>{
  e.preventDefault();pendingCombatActionHandoff=null;guidedAttackLastOutcome='Předvybraná bojová akce byla zrušena bez hodu a zápisu.';render();
 },true);
 // HMK p.60–62 Skill Workbench: read from the authoritative character, append one journal proof.
-function skillActorMastery(actor,name){const row=availableMasteries(actor,{includeGMSenses:true}).find(x=>x.name===name);if(!row)throw Error('Zvolená dovednost nemá ověřené ML: '+name);return row;}
+function skillActorMastery(actor,name){
+ const clock=data.campaignClock;
+ const bonus=clock&&actor.hmk?.attributes?.str&&!(actor.hmk?.arcane?.auralShockLevels>0)?
+  mightStrengthBonus(data.journal,campaignKey(clock),actor.id,clock.minute):0;
+ const tested=bonus&&name==='Strength'?{...actor,hmk:{...actor.hmk,attributes:{...actor.hmk.attributes,str:actor.hmk.attributes.str+bonus}}}:actor;
+ const row=availableMasteries(tested,{includeGMSenses:true}).find(x=>x.name===name);if(!row)throw Error('Zvolená dovednost nemá ověřené ML: '+name);return row;}
 function skillAssistantMLs(form,primaryName){
  const ids=[...form.querySelectorAll('select[name^="assist"]')].map(x=>x.value).filter(Boolean);
  if(new Set(ids).size!==ids.length)throw Error('Stejný pomocník je uveden vícekrát');
@@ -16791,6 +16810,19 @@ function skillAutoFor(actor,name,form=null,prefix='A'){
   manualENC:value('gmENC'),manualBulk:value('gmBulk'),manualPerception:value('gmPer'),
   sensoryBasis:value('sensoryBasis'),blindnessDecision:value('blindnessDecision'),visionBasis:value('visionBasis')});
  const clock=data.campaignClock;
+ if(clock){
+  const ailments=remainingAlchemyAilments(data.journal,campaignKey(clock),actor.id,clock.minute);
+  const hearing=/^(Perception|Awareness).*\((?:Hearing|Sound)\)/i.test(name)||value('sensoryBasis')==='hearing';
+  if(hearing&&ailments.some(x=>x.attribute==='deafness')){
+   ctx.condition.deafnessForcedCF=true;ctx.deafnessForcedCF=true;
+  }
+  const penalty=Math.max(0,...ailments.filter(x=>hearing&&x.attribute==='hearing-per-awareness'||
+   name==='Shock'&&x.attribute==='shock-roll').map(x=>x.penalty));
+  if(penalty){
+   ctx.condition.modifier-=penalty;ctx.modifier-=penalty;
+   ctx.breakdown.push({label:'Alchemy · Ill Effect',value:-penalty,source:'remaining-alchemy'});
+  }
+ }
  if(clock&&/^Awareness(?:\s*\(|\s*:|$)/i.test(name)){
   const phases=mediumAwarenessPhases(data.journal,{actorId:actor.id,campaignId:campaignKey(clock),minute:clock.minute});
   if(phases.length){
@@ -18748,14 +18780,15 @@ function hskWeatherShockFollowup(actorId){
  const comaWoundIndex=state.wounds.findIndex(w=>w.id===comaCause.woundId);
  const comaWoundLabel=comaWoundIndex>=0?medicalWoundOptionLabel(actor,state.wounds[comaWoundIndex],comaWoundIndex+1):'Poranění z nehody';
  const grim=state.events.some(e=>e.id===q.sourceId&&e.type==='grim-wound-shock');
+ const shout=q.domain===MEDICAL_ORIGIN.SHOUT;
  const alchemy=q.domain===MEDICAL_ORIGIN.ALCHEMY,alchemyComa=verifiedAlchemyComa(state,q);
- const alchemyInc=alchemy&&q.kind==='INC';
+ const alchemyInc=(alchemy||shout)&&q.kind==='INC';
  const asphyxia=q.domain===MEDICAL_ORIGIN.ASPHYXIA;
  const fishing=q.domain===MEDICAL_ORIGIN.FISHING;
  const bloodShock=q.phase==='after-all-bleeding-stopped',fireShock=q.sourceId.startsWith('mundane-fire:');
- const pages=bloodShock?'169, 178':fireShock?'121, 169':alchemy?'169, 267':asphyxia?'169, 183':fishing?'71, 169':'169, 185';
- return `<section class="panel wide hmk-weather-shock-followup"><h3>${bloodShock?'Blood Loss':fireShock?'Fire':fishing?'Fishing':asphyxia?'Asphyxia':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
- <p class="hc-hint">Samostatný Shock Reroll po ${bloodShock?'zastavení všech krvácení':fireShock?'zranění ohněm':fishing?'zranění při rybolovu':asphyxia?'dušení':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
+ const pages=bloodShock?'169, 178':fireShock?'121, 169':alchemy?'169, 267':shout?'169, 274':asphyxia?'169, 183':fishing?'71, 169':'169, 185';
+ return `<section class="panel wide hmk-weather-shock-followup"><h3>${bloodShock?'Blood Loss':fireShock?'Fire':fishing?'Fishing':asphyxia?'Asphyxia':shout?'Shout':alchemy?'Alchemy':grim?'Grim Wound':immersionComa?'Cold Water':q.domain==='gm-health'?'GM':q.domain==='skill-fall'?'Falling':q.domain==='travel-accident'?'Accident':'Weather'} Shock · ${esc(actor.name)} · ${esc(q.kind)}</h3>
+ <p class="hc-hint">Samostatný Shock Reroll po ${bloodShock?'zastavení všech krvácení':fireShock?'zranění ohněm':fishing?'zranění při rybolovu':asphyxia?'dušení':shout?'výkřiku Shout':alchemy?'Crucial Dissolution (HMK 267)':grim?'denním Grim Wound Shock':immersionComa?'ponoření do studené vody':q.domain==='gm-health'?'doloženém rozhodnutí GM':q.domain==='skill-fall'?'pádu':'cestovní události'}. Původ ${originValid?esc(displayCampaignMinute(q.originMinute)):'není časově doložen; GM musí nejprve v Kalendáři potvrdit výchozí minutu'}. ${q.phase==='after-all-bleeding-stopped'?'Okamžitý Shock Reroll po zastavení všech Bleederů':q.kind==='UNC'?'Počkat skutečných 10 minut':alchemyInc?'Počkat na okamžik odpovídající konci příštího tahu':'Po další skutečné akci mimo boj vyhodnoť tento hod'}. Kalendář je autoritou pro minuty; tento hod jej sám neposune. Combat pouze čte účinky na postavu (HMK ${pages}).</p>
  ${historical?'':`<p>Shock ML ${esc(String(shockML??'nedoloženo'))} · Fatigue ${fatigue} · ${q.kind==='STN'?'bez dalšího −20':'−20 při INC/UNC'} · EML ${esc(String(Number.isInteger(shockML)?eml:'nedoloženo'))}</p>`}
  <form data-weather-shock-followup ${historical?`data-historical-shock="${q.kind==='STN'?0:20}"`:''} data-shock-eml="${esc(String(Number.isFinite(eml)?eml:''))}" data-shock-coma-ready="${(comaCause.ready||immersionComa||alchemyComa)&&canRoll?'yes':'no'}" data-shock-coma-mode="${immersionComa?'immersion':alchemyComa?'alchemy':'injury'}"><input type="hidden" name="sourceId" value="${esc(q.sourceId)}">
  ${historical?historicalShockFields(dueMinute):''}
@@ -21186,7 +21219,7 @@ document.addEventListener('submit',event=>{
     outcome.state.shockFollowup.originMinute=clock.minute;
    synchronizeCombatInjuries(actor,outcome.state,{traumaStartMinute:rerollMinute});
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:campaignKey(clock),campaignMinute:clock.minute,
-    title:(q.phase==='after-all-bleeding-stopped'?'Blood Loss Shock Reroll · HMK 169, 178':alchemy?'Alchemy · zotavení ze '+q.kind+' · HMK 169, 267':q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení · HMK 169, 183':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po rybolovu · HMK 71, 169':q.domain==='gm-health'?'GM Shock Reroll · HMK 169':q.domain==='skill-fall'?'Shock Reroll po pádu · HMK 169':'Weather Shock Reroll · HMK 169, 185'),createdAt:stamp(),
+    title:(q.phase==='after-all-bleeding-stopped'?'Blood Loss Shock Reroll · HMK 169, 178':alchemy?'Alchemy · zotavení ze '+q.kind+' · HMK 169, 267':q.domain===MEDICAL_ORIGIN.SHOUT?'Shout · Shock Reroll · HMK 169, 274':q.domain===MEDICAL_ORIGIN.ASPHYXIA?'Shock Reroll po dušení · HMK 169, 183':q.domain===MEDICAL_ORIGIN.FISHING?'Shock Reroll po rybolovu · HMK 71, 169':q.domain==='gm-health'?'GM Shock Reroll · HMK 169':q.domain==='skill-fall'?'Shock Reroll po pádu · HMK 169':'Weather Shock Reroll · HMK 169, 185'),createdAt:stamp(),
     body:'Původní '+q.kind+' · ML '+ml+' · EML '+eml+' · d100 '+roll+' → '+sl+
      ' · nový Shock '+outcome.state.shock+(historical?' · původní termín '+displayCampaignMinute(rerollMinute)+' · zdroj '+historical.source:''),
     skillTestProof:{type:'weather-shock-recovery',sourceId:outcome.sourceId??sourceId,originalEventId:id,actorId:actor.id,
@@ -21546,6 +21579,9 @@ document.addEventListener('submit',event=>{
  try{
   if(combatInitiativeSequence)throw Error('Během Initiative musí být čas a akce vyhodnoceny v pořadí Encounter');
   const actor=character(selected),state=persistentStateOf(actor),f=n=>form.elements.namedItem(n);
+  const clock=data.campaignClock;
+  if(clock&&remainingAlchemyCondition(data.journal,campaignKey(clock),actor.id,Math.max(0,clock.minute-1440))
+   .some(source=>source.name==='Wakefulness'&&source.row.campaignMinute+source.as*1440>=clock.minute))throw Error('Wakefulness právě kryje bdění. Běžný odpočinek a zotavení Weariness jsou možné.');
   const prepared=prepareSleeplessDay({actor,state,episodeId:f('episodeId').value.trim(),
    hoursAwake:Number(f('hoursAwake').value),enduranceD10:Number(f('enduranceD10').value),
    round:Math.max(1,combatClock.round||1,state.lastRound||0),gmConfirmed:f('gmConfirmed').checked});
@@ -23484,6 +23520,9 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
  if(!eligibility.ok||!original||!['CF','F','S','CS'].includes(original.level)||original.roll==null)return null;
  if(hmkFateDialogActive93866)throw Error('Jiný Fate Roll již čeká na rozhodnutí.');
  const base=fateEML93866(actor,{skillGroup:group,attributeTest,healingRoll});
+ const fateClock=data.campaignClock;
+ const equipoise=fateClock&&remainingAlchemyCondition(data.journal,campaignKey(fateClock),actor.id,fateClock.minute)
+  .filter(source=>source.name==='Equipoise'&&!source.decayDue).sort((a,b)=>b.as-a.as)[0];
  hmkFateDialogActive93866=true;
  const dlg=document.createElement('dialog');dlg.className='hmk-fate-dialog-93866';
  dlg.innerHTML=`<div class="hmk-fate-content"><h3>Fate Roll · HMK str. 276</h3>
@@ -23496,6 +23535,8 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
  <label class="hc-help-term hmk-fate-bonus-help" tabindex="0" data-hmk-help="Fate EML: konečná hranice pro d100 Fate Roll. Zahrnuje základní Fate ML, příslušný Sunsign Modifier a pouze skutečně doložené další situační úpravy. Bonus 0 nic nepřidává; nenulový bonus vyžaduje konkrétní zdroj. Nejde o nové FP ani bonus k původnímu Skill Testu (HMK str. 276).">Další doložený Fate EML bonus (výchozí 0) <input type="number" name="fateBonus" value="0" min="-100" max="100" step="1"></label>
  <label>Důkaz bonusu (jen pokud není 0) <input type="text" name="bonusReason" maxlength="240" placeholder="Schopnost nebo doložený efekt"></label>
  <label class="hmk-fate-cs-choice hmk-fate-cs-inactive">Pokud Fate padne CS <select name="csChoice" disabled><option value="1">+1 SL bez ztráty FP</option><option value="2">+2 SL za 1 FP</option></select></label>
+ ${equipoise?`<label data-fate-equipoise hidden>Equipoise · skutečný d10 proti AS ${equipoise.as}
+  <input type="number" name="equipoiseD10" min="1" max="10" inputmode="numeric"></label>`:''}
  <button type="button" data-fate-use>Vložit Fate d100 a potvrdit výsledek</button>
  <p class="hmk-fate-feedback" role="alert"></p></div></div>`;
  document.body.appendChild(dlg);
@@ -23510,11 +23551,13 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
   const updateCS=()=>{
    const roll=Number(dlg.querySelector('[name=fateRoll]').value);
    const bonus=Number(dlg.querySelector('[name=fateBonus]').value);
-   let cs=false;
+   let cs=false,level=null;
    try{if(Number.isInteger(roll)&&roll>=1&&roll<=100&&Number.isInteger(bonus)){
     const eml=fateEML93866(actor,{skillGroup:group,attributeTest,healingRoll,bonus}).eml;
-    cs=fateRoll93866({originalLevel:original.level,eml,roll,csChoice:1}).level==='CS';
+    level=fateRoll93866({originalLevel:original.level,eml,roll,csChoice:1}).level;cs=level==='CS';
    }}catch{}
+   const extra=dlg.querySelector('[data-fate-equipoise]');
+   if(extra){extra.hidden=!['S','CS'].includes(level);if(extra.hidden)extra.querySelector('input').value='';}
    const select=dlg.querySelector('[name=csChoice]');select.disabled=!cs;
    select.closest('label')?.classList.toggle('hmk-fate-cs-inactive',!cs);
    if(!cs)select.value='1';
@@ -23535,14 +23578,21 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
     const emlProof=fateEML93866(actor,{skillGroup:group,attributeTest,healingRoll,bonus});
     const fate=fateRoll93866({originalLevel:original.level,eml:emlProof.eml,roll,csChoice:Number(dlg.querySelector('[name=csChoice]').value)});
     if(fate.cost>actor.hmk.fatePoints)throw Error('Nedostatek Fate Points.');
-    finish({...fate,actorId:actor.id,skill,group,originalD100:original.roll,
+    const extraDie=dlg.querySelector('[name=equipoiseD10]');
+    const extra=equipoise?createRemainingAlchemyAction({journal:data.journal,campaignId:campaignKey(fateClock),
+     actorId:actor.id,minute:fateClock.minute,useId:equipoise.row.id,action:'fate',
+     input:{level:fate.level,d10:['S','CS'].includes(fate.level)?Number(extraDie.value):null,reference:'Fate '+uuid()},gmConfirmed:true}):null;
+    const increase=fate.increase+(extra?.effect.benefit??0);
+    const levels=['CF','F','S','CS'],index=levels.indexOf(fate.originalLevel)+increase;
+    finish({...fate,increase,afterLevel:levels[Math.min(3,index)],bonusStars:Math.max(0,index-3),
+     ...(extra?{equipoise:extra}:{}),actorId:actor.id,skill,group,originalD100:original.roll,
      fpBefore:actor.hmk.fatePoints,fpAfter:actor.hmk.fatePoints-fate.cost,
      emlProof,bonusReason:reason,provenance:field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'GM-entered-physical-die'});
    }catch(err){dlg.querySelector('.hmk-fate-feedback').textContent=err.message;}
   });
  })}finally{dlg.close?.();dlg.remove();hmkFateDialogActive93866=false;}
 }
-function hmkApplyFateReceipt93866(fate,actorId,context,actor=character(actorId)){
+function hmkApplyFateReceipt93866(fate,actorId,context,actor=character(actorId),database=data,{replay=false}={}){
  if(!fate)return;
  if(!actor||actor.id!==fate.actorId||actor.kind!=='PC'||actor.hmk?.fatePoints!==fate.fpBefore)
   throw Error('Fate nelze uložit: původní FP nebo identita postavy se mezitím změnily.');
@@ -23556,8 +23606,15 @@ function hmkApplyFateReceipt93866(fate,actorId,context,actor=character(actorId))
  if(!eligibility.ok)throw Error(eligibility.reason);
  const original=Object.freeze({...fate});
  const calculated=fateRoll93866({originalLevel:original.originalLevel,eml:original.eml,roll:original.roll,csChoice:original.csChoice??1});
- if(calculated.cost!==fate.cost||calculated.increase!==fate.increase||fate.fpAfter!==fate.fpBefore-fate.cost)
+ const extra=fate.equipoise;
+ if(calculated.cost!==fate.cost||calculated.increase+(extra?.effect.benefit??0)!==fate.increase||
+  fate.fpAfter!==fate.fpBefore-fate.cost||extra&&(extra.input.level!==calculated.level||extra.actorId!==actor.id))
   throw Error('Fate má neplatný nebo změněný pravidlový výsledek.');
+ if(extra&&!replay){
+  const verified=createRemainingAlchemyAction({...extra,journal:database.journal});
+  if(JSON.stringify(verified)!==JSON.stringify(extra))throw Error('Equipoise: ověřený AS se od hodu změnil.');
+  database.journal.push(remainingAlchemyActionRow(extra));
+ }
  actor.hmk.fatePoints-=fate.cost;
 }
 
@@ -25601,6 +25658,237 @@ document.addEventListener('submit',event=>{
 function actorAirtap(actor,clock=data.campaignClock){
  return campaignAirtapEvidence(data.journal,clock,actor);
 }
+const REMAINING_ALCHEMY_LABELS={
+ fate:'Vyhodnotit d10 k Fate',casting:'Vyhodnotit d10 k neúspěšnému seslání nebo invokaci',
+ astral:'Přepnout do astrálního pohledu',physical:'Vrátit fyzický pohled',sensing:'Zapsat Spirit Sensing',
+ burst:'Zahájit posílení STR', 'end-burst':'Ukončit posílení STR',shock:'Vyhodnotit d10 ke Shock Rollu',
+ shout:'Vyhodnotit výkřik',reembody:'Provést Reembodiment Spirit d100'
+};
+function passionDoseTrait(finishId){
+ const startId=data.journal.find(row=>row.id===finishId)?.calendarAlchemyFinish?.startId;
+ return data.journal.find(row=>row.id===startId)?.calendarAlchemyStart?.passionTrait;
+}
+function remainingAlchemyUseFields(name,row){
+ if(name==='Passion')return passionDoseTrait(row.id)?
+  `<p>Alchymista určil ${esc(passionDoseTrait(row.id))} · Disorder.</p>`:
+  '<label>Trait starší dávky podle původního receptu <input name="legacyPassionTrait" minlength="2" maxlength="80" required></label>';
+ if(['Might','Shout'].includes(name))return '<label>Při účinném CF · HP d6 dní <input name="remainingHp" type="number" min="1" max="6"></label>';
+ return '';
+}
+function remainingAlchemyUseOptions({proof,form,sourceId}){
+ if(proof.elixirName!=='Passion'||!proof.finalAS)return null;
+ const chosen=passionDoseTrait(sourceId),trait=chosen??form.elements.namedItem('legacyPassionTrait')?.value.trim();
+ if(!trait||trait.length<2||trait.length>80)throw Error('Passion vyžaduje doložený trait skutečné receptury.');
+ return {trait,intensity:'Disorder',fromPreparation:!!chosen};
+}
+function remainingAlchemyIllRow({campaignId,minute,targetId,useId,triggerId,plan,name,form}){
+ const proof={campaignId,minute,targetId,useId,triggerId,name,plan};
+ if(plan.kind==='exposure-penalty'){
+  const hp=(triggerId===useId?Number(form.elements.namedItem('remainingHp')?.value):0)||
+   Number(prompt(name+' · zadejte skutečný HP d6.'));
+  if(!Number.isInteger(hp)||hp<1||hp>6)throw Error(name+' vyžaduje skutečný HP d6.');
+  proof.hpD6=hp;proof.dueMinute=minute+hp*1440;
+ }
+ if(plan.kind==='psyche-impulse'){
+  const d10=Number(prompt('Passion · zadejte skutečný d10 pro náhodný Psyche Trait.'));
+  if(!Number.isInteger(d10)||!PSYCHE_ALCHEMY_TRAITS[d10-1])throw Error('Passion vyžaduje skutečný d10 pro Impulse.');
+  proof.d10=d10;proof.trait=PSYCHE_ALCHEMY_TRAITS[d10-1];
+ }
+ return {id:triggerId===useId?useId+':ill':uuid(),characterId:targetId,calendarCampaignId:campaignId,campaignMinute:minute,
+  createdAt:stamp(),title:'Alchemy · '+name+' Ill Effect',
+  body:proof.trait?'Impulse · '+proof.trait+' · PSY '+plan.psyche:
+   proof.hpD6?'Postih −'+plan.penalty+' · HP '+proof.hpD6+' dní · HR5':
+   plan.kind==='deferred'?'Aural Shock po návratu z astrální cesty.':'Aural Shock +'+plan.levels,
+  calendarAlchemyRemainingIll:proof};
+}
+function remainingAlchemyIllReceipts(proof,row,form){
+ if(!REMAINING_ALCHEMY_NAMES.includes(proof.elixirName)||!proof.illEffect||proof.illEffect.kind.endsWith('weariness'))return [];
+ return [remainingAlchemyIllRow({campaignId:proof.campaignId,minute:proof.minute,targetId:proof.targetId,
+  useId:row.id,triggerId:row.id,plan:proof.illEffect,name:proof.elixirName,form})];
+}
+document.addEventListener('change',event=>{
+ if(!event.target.matches?.('select[name^="elixirName"]'))return;
+ const label=event.target.closest('fieldset[data-alchemy-dose]')?.querySelector('[data-passion-trait]');
+ if(!label)return;
+ label.hidden=event.target.value!=='Passion';
+ label.querySelector('input').required=!label.hidden;
+},true);
+function remainingAlchemyField(name,label,{min=1,max=100,value='',optional=false}={}){
+ return `<label>${label}<input type="number" min="${min}" max="${max}" step="1" name="${name}" value="${value}" ${optional?'':'required'}></label>`;
+}
+function remainingAlchemyActionHTML(source,actor,clock,action){
+ const {row,steps,as}=source;
+ const last=steps.at(-1)?.calendarAlchemyRemainingAction;
+ const labels=REMAINING_ALCHEMY_LABELS,repeat=['fate','casting','shock','shout','sensing'].includes(action);
+ const levels=action==='casting'?['CF','F']:['CF','F','S','CS'];
+ const percent=action==='fate'||action==='casting';
+ const shoutTargets=calendarMemberIds(clock,data.characters).filter(c=>c.id!==actor.id&&c.hmk?.healthState?.shock!=='KIA');
+ return `<details ${action==='reembody'?'open':''}><summary>${labels[action]}</summary>
+ <form data-alchemy-remaining-action="${action}">
+  <input type="hidden" name="useId" value="${esc(row.id)}"><input type="hidden" name="actorId" value="${esc(actor.id)}">
+  ${repeat?'<label>Označení skutečné scény nebo hodu <input name="reference" minlength="2" maxlength="160" required></label>':''}
+  ${percent?`<label>${action==='fate'?'Výsledek doloženého Fate Rollu':'Původní neúspěšný výsledek'} <select name="level">${levels.map(x=>`<option value="${x}">${x}</option>`).join('')}</select></label>`:''}
+  ${action==='casting'?'<label>Druh hodu <select name="test"><option value="spellcasting">Spellcasting</option><option value="invocation">Invocation</option></select></label>':''}
+  ${action==='shock'?remainingAlchemyField('shock','Původní SHK',{min:0,max:50}):''}
+  ${['fate','casting','shock'].includes(action)?remainingAlchemyField('d10','Skutečný d10 proti AS '+as,{max:10,optional:action==='fate'}):''}
+  ${action==='reembody'?remainingAlchemyField('d100','Spirit d100'):''}
+  ${['physical','sensing','end-burst','reembody'].includes(action)?
+   remainingAlchemyField('rounds','Skutečná pětisekundová kola',{min:action==='sensing'?0:1,max:12,value:action==='end-burst'?last?.effect?.rounds??'':''}):''}
+  ${action==='sensing'?'<label>Pozorování potvrzené GM <input name="note" maxlength="240" required></label>':''}
+  ${action==='shout'?`<p>Označte všechny přítomné cíle do 30 ft. Každý hází proti SHK 6.</p>${shoutTargets.map((c,i)=>
+   `<fieldset><legend>${esc(c.name)}</legend><label><input type="checkbox" name="target${i}" value="${esc(c.id)}"> Zasažený cíl</label>
+    <label>Vzdálenost ft <input name="distance${i}" type="number" min="0" max="30" step="any"></label>
+    ${remainingAlchemyField('shockDie'+i,'Skutečný Shock d100',{optional:true})}</fieldset>`).join('')}`:''}
+  <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje skutečný úkon a uvedené hodnoty.</label>
+  <button type="submit">${labels[action]}</button><output role="status"></output>
+ </form></details>`;
+}
+function remainingAlchemyHTML(actor,clock){
+ if(actor.hmk?.healthState?.shock==='KIA')return '';
+ const campaignId=campaignKey(clock),minute=clock.minute;
+ const sources=remainingAlchemyCondition(data.journal,campaignId,actor.id,minute);
+ const rows=sources.map(source=>{
+  const {name,as,row,steps,decayDue}=source;
+  const last=steps.at(-1)?.calendarAlchemyRemainingAction;
+  const available=actor.hmk?.arcane?.auralShockLevels>0&&name!=='Dreamwalk'?[]:
+   {Equipoise:['fate'],Formfix:['casting'],Ghostsight:steps.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action==='astral'?
+    ['sensing','physical']:['astral'],Might:[last?.action==='burst'?'end-burst':'burst'],Shout:['shout'],Traumashield:['shock'],Dreamwalk:['reembody']}[name]??[];
+  const state={
+   Aqua:'Potřeba vody během účinku je čtvrtinová.',
+   Dreamwalk:'Tělo je v kómatu. Astrální cesta trvá nejvýše '+as+' kol.',
+   Ghostsight:'Současný pohled je '+(steps.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action==='astral'?'astrální.':'fyzický.'),
+   Might:last?.action==='burst'?'STR +4 po '+last.effect.rounds+' kol.':'Připraveno k vyvolání posílení.',
+   Passion:(row.calendarAlchemyRemainingUse?.trait??'Neurčený trait')+' · Disorder',
+   Soulbuffer:'Pohltí až '+as+' úrovní Aural Shock při inhabitation těla.',
+   Sustenance:'Zbývá '+sustenanceBalance(data.journal,campaignId,row,minute)+' aktivních dnů výživy. Klidový den spotřebuje polovinu.',
+   Wakefulness:'Chrání před spánkovou deprivací do '+displayCampaignMinute(row.campaignMinute+as*1440)+'.'
+  }[name];
+  return `<article data-alchemy-remaining-effect="${esc(name)}">
+   <h5>${esc(name)} · AS ${as}</h5>${state?`<p>${esc(state)}</p>`:''}
+   ${last?`<p>Poslední úkon · ${esc(REMAINING_ALCHEMY_LABELS[last.action]??last.action)} · AS ${last.asBefore} → ${last.asAfter}${last.effect.level?' · '+esc(last.effect.level):''}</p>`:''}
+   ${decayDue?'<p>Nejprve vyhodnoťte splatný Decay.</p>':available.map(action=>remainingAlchemyActionHTML(source,actor,clock,action)).join('')}
+  </article>`;
+ });
+ const impulses=data.journal.filter(row=>row.calendarCampaignId===campaignId&&row.campaignMinute<=minute&&
+  row.calendarAlchemyRemainingIll?.targetId===actor.id&&row.calendarAlchemyRemainingIll.plan.kind==='psyche-impulse'&&
+  sources.some(source=>source.row.id===row.calendarAlchemyRemainingIll.useId))
+  .map(row=>{const effect=row.calendarAlchemyRemainingIll;
+   return `<p>Passion · ${esc(effect.trait)} · Impulse · PSY ${effect.plan.psyche}</p>`;}).join('');
+ return rows.join('')+impulses+remainingAlchemyAilmentsHTML(actor,clock);
+}
+function remainingAlchemyActionRow(proof,id=uuid()){
+ const body=[REMAINING_ALCHEMY_LABELS[proof.action]??proof.action,'AS '+proof.asBefore+' → '+proof.asAfter,
+  proof.input.reference,proof.effect.level,proof.effect.targets?.map(t=>t.actorId+' '+t.level).join(', ')].filter(Boolean).join(' · ');
+ return {id,characterId:proof.actorId,calendarCampaignId:proof.campaignId,campaignMinute:proof.minute,createdAt:stamp(),
+  title:'Alchemy · '+proof.name,body,calendarAlchemyRemainingAction:proof};
+}
+function absorbSoulbuffer(actor,clock,reference){
+ const campaignId=campaignKey(clock),minute=clock.minute;
+ if(dreamwalkSources(data.journal,campaignId,actor.id,minute).length||actor.hmk?.arcane?.spiritState||actor.hmk?.arcane?.astralState)return;
+ for(const source of remainingAlchemyCondition(data.journal,campaignId,actor.id,minute).filter(x=>x.name==='Soulbuffer'&&!x.decayDue)){
+  const levels=actor.hmk?.arcane?.auralShockLevels??0;
+  if(!levels)break;
+  const proof=createRemainingAlchemyAction({journal:data.journal,campaignId,minute,actorId:actor.id,
+   useId:source.row.id,action:'absorb',input:{levels,reference},gmConfirmed:true});
+  const row=remainingAlchemyActionRow(proof);
+  const next=remainingAuralChange({state:persistentStateOf(actor),arcane:actor.hmk?.arcane,levels:0,
+   absorbed:proof.effect.absorbed,eventId:row.id,minute,useId:source.row.id});
+  actor.hmk.healthState=next.state;actor.hmk.arcane=next.arcane;data.journal.push(row);
+ }
+}
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form?.matches?.('[data-alchemy-remaining-action]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const out=form.querySelector('output');
+ try{
+  const clock=data.campaignClock;
+  if(!clock||combatInitiativeSequence)throw Error('Úkon vyžaduje otevřený kalendář GM.');
+  const fields=new FormData(form),value=name=>fields.get(name),number=name=>value(name)?Number(value(name)):null;
+  const members=calendarMemberIds(clock,data.characters),actor=members.find(person=>person.id===value('actorId'));
+  if(!actor||actor.hmk?.healthState?.shock==='KIA')throw Error('Aktivní příjemce dávky chybí.');
+  const {alchemyRemainingAction:action}=form.dataset,campaignId=campaignKey(clock),minute=clock.minute;
+  if(action!=='reembody'&&(actor.hmk?.arcane?.auralShockLevels>0||
+   ['INC','UNC'].includes(actor.hmk?.healthState?.shock)||actor.hmk?.healthState?.alchemyDormancy?.length))
+   throw Error('Postava teď nemůže jednat ze svého těla.');
+  const input={};
+  if(value('reference'))input.reference=String(value('reference'));
+  if(value('test'))input.test=value('test');
+  if(value('level'))input.level=value('level');
+  for(const name of ['d10','shock','d100','rounds'])if(form.elements.namedItem(name))input[name]=number(name);
+  if(value('note'))input.note=value('note');
+  if(action==='reembody')input.spiritML=availableMasteries(actor).find(skill=>skill.name==='Spirit')?.ml;
+  if(action==='shout')input.targets=[...form.elements].filter(field=>/^target\d+$/.test(field.name)&&field.checked).map(field=>{
+   const suffix=field.name.slice(6),target=members.find(person=>person.id===field.value);
+   if(!target||target.hmk?.healthState?.shock==='KIA'||number('distance'+suffix)===null)throw Error('Vyberte skutečnou vzdálenost živého cíle.');
+   const ml=availableMasteries(target).find(skill=>skill.name==='Shock')?.ml;
+   if(!Number.isInteger(ml))throw Error('Zasaženému cíli chybí Shock ML.');
+   return {actorId:target.id,distance:number('distance'+suffix),d100:number('shockDie'+suffix),
+    eml:ml-combatFatigueTotals(persistentStateOf(target)).total-remainingAlchemyShockPenalty(data.journal,campaignId,target.id,minute)};
+  });
+  const proof=createRemainingAlchemyAction({journal:data.journal,campaignId,minute,actorId:actor.id,
+   useId:value('useId'),action,input,gmConfirmed:value('confirmed')==='on'});
+  const row=remainingAlchemyActionRow(proof);
+  if(!mutate(()=>{
+   data.journal.push(row);
+   if(action==='reembody'){
+    actor.hmk.healthState=resolveDreamwalkReturn(persistentStateOf(actor),proof,row.id);
+    const deferred=data.journal.filter(entry=>entry.calendarAlchemyRemainingIll?.useId===proof.useId&&
+     entry.calendarAlchemyRemainingIll.plan.kind==='deferred');
+    if(deferred.length){
+     const result=remainingAuralChange({state:actor.hmk.healthState,arcane:actor.hmk.arcane,
+      levels:3*deferred.length,eventId:row.id+':aural',minute,useId:proof.useId});
+     actor.hmk.healthState=result.state;actor.hmk.arcane=result.arcane;
+     absorbSoulbuffer(actor,clock,'Dreamwalk '+row.id);
+     if(actor.hmk.arcane.auralShockLevels>0)data.campaignClock=anchorCampaignOrigin(data.campaignClock,{
+      kind:'aural',characterId:actor.id,episodeId:row.id,eventId:uuid(),gmConfirmed:true});
+    }
+   }
+   if(action==='shout')applyRemainingShout(proof,row,members);
+  }))throw Error('Zápis účinku se nepodařil.');
+  notice=row.body;render();
+ }catch(error){if(out.isConnected)out.textContent=error.message;else alert(error.message);}
+},true);
+
+function applyRemainingShout(proof,row,members){
+ for(const result of proof.effect.targets){
+  const actor=members.find(person=>person.id===result.actorId),state=persistentStateOf(actor);
+  actor.hmk.healthState=applyConfirmedAlchemyShoutShock({state,round:Math.max(state.lastRound,1),
+   eventId:row.id+':'+actor.id,sourceId:row.id,level:result.level,minute:proof.minute,timelineId:null});
+ }
+}
+function remainingAlchemyAilmentsHTML(actor,clock){
+ return remainingAlchemyAilments(data.journal,campaignKey(clock),actor.id,clock.minute).map(ill=>{
+  const label=ill.attribute==='deafness'?'Hluchota':ill.attribute==='shock-roll'?'Shock −'+ill.penalty:'Sluchové PER/Awareness −'+ill.penalty;
+  return `<section><p>${esc(ill.name+' · '+label)} · HR ${ill.hr} · Healing ${esc(displayCampaignMinute(ill.nextMinute))}</p>
+   ${ill.nextMinute===clock.minute?`<form data-alchemy-remaining-healing>
+    <input type="hidden" name="actorId" value="${esc(actor.id)}"><input type="hidden" name="originId" value="${esc(ill.originId)}">
+    ${remainingAlchemyField('d100','Healing d100')}
+    <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje Healing Roll.</label>
+    <button type="submit">Zapsat Healing</button><output role="status"></output>
+   </form>`:''}</section>`;
+ }).join('');
+}
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form?.matches?.('[data-alchemy-remaining-healing]'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const out=form.querySelector('output');
+ try{
+  const clock=data.campaignClock,v=Object.fromEntries(new FormData(form));
+  const actor=clock&&calendarMemberIds(clock,data.characters).find(person=>person.id===v.actorId);
+  if(!actor||actor.hmk?.healthState?.shock==='KIA'||combatInitiativeSequence)throw Error('Chybí živá postava v kalendáři GM.');
+  const attrs=actor.hmk.attributes;
+  const proof=createRemainingAlchemyHealing({journal:data.journal,campaignId:campaignKey(clock),actorId:actor.id,
+   minute:clock.minute,originId:v.originId,endurance:attrs.end,will:attrs.wil,d100:Number(v.d100),gmConfirmed:!!v.confirmed});
+  const body=proof.level+' · HR '+proof.hrBefore+' → '+proof.hrAfter;
+  if(mutate(()=>data.journal.push({id:uuid(),createdAt:stamp(),characterId:actor.id,calendarCampaignId:proof.campaignId,
+   campaignMinute:proof.minute,title:'Alchemy · Healing vedlejšího účinku',body,calendarAlchemyRemainingHealing:proof}))){
+   notice=body;render();
+  }
+ }catch(error){if(out.isConnected)out.textContent=error.message;else alert(error.message);}
+},true);
+
 function extendedAlchemyHealthHTML(actors,clock){
  const campaignId=campaignKey(clock);
  return actors.map(actor=>{
@@ -25611,7 +25899,8 @@ function extendedAlchemyHealthHTML(actors,clock){
     auralShockLevels:actor.hmk?.arcane?.auralShockLevels??0});
   const breathAreas=alchemyBreathHTML(actor,clock,'Exsiccation')+alchemyBreathHTML(actor,clock,'Shadowbreath');
   const airtap=actorAirtap(actor,clock);
-  if(!pending.length&&!protection.av&&!ice.av&&!dormant&&!soulcloak&&!breathAreas&&!airtap)return '';
+  const remaining=remainingAlchemyHTML(actor,clock);
+  if(!pending.length&&!protection.av&&!ice.av&&!dormant&&!soulcloak&&!breathAreas&&!airtap&&!remaining)return '';
   return `<section class="panel hc-calendar" data-alchemy-extended-panel><h4>Alchemy · ${esc(actor.name)}</h4>
    ${protection.av?`<p>Fireshield · Fire AV +${protection.av}, Heat Hazard Area AV −${protection.av}, Heat Exposure Advance +${protection.advanceBonus}.</p>`:''}
    ${ice.av?`<p>${ice.name} · Frost AV +${ice.av} · Cold Shock a Cold Exposure Advance +${ice.advanceBonus}.</p>`:''}
@@ -25620,6 +25909,7 @@ function extendedAlchemyHealthHTML(actors,clock){
    ${breathAreas}
    ${airtap?'<p>Airtap · dvojnásobná výdrž dechu · poloviční pohybová únava při pochodu (HMK 271).</p>':''}
    ${dormant?'<p>Quiescence · duše je v klidu a tělo je nehybné.</p>':''}
+   ${remaining}
    ${pending.map(source=>{
     const mind=source.elixirName==='Mindsalve',onset=source.course?.status==='incubating';
     const due=mind?source.nextMinute===clock.minute:!!source.course;
@@ -25676,6 +25966,12 @@ document.addEventListener('submit',e=>{
   const emptyId=uuid(),useId=uuid();
   const context={journal:data.journal,inventory:data.inventory,campaignId,minute,actorId:maker.id,finishId:v.finishId};
   const proof=createExtendedAlchemyImbibing({...context,targetId:actor.id,testSkill:v.testSkill,ml,d100,origin,emptyId,gmConfirmed:true});
+  if(dreamwalkSources(data.journal,campaignId,actor.id,minute).length&&proof.elixirName==='Dreamwalk')
+   throw Error('Nejdřív se vraťte z probíhajícího Dreamwalk.');
+  const useRow={id:useId,characterId:maker.id,calendarCampaignId:campaignId,campaignMinute:minute,createdAt:stamp(),
+   title:'Alchemy · '+proof.elixirName+' Imbibing Roll',body:'d100 ('+d100+') · '+proof.sl+' · AS '+proof.asBefore+' → '+proof.finalAS,
+   calendarAlchemyImbibing:proof};
+  const traits=remainingAlchemyUseOptions({proof,form,sourceId:v.finishId});
   if(form.dataset.elixir!==proof.elixirName)throw Error('Alchemy: formulář nesouhlasí s vybranou dávkou.');
   if(isStableAnimalProfile93813(actor)&&(proof.elixirName!=='Airtap'||!alchemyStableRecipients(clock).some(item=>item.id===actor.id)))
    throw Error('Alchemy: Airtap lze podat jen živému registrovanému zvířeti v aktuální kampani.');
@@ -25684,20 +25980,25 @@ document.addEventListener('submit',e=>{
    mindRolls:proof.finalAS&&proof.elixirName==='Mindsalve'?values('mind',mindsalveRollPlan(actor).length):[],
    symptomD10s:proof.finalAS&&proof.elixirName==='Poison'?values('symptom',4):[]});
   const ownAural=proof.elixirName==='Exsiccation'&&proof.illEffect?
-   applyAlchemyExsiccationAural({state:result.state,arcane:result.arcane,proof,eventId:useId}):null;
+   applyAlchemyExsiccationAural({state:result.state,arcane:result.arcane,proof,eventId:useId}):
+   REMAINING_ALCHEMY_NAMES.includes(proof.elixirName)&&proof.illEffect?.kind==='aural-shock'?
+   remainingAuralChange({state:result.state,arcane:result.arcane,levels:proof.illEffect.levels,eventId:useId+':ill',minute,useId}):null;
+  const outcomes=remainingAlchemyIllReceipts(proof,useRow,form);
+  if(traits){useRow.calendarAlchemyRemainingUse=traits;useRow.body+=' · '+traits.trait;}
   const secondary=prepareAlchemyConcurrentCF({journal:data.journal,proof,useId,targetId:actor.id,
    campaignId,minute,form,hpPrefix:'extendedHp_',healthState:result.state,arcaneState:result.arcane,initialResolved:ownAural});
   if(mutate(()=>{
    data.journal.push({id:emptyId,characterId:maker.id,calendarCampaignId:campaignId,campaignMinute:minute,
     createdAt:stamp(),title:'Alchemy · prázdná lahvička',body:proof.elixirName,calendarAlchemyVialEmpty:empty},
-   {id:useId,characterId:maker.id,calendarCampaignId:campaignId,campaignMinute:minute,createdAt:stamp(),
-    title:'Alchemy · '+proof.elixirName+' Imbibing Roll',body:'d100 ('+d100+') · '+proof.sl+' · AS '+proof.asBefore+' → '+proof.finalAS,
-    calendarAlchemyImbibing:proof});
+   useRow);
+   data.journal.push(...outcomes);
    commitExtendedAlchemy(actor,{state:secondary.state,arcane:secondary.arcane,rows:result.rows});
    if(proof.elixirName==='Poison'&&proof.finalAS>0)data.campaignClock=anchorCampaignOrigin(data.campaignClock,{
     kind:'poison',characterId:actor.id,episodeId:'poison:alchemy:'+useId,eventId:uuid(),gmConfirmed:true});
    data.journal.push(...secondary.rows);
-   if(ownAural||secondary.auralCount)data.campaignClock=anchorCampaignOrigin(data.campaignClock,{kind:'aural',
+   if(proof.elixirName==='Soulbuffer'&&proof.finalAS>0&&actor.hmk?.arcane?.auralShockLevels>0)
+    absorbSoulbuffer(actor,clock,'Imbibing '+useId);
+   if((ownAural||secondary.auralCount)&&actor.hmk?.arcane?.auralShockLevels>0)data.campaignClock=anchorCampaignOrigin(data.campaignClock,{kind:'aural',
     characterId:actor.id,episodeId:useId,eventId:uuid(),gmConfirmed:true});
   })){notice=proof.elixirName+' · '+proof.sl+' · AS '+proof.finalAS;render();}
  }catch(err){alert(err.message)}
@@ -25725,6 +26026,14 @@ function prepareAlchemyConcurrentCF({journal,proof,useId,targetId,campaignId,min
     title:'Alchemy CF · Darkvision Healing Period',body:'HMK 269/271 · '+effect.sourceUseId+' · d6 '+d6+' dní',
     calendarAlchemyDarkvisionHealingStart:hp});
    simulated.push(illRow,rows.at(-1));visionCount++;
+  }else if(effect.kind==='remaining-ill'){
+   const illRow=remainingAlchemyIllRow({campaignId,minute,targetId,useId:effect.sourceUseId,triggerId:useId,
+    plan:effect.plan,name:effect.sourceElixir,form});
+   if(effect.plan.kind==='aural-shock'){
+    const next=remainingAuralChange({state,arcane,levels:effect.plan.levels,eventId:illRow.id,minute,useId:effect.sourceUseId});
+    state=next.state;arcane=next.arcane;auralCount++;
+   }
+   rows.push(illRow);simulated.push(illRow);
   }else if(effect.kind==='aural-shock'){
    const name=effect.sourceElixir??'Erudition';
    const handlers={
@@ -25742,7 +26051,7 @@ function prepareAlchemyConcurrentCF({journal,proof,useId,targetId,campaignId,min
     title:'Alchemy CF · '+name+' Aural Shock',body:'HMK 269/'+ill.sourcePages.at(-1)+' · zdroj '+effect.sourceUseId+' · Aural Shock +1, Weakness +5',
     ['calendarAlchemy'+name+'ProfusionIll']:ill};
    rows.push(row);simulated.push(row);
-  }else if(!['healing-weakness','mindsalve-weakness','fireshield-weariness','iceshield-weariness','warmth-weariness','soulcloak-weariness','shadowbreath-weariness','airtap-weariness'].includes(effect.kind))throw Error('Alchemy CF: neznámý nebo nedoložený druh Ill Effect');
+  }else if(!['healing-weakness','mindsalve-weakness','fireshield-weariness','iceshield-weariness','warmth-weariness','soulcloak-weariness','shadowbreath-weariness','airtap-weariness','aqua-weariness','sustenance-weariness','soulbuffer-weariness','traumashield-weariness'].includes(effect.kind))throw Error('Alchemy CF: neznámý nebo nedoložený druh Ill Effect');
  }
  const healing=prepareAlchemyHealingInteractions({state,journal,trigger:proof,triggerId:useId});
  state=healing.state;
@@ -26244,7 +26553,8 @@ document.addEventListener('submit',e=>{
      const proof=createAlchemyStart({journal:[...journal,...rows],campaignId,minute,actorId,alchemyML:actualML,
       elixirName:uniqueElixir?.title??v['elixirName'+suffix],sunsign:actualSunsign,workshopSource:v.workshopSource,
       wealth:who.hmk?.wealth??null,workshopStars:Number(v.workshopStars),workshopConfirmed:!!v.workshopConfirmed,
-      timeD6:time.map(x=>x.value),timeOrigins:time.map(x=>x.origin),uniqueElixir,assistantPlan,requireLinkedRoll:true});
+      timeD6:time.map(x=>x.value),timeOrigins:time.map(x=>x.origin),uniqueElixir,assistantPlan,requireLinkedRoll:true,
+      passionTrait:!uniqueElixir&&v['elixirName'+suffix]==='Passion'?String(v['passionTrait'+suffix]??'').trim():null});
      rows.push({id:uuid(),characterId:actorId,calendarCampaignId:campaignId,campaignMinute:minute,createdAt:stamp(),
       title:'Alchemy · '+(proof.uniqueElixir?'Invent':'Create')+' · zahájení · '+proof.elixirName,
       body:'HMK 267–268 · 10+3d6='+proof.durationDays+' dní; splatnost '+proof.dueMinute+'; GM čas neposunut',
@@ -32423,10 +32733,10 @@ document.addEventListener('click',e=>{
  const clock=data.campaignClock;
  if(!clock||combatActorLocked93725(selected)||view!=='sheet')return alert('Odpis vody účastníka boje vyžaduje Combat akci.');
  const lots=waterskinBalances(data.journal,campaignKey(clock),selected,clock.minute)
-  .filter(x=>x.itemId===t.dataset.lossWater&&x.remaining>=0.5);
+  .filter(x=>x.itemId===t.dataset.lossWater&&x.remaining>0);
  if(!lots.length)return alert('Nádoba neobsahuje doloženou vodu.');
  const total=lots.reduce((v,x)=>v+x.remaining,0);
- overlay=`<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true"><h2>Odpis skutečné pitné vody</h2><p class="tiny muted">Obsah nádoby ${esc(t.dataset.lossWater)}: ${total} gal. Odpis není vypití ani posun GM času.</p><form id="water-loss-form"><input name="actorId" type="hidden" value="${esc(selected)}"><label>Vybrané naplnění<select name="fillId" required>${lots.map((l,i)=>`<option value="${esc(l.fillId)}">Naplnění ${i+1} · zbývá ${l.remaining} gal</option>`).join('')}</select></label><label>Ztracený objem (gal)<select name="quantity"><option value="0.5">0,5</option>${lots.some(l=>l.remaining>=1)?'<option value="1">1</option>':''}</select></label><label>Skutečný důvod ztráty<input name="reason" required minlength="2" maxlength="160" placeholder="Vylito, rozlito, kontaminace..."></label><label><input name="confirmedByGM" type="checkbox" value="yes" required> GM potvrzuje skutečnou ztrátu vody</label><div class="actions"><button type="submit">Zapsat odpis</button><button class="secondary" type="button" data-action="cancel-editor">Zrušit</button></div></form></section></div>`;
+ overlay=`<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true"><h2>Odpis skutečné pitné vody</h2><p class="tiny muted">Obsah nádoby ${esc(t.dataset.lossWater)}: ${total} gal. Odpis není vypití ani posun GM času.</p><form id="water-loss-form"><input name="actorId" type="hidden" value="${esc(selected)}"><label>Vybrané naplnění<select name="fillId" required>${lots.map((l,i)=>`<option value="${esc(l.fillId)}">Naplnění ${i+1} · zbývá ${l.remaining} gal</option>`).join('')}</select></label><label>Ztracený objem (gal)<input type="number" name="quantity" min="0.000001" max="1" step="0.000001" value="${Math.min(0.5,lots[0].remaining)}" required></label><label>Skutečný důvod ztráty<input name="reason" required minlength="2" maxlength="160" placeholder="Vylito, rozlito, kontaminace..."></label><label><input name="confirmedByGM" type="checkbox" value="yes" required> GM potvrzuje skutečnou ztrátu vody</label><div class="actions"><button type="submit">Zapsat odpis</button><button class="secondary" type="button" data-action="cancel-editor">Zrušit</button></div></form></section></div>`;
  render();
 },true);
 document.addEventListener('submit',e=>{

@@ -2,6 +2,8 @@
  * First implemented canonical effect: Darkvision. Other elixirs stay disabled
  * until their specific health/astral/skill consequences are integrated.
  */
+import {REMAINING_ALCHEMY_NAMES,REMAINING_ALCHEMY_TEMPORARY,remainingIllEffect} from './hmk-alchemy-remaining-rules.js';
+import {remainingAlchemyCondition} from './hmk-alchemy-remaining.js';
 import {alchemyElixirStrength} from './hmk-alchemy-decay.js?v=94.170';
 import {alchemyVialState} from './hmk-alchemy-vial-ledger.js';
 import {classifyProfusionImbibing,canonicalProfusionProfile} from './hmk-alchemy-profusion.js';
@@ -12,9 +14,9 @@ const ok=(x,m)=>{if(!x)throw Error(m)};
 const whole=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
 const originOK=o=>['manual','cryptographic-software-die'].includes(o);
 const relevant=(j,c)=>j.calendarCampaignId===c;
-const newElixirNames=['Mindsalve','Fireshield','Poison','Quiescence','Iceshield','Warmth','Soulcloak','Exsiccation','Shadowbreath','Airtap'];
+const newElixirNames=['Mindsalve','Fireshield','Poison','Quiescence','Iceshield','Warmth','Soulcloak','Exsiccation','Shadowbreath','Airtap',...REMAINING_ALCHEMY_NAMES];
 const fullImbibingNames=['Darkvision','Erudition','Physic','Footpad','Egosight','Healing','Verity',...newElixirNames];
-const additionalTemporary=['Fireshield','Quiescence','Iceshield','Warmth','Soulcloak','Exsiccation','Shadowbreath','Airtap'];
+const additionalTemporary=['Fireshield','Quiescence','Iceshield','Warmth','Soulcloak','Exsiccation','Shadowbreath','Airtap',...REMAINING_ALCHEMY_TEMPORARY];
 
 export function activeAdditionalTemporary(journal,campaignId,targetId,minute,name){
  return journal.filter(row=>relevant(row,campaignId)&&row.campaignMinute<=minute&&
@@ -48,7 +50,7 @@ function activeHealing(journal,campaignId,targetId,minute){
    state:{currentAS:last.asAfter,nextDueMinute:null}}]:[];
  });
 }
-const decayCurrent=(source,minute)=>['Healing','Mindsalve','Poison'].includes(source.elixirName)||source.state.nextDueMinute>minute;
+const decayCurrent=(source,minute)=>source.state.nextDueMinute==null||['Healing','Mindsalve','Poison'].includes(source.elixirName)||source.state.nextDueMinute>minute;
 export function activeDarkvision(journal=[],campaignId,targetId,minute=1e9){
  return journal.filter(j=>relevant(j,campaignId)&&j.calendarAlchemyImbibing?.targetId===targetId&&
   j.calendarAlchemyImbibing?.elixirName==='Darkvision'&&j.campaignMinute<=minute)
@@ -75,6 +77,9 @@ export function activeEgosight(journal=[],campaignId,targetId,minute=1e9){
  * not a second health counter. The explicit sourceElixir discriminator is included
  * only for Footpad, preserving all v93.429 historical Erudition evidence unchanged.
  */
+const remainingInstantActive=(journal,campaignId,targetId,minute)=>remainingAlchemyCondition(journal,campaignId,targetId,minute)
+ .filter(source=>['Dreamwalk','Sustenance','Wakefulness'].includes(source.name))
+ .map(({row,use,as})=>({...use,useId:row.id,state:{currentAS:as,nextDueMinute:null}}));
 function concurrentAlchemyIllEffects(sources){
  return sources.map(supportedAlchemyConcurrentIllEffect);
 }
@@ -99,7 +104,9 @@ export function activeAlchemyProfusionCohort(journal=[],campaignId,targetId,minu
   ...activeAdditionalTemporary(journal,campaignId,targetId,minute,'Soulcloak'),
   ...activeAdditionalTemporary(journal,campaignId,targetId,minute,'Exsiccation'),
   ...activeAdditionalTemporary(journal,campaignId,targetId,minute,'Shadowbreath'),
-  ...activeAdditionalTemporary(journal,campaignId,targetId,minute,'Airtap')];
+  ...activeAdditionalTemporary(journal,campaignId,targetId,minute,'Airtap'),
+  ...REMAINING_ALCHEMY_TEMPORARY.flatMap(name=>activeAdditionalTemporary(journal,campaignId,targetId,minute,name)),
+  ...remainingInstantActive(journal,campaignId,targetId,minute)];
  const seen=new Set(live.map(x=>x.useId));
  ok(seen.size===live.length,'Profusion: duplicitní aktivní zdroj');
  for(const row of journal){
@@ -140,6 +147,7 @@ export function activeAlchemyPhysicTargets(journal=[],campaignId,targetId,minute
   ...activeVerity(journal,campaignId,targetId,minute),
   ...additionalTemporary.flatMap(name=>activeAdditionalTemporary(journal,campaignId,targetId,minute,name)),
   ...['Mindsalve','Poison'].flatMap(name=>activeAdditionalInstant(journal,campaignId,targetId,minute,name))];
+ live.push(...remainingInstantActive(journal,campaignId,targetId,minute));
  const knownNames=new Set(['Darkvision','Erudition','Footpad','Egosight','Verity',...newElixirNames]);
  const seen=new Set();
  for(const source of live){
@@ -505,7 +513,8 @@ export function createExtendedAlchemyImbibing({journal=[],inventory=[],campaignI
  const roll=classifyProfusionImbibing(d100,ml,others.length),sl=roll.adjusted;
  const modifier={CF:-2,F:-1,S:0,CS:1}[sl]*(exempt?-1:1)||0,finalAS=Math.max(0,dose.currentAS+modifier);
  const critical=sl==='CF'&&finalAS>0&&!exempt;
- const illEffect=critical&&elixirName==='Exsiccation'?{kind:'aural-shock',levels:1,weakness:5,recoveryPending:true}:critical?{
+ const added=REMAINING_ALCHEMY_NAMES.includes(elixirName);
+ const illEffect=critical&&added?remainingIllEffect(elixirName,dose.currentAS):critical&&elixirName==='Exsiccation'?{kind:'aural-shock',levels:1,weakness:5,recoveryPending:true}:critical?{
   kind:elixirName==='Mindsalve'?'mindsalve-weakness':elixirName.toLowerCase()+'-weariness',
   amount:dose.currentAS*5
  }:null;
@@ -514,7 +523,9 @@ export function createExtendedAlchemyImbibing({journal=[],inventory=[],campaignI
   testSkill,ml,d100,origin,otherActiveElixirs:others.length,profusionCF:roll.profusionCF,sl,
   asBefore:dose.currentAS,modifier,finalAS,temporary:finalAS>0&&additionalTemporary.includes(elixirName),
   ...(critical&&others.length?{profusionIllEffects:concurrentAlchemyIllEffects(others)}:{}),
-  illEffect,consumedWithinRoundConfirmed:true,gmConfirmed:true,sourcePages:[269,270,['Exsiccation','Airtap'].includes(elixirName)?271:elixirName==='Fireshield'?272:['Warmth','Soulcloak','Shadowbreath'].includes(elixirName)?274:273]};
+  illEffect,consumedWithinRoundConfirmed:true,gmConfirmed:true,sourcePages:[269,270,added?remainingIllEffect(elixirName,dose.currentAS).sourcePage??
+  (elixirName==='Aqua'?271:elixirName==='Sustenance'||elixirName==='Soulbuffer'||elixirName==='Traumashield'?274:273):
+  ['Exsiccation','Airtap'].includes(elixirName)?271:elixirName==='Fireshield'?272:['Warmth','Soulcloak','Shadowbreath'].includes(elixirName)?274:273]};
 }
 
 export function validateAlchemyImbibingJournal(journal=[]){

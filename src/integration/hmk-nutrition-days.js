@@ -23,6 +23,8 @@ const check=(v,m)=>{if(!v)throw Error(m)};
 const validMinute=v=>Number.isSafeInteger(v)&&v>=0&&v<=1000000000;
 const ration=x=>[0.5,1,2].includes(x);
 const round=x=>Math.round(x*2)/2;
+const exactWater=x=>Math.round(x*1e6)/1e6;
+const accountingRound=(unit,needs)=>unit==='waterDays'&&needs?.aquaMinutes?exactWater:round;
 const policyEntries=(journal=[],campaignId)=>journal.filter(x=>x.calendarCampaignId===campaignId&&x.calendarNutritionPolicy?.format===NUTRITION_POLICY_FORMAT);
 /** Timed GM supply attestation. This is NOT a new 24h policy: the current
  * nutrition day stays whole and the GM-covered minutes are counted at closure. */
@@ -58,7 +60,7 @@ export function gmProvisionedMinutes(journal=[],campaignId,actorId,policyRow,sta
 /** Ration quantities use HMK half-day units, but the exact elapsed minutes
  * are retained for the GM audit. Multiple switches never round separately. */
 export function gmProvisionedQuantity(journal=[],campaignId,actorId,policyRow,start,end,need){
- return Math.min(need,Math.max(0,round(need*gmProvisionedMinutes(journal,campaignId,actorId,policyRow,start,end)/DAY)));
+ return Math.min(need,Math.max(0,(ration(need)?round:exactWater)(need*gmProvisionedMinutes(journal,campaignId,actorId,policyRow,start,end)/DAY)));
 }
 /** The shelter attestation and the separate GM-supply switch describe two
  * independent sources of real provisioning. Their UI is one effective
@@ -90,7 +92,7 @@ export function projectedVerifiedMalnutritionHealingMinute(journal=[],campaignId
  // by the existing 24h executor. The same read-only evidence may therefore
  // anticipate its Healing deadline without a separate "I ate" click.
  const personal=personalNutritionStock({journal,inventory},campaignId,actorId,start,end,now);
- return round(witnessed+covered+personal[unit])>=need?end:null;
+ return accountingRound(unit,needs)(witnessed+covered+personal[unit])>=need?end:null;
 }
 export function activeNutritionPolicies(journal=[],campaignId,actorIds=null){
  const byActor=new Map(),allowed=actorIds?new Set(actorIds):null;
@@ -189,9 +191,9 @@ function reachableFoodLots(database,campaignId,actorId,start,end){
   return animal?[{...l,animal}]:[];
  });
 }
-function reachableWaterLots(database,campaignId,actorId,start,end){
+function reachableWaterLots(database,campaignId,actorId,start,end,minimum=0.5){
  const inventory=new Map((database.inventory??[]).map(x=>[x.id,x]));
- return availablePhysicalWater(database.journal,campaignId,actorId,end).flatMap(l=>{
+ return availablePhysicalWater(database.journal,campaignId,actorId,end,{minimum}).flatMap(l=>{
   const item=inventory.get(l.itemId);
   if(!item||item.characterId!==actorId)return [];
   const slot=itemSlotAtMinute(database,campaignId,item,end);
@@ -224,7 +226,7 @@ export function personalNutritionStock(database,campaignId,actorId,start,end,atM
   waterDays:round(water.reduce((n,l)=>n+l.remaining,0)),sourceIds};
 }
 
-const consumeBeforeDay=(journal,actorId,campaignId,start,end,unit,includeStart=false)=>round(journal.filter(x=>x.characterId===actorId&&x.calendarCampaignId===campaignId&&
+const consumeBeforeDay=(journal,actorId,campaignId,start,end,unit,includeStart=false)=>(unit==='waterDays'?exactWater:round)(journal.filter(x=>x.characterId===actorId&&x.calendarCampaignId===campaignId&&
  (includeStart?x.campaignMinute>=start:x.campaignMinute>start)&&x.campaignMinute<=end).reduce((n,x)=>n+
  (x.calendarForagingSupplyUse?.unit===unit&&x.calendarForagingSupplyUse.disposition==='consumed'&&x.calendarForagingSupplyUse.nutritionDayId===undefined?x.calendarForagingSupplyUse.quantity:0)+
  (unit==='foodDays'&&x.calendarForagingCarryEat?.nutritionDayId===undefined?x.calendarForagingCarryEat?.quantity||0:0)+
@@ -270,13 +272,14 @@ function requireUnambiguousSharedAllocation(database,campaignId,cohort){
    const need=p.autoNeeds===true?dailyNutritionNeeds({journal,campaignId,actorId,policyId:c.policy.id,startMinute:c.start,endMinute:end}):{foodNeed:p.foodNeed,waterNeed:p.waterNeed};
    const required=unit==='foodDays'?need.foodNeed:need.waterNeed;
    const manual=Math.min(required,consumeBeforeDay(journal,actorId,campaignId,c.start,end,unit,c.start===p.minute));
-   let leftover=round(required-manual-assured);
+   const amount=accountingRound(unit,need);
+   let leftover=amount(required-manual-assured);
    const personal=unit==='foodDays'&&(p.inventoryRations===true||p.gmProvisioned===true)?
      (reachableFoodLots(database,campaignId,actorId,c.start,end).reduce((n,l)=>n+l.remaining,0)+
      foragedCarriedFood(journal,campaignId,end).filter(l=>l.actorId===actorId&&!l.freshnessDue&&(!Number.isSafeInteger(l.freshUntilMinute)||l.freshUntilMinute>=end)).reduce((n,l)=>n+(l.edibleRemaining??l.remaining),0)):
      unit==='waterDays'&&(p.inventoryWater===true||p.gmProvisioned===true)?
      reachableWaterLots(database,campaignId,actorId,c.start,end).reduce((n,l)=>n+l.remaining,0):0;
-   leftover=round(Math.max(0,leftover-Math.min(leftover,personal)));
+   leftover=amount(Math.max(0,leftover-Math.min(leftover,personal)));
    if(leftover>0)demands.push({actorId,quantity:leftover});
   }
   if(demands.length<2)continue;
@@ -337,7 +340,9 @@ export function finishDueNutritionDays(database,{idFactory,stamp}={}){
    const manual=Math.min(required,consumeBeforeDay(database.journal,actorId,campaignId,start,end,unit,start===policy.campaignMinute));
    const assured=unit==='foodDays'?assuredFood:assuredWater;
    if(assured===required){received[unit]=required;continue;}
-   let remaining=round(required-manual-assured);
+   const fractional=unit==='waterDays'&&!!needs.aquaMinutes;
+   const amount=accountingRound(unit,needs);
+   let remaining=amount(Math.max(0,required-manual-assured));
    // Only a GM-attested, time-stamped physical ration stock can supply food.
    // Expired lots are NOT consumed, and carried waterskins do not imply water.
    if(unit==='foodDays'&&(p.inventoryRations===true||p.gmProvisioned===true)){
@@ -372,41 +377,43 @@ export function finishDueNutritionDays(database,{idFactory,stamp}={}){
     }
    }
    if(unit==='waterDays'&&(p.inventoryWater===true||p.gmProvisioned===true)){
-    while(remaining>=0.5){
-     const bottle=reachableWaterLots(database,campaignId,actorId,start,end)[0];if(!bottle)break;
-     const proof=createPhysicalWaterUse({journal:database.journal,campaignId,actorId,minute:end,fillId:bottle.fillId});
+    while(remaining>=(fractional?0.000001:0.5)){
+     const bottle=reachableWaterLots(database,campaignId,actorId,start,end,fractional?0.000001:0.5)[0];if(!bottle)break;
+     const quantity=Math.min(remaining,bottle.remaining,0.5);
+     const proof=createPhysicalWaterUse({journal:database.journal,campaignId,actorId,minute:end,fillId:bottle.fillId,
+      quantity,automaticFraction:quantity!==0.5});
      proof.nutritionDayId=`${policy.id}:${end}`;
      const row={id:idFactory(),characterId:actorId,calendarCampaignId:campaignId,campaignMinute:end,createdAt:stamp(),
-      title:'HMK · automatický výdej pitné vody',body:`0,5 gal pitné vody · ${actor.name} · Waterskin ${bottle.itemId}; bez posunu času`,
+      title:'HMK · automatický výdej pitné vody',body:`${quantity} gal pitné vody · ${actor.name} · Waterskin ${bottle.itemId}; bez posunu času`,
       calendarInventoryWaterUse:proof,
       ...(bottle.animal?{calendarNutritionAnimalUse:{format:ANIMAL_USE_FORMAT,actorId,inventoryId:bottle.itemId,...bottle.animal}}:{})};
-     database.journal.push(row);automatic.push(row);remaining=round(remaining-0.5);
+     database.journal.push(row);automatic.push(row);remaining=amount(remaining-quantity);
     }
    }
    while(remaining>0){
-    const lot=availableSupplyLots(database.journal,campaignId).find(l=>l.unit===unit&&l.minute<=end&&l.remaining>=0.5);
+    const lot=availableSupplyLots(database.journal,campaignId).find(l=>l.unit===unit&&l.minute<=end&&l.remaining>=(fractional?0.000001:0.5));
     if(!lot)break;
     const quantity=Math.min(remaining,lot.remaining);
     const recordId=idFactory();
     const proof=createSupplyUse({journal:database.journal,campaignId,minute:end,sourceId:lot.sourceId,resultIndex:lot.resultIndex,
-     unit,quantity,actorId,disposition:'consumed'});
+     unit,quantity,actorId,disposition:'consumed',automaticFraction:fractional&&!Number.isInteger(quantity*2)});
     proof.nutritionDayId=`${policy.id}:${end}`;
     const row={id:recordId,characterId:actorId,calendarCampaignId:campaignId,campaignMinute:end,createdAt:stamp(),
      title:'HMK · automatický denní příděl',body:`${quantity} ${unit} · ${actor.name} · zdroj ${lot.sourceId}; bez samostatného posunu času.`,calendarForagingSupplyUse:proof};
-    database.journal.push(row);automatic.push(row);remaining=round(remaining-quantity);
+    database.journal.push(row);automatic.push(row);remaining=amount(remaining-quantity);
    }
-   received[unit]=round(required-remaining);
+   received[unit]=amount(required-remaining);
    // HMK 186 specifies 0, half and full daily rations; a quarter or
    // three-quarter ration cannot silently reset a Starvation/Thirst course.
    // Require a GM source/dose decision instead of inventing a rule.
    const fraction=required>0?received[unit]/required:0;
-   check(fraction===0||fraction===0.5||fraction===1,
+   check(fractional||fraction===0||fraction===0.5||fraction===1,
     'HMK 186 neurčuje zdravotní účinek čtvrtinových ani jiných nestandardních dávek '+
     (unit==='waterDays'?'vody':'potravy')+'. GM musí doložit plný, poloviční nebo nulový příděl.');
   }
   const dayProof={format:NUTRITION_DAY_FORMAT,policyId:policy.id,actorId,campaignId,startMinute:start,endMinute:end,
    foodNeed:needs.foodNeed,waterNeed:needs.waterNeed,foodReceived:received.foodDays,waterReceived:received.waterDays,
-   foodShortfall:round(needs.foodNeed-received.foodDays),waterShortfall:round(needs.waterNeed-received.waterDays),
+   foodShortfall:round(needs.foodNeed-received.foodDays),waterShortfall:accountingRound('waterDays',needs)(needs.waterNeed-received.waterDays),
    automaticDebitIds:automatic.map(x=>x.id),medicalApplied:false,...(p.autoNeeds?{activityNeeds:needs}:{}),...(assuredFood||assuredWater?{gmProvisionedFood:assuredFood,gmProvisionedWater:assuredWater,gmProvisionedMinutes:gmProvisionedMinutes(database.journal,campaignId,actorId,policy,start,end)}:{}),...(assuredFood===needs.foodNeed&&assuredWater===needs.waterNeed?{gmProvisioned:true}:{}),sourcePages:[186]};
   const row={id:idFactory(),characterId:actorId,calendarCampaignId:campaignId,campaignMinute:end,createdAt:stamp(),
    title:'HMK · 24h zásobování · '+actor.name,
@@ -470,11 +477,12 @@ export function validateNutritionJournal(journal=[]){
   check(d.format===NUTRITION_DAY_FORMAT&&policy?.enabled===true&&d.actorId===row.characterId&&d.actorId===policy.actorId&&
    d.campaignId===row.calendarCampaignId&&d.campaignId===policy.campaignId&&
    d.startMinute===last.get(d.policyId)&&d.endMinute===d.startMinute+DAY&&row.campaignMinute===d.endMinute&&
-   ration(d.foodNeed)&&[0.5,1,2].includes(d.waterNeed)&&d.foodNeed===(effective?.foodNeed??policy.foodNeed)&&d.waterNeed===(effective?.waterNeed??policy.waterNeed)&&
+   (ration(d.foodNeed)||effective?.alchemyFood&&d.foodNeed===0)&&(ration(d.waterNeed)||effective?.aquaMinutes>0)&&d.foodNeed===(effective?.foodNeed??policy.foodNeed)&&d.waterNeed===(effective?.waterNeed??policy.waterNeed)&&
    (!policy.autoNeeds||JSON.stringify(d.activityNeeds)===JSON.stringify(effective))&&
    (d.gmProvisioned===true)===(gmProvisionedQuantity(journal,d.campaignId,d.actorId,known.get(d.policyId),d.startMinute,d.endMinute,d.foodNeed)===d.foodNeed&&gmProvisionedQuantity(journal,d.campaignId,d.actorId,known.get(d.policyId),d.startMinute,d.endMinute,d.waterNeed)===d.waterNeed)&&
-   [d.foodReceived,d.waterReceived,d.foodShortfall,d.waterShortfall].every(x=>Number.isFinite(x)&&x>=0&&Number.isInteger(x*2))&&
-   round(d.foodReceived+d.foodShortfall)===d.foodNeed&&round(d.waterReceived+d.waterShortfall)===d.waterNeed&&
+   [d.foodReceived,d.foodShortfall].every(x=>Number.isFinite(x)&&x>=0&&Number.isInteger(x*2))&&
+   [d.waterReceived,d.waterShortfall].every(x=>Number.isFinite(x)&&x>=0&&(effective?.aquaMinutes?exactWater(x)===x:Number.isInteger(x*2)))&&
+   round(d.foodReceived+d.foodShortfall)===d.foodNeed&&accountingRound('waterDays',effective)(d.waterReceived+d.waterShortfall)===d.waterNeed&&
    d.medicalApplied===false&&JSON.stringify(d.sourcePages)==='[186]'&&!days.has(token),
    'Neplatná nebo duplicitní denní evidence HMK zásobování');
   const debitRows=seen.get(token)||[];
@@ -489,10 +497,13 @@ export function validateNutritionJournal(journal=[]){
    debitRows.filter(x=>x.calendarForagingSupplyUse?.unit==='foodDays').reduce((n,x)=>n+x.calendarForagingSupplyUse.quantity,0)+
    debitRows.filter(x=>x.calendarInventoryRationUse?.unit==='foodDays').reduce((n,x)=>n+x.calendarInventoryRationUse.quantity,0)+
    debitRows.filter(x=>x.calendarForagingCarryEat?.quantity).reduce((n,x)=>n+x.calendarForagingCarryEat.quantity,0)));
-  const expectedWater=!allowedWater?0:round(Math.min(d.waterNeed,assuredWater+consumeBeforeDay(prior,d.actorId,d.campaignId,d.startMinute,d.endMinute,'waterDays',d.startMinute===policy.minute)+
+  const expectedWater=!allowedWater?0:accountingRound('waterDays',effective)(Math.min(d.waterNeed,assuredWater+consumeBeforeDay(prior,d.actorId,d.campaignId,d.startMinute,d.endMinute,'waterDays',d.startMinute===policy.minute)+
    debitRows.filter(x=>x.calendarForagingSupplyUse?.unit==='waterDays').reduce((n,x)=>n+x.calendarForagingSupplyUse.quantity,0)+
    debitRows.filter(x=>x.calendarInventoryWaterUse?.unit==='waterDays').reduce((n,x)=>n+x.calendarInventoryWaterUse.quantity,0)));
-  check(d.foodReceived===expectedFood&&d.waterReceived===expectedWater&&(assuredFood!==d.foodNeed&&assuredWater!==d.waterNeed||debitRows.length===0)&&
+  check(d.foodReceived===expectedFood&&d.waterReceived===expectedWater&&debitRows.every(x=>{
+    const unit=x.calendarForagingSupplyUse?.unit??x.calendarInventoryWaterUse?.unit??'foodDays';
+    return unit==='foodDays'?assuredFood!==d.foodNeed:assuredWater!==d.waterNeed;
+   })&&
    (allowedFood||d.foodReceived===0)&&(allowedWater||d.waterReceived===0),
    'Doložená denní spotřeba neodpovídá výdejům nebo skutečnému příjmu potvrzenému GM');
   check(JSON.stringify(d.automaticDebitIds)===JSON.stringify(debitRows.map(x=>x.id))&&

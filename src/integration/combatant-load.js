@@ -216,7 +216,8 @@ export function resolveCombatantLoad({character,inventory,layerOptions={},bulkCo
  // HMK p.112 STR table explicitly continues with an ellipsis beyond 20–21;
  // p.122 confirms the same progression at STR27 (−40 ENC). Do not reject
  // valid stronger characters/creatures merely because the table is abbreviated.
- const str=character.hmk?.attributes?.str;
+ const baseStrength=character.hmk?.attributes?.str;
+ const str=Number.isSafeInteger(baseStrength)?baseStrength+(character.hmk?.healthState?.alchemyMightStrength??0):baseStrength;
  const validSTR=Number.isSafeInteger(str)&&str>=1&&str<=200;
  if(!validSTR)issues.push('Character STR must be a recorded positive integer (1–200)');
  // A prohibited outfit has no *rules-valid* ENC, even though its known
