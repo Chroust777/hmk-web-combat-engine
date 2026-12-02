@@ -153,8 +153,9 @@ export function advanceTrekkingWeatherExposure({state,actor,sourceId,round=1,
  const fromHR=h.hr;
  const outcome=method==='advance'?exposureAdvance({healingRate:fromHR,sl}):exposureHealing({healingRate:fromHR,sl});
  h.lastElapsedMinutes=elapsedMinutes;h.lastActualElapsedMinutes=elapsedMinutes;h.sequence=idx;
- // HR 0 is the terminal exposure outcome, including a CF from HR 1.
- applyStatus(s,h,Math.max(0,outcome.healingRate));
+ // Exposure ends at HR 0 (death) or HR 6 (full recovery), including a two-point change across either boundary.
+ const nextHR=Math.min(6,Math.max(0,outcome.healingRate));
+ applyStatus(s,h,nextHR);
  if(outcome.defeated){h.active=false;}
  if(outcome.skipNext){h.lastElapsedMinutes+=dueMinutes;}
  s.events.push({id,type:'skill-weather-course',round,details:{sourceId,kind:h.kind,
