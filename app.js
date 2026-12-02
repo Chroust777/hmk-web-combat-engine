@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.314';
+const APP_VERSION='94.315';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -26223,16 +26223,18 @@ function openNoncombatHealthTerm(actor,event,{healerId,actionWoundId}={}){
  }
  return true;
 }
-function openNextNoncombatHealthTerm(actor){
+function openNextNoncombatHealthTerm(actor,{dueOnly=false}={}){
  const clock=data.campaignClock,state=persistentStateOf(actor);
  const agenda=clock&&campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
- const next=agenda?.all.find(x=>x.characterId===actor.id&&x.requiresAction!==false&&noncombatHealthDestination(x,state));
+ const terms=dueOnly?agenda?.due:agenda?.all;
+ const next=terms?.find(x=>x.characterId===actor.id&&x.requiresAction!==false&&noncombatHealthDestination(x,state));
  const pending=agenda?.deferred.find(x=>x.characterId===actor.id&&x.minute<=clock.minute&&
   (['weather-course','weather-shock','infection','grim'].includes(x.kind)||noncombatTraumaKinds.has(x.kind))&&
   noncombatHealthDestination(x,state));
  if(pending&&(!next||pending.minute<next.minute))return openNoncombatHealthTerm(actor,pending);
- if(next)openNoncombatHealthTerm(actor,next);
- else openHealthPatient952(actor);
+ if(next)return openNoncombatHealthTerm(actor,next);
+ if(dueOnly)return false;
+ openHealthPatient952(actor);
 }
 function explainAndOpenBlockedCalendarTerm(err,targetMinute,{stopAtMorale=false,medicalOnly=false}={}){
  const message=String(err?.message||err);
@@ -29966,6 +29968,7 @@ document.addEventListener('click',e=>{
   })){
    notice='Ošetření dokončeno z původního hodu: '+patient.name+'. Další krok je uveden u rány.';
    const followId=done.edgeWound?.id||op.woundId;
+   if(hskIsEnvironmentalWound(patient,op.woundId)&&openNextNoncombatHealthTerm(patient,{dueOnly:true}))return;
    if(persistentStateOf(patient).wounds.some(x=>x.id===followId&&!x.healed))openWoundMedicalStep(patient,followId);
    else render();
   }

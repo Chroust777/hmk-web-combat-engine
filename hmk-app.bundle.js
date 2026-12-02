@@ -42372,7 +42372,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return decorated;
   }
 
-  // src/integration/hmk-simple-roll-confirm-93915.js?v=94.314
+  // ../qa-94314-patch-browser/src/integration/hmk-simple-roll-confirm-93915.js?v=94.314
   var FACES2 = /* @__PURE__ */ new Set([2, 3, 4, 6, 8, 10, 12, 20, 30, 100]);
   var SKIP_FORM = "#hsk-talisman-bestowal,#creation-step-form,#skill-secondary-form,#skill-value-form,#skill-assistance-form,#skill-tiebreak-form,#hsk-special-sr-form,[data-hmk-wild-spoil],[data-hmk-animal-training],[data-hmk-fishing-catch],[data-herb-assess],[data-weather-blood-start],[data-weather-shock-followup],[data-weather-trauma-course],[data-trek-global-weather],[data-trek-global-shift],[data-malnutrition-course],#hmk-time-episode-form,#hmk-g04-mounted-move-start,#hmk-g04-area-commit,[data-skill-physical-impact],[data-climbing-fall-form],[data-alchemy-finish],[data-alchemy-acid-flesh-round],[data-hmk-beast-frost-sequence-573],[data-hmk-beast-contact-566]";
   var EXCLUDE_ANCESTOR = ".journal-book--combat,.hmk-sheet-combat-action,.hmk-guided-attack,.hmk-guided-combat";
@@ -104046,7 +104046,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.314";
+  var APP_VERSION = "94.315";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -136130,14 +136130,16 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     }
     return true;
   }
-  function openNextNoncombatHealthTerm(actor) {
+  function openNextNoncombatHealthTerm(actor, { dueOnly = false } = {}) {
     const clock = data.campaignClock, state = persistentStateOf(actor);
     const agenda = clock && campaignCalendarAgenda3(clock, data.characters, data.journal, data.inventory);
-    const next = agenda?.all.find((x) => x.characterId === actor.id && x.requiresAction !== false && noncombatHealthDestination(x, state));
+    const terms = dueOnly ? agenda?.due : agenda?.all;
+    const next = terms?.find((x) => x.characterId === actor.id && x.requiresAction !== false && noncombatHealthDestination(x, state));
     const pending = agenda?.deferred.find((x) => x.characterId === actor.id && x.minute <= clock.minute && (["weather-course", "weather-shock", "infection", "grim"].includes(x.kind) || noncombatTraumaKinds.has(x.kind)) && noncombatHealthDestination(x, state));
     if (pending && (!next || pending.minute < next.minute)) return openNoncombatHealthTerm(actor, pending);
-    if (next) openNoncombatHealthTerm(actor, next);
-    else openHealthPatient952(actor);
+    if (next) return openNoncombatHealthTerm(actor, next);
+    if (dueOnly) return false;
+    openHealthPatient952(actor);
   }
   function explainAndOpenBlockedCalendarTerm(err2, targetMinute, { stopAtMorale = false, medicalOnly = false } = {}) {
     const message = String(err2?.message || err2);
@@ -141986,6 +141988,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
       })) {
         notice = "O\u0161et\u0159en\xED dokon\u010Deno z p\u016Fvodn\xEDho hodu: " + patient.name + ". Dal\u0161\xED krok je uveden u r\xE1ny.";
         const followId = done.edgeWound?.id || op.woundId;
+        if (hskIsEnvironmentalWound(patient, op.woundId) && openNextNoncombatHealthTerm(patient, { dueOnly: true })) return;
         if (persistentStateOf(patient).wounds.some((x) => x.id === followId && !x.healed)) openWoundMedicalStep(patient, followId);
         else render();
       }
