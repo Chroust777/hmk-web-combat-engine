@@ -3,6 +3,7 @@
  * are supplied explicitly; never derived from encounter-local round numbers.
  */
 import {SL,successLevel} from '../rules/tests.js';
+import {concurrentTreatmentBlockers} from './hmk-concurrent-procedures.js';
 import {bleedingEligibleForInjury,compoundCompatible,compoundInjury,severityFromInjuryLevel as injurySeverity} from '../rules/injury.js';
 import {TREATMENT_ROLL_TABLE,treatmentContract,canPerformTreatment,resolveTreatmentTable,treatmentRollEMLFromInjury,
  healingBase,resolveInjuryHealingRoll,healingFailureIsCritical,healingStageZoneEffect,
@@ -80,7 +81,8 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
  const severeArea=isSevereThermalAreaWound(w);
  const firstGrimDay=severeArea?grimWoundDueDay(w):Math.max(1,daySinceInjury+1);
  requireRule(gmConfirmed===true,'GM musí potvrdit podmínky léčení');
- requireRule(!s.wounds.some(x=>x.bleeding)&&!s.extendedShock,'HMK str.180: nejprve musí skončit veškeré krvácení a Extended Shock');
+ const {bleeding,shock}=concurrentTreatmentBlockers(s);
+ requireRule(!bleeding.length&&!shock,'HMK str.180: nejprve musí skončit veškeré krvácení a Extended Shock');
  requireRule(!w.healing?.infected,'Nejdříve je nutné vyřešit aktivní infekci');
  requireRule(!w.healing?.treated||!untreated,'Již ošetřená rána nemůže být zpětně označena jako neošetřená');
  const aspect=w.projectileArrowOrBolt===true||w.impaled?'projectile':aspectKey(w);
@@ -494,7 +496,8 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
   canStartFrostAmputation(source)),
   infection?'Amputace infekce vyžaduje aktivně infikovanou lidskou končetinu a doloženou stranu (HMK str.181)':
    'Frost G Amputation: ověřená lidská končetina nebo obličej (HMK str.178)');
- requireRule(!s.extendedShock&&!s.wounds.some(x=>x.bleeding)&&(!infection||!s.coma?.active&&!s.shockFollowup),
+ const {bleeding,shock}=concurrentTreatmentBlockers(s);
+ requireRule(!shock&&!bleeding.length&&(!infection||!s.coma?.active&&!s.shockFollowup),
   'Před zákrokem musí skončit krvácení a povinné vyhodnocení Shock / Coma');
  const context=amputationCompoundContext(s.wounds,source);
  requireRule(!context.needsSide,'Před Compound Injury doplňte stranu dřívější rány končetiny.');

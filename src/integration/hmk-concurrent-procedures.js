@@ -12,7 +12,8 @@ const id=(v)=>typeof v==='string'&&v.length>0&&v.length<=200;
 const forms=new Set(['hmk-treatment-form','hmk-frost-amputation-form']);
 const typeNames=new Set(['start','finish','cancel']);
 export function concurrentTreatmentBlockers(state){
- return {bleeding:(state?.wounds||[]).filter(w=>w.bleeding),shock:!!state?.extendedShock};
+ return {bleeding:(state?.wounds||[]).filter(w=>w.bleeding),
+  shock:!!state?.extendedShock||!!state?.parallelColdShocks?.some(course=>course.extendedShock)};
 }
 export function concurrentTreatmentBlockerText({bleeding,shock}){
  return [bleeding.length?'aktivní krvácení':'',shock?'Extended Shock':''].filter(Boolean).join(' a ');

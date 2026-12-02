@@ -1,3 +1,4 @@
+import {concurrentTreatmentBlockers} from './hmk-concurrent-procedures.js';
 import {weatherAnimalCandidates} from './hmk-trekking-animal-weather.js?v=94.297';
 import {isSevereThermalAreaWound} from '../rules/healing.js?v=94.273';
 import {isUnusableBrewingSV} from './hmk-skill-crafts-600.js?v=94.224';
@@ -140,14 +141,15 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   // the Shock Reroll can ever be performed. Keep the wound and its pending
   // treatment visible as a nonblocking suspension, never fake a treatment.
   const untreated=(s?.wounds??[]).filter(w=>!w.healed&&(!w.healing||isSevereThermalAreaWound(w)&&w.healing.treated===false));
-  const pendingBlood=(s?.wounds??[]).some(w=>w.bleeding&&!w.healed);
-  const pendingShock=!!s?.extendedShock ||
+  const {bleeding,shock:extendedShock}=concurrentTreatmentBlockers(s);
+  const pendingBlood=bleeding.some(w=>!w.healed);
+  const pendingShock=extendedShock||
    (!!s?.shockFollowup&&['INC','UNC'].includes(s.shock));
   for(const w of untreated){
    if(pendingBlood||pendingShock){
     suspended.push({characterId:c.id,name:c.name,kind:'treatment',woundId:w.id,
      sourceId:w.id,description:'Treatment pozastaven – nejprve Blood Stoppage / Shock (HMK 179–180)',
-     reason:pendingBlood?'Rána stále krvácí':s.extendedShock?'Probíhá Extended Shock':
+     reason:pendingBlood?'Rána stále krvácí':extendedShock?'Probíhá Extended Shock':
       'Povinný Shock Reroll dosud nebyl vyhodnocen'});
     continue;
    }
