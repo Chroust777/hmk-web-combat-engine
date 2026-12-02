@@ -40350,7 +40350,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { workerCount, averageML: Math.floor(totalML / workerCount) };
   }
 
-  // qa-94329-audit/src/integration/hmk-shipwright.js?v=94.328
+  // qa-94330-audit/src/integration/hmk-shipwright.js?v=94.328
   var carvel = "carvel";
   var clinker = "clinker";
   var SHIPWRIGHT_VESSELS = Object.freeze(Object.fromEntries([
@@ -52345,7 +52345,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return beats;
   }
 
-  // qa-94329-audit/src/integration/hmk-chronicle-novel-93961.js?v=94.326
+  // qa-94330-audit/src/integration/hmk-chronicle-novel-93961.js?v=94.326
   var terrainGroups = {
     "needleleaf-forest": "needles",
     "coniferous-forest": "needles",
@@ -52553,7 +52553,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ].filter((_, i) => i !== 1 || metres >= 5));
   }
 
-  // qa-94329-audit/src/integration/hmk-chronicle-travel-93951.js?v=94.326
+  // qa-94330-audit/src/integration/hmk-chronicle-travel-93951.js?v=94.326
   var list2 = (values3) => new Intl.ListFormat("cs").format(values3);
   var unique4 = (values3) => [...new Set(values3.filter(Boolean))];
   var number5 = new Intl.NumberFormat("cs", { maximumFractionDigits: 2 });
@@ -53398,7 +53398,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return appendChronicleRevision(database, { id: id5, campaignId: campaignId3, createdAt, action: "edit-campaign-episode", episodeId, paragraphs, layout, ...shared2 ? { shared: true } : {} });
   }
 
-  // qa-94329-audit/src/integration/hmk-logbook-skill-stats.js?v=94.324
+  // qa-94330-audit/src/integration/hmk-logbook-skill-stats.js?v=94.324
   var SKILL_CHECK_LEVELS = ["S", "CS", "F", "CF"];
   var VALUE_TESTS = /* @__PURE__ */ new Set(["success-value-test", "success-value-specific", "secondary-mastery-value-test", "skill-value-result"]);
   var SUCCESS_TESTS = /* @__PURE__ */ new Set(["success-test", "secondary-mastery-test", "opposed-success-test", "assistance-success-test"]);
@@ -54529,14 +54529,142 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // qa-94329-audit/src/integration/hmk-lock-picking.js?v=94.329
+  // qa-94330-audit/src/integration/hmk-mercantilism.js?v=94.330
+  var MERCANTILE_EXPERTISES = [
+    "Agriculture",
+    "Animalcraft",
+    "Brewing",
+    "Ceramics",
+    "Fishing",
+    "Fletching",
+    "Glassworking",
+    "Herblore",
+    "Hideworking",
+    "Jewelcraft",
+    "Lockcraft",
+    "Masonry",
+    "Metalcraft",
+    "Milling",
+    "Mineralogy",
+    "Perfumery",
+    "Shipwright",
+    "Textilecraft",
+    "Timbercraft",
+    "Weaponcraft",
+    "Woodworking"
+  ];
+  var MERCANTILE_DISTANCES = {
+    native: { label: "Dom\xE1c\xED \u0159\xED\u0161e", penalty: 0 },
+    realm: { label: "Jin\xE1 \u0159\xED\u0161e ve stejn\xE9m regionu", penalty: -10 },
+    adjacent: { label: "Sousedn\xED region", penalty: -20 },
+    distant: { label: "Vzd\xE1len\xFD region ve Ven\xE2riv\xE8", penalty: -40 },
+    remote: { label: "Mimo Ven\xE2riv\xE8, v L\xFDthii", penalty: -60 }
+  };
   var integerIn = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
+  var normalizeMercantileText = (value2) => String(value2 ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
+  var keyOf = (value2) => normalizeMercantileText(value2).toLocaleLowerCase("cs");
+  function mercantileMarket(name6, mkt) {
+    name6 = normalizeMercantileText(name6);
+    if (!name6 || name6.length > 100 || mkt !== null && !integerIn(mkt, 1, 9))
+      throw Error("Zadejte n\xE1zev trhu a p\u0159\xEDpadn\u011B MKT 1\u20139.");
+    return { marketKey: keyOf(name6), name: name6, mkt };
+  }
+  function mercantileExpertise(name6, expertiseML, sb) {
+    name6 = normalizeMercantileText(name6);
+    if (!name6 || name6.length > 60 || !integerIn(expertiseML, 1, 1e3) || sb !== null && (!integerIn(sb, 1, 100) || expertiseML > sb * 7))
+      throw Error("Zadejte dolo\u017Eenou odbornost a jej\xED ML. P\u0159i zn\xE1m\xE9m SB je strop SB \xD7 7.");
+    return { expertiseKey: keyOf(name6), name: name6, expertiseML, sb };
+  }
+  function mercantileAppraisalContext({ generalML, expertise, distance: distance7, modifier }) {
+    if (!integerIn(generalML, 1, 1e3) || !Object.hasOwn(MERCANTILE_DISTANCES, distance7) || !Number.isSafeInteger(modifier))
+      throw Error("Vyberte obchodn\xED \xFAkol a vztah ke kultu\u0159e. Postava mus\xED zn\xE1t Mercantilism.");
+    const testedML = expertise?.expertiseML ?? generalML;
+    const culturePenalty = MERCANTILE_DISTANCES[distance7].penalty;
+    const adjustedML = testedML + culturePenalty;
+    return { testedML, culturePenalty, adjustedML, eml: adjustedML < 0 ? null : effectiveMasteryLevel(adjustedML + modifier) };
+  }
+  function mercantileAppraisal({
+    marketId,
+    expertiseId,
+    generalML,
+    distance: distance7,
+    modifier,
+    task,
+    subject,
+    d100: d1002,
+    estimateD,
+    note: note2,
+    market,
+    expertise
+  }) {
+    subject = normalizeMercantileText(subject);
+    note2 = normalizeMercantileText(note2);
+    if (!market || typeof marketId !== "string" || expertiseId !== null && !expertise || !["goods", "market", "route"].includes(task) || !subject || subject.length > 140 || note2.length > 300 || estimateD !== null && (task !== "goods" || !Number.isFinite(estimateD) || estimateD < 0 || estimateD > 1e9))
+      throw Error("Dolo\u017Ete trh a oce\u0148ovan\xE9 zbo\u017E\xED, zji\u0161\u0165ovanou informaci nebo trasu.");
+    const context2 = mercantileAppraisalContext({ generalML, expertise, distance: distance7, modifier });
+    if (context2.eml === null) throw Error("ML po postihu za ciz\xED kulturu kleslo pod nulu. Hod nen\xED mo\u017En\xFD.");
+    const sl = successLevel(d1002, context2.eml);
+    return {
+      marketId,
+      expertiseId,
+      generalML,
+      distance: distance7,
+      modifier,
+      task,
+      subject,
+      d100: d1002,
+      estimateD,
+      note: note2,
+      ...context2,
+      level: ["CF", "F", "S", "CS"][sl],
+      sv: successValue({ ml: context2.adjustedML, sl })
+    };
+  }
+  var fieldNames = ["calendarMercantileMarket", "calendarMercantileExpertise", "calendarMercantileAppraisal"];
+  function validateMercantileJournal(journal) {
+    const sources = /* @__PURE__ */ new Map(), latestMarkets = /* @__PURE__ */ new Map(), latestExpertises = /* @__PURE__ */ new Map();
+    for (const row of journal) {
+      const values3 = fieldNames.map((field3) => row[field3]);
+      if (!values3.some(Boolean)) continue;
+      const [market, expertise, appraisal] = values3;
+      if (values3.filter(Boolean).length !== 1 || !row.id || sources.has(row.id) || !row.characterId || !row.calendarCampaignId || !integerIn(row.campaignMinute, 0, 1e9))
+        throw Error("Obchodn\xED z\xE1znam vy\u017Eaduje kampa\u0148, \u010Das a platnou identitu.");
+      const marketKey = (data2) => JSON.stringify([row.calendarCampaignId, data2.marketKey]);
+      const expertiseKey = (data2) => JSON.stringify([row.calendarCampaignId, row.characterId, data2.expertiseKey]);
+      let expected;
+      if (market) {
+        expected = mercantileMarket(market.name, market.mkt);
+        latestMarkets.set(marketKey(expected), row.id);
+      } else if (expertise) {
+        expected = mercantileExpertise(expertise.name, expertise.expertiseML, expertise.sb);
+        latestExpertises.set(expertiseKey(expected), row.id);
+      } else {
+        const m = sources.get(appraisal.marketId), e = sources.get(appraisal.expertiseId);
+        if (!m?.calendarMercantileMarket || m.calendarCampaignId !== row.calendarCampaignId || m.campaignMinute > row.campaignMinute || latestMarkets.get(marketKey(m.calendarMercantileMarket)) !== m.id || appraisal.expertiseId !== null && (!e?.calendarMercantileExpertise || e.characterId !== row.characterId || e.calendarCampaignId !== row.calendarCampaignId || e.campaignMinute > row.campaignMinute || latestExpertises.get(expertiseKey(e.calendarMercantileExpertise)) !== e.id))
+          throw Error("Obchodn\xED hod nem\xE1 odpov\xEDdaj\xEDc\xED trh nebo odbornost v t\xE9to kampani.");
+        expected = mercantileAppraisal({ ...appraisal, market: m.calendarMercantileMarket, expertise: e?.calendarMercantileExpertise });
+      }
+      if (JSON.stringify(expected) !== JSON.stringify(values3.find(Boolean)))
+        throw Error("Z\xE1znam Mercantilism neodpov\xEDd\xE1 dolo\u017Een\xFDm hodnot\xE1m.");
+      sources.set(row.id, row);
+    }
+  }
+  function assertMercantileAppendOnly(before, after) {
+    const saved = new Map(after.filter((row) => fieldNames.some((field3) => row[field3])).map((row) => [row.id, row]));
+    for (const row of before) {
+      if (fieldNames.some((field3) => row[field3]) && JSON.stringify(saved.get(row.id)) !== JSON.stringify(row))
+        throw Error("Potvrzen\xFD obchodn\xED z\xE1znam nelze p\u0159epsat ani odstranit.");
+    }
+  }
+
+  // qa-94330-audit/src/integration/hmk-lock-picking.js?v=94.329
+  var integerIn2 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var cleanLabel = (label4) => String(label4 ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
   var sourceKey = ({ lockId, label: label4 }) => lockId ? "inventory:" + lockId : "scene:" + cleanLabel(label4).toLocaleLowerCase("cs");
   function lockPickingStatus(attempts2, { lockId, label: label4, complexity, ml: ml2, modifier }) {
     const key7 = sourceKey({ lockId, label: label4 });
     const related = attempts2.filter((attempt) => attempt.lockKey === key7);
-    if (!integerIn(complexity, 1, 9) || !integerIn(ml2, 1, 1e3) || !Number.isSafeInteger(modifier))
+    if (!integerIn2(complexity, 1, 9) || !integerIn2(ml2, 1, 1e3) || !Number.isSafeInteger(modifier))
       throw Error("Vyberte slo\u017Eitost 1\u20139 a postavu s dolo\u017Een\xFDm Lockcraft ML.");
     if (related.some((attempt) => attempt.complexity !== complexity))
       throw Error("Slo\u017Eitost tohoto z\xE1mku se li\u0161\xED od d\u0159\xEDve potvrzen\xE9 hodnoty.");
@@ -54555,7 +54683,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!label4 || label4.length > 100 || lockId !== null && (typeof lockId !== "string" || !lockId) || typeof toolId !== "string" || !toolId)
       throw Error("Dolo\u017Ete z\xE1mek a dostupn\xE9 pakl\xED\u010De.");
     const result4 = resolveLockPickingRoll(attempts2, { lockId, label: label4, complexity, ml: ml2, modifier, d100: d1002 });
-    if (!Array.isArray(durationDice) || durationDice.length !== 3 || !durationDice.every((die15) => integerIn(die15, 1, 6)))
+    if (!Array.isArray(durationDice) || durationDice.length !== 3 || !durationDice.every((die15) => integerIn2(die15, 1, 6)))
       throw Error("Zadejte t\u0159i v\xFDsledky d6 pro dobu pokusu.");
     const baseRounds = durationDice.reduce((sum, roll3) => sum + roll3, 0);
     const rounds = result4.level === "CS" ? Math.round(baseRounds / 2) : baseRounds;
@@ -54581,7 +54709,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const attempt = row.calendarLockPicking;
       if (!attempt) continue;
       const { id: id5, characterId, calendarCampaignId, campaignMinute } = row;
-      if (!id5 || ids4.has(id5) || !characterId || !calendarCampaignId || !integerIn(campaignMinute, 0, 1e9))
+      if (!id5 || ids4.has(id5) || !characterId || !calendarCampaignId || !integerIn2(campaignMinute, 0, 1e9))
         throw Error("Pokus Lockcraft nem\xE1 jednozna\u010Dnou postavu, kampa\u0148 nebo minutu.");
       if (attempt.lockId) {
         const source4 = products.get(attempt.lockId);
@@ -54605,7 +54733,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // qa-94329-audit/src/integration/hmk-skill-timed-work-591.js?v=94.328
+  // qa-94330-audit/src/integration/hmk-skill-timed-work-591.js?v=94.328
   var assert11 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -56493,7 +56621,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // qa-94329-audit/src/integration/persistent-combat-state.js
+  // qa-94330-audit/src/integration/persistent-combat-state.js
   var SHOCK4 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE4 = Object.fromEntries(Object.entries(SHOCK4).map(([k, v]) => [v, k]));
   var slValues4 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -56750,7 +56878,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
 
-  // qa-94329-audit/src/integration/hmk-accident-agility-gate-93864.js
+  // qa-94330-audit/src/integration/hmk-accident-agility-gate-93864.js
   var must9 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -57620,7 +57748,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, cancelled, postureCleared: state.posture?.prone === true && s.posture?.prone === false };
   }
 
-  // qa-94329-audit/src/integration/hmk-concurrent-procedures.js
+  // qa-94330-audit/src/integration/hmk-concurrent-procedures.js
   var requireFact6 = (test5, message) => {
     if (!test5) throw Error(message);
   };
@@ -81863,7 +81991,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: validateEncounterSequence2(next), inventory: nextInventory, proof: proof2 };
   }
 
-  // qa-94329-audit/src/integration/hmk-healing-persistence.js?v=94.305
+  // qa-94330-audit/src/integration/hmk-healing-persistence.js?v=94.305
   var int41 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var requireRule4 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -82835,7 +82963,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // qa-94329-audit/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
+  // qa-94330-audit/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
   var check55 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -85221,7 +85349,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  ${create}`;
   }
 
-  // qa-94329-audit/src/integration/hmk-skill-timed-work-591.js?v=94.018
+  // qa-94330-audit/src/integration/hmk-skill-timed-work-591.js?v=94.018
   var WRITING_WORK_MINUTES_5913 = Object.freeze({ missive: 10, tract: 5 * 1440, treatise: 30 * 1440, disquisition: 120 * 1440 });
   var TIMED_CRAFT_ITEMS_5993 = Object.freeze({
     glassworking: Object.freeze({
@@ -85266,7 +85394,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     breadBaking: { skill: "Cookery", label: "Pe\u010Den\xED chleba \xB7 Cookery \xB7 HMK 80" }
   });
 
-  // qa-94329-audit/src/integration/hmk-calendar-automatic-followups.js?v=94.297
+  // qa-94330-audit/src/integration/hmk-calendar-automatic-followups.js?v=94.297
   function episodeWeatherAftercareId2(episodeId, actorId, kind2) {
     return ["episode-weather", episodeId, actorId, kind2].map((x) => encodeURIComponent(String(x))).join(":");
   }
@@ -91462,7 +91590,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check65(equal(row, next.get(row.id)), "Potvrzen\xE9 Recognise / Identify nelze p\u0159epsat ani odstranit.");
   }
 
-  // qa-94329-audit/src/integration/hmk-alchemy-vial-ledger.js?v=94.327
+  // qa-94330-audit/src/integration/hmk-alchemy-vial-ledger.js?v=94.327
   var ALCHEMY_VIAL_FORMAT2 = "hmk-alchemy-vial-binding-v1";
   var ALCHEMY_VIAL_EMPTY_FORMAT2 = "hmk-alchemy-vial-empty-v1";
   var ALCHEMY_VIAL_FULL_LB2 = 0.5;
@@ -100790,7 +100918,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4, sequence: next, event: result4.events.at(-1) };
   }
 
-  // qa-94329-audit/src/integration/persistent-combat-state.js?v=94.282
+  // qa-94330-audit/src/integration/persistent-combat-state.js?v=94.282
   var SHOCK7 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE6 = Object.fromEntries(Object.entries(SHOCK7).map(([k, v]) => [v, k]));
   var slValues6 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -104853,7 +104981,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // qa-94329-audit/app.js
+  // qa-94330-audit/app.js
   var SCHEMA_VERSION = 1;
   var kernelUUID = () => crypto.randomUUID();
   function KernelCharacter({ id: id5 = kernelUUID(), name: name6, attributes = {}, skills: skills2 = {}, handedness = "right", notes = "" }) {
@@ -104876,7 +105004,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.329";
+  var APP_VERSION = "94.330";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -105252,6 +105380,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     validateMediumConflictJournal(rawJournal);
     validateTimberWork(rawJournal);
     validateLockPickingJournal(rawJournal);
+    validateMercantileJournal(rawJournal);
     validateCookeryMeals(rawJournal);
     validateTravelWind(rawJournal);
     validateDalmorvrinRepairLinks(rawJournal);
@@ -106083,6 +106212,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       assertTrainingInterruptionAppendOnly93902(previous.journal, data.journal);
       assertAnimalTrainingWorkAppendOnly93914(previous.journal, data.journal);
       assertLockPickingAppendOnly(previous.journal, data.journal);
+      assertMercantileAppendOnly(previous.journal, data.journal);
       assertSkillTimedAppendOnly591(previous, data);
       assertFaerieAppendOnly(previous.journal, data.journal);
       assertConstructionAppendOnly(previous.journal, data.journal);
@@ -114575,7 +114705,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       const specialty = specialties.get(definition.id);
       return { id: definition.id, label: definition.label, specialty: specialty ?? { ...definition, details: [] } };
     });
-    for (const name6 of ["Timbercraft", ...fieldDisciplines]) sections2.push({ id: "work:" + name6, label: name6, projects: [] });
+    for (const name6 of ["Timbercraft", "Mercantilism", ...fieldDisciplines]) sections2.push({ id: "work:" + name6, label: name6, projects: [] });
     const bySkill = /* @__PURE__ */ new Map();
     for (const [kind2, label4] of TIMED_PROJECT_CHOICES) {
       const skill6 = TIMED_SKILL_NAMES_600[kind2] || PROJECT_DISCIPLINES[kind2];
@@ -115966,6 +116096,178 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       uiAlert(error.message);
     }
   }, true);
+  var mercantileTasks = { goods: "Ocen\u011Bn\xED zbo\u017E\xED", market: "Znalost trhu", route: "Znalost obchodn\xED trasy" };
+  function mercantileSources(actor, cid) {
+    const markets = /* @__PURE__ */ new Map(), expertises = /* @__PURE__ */ new Map(), appraisals = [];
+    for (const row of data.journal) {
+      if (row.calendarCampaignId !== cid) continue;
+      const market = row.calendarMercantileMarket;
+      if (market) markets.set(market.marketKey, row);
+      if (row.characterId !== actor.id) continue;
+      const expertise = row.calendarMercantileExpertise;
+      if (expertise) expertises.set(expertise.expertiseKey, row);
+      if (row.calendarMercantileAppraisal) appraisals.push(row);
+    }
+    return { markets: [...markets.values()], expertises: [...expertises.values()], appraisals };
+  }
+  function mercantilePanel(actor, clock) {
+    const cid = campaignKey4(clock), { markets, expertises, appraisals } = mercantileSources(actor, cid);
+    const option = (value2, label4) => `<option value="${esc3(value2)}">${esc3(label4)}</option>`;
+    const marketOptions = markets.map((row) => {
+      const m = row.calendarMercantileMarket;
+      return option(row.id, `${m.name} \xB7 ${m.mkt === null ? "MKT neuvedeno" : "MKT " + m.mkt}`);
+    }).join("");
+    const appraisal = `<form data-mercantile="appraisal" class="hsk-form-grid">
+  <label>Trh<select name="marketId" required>${option("", "Vyberte evidovan\xFD trh")}${marketOptions}</select></label>
+  <label>\xDAkol<select name="task">${Object.entries(mercantileTasks).map(([id5, label4]) => option(id5, label4)).join("")}</select></label>
+  <label>P\u0159edm\u011Bt dotazu<input name="subject" maxlength="140" required></label>
+  <label>Vztah k dom\xE1c\xED kultu\u0159e<select name="distance" required>${option("", "Ur\u010Dete vztah k dom\xE1c\xED \u0159\xED\u0161i")}${Object.entries(MERCANTILE_DISTANCES).map(([id5, row]) => option(id5, row.label + (row.penalty ? " \xB7 " + row.penalty + " ML" : ""))).join("")}</select></label>
+  <label>Pou\u017Eit\xE9 ML<select name="expertiseId">${option("", "Obecn\xFD Mercantilism")}${expertises.map((row) => {
+      const e = row.calendarMercantileExpertise;
+      return option(row.id, e.name + " \xB7 ML " + e.expertiseML);
+    }).join("")}</select></label>
+  <p data-mercantile-preview aria-live="polite"></p>
+  <label>Mercantilism d100<input name="d100" type="number" min="1" max="100" step="1" required></label>
+  <button type="button" class="secondary" data-mercantile-die>\u2684 Vygenerovat d100</button>
+  <label>Odhad ceny celkem (d, voliteln\xFD \xFAdaj GM)<input name="estimateD" type="number" min="0" max="1000000000" step="any"></label>
+  <label>Dolo\u017Een\xE9 zji\u0161t\u011Bn\xED nebo pozn\xE1mka GM<textarea name="note" maxlength="300"></textarea></label>
+  <button type="submit">Zapsat v\xFDsledek Mercantilism</button><output role="status"></output>
+ </form>`;
+    const market = `<form data-mercantile="market" class="hsk-form-grid"><label>N\xE1zev trhu<input name="name" maxlength="100" required></label>
+  <label>MKT 1\u20139 (pokud je zn\xE1ma)<input name="mkt" type="number" min="1" max="9" step="1"></label>
+  <label><input name="confirmed" type="checkbox" required> GM potvrzuje \xFAdaje o trhu.</label>
+  <button type="submit">Zapsat trh</button><output role="status"></output></form>`;
+    const expertise = `<form data-mercantile="expertise" class="hsk-form-grid">
+  <label>Odbornost<input name="name" list="mercantile-expertises" maxlength="60" required></label>
+  <datalist id="mercantile-expertises">${MERCANTILE_EXPERTISES.map((name6) => option(name6, name6)).join("")}</datalist>
+  <label>Dolo\u017Een\xE9 ML odbornosti<input name="expertiseML" type="number" min="1" max="1000" step="1" required></label>
+  <label><input name="confirmed" type="checkbox" required> GM potvrzuje d\u0159\xEDve z\xEDskanou odbornost a jej\xED ML.</label>
+  <button type="submit">Zapsat odbornost</button><output role="status"></output></form>`;
+    const trade = `<div class="actions"><button type="button" data-mercantile-route="library">Otev\u0159\xEDt katalog pro n\xE1kup</button>
+  <button type="button" data-mercantile-route="inventory">Otev\u0159\xEDt invent\xE1\u0159 pro prodej</button></div>`;
+    const log2 = (rows2) => rows2.slice().reverse().map((row) => `<article class="hc-event"><strong>${esc3(row.title)}</strong>
+  <p>${esc3(displayCampaignMinute2(row.campaignMinute))} \xB7 ${esc3(row.body)}</p></article>`).join("");
+    return { procedures: [
+      {
+        id: "trade-appraisal",
+        label: "Ocen\u011Bn\xED zbo\u017E\xED a znalost trh\u016F (HMK str. 80)",
+        requirements: [projectSkill("Mercantilism")],
+        html: marketOptions ? appraisal : "<p>Nejprve zapi\u0161te trh v postupu Evidence trhu.</p><button disabled>Zapsat v\xFDsledek Mercantilism</button>"
+      },
+      { id: "trade-market", label: "Evidence trhu (HMK str. 33 a 80)", html: market },
+      { id: "trade-expertise", label: "Dolo\u017Een\xE1 odbornost (HMK str. 80 a 92)", requirements: [projectSkill("Mercantilism")], html: expertise },
+      { id: "trade-settle", label: "N\xE1kup a prodej", html: "<p>Odhad slou\u017E\xED jako podklad pro jedn\xE1n\xED. Prodej zapi\u0161te za skute\u010Dn\u011B sjednanou cenu.</p>" + trade }
+    ], progress: log2([...markets, ...expertises, ...appraisals]) };
+  }
+  function mercantileAppraisalInput(form, actor, clock) {
+    const { markets, expertises } = mercantileSources(actor, campaignKey4(clock)), fields2 = form.elements;
+    const market = markets.find((row) => row.id === fields2.marketId.value);
+    const expertise = expertises.find((row) => row.id === fields2.expertiseId.value);
+    if (!market || fields2.expertiseId.value && !expertise) throw Error("Vyberte aktu\xE1ln\xED evidovan\xFD trh a p\u0159\xEDpadn\u011B odbornost t\xE9to postavy.");
+    const generalML = skillActorMastery(actor, "Mercantilism").ml;
+    return {
+      marketId: market.id,
+      expertiseId: expertise?.id ?? null,
+      generalML,
+      distance: fields2.distance.value,
+      modifier: skillAutoFor(actor, "Mercantilism").modifier,
+      market: market.calendarMercantileMarket,
+      expertise: expertise?.calendarMercantileExpertise
+    };
+  }
+  function refreshMercantileAppraisal(form) {
+    if (!form || form.dataset.projectReadOnly === "yes") return;
+    const value2 = form.elements.estimateD, goods = form.elements.task.value === "goods";
+    value2.disabled = !goods;
+    value2.closest("label").hidden = !goods;
+    value2.closest("label").style.display = goods ? "" : "none";
+    const preview = form.querySelector("[data-mercantile-preview]"), submit = form.querySelector('button[type="submit"]');
+    try {
+      const c = mercantileAppraisalContext(mercantileAppraisalInput(form, character(selected), data.campaignClock));
+      preview.textContent = `ML ${c.testedML} \xB7 kultura ${c.culturePenalty} ML \xB7 upraven\xE9 ML ${c.adjustedML}` + (c.eml === null ? ". Hod nen\xED mo\u017En\xFD." : ` \xB7 EML ${c.eml}.`);
+      submit.disabled = c.eml === null;
+    } catch (error) {
+      preview.textContent = error.message;
+      submit.disabled = true;
+    }
+  }
+  document.addEventListener("change", (event) => {
+    const form = event.target.form;
+    if (form?.matches('[data-mercantile="appraisal"]')) refreshMercantileAppraisal(form);
+  });
+  document.addEventListener("click", (event) => {
+    const button2 = event.target.closest?.("[data-mercantile-die],[data-mercantile-route]");
+    if (!button2 || button2.disabled || button2.form?.dataset.projectReadOnly === "yes") return;
+    if (button2.hasAttribute("data-mercantile-die")) {
+      button2.form.elements.d100.value = String(secureAutoDie(100));
+      return;
+    }
+    if (button2.dataset.mercantileRoute === "library") {
+      libraryRecipientId = selected;
+      view = "library";
+      libraryTab = "other";
+      libraryPage = 0;
+      query = "";
+    } else {
+      view = "sheet";
+      activeSheetSection = "inventory";
+    }
+    render();
+  });
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!form.matches?.("[data-mercantile]")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const actor = character(selected), clock = data.campaignClock, fields2 = form.elements;
+    try {
+      if (!clock || !actor || !calendarMemberIds(clock, [actor]).length || form.dataset.projectReadOnly === "yes")
+        throw Error("Obchodn\xED z\xE1znam vy\u017Eaduje postavu v otev\u0159en\xE9 kampani.");
+      let key7, title2, body2, evidence3;
+      if (form.dataset.mercantile === "market") {
+        if (!fields2.confirmed.checked) throw Error("GM mus\xED potvrdit \xFAdaje o trhu.");
+        evidence3 = mercantileMarket(fields2.name.value, fields2.mkt.value === "" ? null : fields2.mkt.valueAsNumber);
+        key7 = "calendarMercantileMarket";
+        title2 = "Trh \xB7 " + evidence3.name;
+        body2 = evidence3.mkt === null ? "MKT neuvedeno" : "MKT " + evidence3.mkt;
+      } else if (form.dataset.mercantile === "expertise") {
+        if (!fields2.confirmed.checked) throw Error("GM mus\xED potvrdit ML odbornosti.");
+        skillActorMastery(actor, "Mercantilism");
+        const sb = calculateSheetSkills(actor).find((row) => row.name === "Mercantilism")?.sb;
+        evidence3 = mercantileExpertise(fields2.name.value, fields2.expertiseML.valueAsNumber, Number.isSafeInteger(sb) && sb > 0 ? sb : null);
+        key7 = "calendarMercantileExpertise";
+        title2 = "Odbornost \xB7 " + evidence3.name;
+        body2 = "Mercantilism ML " + evidence3.expertiseML;
+      } else {
+        if (combatActorLocked93725(actor.id) || !episodeActorCanAct(persistentStateOf(actor)))
+          throw Error("Postava te\u010F nem\u016F\u017Ee obchodn\xED \xFAkol prov\xE9st.");
+        const input = mercantileAppraisalInput(form, actor, clock);
+        evidence3 = mercantileAppraisal({
+          ...input,
+          task: fields2.task.value,
+          subject: fields2.subject.value,
+          d100: fields2.d100.valueAsNumber,
+          estimateD: fields2.estimateD.disabled || fields2.estimateD.value === "" ? null : fields2.estimateD.valueAsNumber,
+          note: fields2.note.value
+        });
+        key7 = "calendarMercantileAppraisal";
+        title2 = mercantileTasks[evidence3.task] + " \xB7 " + evidence3.subject;
+        body2 = `${input.market.name} \xB7 ${evidence3.level} \xB7 SV ${evidence3.sv} \xB7 d100 ${evidence3.d100} proti EML ${evidence3.eml}` + (evidence3.estimateD === null ? "" : " \xB7 odhad GM " + evidence3.estimateD + " d") + (evidence3.note ? " \xB7 " + evidence3.note : "");
+      }
+      mutate(() => data.journal.push({
+        id: uuid(),
+        createdAt: stamp3(),
+        characterId: actor.id,
+        calendarCampaignId: campaignKey4(clock),
+        campaignMinute: clock.minute,
+        title: title2,
+        body: body2,
+        [key7]: evidence3
+      }));
+    } catch (error) {
+      form.querySelector("output").textContent = error.message;
+    }
+  }, true);
   var lockPickKitId = "hmk:gear:hmk-p120-016";
   function lockPickingInventory(actor, cid) {
     const products = new Map(data.journal.filter((row) => row.calendarCampaignId === cid && row.calendarProjectProduct?.complexity).map((row) => [row.calendarProjectProduct.inventoryId, row.calendarProjectProduct.complexity]));
@@ -116111,6 +116413,11 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     const jump = (kind2, label4) => `<button type="button" class="secondary" data-character-project-open="${kind2}">${label4}</button>`;
     const available2 = [], progress = [], procedures = [];
     const agenda = active3 ? campaignCalendarAgenda3(clock, data.characters, data.journal, data.inventory) : { all: [] };
+    if (section2?.id === "work:Mercantilism") {
+      const trade = mercantilePanel(actor, clock);
+      procedures.push(...trade.procedures);
+      if (active3) progress.push(trade.progress);
+    }
     if (section2?.id === "work:Timbercraft") {
       const timber = timbercraftPanel(actor, clock);
       procedures.push(...timber.procedures.map((procedure) => ({
@@ -122841,6 +123148,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     scheduleStableAutoMigration93861();
     decorateTimeEpisodeExclusiveLock(app2);
     refreshLockPicking(app2.querySelector("[data-lock-picking]"));
+    refreshMercantileAppraisal(app2.querySelector('[data-mercantile="appraisal"]'));
     for (const form of app2.querySelectorAll('[data-field-craft="forecast"]')) refreshFieldForecast(form);
     for (const form of app2.querySelectorAll('[data-field-craft="farm"]')) refreshAgricultureForm(form);
     for (const form of app2.querySelectorAll('[data-field-craft="batch"],[data-field-craft="sale"]')) refreshPerfumeryForm(form);

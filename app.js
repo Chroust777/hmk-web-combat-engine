@@ -88,6 +88,7 @@ import {WILD_FRESH_CARRY_93912,wildFreshState93912,wildSpoilage93912,wildSaltSta
 import {animalTrainingCandidate,resolveAnimalTraining} from './src/integration/hmk-animal-training-548.js';
 import {ENGINEERING_DESIGN_DAYS,engineeringDesignCandidate,resolveEngineeringDesign,engineeringDesignWorkMinutes,engineeringSecondarySkill} from './src/integration/hmk-engineering-design-548.js?v=94.046';
 import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,isUnusableBrewingSV,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.224';
+import {MERCANTILE_EXPERTISES,MERCANTILE_DISTANCES,mercantileMarket,mercantileExpertise,mercantileAppraisalContext,mercantileAppraisal,validateMercantileJournal,assertMercantileAppendOnly} from './src/integration/hmk-mercantilism.js?v=94.330';
 import {lockPickingStatus,resolveLockPickingRoll,resolveLockPicking,validateLockPickingJournal,assertLockPickingAppendOnly} from './src/integration/hmk-lock-picking.js?v=94.329';
 import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,projectProductSpecification,projectProductReceipt,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.328';
 import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.275';
@@ -439,7 +440,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.329';
+const APP_VERSION='94.330';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -761,6 +762,7 @@ function validate(d){
  validateEnergyRiteJournal(rawJournal);validateIvashuJournal(rawJournal);validateEnergyWieldingJournal(rawJournal);validateViewJournal(rawJournal);validateMediumJournal(rawJournal);validateMediumShadeJournal(rawJournal);validateMediumConflictJournal(rawJournal);
  validateTimberWork(rawJournal);
  validateLockPickingJournal(rawJournal);
+ validateMercantileJournal(rawJournal);
  validateCookeryMeals(rawJournal);
  validateTravelWind(rawJournal);
  validateDalmorvrinRepairLinks(rawJournal);
@@ -1286,7 +1288,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
    if(data.campaignClock.minute>previous.campaignClock.minute)requireExtendedAlchemyTime({actors:data.characters,
     clock:data.campaignClock,journal:data.journal,campaignId:campaignKey(data.campaignClock),afterMinute:data.campaignClock.minute});
   }
-  validateChestTransferJournal(data.journal);validateTrekLinkedEvidence(data.journal);assertCashLedgerAppendOnly(previous,data);assertLivestockAppendOnly(previous,data);assertStableHubAppendOnly(previous,data);assertAnimalTrainingCalendarAppendOnly590(previous,data);assertTrainingInterruptionAppendOnly93902(previous.journal,data.journal);assertAnimalTrainingWorkAppendOnly93914(previous.journal,data.journal);assertLockPickingAppendOnly(previous.journal,data.journal);assertSkillTimedAppendOnly591(previous,data);assertFaerieAppendOnly(previous.journal,data.journal);assertConstructionAppendOnly(previous.journal,data.journal);assertCookeryAppendOnly(previous.journal,data.journal);assertShipwrightAppendOnly(previous.journal,data.journal);assertScriptCopiesAppendOnly(previous.journal,data.journal);assertReadingAppendOnly(previous.journal,data.journal);assertBestiaryAppendOnly(previous,data);assertAnimalTraumaAppendOnly567(previous.journal,data.journal);// Temporary Bestiary participants never impose calendar healing obligations;
+  validateChestTransferJournal(data.journal);validateTrekLinkedEvidence(data.journal);assertCashLedgerAppendOnly(previous,data);assertLivestockAppendOnly(previous,data);assertStableHubAppendOnly(previous,data);assertAnimalTrainingCalendarAppendOnly590(previous,data);assertTrainingInterruptionAppendOnly93902(previous.journal,data.journal);assertAnimalTrainingWorkAppendOnly93914(previous.journal,data.journal);assertLockPickingAppendOnly(previous.journal,data.journal);assertMercantileAppendOnly(previous.journal,data.journal);assertSkillTimedAppendOnly591(previous,data);assertFaerieAppendOnly(previous.journal,data.journal);assertConstructionAppendOnly(previous.journal,data.journal);assertCookeryAppendOnly(previous.journal,data.journal);assertShipwrightAppendOnly(previous.journal,data.journal);assertScriptCopiesAppendOnly(previous.journal,data.journal);assertReadingAppendOnly(previous.journal,data.journal);assertBestiaryAppendOnly(previous,data);assertAnimalTraumaAppendOnly567(previous.journal,data.journal);// Temporary Bestiary participants never impose calendar healing obligations;
   // permanent PC/NPC health deadlines remain enforced by the original agenda.assertCreationHistoryAppendOnly(previous,data);assertSkillProofAppendOnly(previous,data);assertCampaignActorTimeIsolation(previous,data);assertCampaignPortfolioAppendOnly(previous,data);assertCalendarEvidenceAppendOnly(previous,data);assertLegacyMutationDoesNotChangeCombat(previous,data,{sequence:combatInitiativeSequence,participantIds:combatInitiativeSequence?.order??[]});
   assertGlobalActionLedgerAppendOnly(previous,data);assertChroniclePresentationAppendOnly93889(previous,data);
   assertAlchemyHealingRecoveryAppendOnly(previous.journal,data.journal);
@@ -9378,7 +9380,7 @@ function characterProjectDisciplines(actor){
   const specialty=specialties.get(definition.id);
   return {id:definition.id,label:definition.label,specialty:specialty??{...definition,details:[]}};
  });
- for(const name of ['Timbercraft',...fieldDisciplines])sections.push({id:'work:'+name,label:name,projects:[]});
+ for(const name of ['Timbercraft','Mercantilism',...fieldDisciplines])sections.push({id:'work:'+name,label:name,projects:[]});
  const bySkill=new Map();
  for(const [kind,label] of TIMED_PROJECT_CHOICES){
   const skill=TIMED_SKILL_NAMES_600[kind]||PROJECT_DISCIPLINES[kind];
@@ -10649,6 +10651,141 @@ document.addEventListener('submit',event=>{
  }catch(error){uiAlert(error.message);}
 },true);
 
+const mercantileTasks={goods:'Ocenění zboží',market:'Znalost trhu',route:'Znalost obchodní trasy'};
+function mercantileSources(actor,cid){
+ const markets=new Map(),expertises=new Map(),appraisals=[];
+ for(const row of data.journal){
+  if(row.calendarCampaignId!==cid)continue;
+  const market=row.calendarMercantileMarket;
+  if(market)markets.set(market.marketKey,row);
+  if(row.characterId!==actor.id)continue;
+  const expertise=row.calendarMercantileExpertise;
+  if(expertise)expertises.set(expertise.expertiseKey,row);
+  if(row.calendarMercantileAppraisal)appraisals.push(row);
+ }
+ return {markets:[...markets.values()],expertises:[...expertises.values()],appraisals};
+}
+function mercantilePanel(actor,clock){
+ const cid=campaignKey(clock),{markets,expertises,appraisals}=mercantileSources(actor,cid);
+ const option=(value,label)=>`<option value="${esc(value)}">${esc(label)}</option>`;
+ const marketOptions=markets.map(row=>{
+  const m=row.calendarMercantileMarket;
+  return option(row.id,`${m.name} · ${m.mkt===null?'MKT neuvedeno':'MKT '+m.mkt}`);
+ }).join('');
+ const appraisal=`<form data-mercantile="appraisal" class="hsk-form-grid">
+  <label>Trh<select name="marketId" required>${option('','Vyberte evidovaný trh')}${marketOptions}</select></label>
+  <label>Úkol<select name="task">${Object.entries(mercantileTasks).map(([id,label])=>option(id,label)).join('')}</select></label>
+  <label>Předmět dotazu<input name="subject" maxlength="140" required></label>
+  <label>Vztah k domácí kultuře<select name="distance" required>${option('','Určete vztah k domácí říši')}${Object.entries(MERCANTILE_DISTANCES)
+   .map(([id,row])=>option(id,row.label+(row.penalty?' · '+row.penalty+' ML':''))).join('')}</select></label>
+  <label>Použité ML<select name="expertiseId">${option('','Obecný Mercantilism')}${expertises.map(row=>{
+   const e=row.calendarMercantileExpertise;
+   return option(row.id,e.name+' · ML '+e.expertiseML);
+  }).join('')}</select></label>
+  <p data-mercantile-preview aria-live="polite"></p>
+  <label>Mercantilism d100<input name="d100" type="number" min="1" max="100" step="1" required></label>
+  <button type="button" class="secondary" data-mercantile-die>⚄ Vygenerovat d100</button>
+  <label>Odhad ceny celkem (d, volitelný údaj GM)<input name="estimateD" type="number" min="0" max="1000000000" step="any"></label>
+  <label>Doložené zjištění nebo poznámka GM<textarea name="note" maxlength="300"></textarea></label>
+  <button type="submit">Zapsat výsledek Mercantilism</button><output role="status"></output>
+ </form>`;
+ const market=`<form data-mercantile="market" class="hsk-form-grid"><label>Název trhu<input name="name" maxlength="100" required></label>
+  <label>MKT 1–9 (pokud je známa)<input name="mkt" type="number" min="1" max="9" step="1"></label>
+  <label><input name="confirmed" type="checkbox" required> GM potvrzuje údaje o trhu.</label>
+  <button type="submit">Zapsat trh</button><output role="status"></output></form>`;
+ const expertise=`<form data-mercantile="expertise" class="hsk-form-grid">
+  <label>Odbornost<input name="name" list="mercantile-expertises" maxlength="60" required></label>
+  <datalist id="mercantile-expertises">${MERCANTILE_EXPERTISES.map(name=>option(name,name)).join('')}</datalist>
+  <label>Doložené ML odbornosti<input name="expertiseML" type="number" min="1" max="1000" step="1" required></label>
+  <label><input name="confirmed" type="checkbox" required> GM potvrzuje dříve získanou odbornost a její ML.</label>
+  <button type="submit">Zapsat odbornost</button><output role="status"></output></form>`;
+ const trade=`<div class="actions"><button type="button" data-mercantile-route="library">Otevřít katalog pro nákup</button>
+  <button type="button" data-mercantile-route="inventory">Otevřít inventář pro prodej</button></div>`;
+ const log=rows=>rows.slice().reverse().map(row=>`<article class="hc-event"><strong>${esc(row.title)}</strong>
+  <p>${esc(displayCampaignMinute(row.campaignMinute))} · ${esc(row.body)}</p></article>`).join('');
+ return {procedures:[
+  {id:'trade-appraisal',label:'Ocenění zboží a znalost trhů (HMK str. 80)',requirements:[projectSkill('Mercantilism')],
+   html:marketOptions?appraisal:'<p>Nejprve zapište trh v postupu Evidence trhu.</p><button disabled>Zapsat výsledek Mercantilism</button>'},
+  {id:'trade-market',label:'Evidence trhu (HMK str. 33 a 80)',html:market},
+  {id:'trade-expertise',label:'Doložená odbornost (HMK str. 80 a 92)',requirements:[projectSkill('Mercantilism')],html:expertise},
+  {id:'trade-settle',label:'Nákup a prodej',html:'<p>Odhad slouží jako podklad pro jednání. Prodej zapište za skutečně sjednanou cenu.</p>'+trade}
+ ],progress:log([...markets,...expertises,...appraisals])};
+}
+function mercantileAppraisalInput(form,actor,clock){
+ const {markets,expertises}=mercantileSources(actor,campaignKey(clock)),fields=form.elements;
+ const market=markets.find(row=>row.id===fields.marketId.value);
+ const expertise=expertises.find(row=>row.id===fields.expertiseId.value);
+ if(!market||(fields.expertiseId.value&&!expertise))throw Error('Vyberte aktuální evidovaný trh a případně odbornost této postavy.');
+ const generalML=skillActorMastery(actor,'Mercantilism').ml;
+ return {marketId:market.id,expertiseId:expertise?.id??null,generalML,
+  distance:fields.distance.value,modifier:skillAutoFor(actor,'Mercantilism').modifier,
+  market:market.calendarMercantileMarket,expertise:expertise?.calendarMercantileExpertise};
+}
+function refreshMercantileAppraisal(form){
+ if(!form||form.dataset.projectReadOnly==='yes')return;
+ const value=form.elements.estimateD, goods=form.elements.task.value==='goods';
+ value.disabled=!goods;
+ value.closest('label').hidden=!goods;
+ value.closest('label').style.display=goods?'':'none';
+ const preview=form.querySelector('[data-mercantile-preview]'),submit=form.querySelector('button[type="submit"]');
+ try{
+  const c=mercantileAppraisalContext(mercantileAppraisalInput(form,character(selected),data.campaignClock));
+  preview.textContent=`ML ${c.testedML} · kultura ${c.culturePenalty} ML · upravené ML ${c.adjustedML}`+
+   (c.eml===null?'. Hod není možný.':` · EML ${c.eml}.`);
+  submit.disabled=c.eml===null;
+ }catch(error){preview.textContent=error.message;submit.disabled=true;}
+}
+document.addEventListener('change',event=>{
+ const form=event.target.form;
+ if(form?.matches('[data-mercantile="appraisal"]'))refreshMercantileAppraisal(form);
+});
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-mercantile-die],[data-mercantile-route]');
+ if(!button||button.disabled||button.form?.dataset.projectReadOnly==='yes')return;
+ if(button.hasAttribute('data-mercantile-die')){
+  button.form.elements.d100.value=String(secureAutoDie(100));
+  return;
+ }
+ if(button.dataset.mercantileRoute==='library'){
+  libraryRecipientId=selected;view='library';libraryTab='other';libraryPage=0;query='';
+ }else{view='sheet';activeSheetSection='inventory';}
+ render();
+});
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form.matches?.('[data-mercantile]'))return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const actor=character(selected),clock=data.campaignClock,fields=form.elements;
+ try{
+  if(!clock||!actor||!calendarMemberIds(clock,[actor]).length||form.dataset.projectReadOnly==='yes')
+   throw Error('Obchodní záznam vyžaduje postavu v otevřené kampani.');
+  let key,title,body,evidence;
+  if(form.dataset.mercantile==='market'){
+   if(!fields.confirmed.checked)throw Error('GM musí potvrdit údaje o trhu.');
+   evidence=mercantileMarket(fields.name.value,fields.mkt.value===''?null:fields.mkt.valueAsNumber);
+   key='calendarMercantileMarket';title='Trh · '+evidence.name;body=evidence.mkt===null?'MKT neuvedeno':'MKT '+evidence.mkt;
+  }else if(form.dataset.mercantile==='expertise'){
+   if(!fields.confirmed.checked)throw Error('GM musí potvrdit ML odbornosti.');
+   skillActorMastery(actor,'Mercantilism');
+   const sb=calculateSheetSkills(actor).find(row=>row.name==='Mercantilism')?.sb;
+   evidence=mercantileExpertise(fields.name.value,fields.expertiseML.valueAsNumber,Number.isSafeInteger(sb)&&sb>0?sb:null);
+   key='calendarMercantileExpertise';title='Odbornost · '+evidence.name;body='Mercantilism ML '+evidence.expertiseML;
+  }else{
+   if(combatActorLocked93725(actor.id)||!episodeActorCanAct(persistentStateOf(actor)))
+    throw Error('Postava teď nemůže obchodní úkol provést.');
+   const input=mercantileAppraisalInput(form,actor,clock);
+   evidence=mercantileAppraisal({...input,task:fields.task.value,subject:fields.subject.value,
+    d100:fields.d100.valueAsNumber,estimateD:fields.estimateD.disabled||fields.estimateD.value===''?null:fields.estimateD.valueAsNumber,note:fields.note.value});
+   key='calendarMercantileAppraisal';title=mercantileTasks[evidence.task]+' · '+evidence.subject;
+   body=`${input.market.name} · ${evidence.level} · SV ${evidence.sv} · d100 ${evidence.d100} proti EML ${evidence.eml}`+
+    (evidence.estimateD===null?'':' · odhad GM '+evidence.estimateD+' d')+(evidence.note?' · '+evidence.note:'');
+  }
+  mutate(()=>data.journal.push({id:uuid(),createdAt:stamp(),characterId:actor.id,calendarCampaignId:campaignKey(clock),
+   campaignMinute:clock.minute,title,body,[key]:evidence}));
+ }catch(error){form.querySelector('output').textContent=error.message;}
+},true);
+
 const lockPickKitId='hmk:gear:hmk-p120-016';
 function lockPickingInventory(actor,cid){
  const products=new Map(data.journal.filter(row=>row.calendarCampaignId===cid&&row.calendarProjectProduct?.complexity)
@@ -10779,6 +10916,11 @@ function characterProjectsChapter(actor){
  const jump=(kind,label)=>`<button type="button" class="secondary" data-character-project-open="${kind}">${label}</button>`;
  const available=[],progress=[],procedures=[];
  const agenda=active?campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory):{all:[]};
+ if(section?.id==='work:Mercantilism'){
+  const trade=mercantilePanel(actor,clock);
+  procedures.push(...trade.procedures);
+  if(active)progress.push(trade.progress);
+ }
  if(section?.id==='work:Timbercraft'){
   const timber=timbercraftPanel(actor,clock);
   procedures.push(...timber.procedures.map(procedure=>({...procedure,requirements:
@@ -16283,6 +16425,7 @@ function render(){
  scheduleStableAutoMigration93861();
  decorateTimeEpisodeExclusiveLock(app);
  refreshLockPicking(app.querySelector('[data-lock-picking]'));
+ refreshMercantileAppraisal(app.querySelector('[data-mercantile="appraisal"]'));
  for(const form of app.querySelectorAll('[data-field-craft="forecast"]'))refreshFieldForecast(form);
  for(const form of app.querySelectorAll('[data-field-craft="farm"]'))refreshAgricultureForm(form);
  for(const form of app.querySelectorAll('[data-field-craft="batch"],[data-field-craft="sale"]'))refreshPerfumeryForm(form);
