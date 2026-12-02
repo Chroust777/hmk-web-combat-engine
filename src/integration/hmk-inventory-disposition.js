@@ -32,6 +32,8 @@ export function recordInventoryDisposition(database,{kind,actorId,itemId,recipie
  const item=database.inventory.find(x=>x.id===itemId&&x.characterId===actorId);
  check(item&&item.snapshot,'Předmět už není v inventáři původního vlastníka');
  check(item.slot!=='chest','Předmět je uložen v Truhlici: nejprve jej doloženě vyzvedněte');
+ if(item.slot==='moored')check(item.snapshot.properties?.vessel?.campaignId===campaignId&&quantity===1&&item.quantity===1,
+  'Plavidlo lze předat či odepsat jen v jeho kampani jako celek.');
  check(!protectedItem(database,itemId),'Předmět je vázán na fyzické příděly či vodu; převod vyžaduje vypořádání zdravotního a zásobovacího účtu');
  check(positive(quantity)&&positive(item.quantity)&&quantity<=item.quantity,'Neplatný počet předávaných či ztracených kusů');
  if(kind==='transfer'){
@@ -54,7 +56,8 @@ export function recordInventoryDisposition(database,{kind,actorId,itemId,recipie
  if(whole){
   if(kind==='loss')next.inventory=next.inventory.filter(x=>x.id!==itemId);
   else{
-   target.characterId=recipientId;target.slot='carried';target.gearStowage='normal';
+   target.characterId=recipientId;
+   if(target.slot!=='moored'){target.slot='carried';target.gearStowage='normal';}
    if(target.snapshot.category==='armor'){
     target.layerOrder=null;target.layerSlot=null;target.bulkExceptionZones=[];
    }
@@ -95,7 +98,8 @@ export function validateInventoryDispositionJournal(journal=[]){
    (p.sourceSnapshot?.slot??'none')===p.originalSlot&&p.sourceSnapshot?.snapshot?.name===p.itemName&&
    (p.sourceSnapshot?.sourceItemId??null)===p.sourceCatalogId&&
    (p.sourceCatalogId===null||typeof p.sourceCatalogId==='string')&&
-   ['none','carried','worn','main_hand','off_hand'].includes(p.originalSlot)&&
+   ['none','carried','worn','main_hand','off_hand','moored'].includes(p.originalSlot)&&
+   (p.originalSlot!=='moored'||p.sourceSnapshot.snapshot.properties?.vessel?.campaignId===p.campaignId&&p.quantity===1&&!p.split)&&
    (!p.split||['none','carried'].includes(p.originalSlot))&&
    ((p.kind==='transfer'&&typeof p.recipientId==='string'&&p.recipientId&&p.recipientId!==p.actorId&&
      typeof p.resultItemId==='string'&&p.resultItemId&&

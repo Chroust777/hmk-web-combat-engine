@@ -20,7 +20,7 @@ export function applyInventoryBatch(db,{ownerId,itemIds,action,location='',reaso
  const originals=itemIds.map(id=>own(db,ownerId,id));
  check(originals.every(x=>x&&Number.isSafeInteger(x.quantity)&&x.quantity>0),'Výběr obsahuje chybějící předmět nebo neplatné množství.');
  check(!db.combatRuntime?.sequence?.active,'Hromadné přesuny během aktivního boje nejsou povoleny.');
- if(action==='store')check(originals.every(x=>x.slot!=='chest'),'Uložení dovoluje pouze předměty mimo truhlu.');
+ if(action==='store')check(originals.every(x=>!['chest','moored'].includes(x.slot)),'Uložení dovoluje pouze předměty mimo truhlu.');
  if(action==='retrieve')check(originals.every(x=>x.slot==='chest'),'Vyzvednutí dovoluje pouze předměty v truhle.');
  if(action==='loss'||action==='transfer')check(typeof reason==='string'&&reason.trim().length>=2,'Ztráta nebo předání vyžaduje skutečný důvod.');
  if(action==='transfer')check(typeof recipientId==='string'&&recipientId!==ownerId,'Vyberte jiného příjemce.');

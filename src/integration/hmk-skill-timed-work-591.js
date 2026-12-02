@@ -134,14 +134,39 @@ export function writingCompletionMinute(state,timeStars=0){
 }
 // A finished piece can be claimed once. Keeping the handoff receipt after
 // disposition lets old projects display their result without issuing it again.
+const AMMUNITION=Object.freeze({
+ lightArrows:['arrow','light'],heavyArrows:['arrow','heavy'],
+ lightQuarrels:['bolt','light'],heavyQuarrels:['bolt','heavy']
+});
 export function projectProductSpecification(start,quality,completion,allocation){
  const project=start?.calendarSkillProjectStart591;
  const link=quality?.calendarSkillProjectSV591;
  const roll=quality?.skillTestProof?.a??quality?.skillTestProof?.result;
  const sameJob=row=>row?.characterId===start?.characterId&&row?.calendarCampaignId===start?.calendarCampaignId;
  if(!project||link?.startId!==start.id||link.kind!==project.kind||!sameJob(quality)||
-  !Number.isSafeInteger(roll?.sv)||roll.sv<=0)return null;
+  !Number.isSafeInteger(roll?.sv))return null;
  const {kind,scope}=project;
+ const recipe=workshopCraftItem(kind,scope);
+ const done=completion?.calendarSkillFletching996,work=allocation?.calendarSkillFletchingAllocation996;
+ const finished=sameJob(completion)&&sameJob(allocation)&&done?.startId===start.id&&
+  done.allocationId===allocation.id&&work?.startId===start.id&&work.sourceId===quality.id;
+ if(recipe&&!recipe.article&&!recipe.complexity){
+  if(!finished||done.inventoryId)return null;
+  const outcome=work.outcome;
+  return {kind,scope,name:recipe.name,qualityId:quality.id,maturityId:null,completionId:completion.id,allocationId:allocation.id,
+   weightLb:null,pricePence:null,sv:roll.sv,level:roll.level,quality:outcome.flaw?'Vadný výrobek':outcome.applied?'Masterwork':'Základní výrobek',
+   workshop:{recipe,outcome,ammunition:AMMUNITION[scope]??null,quantity:recipe.projectiles?12:1}};
+ }
+ if(kind==='mineralogy'){
+  const mix=CRAFT_WORK_600.mineralogy[scope];
+  if(!mix)return null;
+  return {kind,name:mix.name,quantity:project.mineralogyQuantity??1,mineralMix:mix.mineralMix,
+   qualityId:quality.id,maturityId:null,weightLb:null,pricePence:null,sv:roll.sv,level:roll.level,quality:'TN '+roll.sv};
+ }
+ if(roll.sv<=0&&kind!=='milling')return null;
+ const physicalResult=kind==='milling'||kind==='breadBaking'||kind==='drawing';
+ if(physicalResult)return {kind,name:project.projectName,qualityId:quality.id,maturityId:null,weightLb:null,pricePence:null,
+  sv:roll.sv,level:roll.level,quality:kind==='milling'?'Skutečná výtěžnost ověřená GM':ceramicsQuality(roll.sv).quality};
  const printed=TIMED_CRAFT_ITEMS_599[kind]?.[scope];
  const craft=Object.hasOwn(CRAFT_WORK_600,kind)&&['hideworking','textilecraft','metalcraft'].includes(kind)?CRAFT_WORK_600[kind][scope]:null;
  const jewel=kind==='jewelcraft'?project.jewelcraft994:null;
@@ -167,12 +192,18 @@ export function projectProductSpecification(start,quality,completion,allocation)
   kind
  };
 }
-export function projectProductReceipt(start,specification,weightLb){
+export function projectProductReceipt(start,specification,weightLb,projectileHead=null){
+ const workshop=specification?.workshop;
+ assert(workshop?.ammunition?['bodkin','blunt','broad'].includes(projectileHead):projectileHead===null,
+  'Zvolte skutečný typ hrotu dokončených střel.');
  assert(specification&&Number.isFinite(weightLb)&&weightLb>0&&weightLb<=100000&&
   (specification.weightLb===null||weightLb===specification.weightLb),'Výrobek: chybí doložený výsledek nebo skutečná hmotnost.');
  return {startId:start.id,qualityId:specification.qualityId,maturityId:specification.maturityId,
   inventoryId:'project-product:'+start.id,weightLb,sv:specification.sv,level:specification.level,
-  ...(specification.completionId?{completionId:specification.completionId,allocationId:specification.allocationId,complexity:specification.complexity}:{})};
+  ...(specification.completionId?{completionId:specification.completionId,allocationId:specification.allocationId}:{}),
+  ...(specification.complexity?{complexity:specification.complexity}:{}),
+  ...(workshop?{...(workshop.ammunition?{projectileHead}:{}),quantity:workshop.quantity}:{}),
+  ...(specification.quantity?{quantity:specification.quantity}:{})};
 }
 export function validateSkillTimedWork591(data){
  const starts=new Map(),linked=new Set(),completed=new Set(),journal=data?.journal||[];
@@ -400,7 +431,7 @@ export function validateSkillTimedWork591(data){
   const specification=projectProductSpecification(start,quality,completion,allocation);
   assert(specification&&start.characterId===row.characterId&&start.calendarCampaignId===row.calendarCampaignId&&
    Number.isSafeInteger(row.campaignMinute)&&row.campaignMinute>=basis.campaignMinute&&positions.get(basis.id)<index&&
-   !products.has(start.id)&&JSON.stringify(receipt)===JSON.stringify(projectProductReceipt(start,specification,receipt.weightLb)),
+   !products.has(start.id)&&JSON.stringify(receipt)===JSON.stringify(projectProductReceipt(start,specification,receipt.weightLb,receipt.projectileHead??null)),
    'Výrobek: nesouhlasí dokončená zakázka, výsledek, vlastník nebo jedinečnost předání.');
   products.add(start.id);
  }

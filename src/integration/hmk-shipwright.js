@@ -65,12 +65,37 @@ export function resolveShipwrightFactors(plan,{timePct,costPct,reason}){
  return {timePct,costPct,reason:reason.trim(),workMinutes,costD,dueMinute};
 }
 
-export function validateShipwright(journal,characters){
- const starts=new Map(),rolls=new Map(),factors=new Map(),completed=new Set();
+export function shipwrightHandoff(start,completion,location){
+ ensure(start&&completion?.calendarShipwrightComplete?.startId===start.id&&
+  typeof location==='string'&&location.trim().length>0&&location.trim().length<=160,
+  'Předání vyžaduje dokončené plavidlo a skutečné kotviště.');
+ return {startId:start.id,completionId:completion.id,inventoryId:'shipwright:'+start.id,location:location.trim()};
+}
+export function shipwrightInventoryItem(start,roll,factors,handoff){
+ const plan=start.calendarShipwrightStart,vessel=SHIPWRIGHT_VESSELS[plan.vessel];
+ const {sv,level}=roll.calendarShipwrightRoll.result;
+ const costD=factors.calendarShipwrightFactors.result.costD;
+ return {id:handoff.inventoryId,characterId:start.characterId,quantity:1,slot:'moored',
+  snapshot:{id:handoff.inventoryId,name:start.title,category:'other',
+   description:`${vessel.name} · ${vessel.length} ft${plan.style?' · '+plan.style:''} · Shipwright SV ${sv} (${level}) · výrobní náklad ${costD} d`,
+   properties:{vessel:{type:plan.vessel,lengthFt:vessel.length,style:plan.style,sv,level,costD,
+    campaignId:start.calendarCampaignId,location:handoff.location}}}};
+}
+export function validateShipwright(journal,characters,inventory=[]){
+ const starts=new Map(),rolls=new Map(),factors=new Map(),completed=new Map(),handoffIds=new Set(),handedOff=new Map();
  for(const row of journal){
-  const start=row.calendarShipwrightStart,roll=row.calendarShipwrightRoll,terms=row.calendarShipwrightFactors,done=row.calendarShipwrightComplete;
-  if(!start&&!roll&&!terms&&!done)continue;
-  ensure([start,roll,terms,done].filter(Boolean).length===1&&int(row.campaignMinute,0)&&
+  const disposition=row.calendarInventoryDisposition;
+  if(disposition?.originalSlot==='moored'){
+   const item=handedOff.get(disposition.sourceItemId);
+   ensure(item&&item.characterId===disposition.actorId&&
+    item.snapshot.properties.vessel.campaignId===row.calendarCampaignId&&
+    same(item.snapshot,disposition.sourceSnapshot?.snapshot),'Předání nebo prodej musí navázat na skutečně evidované plavidlo.');
+   if(disposition.kind==='transfer')item.characterId=disposition.recipientId;
+   else handedOff.delete(disposition.sourceItemId);
+  }
+  const {calendarShipwrightStart:start,calendarShipwrightRoll:roll,calendarShipwrightFactors:terms,calendarShipwrightComplete:done,calendarShipwrightHandoff:handoff}=row;
+  if(!start&&!roll&&!terms&&!done&&!handoff)continue;
+  ensure([start,roll,terms,done,handoff].filter(Boolean).length===1&&int(row.campaignMinute,0)&&
    typeof row.calendarCampaignId==='string'&&row.calendarCampaignId&&characters.some(person=>person.id===row.characterId),
    'Neplatný doklad Shipwright.');
   if(start){
@@ -78,7 +103,7 @@ export function validateShipwright(journal,characters){
    starts.set(row.id,row);
    continue;
   }
-  const origin=starts.get((roll??terms??done).startId);
+  const origin=starts.get((roll??terms??done??handoff).startId);
   ensure(origin&&origin.characterId===row.characterId&&origin.calendarCampaignId===row.calendarCampaignId&&
    row.campaignMinute>=origin.campaignMinute,'Doklad musí odkazovat na vlastní projekt ve stejné kampani.');
   const plan=origin.calendarShipwrightStart,originalRoll=rolls.get(origin.id),originalFactors=factors.get(origin.id);
@@ -89,16 +114,30 @@ export function validateShipwright(journal,characters){
    ensure(originalRoll?.id===terms.rollId&&row.campaignMinute>=originalRoll.campaignMinute&&!originalFactors&&
     same(terms.result,resolveShipwrightFactors(plan,terms.result)),'Násobitele musí navázat na původní Shipwright Roll.');
    factors.set(origin.id,row);
-  }else{
+  }else if(done){
    ensure(originalFactors?.id===done.factorsId&&!completed.has(origin.id)&&
     row.campaignMinute>=Math.max(originalFactors.campaignMinute,originalFactors.calendarShipwrightFactors.result.dueMinute),
     'Dokončení plavidla vyžaduje uložené násobitele a dosažený termín.');
-   completed.add(origin.id);
+   completed.set(origin.id,row);
+  }else{
+   const completion=completed.get(origin.id);
+   ensure(completion&&row.campaignMinute>=completion.campaignMinute&&!handoffIds.has(handoff.inventoryId)&&
+    same(handoff,shipwrightHandoff(origin,completion,handoff.location)),
+    'Předání plavidla musí jedinečně navázat na dokončenou zakázku.');
+   handoffIds.add(handoff.inventoryId);
+   handedOff.set(handoff.inventoryId,shipwrightInventoryItem(origin,originalRoll,originalFactors,handoff));
   }
+ }
+ for(const item of inventory){
+  if(item.slot!=='moored'&&!item.snapshot?.properties?.vessel)continue;
+  const original=handedOff.get(item.id);
+  ensure(original&&item.slot==='moored'&&item.quantity===1&&item.characterId===original.characterId&&
+   same(item.snapshot,original.snapshot),
+   'Plavidlo v inventáři musí odpovídat doloženému předání.');
  }
 }
 export function assertShipwrightAppendOnly(previous,next){
  const current=new Map(next.map(row=>[row.id,row]));
- for(const row of previous)if(row.calendarShipwrightStart||row.calendarShipwrightRoll||row.calendarShipwrightFactors||row.calendarShipwrightComplete)
+ for(const row of previous)if(row.calendarShipwrightStart||row.calendarShipwrightRoll||row.calendarShipwrightFactors||row.calendarShipwrightComplete||row.calendarShipwrightHandoff)
   ensure(same(row,current.get(row.id)),'Potvrzený doklad Shipwright nelze změnit ani smazat.');
 }

@@ -10,6 +10,7 @@ export function applyInventoryItemEdit(doc,{ownerId,itemId,slot,quantity,current
  if(!doc||!Array.isArray(doc.inventory)||typeof ownerId!=='string'||!ownerId||typeof itemId!=='string'||!itemId)fail('Neplatný vlastník nebo předmět');
  const item=doc.inventory.find(x=>x.id===itemId&&x.characterId===ownerId);
  if(!item||!doc.characters?.some(x=>x.id===ownerId))fail('Předmět nepatří otevřené postavě');
+ if(item.slot==='moored')fail('Plavidlo spravujte v seznamu kotviště.');
  if((item.slot==='chest')!== (slot==='chest'))fail('Předměty se do Truhlice přesouvají pouze auditovanou akcí Truhlice');
  if(item.slot==='chest'&&quantity!==item.quantity)fail('Počet věcí v Truhlici lze změnit pouze vyzvednutím a novým doloženým uložením');
  if(!SLOTS.includes(slot)||(['main_hand','off_hand'].includes(slot)&&!isHandheldItem(item))||(slot==='worn'&&item.snapshot?.category!=='armor'))fail('Nepřípustný slot pro tento předmět');
@@ -57,6 +58,7 @@ export function transferInventoryItem(doc,{ownerId,itemId,recipientId}={}){
  if(!doc.characters.some(c=>c.id===ownerId)||!doc.characters.some(c=>c.id===recipientId))fail('Předání vyžaduje dvě existující postavy');
  const owned=doc.inventory.find(x=>x.id===itemId&&x.characterId===ownerId);
  if(!owned||!owned.snapshot)fail('Předmět nepatří předávající postavě');
+ if(owned.slot==='moored')fail('Předání plavidla vyžaduje potvrzenou inventární operaci.');
  if(owned.slot==='chest')fail('Předmět je v Truhlici: nejprve jej s potvrzeným přístupem vyzvedněte');
  const next=structuredClone(doc);
  const target=next.inventory.find(x=>x.id===itemId&&x.characterId===ownerId);

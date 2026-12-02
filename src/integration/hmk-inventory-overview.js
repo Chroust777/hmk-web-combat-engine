@@ -53,6 +53,10 @@ export function projectInventoryRows(inventory=[]){
    if(Number.isFinite(p.capacityLb))keyFields.push(`Kapacita ${p.capacityLb} lb`);
    if(typeof item.snapshot?.description==='string'&&item.snapshot.description&&!/^Tištěná položka vybavení HMK, str\. \d+; výběr do počáteční výbavy je orientační, nikoli povinný\.$/i.test(item.snapshot.description.trim()))keyFields.push(item.snapshot.description);
   }
+  if(Number.isFinite(p.draw))keyFields.push(`Draw ${p.draw}`);
+  if(Number.isFinite(p.pull))keyFields.push(`Pull ×${p.pull} · Draw +${p.drawBonusPct??0} %`);
+  if(Number.isFinite(p.workshopImpactModifier))keyFields.push(`Impact ${p.workshopImpactModifier>=0?'+':''}${p.workshopImpactModifier}`);
+  if(p.workshopWork&&(isWeapon||isShield))keyFields.push(item.snapshot.description);
   // This is the item's own catalogue value, not the body's combined ENC.
   const printedEnc=p.printedEncCode??p.encumbrance;
   const armourENC=isArmour&&item.slot==='worn'?
@@ -60,7 +64,7 @@ export function projectInventoryRows(inventory=[]){
    (p.faeriecraft==='metal-armour'?' − 5':''):'—';
   const protection=isArmour&&p.locationProtection&&typeof p.locationProtection==='object'?
    Object.entries(p.locationProtection).filter(([,v])=>v&&typeof v==='object').map(([loc,v])=>({loc,b:v.b,e:v.e,p:v.p,f:v.f})):[];
-  const kind=item.slot==='chest'?'chest':item.slot==='stable'?'stable':item.slot==='worn'||item.slot==='main_hand'||item.slot==='off_hand'?'equipped':'carried';
+  const kind=item.slot==='moored'?'moored':item.slot==='chest'?'chest':item.slot==='stable'?'stable':item.slot==='worn'||item.slot==='main_hand'||item.slot==='off_hand'?'equipped':'carried';
   return {item,qty,priceLabel:bandage?'24 d / 32 ks':price.label,totalPrice,weight:bandage&&qty?totalWeight/qty:weight,totalWeight,wq,keyFields,armourENC,protection,kind};
  });
 }

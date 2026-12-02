@@ -78,6 +78,7 @@ function activate(next,clock){
   }
   if(!bucket[c.id]){
    const fork=captureCampaignActor(c,next.inventory);
+   fork.inventory=fork.inventory.filter(item=>item.slot!=='moored');
    // The new branch inherits the possessions, but the original animal and
    // its loading receipts belong to the source campaign.
    for(const item of fork.inventory)if(item.slot==='stable'){

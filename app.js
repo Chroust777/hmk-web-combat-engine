@@ -14,7 +14,7 @@ import {installChat} from './src/ui/chat.js?v=94.106';
 import {gmNavigationMarkup,gmPageAttribute,isGameMasterActive} from './src/ui/gm-mode.js?v=94.152';
 import {atlasView,mountAtlasView,validateAtlasMarkers} from './src/ui/atlas-viewer.js?v=94.098';
 import {validateAtlasCartography} from './src/ui/atlas-cartography.js?v=94.098';
-import {SHIPWRIGHT_VESSELS,SHIPWRIGHT_REGIONS,shipwrightHomeStyle,shipwrightStylePenalty,shipwrightPlan,resolveShipwrightRoll,resolveShipwrightFactors,validateShipwright,assertShipwrightAppendOnly} from './src/integration/hmk-shipwright.js?v=94.328';
+import {SHIPWRIGHT_VESSELS,SHIPWRIGHT_REGIONS,shipwrightHomeStyle,shipwrightStylePenalty,shipwrightPlan,resolveShipwrightRoll,resolveShipwrightFactors,shipwrightHandoff,shipwrightInventoryItem,validateShipwright,assertShipwrightAppendOnly} from './src/integration/hmk-shipwright.js?v=94.332';
 import {cookeryNauseaTest,isPersuasionSkill,cookeryPersuasionContext,validateCookeryMeals,assertCookeryAppendOnly} from './src/integration/hmk-cookery-meal.js?v=94.223';
 import {CONSTRUCTION_STRUCTURES,formatConstructionWork,constructionPlan,constructionDesignModifier,resolveConstruction,validateConstruction,assertConstructionAppendOnly} from './src/integration/hmk-construction.js?v=94.007';
 import {armourWorkItem} from './src/integration/hmk-making-armour.js?v=94.012';
@@ -90,7 +90,7 @@ import {ENGINEERING_DESIGN_DAYS,engineeringDesignCandidate,resolveEngineeringDes
 import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,isUnusableBrewingSV,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.224';
 import {MERCANTILE_EXPERTISES,MERCANTILE_DISTANCES,mercantileMarket,mercantileExpertise,mercantileAppraisalContext,mercantileAppraisal,validateMercantileJournal,assertMercantileAppendOnly} from './src/integration/hmk-mercantilism.js?v=94.330';
 import {lockPickingStatus,resolveLockPickingRoll,resolveLockPicking,validateLockPickingJournal,assertLockPickingAppendOnly} from './src/integration/hmk-lock-picking.js?v=94.329';
-import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,projectProductSpecification,projectProductReceipt,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.328';
+import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,projectProductSpecification,projectProductReceipt,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.332';
 import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.275';
 import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.270';
 import {prepareSkillPhysicalInjury,resolveSkillPhysicalImpactArmour} from './src/integration/hmk-skill-physical-consequences.js?v=94.270';
@@ -440,7 +440,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.331';
+const APP_VERSION='94.332';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -461,11 +461,11 @@ const uiAlert=message=>globalThis.alert(userFacingDialogMessage(message));
 const uiConfirm=message=>globalThis.confirm(userFacingDialogMessage(message));
 const alert=uiAlert,confirm=uiConfirm;
 
-const SLOTS=[['none','Neseno (starší záznam)'],['main_hand','Hlavní ruka'],['off_hand','Vedlejší ruka'],['worn','Oblečeno'],['carried','Neseno'],['chest','Truhlice (doma / úschova)'],['stable','Naloženo na zvířeti']];
+const SLOTS=[['none','Neseno (starší záznam)'],['main_hand','Hlavní ruka'],['off_hand','Vedlejší ruka'],['worn','Oblečeno'],['carried','Neseno'],['chest','Truhlice (doma / úschova)'],['stable','Naloženo na zvířeti'],['moored','Kotviště']];
 const slotLabel=v=>!v||v==='none'?'Neseno':(SLOTS.find(s=>s[0]===v)||SLOTS[4])[1];
 const validSlotForCategory=(slot,cat)=>SLOTS.some(s=>s[0]===slot)&&(!(slot==='main_hand'||slot==='off_hand')||['weapon','shield','other'].includes(cat))&&(slot!=='worn'||cat==='armor');
 function handSlotAvailable(characterId,slot,exceptId=null){return !['main_hand','off_hand'].includes(slot)||!data.inventory.some(x=>x.characterId===characterId&&x.slot===slot&&x.id!==exceptId)}
-const slotSelect=(name,value)=>`<label>Umístění / slot<select name="${name}">${SLOTS.filter(([id])=>id!=='none'&&id!=='stable'&&(id!=='chest'||value==='chest')).map(([id,label])=>`<option value="${id}" ${value===id||id==='carried'&&value==='none'?'selected':''}>${label}</option>`).join('')}</select></label>`;
+const slotSelect=(name,value)=>`<label>Umístění / slot<select name="${name}">${SLOTS.filter(([id])=>id!=='none'&&id!=='stable'&&id!=='moored'&&(id!=='chest'||value==='chest')).map(([id,label])=>`<option value="${id}" ${value===id||id==='carried'&&value==='none'?'selected':''}>${label}</option>`).join('')}</select></label>`;
 let storageReadOnly=false;
 let storageBaseline=null; // exact decoded JSON last observed; prevents stale-tab overwrites
 let data=clean(),view='characters',selected=null,editItem=null,query='',category='weapon',notice='';
@@ -771,7 +771,7 @@ function validate(d){
  validateProjectCancellations(rawJournal,(start,journal)=>projectIsOpen(start,journal,{historicalCancellation:true}));
  const workJournal=operationalProjectJournal(rawJournal);
  const workData=workJournal===rawJournal?d:{...d,journal:workJournal};
- validateFaeriecraft(workJournal);validateSkillTimedWork591(workData);validateConstruction(workJournal,d.characters);validateShipwright(workJournal,d.characters);validateScriptCopies(workJournal);validateReadingJournal(workJournal);
+ validateFaeriecraft(workJournal);validateSkillTimedWork591(workData);validateConstruction(workJournal,d.characters);validateShipwright(workJournal,d.characters,d.inventory);validateScriptCopies(workJournal);validateReadingJournal(workJournal);
  validateTrainingInterruption93902(d?.journal||[]);validateAnimalTrainingCalendar590(workData);
  validateLogbookVisibility(d);validateLogbookVisibility(d,DELETED_SKILL_HISTORY);validateLogbookVisibility(d,'hiddenProjectEntries');validateChroniclePresentation93889(d);
  validateLivestockEvidence(d);
@@ -7113,6 +7113,7 @@ function shipwrightStatus(row,now,journal){
  const rolled=journal.find(x=>x.calendarShipwrightRoll?.startId===row.id)?.calendarShipwrightRoll.result;
  const terms=journal.find(x=>x.calendarShipwrightFactors?.startId===row.id)?.calendarShipwrightFactors.result;
  const done=journal.some(x=>x.calendarShipwrightComplete?.startId===row.id);
+ const handoff=journal.find(x=>x.calendarShipwrightHandoff?.startId===row.id)?.calendarShipwrightHandoff;
  const startId=`<input type="hidden" name="startId" value="${esc(row.id)}">`;
  return `<article class="hsk-critical-next"><h4>${esc(row.title)}</h4>
   <p>${esc(ship.name)}${plan.style?' · '+esc(plan.style):''} · ${plan.workerCount} dělníků · průměr Woodworking ML ${plan.woodworkingML} · Shipwright ML ${plan.masterML} → ${plan.testedML}.</p>
@@ -7129,7 +7130,11 @@ function shipwrightStatus(row,now,journal){
    </form>`:''}
   ${terms?`<p>Doba ${terms.timePct} % · ${esc(formatConstructionWork(terms.workMinutes))} · cena ${terms.costPct} % · ${constructionMoney(terms.costD)}.</p>
    <p>Termín ${esc(displayCampaignMinute(terms.dueMinute))} · ${esc(terms.reason)}.</p>`:''}
-  ${done?'<p>Stavba plavidla dokončena.</p>':terms?`<form data-shipwright-project="complete">${startId}
+  ${done?`<p>Stavba plavidla dokončena.</p>${handoff?`<p>Předáno do inventáře · ${esc(handoff.location)}.</p>`:
+   `<form data-shipwright-project="handoff">${startId}
+    <label>Kotviště<input name="location" required maxlength="160" placeholder="Např. přístaviště v Thay"></label>
+    <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje fyzické předání plavidla.</label>
+    <button type="submit">Předat plavidlo do inventáře</button><output role="status"></output></form>`}`:terms?`<form data-shipwright-project="complete">${startId}
     <button type="submit" ${now>=terms.dueMinute?'':'disabled'}>Potvrdit dokončení plavidla</button><output role="status"></output>
    </form>`:''}</article>`;
 }
@@ -7174,6 +7179,7 @@ document.addEventListener('submit',event=>{
   if(!actor||!clock)throw Error('Otevřete kampaň a vyberte loďařského mistra.');
   const f=form.elements,journal=projectJournal();
   const row={id:uuid(),characterId:actor.id,calendarCampaignId:cid,campaignMinute:clock.minute,createdAt:stamp()};
+  let inventoryItem;
   if(stage==='start'){
    const title=f.projectName.value.trim(),vessel=f.vessel.value,region=f.shipRegion.value,training=shipwrightHomeStyle(region);
    if(title.length<2||title.length>120)throw Error('Zadejte název plavidla.');
@@ -7202,10 +7208,21 @@ document.addEventListener('submit',event=>{
     if(!terms||clock.minute<terms.calendarShipwrightFactors.result.dueMinute)throw Error('Nejprve potvrďte násobitele a dosáhněte termínu.');
     row.calendarShipwrightComplete={startId,factorsId:terms.id};
     row.body='Stavba plavidla dokončena.';
+   }else if(stage==='handoff'){
+    if(!isGameMasterActive()||!f.confirmed.checked||!calendarMemberIds(clock,[actor]).length)
+     throw Error('GM musí potvrdit předání vlastníkovi v otevřené kampani.');
+    const completion=journal.find(r=>r.calendarShipwrightComplete?.startId===startId);
+    if(journal.some(r=>r.calendarShipwrightHandoff?.startId===startId))
+     throw Error('Plavidlo už bylo předáno.');
+    const handoff=shipwrightHandoff(source,completion,f.location.value);
+    inventoryItem=shipwrightInventoryItem(source,rolled,terms,handoff);
+    row.calendarShipwrightHandoff=handoff;
+    row.body='Předáno do inventáře · '+handoff.location+'.';
    }else throw Error('Neznámý krok Shipwright.');
   }
   if(!mutate(()=>{
    if(stage==='start')payProjectMaterial(row,Number(form.elements.projectMaterialCost.value));
+   if(inventoryItem)data.inventory.push(inventoryItem);
    data.journal.push(row);
   }))throw Error('Zápis loďařské zakázky se nepodařilo uložit.');
  }catch(error){out.textContent=error.message;}
@@ -8921,9 +8938,10 @@ function characterInventoryOverview(c,inv){
  const cold=coldInventoryChoices(data.inventory,c.id);
  const best=cold.automatic.reduce((best,x)=>!best||x.rule.av>best.rule.av?x:best,null);
  const coldSummary=`<p class="hc-inventory-cold-summary"><strong>Ochrana před chladem (HMK 149):</strong> ${best?esc(best.item.snapshot.name)+' · automatický bonus Cold AV +'+best.rule.av:'Bez doloženého skutečně oblečeného pláště.'} Zbroj přispívá ještě svým F-aspect Area AV. Další používané bedrolly, přikrývky, úkryt a oheň se ověřují v příslušném cestovním intervalu.</p>`;
- const sourceRows=projectInventoryRows(activeRationInventory().filter(item=>item.characterId===c.id));
+ const sourceRows=projectInventoryRows(activeRationInventory().filter(item=>item.characterId===c.id&&
+  (item.slot!=='moored'||data.campaignClock&&item.snapshot.properties.vessel.campaignId===campaignKey(data.campaignClock))));
  const rows=sourceRows,totals=inventoryTotals(sourceRows);
- const onPerson=inventoryTotals(sourceRows.filter(r=>!['chest','stable'].includes(r.kind)));
+ const onPerson=inventoryTotals(sourceRows.filter(r=>!['chest','stable','moored'].includes(r.kind)));
  const onAnimal=inventoryTotals(sourceRows.filter(r=>r.kind==='stable'));
  const stored=inventoryTotals(sourceRows.filter(r=>r.kind==='chest'));
  const load=resolveCombatantLoad({character:c,inventory:activeRationInventory()});
@@ -8985,7 +9003,7 @@ function characterInventoryOverview(c,inv){
   const unitLabel=r.qty!==null&&r.qty!==1?'Celková hmotnost':'Hmotnost';
   const rowCheckboxTitle=x.slot==='stable'?' title="Přesun naloženého předmětu se řeší ve stáji."':x._foragingCarryReceipt?' title="Skutečně nesená potrava z Foraging: spotřeba v Kalendáři / Zásobování, nelze upravit jako katalogový předmět."':x._campaignRationReceipt?' title="Doklad zásob lze hromadně odepsat / vyřadit, nikoli běžně přesouvat jako samostatný fyzický předmět"':'';
   const rowCheckboxDisabled=x.slot==='stable'||!!x._foragingCarryReceipt?' disabled':'';
-  const rowLocationLabel=x.slot==='stable'?(stableAnimal?.name||'Zvíře'):x.slot==='chest'?'Truhla':slotLabel(x.slot);
+  const rowLocationLabel=x.slot==='moored'?x.snapshot.properties.vessel.location:x.slot==='stable'?(stableAnimal?.name||'Zvíře'):x.slot==='chest'?'Truhla':slotLabel(x.slot);
   const repair=x.hmkEquipmentRepair;
   const legacyRepair=legacyEquipmentRepairCandidate(x);
   const legacyBadge=legacyRepair?
@@ -8997,7 +9015,7 @@ function characterInventoryOverview(c,inv){
   const signedCraft=n=>n>0?'+'+n:String(n);
   const craftBadge=armourWork?` · AQ ${signedCraft(x.aq??armourWork.aqDelta)} · AV ${signedCraft(armourWork.avDelta)}`:'';
   const rowKindLabel=`${libraryItemKind(x.snapshot||{})}${craftBadge}${visibleInventoryNote(x.condition)?' · '+visibleInventoryNote(x.condition):''}${x.slot==='chest'?' · '+(x.chestLocation||'Truhlice'):''}${x.slot==='stable'?(stableAnimal?` · ${stableAnimal.name} · ${stableAnimal.spec?.name||'zvíře'}`:' · na zvířeti'):''}${x.coldWorn?' · oblečený cestovní plášť (Cold AV +'+(coldCatalogRule(x.snapshot)?.av||0)+')':''}${x.gearStowage==='backpack'?' · v batohu':x.gearStowage==='awkward'?' · nepohodlně neseno':''}${['main_hand','off_hand'].includes(x.slot)&&x.snapshot?.category==='weapon'?' · '+(gripOf(x)==='two'?'obouručně':'jednoručně'):''}`;
-  return `<tr><th scope="row"><label class="inv-select-row"><input type="checkbox" class="inv-bulk-checkbox" data-inv-bulk-select${rowCheckboxTitle}${rowCheckboxDisabled} value="${esc(x.id)}" aria-label="Označit ${esc(x.snapshot?.name||'předmět')}"><span class="inv-item-name" title="${esc(libraryItemPurpose(x.snapshot||{}))}" data-hmk-help="${esc(libraryItemPurpose(x.snapshot||{}))}" tabindex="0">${esc(x.snapshot?.name||'Bezejmenný předmět')}</span></label>${esc(waterStatus)}${lotNote}${repairBadge}${legacyBadge}${potionInside?`<span class="inv-item-kind">Naplněna · ${esc(potionInside.herbType)} (${esc(potencyLabel(potionInside.potency))}); obsah bez doložené hmotnosti</span>`:''}${alchemyInside?`<span class="inv-item-kind">Alchemy · ${esc(alchemyStrength?.elixirName||'elixír')} · AS ${alchemyStrength?.currentAS??'?'}${alchemyStrength?.dispersed?' · obsah vyprázdněn':alchemyStrength?.expires?' · enchantment zanikl':''} · plná 0,5 lb</span>`:''}<span class="inv-item-kind">${esc(rowKindLabel)}</span></th><td title="${esc(slotLabel(x.slot))}">${esc(rowLocationLabel)}</td><td class="inv-number">${number(r.wq)}</td><td class="inv-number inv-price">${r.totalPrice!==null?`${r.totalPrice} d`:esc(r.priceLabel.replace(/\s*\/\s*ks\b/gi,'').replace(/\s*d\s*\/\s*12\s*ks\b/gi,' d za 12 kusů'))}</td><td class="inv-number" title="${esc(unitLabel)}">${r.totalWeight===null?'—':`${r.totalWeight.toFixed(1)} lb`}</td><td>${esc(r.armourENC)}</td><td class="inv-key-spec">${details}</td><td class="inv-cell-actions"><button type="button" class="secondary inv-edit-only" data-edit-inv="${esc(x.id)}" ${x._campaignRationReceipt||x._foragingCarryReceipt?'disabled title="Doložený zásobovací doklad lze měnit pouze původním postupem Kalendáře"':''}>Upravit</button></td></tr>`;
+  return `<tr><th scope="row"><label class="inv-select-row"><input type="checkbox" class="inv-bulk-checkbox" data-inv-bulk-select${rowCheckboxTitle}${rowCheckboxDisabled} value="${esc(x.id)}" aria-label="Označit ${esc(x.snapshot?.name||'předmět')}"><span class="inv-item-name" title="${esc(libraryItemPurpose(x.snapshot||{}))}" data-hmk-help="${esc(libraryItemPurpose(x.snapshot||{}))}" tabindex="0">${esc(x.snapshot?.name||'Bezejmenný předmět')}</span></label>${esc(waterStatus)}${lotNote}${repairBadge}${legacyBadge}${potionInside?`<span class="inv-item-kind">Naplněna · ${esc(potionInside.herbType)} (${esc(potencyLabel(potionInside.potency))}); obsah bez doložené hmotnosti</span>`:''}${alchemyInside?`<span class="inv-item-kind">Alchemy · ${esc(alchemyStrength?.elixirName||'elixír')} · AS ${alchemyStrength?.currentAS??'?'}${alchemyStrength?.dispersed?' · obsah vyprázdněn':alchemyStrength?.expires?' · enchantment zanikl':''} · plná 0,5 lb</span>`:''}<span class="inv-item-kind">${esc(rowKindLabel)}</span></th><td title="${esc(slotLabel(x.slot))}">${esc(rowLocationLabel)}</td><td class="inv-number">${number(r.wq)}</td><td class="inv-number inv-price">${r.totalPrice!==null?`${r.totalPrice} d`:esc(r.priceLabel.replace(/\s*\/\s*ks\b/gi,'').replace(/\s*d\s*\/\s*12\s*ks\b/gi,' d za 12 kusů'))}</td><td class="inv-number" title="${esc(unitLabel)}">${r.totalWeight===null?'—':`${r.totalWeight.toFixed(1)} lb`}</td><td>${esc(r.armourENC)}</td><td class="inv-key-spec">${details}</td><td class="inv-cell-actions"><button type="button" class="secondary inv-edit-only" data-edit-inv="${esc(x.id)}" ${x.slot==='moored'?'disabled':x._campaignRationReceipt||x._foragingCarryReceipt?'disabled title="Doložený zásobovací doklad lze měnit pouze původním postupem Kalendáře"':''}>Upravit</button></td></tr>`;
  };
  const animalButtonNoun=a=>{
   const name=String(a?.spec?.name||'').toLowerCase();
@@ -9019,6 +9037,7 @@ function characterInventoryOverview(c,inv){
  const carriedRows=rows.filter(r=>r.kind==='carried');
  const stableRows=rows.filter(r=>r.kind==='stable');
  const chestRows=rows.filter(r=>r.kind==='chest');
+ const mooredRows=rows.filter(r=>r.kind==='moored');
  const effectiveLabel=Number.isFinite(load.gearLoad?.effectiveLb)?`${load.gearLoad.effectiveLb.toFixed(1)} lb`:'neurčeno';
  const bulkLabel=load.bulkReady?number(load.meleeBulkPenalty):load.prohibitedOutfit?'zakázané vrstvy':'pořadí neurčeno';
  const stableAnimalsWithCargo=[...new Set(stableRows.map(r=>r.item?.stableAnimalId).filter(Boolean))].map(id=>animalById.get(id)).filter(Boolean);
@@ -9035,8 +9054,8 @@ function characterInventoryOverview(c,inv){
  const stableSummaryDetails=stableAnimalsWithCargo.map(a=>{const b=stableBurden(data,campaignKey(data.campaignClock),a);return `<span>${esc(a.name)} · ${esc(a.spec?.name||'zvíře')}: náklad ${b.cargoLb.toFixed(1)}${Number.isFinite(b.capacity)?` / ${b.capacity.toFixed(1)}`:''} lb${b.cargoOverflow?' · přetíženo':''} · ENC ${number(b.adjustedENC)} · Move ${Number.isFinite(a.spec?.move)&&Number.isFinite(b.adjustedENC)?Math.max(0,a.spec.move-b.adjustedENC):'—'}</span>`;}).join('');
  const chestSummary=`<div class="inv-group-totals inv-group-totals--chest"><strong>Truhlice samostatně · ${chestRows.reduce((n,r)=>n+(r.qty||0),0)} ks</strong><span>Hodnota: ${stored.knownValue} d${stored.unknownValue?' · část bez ceny':''}</span><span>Hmotnost: ${stored.knownWeightLb.toFixed(1)} lb${stored.unknownWeight?' · část bez hmotnosti':''}</span><span>Gear ENC: 0 · Armour ENC: 0 · Bulk: 0 (uložené, nikoliv nesené)</span></div>`;
  const stableSummary=stableRows.length?`${sum(stableRows,'Na zvířeti','stable')}${stableSummaryDetails?`<div class="inv-group-totals inv-group-totals--stable-detail">${stableSummaryDetails}</div>`:''}<p class="inv-stable-hint tiny muted">Náklad na zvíře vyžaduje skutečně nasazenou výstroj: typicky <strong>Pack harness</strong> nebo <strong>Saddle bags</strong>. Bez takové fyzicky doložené výstroje je kapacita nákladu 0 lb, i když jde o koně.</p>`:`${sum(stableRows,'Na zvířeti','stable')}<p class="inv-stable-hint tiny muted">Náklad na zvíře vyžaduje skutečně nasazenou výstroj: typicky <strong>Pack harness</strong> nebo <strong>Saddle bags</strong>. Bez takové fyzicky doložené výstroje je kapacita nákladu 0 lb, i když jde o koně.</p>`;
- const table=(list,title,kind)=>`<section class="inv-ledger-section${kind==='stable'?' inv-ledger-section--stable':''}${kind==='chest'?' inv-ledger-section--chest':''}" data-inv-bulk-section="${kind}"><h4>${title} · ${czCount(list.length,'záznam','záznamy','záznamů')}</h4>${list.length?`<div class="inv-table-scroll inv-15-rows" tabindex="0" aria-label="Tabulka inventáře, maximálně 15 viditelných řádků, posuvník"><table class="catalog-spec inv-ledger-table"><colgroup><col style="width:22%"><col style="width:15%"><col style="width:5%"><col style="width:8%"><col style="width:11%"><col style="width:6%"><col style="width:21%"><col style="width:12%"></colgroup><thead><tr><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Předmět</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Umístění</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">WQ</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Cena</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Hmotnost</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important" title="ENC zbroje">ENC</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Parametry</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Akce</th></tr></thead><tbody>${list.map(viewRow).join('')}</tbody></table></div>`:'<p class="muted">Žádné položky.</p>'}${kind==='chest'?chestSummary:kind==='stable'?stableSummary:sum(list,title,kind)}${list.length&&kind!=='stable'?`<div class="inv-bulk-toolbar" role="group" aria-label="Hromadné akce: ${title}"><label class="inv-select-all"><input type="checkbox" data-inv-select-all> Označit vše</label>${kind==='chest'?`<button type="button" data-inv-bulk-action="retrieve" class="secondary">Vyzvednout z truhly</button>`:`<button type="button" data-inv-bulk-action="store" class="secondary">Uložit do truhly</button>`}<button type="button" data-inv-bulk-action="transfer" class="secondary">Předat</button>${kind==='chest'?'':`<button type="button" data-inv-bulk-action="ration-transfer" class="secondary">Předat potraviny</button><button type="button" data-inv-bulk-action="ration-loss" class="secondary">Odpis potravin</button><button type="button" data-inv-bulk-action="partial" class="secondary">Odložit část zásob</button>${activeAnimals.length?`<button type="button" class="secondary" data-inv-bulk-action="stable-load">${esc(stableLoadButtonLabel)}</button>`:''}` }<button type="button" data-inv-bulk-action="loss" class="secondary">Ztráta / vyřadit</button><button type="button" data-inv-bulk-action="sale" class="secondary">Prodat označené</button><span class="inv-bulk-count" aria-live="polite">0 vybráno</span></div>`:''}</section>`;
- return `${renderCardGrid(cards,invHelp)}${coldSummary}${table(equippedRows,'Nasazené a držené předměty','equipped')}${table(carriedRows,'Nesené předměty','carried')}${liveSummary}${table(stableRows,'Na zvířeti','stable')}${table(chestRows,'Truhlice · věci ponechané doma / v úschově','chest')}<p class="tiny muted">Součty rozlišují věci fyzicky u postavy, naložené na zvířeti a uložené v Truhlici. Přesun na zvíře je dostupný jen u postavy, která zvíře vlastní, a jen mimo Initiative. Na zvíře nelze uložit více než povoluje skutečná výstroj a kapacita. Gear ENC a Effective Move postavy se vypočítávají jen z celé efektivní hmotnosti u postavy; náklad na zvířeti se promítá do ENC a Move příslušného zvířete. Při přesunu z Truhlice je nejprve nutné věci vyzvednout.</p>`;
+ const table=(list,title,kind)=>`<section class="inv-ledger-section${kind==='stable'?' inv-ledger-section--stable':''}${kind==='chest'?' inv-ledger-section--chest':''}" data-inv-bulk-section="${kind}"><h4>${title} · ${czCount(list.length,'záznam','záznamy','záznamů')}</h4>${list.length?`<div class="inv-table-scroll inv-15-rows" tabindex="0" aria-label="Tabulka inventáře, maximálně 15 viditelných řádků, posuvník"><table class="catalog-spec inv-ledger-table"><colgroup><col style="width:22%"><col style="width:15%"><col style="width:5%"><col style="width:8%"><col style="width:11%"><col style="width:6%"><col style="width:21%"><col style="width:12%"></colgroup><thead><tr><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Předmět</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Umístění</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">WQ</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Cena</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Hmotnost</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important" title="ENC zbroje">ENC</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Parametry</th><th style="white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important">Akce</th></tr></thead><tbody>${list.map(viewRow).join('')}</tbody></table></div>`:'<p class="muted">Žádné položky.</p>'}${kind==='moored'?'':kind==='chest'?chestSummary:kind==='stable'?stableSummary:sum(list,title,kind)}${list.length&&kind!=='stable'?`<div class="inv-bulk-toolbar" role="group" aria-label="Hromadné akce: ${title}"><label class="inv-select-all"><input type="checkbox" data-inv-select-all> Označit vše</label>${kind==='moored'?'':kind==='chest'?`<button type="button" data-inv-bulk-action="retrieve" class="secondary">Vyzvednout z truhly</button>`:`<button type="button" data-inv-bulk-action="store" class="secondary">Uložit do truhly</button>`}<button type="button" data-inv-bulk-action="transfer" class="secondary">Předat</button>${['moored','chest'].includes(kind)?'':`<button type="button" data-inv-bulk-action="ration-transfer" class="secondary">Předat potraviny</button><button type="button" data-inv-bulk-action="ration-loss" class="secondary">Odpis potravin</button><button type="button" data-inv-bulk-action="partial" class="secondary">Odložit část zásob</button>${activeAnimals.length?`<button type="button" class="secondary" data-inv-bulk-action="stable-load">${esc(stableLoadButtonLabel)}</button>`:''}` }<button type="button" data-inv-bulk-action="loss" class="secondary">Ztráta / vyřadit</button><button type="button" data-inv-bulk-action="sale" class="secondary">Prodat označené</button><span class="inv-bulk-count" aria-live="polite">0 vybráno</span></div>`:''}</section>`;
+ return `${renderCardGrid(cards,invHelp)}${coldSummary}${table(equippedRows,'Nasazené a držené předměty','equipped')}${table(carriedRows,'Nesené předměty','carried')}${liveSummary}${table(stableRows,'Na zvířeti','stable')}${table(chestRows,'Truhlice · věci ponechané doma / v úschově','chest')}${mooredRows.length?table(mooredRows,'Plavidla na kotvišti','moored'):''}<p class="tiny muted">Součty rozlišují věci fyzicky u postavy, naložené na zvířeti a uložené v Truhlici. Přesun na zvíře je dostupný jen u postavy, která zvíře vlastní, a jen mimo Initiative. Na zvíře nelze uložit více než povoluje skutečná výstroj a kapacita. Gear ENC a Effective Move postavy se vypočítávají jen z celé efektivní hmotnosti u postavy; náklad na zvířeti se promítá do ENC a Move příslušného zvířete. Při přesunu z Truhlice je nejprve nutné věci vyzvednout.</p>`;
 }
 // Repair work is entirely GM-managed in Inventory > Upravit (v93.779).
 // Historical repair counters are preserved in saved campaign data, but no
@@ -9524,10 +9543,92 @@ function jewelcraftResultSummary(jewel,sv){
  return jewel.material+' · '+jewel.ounces+' oz · '+jewel.days+' dní · základní materiál '+money(jewel.baseMaterialCostD)+
   ' · kameny '+money(jewel.gemValueD)+' · '+value;
 }
+// These printed rows are absent from the existing equipment catalog.
+const WORKSHOP_PRINTED_WEAPONS=Object.freeze({
+ 'weapon-net':{name:'Net',weightLb:4,heft:12,length:'2',baseRangeFt:10,envelop:true},
+ 'weapon-mang':{name:'Máng',weightLb:3,heft:11,length:'5',defenceModifier:-10,impactModifier:4},
+ 'weapon-mankar':{name:'Mankar',weightLb:2,heft:9,length:'3',defenceModifier:-5,impactModifier:3}
+});
+const WORKSHOP_SPANNERS=Object.freeze({
+ beltClaw:{weightLb:2,pricePence:10,reloadRounds:2},
+ crossbowLever:{weightLb:3,pricePence:25,reloadRounds:4},
+ crossbowWindlass:{weightLb:5,pricePence:60,reloadRounds:8}
+});
+function workshopProductCatalog(product,head){
+ const {scope,workshop}=product;
+ if(workshop.ammunition){
+  const [kind,shaft]=workshop.ammunition;
+  return findCatalogItem(`hmk:projectile:p108:${kind}:${shaft}:${head}`);
+ }
+ if(scope==='leadBullets')return findCatalogItem('hmk:projectile:p110:sling-lead-bullet');
+ if(scope==='handSling'||scope==='staffSling')
+  return findCatalogItem('hmk:missile:p110:'+ (scope==='handSling'?'hand':'staff')+'-sling');
+ if(workshop.recipe.meleeWeapon){
+  const printed=WORKSHOP_PRINTED_WEAPONS[scope];
+  if(printed){
+   const {name,impactModifier,...properties}=printed;
+   return {id:'workshop-reference:'+scope,name,category:'weapon',source:scope==='weapon-net'?'HMK 101':'HMK 106',
+    properties:{...properties,weaponClass:'simple',...(impactModifier===undefined?{}:{zoneDie:'d6',
+     verifiedModes:[{name:'Primary',impactDie:'d8',aspect:'e',zoneDie:'d6',length:properties.length,impactModifier}]})}};
+  }
+  const normalize=name=>name.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z]/g,'');
+  const name=normalize(workshop.recipe.name.split(' · ')[0]);
+  return BUILTIN_ITEMS.find(item=>['weapon','shield'].includes(item.category)&&normalize(item.name)===name);
+ }
+ return findCatalogItem(scope);
+}
+function workshopProductWeight(product,catalog){
+ const weight=WORKSHOP_SPANNERS[product.scope]?.weightLb??catalog?.properties.weightLb;
+ return Number.isFinite(weight)?weight*product.workshop.quantity:null;
+}
+function workshopProductSnapshot(product,catalog,receipt){
+ const {recipe,outcome,quantity}=product.workshop;
+ const snapshot=catalog?structuredClone(catalog):{id:receipt.inventoryId,name:product.name,category:'other',properties:{}};
+ const p=snapshot.properties;
+ snapshot.description=`${product.quality} · SV ${product.sv} (${product.level})`;
+ const cost=recipe.meleeWeapon||recipe.armour?outcome.salePriceD:(p.pricePence??p.pricePerDozenPence??WORKSHOP_SPANNERS[product.scope]?.pricePence);
+ p.weightLb=receipt.weightLb/quantity;
+ if(recipe.armour){
+  p.armourWork={aqDelta:outcome.aqDelta,avDelta:outcome.avDelta,material:recipe.material};
+  snapshot.description+=` · AQ ${outcome.aqDelta} · AV ${outcome.avDelta}`;
+ }else if(recipe.meleeWeapon){
+  p.quality=Math.max(0,outcome.finalWQ);
+  for(const mode of [...(p.verifiedModes??[]),...(p.alternateStrikeModes??[])])
+   if(Number.isFinite(mode.impactModifier)&&Number.isFinite(outcome.impactDelta))mode.impactModifier+=outcome.impactDelta;
+  if(outcome.faerieLongknife&&p.verifiedModes?.length){
+   p.verifiedModes[0].traits={...p.verifiedModes[0].traits,block:p.blockModifier??0,melee:5};
+   p.faeriecraft='longknife';
+  }
+ }else if(recipe.pull){
+  p.pull=outcome.pull;
+  p.drawBonusPct=outcome.drawBonusPct;
+  p.reloadRounds=WORKSHOP_SPANNERS[product.scope].reloadRounds;
+ }else if(recipe.projectiles){
+  p.workshopImpactModifier=outcome.impactDelta;
+ }else{
+  p.quality=Math.max(0,recipe.wq+outcome.qualityDelta);
+  p.baseRangeFt=Math.max(0,Number(p.baseRangeFt)+outcome.rangeDeltaFt);
+  if(outcome.halfDraw&&Number.isFinite(p.draw)){
+   p.draw/=2;
+   p.faeriecraft='hartbow';
+   snapshot.name='Hartbow · '+snapshot.name.replace(/Draw [0-9.]+/,'Draw '+p.draw);
+  }
+ }
+ if((!recipe.meleeWeapon&&!recipe.armour&&outcome.flaw)||!Number.isFinite(cost)){
+  delete p.pricePence;delete p.pricePerDozenPence;
+ }else if(recipe.projectiles)p.pricePerDozenPence=cost*outcome.valueMultiplier;
+ else p.pricePence=recipe.meleeWeapon||recipe.armour?cost:cost*outcome.valueMultiplier;
+ p.workshopWork={startId:receipt.startId,allocationId:receipt.allocationId,
+  kind:product.kind,scope:product.scope,...structuredClone(outcome)};
+ return snapshot;
+}
 function projectProductHandoffHTML(start,product){
- const measured=product.weightLb===null;
+ const workshop=product.workshop;
+ const measured=product.weightLb===null&&(!workshop||workshopProductWeight(product,workshopProductCatalog(product,'bodkin'))===null);
  return `<form data-project-product-handoff><input type="hidden" name="startId" value="${esc(start.id)}">
-  ${measured?`<label>Skutečná hmotnost ${product.kind==='brewing'?'várky v přepravní nádobě':'výrobku'} (lb)
+  ${workshop?.ammunition?`<label>Typ hrotu všech 12 střel<select name="projectileHead" required>
+   <option value="">Vyberte</option><option value="bodkin">Bodkin</option><option value="blunt">Blunt</option><option value="broad">Broad</option></select></label>`:''}
+  ${measured?`<label>Skutečná hmotnost ${product.kind==='brewing'?'várky v přepravní nádobě':workshop?.quantity===12?'celé sady 12 střel':product.quantity||['milling','breadBaking'].includes(product.kind)?'celé várky':'výrobku'} (lb)
    <input type="number" step="any" min="0.000001" max="100000" name="weightLb" required></label>`:''}
   <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje fyzické předání výrobku.</label>
   <button type="submit">Předat do inventáře</button><output role="status"></output></form>`;
@@ -9551,18 +9652,24 @@ document.addEventListener('submit',event=>{
    const allocation=journal.find(row=>row.id===completion?.calendarSkillFletching996?.allocationId);
    const product=projectProductSpecification(start,quality,completion,allocation);
    if(!product)throw Error('Nejprve doložte použitelný výsledek zakázky.');
-   const receipt=projectProductReceipt(start,product,product.weightLb??Number(fields.get('weightLb')));
+   const projectileHead=fields.get('projectileHead');
+   const catalog=product.workshop?workshopProductCatalog(product,projectileHead):null;
+   const measured=product.workshop?workshopProductWeight(product,catalog):product.weightLb;
+   const receipt=projectProductReceipt(start,product,measured??Number(fields.get('weightLb')),projectileHead);
    if(data.inventory.some(item=>item.id===receipt.inventoryId))throw Error('Výrobek už je v inventáři.');
    // A fired glass vial has the same physical format as the printed
    // vial and can enter the existing alchemy and herbal vial workflows.
    const vial=product.kind==='glassworking'&&start.calendarSkillProjectStart591.scope==='vial4oz'?
     findCatalogItem(PRINTED_VIAL):null;
-   const sourceItemId=vial?.id;
-   data.inventory.push({id:receipt.inventoryId,characterId:selected,slot:'carried',quantity:1,
+   const sourceItemId=vial?.id??(catalog&&!catalog.id.startsWith('workshop-reference:')?catalog.id:undefined);
+   const snapshot=product.workshop?workshopProductSnapshot(product,catalog,receipt):null;
+   data.inventory.push({id:receipt.inventoryId,characterId:selected,slot:'carried',quantity:receipt.quantity??1,
     ...(sourceItemId?{sourceItemId}:{}),
-    snapshot:{id:sourceItemId??receipt.inventoryId,name:product.name,category:vial?.category??'other',description:
+    ...(Number.isInteger(snapshot?.properties.quality)?{currentWQ:snapshot.properties.quality}:{}),
+    snapshot:snapshot??{id:sourceItemId??receipt.inventoryId,name:product.name,category:vial?.category??'other',description:
      `${product.quality} · SV ${product.sv} (${product.level}) · ${start.calendarSkillProjectStart591.projectName}`,
-     properties:{...vial?.properties,weightLb:receipt.weightLb,...(product.pricePence===null?{}:{pricePence:product.pricePence}),
+     properties:{...vial?.properties,weightLb:receipt.weightLb/(receipt.quantity??1),...(product.pricePence===null?{}:{pricePence:product.pricePence}),
+      ...(product.mineralMix?{mineralMix:product.mineralMix,useTN:product.sv,productionLevel:product.level}:{}),
       ...(product.complexity?{lockComplexity:product.complexity}:{})}}});
    data.journal.push({id:uuid(),createdAt:stamp(),characterId:selected,calendarCampaignId:cid,campaignMinute:now,
     title:'Výrobek · '+product.name,body:'Předáno do inventáře · SV '+product.sv+' · '+product.quality+'.',
@@ -9608,10 +9715,11 @@ function characterProjectRows(actor,kinds,agenda){
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
   const summary=roll?`Success Value ${roll.sv} · ${roll.level}${Number.isInteger(roll.roll)?` · d100 (${roll.roll})`:''}`:result?.body;
   const handoff=own.find(entry=>entry.calendarProjectProduct?.startId===row.id)?.calendarProjectProduct;
-  const lockAllocation=kind==='lockcraft'&&result?.calendarSkillFletching996?
+  const lockAllocation=result?.calendarSkillFletching996?
    journal.find(entry=>entry.id===result.calendarSkillFletching996.allocationId):null;
   const product=!open&&!cancelled&&!handoff?projectProductSpecification(row,linked,result,lockAllocation):null;
-  const inventoryId=handoff?.inventoryId??result?.calendarSkillFletching996?.inventoryId??result?.calendarSkillProjectSV591?.inventoryId??faerieReceipt?.calendarFaeriecraft.inventoryId;
+  const vesselHandoff=own.find(entry=>entry.calendarShipwrightHandoff?.startId===row.id)?.calendarShipwrightHandoff;
+  const inventoryId=vesselHandoff?.inventoryId??handoff?.inventoryId??result?.calendarSkillFletching996?.inventoryId??result?.calendarSkillProjectSV591?.inventoryId??faerieReceipt?.calendarFaeriecraft.inventoryId;
   const item=inventoryId?data.inventory.find(x=>x.id===inventoryId&&x.characterId===actor.id):null;
   let timing='',next='';
   if(open){
@@ -9655,6 +9763,7 @@ function characterProjectRows(actor,kinds,agenda){
    ${kind==='metalcraft'&&timed.craftItemName?`<p>${esc(timed.craftItemName)} · výrobní náklad ${esc(timed.craftItemCostD.toLocaleString('cs-CZ'))} d</p>`:''}
    ${summary?`<p>${esc(summary)}</p>`:''}${craftResult?`<p>${esc(craftResult)}</p>`:''}${timed?.mineralogyQuantity?`<p>${timed.mineralogyQuantity} ks · materiál ${timed.craftItemCostD} d</p>`:''}${roll&&MILLING_PROJECTS[kind]?`<p>${esc(result.body.split('\n').at(-1))}</p>`:''}${kind==='cookery'&&roll?cookeryMealHTML(actor,row,result,clock,journal):''}
    ${product?projectProductHandoffHTML(row,product):''}
+   ${vesselHandoff&&!item?'<p>Plavidlo již bylo předáno do evidence majetku.</p>':''}
    ${next||open||cancelled||item?`<div class="hmk-project-actions">${next}
     ${open?projectCancelButton(row):cancelled?`<button type="button" class="secondary" data-project-remove="${esc(row.id)}">Odstranit z přehledu</button>`:''}
     ${item?`<button type="button" class="secondary" data-character-project-item="${esc(item.id)}">Zobrazit výrobek · ${esc(slotLabel(item.slot))}</button>`:''}
@@ -31928,6 +32037,7 @@ document.addEventListener('click',e=>{
  const ids=[...section.querySelectorAll('[data-inv-bulk-select]:checked')].map(x=>x.value);
  if(!ids.length)return alert('Nejprve označte předměty v tomto seznamu.');
  const action=control.dataset.invBulkAction;
+ if(kind==='moored'&&(!isGameMasterActive()||!['sale','transfer','loss'].includes(action)))return;
  if(action==='stable-load'){
   if(kind==='chest')return alert('Věci v Truhlici je nutné nejprve vyzvednout.');
   const campaignId=data.campaignClock?campaignKey(data.campaignClock):null;
@@ -31956,7 +32066,7 @@ document.addEventListener('click',e=>{
   try{route.click();}finally{route.remove();}return;
  }
  const selectedRows=ids.map(id=>data.inventory.find(x=>x.id===id&&x.characterId===selected)).filter(Boolean);
- if(!ids.every(id=>data.inventory.some(x=>x.id===id&&x.characterId===selected&&(kind==='chest'?x.slot==='chest':kind==='carried'?['none','carried'].includes(x.slot):['worn','main_hand','off_hand'].includes(x.slot)))))return alert('Výběr obsahuje položku mimo tento seznam.');
+ if(!ids.every(id=>data.inventory.some(x=>x.id===id&&x.characterId===selected&&(kind==='moored'?x.slot==='moored':kind==='chest'?x.slot==='chest':kind==='carried'?['none','carried'].includes(x.slot):['worn','main_hand','off_hand'].includes(x.slot)))))return alert('Výběr obsahuje položku mimo tento seznam.');
  const clockNow=data.campaignClock,campaignIdNow=campaignKey(clockNow),minuteNow=clockNow?.minute??0;
  const rationBound=selectedRows.filter(item=>rationStockBalances(data.journal,campaignIdNow,selected,minuteNow).some(l=>l.itemId===item.id&&l.minute<=minuteNow&&l.remaining>=0.5));
  const waterBound=selectedRows.filter(item=>waterskinBalances(data.journal,campaignIdNow,selected,minuteNow).some(l=>l.itemId===item.id&&l.remaining>0));
@@ -32053,7 +32163,7 @@ document.addEventListener('submit',e=>{
  if(e.target?.id!=='inventory-batch-form')return;e.preventDefault();e.stopImmediatePropagation();
  const draft=inventoryBulkDraft,v=Object.fromEntries(new FormData(e.target));
  try{
-  if(!draft||view!=='sheet'||activeSheetSection!=='inventory'||draft.ownerId!==selected||combatActorLocked93725(draft.ownerId))throw Error('Výběr ani postava už nejsou aktuální.');
+  if(!draft||(draft.kind==='moored'&&!isGameMasterActive())||view!=='sheet'||activeSheetSection!=='inventory'||draft.ownerId!==selected||combatActorLocked93725(draft.ownerId))throw Error('Výběr ani postava už nejsou aktuální.');
   if(combatActorLocked93725(v.recipientId))throw Error('Příjemce je účastníkem probíhajícího boje.');
    if(draft.at!==JSON.stringify(draft.ids.map(id=>data.inventory.find(x=>x.id===id)))||draft.clock!==JSON.stringify(data.campaignClock))throw Error('Inventář nebo kampaň se od potvrzení změnily.');
   const next=applyInventoryBatch(data,{ownerId:selected,itemIds:draft.ids,action:draft.action,location:v.location||'',recipientId:v.recipientId||null,reason:v.reason||'',confirmed:v.confirmed==='yes',idFactory:uuid,createdAt:stamp()});
@@ -32064,7 +32174,7 @@ document.addEventListener('submit',e=>{
  if(e.target?.id!=='inventory-sale-form')return;e.preventDefault();e.stopImmediatePropagation();
  const draft=inventoryBulkDraft,v=Object.fromEntries(new FormData(e.target));
  try{
-  if(!draft||draft.action!=='sale'||draft.ownerId!==selected||view!=='sheet'||activeSheetSection!=='inventory'||combatActorLocked93725(draft.ownerId))throw Error('Výběr již není aktivní.');
+  if(!draft||draft.action!=='sale'||(draft.kind==='moored'&&!isGameMasterActive())||draft.ownerId!==selected||view!=='sheet'||activeSheetSection!=='inventory'||combatActorLocked93725(draft.ownerId))throw Error('Výběr již není aktivní.');
   if(draft.at!==JSON.stringify(draft.ids.map(id=>data.inventory.find(x=>x.id===id)))||draft.clock!==JSON.stringify(data.campaignClock))throw Error('Stav inventáře nebo čas kampaně se změnil.');
   const next=applyInventorySale(data,{ownerId:selected,itemIds:draft.ids,buyer:v.buyer,proceedsPence:Number(v.proceedsPence),location:v.location||'',confirmed:v.confirmed==='yes',idFactory:uuid,createdAt:stamp()});
   if(mutate(()=>{data.inventory=next.inventory;data.journal=next.journal;data.characters=next.characters;})){inventoryBulkDraft=null;overlay=null;render();}
