@@ -25,13 +25,13 @@ export function alchemyVialState(journal=[],campaignId,finishId,minute=1e9){
  for(let i=startIndex+1;i<journal.length;i++){
   const row=journal[i];if(row.calendarCampaignId!==campaignId||row.campaignMinute>minute)continue;
   const d=row.calendarInventoryDisposition;
-  if(d?.sourceItemId===b.vialId){
+  if(!emptied&&d?.sourceItemId===b.vialId){
    check(d.kind==='transfer'&&d.resultItemId===b.vialId&&d.quantity===1&&d.actorId===ownerId,
     'Alchemy Vial: naplněná nádoba byla odstraněna či rozdělena');
    ownerId=d.recipientId;slot='carried';
   }
   const c=row.calendarChestTransfer;
-  if(c?.sourceItemId===b.vialId){
+  if(!emptied&&c?.sourceItemId===b.vialId){
    check(c.movedItemId===b.vialId&&c.quantity===1&&c.split===false&&c.actorId===ownerId&&c.fromSlot===slot,
     'Alchemy Vial: neplatný přesun nebo rozdělení v Truhlici');
    slot=c.toSlot;

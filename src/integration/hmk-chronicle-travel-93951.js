@@ -1,4 +1,4 @@
-import {knownChronicleCase,novelActor,novelDistance,novelScene} from './hmk-chronicle-novel-93961.js?v=94.043';
+import {knownChronicleCase,novelActor,novelDistance,novelScene} from './hmk-chronicle-novel-93961.js?v=94.326';
 import {literaryChronicleIntro} from './hmk-chronicle-literary-93892.js?v=93.961';
 import {DEVIATION_COMPASS_LABELS} from './hmk-episode-travel-detail.js?v=94.137';
 /** Czech travel prose built from the committed episode, with stable variation. */
@@ -88,7 +88,7 @@ export function ledAnimalDescription(animal,animalKind=()=>'',{reins=true,langua
  return lead+object+' jménem '+animal.name;
 }
 
-function wheeledCompany(party,name,priorInjuries,halted,guides){
+function wheeledCompany(party,name,priorInjuries,halted,guides,say,language){
  const {guide,drover,patients,severe,animals,conveyance,aboard}=party;
  const cart=conveyance==='cart';
  const vehicle=cart?'káru':'vůz';
@@ -101,13 +101,32 @@ function wheeledCompany(party,name,priorInjuries,halted,guides){
  const direction=guides&&guide===drover?' a udává směr':'';
  const occupants=[...patientsHere,...riders];
  const lines=[];
- if(team.length)lines.push('V zápřahu '+(team.length===1?'je ':'jsou ')+list(team)+'.');
+ if(team.length){
+  const first=animals.find(a=>a.team);
+  const instrumental=team.length===1&&knownChronicleCase(first.name,'instrumental',language(first.id));
+  const teamName=list(team);
+  lines.push(say('román-zápřah',[
+   'V zápřahu '+(team.length===1?'je ':'jsou ')+teamName+'.',
+   'Před '+(cart?'károu':'vozem')+' '+(team.length===1?'je zapřažené zvíře ':'jsou zapřažená zvířata ')+teamName+'.',
+   instrumental?(cart?'Kára s ':'Vůz s ')+instrumental+' v zápřahu '+(halted?'stojí.':'pokračuje v cestě.'):
+    (cart?'Ke káře':'K vozu')+' patří zápřah, v němž '+(team.length===1?'je ':'jsou ')+teamName+'.'
+  ]));
+ }
  if(occupants.length||carried.length){
-  if(drives&&team.length)lines.push('Otěže drží '+name(drover)+direction+'.');
+  if(drives&&team.length)lines.push(say('román-otěže',[
+   'Otěže drží '+name(drover)+direction+'.',
+   name(drover)+' má v rukou otěže'+direction+'.',
+   name(drover)+' řídí '+vehicle+direction+'.'
+  ]));
   const patient=patientsHere.length===1?patientsHere[0]:null;
   if(patient&&severe.has(patient)){
    const cause=priorInjuries.has(patient)?' Po starém zranění se pěšky dál nedostane.':' Pěšky dál nemůže.';
-   lines.push(here+(halted?' zůstává ':' jede ')+name(patient)+'.'+cause);
+   const namedCause=priorInjuries.has(patient)?' kvůli starému zranění nemůže jít pěšky.':' nemůže jít pěšky.';
+   lines.push(say('román-převoz',[
+    here+(halted?' zůstává ':' jede ')+name(patient)+'.'+cause,
+    name(patient)+(halted?' zůstává ':' cestuje ')+here.toLocaleLowerCase('cs')+'.'+cause,
+    here+' je místo pro '+(knownChronicleCase(name(patient),'accusative',language(patient))||'přepravu osoby jménem '+name(patient))+'. '+name(patient)+namedCause
+   ]));
    if(riders.length)lines.push('Místo tam '+(riders.length===1?'má ':'mají ')+'také '+list(riders.map(name))+'.');
   }else if(occupants.length){
    lines.push(here+(halted?(occupants.length===1?' zůstává ':' zůstávají '):
@@ -144,7 +163,7 @@ function company(p,party,name,say,priorInjuries,animalKind,language){
   ]));
  }
  if(wheeled&&language){
-  lines.push(...wheeledCompany(party,name,priorInjuries,halted,guides));
+  lines.push(...wheeledCompany(party,name,priorInjuries,halted,guides,say,language));
  }else if(wheeled){
   const vehicle=conveyance==='cart'?'káru':'vůz';
   if(team.length){
@@ -356,7 +375,8 @@ function aftermath(p, name, hazard, say, {narratedHazard=false,narratedDirection
 
 export function composeTravelChronicle(entry, p, {name, hazard, calendar, priorInjuries=new Set(),flow,animalKind,language,ordinal}={}) {
  const seed=entry?.id || `${p.startMinute}:${p.endMinute}:${p.kind}`;
- const say=(topic, variants)=>passage(seed,topic,variants);
+ const say=(topic, variants)=>language&&Number.isSafeInteger(ordinal)&&ordinal>=0?
+  variants[(ordinal+variants.indexOf(passage(p.kind,topic,variants)))%variants.length]:passage(seed,topic,variants);
  const getName=name || (()=>'Nejmenovaný účastník');
  const party=chronicleTravelParty(p,getName);
  const prose=language?novelScene(entry,p,ordinal):literaryChronicleIntro(entry,p,calendar).join('\n\n');
@@ -482,8 +502,8 @@ function travelSkillBeat(entry,p,test,name,party,context='',language){
   const beasts=party.animals.filter(a=>driving?a.team:riding?a.rider===test.actorId:a.handler===test.actorId);
   const mounted=beasts.some(a=>a.rider===test.actorId)&&!driving;
   const reins=[
-   ' drží otěže pevně a čeká, až se tah zápřahu srovná.',
-   ' vede zápřah otěžemi a dbá, aby zvířata neztratila krok.'
+   ' hledá chvíli, kdy může zápřahu povolit, aby se tah srovnal.',
+   ' dává pozor, aby zvířata v zápřahu neztratila krok.'
   ];
   const names=list(beasts.map(a=>'„'+a.name+'“'));
   if(language){
@@ -499,7 +519,7 @@ function travelSkillBeat(entry,p,test,name,party,context='',language){
    const after=say('román-zvíře-'+test.level,({
     CS:['Souhra je tak jistá, že na pokyn stačí sotva naznačený pohyb.','Na každý pokyn přichází včasná odpověď.'],
     S:['Zvíře se vedení poddává a drží krok.','Tentokrát se daří držet společný krok.'],
-    F:['Společný krok se jim v té chvíli najít nedaří.','Té chvíle se vedení nedaří podle úmyslu.'],
+    F:['Společný krok se jim v té chvíli najít nedaří.','Vedení se v té chvíli nedaří.'],
     CF:['V rozhodující chvíli se společný krok docela rozpadá.','Pokyny a krok zvířete se v tu chvíli úplně míjejí.']
    })[test.level]||['']);
    return {kind:p.kind==='travel'?'travel':'activity',test,before,after};

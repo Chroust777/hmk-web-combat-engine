@@ -27,6 +27,21 @@ const terrain = {
  stone:['Po holé zemi vystupují hrany kamene.','Mezi kameny leží mělké prohlubně, sotva postřehnutelné z dálky.','Tady i nízký balvan na holé pláni vystupuje zdaleka.','V otevřené krajině prozrazují nerovnosti především úzké pruhy stínu.'],
  general:['Nejbližší kus kraje se dá přehlédnout jediným pohledem. Dál už je třeba hledět pozorněji.','Přímo před výpravou se dají číst i drobnosti, které z dálky splývají.','Co leží dál, ukazuje se po částech, jak to dovoluje kraj.','Obrysy okolí postupně odkrývají, co z dálky zůstávalo skryto.']
 };
+const terrainDetails = {
+ needles:['Pod kořeny zůstávají místa, kam ještě nedosáhlo světlo.','Šišky a jehličí se hromadí při okraji stezky, kde je nohy neroznesly.'],
+ wood:['Kde stromy ustupují, přechází stín z černé do šedé.','Nad nízkým podrostem se táhne pruh otevřeného nebe.'],
+ trail:['Podle prošlapané země je stezka znát i tam, kde ji zakrývá tráva.','Stezka je nejužší právě tam, kde porost dorůstá až k jejímu středu.'],
+ paved:['Při okraji dlažby je dobře vidět, jak hluboko kámen sedí v zemi.','Jedna řada kamenů mizí v trávě, druhá se ještě drží v cestě.'],
+ road:['Podél uježděné cesty je půda měkčí a stopa v ní vydrží déle.','V koleji je hlína udusaná dohladka, při kraji zůstala hrubá.'],
+ fields:['Ve volném kraji od sebe vzdálené meze oddělují pruhy nízké trávy.','Od obzoru až k nejbližší mezi je vidět skoro každá nerovnost.'],
+ moor:['Pod vřesem místy prosvítá zem a za ním se táhne holý obzor.','Nad nízkým porostem se jediná vyvýšenina ukazuje z daleka.'],
+ marsh:['Na malém kousku půdy se tu střídá suchý drn s lesklou hladinou.','Voda má mezi trsy trávy tolik úzkých cest, že je z dálky nelze spočítat.'],
+ hills:['Hřbet nejbližšího vrchu zakrývá všechno, co se za ním svažuje.','Jeden svah se ztrácí za druhým a očím z nich zbývají jen horní hrany.'],
+ mountains:['Ve svahu se nízká tráva drží tam, kde pro ni kámen ponechal trochu půdy.','Nad úpatím od sebe dělí jednotlivé svahy ostré pruhy stínu.'],
+ sand:['Na návětrné straně jsou hřbety dun hladké a na druhé mají ostrý okraj.','Písek leží v každé prohlubni, kde se už nemá kam dál sesouvat.'],
+ stone:['Na holé zemi se kameny liší barvou podle toho, jak na ně dopadá světlo.','Podél tmavé praskliny se drobný štěrk ztrácí mezi většími kameny.'],
+ general:['Kraj se dá odtud přehlédnout jen po částech, jak vystupují jeho bližší obrysy.','Na zemi vystupuje víc drobných znamení, než se zdálo při prvním pohledu.']
+};
 const nightTerrain = {
  needles:'Mezi nejbližšími kmeny se od sebe stíny sotva dají rozeznat.',
  wood:'Za tmy se okraj lesa dá spíš tušit než rozeznat.',
@@ -34,10 +49,10 @@ const nightTerrain = {
  general:'Ve tmě se kraj ukazuje jen v hrubých obrysech.'
 };
 const weatherLines = {
- rain:['Kapky dopadají jedna za druhou a z jejich šumu se jen občas vyloupne jiný zvuk.','Déšť stírá vzdálené obrysy. Co je potřeba rozeznat, musí být blízko.','Déšť ztmavil holou hlínu.','Voda hledá na zemi nejnižší místa a tam se jí po kapkách sbírá čím dál víc.'],
- snow:['Sníh po troškách zakrývá drobná znamení na zemi.','Vločky přicházejí z bílé dálky a bílou dálku za sebou nechávají.','Sníh plní mělké prohlubně dřív než ty hlubší.','Co před chvílí vystupovalo ze země, ztrácí pod sněhem obrys.'],
- sleet:['Mokrý sníh se sotva dotkne země a už se mění ve vodu.','Místy dopadá na zem vločka, místy těžká kapka.','Z nebe padá déšť se sněhem a všechno na dosah vlhne.','Po chvilce zůstane z mokrých vloček na šatu jen chlad a voda.'],
- dry:['Z nebe teď nic nepadá a zvuky z okolí dostávají prostor.','Bez srážek je snáz slyšet, co se děje nablízku.','Kraj zůstává bez deště.','Počasí alespoň nepřidává vodu tam, kde už jí může být dost.']
+ rain:['Na obnažených kořenech se drží drobné kapky, dokud nesplynou v jednu.','Déšť doléhá na zem bez ustání a mezi kapkami zaniká i zvuk nejbližších kroků.','Kapky dopadají jedna za druhou a z jejich šumu se jen občas vyloupne jiný zvuk.','Déšť stírá vzdálené obrysy. Co je potřeba rozeznat, musí být blízko.','Déšť ztmavil holou hlínu.','Voda hledá na zemi nejnižší místa a tam se jí po kapkách sbírá čím dál víc.'],
+ snow:['Kde vločka dopadne do stínu, zůstává chvíli ležet celá.','Vrstva sněhu je ještě tak tenká, že z ní každé stéblo vystupuje.','Sníh po troškách zakrývá drobná znamení na zemi.','Vločky přicházejí z bílé dálky a bílou dálku za sebou nechávají.','Sníh plní mělké prohlubně dřív než ty hlubší.','Co před chvílí vystupovalo ze země, ztrácí pod sněhem obrys.'],
+ sleet:['Vločky se mísí s deštěm a na kamenech se nedrží ani jedno, ani druhé.','Mokrý sníh taje při zemi a zvolna přibývá vody v prohlubních.','Mokrý sníh se sotva dotkne země a už se mění ve vodu.','Místy dopadá na zem vločka, místy těžká kapka.','Z nebe padá déšť se sněhem a všechno na dosah vlhne.','Po chvilce zůstane z mokrých vloček na šatu jen chlad a voda.'],
+ dry:['Bez kapek se dají rozeznat i slabé zvuky z opačné strany cesty.','Pod otevřeným nebem nic nehlučí víc než to, co se děje u země.','Z nebe teď nic nepadá a zvuky z okolí dostávají prostor.','Bez srážek je snáz slyšet, co se děje nablízku.','Kraj zůstává bez deště.','Počasí alespoň nepřidává vodu tam, kde už jí může být dost.']
 };
 const climateDetails = {
  'wet-tropical':['V tak vlhkém vzduchu výstroj osychá pomalu.','Zdejší vláha se dlouho drží i tam, kde zrovna neprší.'],
@@ -45,6 +60,8 @@ const climateDetails = {
  subpolar:['V tom severním podnebí bývá tepla poskrovnu.','Tepla je tu poskrovnu i za příznivého počasí.']
 };
 const forestRain = [
+ 'Voda stéká po kmenech a teprve dole se vsakuje do jehličí.',
+ 'Kapky se sbíhají na koncích větví a pod stromy dopadají nepravidelně.',
  'Na jehličí se sbírá voda. Pod převislými větvemi padají na cestu těžké kapky.',
  'Z větví kape do mělkých prohlubní. Vodou zalitý okraj stezky už se nedá dobře rozeznat.',
  'V korunách šumí déšť. Tam, kde se větve rozestupují, je jeho hlas slyšet nejzřetelněji.',
@@ -80,8 +97,10 @@ export function novelChoice(seed, topic, lines) {
 
 export function novelScene(entry,p,ordinal) {
  const pick=(topic,lines)=>novelChoice(entry.id,topic,lines);
+ const cycle=(topic,lines)=>Number.isSafeInteger(ordinal)&&ordinal>=0?
+  lines[(ordinal+lines.indexOf(novelChoice(group,topic,lines)))%lines.length]:pick(topic,lines);
  const group=terrainGroups[p.terrain]||'general';
- const ground=terrain[group];
+ const ground=[...terrain[group],...terrainDetails[group]];
  const weather=p.precipitation?.precipitation||p.weather?.precipitation;
  const fall=weatherLines[weather] ? weather : weather==='none'||p.weather?.hasPrecipitation===false?'dry':'';
  const periods=Object.keys(p.daylight?.minutesByPeriod||{}).filter(key=>p.daylight.minutesByPeriod[key]>0);
@@ -94,11 +113,11 @@ export function novelScene(entry,p,ordinal) {
  const season=seasonCode==='fall'?'autumn':seasonCode;
  const seasonal=seasonScenes[season];
  const dark=light==='night'||light==='dusk';
- const scenery=dark?(nightTerrain[group]||nightTerrain.general):pick('krajina',ground);
+ const scenery=dark?(nightTerrain[group]||nightTerrain.general):cycle('krajina',ground);
  const time=times[light];
  const rollTime=lines=>Number.isSafeInteger(ordinal)&&ordinal>=0?lines[ordinal%lines.length]:pick('světlo',lines);
  const rain=p.hourlyWeatherNarrated?null:fall==='rain'&&group==='needles'?forestRain:weatherLines[fall];
- const rainPhrase=rain?pick('srážky',rain):'';
+ const rainPhrase=rain?cycle('srážky',rain):'';
  const condition=p.precipitation?.hazard||
   (stored==='night'?p.weather?.nightHazard:stored==='day'?p.weather?.daylightHazard:null);
  const climateCode=p.weather?.climate||p.settings?.climate;
