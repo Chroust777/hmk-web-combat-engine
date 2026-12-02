@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.319';
+const APP_VERSION='94.320';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -17115,7 +17115,7 @@ function hskHydrateAccidentAgility93864(root=document){
   if(saved&&saved.campaignId===campaignKey(data.campaignClock)){
    const victim=form.elements.namedItem('targetId'),roll=form.elements.namedItem('agilityD100');
    if(victim&&[...victim.options].some(o=>o.value===saved.victimId)){
-    victim.value=saved.victimId;roll.value=String(saved.roll);
+    victim.value=saved.victimId;roll.value=saved.roll===null?'':String(saved.roll);
     // Even if the current medical context changed, never silently replace
     // an already GM-accepted physical d100 by a fresh roll.
     victim.disabled=true;roll.readOnly=true;roll.dataset.hmkLocked='historical-die';
@@ -19565,7 +19565,7 @@ function refreshSurvivalHazardFields(form){
  const sourceId=form.elements.namedItem('sourceId')?.value;
  const victim=character(form.elements.namedItem('targetId')?.value);
  const rollField=form.elements.namedItem('agilityD100');
- const roll=Number(rollField?.value),hasRoll=String(rollField?.value||'').trim()!=='';
+ const roll=rollField?.value?Number(rollField.value):null,hasRoll=String(rollField?.value||'').trim()!=='';
  const saved=hskReadAgilityStage93864(sourceId);
  const stageForCampaign=saved&&saved.campaignId===campaignKey(data.campaignClock);
  const confirm=form.querySelector('[data-hsk-agility-confirm]');
@@ -19595,7 +19595,7 @@ function refreshSurvivalHazardFields(form){
    rollField.value='';delete rollField.dataset.hmkAutoDice;
   }
   rollField.dataset.accidentVictim=victim?.id||'';
-  rollField.disabled=!usable||pending||!!stageForCampaign;
+  rollField.disabled=!usable||pending||!!stageForCampaign||!!inspection?.automaticCF;
   rollField.classList.toggle('hmk-accident-current',!rollField.disabled);
   const generator=rollField.nextElementSibling;
   if(generator?.dataset.hmkGeneralAutoDie==='true')generator.disabled=rollField.disabled;
@@ -19611,11 +19611,13 @@ function refreshSurvivalHazardFields(form){
    ' · výsledný CF/F/S/CS se zobrazí po potvrzení':
    'Agility '+victim.name+' · vyhodnocení EML zablokováno: '+(error||'neověřené podmínky')):
   'Vyberte účastníka; u jmen jsou uvedeny skutečné základní Agility ML.';
- if(confirm){confirm.disabled=!isAccident||!!stageForCampaign||form.dataset.hskAgilityPending==='true'||!victim||!!error||!rollField?.value||!inspection?.level;
-  confirm.textContent=accepted?'✓ Agility GM potvrzeno':'✓ Potvrdit Agility d100 a výsledek';}
+ if(confirm){confirm.disabled=!isAccident||!!stageForCampaign||form.dataset.hskAgilityPending==='true'||!victim||!!error||!inspection?.level;
+  confirm.textContent=accepted?'✓ Agility GM potvrzeno':inspection?.automaticCF?'✓ Potvrdit automatický CF Agility':'✓ Potvrdit Agility d100 a výsledek';}
  const acceptedLevel=accepted&&saved?.fateAgilityProof?
   ['CF','F','S','CS'][Math.min(3,['CF','F','S','CS'].indexOf(inspection.level)+saved.fateAgilityProof.increase)]:inspection?.level;
- if(confirmationStatus)confirmationStatus.textContent=accepted?
+ if(confirmationStatus)confirmationStatus.textContent=inspection?.automaticCF?
+  (accepted?'✓ GM potvrdil automatický CF Agility.':'Nepoužitelná zóna · automatický CF Agility. Potvrďte výsledek, d100 se nehází.'):
+  accepted?
   '✓ GM potvrdil '+victim.name+' · ML '+inspection.ml+' · EML '+inspection.eml+
    ' · d100 '+roll+' → '+(saved?.fateAgilityProof?acceptedLevel+' (Fate z původního '+inspection.level+')':inspection.level)+'; potvrzený hod nelze změnit.':
   stageForCampaign?'⛔ Potvrzený Agility hod už neodpovídá aktuálnímu zdravotnímu stavu, účastníkovi nebo EML. Nepřepisujte původní doklad; vyžaduje rozhodnutí GM.':
@@ -19650,6 +19652,7 @@ function refreshSurvivalHazardFields(form){
   d<=3?'Equipment (1–3): není Agility. Doložte rozhodnutí GM o výstroji.':
   d>=7?'Complication (7–10): rozhodnutí GM o překážce.':
   !victim?'Accident (4–6): náhodně určete účastníka a ověřte Agility ML.':
+  !accepted&&inspection?.automaticCF?'Accident: potvrďte automatický CF Agility.':
   !accepted?'Accident: zadejte Agility d100 a výslovně jej potvrďte; žádné další hody zatím nedělejte.':
   failed?'Potvrzené Agility '+acceptedLevel+': nyní proveďte Impact d6, ZD a LD. Shock/Compound jen podle pravidel.':
   'Potvrzené Agility '+acceptedLevel+': nehoda odvrácena. Žádné Impact, ZD ani LD neházejte; můžete uložit výsledek.';
@@ -19692,16 +19695,18 @@ document.addEventListener('click',async e=>{
   const victim=character(form.elements.namedItem('targetId')?.value);
   if(!victim)throw Error('Nejprve náhodně určete původního účastníka.');
   const input=form.elements.namedItem('agilityD100');
-  if(!input||!/^([1-9]|[1-9][0-9]|100)$/.test(input.value.trim()))
+  const value=input?.value.trim()||'';
+  if(value&&!/^([1-9]|[1-9][0-9]|100)$/.test(value))
    throw Error('Zadejte skutečný celý Agility d100 od 1 do 100.');
-  const roll=Number(input.value),proof=hskAccidentAgilityContext93864(victim,sourceId,roll);
-  const fateAgilityProof=await hmkOfferFate93866({actor:victim,skill:'Agility',group:'Physical',
+  const roll=value?Number(value):null,proof=hskAccidentAgilityContext93864(victim,sourceId,roll);
+  if(!proof.level)throw Error('Chybí skutečný výsledek Agility.');
+  const fateAgilityProof=proof.automaticCF?null:await hmkOfferFate93866({actor:victim,skill:'Agility',group:'Physical',
    attributeTest:true,original:{level:proof.level,roll},uiHost:form});
   if(fateAgilityProof?.cancelled)throw Error('Fate: Agility test nebyl potvrzen ani uložen.');
   hskSaveAgilityStage93864({format:ACCIDENT_AGILITY_STAGE_FORMAT_93864,confirmed:true,fateAgilityProof,
    sourceId,campaignId:campaignKey(data.campaignClock),victimId:victim.id,
    roll,ml:proof.ml,eml:proof.eml,level:proof.level,confirmedAt:new Date().toISOString(),
-   provenance:input.dataset.hmkAutoDice===input.value?'cryptographic-software-die':'GM-entered-physical-die'});
+   provenance:proof.automaticCF?'automatic-grievous-injury':input.dataset.hmkAutoDice===input.value?'cryptographic-software-die':'GM-entered-physical-die'});
   hskHydrateAccidentAgility93864(form.parentElement||document);
   refreshSurvivalHazardFields(form);
  }catch(err){failure='⛔ Agility nebylo potvrzeno: '+err.message;}
@@ -19835,7 +19840,7 @@ document.addEventListener('submit',async event=>{
    if(accident&&(report.sl!==expectedAgilitySL||report.eml!==acceptedAgilityProof.eml))
     throw Error('Pravidlový vykonavatel zranění vypočetl jiné Agility EML nebo SL než potvrdil GM.');
    const body='HMK str. '+(kind==='fishing-cf'?'71':'148')+' · '+kind+' · '+target.name+(report.bodyKind==='animal'?' · zvířecí anatomie '+(report.bodyTable||'')+' '+report.breed:'')+
-    (report.sl?' · Agility '+report.sl+' / EML '+report.eml:'')+
+    (report.sl?' · Agility '+report.sl+(acceptedAgilityProof?.roll===null?' (automaticky)':' / EML '+report.eml):'')+
     (report.avoided?' · nehoda odvrácena':report.miss?' · ZD minul tělo, bez zranění a bez Shock':' · Impact '+report.impact+report.aspect+
       ', lokalita '+report.location+', AV '+report.armourValue+', účinný Impact '+report.effectiveImpact+
       ', zranění '+(report.injury?report.injury.severity+report.injury.level+report.aspect:'bez rány')+', Shock '+(report.shock??'—'));
