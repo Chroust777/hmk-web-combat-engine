@@ -8411,6 +8411,18 @@ form[data-skill-weather-skin] [hidden]{display:none!important}
 }
 .hmk-gm-chronicle-intro select { width: min(100%, 26rem); }
 .hmk-gm-chronicle-person .catalog-scroll { overflow-x: auto; max-width: 100%; }
+@media (max-width:640px) {
+  [data-personal-skill-history] :is(th,td)[data-hmk-gm-only] {
+    padding-inline:3px!important;
+  }
+  #app .journal-book [data-personal-skill-history] td > button[data-hide-log] {
+    min-height:24px!important;
+    padding:3px 4px!important;
+    font-size:11px!important;
+    line-height:1.15!important;
+    white-space:nowrap;
+  }
+}
 .hc-campaign-book { min-width: 0; width: 100%; }
 .hc-book-compose { margin-bottom: 1.25rem; }
 .hc-book-compose form { display: grid; gap: .75rem; margin-top: .65rem; max-width: 55ch; }

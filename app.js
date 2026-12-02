@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.322';
+const APP_VERSION='94.323';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -9141,8 +9141,8 @@ function characterSkillHistory950(c,logs,{latest=5,gm=false,checks=[]}={}){
    SKILL_CHECK_LEVELS.includes(result.level)?MALNUTRITION_HELP_611[result.level]:null;
   const svStars=Number.isInteger(sv)?Number.isInteger(stars)?stars:successValueTier(sv).stars:null;
   return `<tr><td>${esc(personalNoteGameMoment(entry))}</td><td>${journalTerm(name,chronicleSkillHelp953(name))}${travel?'<br><small>Cestování</small>':''}</td>
-   <td>${esc(result.eml??result.finalEML??'—')}</td><td>${journalTerm(result.level,levelHelp)}${roll!=null&&roll!==''?' ('+esc((die??'d100')+'='+roll)+')':''}${svStars===null?'':' · SV '+esc(sv)+' · '+journalTerm(svStars+' ★',SKILL_HISTORY_SV_HELP)}</td>
-   <td data-hmk-gm-only>${episodeRoll?'—':`<button type="button" class="secondary hc-small" data-${hidden.has(entry.id)?'restore':'hide'}-log="${esc(entry.id)}">${hidden.has(entry.id)?'Obnovit':'Smazat ze zápisníku'}</button>`}</td></tr>`;
+   <td>${esc(result.eml??result.finalEML??'—')}</td><td>${roll!=null&&roll!==''?esc((die??'d100')+' ('+roll+')')+' · ':''}${journalTerm(result.level,levelHelp)}${svStars===null?'':' · SV '+esc(sv)+' · '+journalTerm(svStars+' ★',SKILL_HISTORY_SV_HELP)}</td>
+   <td data-hmk-gm-only>${episodeRoll?'—':`<button type="button" class="secondary hc-small" data-${hidden.has(entry.id)?'restore':'hide'}-log="${esc(entry.id)}">${hidden.has(entry.id)?'Obnovit':'Smazat'}</button>`}</td></tr>`;
  }).join('')}</tbody></table></div>`;
  return `<details class="hc-personal-archive" data-personal-skill-history open><summary>Historie Skill Checků · posledních ${latest} hodů</summary>${visible.length?table(visible.slice(0,latest)):'<p>Žádné doložené testy.</p>'}
  ${visible.length>latest?`<details><summary>Příloha · starší Skill Checky</summary>${table(visible.slice(latest))}</details>`:''}
