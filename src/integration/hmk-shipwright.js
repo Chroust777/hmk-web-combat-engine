@@ -24,6 +24,10 @@ const styles=[carvel,clinker];
 export function shipwrightHomeStyle(region){
  return Object.hasOwn(SHIPWRIGHT_REGIONS,region)?SHIPWRIGHT_REGIONS[region]:null;
 }
+export function shipwrightStylePenalty(vessel,tradition,style,homeStyle){
+ return vessel==='karune'||tradition==='shipyard'||style===homeStyle?0:tradition==='both'?-20:-40;
+}
+
 export function shipwrightPlan({vessel,style,region,homeStyle,knowsKarune,masterML,groups,startMinute}){
  const item=Object.hasOwn(SHIPWRIGHT_VESSELS,vessel)?SHIPWRIGHT_VESSELS[vessel]:null;
  const tradition=shipwrightHomeStyle(region);
@@ -35,7 +39,7 @@ export function shipwrightPlan({vessel,style,region,homeStyle,knowsKarune,master
   item.styles.includes(style)&&knowsKarune===false,
   'Zvolte styl povolený pro trup. U Karúnè mimo doložená střediska potvrďte znalost tohoto návrhu.');
  const {workerCount,averageML}=constructionCrew(groups);
- const stylePenalty=karune||tradition==='shipyard'||style===homeStyle?0:tradition==='both'?-20:-40;
+ const stylePenalty=shipwrightStylePenalty(vessel,tradition,style,homeStyle);
  // The style rule modifies ML itself, before the Shipwright Index is read.
  const testedML=Math.max(0,masterML+stylePenalty);
  const baseWorkMinutes=Math.ceil(item.workerMonths*minutesPerWorkMonth/workerCount);

@@ -132,6 +132,48 @@ export function writingProjectState(journal,start){
 export function writingCompletionMinute(state,timeStars=0){
  return state.startMinute+Math.ceil(state.baseMinutes*(1-0.1*timeStars)*state.factor);
 }
+// A finished piece can be claimed once. Keeping the handoff receipt after
+// disposition lets old projects display their result without issuing it again.
+export function projectProductSpecification(start,quality,completion,allocation){
+ const project=start?.calendarSkillProjectStart591;
+ const link=quality?.calendarSkillProjectSV591;
+ const roll=quality?.skillTestProof?.a??quality?.skillTestProof?.result;
+ const sameJob=row=>row?.characterId===start?.characterId&&row?.calendarCampaignId===start?.calendarCampaignId;
+ if(!project||link?.startId!==start.id||link.kind!==project.kind||!sameJob(quality)||
+  !Number.isSafeInteger(roll?.sv)||roll.sv<=0)return null;
+ const {kind,scope}=project;
+ const printed=TIMED_CRAFT_ITEMS_599[kind]?.[scope];
+ const craft=Object.hasOwn(CRAFT_WORK_600,kind)&&['hideworking','textilecraft','metalcraft'].includes(kind)?CRAFT_WORK_600[kind][scope]:null;
+ const jewel=kind==='jewelcraft'?project.jewelcraft994:null;
+ const batch=kind==='brewing'?completion?.calendarSkillBrewReady600:null;
+ const lock=kind==='lockcraft'?allocation?.calendarSkillFletchingAllocation996:null;
+ const batchReady=batch?.startId===start.id&&batch.price995&&sameJob(completion)&&batch.qualitySourceId===quality.id;
+ const lockReady=sameJob(completion)&&sameJob(allocation)&&lock?.startId===start.id&&lock.sourceId===quality.id&&
+  completion?.calendarSkillFletching996?.startId===start.id&&completion.calendarSkillFletching996.allocationId===allocation.id&&
+  Number.isSafeInteger(lock.outcome.achievedComplexity)&&lock.outcome.achievedComplexity>0;
+ if(!printed&&!craft&&!jewel&&!batchReady&&!lockReady)return null;
+ const batchName=batchReady?CRAFT_WORK_600.brewing[scope]?.name:null;
+ const complexity=lockReady?lock.outcome.achievedComplexity:null;
+ return {
+  name:printed?.name??craft?.name??batchName??project.projectName,
+  weightLb:printed?.weightLb??(jewel?(jewel.ounces+jewel.gems.reduce((sum,gem)=>sum+gem.carats,0)/142)/16:null),
+  pricePence:printed?.priceD??jewel?.saleValueD??batch?.price995.priceD??lock?.outcome.salePriceD??null,
+  qualityId:quality.id,
+  maturityId:batchReady?completion.id:null,
+  ...(lockReady?{completionId:completion.id,allocationId:allocation.id,complexity}:{}),
+  sv:roll.sv,
+  level:roll.level,
+  quality:lockReady?'Complexity '+complexity:ceramicsQuality(roll.sv).quality,
+  kind
+ };
+}
+export function projectProductReceipt(start,specification,weightLb){
+ assert(specification&&Number.isFinite(weightLb)&&weightLb>0&&weightLb<=100000&&
+  (specification.weightLb===null||weightLb===specification.weightLb),'Výrobek: chybí doložený výsledek nebo skutečná hmotnost.');
+ return {startId:start.id,qualityId:specification.qualityId,maturityId:specification.maturityId,
+  inventoryId:'project-product:'+start.id,weightLb,sv:specification.sv,level:specification.level,
+  ...(specification.completionId?{completionId:specification.completionId,allocationId:specification.allocationId,complexity:specification.complexity}:{})};
+}
 export function validateSkillTimedWork591(data){
  const starts=new Map(),linked=new Set(),completed=new Set(),journal=data?.journal||[];
  const journalById=new Map(journal.map(j=>[j.id,j]));
@@ -345,12 +387,29 @@ export function validateSkillTimedWork591(data){
    finishedFletching.add(startId);
   }
  }
+ const products=new Set();
+ const positions=new Map(journal.map((row,index)=>[row.id,index]));
+ for(const [index,row] of journal.entries()){
+  const receipt=row.calendarProjectProduct;
+  if(!receipt)continue;
+  const start=starts.get(receipt.startId)?.row;
+  const quality=journalById.get(receipt.qualityId);
+  const completion=journalById.get(receipt.maturityId??receipt.completionId);
+  const allocation=journalById.get(receipt.allocationId);
+  const basis=completion??quality;
+  const specification=projectProductSpecification(start,quality,completion,allocation);
+  assert(specification&&start.characterId===row.characterId&&start.calendarCampaignId===row.calendarCampaignId&&
+   Number.isSafeInteger(row.campaignMinute)&&row.campaignMinute>=basis.campaignMinute&&positions.get(basis.id)<index&&
+   !products.has(start.id)&&JSON.stringify(receipt)===JSON.stringify(projectProductReceipt(start,specification,receipt.weightLb)),
+   'Výrobek: nesouhlasí dokončená zakázka, výsledek, vlastník nebo jedinečnost předání.');
+  products.add(start.id);
+ }
  return true;
 }
 export function assertSkillTimedAppendOnly591(before,after){
- const next=new Map((after?.journal||[]).filter(j=>j.calendarSkillProjectStart591||j.calendarSkillProjectSV591||j.calendarSkillProjectComplete591||j.calendarEngineeringDesignTiming||j.calendarSkillBrewReady600||j.calendarSkillFletchingAllocation996||j.calendarSkillFletching996).map(j=>[j.id,j]));
+ const next=new Map((after?.journal||[]).filter(j=>j.calendarSkillProjectStart591||j.calendarSkillProjectSV591||j.calendarSkillProjectComplete591||j.calendarEngineeringDesignTiming||j.calendarSkillBrewReady600||j.calendarSkillFletchingAllocation996||j.calendarSkillFletching996||j.calendarProjectProduct).map(j=>[j.id,j]));
  for(const old of before?.journal||[]){
-  if(!(old.calendarSkillProjectStart591||old.calendarSkillProjectSV591||old.calendarSkillProjectComplete591||old.calendarEngineeringDesignTiming||old.calendarSkillBrewReady600||old.calendarSkillFletchingAllocation996||old.calendarSkillFletching996))continue;
+  if(!(old.calendarSkillProjectStart591||old.calendarSkillProjectSV591||old.calendarSkillProjectComplete591||old.calendarEngineeringDesignTiming||old.calendarSkillBrewReady600||old.calendarSkillFletchingAllocation996||old.calendarSkillFletching996||old.calendarProjectProduct))continue;
   assert(next.has(old.id)&&JSON.stringify(next.get(old.id))===JSON.stringify(old),
    'Časovaný Skill Test: neměnný kalendářní doklad byl upraven nebo vymazán.');
  }
