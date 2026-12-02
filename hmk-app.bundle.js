@@ -42372,7 +42372,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return decorated;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-simple-roll-confirm-93915.js?v=94.258
+  // src/integration/hmk-simple-roll-confirm-93915.js?v=94.314
   var FACES2 = /* @__PURE__ */ new Set([2, 3, 4, 6, 8, 10, 12, 20, 30, 100]);
   var SKIP_FORM = "#hsk-talisman-bestowal,#creation-step-form,#skill-secondary-form,#skill-value-form,#skill-assistance-form,#skill-tiebreak-form,#hsk-special-sr-form,[data-hmk-wild-spoil],[data-hmk-animal-training],[data-hmk-fishing-catch],[data-herb-assess],[data-weather-blood-start],[data-weather-shock-followup],[data-weather-trauma-course],[data-trek-global-weather],[data-trek-global-shift],[data-malnutrition-course],#hmk-time-episode-form,#hmk-g04-mounted-move-start,#hmk-g04-area-commit,[data-skill-physical-impact],[data-climbing-fall-form],[data-alchemy-finish],[data-alchemy-acid-flesh-round],[data-hmk-beast-frost-sequence-573],[data-hmk-beast-contact-566]";
   var EXCLUDE_ANCESTOR = ".journal-book--combat,.hmk-sheet-combat-action,.hmk-guided-attack,.hmk-guided-combat";
@@ -42382,6 +42382,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
   function rollField(input) {
+    if (input.dataset.hmkNoGenerator === "yes") return false;
     if (input.type !== "number" || !input.name || !FACES2.has(Number(input.max)) || Number(input.min) > 1) return false;
     if (input.matches("[data-hmk-roll-queue],[data-hmk-one-roll-input],[data-hmk-one-roll-confirm],[data-episode-roll-confirm],[data-episode-roll-field],[data-creation-roll],[data-hmk-critical-roll-confirm]") || input.closest("[data-hmk-roll-queue],.hmk-one-roll-93913,[data-hmk-confirmed-dice-row]")) return false;
     const label4 = input.closest("label");
@@ -56617,7 +56618,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     face: "fa"
   });
 
-  // src/integration/hmk-weather-hazard-aftermath.js?v=94.313
+  // ../qa-94313-patch-browser/src/integration/hmk-weather-hazard-aftermath.js?v=94.313
   var need11 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -104045,7 +104046,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.313";
+  var APP_VERSION = "94.314";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -105844,7 +105845,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const generator = die15.nextElementSibling;
         if (overdue) {
           die15.dataset.hmkNoGenerator = "yes";
-          if (generator?.matches("[data-hmk-calendar-auto-die],[data-hmk-general-auto-die]")) generator.remove();
+          if (generator?.matches("[data-hmk-calendar-auto-die],[data-hmk-general-auto-die],.hmk-simple-auto-93915")) generator.remove();
         } else if (die15.dataset.hmkNoGenerator === "yes") {
           delete die15.dataset.hmkNoGenerator;
           enhanceHMKDiceFields();
@@ -105882,7 +105883,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const generator = die15.nextElementSibling;
         if (overdue) {
           die15.dataset.hmkNoGenerator = "yes";
-          if (generator?.matches("[data-hmk-calendar-auto-die],[data-hmk-general-auto-die]")) generator.remove();
+          if (generator?.matches("[data-hmk-calendar-auto-die],[data-hmk-general-auto-die],.hmk-simple-auto-93915")) generator.remove();
         } else if (die15.dataset.hmkNoGenerator === "yes") {
           delete die15.dataset.hmkNoGenerator;
           enhanceHMKDiceFields();
@@ -105967,7 +105968,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         hmkSyncConditionalRollField(die15, term !== null && (data.campaignClock.minute === term || historical));
         if (overdue) {
           die15.dataset.hmkNoGenerator = "yes";
-          if (die15.nextElementSibling?.matches("[data-hmk-calendar-auto-die],[data-hmk-general-auto-die]")) die15.nextElementSibling.remove();
+          if (die15.nextElementSibling?.matches("[data-hmk-calendar-auto-die],[data-hmk-general-auto-die],.hmk-simple-auto-93915")) die15.nextElementSibling.remove();
         } else if (die15.dataset.hmkNoGenerator === "yes") {
           delete die15.dataset.hmkNoGenerator;
           enhanceHMKDiceFields();

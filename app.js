@@ -28,7 +28,7 @@ import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-con
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
 import {decorateConfirmedNoncombatChains93918,shockRerollFormEML}  from './src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.282';
-import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js?v=94.258';
+import {decorateSimpleNoncombatRolls93915} from './src/integration/hmk-simple-roll-confirm-93915.js?v=94.314';
 import {decorateNoncombatRollQueue93913} from './src/integration/hmk-noncombat-roll-queue-93913.js?v=94.256';
 import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue93914,validateAnimalTrainingWork93914,assertAnimalTrainingWorkAppendOnly93914} from './src/integration/hmk-animal-training-work-93914.js';
 import {assertFiniteState93897} from './src/integration/hmk-finite-state-93897.js';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.313';
+const APP_VERSION='94.314';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -1816,7 +1816,7 @@ function refreshCalendarHealingFields(form){
    const generator=die.nextElementSibling;
    if(overdue){
     die.dataset.hmkNoGenerator='yes';
-    if(generator?.matches('[data-hmk-calendar-auto-die],[data-hmk-general-auto-die]'))generator.remove();
+    if(generator?.matches('[data-hmk-calendar-auto-die],[data-hmk-general-auto-die],.hmk-simple-auto-93915'))generator.remove();
    }else if(die.dataset.hmkNoGenerator==='yes'){
     delete die.dataset.hmkNoGenerator;
     enhanceHMKDiceFields();
@@ -1860,7 +1860,7 @@ function refreshCalendarHealingFields(form){
    const generator=die.nextElementSibling;
    if(overdue){
     die.dataset.hmkNoGenerator='yes';
-    if(generator?.matches('[data-hmk-calendar-auto-die],[data-hmk-general-auto-die]'))generator.remove();
+    if(generator?.matches('[data-hmk-calendar-auto-die],[data-hmk-general-auto-die],.hmk-simple-auto-93915'))generator.remove();
    }else if(die.dataset.hmkNoGenerator==='yes'){
     delete die.dataset.hmkNoGenerator;
     enhanceHMKDiceFields();
@@ -1940,7 +1940,7 @@ function refreshCalendarHealingFields(form){
    hmkSyncConditionalRollField(die,term!==null&&(data.campaignClock.minute===term||historical));
    if(overdue){
     die.dataset.hmkNoGenerator='yes';
-    if(die.nextElementSibling?.matches('[data-hmk-calendar-auto-die],[data-hmk-general-auto-die]'))die.nextElementSibling.remove();
+    if(die.nextElementSibling?.matches('[data-hmk-calendar-auto-die],[data-hmk-general-auto-die],.hmk-simple-auto-93915'))die.nextElementSibling.remove();
    }else if(die.dataset.hmkNoGenerator==='yes'){
     delete die.dataset.hmkNoGenerator;
     enhanceHMKDiceFields();
