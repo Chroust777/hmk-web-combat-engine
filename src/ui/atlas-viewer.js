@@ -1,4 +1,4 @@
-import {atlasCartographyPanel,mountAtlasCartography,atlasProjectPoint,atlasSectorAt,ATLAS_DETAIL_IDS} from './atlas-cartography.js?v=94.340';
+import {atlasCartographyPanel,mountAtlasCartography,atlasProjectPoint,atlasSectorAt,ATLAS_DETAIL_IDS} from './atlas-cartography.js?v=94.341';
 /**
  * Hârn Atlas v94.083 — custom markers persist in the existing private GitHub campaign snapshot.
  * Overview: I4–L7 and 16 selectable sectors.
@@ -17,11 +17,11 @@ const OVERVIEW=Object.freeze({
  scaleNote:'1 hex = 5 hârnických lig ≈ 20 km',
  pixelsPerKm:300/2.54/20
 });
-const DETAIL_LEGEND_SIZE=Object.freeze({K4:{width:872,height:2999},K5:{width:814,height:2981},K6:{width:949,height:2999},L4:{width:949,height:2999},L5:{width:980,height:2999},J4:{width:1001,height:3013},L6:{width:959,height:3018}});
+const DETAIL_LEGEND_SIZE=Object.freeze({K4:{width:872,height:2999},K5:{width:814,height:2981},K6:{width:949,height:2999},L4:{width:949,height:2999},L5:{width:980,height:2999},J4:{width:1001,height:3013},L6:{width:959,height:3018},J5:{width:911,height:3026}});
 const detailMap=(id)=>Object.freeze({
  id, width:4172,height:4031,margin:0,
  pdf:`./assets/atlas/${id.toLowerCase()}-detail-map.pdf`,
- key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp?v=94.340`,
+ key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp?v=94.341`,
  title:`Atlas Hârnica · ${id}`,
  subtitle:`Detailní mapa sektoru ${id} · originální kresba a všechny místní názvy`,
  legendTitle:`Legenda sektoru ${id}`,legendNote:'',
