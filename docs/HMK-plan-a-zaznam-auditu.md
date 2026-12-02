@@ -169,3 +169,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Navázáno na atlasový patch v94.336. Do Atlasu doplněn sektor L4 stejným způsobem jako K4, K5 a K6: originální vektorové PDF, samostatná legenda, stejná kalibrace, shodný detailní viewport a rozšířená společná logika Atlasu bez zásahu do ostatních modulů.
 - PASS: syntaxe JS, 100 převodů, měřítko, hranice K4/K5, K5/K6 a K4/L4, validace a migrace staršího snapshotu, vizuální kontrola PDF a legendy L4. Podrobnosti v `docs/HMK_ATLAS_PATCH_v94.337.md` a `tools/test-atlas-94337.*`.
 - ŽIVĚ NEOVĚŘENO: lokální browser test zablokován `ERR_BLOCKED_BY_ADMINISTRATOR`, takže skutečné vykreslení PDF.js, interakce a produkční běh v browseru nejsou v tomto prostředí potvrzeny. Bez nasazení.
+
+## Atlas · L5 a legendy · v94.338
+
+- Přidán L5 (Tontury Lake North), nikoli již existující L4; označení ověřeno v PDF. Výřez L5 posunut +9 pt podle skutečného rámce. Legenda K5 zachována, K4/K6/L4/L5 sjednoceny ve 300 DPI bez černého svislého titulku, s originálními symboly, měřítkem a copyrightem.
+- PASS: syntaxe JS, 125 převodů, hranice pěti sektorů, měření v kódu, migrace a validace, vizuální kontrola legend a lokální render PDF. Podrobnosti `docs/HMK_ATLAS_PATCH_v94.338.md`, `tools/test-atlas-94338.mjs`.
+- Živý browser průchod neproveden (předchozí pokusy blokovány prostředím); PDF.js a produkční interakce zůstávají neověřené. Bez nasazení. Audit Alchymie pozastaven.
