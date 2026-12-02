@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.315';
+const APP_VERSION='94.316';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -20512,6 +20512,11 @@ document.addEventListener('submit',event=>{
     (outcome.nextDueMinute?' · další interval '+displayCampaignMinute(outcome.nextDueMinute):'')};
   if(stableRoute){selected=actor.hmk.livestockOwnerId;stableOwnerFocusedId=actor.id;activeSheetSection='stable';}
   else{selected=actor.id;activeSheetSection='hazards';}
+  const shockFollowup=outcome.state.shockFollowup;
+  if(!stableRoute&&!start&&outcome.stopped&&shockFollowup?.phase==='after-all-bleeding-stopped'){
+   const shockTerm=linkedMedicalAgendaEvent(actor,'weather-shock',shockFollowup.sourceId);
+   if(shockTerm?.status==='due'&&openNoncombatHealthTerm(actor,shockTerm))return;
+  }
   const follow=!stableRoute&&interruptedTreatment(actor);
   if(follow&&outcome.state.shock!=='KIA')openWoundMedicalStep(actor,follow.woundId,{healerId:follow.healerId});
   else openNextNoncombatHealthTerm(actor);
@@ -20689,7 +20694,12 @@ document.addEventListener('submit',event=>{
    (after.coma?.active?'V Kalendáři jsou termíny Coma Course'+(after.extendedShock?' a Extended Shock Course':'')+'. Otevři splatný krok tlačítkem Kontrola.':
     after.extendedShock?'Extended Shock Course je splatný '+displayCampaignMinute(rerollMinute+240)+'. Otevři jej v Kalendáři tlačítkem Kontrola.':
     alchemy?(still?'Postava je STN. Po další skutečné akci potvrď nový Shock d100.':'Tělesný Shock skončil. Aural Shock má samostatnou povinnost pro zotavení.'):
-    still?'Shock stále trvá: další test je samostatná následná povinnost. Treatment zůstává pozastaven.':pendingWeatherMishap?'Nyní následuje Injury Mishap.':pendingWeatherMorale?'Nyní následuje Injury Morale.':'Nyní pokračuj vyhodnocením jednotlivých ran a Treatment v této záložce.')};
+    still?'Shock stále trvá: další test je samostatná následná povinnost. Treatment zůstává pozastaven.':pendingWeatherMishap?'Nyní následuje Injury Mishap.':pendingWeatherMorale?'Nyní následuje Injury Morale.':'Další zdravotní kontroly jsou v Kalendáři.')};
+  if(q.phase==='after-all-bleeding-stopped'&&!still){
+   const exposure=campaignCalendarAgenda(data.campaignClock,data.characters,data.journal,data.inventory).due.find(t=>
+    t.characterId===actor.id&&t.kind==='weather-course');
+   if(exposure&&openNoncombatHealthTerm(actor,exposure))return;
+  }
   const interrupted=after.shock==='NONE'&&interruptedTreatment(actor);
   if(interrupted)openWoundMedicalStep(actor,interrupted.woundId,{healerId:interrupted.healerId});
   else openNextNoncombatHealthTerm(actor);
