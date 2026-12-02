@@ -32,7 +32,7 @@ function travelEndChecks(entry,actorId){
   if(!Number.isInteger(sr.roll)||sr.roll<1||sr.roll>10||typeof sr.success!=='boolean')return [];
   const moment=episode?{...entry,campaignMinute:episode.endMinute}:entry;
   return [{entry:moment,name:'Endurance',result:{roll:sr.roll,eml:sr.tn,level:sr.success?'S':'F'},
-   sv:null,stars:null,travel:true,die:'d10',episodeRoll:!!episode,order:index}];
+   sv:null,stars:null,travel:true,die:'d10',order:index}];
  });
 }
 
@@ -91,7 +91,10 @@ export function characterLogbookSkillChecks(journal,actorId){
   }
   const check=journalSkillCheck(entry,actorId);
   if(check)checks.push(check);
-  checks.push(...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId),...ivashuSkillChecks(entry,actorId),...energyWieldingChecks(entry,actorId),...mediumInvocationCheck(entry,actorId));
+  // Multiple displayed rolls may come from one immutable journal entry.
+  const projected=[...travelEndChecks(entry,actorId),...energyRiteChecks(entry,actorId),
+   ...ivashuSkillChecks(entry,actorId),...energyWieldingChecks(entry,actorId),...mediumInvocationCheck(entry,actorId)];
+  projected.forEach((row,index)=>checks.push({...row,logbookRowId:`skill-check:${entry.id}:${index}`}));
  }
  for(const check of checks){
   const {entry}=check;
