@@ -6,16 +6,16 @@
     throw Error('Dynamic require of "' + x + '" is not supported');
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-folk-rules.js?v=94.217
+  // src/integration/hmk-creation-folk-rules.js?v=94.217
   function inheritedFolk(character2) {
     const h = character2?.hmk;
     return h?.folk === "Sidh\xE9" && h.creation?.values?.elderRules === "p20" ? "Sin\xE1i" : h?.folk;
   }
 
-  // ../qa-94299-healing-minute/src/state/scheduler.js
+  // src/state/scheduler.js
   var ROUNDS_PER_MINUTE = 12;
 
-  // ../qa-94299-healing-minute/src/integration/hmk-global-action-ledger.js
+  // src/integration/hmk-global-action-ledger.js
   var assert = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -93,7 +93,7 @@
     return r;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-removal.js
+  // src/integration/hmk-character-removal.js
   var isIdKey = (key7) => /^(?:characterId|actorId|targetId|targetActorId|ownerId|donorId|recipientId|sourceActorId|casterId|subjectId|patientId|healerId|helperId|victimId|attackerId|defenderId|assailantId|sourceId|sourceEventId|originId|linkedEventId|eventId|fillId|donorFillId|waterTransferId|targetFillId|transferId|sourceTestId|sourceUseId|applicationId|itemId|inventoryId|recipientItemId|donorItemId)$/i.test(key7);
   var isIdList = (key7) => /^(?:characterIds|actorIds|participantIds|participants|targets|actors|memberIds|eventIds|journalIds|sourceIds|inventoryIds)$/i.test(key7);
   function mentions(value2, linked) {
@@ -162,7 +162,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/rules/tests.js
+  // src/rules/tests.js
   var SL = { CF: 0, F: 1, S: 2, CS: 3 };
   var indexOf = (ml2) => Math.floor(ml2 / 10);
   function effectiveMasteryLevel(raw, { min: min2 = 5, max = 95, clamp = true } = {}) {
@@ -203,7 +203,7 @@
     return { winner: finalD10A > finalD10B ? "a" : "b", stars: 1, tiebreak: true };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-arcane-exceptions.js
+  // src/integration/hmk-neutral-arcane-exceptions.js
   var levels = Object.freeze(["CF", "F", "S", "CS"]);
   var guard = (ok16, msg) => {
     if (!ok16) throw Error("Neutral exceptions: " + msg);
@@ -319,7 +319,7 @@
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-ward-lifecycle.js
+  // src/integration/hmk-neutral-ward-lifecycle.js
   var guard2 = (v, m) => {
     if (!v) throw Error("Neutral Ward: " + m);
   };
@@ -396,7 +396,7 @@
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spell-misfire-effects.js
+  // src/integration/hmk-spell-misfire-effects.js
   var check = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -473,7 +473,7 @@
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-starting-elixirs.js
+  // src/integration/hmk-creation-starting-elixirs.js
   var STARTING_ELIXIR_NAMES = Object.freeze(["Acid", "Airtap", "Aqua", "Darkvision", "Dreamwalk", "Egosight", "Equipoise", "Erudition", "Eruption", "Exsiccation", "Fireshield", "Footpad", "Formfix", "Fumebomb", "Ghostsight", "Healing", "Iceshield", "Mending", "Might", "Mindsalve", "Object Aegis", "Passion", "Physic", "Poison", "Quiescence", "Shadowbreath", "Shout", "Soulbuffer", "Soulcloak", "Sustenance", "Traumashield", "Verity", "Wakefulness", "Warmth", "Weakness"]);
   function validateStartingElixirs({ alchemyML, choices = [] } = {}) {
     if (!Number.isInteger(alchemyML) || alchemyML < 0) throw Error("Alchemy ML mus\xED poch\xE1zet z aktu\xE1ln\xED dovednosti");
@@ -486,12 +486,12 @@
     return { alchemyML, index, count: expected, elixirs, sourcePage: 269 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-starting-doses.js
+  // src/integration/hmk-alchemy-starting-doses.js
   function alchemyDoseProof(row) {
     return row?.calendarAlchemyStartingDose ?? row?.calendarAlchemyFinish;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-decay.js
+  // src/integration/hmk-alchemy-decay.js
   var ALCHEMY_DECAY_PERIOD_MINUTES = 30 * 1440;
   var requireTrue = (x, message) => {
     if (!x) throw Error(message);
@@ -608,7 +608,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-neutral-history.js
+  // src/integration/hmk-alchemy-neutral-history.js
   var js = JSON.stringify;
   var ok = (v, m) => {
     if (!v) throw Error("Neutral history: " + m);
@@ -820,7 +820,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/rules/healing.js?v=94.299
+  // src/rules/healing.js?v=94.299
   var HEALING_ROUNDS_PER_DAY = 12 * 60 * 24;
   function healingBase({ endurance, will } = {}) {
     if (!Number.isFinite(endurance) || !Number.isFinite(will)) throw new Error("END and WIL are required");
@@ -1015,7 +1015,7 @@
     return onsetMinute + day2 * 1440 + minuteOffset;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-deceased.js
+  // src/integration/hmk-calendar-deceased.js
   function deceasedCalendarActors(characters = []) {
     return new Set(characters.filter((c) => c.hmk?.healthState?.shock === "KIA").map((c) => c.id));
   }
@@ -1028,7 +1028,7 @@
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=94.262
+  // src/integration/hmk-medical-origin.js?v=94.262
   var MEDICAL_ORIGIN = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var isNoncombatMedicalOrigin = (origin3) => origin3 === MEDICAL_ORIGIN.WEATHER || origin3 === MEDICAL_ORIGIN.FIRE || origin3 === MEDICAL_ORIGIN.TRAVEL || origin3 === MEDICAL_ORIGIN.FALL || origin3 === MEDICAL_ORIGIN.FISHING || origin3 === MEDICAL_ORIGIN.ALCHEMY || origin3 === MEDICAL_ORIGIN.ASPHYXIA || origin3 === MEDICAL_ORIGIN.GM || origin3 === "gm-health";
   function medicalOriginOfWound(wound5, events2 = []) {
@@ -1065,7 +1065,7 @@
   }
   var woundTravelOrigins = /* @__PURE__ */ new Set([MEDICAL_ORIGIN.TRAVEL, MEDICAL_ORIGIN.WEATHER, MEDICAL_ORIGIN.FALL]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-event-routing.js?v=94.262
+  // src/integration/hmk-calendar-event-routing.js?v=94.262
   var woundCareKinds = /* @__PURE__ */ new Set(["treatment", "frost-amputation", "healing", "infection", "grim", "bleeding", "injury-morale", "injury-mishap"]);
   var shockKinds = /* @__PURE__ */ new Set(["weather-shock", "shock-followup", "blood-shock"]);
   function noncombatHealthDestination(event, state) {
@@ -1138,7 +1138,7 @@
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=94.276
+  // src/integration/hmk-medical-origin.js?v=94.276
   var MEDICAL_ORIGIN2 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var isNoncombatMedicalOrigin2 = (origin3) => origin3 === MEDICAL_ORIGIN2.WEATHER || origin3 === MEDICAL_ORIGIN2.FIRE || origin3 === MEDICAL_ORIGIN2.TRAVEL || origin3 === MEDICAL_ORIGIN2.FALL || origin3 === MEDICAL_ORIGIN2.FISHING || origin3 === MEDICAL_ORIGIN2.ALCHEMY || origin3 === MEDICAL_ORIGIN2.ASPHYXIA || origin3 === MEDICAL_ORIGIN2.GM || origin3 === "gm-health";
   function projectLegacyAlchemyShock(state, clock, characterId) {
@@ -1253,7 +1253,7 @@
     return projected;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-concurrent-procedures.js
+  // src/integration/hmk-concurrent-procedures.js
   var requireFact = (test5, message) => {
     if (!test5) throw Error(message);
   };
@@ -1262,7 +1262,10 @@
   var forms = /* @__PURE__ */ new Set(["hmk-treatment-form", "hmk-frost-amputation-form"]);
   var typeNames = /* @__PURE__ */ new Set(["start", "finish", "cancel"]);
   function concurrentTreatmentBlockers(state) {
-    return { bleeding: (state?.wounds || []).filter((w) => w.bleeding), shock: !!state?.extendedShock };
+    return {
+      bleeding: (state?.wounds || []).filter((w) => w.bleeding),
+      shock: !!state?.extendedShock || !!state?.parallelColdShocks?.some((course) => course.extendedShock)
+    };
   }
   function concurrentTreatmentBlockerText({ bleeding, shock: shock5 }) {
     return [bleeding.length ? "aktivn\xED krv\xE1cen\xED" : "", shock5 ? "Extended Shock" : ""].filter(Boolean).join(" a ");
@@ -1346,7 +1349,7 @@
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-planner.js?v=94.140
+  // src/integration/hmk-calendar-planner.js?v=94.140
   var TR_MONTHS = Object.freeze(["N\xFAzy\xE6l", "Pe\xF3nu", "Kel\xE9n", "N\xF3lus", "Lar\xE1n\xE8", "\xC1grazh\xE2r", "Az\xFAra", "Hal\xE1n\xE8", "Sav\xF4r", "Ilv\xEDn", "N\xE1vek", "Morg\xE1t"]);
   var CALENDAR_DAY_MINUTES = 1440;
   var SUNSIGN_STARTS = Object.freeze([3, 33, 62, 93, 124, 156, 185, 214, 243, 272, 302, 331]);
@@ -1451,7 +1454,7 @@
     return gmCalendarAgenda(clock, characters).find((x) => x.requiresAction && !x.resolution && x.dueMinute < nextMinute) || null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-weather-roll.js?v=94.160
+  // src/integration/hmk-trekking-weather-roll.js?v=94.160
   var valid = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var must = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -1558,7 +1561,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=94.204
+  // src/integration/hmk-medical-origin.js?v=94.204
   var MEDICAL_ORIGIN3 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var isNoncombatMedicalOrigin3 = (origin3) => origin3 === MEDICAL_ORIGIN3.WEATHER || origin3 === MEDICAL_ORIGIN3.FIRE || origin3 === MEDICAL_ORIGIN3.TRAVEL || origin3 === MEDICAL_ORIGIN3.FALL || origin3 === MEDICAL_ORIGIN3.FISHING || origin3 === MEDICAL_ORIGIN3.ALCHEMY || origin3 === MEDICAL_ORIGIN3.ASPHYXIA || origin3 === MEDICAL_ORIGIN3.GM || origin3 === "gm-health";
   function verifiedAlchemyComa2(state, q) {
@@ -1566,7 +1569,7 @@
   }
   var woundTravelOrigins3 = /* @__PURE__ */ new Set([MEDICAL_ORIGIN3.TRAVEL, MEDICAL_ORIGIN3.WEATHER, MEDICAL_ORIGIN3.FALL]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-concurrent-fear.js
+  // src/integration/hmk-concurrent-fear.js
   var validStates = /* @__PURE__ */ new Set(["catatonic", "terrified", "afraid", "steady", "brave"]);
   var strength = { steady: 0, brave: 1, afraid: 2, terrified: 3, catatonic: 4 };
   var ensure = (truth, msg) => {
@@ -1620,7 +1623,7 @@
     return state.fear;
   }
 
-  // ../qa-94299-healing-minute/src/rules/healing.js
+  // src/rules/healing.js
   var HEALING_ROUNDS_PER_DAY2 = 12 * 60 * 24;
   function healingBase2({ endurance, will } = {}) {
     if (!Number.isFinite(endurance) || !Number.isFinite(will)) throw new Error("END and WIL are required");
@@ -1810,7 +1813,7 @@
     return { healingRate: Math.max(1, healingRate - 1), carriedReduction, aggravated: true };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-concurrent-shock-projection.js
+  // src/integration/hmk-concurrent-shock-projection.js
   var rank = Object.freeze({ NONE: 0, STN: 1, INC: 2, UNC: 3, KIA: 4 });
   var check2 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
@@ -1873,7 +1876,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-parallel-cold-shock.js
+  // src/integration/hmk-parallel-cold-shock.js
   var fail = (m) => {
     throw Error(m);
   };
@@ -1960,7 +1963,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/rules/shock.js
+  // src/rules/shock.js
   var SHOCK_STATE = { NONE: "none", STN: "stunned", INC: "incapacitated", UNC: "unconscious", KIA: "killed" };
   var RANK = { none: 0, stunned: 1, incapacitated: 2, unconscious: 3, killed: 4 };
   function shockRollModifier(sl) {
@@ -2012,7 +2015,7 @@
     return { required: true, timing: "immediate" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-paralysis-sequela.js
+  // src/integration/hmk-paralysis-sequela.js
   var PARALYSIS_LOCATIONS = Object.freeze(["complete", "left-arm", "right-arm", "left-leg", "right-leg"]);
   function activeParalysis(state) {
     return (state?.ailmentSequelae || []).filter((x) => x?.active === true && x?.permanent === true && x?.condition === "paralysis" && PARALYSIS_LOCATIONS.includes(x.affectedLimb));
@@ -2040,7 +2043,7 @@
       throw Error("HMK str.184: posti\u017Eenou ochrnutou pa\u017Ei nelze pou\u017E\xEDt k \xFAtoku ani obran\u011B.");
   }
 
-  // ../qa-94299-healing-minute/src/rules/bleeding.js
+  // src/rules/bleeding.js
   function bloodLossPoints(sl) {
     if (sl === SL.CF) return 3;
     if (sl === SL.F) return 2;
@@ -2082,7 +2085,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/rules/injury-effects.js
+  // src/rules/injury-effects.js
   var IMPAIRED = {
     acrobatics: ["head", "arm", "torso", "legs"],
     agility: ["head", "torso", "legs"],
@@ -2139,7 +2142,7 @@
     return projectile && (severity === "S" || severity === "G") && injuryLevel >= 3;
   }
 
-  // ../qa-94299-healing-minute/src/rules/injury.js
+  // src/rules/injury.js
   function severityFromInjuryLevel3(level3) {
     if (level3 <= 0) return null;
     if (level3 === 1) return "M";
@@ -2332,7 +2335,7 @@
     return roll3 % 2 === 1 ? "left" : "right";
   }
 
-  // ../qa-94299-healing-minute/src/rules/morale.js
+  // src/rules/morale.js
   var MORALE = { CATATONIC: "catatonic", ROUTED: "routed", WITHDRAWING: "withdrawing", STEADY: "steady", BRAVE: "brave" };
   function moraleEML({ initiativeML, aberrance = 0, brave = false } = {}) {
     return initiativeML - 5 * aberrance + (brave ? 20 : 0);
@@ -2366,7 +2369,7 @@
     throw new RangeError("Rally SL required");
   }
 
-  // ../qa-94299-healing-minute/src/integration/injury-special-hmk.js
+  // src/integration/injury-special-hmk.js
   var LOCATIONS = {
     nk: { triangle: 20, bleeds: 3, zone: "head" },
     neck: { triangle: 20, bleeds: 3, zone: "head" },
@@ -2500,7 +2503,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/persistent-combat-state.js
+  // src/integration/persistent-combat-state.js
   var SHOCK = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE = Object.fromEntries(Object.entries(SHOCK).map(([k, v]) => [v, k]));
   var slValues = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -3605,7 +3608,7 @@
     return { state: s, success };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-anatomy-566.js
+  // src/integration/hmk-bestiary-anatomy-566.js
   var GRIDS = {
     a: [[1, 2, 1, 4, "hd", 5], [1, 2, 5, 10, "nk", 5], [3, 3, 1, 10, "flg", 2], [4, 7, 1, 6, "flk", 4], [4, 7, 7, 10, "ab", 4], [8, 10, 1, 5, "qtr", 3], [8, 10, 6, 9, "hlg", 2], [8, 10, 10, 10, "tl", 1]],
     b: [[1, 3, 1, 4, "hd", 5], [1, 3, 5, 10, "nk", 5], [4, 5, 1, 10, "flg", 2], [6, 12, 1, 6, "flk", 4], [6, 12, 7, 10, "ab", 4], [13, 16, 1, 5, "qtr", 3], [13, 16, 6, 9, "hlg", 2], [13, 16, 10, 10, "tl", 1]],
@@ -3748,7 +3751,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-amputation-570.js
+  // src/integration/hmk-bestiary-amputation-570.js
   var MARKS = Object.freeze({
     nk: "white",
     flg: "grey",
@@ -3794,7 +3797,7 @@
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-frostbite-572.js
+  // src/integration/hmk-bestiary-frostbite-572.js
   var fail2 = (msg) => {
     throw Error(msg);
   };
@@ -3829,7 +3832,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-frost-571.js
+  // src/integration/hmk-bestiary-frost-571.js
   var check3 = (pass, msg) => {
     if (!pass) throw Error(msg);
   };
@@ -4070,7 +4073,7 @@
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-loss-effects-572.js
+  // src/integration/hmk-bestiary-loss-effects-572.js
   function animalLossCapabilities572(health) {
     const losses = (health?.wounds || []).filter((w) => w.amputation?.severed).map((w) => ({
       woundId: w.id,
@@ -4126,7 +4129,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-weather-roll.js
+  // src/integration/hmk-trekking-weather-roll.js
   var valid3 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var must2 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -4223,7 +4226,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-frost-sequences-573.js
+  // src/integration/hmk-bestiary-frost-sequences-573.js
   var requireProof = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -4599,7 +4602,7 @@
     return (health?.records || []).map((x) => x.bestiaryTrauma).filter((x) => x?.kind === "mobility-ruling-573" && x.lossFingerprint === fingerprint).at(-1) || null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-trauma-567.js
+  // src/integration/hmk-bestiary-trauma-567.js
   var valid4 = (x, msg) => {
     if (!x) throw Error(msg);
   };
@@ -5645,7 +5648,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-animal-health.js
+  // src/integration/hmk-trekking-animal-health.js
   var requireFact2 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -5792,7 +5795,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/persistent-combat-state.js?v=94.128
+  // src/integration/persistent-combat-state.js?v=94.128
   var SHOCK2 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE2 = Object.fromEntries(Object.entries(SHOCK2).map(([k, v]) => [v, k]));
   var slValues2 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -6149,7 +6152,7 @@
     return { state: s, hr, wearinessAdded };
   }
 
-  // ../qa-94299-healing-minute/src/rules/ailments.js
+  // src/rules/ailments.js
   function ailmentOutcome(healingRate) {
     if (!Number.isInteger(healingRate)) throw new TypeError("Healing Rate must be an integer");
     if (healingRate >= 6) return { healingRate, defeated: true, weaknessFatigue: 0, shockState: SHOCK_STATE.NONE, dead: false };
@@ -6222,7 +6225,7 @@
     return { advanceEveryDays: days, healingEveryDays: 1 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-library-economy.js?v=94.219
+  // src/integration/hmk-library-economy.js?v=94.219
   var fail3 = (reason) => ({ ok: false, reason, initial: null, balance: null, spent: null });
   var integer4 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 999999999;
   var isObject = (o) => !!o && typeof o === "object" && !Array.isArray(o);
@@ -6421,7 +6424,7 @@
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-arcane-talent.js
+  // src/integration/hmk-arcane-talent.js
   var TALENT_NAMES = Object.freeze(["Amplification", "Clairvoyance", "Disembodiment", "Elemental Bolt", "Enthral", "Extratemporality", "Healing", "Hex", "Medium", "Natural Attunement", "Negation", "Prescience", "Psychometry", "Sensitivity", "Telekinesis", "Telepathy", "Transference", "Transmutation", "Visnomy"]);
   var ENDS = Object.freeze({
     aelrhin: [3, 11, 14, 15, 19, 21, 26, 27, 35, 55, 61, 71, 74, 82, 83, 90, 93, 94, 100],
@@ -6483,7 +6486,7 @@
     return { ...base3, familyInvoker: true, d20s: dice5, sourcePage: 42 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-tables.js
+  // src/integration/hmk-creation-tables.js
   var SOCIETY_TABLES = Object.freeze({
     Feudal: { d100: [[65, "Unfree"], [80, "Free"], [90, "Guilded"], [95, "Military"], [96, "Priestly"], [100, "Noble"]], d20: [[9, "Free"], [14, "Guilded"], [17, "Military"], [18, "Priestly"], [20, "Noble"]] },
     Imperial: { d100: [[30, "Unfree"], [80, "Free"], [90, "Guilded"], [98, "Military"], [99, "Priestly"], [100, "Noble"]], d20: [[13, "Free"], [16, "Guilded"], [18, "Military"], [19, "Priestly"], [20, "Noble"]] },
@@ -7778,7 +7781,7 @@
     return { roll: n, region: REGION_D1000.find(([max]) => n <= max)[1], sourcePage: 415 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-special-skill-grants.js
+  // src/integration/hmk-creation-special-skill-grants.js
   function isTribalEmhle(character2) {
     const h = character2?.hmk ?? {};
     return h.folk === "Human" && h.society === "Tribal" && h.nativeLanguage === "\xC9mhl\xE8n" && ["Covenant", "Ku\xE9lrhyn"].includes(h.pantheon);
@@ -7805,7 +7808,7 @@
     return grant;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-instances.js
+  // src/integration/hmk-skill-instances.js
   var FAMILIES = {
     Anz\u00E9lan: ["B\xFAqdin", "Chog\xF4ri", "El\xE1nasi", "H\xE9rei", "Nesh\xE1i", "P\xE8chal\xE2ri", "Th\xF3nian", "Tuv\xE2ran"],
     Az\u00E9ri: ["B\xFDrian", "Elb\xFDthian", "Kar\xE9jian", "N\xE2sik Az\xE9ri", "\xDBrm\xE9ch", "Z\xE2kimladal"],
@@ -7929,7 +7932,7 @@
     return Object.fromEntries(Object.entries(allocations).map(([name6, dp]) => [instanceKey(type, name6), dp]));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-parent-priest-family.js
+  // src/integration/hmk-parent-priest-family.js
   function allowedParentPriestVariants(character2) {
     const religions = religionChoices(character2);
     return PRIEST_VARIANTS.filter((name6) => religions.includes(priestReligionOf(name6)));
@@ -7940,7 +7943,7 @@
     return Object.freeze({ religion: faith, skill: instanceKey("Ritual", faith), sourcePage: 43 });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-parent-shaman-family.js
+  // src/integration/hmk-parent-shaman-family.js
   function verifiedParentShamanVariants(character2) {
     const proof2 = character2?.hmk?.creation?.values?.arcaneTalentProof;
     const generated = proof2 && character2?.hmk?.creation?.values?.arcaneTalentMode === "yes" && Array.isArray(proof2.generated) ? proof2.generated : [];
@@ -7957,7 +7960,7 @@
     return { variant: variant2, ritual };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-gm-bonus-language.js?v=94.217
+  // src/integration/hmk-gm-bonus-language.js?v=94.217
   function gmLanguageBudget(folk, ageGroup) {
     if (folk === "K\xFAzhai" || folk === "Sin\xE1i") return 4;
     if (folk === "Sidh\xE9") return null;
@@ -7976,7 +7979,7 @@
     return { decision, folk, ageGroup, budget, distribution, allocations, sourcePage: 48 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-veteran-rounds.js?v=94.217
+  // src/integration/hmk-veteran-rounds.js?v=94.217
   function veteranRoundCount(folk, ageGroup) {
     return ["K\xFAzhai", "Sin\xE1i"].includes(folk) || ageGroup === "Old" ? 2 : ageGroup === "Mature" ? 1 : 0;
   }
@@ -8005,7 +8008,7 @@
     return result4;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-parent-occupation-tables.js
+  // src/integration/hmk-parent-occupation-tables.js
   var spec = {
     Feudal: {
       Unfree: `4|Slave|subroll
@@ -8522,7 +8525,7 @@
     return rows2 ? rows2.find(([max]) => n <= max)[1] : null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-eligibility.js?v=94.221
+  // src/integration/hmk-creation-eligibility.js?v=94.221
   var uniq = (a) => [...new Set(a)];
   function eligibleAges(folk) {
     return folk === "K\xFAzhai" ? ["Mature"] : ["Sin\xE1i", "Sidh\xE9"].includes(folk) ? ["Young"] : folk === "Mal\xE1kta" ? ["Young", "Mature"] : ["Young", "Mature", "Old"];
@@ -8707,7 +8710,7 @@
     return uniq(names10);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-instances.js?v=94.221
+  // src/integration/hmk-skill-instances.js?v=94.221
   var FAMILIES2 = {
     Anz\u00E9lan: ["B\xFAqdin", "Chog\xF4ri", "El\xE1nasi", "H\xE9rei", "Nesh\xE1i", "P\xE8chal\xE2ri", "Th\xF3nian", "Tuv\xE2ran"],
     Az\u00E9ri: ["B\xFDrian", "Elb\xFDthian", "Kar\xE9jian", "N\xE2sik Az\xE9ri", "\xDBrm\xE9ch", "Z\xE2kimladal"],
@@ -8912,7 +8915,7 @@
     return output;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-psyche.js?v=94.217
+  // src/integration/hmk-creation-psyche.js?v=94.217
   var CREATION_PSYCHE_TRAITS = Object.freeze(["Angry", "Depressed", "Detached", "Hallucinatory", "Haunted", "Hyperactive", "Nervous", "Paranoid", "Phobic", "Reckless"]);
   var AGE_COUNTS = Object.freeze({ Young: 1, Mature: 2, Old: 3 });
   function creationPsycheCount(folk, ageGroup) {
@@ -8952,7 +8955,7 @@
     return { folk, ageGroup, d20s: rolls, levels: levels9, sum, traits, sourcePage: 40 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-divine-aspects.js
+  // src/integration/hmk-creation-divine-aspects.js
   var CREATION_DIVINE_ASPECTS = Object.freeze([
     { id: "zem", role: "First", element: "Soul", domain: "Dreams", world: "Stars", psyche: "Acceptance", mode: "Personal" },
     { id: "nav", role: "Last", element: "Death", domain: "Destiny", world: "Darkness", psyche: "Discipline", mode: "Stealth" },
@@ -8979,7 +8982,7 @@
     return { ...item6, sourcePage: 310 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-spirit-powers.js
+  // src/integration/hmk-creation-spirit-powers.js
   var STARTING_ANCESTOR_SKILLS = Object.freeze([
     "Agriculture",
     "Animalcraft",
@@ -9061,7 +9064,7 @@
     return { tradition, clanTotem: tradition === "Kath" ? clanTotem : "", verifiedRestrictions: tradition === "Kath" ? ["clanTotem"] : [], initialAncestorEstrangement: "Popular", reviewNeeded: tradition === "Other" || alternativeTotem, sourcePage: 301, ancestorSourcePage: 302 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-chantries.js
+  // src/integration/hmk-creation-chantries.js
   var TABLE = Object.freeze({
     "F\xFDvria": `\xC1zery\xE0n|F\xE9slium|3
 B\xFDria|D\xE1riam|3
@@ -9197,7 +9200,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { id: row.id, name: row.name, convocation: row.convocation, stars: row.stars, reviewNeeded: false };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-starting-pvar.js?v=94.131
+  // src/integration/hmk-creation-starting-pvar.js?v=94.131
   var CREATION_PVAR_SPELLS = Object.freeze({ "F\xFDvria": [["Balm", 1], ["Diagnosis", 2], ["Tremor", 2], ["Physique", 3], ["Guardian", 4], ["Animus", 5], ["Beckon", 6], ["Decay", 1], ["Pox", 2], ["Victual", 2], ["Transfer", 3], ["Slumber", 4], ["Balsam", 5], ["Meld", 6], ["Growth", 1], ["Stay", 2], ["Hunger", 3], ["Warp", 3], ["Vine", 4], ["Succour", 5], ["Petrification", 6], ["Shape", 1], ["Syncope", 2], ["Nurture", 3], ["Earthwork", 4], ["Wasting", 4], ["Tunnel", 5], ["Regenesis", 6]], "Jm\xF4rvi": [["Lustre", 1], ["Aspect", 2], ["Tempering", 2], ["Repel", 3], ["Mephitis", 4], ["Hand", 5], ["Assemble", 6], ["Protection", 1], ["Dart", 2], ["Anvil", 3], ["Singing Sword", 3], ["Steel", 4], ["Mould", 5], ["Lance", 6], ["Revelation", 1], ["Foundry", 2], ["Charm", 3], ["Fist", 4], ["Swordbreaker", 4], ["Restoration", 5], ["Screen", 6], ["Sight", 1], ["Magnet", 2], ["Mend", 3], ["Forge", 4], ["Armour", 5], ["Shroud", 5], ["Shatter", 6]], "P\xE8le\xE1hn": [["Caress", 1], ["Sphere", 1], ["Skin", 2], ["Pyre", 3], ["Fever", 4], ["Immolation", 5], ["Convoke", 6], ["Desiccation", 1], ["Cloak", 2], ["Thirst", 2], ["Shooting Star", 3], ["Wall", 4], ["Meteor", 5], ["Doom Flame", 6], ["Flame", 1], ["Fireworks", 2], ["Brand", 3], ["Conflagration", 4], ["Doom Curtain", 5], ["Seeker", 5], ["Fire Fiend", 6], ["Heat", 1], ["Hastening", 2], ["Eyes", 3], ["Envelope", 4], ["Gauntlet", 5], ["Burn", 6], ["Mantle", 6]], "Ly\xE1hvi": [["Beacon", 1], ["Whisper", 1], ["Sound", 2], ["Image", 3], ["Beam", 4], ["Glamour", 5], ["Call", 6], ["Muffle", 1], ["Flash", 2], ["Voice", 2], ["Prism", 3], ["Curtain", 4], ["Motes", 5], ["Figure", 6], ["Palm", 1], ["Lens", 2], ["Caecity", 3], ["Unveiling", 3], ["Mirror", 4], ["Passage", 5], ["Vapour", 6], ["Stench", 1], ["Pocket", 2], ["Globe", 3], ["View", 3], ["Nightmare", 4], ["Tube", 5], ["Wind", 6]], "S\xE0v\xF4rya": [["Candour", 1], ["Sensation", 1], ["Fervour", 2], ["Panic", 3], ["Link", 4], ["Aural Blast", 5], ["Host", 6], ["Diversion", 1], ["Solace", 1], ["Insight", 2], ["Quill", 3], ["Obedience", 4], ["Confusion", 5], ["Rupture", 6], ["Enquiry", 1], ["Enrichment", 2], ["Thought", 2], ["Wisdom", 3], ["Probity", 4], ["Enervation", 5], ["Suggestion", 6], ["Harmony", 1], ["Feel", 2], ["Missive", 3], ["Key", 4], ["Recollection", 4], ["Perspective", 5], ["Veil", 6]], "Od\xEDvsh\xE8": [["Cooling", 1], ["Alchema", 2], ["Sponge", 2], ["Gills", 3], ["Tide", 4], ["Rest", 5], ["Enigma", 6], ["Flotation", 1], ["Dowsing", 2], ["Breath", 3], ["Condensation", 4], ["Calm", 5], ["River", 5], ["Floe", 6], ["Quenching", 1], ["Hush", 2], ["Crystals", 3], ["Pall", 4], ["Gloomweb", 5], ["Wave", 5], ["Snowball", 6], ["Spoon", 1], ["Shadow", 2], ["Freeze", 3], ["Sweat", 4], ["Icewalk", 5], ["Conjure", 6], ["Waterwalk", 6]], "Neutral": [["Absorb", 1], ["Alarm", 2], ["Monitor", 2], ["Fount", 3], ["Resurge", 4], ["Investment", 5], ["Aegis", 1], ["Bane", 2], ["Tap", 2], ["Pool", 3], ["Sanctum", 4], ["Mask", 5], ["Attune", 1], ["Charge", 2], ["Ward", 2], ["Trigger", 3], ["Subvert", 4], ["Reverse", 5], ["Detect", 1], ["Dispel", 2], ["Counter", 3], ["Chain", 4], ["Vessel", 4], ["Bubble", 6], ["Reveal", 1], ["Distort", 2], ["False Soul", 3], ["Converse", 4], ["Well", 4], ["Personality", 6], ["Survey", 1], ["Imbue", 2], ["Focus", 3], ["Resolve", 4], ["Gate", 5], ["Vortex", 6]] });
   var CREATION_PVAR_CONVOCATIONS = Object.freeze(["F\xFDvria", "Jm\xF4rvi", "P\xE8le\xE1hn", "Ly\xE1hvi", "S\xE0v\xF4rya", "Od\xEDvsh\xE8"]);
   var FREE_PVAR_SPELLS = Object.freeze(["Neutral::Detect", "Neutral::Reveal", "Neutral::Dispel"]);
@@ -9279,7 +9282,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { occupation: job, primary, pvarismML, chantryStars, chantryConvocation, homeChantry, ...chantryId ? { chantryId, chantryReviewNeeded: verifiedChantry.reviewNeeded } : {}, guildRank, attunedObject, naturalAttunement, startingARP, freeSpells: pvarismML >= 40 ? [...FREE_PVAR_SPELLS] : [], spells: purchased, artefacts: artifactRows, spentARP: spent, remainingARP: startingARP - spent, sourcePages: [54, 200, 205, 211, 249] };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-doctrine.js
+  // src/integration/hmk-creation-doctrine.js
   var VERIFIED_WEST_DOCTRINES = Object.freeze({ "\xC1grik": { "range": [3, 13], "low": ["Shock"], "mid": ["Melee", "Morale Roll"], "high": ["Command", "Initiative"], "sourcePage": 323 }, "Hal\xE9a": { "range": [5, 16], "low": ["Dancing", "Drawing", "Musician", "Singing", "Theatrics", "Charm", "Mercantilism"], "mid": [], "high": ["Guile", "Intrigue", "Physician"], "sourcePage": 325 }, "Ilv\xEEr": { "range": [5, 16], "low": ["Animalcraft", "Ceramics", "Drawing", "Fletching", "Glassworking", "Hideworking", "Jewelcraft", "Lockcraft", "Masonry", "Metalcraft", "Milling", "Musician", "Textilecraft", "Weaponcraft", "Woodworking", "Survival"], "mid": [], "high": ["Language (Ivashi)", "Physician"], "sourcePage": 327 }, "Lar\xE1ni": { "range": [8, 18], "low": ["Initiative", "Riding"], "mid": [], "high": ["Command", "Melee", "Shock"], "sourcePage": 329 }, "M\xF4rgath": { "range": [3, 7], "low": ["Command", "Hideworking", "Psyche Recovery Roll"], "mid": [], "high": ["Embalming", "Shadow Recovery Roll"], "sourcePage": 331 }, "Nav\xE9h": { "range": [3, 10], "low": ["Guile", "Legerdemain", "Stealth"], "mid": [], "high": ["Awareness", "Melee"], "sourcePage": 333 }, "Pe\xF3ni": { "range": [8, 18], "low": ["Agriculture", "Animalcraft", "Physical Recovery Rolls"], "mid": [], "high": ["Herblore", "Physician"], "sourcePage": 335 }, "S\xE1raj\xECn": { "range": [5, 16], "low": ["Courage (Initiative and Fear Rolls)", "Seamanship"], "mid": [], "high": ["Command", "Melee"], "sourcePage": 337 }, "S\xE1v\xE8-K\u2019n\xF4r": { "range": [8, 18], "low": ["Folklore", "Languages", "Scripts"], "mid": [], "high": ["Discourse (Hyn-Aelori)", "Theatrics (Rydequelyn)", "Intrigue (Shea-Al-Aecor)", "Creativity (Idea roll)", "Law", "Mathematics"], "sourcePage": 339 }, "Si\xE9m": { "range": [11, 22], "low": ["Awareness", "Survival", "Stealth"], "mid": [], "high": ["Herblore", "Tracking"], "sourcePage": 341 } });
   var VERIFIED_COVENANT_DOCTRINES = Object.freeze({
     "Be\xF3na": { range: [8, null], low: ["Physical Recovery Roll"], high: ["Herblore"] },
@@ -9337,7 +9340,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { religion, morality, orthodoxyPenalty: penalty, ritualML, clergy, fightingOrder, circle, ceremony, maxPiety, blessingBonus: bonus, subjects: [...subjects], sourcePages: [55, VERIFIED_WEST_DOCTRINES[religion].sourcePage] };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-creation.js?v=94.221
+  // src/integration/hmk-character-creation.js?v=94.221
   var CHARACTER_STEPS = Object.freeze([
     ["Folk", 20],
     ["Age", 21],
@@ -11580,7 +11583,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-roll-choices.js?v=94.217
+  // src/integration/hmk-creation-roll-choices.js?v=94.217
   var has = (v) => v !== void 0 && v !== null && String(v).trim() !== "";
   function creationChoicesFromPhysicalDice(character2, step, values3 = {}) {
     const h = character2?.hmk ?? {}, out = {};
@@ -11638,7 +11641,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { ...incoming, ...calculated };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-creation.js?v=94.014
+  // src/integration/hmk-character-creation.js?v=94.014
   var CHARACTER_STEPS2 = Object.freeze([
     ["Folk", 20],
     ["Age", 21],
@@ -11978,7 +11981,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-test-engine.js
+  // src/integration/hmk-skill-test-engine.js
   var GM_SENSE_NAMES = new Set(GM_SENSES2.flatMap(({ skill: skill6, attribute }) => [skill6, attribute]));
   var ATTRIBUTE_LABELS = { str: "Strength", end: "Endurance", dex: "Dexterity", agl: "Agility", per: "Perception", cml: "Comeliness", aur: "Aura", wil: "Will", rea: "Reasoning", cre: "Creativity", emp: "Empathy", elo: "Eloquence" };
   var SUCCESS_LEVEL_NAMES = Object.freeze(["CF", "F", "S", "CS"]);
@@ -12085,7 +12088,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-arcane-casting-readiness.js?v=94.131
+  // src/integration/hmk-alchemy-arcane-casting-readiness.js?v=94.131
   var SPELLS = Object.freeze({
     Detect: Object.freeze({ id: "Neutral::Detect", complexity: 1, time: "2 rounds", timeRounds: 2, los: false, rangeMultiplier: 5, sourcePage: 251 }),
     Reveal: Object.freeze({ id: "Neutral::Reveal", complexity: 1, time: "1 minute", timeRounds: 6, los: false, rangeMultiplier: 1, sourcePage: 254 }),
@@ -12148,7 +12151,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-foraging-supply-ledger.js
+  // src/integration/hmk-foraging-supply-ledger.js
   var requireIt = (value2, message) => {
     if (!value2) throw Error(message);
   };
@@ -12339,7 +12342,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-concoctions.js
+  // src/integration/hmk-herbal-concoctions.js
   var requireTrue2 = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -12378,7 +12381,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { ...quality(j, c, a.id, doseIndex, minute9), assessmentId: a.id };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-vial-ledger.js
+  // src/integration/hmk-herbal-vial-ledger.js
   var HERB_VIAL_FORMAT = "hmk-herb-vial-binding-v1";
   var HERB_VIAL_DISCARD_FORMAT = "hmk-herb-vial-contents-discard-v1";
   var PRINTED_VIAL = "hmk:gear:hmk-p121-075";
@@ -12524,7 +12527,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-administration.js?v=94.031
+  // src/integration/hmk-herbal-administration.js?v=94.031
   var need2 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -12725,7 +12728,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return journal.filter((j) => j.calendarCampaignId === campaignId3 && j.calendarHerbPotionComplete && j.campaignMinute <= minute9 && j.calendarHerbPotionComplete.usable && minute9 < j.calendarHerbPotionComplete.expiryMinute && !journal.some((x) => x.calendarCampaignId === campaignId3 && (x.calendarHerbPotionAdminister?.completeId === j.id || x.calendarHerbVialDiscard?.completeId === j.id || x.calendarHerbWeaponPaste?.completeId === j.id)));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-healing-bridge.js?v=94.031
+  // src/integration/hmk-herbal-healing-bridge.js?v=94.031
   var ensure2 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -12751,7 +12754,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { bonus: first.curativeAreaGroup ? curativeAreaBonus(rows2.map((row) => row.calendarHerbPotionAdminister)) : first.bonus, sourceIds: rows2.map((row) => row.id), completeIds: rows2.map((row) => row.calendarHerbPotionAdminister.completeId), sourcePage: 75 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=94.113
+  // src/integration/hmk-medical-origin.js?v=94.113
   var MEDICAL_ORIGIN4 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var isNoncombatMedicalOrigin4 = (origin3) => origin3 === MEDICAL_ORIGIN4.WEATHER || origin3 === MEDICAL_ORIGIN4.FIRE || origin3 === MEDICAL_ORIGIN4.TRAVEL || origin3 === MEDICAL_ORIGIN4.FALL || origin3 === MEDICAL_ORIGIN4.FISHING || origin3 === MEDICAL_ORIGIN4.ALCHEMY || origin3 === MEDICAL_ORIGIN4.ASPHYXIA || origin3 === MEDICAL_ORIGIN4.GM || origin3 === "gm-health";
   function medicalOriginOfWound3(wound5, events2 = []) {
@@ -12780,7 +12783,201 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
   var woundTravelOrigins4 = /* @__PURE__ */ new Set([MEDICAL_ORIGIN4.TRAVEL, MEDICAL_ORIGIN4.WEATHER, MEDICAL_ORIGIN4.FALL]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-healing-persistence.js?v=94.133
+  // src/integration/hmk-healing-persistence.js?v=94.133
+  var int6 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
+  var requireRule = (ok16, message) => {
+    if (!ok16) throw Error(message);
+  };
+  var copy3 = (x) => structuredClone(x);
+  var aspectKey = (w) => {
+    const x = String(w.aspect).toLowerCase();
+    return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
+  };
+  function begin(state, { eventId, round: round7, daySinceInjury }) {
+    const s = copy3(state ?? initialCombatState());
+    validateCombatState(s);
+    requireRule(int6(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
+    requireRule(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
+    requireRule(int6(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
+    requireRule(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
+    return s;
+  }
+  function track(s, { eventId, round: round7, type, details }) {
+    s.events.push({ id: eventId, type, round: round7, details });
+    s.lastRound = round7;
+    validateCombatState(s);
+    return s;
+  }
+  function wound(s, id4) {
+    const w = s.wounds.find((x) => x.id === id4);
+    requireRule(!!w, "R\xE1na neexistuje");
+    requireRule(w.healed !== true, "R\xE1na u\u017E je vyl\xE9\u010Den\xE1");
+    return w;
+  }
+  function verifyWoundDay(s, id4, day2) {
+    const previous = s.events.filter((e) => e.details?.woundId === id4 && int6(e.details?.daySinceInjury, 0, 1e5)).map((e) => e.details.daySinceInjury);
+    requireRule(
+      !previous.length || day2 >= Math.max(...previous),
+      "\u010Casov\xE1 osa t\xE9to r\xE1ny se vrac\xED do minulosti: " + id4
+    );
+  }
+  function accruePermanentImpairment(w, elapsedDays) {
+    const h = w.healing;
+    if (!h?.permanentEligible || !int6(elapsedDays, 0, 1e5)) return;
+    if (w.severity === "M" && h.daysToMinor == null) return;
+    const days = h.daysToMinor ?? elapsedDays;
+    const amount = permanentHealingImpairment({ daysToMinor: days, eligible: true });
+    h.permanentImpairment = Math.max(h.permanentImpairment ?? 0, amount);
+  }
+  function correctedMountedHealingRate(w, base3) {
+    const penalty = w.mountedLegTreatmentHRModifier;
+    if (penalty === void 0) return { rate: base3, blocked: false };
+    if (w.bodyKind === "animal" && w.originDomain === "travel-accident" && ["flg", "hlg", "leg", "wng"].includes(w.location) && [-1, -2, -3].includes(penalty))
+      return { rate: base3, blocked: false };
+    requireRule(
+      w.bodyKind === "horse" && ["flg", "hlg"].includes(w.location) && { M: -1, S: -2, G: -3 }[w.severity] === penalty && int6(base3, 0, 100),
+      "Horse leg HR: neov\u011B\u0159en\xFD druh zran\u011Bn\xED nebo postih"
+    );
+    const rate = Math.max(0, base3 + penalty);
+    return { rate, blocked: rate <= 2 };
+  }
+  function setInfectionWeakness(s, w, next) {
+    const prior = w.healing?.infectionWeakness ?? 0;
+    requireRule(int6(next, 0, 10) && s.fatigue.otherWeakness + next - prior >= 0, "Nekonzistentn\xED infek\u010Dn\xED Weakness");
+    s.fatigue.otherWeakness += next - prior;
+    w.healing.infectionWeakness = next;
+  }
+  function injuryArcaneHealingRate(w) {
+    if (w.healing?.treated) return int6(w.healing.healingRate, 1, 6) ? w.healing.healingRate : null;
+    const aspect = w.projectileArrowOrBolt === true || w.impaled ? "projectile" : aspectKey(w);
+    if (!Object.hasOwn(TREATMENT_ROLL_TABLE, aspect)) return null;
+    const cf = treatmentContract({ aspect, injuryLevel: w.level }).results[SL.CF];
+    if (cf.kind !== "hr") return null;
+    return Math.max(1, correctedMountedHealingRate(w, cf.healingRate).rate - (w.aggravationUntreatedReduction ?? 0));
+  }
+  function applyConfirmedInjuryHealing({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+    const s = begin(state, { round: round7, eventId, daySinceInjury });
+    const w = wound(s, woundId), h = w.healing ?? {};
+    verifyWoundDay(s, woundId, daySinceInjury);
+    const severeArea = isSevereThermalAreaWound(w);
+    requireRule(arcaneFreeRoll || !severeArea, "Plo\u0161n\xE1 r\xE1na G4/G5 vy\u017Eaduje zvl\xE1\u0161tn\xED zp\u016Fsob hojen\xED (HMK str.179).");
+    const hr = arcaneFreeRoll ? injuryArcaneHealingRate(w) : h.healingRate;
+    requireRule(
+      gmConfirmed === true && (arcaneFreeRoll || h.treated) && int6(hr, 1, 6),
+      arcaneFreeRoll ? "R\xE1na nem\xE1 dolo\u017Eenou Healing Rate" : "R\xE1na nem\xE1 potvrzenou l\xE9\u010Dbu ani Healing Rate"
+    );
+    requireRule(
+      arcaneFreeRoll ? int6(arcaneBonus, 0, 100) && historicalEvidence === null : arcaneBonus === 0,
+      "Neplatn\xFD bonus nebo historick\xFD doklad okam\u017Eit\xE9ho Arcane Recovery"
+    );
+    requireRule(
+      arcaneFreeRoll || !h.noMundaneHealing && !(w.bodyKind === "horse" && ["flg", "hlg"].includes(w.location) && h.healingRate <= 2),
+      "HMK str.354: HR kon\u011B po zlomenin\u011B nohy \u22642, bez esoteriky se r\xE1na nem\u016F\u017Ee hojit"
+    );
+    requireRule(!s.wounds.some((x) => x.healing?.infected), "HMK str.181: jak\xE1koli aktivn\xED infekce p\u0159eru\u0161uje v\u0161echny Injury Healing Rolls");
+    if (historicalEvidence !== null) {
+      const { dueMinute, recordedAtMinute, woundOnsetMinute, recordedAtDay } = historicalEvidence;
+      const timed = [dueMinute, recordedAtMinute, woundOnsetMinute].some((value2) => value2 !== void 0);
+      const overdue = timed ? int6(woundOnsetMinute, 0, 1e9) && int6(dueMinute, 0, 1e9) && dueMinute === woundCourseMinute(woundOnsetMinute, daySinceInjury, h.courseMinuteOffset) && int6(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int6(recordedAtDay, daySinceInjury + 1, 1e5);
+      requireRule(
+        gmConfirmed === true && historicalEvidence.gmConfirmed === true && overdue && historicalEvidence.noBonusConfirmed === true && typeof historicalEvidence.origin === "string" && historicalEvidence.origin.trim().length >= 6 && historicalEvidence.origin.trim().length <= 500,
+        "Historick\xFD Healing Roll vy\u017Eaduje dolo\u017Een\xFD p\u016Fvod p\u016Fvodn\xEDho d100, GM potvrzen\xED a aktu\xE1ln\xED den"
+      );
+      requireRule(herbalContext === null, "Zp\u011Btn\xFD Healing Roll nesm\xED p\u0159evz\xEDt dne\u0161n\xED bylinn\xFD bonus jako historick\xFD");
+    }
+    requireRule(arcaneFreeRoll || daySinceInjury === h.nextHealingDay, "Healing Roll je splatn\xFD p\u0159esn\u011B podle p\u011Btiden\xEDho intervalu: den " + h.nextHealingDay);
+    requireRule(int6(roll3, 1, 100), "Povinn\xFD skute\u010Dn\xFD d100");
+    const herb = herbalContext ? curativeHealingEvidence({ ...herbalContext, woundId }) : { bonus: 0, sourceIds: [] };
+    const hb = healingBase({ endurance, will }), rawEML = hb * hr + herb.bonus + arcaneBonus;
+    let sl = successLevel(roll3, rawEML);
+    if (sl === SL.F && healingFailureIsCritical({ roll: roll3, cauterised: !!h.cauterised, area: !!h.area || w.location === "area" })) sl = SL.CF;
+    const result4 = resolveInjuryHealingRoll({ injuryLevel: w.level, sl, infectionPossible: !!h.infectionPossible, arcaneRecovery: arcaneFreeRoll });
+    const originalSeverity = w.severity;
+    if (result4.infected) {
+      h.infected = true;
+      h.infectionHR = infectionInitialHR(h.healingRate);
+      h.nextInfectionDay = daySinceInjury + 1;
+      setInfectionWeakness(s, w, infectionWeaknessFatigue(h.infectionHR));
+    } else if (result4.injuryLevel === 0) {
+      w.healing = h;
+      if (originalSeverity !== "M" && h.daysToMinor == null) h.daysToMinor = daySinceInjury;
+      w.healed = true;
+      h.healedDay = daySinceInjury;
+      w.bleeding = false;
+      w.nextAdvanceRound = null;
+      h.grimWound = false;
+      h.nextGrimShockDay = null;
+    } else if (!result4.arcaneFailureIgnored) {
+      w.level = result4.injuryLevel;
+      w.severity = severityFromInjuryLevel(w.level);
+      if (w.severity !== "G") {
+        h.grimWound = false;
+        h.nextGrimShockDay = null;
+        if (severeArea && h.treated) {
+          h.noMundaneHealing = false;
+          h.nextHealingDay = daySinceInjury + 5;
+        }
+      }
+      if (originalSeverity !== "M" && w.severity === "M" && h.daysToMinor == null) h.daysToMinor = daySinceInjury;
+    }
+    if (!result4.arcaneFailureIgnored) accruePermanentImpairment(w, daySinceInjury);
+    if (!arcaneFreeRoll && !w.healed && !result4.infected) h.nextHealingDay = daySinceInjury + 5;
+    track(s, { eventId, round: round7, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
+    return { state: s, healed: !!w.healed, infected: !!h.infected, result: result4 };
+  }
+  function verifyHistoricalCourse(evidence3, day2, offset = 0) {
+    requireRule(
+      int6(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === woundCourseMinute(evidence3.onsetMinute, day2, offset) && int6(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
+      "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
+    );
+  }
+  function applyConfirmedBloodLossHealing({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+    const s = copy3(state ?? initialCombatState());
+    validateCombatState(s);
+    requireRule(gmConfirmed === true && s.shock !== "KIA", "GM mus\xED potvrdit skute\u010Dn\xFD Blood Loss Healing");
+    requireRule(int6(round7, 1, 9999) && round7 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
+    requireRule(int6(daySinceBloodLoss, 0, 1e5) && int6(endurance, 1, 40) && int6(roll3, 1, 100), "Povinn\xFD den, END a skute\u010Dn\xFD d100");
+    requireRule(arcaneFreeRoll ? int6(arcaneBonus, 0, 100) : arcaneBonus === 0, "Neplatn\xFD bonus okam\u017Eit\xE9ho Arcane Recovery");
+    requireRule(s.bloodLoss.bp > 0, "Postava nem\xE1 BP k obnoven\xED");
+    const due2 = s.bloodLoss.healingNextDay ?? 10;
+    requireRule(arcaneFreeRoll || daySinceBloodLoss === due2, "Blood Loss Healing Roll je splatn\xFD den " + due2);
+    if (historicalEvidence) {
+      verifyHistoricalCourse(historicalEvidence, daySinceBloodLoss);
+      requireRule(!arcaneFreeRoll && int6(historicalEvidence.otherWeakness, 0, 9999), "Dopl\u0148te p\u016Fvodn\xED slabost z jin\xFDch p\u0159\xED\u010Din.");
+      requireRule(
+        !s.events.some((e) => ["travel-blood-loss", "travel-blood-stoppage"].includes(e.type) && e.details?.gainedBP > 0 && (e.details.periodEndMinute ?? e.details.campaignMinute) > historicalEvidence.dueMinute),
+        "Po tomto term\xEDnu p\u0159ibyla dal\u0161\xED ztr\xE1ta krve. Nejprve ov\u011B\u0159te historickou posloupnost ztr\xE1t a obnovy BP."
+      );
+    }
+    const otherWeakness = historicalEvidence?.otherWeakness ?? s.fatigue.otherWeakness;
+    const enduranceML = endurance * 5;
+    const eml2 = enduranceML - otherWeakness + arcaneBonus, sl = successLevel(roll3, eml2);
+    const prior = s.bloodLoss.bp;
+    const outcome2 = resolveBloodLossHealing({ bp: prior, sl, arcaneRecovery: arcaneFreeRoll });
+    s.bloodLoss.bp = outcome2.bp;
+    s.bloodLoss.weaknessFatigue = outcome2.weaknessFatigue;
+    if (!outcome2.bp) s.bloodLoss.healingNextDay = null;
+    else if (!arcaneFreeRoll) s.bloodLoss.healingNextDay = daySinceBloodLoss + (outcome2.skipNextPeriod ? 20 : 10);
+    track(s, { eventId, round: round7, type: "blood-loss-healing", details: {
+      daySinceBloodLoss,
+      roll: roll3,
+      endurance,
+      enduranceML,
+      otherWeakness,
+      otherFatigue: otherWeakness,
+      excludedWindedness: s.fatigue.windedness,
+      excludedWeariness: s.fatigue.weariness,
+      excludedAnaemia: prior * 5,
+      eml: eml2,
+      sl: Object.keys(SL).find((k) => SL[k] === sl),
+      bpBefore: prior,
+      bpAfter: s.bloodLoss.bp,
+      nextDay: s.bloodLoss.healingNextDay,
+      ...historicalEvidence ? { historicalEvidence } : {},
+      ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: outcome2.arcaneFailureIgnored === true } : {}
+    } });
+    return { state: s, bpBefore: prior, bpAfter: s.bloodLoss.bp, nextHealingDay: s.bloodLoss.healingNextDay };
+  }
   var amputationLocationAliases = Object.freeze({
     shoulder: "sh",
     "upper arm": "ua",
@@ -12794,16 +12991,16 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     face: "fa"
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-hazard-aftermath.js
+  // src/integration/hmk-weather-hazard-aftermath.js
   var need3 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
-  var int6 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
+  var int7 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var cold = { dry: { hr: 5, period: 240 }, damp: { hr: 4, period: 240 }, coolWater: { hr: 4, period: 120 }, coldWater: { hr: 3, period: 60 }, freezingWater: { hr: 2, period: 30 } };
   var slText = ["CF", "F", "S", "CS"];
   var nextId = (sourceId, kind2, seq = "") => `skill-weather:${sourceId}:${kind2}${seq}`;
   var prepared = (state, round7, sourceId, id4, gmConfirmed) => {
-    need3(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int6(round7, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
+    need3(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int7(round7, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
     validateCombatState2(state);
     need3(round7 >= state.lastRound, "Nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
     need3(!state.events.some((e) => e.id === id4), "Tento zdroj ji\u017E byl jednou pou\u017Eit");
@@ -12919,7 +13116,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     } };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-animal-weather.js?v=94.297
+  // src/integration/hmk-trekking-animal-weather.js?v=94.297
   var requireIt2 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -13176,7 +13373,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/rules/healing.js?v=94.273
+  // src/rules/healing.js?v=94.273
   var HEALING_ROUNDS_PER_DAY3 = 12 * 60 * 24;
   function isThermalAreaWound2(wound5) {
     return wound5?.location === "area" && ["f", "fire", "frost"].includes(String(wound5.aspect).toLowerCase());
@@ -13231,7 +13428,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     })
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-crafts-600.js?v=94.224
+  // src/integration/hmk-skill-crafts-600.js?v=94.224
   var item = (name6, hours, costD, extra = {}) => Object.freeze({ name: name6, hours, costD, ...extra });
   var CRAFT_WORK_600 = Object.freeze({
     brewing: Object.freeze({
@@ -13387,7 +13584,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { quality: "Chutn\xE9", persuasion: 5 * Math.min(5, sv - 4), nauseaCheck: false };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-social-routines.js?v=94.214
+  // src/integration/hmk-social-routines.js?v=94.214
   var CONSPIRACY_PERSUASION_SKILLS = Object.freeze(["Charm", "Command", "Discourse", "Guile", "Theatrics"]);
   function kinshipStanding(actor) {
     const text2 = actor?.hmk?.estrangement ?? actor?.hmk?.creation?.values?.estrangementRoll ?? "";
@@ -13431,7 +13628,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/rules/spirit-conflict.js?v=94.199
+  // src/rules/spirit-conflict.js?v=94.199
   var valid6 = (sl) => [SL.CF, SL.F, SL.S, SL.CS].includes(sl);
   function nativeSoulDefenceSL(sl, { nativeSoul = false } = {}) {
     if (!valid6(sl)) throw new RangeError("Valid Spirit success level required");
@@ -13463,7 +13660,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { eligible: true, possessed: true, pending: null, possessorPerspective: "physical", possessorSoul: "dormant", possessedPersonality: "mute" };
   }
 
-  // ../qa-94299-healing-minute/src/rules/mental-trauma.js
+  // src/rules/mental-trauma.js
   var INTENSITY = ["trait", "impulse", "disorder"];
   function addSamePsycheTrait({ currentLevels = 0, currentIntensity = "trait", newLevels = 0 } = {}) {
     const i = Math.min(2, Math.max(0, INTENSITY.indexOf(currentIntensity)) + 1);
@@ -13517,7 +13714,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     throw new RangeError("Possession recovery SL must be CF/F/S/CS");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medium-conflict-turns.js?v=94.199
+  // src/integration/hmk-medium-conflict-turns.js?v=94.199
   var DAY2 = 1440;
   var check4 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -13679,7 +13876,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     );
   }
 
-  // ../qa-94299-healing-minute/src/rules/missile-weapons-printed-p109-110.js
+  // src/rules/missile-weapons-printed-p109-110.js
   var SOURCE = "H\xE2rnMaster: Roleplaying in the World of K\xE8th\xEEra, printed p.109";
   var rows = {
     compositeBow: [
@@ -13761,7 +13958,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     }))
   ]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-making-weapons.js?v=94.001
+  // src/integration/hmk-making-weapons.js?v=94.001
   var WEAPON_WORKSHOP_PROJECTS = Object.freeze({
     weaponcraft: { label: "V\xFDroba zbran\xED \xB7 Weaponcraft \xB7 HMK 88", primary: "Weaponcraft" },
     weaponWoodwork: { label: "V\xFDroba zbran\xED \xB7 Woodworking \xB7 HMK 88", primary: "Woodworking" },
@@ -13859,7 +14056,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/rules/armour-articles-printed.js
+  // src/rules/armour-articles-printed.js
   var PRINTED_ARMOUR_ARTICLES_P118 = Object.freeze([
     { "id": "hmk118-cloth-cap", "material": "cloth", "name": "Cap", "priceD": 4, "weightLb": 0.2, "enc": 0, "page": 118, "coverageSource": "HMK-p118-visual-verified", "coveredLocations": ["sk"], "bodyZones": ["head"], "directionRestriction": "none", "rigid": false, "coverageMarkers": { "sk": "standard" }, "layerZoneByLocation": { "sk": "head" } },
     { "id": "hmk118-cloth-cowl", "material": "cloth", "name": "Cowl", "priceD": 6, "weightLb": 0.3, "enc": 0, "page": 118, "coverageSource": "HMK-p118-visual-verified", "coveredLocations": ["sk", "nk"], "bodyZones": ["head"], "directionRestriction": "none", "rigid": false, "coverageMarkers": { "sk": "standard", "nk": "standard" }, "layerZoneByLocation": { "sk": "head", "nk": "head" } },
@@ -13970,7 +14167,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return Object.freeze(Object.fromEntries((article.coveredLocations || []).map((location2) => [location2, armourLocationAttributes(article, location2)])));
   }
 
-  // ../qa-94299-healing-minute/src/rules/armour-suit-printed.js
+  // src/rules/armour-suit-printed.js
   var PRINTED_ARMOUR_SUITS_P113 = Object.freeze([
     { name: "Clothing", page: 113, price: 100, enc: 0, per: 0, area: "f1", weightLb: 5, articles: ["Cloth Vest", "Cloth Tunic", "Cloth Breeches", "Cloth Swaddle"] },
     { name: "Heavy Clothing", page: 113, price: 240, enc: 0, per: 0, area: "f3", weightLb: 10, articles: ["Leather Cap", "Padded Shirt", "Cloth Sleeved Tunic", "Cloth Surcoat", "Cloth Breeches", "Cloth Swaddle", "Leather Shoes"] },
@@ -13995,7 +14192,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   ]);
   var PRINTED_ARMOUR_SUITS_P113_116 = Object.freeze([...PRINTED_ARMOUR_SUITS_P113_115, ...PRINTED_ARMOUR_SUITS_P116]);
 
-  // ../qa-94299-healing-minute/src/integration/armour-suit-article-crosswalk.js
+  // src/integration/armour-suit-article-crosswalk.js
   function normalize(s) {
     return String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/û/g, "u").replace(/¾/g, "three quarter").toLowerCase().replace(/\bslvd\b\.?/g, "sleeved").replace(/\bsleeved tunic\b/g, "tunic sleeved").replace(/\bthree quarter helm\b/g, "three quarter helm").replace(/[^a-z0-9]+/g, " ").trim();
   }
@@ -14018,7 +14215,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { suits: suits.length, parts: entries3.length, matched: entries3.filter((e) => e.status === "matched").length, unmatched: entries3.filter((e) => e.status === "unmatched"), ambiguous: entries3.filter((e) => e.status === "ambiguous"), entries: entries3 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-coverage-readiness.js
+  // src/integration/armour-coverage-readiness.js
   var HMK_BODY_LOCATIONS = Object.freeze(["sk", "fa", "nk", "sh", "ua", "el", "fo", "ha", "tx", "ab", "pv", "th", "kn", "ca", "ft"]);
   var allowed = new Set(HMK_BODY_LOCATIONS);
   function validateArmourCoverage(article) {
@@ -14059,7 +14256,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { total: rows2.length, ready: rows2.filter((x) => x.ready).length, pending: rows2.filter((x) => !x.ready).length, suitParts: crosswalk.parts, matched: crosswalk.matched, rows: rows2 };
   }
 
-  // ../qa-94299-healing-minute/src/rules/armour-options.js
+  // src/rules/armour-options.js
   var LIMB_ZONES = /* @__PURE__ */ new Set(["left-arm", "right-arm", "arm", "left-leg", "right-leg", "leg", "arms", "legs"]);
   var HEAD_ZONES = /* @__PURE__ */ new Set(["head", "skull", "face", "neck"]);
   function kurbulPlateAVAdjustment({ material: material2, zone, optionEnabled = false } = {}) {
@@ -14100,7 +14297,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { av: total, rigid, hasScaleOrMail, hasPlate, metalArmour, layers: resolved };
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-article-catalog.js
+  // src/integration/armour-article-catalog.js
   var MATERIAL_CODES = { C: "cloth", L: "leather", D: "padded", Q: "quilted", G: "gambeson", K: "kurbul", S: "scale", M: "mail", P: "plate" };
   var ASPECTS = ["b", "e", "p", "f"];
   function missingPrintedArmourCatalogEntries(existing = []) {
@@ -14138,7 +14335,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-making-armour.js?v=94.012
+  // src/integration/hmk-making-armour.js?v=94.012
   var recipes = [
     ["hmk118-leather-boots", 46, 23],
     ["hmk118-leather-bracers", 12, 6],
@@ -14297,7 +14494,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-fletching-work.js?v=94.012
+  // src/integration/hmk-fletching-work.js?v=94.012
   var stock = Object.fromEntries([
     ["lightArrows", "Lehk\xE9 \u0161\xEDpy (12)", 2, 20],
     ["heavyArrows", "T\u011B\u017Ek\xE9 \u0161\xEDpy (12)", 3, 25],
@@ -14470,7 +14667,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return JSON.stringify(proof2?.secondarySkills) === JSON.stringify(item6.secondary) && (proof2.fletchingSecondaryProxy?.actorId ?? "") === plan.providerId && (plan.hartbow ? proof2.secondaryRollResult?.routineId === "fletching-hartbow" : item6.meleeWeapon || !proof2.secondaryRollResult);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-critical-activities.js?v=94.211
+  // src/integration/hmk-skill-critical-activities.js?v=94.211
   var CF_ACTIVITIES = Object.freeze({
     Acrobatics: Object.freeze([
       { id: "acro-balance", label: "Balance \xB7 \xFAzk\xE1 l\xE1vka / rovnov\xE1ha", page: 64, mode: "test", test: "Agility" },
@@ -14591,7 +14788,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { low: lower2, high: upper, encLow: low, encHigh: high, provisional: !!ctx?.armourIsProvisional, prohibited: !!d?.prohibitedOutfit, otherUnknown: ctx?.trauma?.bulk?.mode === "provisional-unresolved" || ctx?.trauma?.perception?.mode === "provisional-unresolved" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-encounter-gm.js
+  // src/integration/hmk-trekking-encounter-gm.js
   var TREK_ENCOUNTER_GM_FORMAT = "hmk-trek-encounter-gm-v1";
   function encounterGMResolution(journal = [], sourceId, campaignId3) {
     return journal.find((j) => j.calendarCampaignId === campaignId3 && j.calendarTrekEncounterGM?.sourceId === sourceId) ?? null;
@@ -14618,7 +14815,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-direction-gm.js
+  // src/integration/hmk-trekking-direction-gm.js
   var TREK_DIRECTION_GM_FORMAT = "hmk-trek-direction-gm-v1";
   var validMinute = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   var assert2 = (v, message) => {
@@ -14705,7 +14902,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return [...journal].reverse().find((x) => x.calendarCampaignId === campaignId3 && x.calendarTrekDirectionGM)?.calendarTrekDirectionGM ?? null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-orienteering.js
+  // src/integration/hmk-trekking-orienteering.js
   var requireFact3 = (yes, message) => {
     if (!yes) throw Error(message);
   };
@@ -14824,7 +15021,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-orienteering-continuation.js
+  // src/integration/hmk-trekking-orienteering-continuation.js
   var TREK_ORIENTATION_REUSE_FORMAT = "hmk-trek-orientation-continuation-v1";
   var eq2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var requireFact4 = (yes, msg) => {
@@ -14901,7 +15098,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return !!a && !!b && !!b.orienteeringReuse && a.terrain === b.terrain && a.landscape === b.landscape && a.conveyance === b.conveyance && a.night === b.night && a.weatherWatch?.continuous === b.weatherWatch?.continuous && eq2(movementParty(a.partyModes), movementParty(b.partyModes)) && a.modes?.manualSlow === b.modes?.manualSlow && a.modes?.autoPriority === b.modes?.autoPriority && a.modes?.loaded === b.modes?.loaded && a.modes?.doubleTime === b.modes?.doubleTime && a.modes?.trackingForcedBearingSourceId === b.modes?.trackingForcedBearingSourceId;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-weather-lifecycle.js
+  // src/integration/hmk-trekking-weather-lifecycle.js
   var key = (s) => String(s ?? "").trim().toLocaleLowerCase("cs");
   var TREK_WEATHER_VOID_FORMAT = "hmk-trek-weather-void-v1";
   function weatherAreaKey(area2) {
@@ -14970,7 +15167,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bandage-stock-93778.js
+  // src/integration/hmk-bandage-stock-93778.js
   var BANDAGE_CATALOG_ID = "hmk:gear:hmk-p120-004";
   var BANDAGE_PACKET_SIZE = 32;
   var BANDAGE_UNITS = "pieces-v93.778";
@@ -15058,7 +15255,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return Math.max(1, rolls.reduce((a, b) => a + b, 0));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-equipment-serviceability.js
+  // src/integration/hmk-equipment-serviceability.js
   function equipmentUnusable(item6) {
     if (!item6 || item6.destroyed === true) return true;
     const repair = item6.hmkEquipmentRepair;
@@ -15066,7 +15263,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
   var equipmentUsable = (item6) => !equipmentUnusable(item6);
 
-  // ../qa-94299-healing-minute/src/rules/armour-suit-rigid-verified.js
+  // src/rules/armour-suit-rigid-verified.js
   var PRINTED_SUIT_RIGID_BOXES = Object.freeze({
     "Clothing": {
       "sk": [
@@ -16174,7 +16371,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     }
   });
 
-  // ../qa-94299-healing-minute/src/rules/armour-all-suits-fixed.js
+  // src/rules/armour-all-suits-fixed.js
   var PRINTED_SUIT_PROTECTION = Object.freeze({
     "Clothing": {
       "sk": [
@@ -17290,7 +17487,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return av === null ? { ok: true, covered: false, av: null, rigid: false } : { ok: true, covered: true, av, rigid: PRINTED_SUIT_RIGID_BOXES[suitName][location2][index] };
   }
 
-  // ../qa-94299-healing-minute/src/rules/armour-suit-rigid-printed.js
+  // src/rules/armour-suit-rigid-printed.js
   var PRINTED_SUIT_RIGID_BOXES2 = Object.freeze({
     "Clothing": {},
     "Heavy Clothing": {},
@@ -17404,7 +17601,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { ok: true, rigid: (suit[location2] || "").includes(aspect) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/printed-suit-combat.js
+  // src/integration/printed-suit-combat.js
   function identifyWornPrintedSuit(inventory, characterId) {
     if (!Array.isArray(inventory) || typeof characterId !== "string") return { ok: false, reason: "Invalid inventory/character" };
     const worn = inventory.filter((x) => x.characterId === characterId && x.slot === "worn" && x.snapshot?.category === "armor");
@@ -17431,7 +17628,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { ok: true, status: protection.rigid ? "yes" : "no", source: "printed-boxed-AV-p113-116" };
   }
 
-  // ../qa-94299-healing-minute/src/rules/armour-layer-reference.js
+  // src/rules/armour-layer-reference.js
   var ARMOUR_LAYER_COLUMNS = Object.freeze([
     { code: "C", underFar: "\u2022", underNear: "C", base: "C", overNear: "CD", overFar: "Q" },
     { code: "L", underFar: "C", underNear: "CD", base: "L", overNear: "\u2022", overFar: "C" },
@@ -17453,7 +17650,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     "Limited Cloth or Padded violation may incur cumulative -5 Bulk per affected Body Zone"
   ]);
 
-  // ../qa-94299-healing-minute/src/integration/armour-layer-zone-map.js
+  // src/integration/armour-layer-zone-map.js
   var BODY_ZONES = Object.freeze(["head", "arms", "torso", "legs"]);
   var ANATOMICAL_LOCATIONS = Object.freeze(["sk", "fa", "nk", "sh", "ua", "el", "fo", "ha", "tx", "ab", "pv", "th", "kn", "ca", "ft"]);
   var zoneSet = new Set(BODY_ZONES);
@@ -17481,7 +17678,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return article.layerZoneByLocation[loc] === zone;
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-layer-evaluation.js
+  // src/integration/armour-layer-evaluation.js
   var MATERIAL = { cloth: "C", leather: "L", padded: "D", quilted: "Q", gambeson: "G", kurbul: "K", scale: "S", mail: "M", plate: "P" };
   var SLOTS = ["underFar", "underNear", "base", "overNear", "overFar"];
   var LAST = /* @__PURE__ */ new Set(["cloak", "mantle", "vest", "surcoat", "coat", "robe", "cuisse", "cuisses"]);
@@ -17755,7 +17952,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return tasks;
   }
 
-  // ../qa-94299-healing-minute/src/rules/mishaps.js
+  // src/rules/mishaps.js
   function combatMishap({ finalSL, roll: roll3, naturalSL = finalSL, dodge = false } = {}) {
     if (finalSL !== SL.CF) return null;
     if (dodge) return "stumble";
@@ -17764,7 +17961,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return units2 === 0 ? "fumble" : "stumble";
   }
 
-  // ../qa-94299-healing-minute/src/rules/weapon-traits.js
+  // src/rules/weapon-traits.js
   var DEFAULT_IMPACT_TA = { b: 3, e: 5, p: 4, f: 2 };
   function weaponTestModifier({ melee = 0, block = 0, defence = 0, mode: mode2 = "strike" } = {}) {
     if (mode2 === "block") return melee + defence + block;
@@ -17784,13 +17981,13 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return per * count;
   }
 
-  // ../qa-94299-healing-minute/src/rules/positioning.js
+  // src/rules/positioning.js
   function proneEffects({ walks = true } = {}) {
     if (!walks) return { canBecomeProne: false };
     return { canBecomeProne: true, meleeModifier: -20, countsForOpponentOutnumbered: false, opponentsMustStopInEZ: false, standingOpponentMayGetInCloseFreely: true, crawl: { difficult: true, maxRate: "full" }, rise: { action: "move", feet: 10 } };
   }
 
-  // ../qa-94299-healing-minute/src/rules/melee.js
+  // src/rules/melee.js
   var DEFENCE = { BLOCK: "block", DODGE: "dodge", COUNTERSTRIKE: "counterstrike", IGNORE: "ignore" };
   var TA = { ACTION: "action", IMPACT: "impact", PRECISION: "precision", SETUP: "setup" };
   var STRIKE_TA = [TA.ACTION, TA.IMPACT, TA.PRECISION, TA.SETUP];
@@ -17876,7 +18073,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-custom-combat.js?v=94.263
+  // src/integration/armour-custom-combat.js?v=94.263
   var catalog2 = new Map(PRINTED_ARMOUR_ARTICLES_P118.map((a) => [a.id, a]));
   var aspects = /* @__PURE__ */ new Set(["b", "e", "p", "f"]);
   var directions = /* @__PURE__ */ new Set(["front", "rear", "side"]);
@@ -17925,7 +18122,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { ready: true, source: "HMK World of Kethira pp.117-119", location: location2, aspect, direction, armourValue: value2.av, rigidArmour: value2.rigid, metalArmour: covered.some((a) => materialMetal.has(a.material)), articleIds: covered.map((a) => a.id), extraEnc: layering.extraEnc, bulkPenalty: layering.bulkPenalty, layering, directionalContext: areaHazard ? { areaHazard: true, checkedArticleIds: directional.map((a) => a.id) } : { opponents, d10: directional.length && opponents > 1 ? d102 : null, checkedArticleIds: directional.map((a) => a.id) } };
   }
 
-  // ../qa-94299-healing-minute/src/integration/live-combat-armour.js?v=94.012
+  // src/integration/live-combat-armour.js?v=94.012
   var acidArmourDamage = (item6, loc) => {
     const map = item6?.acidAVDamageByLocation;
     if (map === void 0) return 0;
@@ -18138,7 +18335,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-armour-feasibility.js
+  // src/integration/hmk-armour-feasibility.js
   var MATERIAL2 = { cloth: "C", leather: "L", padded: "D", quilted: "Q", gambeson: "G", kurbul: "K", scale: "S", mail: "M", plate: "P" };
   var COLUMN = ["underFar", "underNear", "base", "overNear", "overFar"];
   var OUTER = /* @__PURE__ */ new Set(["cloak", "mantle", "vest", "surcoat", "coat", "robe", "cuisse", "cuisses"]);
@@ -18263,7 +18460,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     }));
   }
 
-  // ../qa-94299-healing-minute/src/rules/gear-load.js
+  // src/rules/gear-load.js
   var validWeight = (n, label4) => {
     if (!Number.isFinite(n) || n < 0) throw new RangeError(`${label4} must be non-negative finite lb`);
     return n;
@@ -18313,7 +18510,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   var MOUNT_TACK_REQUIREMENTS_P122 = Object.freeze({ riding: ["bit & bridle", "horse blanket", "saddle"], draft: ["special harness"], pack: ["special harness"], elephantTackWeightMultiplier: 5, elephantTackPriceMultiplier: 5 });
   var CONVEYANCE_NOTES_P122 = Object.freeze({ oxenInherentSlowMode: 1, oxenTrekkingRoutineStep: 4, elephantDomesticated: false, elephantPlatform: { weightLb: 200, priceD: 480, capacity: "drover and three archers" }, packHarnessBodyWeightFraction: 0.2, warSaddleUnseatingStumbleModifier: 20, warSaddleMountAction: "Move", warSaddleMountRequiresControlTest: true, sledRate: "Cart over snow", sourcePages: [65, 145, 146, 161, 172, 356] });
 
-  // ../qa-94299-healing-minute/src/rules/encumbrance.js
+  // src/rules/encumbrance.js
   function strengthEncumbranceModifier(str4, { mounted = false } = {}) {
     if (!Number.isFinite(str4) || str4 < 1) throw new RangeError("Positive STR required");
     let mod;
@@ -18341,7 +18538,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return 0;
   }
 
-  // ../qa-94299-healing-minute/src/rules/fatigue.js
+  // src/rules/fatigue.js
   function personalFatigue(encumbrance = 0) {
     if (!Number.isFinite(encumbrance)) throw new TypeError("Encumbrance required");
     return encumbrance + 5;
@@ -18365,7 +18562,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { remaining: current2 - recovered, recovered, consumesDailyFourHourRest: usedRest, consumesDailyEightHourSleep: usedSleep };
   }
 
-  // ../qa-94299-healing-minute/src/integration/combatant-load.js
+  // src/integration/combatant-load.js
   var ZONES = ["head", "arms", "torso", "legs"];
   var SUITS = new Map(PRINTED_ARMOUR_SUITS_P113_116.map((s) => [s.name, s]));
   var ARMOUR = new Map(PRINTED_ARMOUR_ARTICLES_P118.map((a) => [a.id, a]));
@@ -18632,7 +18829,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return result4;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-animal-load.js
+  // src/integration/hmk-trekking-animal-load.js
   var check5 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -18646,20 +18843,20 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-party-modes.js?v=94.145
+  // src/integration/hmk-trekking-party-modes.js?v=94.145
   var check6 = (v, msg) => {
     if (!v) throw Error(msg);
   };
-  var int7 = (n) => Number.isSafeInteger(n) && n >= 0;
+  var int8 = (n) => Number.isSafeInteger(n) && n >= 0;
   var mobilityZone = (zone) => ["head", "torso", "legs"].includes(zone);
   function validateTrekPartySnapshot(p) {
     check6(
-      p?.format === "hmk-trek-party-modes-v1" && Array.isArray(p.memberIds) && Array.isArray(p.members) && p.memberIds.length === p.members.length && p.memberIds.length > 0 && p.memberIds.includes(p.guideId) && p.memberIds.every((id4, i) => typeof id4 === "string" && id4 && (i === 0 || p.memberIds[i - 1] < id4)) && new Set(p.members.map((m) => m.id)).size === p.members.length && p.members.every((m) => p.memberIds.includes(m.id) && int7(m.fatigue) && typeof m.injured === "boolean" && typeof m.immobile === "boolean" && typeof m.loaded === "boolean" && (m.modifiedENC === null || int7(m.modifiedENC)) && (m.minimumENC === null || int7(m.minimumENC)) && typeof m.loadUnresolved === "boolean" && Array.isArray(m.seriousWounds) && m.seriousWounds.every((w) => typeof w.id === "string" && w.id && ["S", "G"].includes(w.severity) && hmkHumanLocationSymbols(w.location)?.zone === w.zone)),
+      p?.format === "hmk-trek-party-modes-v1" && Array.isArray(p.memberIds) && Array.isArray(p.members) && p.memberIds.length === p.members.length && p.memberIds.length > 0 && p.memberIds.includes(p.guideId) && p.memberIds.every((id4, i) => typeof id4 === "string" && id4 && (i === 0 || p.memberIds[i - 1] < id4)) && new Set(p.members.map((m) => m.id)).size === p.members.length && p.members.every((m) => p.memberIds.includes(m.id) && int8(m.fatigue) && typeof m.injured === "boolean" && typeof m.immobile === "boolean" && typeof m.loaded === "boolean" && (m.modifiedENC === null || int8(m.modifiedENC)) && (m.minimumENC === null || int8(m.minimumENC)) && typeof m.loadUnresolved === "boolean" && Array.isArray(m.seriousWounds) && m.seriousWounds.every((w) => typeof w.id === "string" && w.id && ["S", "G"].includes(w.severity) && hmkHumanLocationSymbols(w.location)?.zone === w.zone)),
       "Nekonzistentn\xED doklad \u010Dlenstv\xED a stavu cestovn\xED skupiny."
     );
     const animals = p.animals ?? [];
     check6(
-      Array.isArray(animals) && new Set(animals.map((a) => a.id)).size === animals.length && animals.every((a) => a && typeof a.id === "string" && a.id && int7(a.enc) && typeof a.droverId === "string" && p.memberIds.includes(a.droverId) && !p.memberIds.includes(a.id) && a.loaded === a.enc >= 20 && (a.encCalculation === void 0 || validateAnimalTrekLoadProof(a.encCalculation, a.enc, a.health?.breed ?? a.encCalculation.breed)) && (a.health === void 0 || validateTrekAnimalHealthProof(a.health, a.id)) && (!a.health || a.health.fatigue < 40 && !a.health.immobile && !a.health.comaActive && !a.health.extendedShockActive && a.health.shock === "NONE")),
+      Array.isArray(animals) && new Set(animals.map((a) => a.id)).size === animals.length && animals.every((a) => a && typeof a.id === "string" && a.id && int8(a.enc) && typeof a.droverId === "string" && p.memberIds.includes(a.droverId) && !p.memberIds.includes(a.id) && a.loaded === a.enc >= 20 && (a.encCalculation === void 0 || validateAnimalTrekLoadProof(a.encCalculation, a.enc, a.health?.breed ?? a.encCalculation.breed)) && (a.health === void 0 || validateTrekAnimalHealthProof(a.health, a.id)) && (!a.health || a.health.fatigue < 40 && !a.health.immobile && !a.health.comaActive && !a.health.extendedShockActive && a.health.shock === "NONE")),
       "Nalo\u017Een\xED jednotliv\xFDch zv\xED\u0159at neodpov\xEDd\xE1 dolo\u017Een\xE9mu ENC."
     );
     check6(
@@ -18671,7 +18868,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-tracking-bearing-handoff.js
+  // src/integration/hmk-tracking-bearing-handoff.js
   var fail6 = (message) => {
     throw Error(message);
   };
@@ -18717,11 +18914,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-routine.js
+  // src/integration/hmk-trekking-routine.js
   var assert3 = (yes, msg) => {
     if (!yes) throw Error(msg);
   };
-  var int8 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
+  var int9 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
   var TREK_CLIMATES = Object.freeze(["subpolar", "cool", "warm", "subtropical", "dry-tropical", "wet-tropical"]);
   var TREK_SEASONS = Object.freeze(["spring", "summer", "autumn", "winter"]);
   var WEATHER = {
@@ -18732,12 +18929,12 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   };
   var NIGHT = [-3, -2, -2, -1, -4, -4];
   function trekSeasonFromMonth(month) {
-    assert3(int8(month, 1, 12), "Neplatn\xFD m\u011Bs\xEDc Tuzyn Reckoning");
+    assert3(int9(month, 1, 12), "Neplatn\xFD m\u011Bs\xEDc Tuzyn Reckoning");
     return TREK_SEASONS[Math.floor((month - 1) / 3)];
   }
   function trekWeatherDay({ season, climate, temperatureD10, precipitationD10, landscape = "flat", alpine = false, aridDesert = false } = {}) {
     const c = TREK_CLIMATES.indexOf(climate);
-    assert3(TREK_SEASONS.includes(season) && c >= 0 && int8(temperatureD10, 1, 10) && int8(precipitationD10, 1, 10), "Neplatn\xFD klimatick\xFD test HMK");
+    assert3(TREK_SEASONS.includes(season) && c >= 0 && int9(temperatureD10, 1, 10) && int9(precipitationD10, 1, 10), "Neplatn\xFD klimatick\xFD test HMK");
     assert3(["flat", "rough", "mountain"].includes(landscape) && typeof alpine === "boolean" && typeof aridDesert === "boolean", "Neplatn\xE9 geografick\xE9 \xFAdaje");
     const [coldTN, hotTN, precipTN] = WEATHER[season][c], height = alpine ? -4 : landscape === "mountain" ? -2 : landscape === "rough" ? -1 : 0;
     const desertHeat = aridDesert && season === "summer" ? 4 : 0;
@@ -18864,9 +19061,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     assert3(rate && column3 >= 0, "Nepodporovan\xE1 kombinace HMK topografie, ter\xE9nu a dopravy");
     const lpw = rate[column3];
     assert3(lpw !== null && lpw > 0, "HMK v tomto ter\xE9nu nepovoluje dan\xFD zp\u016Fsob dopravy");
-    assert3(int8(progress, 0, 10) && int8(slow, 0, 20) && int8(bearing, 0, 20) && typeof loaded === "boolean" && typeof doubleTime === "boolean" && typeof continuousPrecipitation === "boolean" && ["hmk", "legacy"].includes(bearingRule) && (minutes === null ? [1, 2, 3, 4].includes(hours) : int8(minutes, 1, 10080)), "Neplatn\xE9 re\u017Eimy pohybu");
+    assert3(int9(progress, 0, 10) && int9(slow, 0, 20) && int9(bearing, 0, 20) && typeof loaded === "boolean" && typeof doubleTime === "boolean" && typeof continuousPrecipitation === "boolean" && ["hmk", "legacy"].includes(bearingRule) && (minutes === null ? [1, 2, 3, 4].includes(hours) : int9(minutes, 1, 10080)), "Neplatn\xE9 re\u017Eimy pohybu");
     const remainingSlow = Math.max(0, slow - progress), spareProgress = Math.max(0, progress - slow);
-    assert3(Array.isArray(progressD10) && progressD10.length === spareProgress && progressD10.every((r) => int8(r, 1, 10)), "Zb\xFDvaj\xEDc\xED Progress Mode vy\u017Eaduje vlastn\xED hod d10");
+    assert3(Array.isArray(progressD10) && progressD10.length === spareProgress && progressD10.every((r) => int9(r, 1, 10)), "Zb\xFDvaj\xEDc\xED Progress Mode vy\u017Eaduje vlastn\xED hod d10");
     const progressSuccess = progressD10.some((r) => r <= 2 * lpw);
     let finalLPW = (lpw + (progressSuccess ? 1 : 0)) / 2 ** remainingSlow / (loaded ? 2 : 1);
     assert3(!(doubleTime && (remainingSlow > 0 || loaded)), "Double Time vy\u017Eaduje nula Slow a \u017E\xE1dn\xFD Loaded Mode");
@@ -18893,7 +19090,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     const column3 = CONVEYANCE.indexOf(options.conveyance ?? "foot");
     const rate = MOVE[options.topography]?.[options.terrain];
     assert3(
-      rate && column3 >= 0 && int8(options.slow, 0, 20) && typeof options.loaded === "boolean" && options.progress === 0 && options.bearing === 0 && options.doubleTime === false && Array.isArray(options.progressD10) && options.progressD10.length === 0,
+      rate && column3 >= 0 && int9(options.slow, 0, 20) && typeof options.loaded === "boolean" && options.progress === 0 && options.bearing === 0 && options.doubleTime === false && Array.isArray(options.progressD10) && options.progressD10.length === 0,
       "Foraging na m\xEDst\u011B vy\u017Eaduje zn\xE1m\xFD ter\xE9n, nulov\xFD Progress/Bearing a \u017E\xE1dn\xFD Double Time"
     );
     return {
@@ -18933,8 +19130,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     });
   }
   function trekHazards({ bearingDeficit = 0, directionD10 = [], survivalCriticalFailure = false, survivalD10 = null } = {}) {
-    assert3(int8(bearingDeficit, 0, 20) && Array.isArray(directionD10) && directionD10.length === bearingDeficit && directionD10.every((r) => int8(r, 1, 10)), "Chyb\xED samostatn\xE9 hody Direction Hazard");
-    assert3(typeof survivalCriticalFailure === "boolean" && (survivalCriticalFailure ? int8(survivalD10, 1, 10) : survivalD10 === null), "Survival Hazard vy\u017Eaduje jen skute\u010Dn\xE9 CF a d10");
+    assert3(int9(bearingDeficit, 0, 20) && Array.isArray(directionD10) && directionD10.length === bearingDeficit && directionD10.every((r) => int9(r, 1, 10)), "Chyb\xED samostatn\xE9 hody Direction Hazard");
+    assert3(typeof survivalCriticalFailure === "boolean" && (survivalCriticalFailure ? int9(survivalD10, 1, 10) : survivalD10 === null), "Survival Hazard vy\u017Eaduje jen skute\u010Dn\xE9 CF a d10");
     const high = bearingDeficit ? Math.max(...directionD10) : null;
     return {
       direction: high === null ? null : high <= 4 ? "lost-time" : high <= 9 ? "misdirection" : "lost",
@@ -18945,7 +19142,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-correction.js
+  // src/integration/hmk-trekking-correction.js
   var ok3 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -19178,7 +19375,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-handoff.js
+  // src/integration/hmk-trekking-handoff.js
   var validMinute2 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
   var test2 = (p, msg) => {
     if (!p) throw Error(msg);
@@ -19266,7 +19463,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-followups.js
+  // src/integration/hmk-trekking-followups.js
   var whole9 = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   var KINDS = Object.freeze({
     weather: { kind: "trek-weather-hazard", route: "hazards", label: "Weather Hazard \u2013 nejprve ochrana AV a d6/d10 nebo d4/d6/d10, potom p\u0159\xEDpadn\xFD Endurance (Survival) \xB7 HMK 149" },
@@ -19326,7 +19523,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return cases2;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-tracking-awareness-537.js
+  // src/integration/hmk-tracking-awareness-537.js
   var TRACKING_AWARENESS_FORMAT = "hmk-tracking-awareness-p147-v1";
   var valid8 = (yes, why) => {
     if (!yes) throw Error(why);
@@ -19393,11 +19590,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return journal.filter((j) => j.calendarCampaignId === campaignId3 && j.calendarTrekTrackingProof?.score?.awarenessNeeded === true && !journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarTrekTrackingAwarenessProof?.trackingId === j.id));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=94.202
+  // src/integration/hmk-medical-origin.js?v=94.202
   var MEDICAL_ORIGIN5 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var woundTravelOrigins5 = /* @__PURE__ */ new Set([MEDICAL_ORIGIN5.TRAVEL, MEDICAL_ORIGIN5.WEATHER, MEDICAL_ORIGIN5.FALL]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-asphyxia-coma.js
+  // src/integration/hmk-asphyxia-coma.js
   var assert4 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -19428,7 +19625,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return state;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-environment-consequences.js?v=94.214-boot1
+  // src/integration/hmk-skill-environment-consequences.js?v=94.214-boot1
   var req = (yes, reason) => {
     if (!yes) throw Error(reason);
   };
@@ -19734,7 +19931,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/rules/bleeding.js?v=94.264
+  // src/rules/bleeding.js?v=94.264
   function bloodLossPoints2(sl) {
     if (sl === SL.CF) return 3;
     if (sl === SL.F) return 2;
@@ -19775,7 +19972,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=94.264
+  // src/integration/hmk-medical-origin.js?v=94.264
   var MEDICAL_ORIGIN6 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var isNoncombatMedicalOrigin5 = (origin3) => origin3 === MEDICAL_ORIGIN6.WEATHER || origin3 === MEDICAL_ORIGIN6.FIRE || origin3 === MEDICAL_ORIGIN6.TRAVEL || origin3 === MEDICAL_ORIGIN6.FALL || origin3 === MEDICAL_ORIGIN6.FISHING || origin3 === MEDICAL_ORIGIN6.ALCHEMY || origin3 === MEDICAL_ORIGIN6.ASPHYXIA || origin3 === MEDICAL_ORIGIN6.GM || origin3 === "gm-health";
   function medicalOriginOfWound4(wound5, events2 = []) {
@@ -19812,7 +20009,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
   var woundTravelOrigins6 = /* @__PURE__ */ new Set([MEDICAL_ORIGIN6.TRAVEL, MEDICAL_ORIGIN6.WEATHER, MEDICAL_ORIGIN6.FALL]);
 
-  // ../qa-94299-healing-minute/src/rules/mounted.js
+  // src/rules/mounted.js
   function controlEML({ ridingML, mountInitiativeML }) {
     return ridingML + secondaryModifier(mountInitiativeML);
   }
@@ -19871,7 +20068,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-stumble-physical-proof.js
+  // src/integration/hmk-mounted-stumble-physical-proof.js
   var check7 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -19988,7 +20185,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-563.js
+  // src/integration/hmk-bestiary-563.js
   var BESTIARY_ANIMALS_563 = Object.freeze([
     { "id": "bovine", "name": "Bovine (Oxen)", "group": "domestic", "page": 355, "size": "b", "weightLb": 1500, "attributes": { "str": 32, "end": 18, "agl": 8, "per": 14, "aur": 3, "wil": 10, "rea": 3, "cre": 2 }, "move": 80, "skills": { "awareness": 60, "scent": 3, "stealth": 33, "spirit": 18, "initiative": 21 }, "weapons": [{ "name": "kick", "attack": 45, "defence": 45, "impact": "d6+6b", "special": "low aim, trample" }], "combat": { "dodge": 33, "press": 36, "tar": 2, "shock": 51, "av": { "b": 6, "e": 5, "p": 3, "f": 5 }, "bodyTable": "c" } },
     { "id": "camel", "name": "Camel (Dromedary)", "group": "domestic", "page": 355, "size": "b", "weightLb": 1100, "attributes": { "str": 28, "end": 14, "agl": 8, "per": 18, "aur": 4, "wil": 14, "rea": 5, "cre": 6 }, "move": 120, "skills": { "awareness": 80, "scent": 5, "stealth": 52, "spirit": 27, "initiative": 30 }, "weapons": [{ "name": "kick", "attack": 55, "defence": 70, "impact": "d6+6b", "special": "low aim, trample" }, { "name": "bite", "attack": 44, "defence": 70, "impact": "d4+4p", "special": "" }], "combat": { "dodge": 39, "press": 44, "tar": 2, "shock": 42, "av": { "b": 5, "e": 4, "p": 2, "f": 4 }, "bodyTable": "c" }, "moveModifierPrinted": 3 },
@@ -20164,7 +20361,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-live-animal-falling.js
+  // src/integration/hmk-mounted-live-animal-falling.js
   var verify = (test5, msg) => {
     if (!test5) throw Error(msg);
   };
@@ -20318,7 +20515,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/live-combat-armour.js
+  // src/integration/live-combat-armour.js
   var acidArmourDamage2 = (item6, loc) => {
     const map = item6?.acidAVDamageByLocation;
     if (map === void 0) return 0;
@@ -20531,7 +20728,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/live-injury-impairment.js
+  // src/integration/live-injury-impairment.js
   var LOCATION_ZONES = Object.freeze({
     sk: "head",
     skull: "head",
@@ -20665,7 +20862,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/persistent-combat-state.js?v=94.204
+  // src/integration/persistent-combat-state.js?v=94.204
   var SHOCK3 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE3 = Object.fromEntries(Object.entries(SHOCK3).map(([k, v]) => [v, k]));
   var slValues3 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -20701,7 +20898,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       s.posture.prone = true;
     }
   }
-  var copy3 = (x) => structuredClone(x);
+  var copy4 = (x) => structuredClone(x);
   function initialCombatState3() {
     return { format: "hmk-character-health-v1", shock: "NONE", bloodLoss: { bp: 0, weaknessFatigue: 0 }, fatigue: { windedness: 0, weariness: 0, otherWeakness: 0 }, wounds: [], events: [], lastRound: 0, shockOriginRound: null, shockFollowup: null, extendedShock: null, coma: null, bloodShockPending: false, morale: { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null }, mishaps: [], posture: { prone: false, dropPending: false, passNextTurn: false } };
   }
@@ -20944,7 +21141,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return s;
   }
   function ready3(s, round7, id4) {
-    const n = copy3(s ?? initialCombatState3());
+    const n = copy4(s ?? initialCombatState3());
     validateCombatState3(n);
     requireCond3(!n.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak dal\u0161\xED Combat procedury nelze dokon\u010Dit");
     requireCond3(whole10(round7, 1, 9999) && round7 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
@@ -21149,7 +21346,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { state: s, wound: wound5 };
   }
 
-  // ../qa-94299-healing-minute/src/rules/injury.js?v=94.269
+  // src/rules/injury.js?v=94.269
   function severityFromInjuryLevel4(level3) {
     if (level3 <= 0) return null;
     if (level3 === 1) return "M";
@@ -21217,7 +21414,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return false;
   }
 
-  // ../qa-94299-healing-minute/src/integration/injury-special-hmk.js?v=94.269
+  // src/integration/injury-special-hmk.js?v=94.269
   var LOCATIONS2 = {
     nk: { triangle: 20, bleeds: 3, zone: "head" },
     neck: { triangle: 20, bleeds: 3, zone: "head" },
@@ -21278,7 +21475,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return v ? { ...v } : null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-manual-dice-queue.js
+  // src/integration/hmk-manual-dice-queue.js
   var FACES = /* @__PURE__ */ new Set([4, 6, 8, 10, 12, 20, 100]);
   var fail8 = (message) => {
     throw new Error(message);
@@ -21360,7 +21557,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { cancelled: false, queue: state, ...completedManualDice(state) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-administration.js
+  // src/integration/hmk-herbal-administration.js
   var need4 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -21528,7 +21725,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-bleeding-bridge.js
+  // src/integration/hmk-herbal-bleeding-bridge.js
   var requireProof2 = (ok16, msg) => {
     if (!ok16) throw Error("Coagulant: " + msg);
   };
@@ -21599,7 +21796,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-narcotic.js
+  // src/integration/hmk-herbal-narcotic.js
   var need5 = (ok16, msg) => {
     if (!ok16) throw Error("Narcotic: " + msg);
   };
@@ -21647,7 +21844,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-mandatory.js
+  // src/integration/hmk-guided-mandatory.js
   var assert5 = (x, msg) => {
     if (!x) throw Error(msg);
   };
@@ -21997,20 +22194,20 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { state: finished, transition, event: session.event, proof: last.details.physicalDice };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-fate-routine-93866.js
+  // src/integration/hmk-fate-routine-93866.js
   var LEVELS = ["CF", "F", "S", "CS"];
-  var int9 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
+  var int10 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
   function fateEligibility93866(actor, { skillGroup = "", usesAura = false, esoterica = false, randomRoll = false, auralShock = false } = {}) {
     if (actor?.kind !== "PC") return { ok: false, reason: "Fate Points maj\xED pouze PC, nikoli NPC nebo zv\xED\u0159ata." };
-    if (!int9(actor?.hmk?.fatePoints, 1, 999)) return { ok: false, reason: "Postava nem\xE1 \u017E\xE1dn\xE9 vlastn\xED Fate Points." };
+    if (!int10(actor?.hmk?.fatePoints, 1, 999)) return { ok: false, reason: "Postava nem\xE1 \u017E\xE1dn\xE9 vlastn\xED Fate Points." };
     if (auralShock || Number(actor?.hmk?.arcane?.auralShockLevels || 0) > 0) return { ok: false, reason: "Aural Shock zakazuje Fate Roll." };
     if (usesAura || esoterica || skillGroup === "Esoterica") return { ok: false, reason: "Aura/Esoterica testy nelze zm\u011Bnit Fate Rollem." };
     if (randomRoll) return { ok: false, reason: "N\xE1hodn\xFD hod (ZD, LD, Impact, Hazard) nelze zm\u011Bnit Fate Rollem." };
     return { ok: true };
   }
   function fateEML93866(actor, { skillGroup = "", attributeTest = false, healingRoll = false, bonus = 0, attunement = 0 } = {}) {
-    if (!int9(actor?.hmk?.fateML, 1, 300)) throw Error("Chyb\xED Fate ML odvozen\xE1 z Aura postavy.");
-    if (!int9(bonus, -100, 100) || !int9(attunement, 0, 100)) throw Error("Neov\u011B\u0159en\xFD Fate bonus.");
+    if (!int10(actor?.hmk?.fateML, 1, 300)) throw Error("Chyb\xED Fate ML odvozen\xE1 z Aura postavy.");
+    if (!int10(bonus, -100, 100) || !int10(attunement, 0, 100)) throw Error("Neov\u011B\u0159en\xFD Fate bonus.");
     const mods = actor?.hmk?.creation?.values?.sunsignProof?.modifiers || [];
     const match = mods.find((x) => x.group === skillGroup);
     if (!attributeTest && !healingRoll && skillGroup && !match) throw Error("Nezn\xE1m\xFD Sunsign Modifier skupiny " + skillGroup);
@@ -22018,7 +22215,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { baseML: actor.hmk.fateML, sunsign, bonus, attunement, eml: actor.hmk.fateML + sunsign + bonus + attunement };
   }
   function fateRoll93866({ originalLevel, eml: eml2, roll: roll3, csChoice = 1 } = {}) {
-    if (!LEVELS.includes(originalLevel) || !int9(eml2, 0, 400) || !int9(roll3, 1, 100) || ![1, 2].includes(csChoice)) throw Error("Neplatn\xFD p\u016Fvodn\xED SL, EML, hod nebo CS volba.");
+    if (!LEVELS.includes(originalLevel) || !int10(eml2, 0, 400) || !int10(roll3, 1, 100) || ![1, 2].includes(csChoice)) throw Error("Neplatn\xFD p\u016Fvodn\xED SL, EML, hod nebo CS volba.");
     const level3 = LEVELS[successLevel(roll3, eml2)];
     const increase = level3 === "S" ? 1 : level3 === "CS" ? csChoice : 0;
     const cost = level3 === "CF" || level3 === "S" || level3 === "CS" && csChoice === 2 ? 1 : 0;
@@ -22060,11 +22257,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-fall-injury-join.js
+  // src/integration/hmk-mounted-fall-injury-join.js
   var required = (v, m) => {
     if (!v) throw Error(m);
   };
-  var int10 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
+  var int11 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   var name = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   var states2 = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
   var from = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
@@ -22093,11 +22290,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
   var skill = (c, n) => {
     const xs = c?.hmk?.skills?.filter((x) => String(x.name || "").trim().toLowerCase() === n);
-    required(xs?.length === 1 && int10(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
+    required(xs?.length === 1 && int11(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
     return xs[0].ml;
   };
   function humanLocation(z, l) {
-    required(int10(z, 1, 10) && int10(l, 1, 10), "P\xE1d \u010Dlov\u011Bka vy\u017Eaduje d10 ZD a d10 LD");
+    required(int11(z, 1, 10) && int11(l, 1, 10), "P\xE1d \u010Dlov\u011Bka vy\u017Eaduje d10 ZD a d10 LD");
     const zone = HUMAN_ZONE(z), hit = HUMAN_ROWS[zone].find((r) => l >= r[1] && l <= r[2]);
     required(hit, "Neplatn\xE1 lidsk\xE1 lokalizace p\xE1du");
     return { location: hit[0], locationShock: hit[3], side: zone === "arms" || zone === "legs" ? z % 2 ? "left" : "right" : null };
@@ -22125,21 +22322,21 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     fateShockProof = null
   } = {}) {
     validateCombatState3(state);
-    required(int10(strikeImpact, -100, 999) && int10(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
+    required(int11(strikeImpact, -100, 999) && int11(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
     const symbols = ["horse", "animal"].includes(bodyKind) ? hmkAnimalLocationSymbols2(location2) : hmkHumanLocationSymbols2(location2);
-    required(symbols && int10(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
+    required(symbols && int11(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
     const effectiveImpact2 = strikeImpact - AV;
     const base3 = injuryFromEffectiveImpact2({ effectiveImpact: effectiveImpact2, aspect, rigidArmour: false });
     const old = state.wounds.filter((w) => !w.healed && w.location === location2 && (!limb2.has(location2) && !["sh", "ua", "el", "fo", "ha"].includes(location2) || w.side === side) && compoundCompatible2(w, { location: location2, aspect, area: false }));
     const newInjury = base3.injury ? { ...base3.injury, id: `wound:${eventId}`, location: location2, aspect, area: false } : null;
     let comp = null;
     if (newInjury && old.length) {
-      required(int10(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
+      required(int11(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
       comp = compoundInjury2({ existing: old, incoming: newInjury, d10: compoundD10 });
     } else required(compoundD10 === null, "Nepot\u0159ebn\xFD Compound d10 nen\xED povolen");
     const injuryShock = comp?.injuryShock ?? base3.injuryShock;
     const requiresShock = effectiveImpact2 > 0;
-    if (requiresShock) required(int10(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
+    if (requiresShock) required(int11(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
     else required(shockRoll === null, "Shock d100 bez \xFA\u010Dinn\xE9ho Impact nen\xED povolen");
     if (!requiresShock) return {
       state: cpy(state),
@@ -22305,7 +22502,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     gmConfirmed = false
   } = {}) {
     required(
-      gmConfirmed === true && typeof id4 === "string" && id4 && int10(round7, 1, 9999) && typeof timelineId === "string" && timelineId,
+      gmConfirmed === true && typeof id4 === "string" && id4 && int11(round7, 1, 9999) && typeof timelineId === "string" && timelineId,
       "Chyb\xED potvrzen\xE1 identita ud\xE1losti"
     );
     required(
@@ -22412,7 +22609,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         "Falling Jumping/Acrobatics EML nesouhlas\xED se \u017Eivou dovednost\xED, ENC, \xFAnavou a ranami"
       );
       required(Object.hasOwn(surface, f.surface), "Chyb\xED fyzicky potvrzen\xFD povrch p\xE1du (HMK str.67)");
-      required(int10(f.fallHeightFt, 6, 100), "Falling Routine p67 je pro p\xE1dy nad 5 ft; GM mus\xED ov\u011B\u0159it v\xFD\u0161ku a Prone");
+      required(int11(f.fallHeightFt, 6, 100), "Falling Routine p67 je pro p\xE1dy nad 5 ft; GM mus\xED ov\u011B\u0159it v\xFD\u0161ku a Prone");
       required(
         f.landingPosition && Number.isFinite(f.landingPosition.x) && Number.isFinite(f.landingPosition.y),
         "Poloha po p\xE1du mus\xED b\xFDt ov\u011B\u0159ena GM"
@@ -22490,7 +22687,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-trauma-completion.js?v=94.262
+  // src/integration/hmk-weather-trauma-completion.js?v=94.262
   var external = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var reverse = Object.fromEntries(Object.entries(external).map(([k, v]) => [v, k]));
   var bodyShock = (() => {
@@ -22507,7 +22704,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
   var complexionTN = Object.freeze({ "very-light": 10, light: 7, medium: 4, dark: 2, "very-dark": 1 });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-noncombat-coma-cause-93753.js?v=94.264
+  // src/integration/hmk-noncombat-coma-cause-93753.js?v=94.264
   var unavailable = (reason) => ({ ready: false, reason });
   function verifiedNoncombatComaCause({ actor, state, shockFollowup } = {}) {
     const q = shockFollowup;
@@ -22576,7 +22773,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return { ready: true, locationShock: ls, injuryLevel, woundId: w.id, sourceEventId: event.id, initialHR: 12 - ls - injuryLevel };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-healer.js?v=94.268
+  // src/integration/hmk-weather-healer.js?v=94.268
   function weatherPhysicianCandidates({ patient, wound: wound5, party = [], requireHigherTreatmentIndex = true, includeUnavailable = false } = {}) {
     if (!patient || !wound5 || !Array.isArray(party)) return [];
     const prior = (wound5.healing?.treatments ?? []).map((x) => x.physicianIndex).filter(Number.isFinite);
@@ -22601,7 +22798,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.272
+  // src/integration/hmk-travel-blood-stoppage-93714.js?v=94.272
   var check8 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -22678,7 +22875,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-hand-equipment.js
+  // src/integration/hmk-hand-equipment.js
   var HANDS = ["main_hand", "off_hand"];
   function isHandheldItem(item6) {
     const category2 = item6?.snapshot?.category;
@@ -22757,7 +22954,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-inventory-disposition.js
+  // src/integration/hmk-inventory-disposition.js
   var INVENTORY_DISPOSITION = "hmk-inventory-disposition-v1";
   var check9 = (value2, message) => {
     if (!value2) throw Error(message);
@@ -22913,7 +23110,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-fishing-cf-gear-538.js?v=94.205
+  // src/integration/hmk-fishing-cf-gear-538.js?v=94.205
   var must3 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -23007,7 +23204,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-gm-cancellation.js
+  // src/integration/hmk-calendar-gm-cancellation.js
   var validId2 = (x) => typeof x === "string" && x.length > 0 && x.length <= 350;
   var knownLinks = (row) => {
     const p = row?.skillTestProof || {}, x = row?.calendarTimeEpisode || {};
@@ -23100,7 +23297,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-pc-sheltered-stay-93730.js
+  // src/integration/hmk-pc-sheltered-stay-93730.js
   var PC_SHELTERED_STAY_FORMAT = "hmk-pc-sheltered-stay-v1";
   var check10 = (v, msg) => {
     if (!v) throw Error(msg);
@@ -23167,7 +23364,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return `<section class="hc-pc-shelter" aria-label="Zaji\u0161t\u011Bn\xE9 prost\u0159ed\xED PC a NPC"><h4>Postavy v zaji\u0161t\u011Bn\xE9m prost\u0159ed\xED</h4><p>Nov\xE1 NPC maj\xED zaji\u0161t\u011Bn\xE9 prost\u0159ed\xED automaticky p\u0159i potvrzen\xE9m vstupu do kampan\u011B. Zm\u011Bny v\u0161ech checkbox\u016F jsou pouze n\xE1vrh. Jedin\xFDm tla\u010D\xEDtkem n\xED\u017Ee se spole\u010Dn\u011B ulo\u017E\xED jen zm\u011Bn\u011Bn\xE9 postavy. Po odchodu ze zaji\u0161t\u011Bn\xE9ho prost\u0159ed\xED lze v Provisions samostatn\u011B potvrdit Ano \xB7 ne\u0159e\u0161it nedostatek i mimo \xFAkryt.</p>${groups2}<button type="button" data-calendar-pc-shelter-confirm-all>Potvrdit zm\u011Bny zaji\u0161t\u011Bn\xE9ho prost\u0159ed\xED (v\u0161echny postavy)</button><p class="hc-hint">Postavy bez zm\u011Bny z\u016Fstanou nedot\u010Den\xE9; \u017E\xE1dn\xE9 zran\u011Bn\xED ani star\u0161\xED den\xEDk se nep\u0159episuj\xED.</p></section>`;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-wild-freshness-93912.js
+  // src/integration/hmk-wild-freshness-93912.js
   var WILD_FRESH_CARRY_93912 = "hmk-wild-catch-carry-93912-v2";
   var dice = Object.freeze({ hot: 2, warm: 4, cool: 8, cold: 12 });
   var round = (n) => Math.round(n * 2) / 2;
@@ -23225,7 +23422,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-foraging-carried-food.js
+  // src/integration/hmk-foraging-carried-food.js
   var FORAGING_CARRY = "hmk-foraging-carry-v1";
   var FORAGING_CARRY_EAT = "hmk-foraging-carry-eat-v1";
   var check11 = (v, m) => {
@@ -23419,7 +23616,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-inventory-provisions.js
+  // src/integration/hmk-inventory-provisions.js
   var RATIONS = Object.freeze({
     "hmk:gear:hmk-p120-026": "Rations, iron",
     "hmk:gear:hmk-p120-027": "Rations, standard"
@@ -23441,7 +23638,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-physical-ration-ledger.js
+  // src/integration/hmk-physical-ration-ledger.js
   var PHYSICAL_RATION_USE = "hmk-physical-ration-use-v1";
   var fail9 = (message) => {
     throw Error(message);
@@ -23571,7 +23768,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return owned2;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-physical-water-ledger.js
+  // src/integration/hmk-physical-water-ledger.js
   var WATER_FILL = "hmk-physical-water-fill-v1";
   var WATER_USE = "hmk-physical-water-use-v1";
   var WATER_TRANSFER = "hmk-water-transfer-v1";
@@ -23920,7 +24117,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-nutrition-activity.js
+  // src/integration/hmk-nutrition-activity.js
   var NUTRITION_PLAN = "hmk-nutrition-day-conditions-v1";
   var NUTRITION_CANCEL = "hmk-nutrition-conditions-cancel-v1";
   var DAY3 = 1440;
@@ -24094,7 +24291,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-registry-separation-93813.js
+  // src/integration/hmk-character-registry-separation-93813.js
   function isStableAnimalProfile93813(record7) {
     return !!(record7 && record7.hmk && typeof record7.hmk.verifiedMountedBreed === "string" && record7.hmk.verifiedMountedBreed.trim());
   }
@@ -24106,7 +24303,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { people: people.length, animals: characters.length - people.length };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-nutrition-animal-access.js
+  // src/integration/hmk-nutrition-animal-access.js
   var ANIMAL_ACCESS_FORMAT = "hmk-nutrition-animal-access-v1";
   var ANIMAL_USE_FORMAT = "hmk-nutrition-animal-use-v1";
   var check15 = (v, m) => {
@@ -24205,7 +24402,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-nutrition-days.js
+  // src/integration/hmk-nutrition-days.js
   var NUTRITION_POLICY_FORMAT = "hmk-nutrition-policy-v1";
   var NUTRITION_DAY_FORMAT = "hmk-nutrition-day-v1";
   var NUTRITION_PROVISION_SWITCH_FORMAT = "hmk-nutrition-provision-switch-v1";
@@ -24725,7 +24922,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-faeriecraft.js?v=94.012
+  // src/integration/hmk-faeriecraft.js?v=94.012
   var FAERIE_SPAN = 5 * 1440;
   var FAERIE_TOTAL = 20 * 60;
   var BLOCK = 4 * 60;
@@ -24976,7 +25173,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const old of before) if (old.calendarFaeriecraft) require2(same2(old, next.get(old.id)), "Dolo\u017Een\xFD pr\u016Fb\u011Bh Faeriecraft nelze p\u0159epsat.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-engineering-design-548.js?v=94.007
+  // src/integration/hmk-engineering-design-548.js?v=94.007
   var ensure3 = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -25105,7 +25302,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-crafts-600.js?v=94.044
+  // src/integration/hmk-skill-crafts-600.js?v=94.044
   var item2 = (name6, hours, costD, extra = {}) => Object.freeze({ name: name6, hours, costD, ...extra });
   var CRAFT_WORK_6002 = Object.freeze({
     brewing: Object.freeze({
@@ -25248,7 +25445,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { workshopTN, rolls: [...rolls], successes, priceD: CRAFT_WORK_6002.brewing[scope].salePriceD + 5 * successes };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-test-engine.js?v=93.986
+  // src/integration/hmk-skill-test-engine.js?v=93.986
   var GM_SENSE_NAMES2 = new Set(GM_SENSES2.flatMap(({ skill: skill6, attribute }) => [skill6, attribute]));
   var SUCCESS_LEVEL_NAMES2 = Object.freeze(["CF", "F", "S", "CS"]);
   var integer14 = (n, min2, max, label4) => {
@@ -25307,11 +25504,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-consequence-resolution.js
-  var int11 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
+  // src/integration/hmk-skill-consequence-resolution.js
+  var int12 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var COMBAT_SKILLS = Object.freeze({ Melee: "melee", Archery: "missile", Throwing: "missile", Slings: "missile", Dodge: "dodge" });
   function automaticCriticalFailure({ ml: ml2, reason, woundIds = [], svExtra = 0 } = {}) {
-    if (!int11(ml2, 1, 1e3) || !int11(svExtra, -50, 50) || typeof reason !== "string" || !reason.trim() || !Array.isArray(woundIds)) throw Error("Vynucen\xE9 CF nem\xE1 ov\u011B\u0159en\xE9 ML, d\u016Fvod nebo zran\u011Bn\xED");
+    if (!int12(ml2, 1, 1e3) || !int12(svExtra, -50, 50) || typeof reason !== "string" || !reason.trim() || !Array.isArray(woundIds)) throw Error("Vynucen\xE9 CF nem\xE1 ov\u011B\u0159en\xE9 ML, d\u016Fvod nebo zran\u011Bn\xED");
     const sv = successValue({ ml: ml2, sl: SL.CF, extra: svExtra });
     return {
       kind: "hmk-skill-test-v1",
@@ -25339,7 +25536,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-scribing-work.js?v=94.006
+  // src/integration/hmk-scribing-work.js?v=94.006
   var scriptsByLanguage = {
     "B\xFAqdin": ["Ay\xE2ran"],
     Chog\u00F4ri: ["Tank\xF3no"],
@@ -25477,7 +25674,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-jewelcraft-work.js?v=93.994
+  // src/integration/hmk-jewelcraft-work.js?v=93.994
   var JEWELLERY_D_PER_OZ = Object.freeze({
     Amber: 50,
     "Bone/Horn": 1,
@@ -25521,7 +25718,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-timed-work-591.js?v=94.018
+  // src/integration/hmk-skill-timed-work-591.js?v=94.018
   var WRITING_WORK_MINUTES_591 = Object.freeze({ missive: 10, tract: 5 * 1440, treatise: 30 * 1440, disquisition: 120 * 1440 });
   var TIMED_CRAFT_ITEMS_599 = Object.freeze({
     glassworking: Object.freeze({
@@ -25598,7 +25795,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return state.startMinute + Math.ceil(state.baseMinutes * (1 - 0.1 * timeStars) * state.factor);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-scribing-work.js?v=94.002
+  // src/integration/hmk-scribing-work.js?v=94.002
   var scriptsByLanguage2 = {
     "B\xFAqdin": ["Ay\xE2ran"],
     Chog\u00F4ri: ["Tank\xF3no"],
@@ -25673,7 +25870,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-script-copy.js?v=94.006
+  // src/integration/hmk-script-copy.js?v=94.006
   var demand = (ok16, message) => {
     if (!ok16) throw Error("Opis: " + message);
   };
@@ -25786,7 +25983,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of before) if (row.calendarScriptCopy) demand(JSON.stringify(next.get(row.id)) === JSON.stringify(row), "ulo\u017Een\xFD doklad se nesm\xED zm\u011Bnit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-scribing-work.js?v=94.003
+  // src/integration/hmk-scribing-work.js?v=94.003
   var scriptsByLanguage3 = {
     "B\xFAqdin": ["Ay\xE2ran"],
     Chog\u00F4ri: ["Tank\xF3no"],
@@ -25844,7 +26041,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var WRITING_SUBJECTS3 = Object.freeze({ writ: "Law", cipher: "Mathematics" });
   var WRITING_PAGES3 = Object.freeze({ missive: 1, tract: 8, treatise: 32, disquisition: 128 });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-script-reading.js?v=94.225
+  // src/integration/hmk-script-reading.js?v=94.225
   var READING_CONDITION = { pristine: 0, degraded: -1, damaged: -2 };
   var READING_CONDITION_RULES = "hmk-132";
   var eraThresholds = { ancient: [5, 30], middle: [25, 75], modern: [35, 85] };
@@ -26061,7 +26258,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of before) if (row.calendarScriptReading || row.calendarReadingSource) require3(matches(row, current2.get(row.id)), "ulo\u017Een\xFD doklad nelze m\u011Bnit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-automatic-followups.js?v=94.297
+  // src/integration/hmk-calendar-automatic-followups.js?v=94.297
   var DAY5 = 1440;
   var safe = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   var key3 = (...xs) => xs.map((x) => encodeURIComponent(String(x))).join(":");
@@ -26172,19 +26369,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const w of s?.wounds ?? []) if (w.bleeding && !w.healed) {
         if (isNoncombatMedicalOrigin(medicalOriginOfWound(w, s.events))) {
           try {
-            const bleeding = travelBleedingTerm({ clock, actorId: c.id, wound: w, state: s });
+            const bleeding2 = travelBleedingTerm({ clock, actorId: c.id, wound: w, state: s });
             push5(
               c,
               "bleeding",
               w.id,
               "Cestovn\xED Bleeder \u2013 Blood Stoppage / Blood Loss po 5 minut\xE1ch (HMK 178)",
-              bleeding.dueMinute,
+              bleeding2.dueMinute,
               "hazards",
               {
                 woundId: w.id,
                 originDomain: medicalOriginOfWound(w, s.events),
-                treatmentStarted: !!bleeding.plan,
-                anchorMinute: bleeding.anchorMinute
+                treatmentStarted: !!bleeding2.plan,
+                anchorMinute: bleeding2.anchorMinute
               }
             );
           } catch (error) {
@@ -26218,8 +26415,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
       }
       const untreated = (s?.wounds ?? []).filter((w) => !w.healed && (!w.healing || isSevereThermalAreaWound2(w) && w.healing.treated === false));
-      const pendingBlood = (s?.wounds ?? []).some((w) => w.bleeding && !w.healed);
-      const pendingShock4 = !!s?.extendedShock || !!s?.shockFollowup && ["INC", "UNC"].includes(s.shock);
+      const { bleeding, shock: extendedShock } = concurrentTreatmentBlockers(s);
+      const pendingBlood = bleeding.some((w) => !w.healed);
+      const pendingShock4 = extendedShock || !!s?.shockFollowup && ["INC", "UNC"].includes(s.shock);
       for (const w of untreated) {
         if (pendingBlood || pendingShock4) {
           suspended.push({
@@ -26229,7 +26427,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             woundId: w.id,
             sourceId: w.id,
             description: "Treatment pozastaven \u2013 nejprve Blood Stoppage / Shock (HMK 179\u2013180)",
-            reason: pendingBlood ? "R\xE1na st\xE1le krv\xE1c\xED" : s.extendedShock ? "Prob\xEDh\xE1 Extended Shock" : "Povinn\xFD Shock Reroll dosud nebyl vyhodnocen"
+            reason: pendingBlood ? "R\xE1na st\xE1le krv\xE1c\xED" : extendedShock ? "Prob\xEDh\xE1 Extended Shock" : "Povinn\xFD Shock Reroll dosud nebyl vyhodnocen"
           });
           continue;
         }
@@ -26708,7 +26906,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { all, unknown, suspended };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-morale-93891.js
+  // src/integration/hmk-calendar-morale-93891.js
   var isInt = (n) => Number.isSafeInteger(n);
   var known = /* @__PURE__ */ new Set(["withdrawing", "routed"]);
   var belongs = (j, clock, id4) => j?.characterId === id4 && (!clock.campaignId || j.calendarCampaignId === clock.campaignId) && isInt(j.campaignMinute) && j.campaignMinute <= clock.minute;
@@ -26803,7 +27001,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-campaign-lifecycle.js
+  // src/integration/hmk-calendar-campaign-lifecycle.js
   var DAY6 = 1440;
   var LIMIT = 1e9;
   var integer15 = (n) => Number.isSafeInteger(n);
@@ -27047,7 +27245,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-automatic-onsets.js
+  // src/integration/hmk-calendar-automatic-onsets.js
   function automaticAilmentOnset(event, characters = []) {
     if (!event || !["poison", "disease"].includes(event.kind)) return null;
     const actor = characters.find((c) => c.id === event.characterId);
@@ -27064,7 +27262,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return (agenda?.all ?? []).filter((e) => e.minute <= targetMinute).map((e) => automaticAilmentOnset(e, characters)).filter(Boolean).sort((a, b) => a.event.minute - b.event.minute || a.event.id.localeCompare(b.event.id));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-project-cancellation-94017.js
+  // src/integration/hmk-project-cancellation-94017.js
   var startKeys = {
     "special-alchemy": "calendarAlchemyStart",
     "special-herblore": "calendarHerbPotionStart",
@@ -27146,7 +27344,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       throw Error("Ulo\u017Een\xE9 zru\u0161en\xED projektu nelze zm\u011Bnit ani odstranit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-paralytic.js
+  // src/integration/hmk-herbal-paralytic.js
   var need6 = (q, m) => {
     if (!q) throw Error("Paralytic: " + m);
   };
@@ -27309,11 +27507,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-soporific.js
+  // src/integration/hmk-herbal-soporific.js
   var need7 = (v, m) => {
     if (!v) throw Error("Soporific: " + m);
   };
-  var int12 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
+  var int13 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var SOPORIFIC_END_FORMAT = "hmk-herb-soporific-end-sv-v1";
   var SOPORIFIC_EFFECT_FORMAT = "hmk-herb-soporific-effect-v1";
   var applications = (journal, camp) => journal.filter((j) => j.calendarCampaignId === camp && j.calendarHerbPotionAdminister?.herbType === "soporific" && j.calendarHerbPotionAdminister.soporificTracked === true);
@@ -27364,7 +27562,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return source4;
   }
   function endCalc(endurance, fatiguePenalty, d1002) {
-    need7(int12(endurance, 1, 50) && int12(fatiguePenalty, 0, 99999) && int12(d1002, 1, 100), "vy\u017Eaduje dolo\u017Een\xFD END, Fatigue a d100");
+    need7(int13(endurance, 1, 50) && int13(fatiguePenalty, 0, 99999) && int13(d1002, 1, 100), "vy\u017Eaduje dolo\u017Een\xFD END, Fatigue a d100");
     const baseML = endurance * 5, rawEML = baseML - fatiguePenalty, eml2 = Math.max(5, Math.min(95, rawEML));
     const sl = successLevel(d1002, rawEML), endSV = successValue({ ml: baseML, sl });
     return { endurance, baseML, fatiguePenalty, rawEML, eml: eml2, d100: d1002, sl: Object.keys(SL).find((k) => SL[k] === sl), endSV };
@@ -27402,7 +27600,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function effectProof({ candidate: candidate2, test: test5, minute: minute9, round: round7, timelineId } = {}) {
     const isRound = candidate2.phase === "unconsciousness";
     if (isRound) need7(
-      round7 === candidate2.dueRound && timelineId === candidate2.timelineId && int12(minute9, candidate2.dueMinute, candidate2.dueMinute + Math.ceil(test5.endSV / 12)),
+      round7 === candidate2.dueRound && timelineId === candidate2.timelineId && int13(minute9, candidate2.dueMinute, candidate2.dueMinute + Math.ceil(test5.endSV / 12)),
       "UNC vy\u017Eaduje p\u0159esn\u011B dolo\u017Een\xE9 bojov\xE9 kolo a odpov\xEDdaj\xEDc\xED minutu GM"
     );
     else need7(minute9 === candidate2.dueMinute && round7 === null && timelineId === null, "Weariness/INC mus\xED b\xFDt potvrzeny v p\u0159esn\xE9 minut\u011B");
@@ -27467,7 +27665,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
   function requireSoporificRoundMayAdvance({ journal, campaignId: campaignId3, timelineId, currentRound, nextRound = currentRound + 1 } = {}) {
-    need7(int12(currentRound, 1, 9999) && int12(nextRound, currentRound + 1, 9999), "neplatn\xE1 bojov\xE1 kola");
+    need7(int13(currentRound, 1, 9999) && int13(nextRound, currentRound + 1, 9999), "neplatn\xE1 bojov\xE1 kola");
     const untested = pendingSoporificTests(journal, campaignId3).find((t) => t.potency === 3 && t.source.calendarHerbPotionAdminister.combatAnchor?.timelineId === timelineId && nextRound > t.source.calendarHerbPotionAdminister.combatAnchor.round);
     need7(!untested, "nelze p\u0159esko\u010Dit Soporific END SV ve v\xFDchoz\xEDm bojov\xE9m kole");
     const owed = pendingSoporificEffects(journal, campaignId3).find((t) => t.phase === "unconsciousness" && t.timelineId === timelineId && nextRound > t.dueRound);
@@ -27517,7 +27715,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-campaign-calendar.js
+  // src/integration/hmk-campaign-calendar.js
   var DAY_MINUTES = 1440;
   var validInt = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var ensure4 = (ok16, msg) => {
@@ -27661,7 +27859,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-multi-campaign.js
+  // src/integration/hmk-calendar-multi-campaign.js
   function campaignKey3(clock) {
     return clock?.campaignId || `legacy:${clock?.events?.[0]?.id || ""}`;
   }
@@ -27669,7 +27867,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return [...database.campaignClock ? [database.campaignClock] : [], ...database.campaignClocks || []];
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-gm-clock-authority.js
+  // src/integration/hmk-gm-clock-authority.js
   var ensure5 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -27699,11 +27897,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-morale-psyche-bridge.js
+  // src/integration/hmk-morale-psyche-bridge.js
   var must4 = (ok16, msg) => {
     if (!ok16) throw Error("Morale \u2192 Psyche: " + msg);
   };
-  var int13 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
+  var int14 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
   var kinds2 = /* @__PURE__ */ new Set(["injury-morale", "group-cohesion-assessment", "special-morale-resolution"]);
   var deep = (x) => structuredClone(x);
   function witnessedMorale(e, characterId, beforeState) {
@@ -27723,7 +27921,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       aberrance = d.aberrance;
     }
     must4(
-      int13(psyche, 1, 99999) && int13(roll3, 1, 100) && int13(aberrance, 0, 200) && int13(fatigue2, 0, 99999),
+      int14(psyche, 1, 99999) && int14(roll3, 1, 100) && int14(aberrance, 0, 200) && int14(fatigue2, 0, 99999),
       "chyb\xED konkr\xE9tn\xED PSY, fyzick\xFD d100, Fatigue nebo Aberrance"
     );
     const dice5 = d.physicalDice?.rolls;
@@ -27733,7 +27931,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         "podvr\u017Een\xFD nebo ne\xFApln\xFD fyzick\xFD hod"
       );
     }
-    must4(int13(ml2, 0, 200), "chyb\xED dolo\u017Een\xE1 Initiative ML");
+    must4(int14(ml2, 0, 200), "chyb\xED dolo\u017Een\xE1 Initiative ML");
     const candidate2 = hmkMoraleTransition({
       initiativeML: ml2,
       roll: roll3,
@@ -27764,7 +27962,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const event = acquired[0];
       const n = witnessedMorale(event, person.id, old);
       must4(
-        int13(old.morale?.psycheStress, 0, 99999) && now.morale?.psycheStress === old.morale.psycheStress + n,
+        int14(old.morale?.psycheStress, 0, 99999) && now.morale?.psycheStress === old.morale.psycheStress + n,
         "glob\xE1ln\xED zm\u011Bna PSY nesouhlas\xED s nov\xFDm zdrojem"
       );
       must4(
@@ -27845,7 +28043,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return linkNewMoralePsycheAccrual(before, after);
   }
 
-  // ../qa-94299-healing-minute/src/rules/fear.js
+  // src/rules/fear.js
   var FEAR = { CATATONIC: "catatonic", TERRIFIED: "terrified", AFRAID: "afraid", STEADY: "steady", BRAVE: "brave" };
   function fearResult({ sl, roll: roll3, aberrance = 0 } = {}) {
     const abe = Math.max(0, aberrance);
@@ -27859,7 +28057,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     throw new RangeError("Fear SL required");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-fear-write-invariant.js
+  // src/integration/hmk-fear-write-invariant.js
   var valid10 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var need8 = (b, m) => {
     if (!b) throw Error("Fear/Aberrance: " + m);
@@ -28016,7 +28214,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-pelahn-hyperburst-proof.js
+  // src/integration/hmk-pelahn-hyperburst-proof.js
   var assert7 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -28101,7 +28299,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-pelahn-burst-registry.js
+  // src/integration/hmk-pelahn-burst-registry.js
   var safe2 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var fail11 = (m) => {
     throw Error("Raw P\xE8le\xE1hn registry: " + m);
@@ -28158,7 +28356,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return active3.filter((b) => Math.hypot(pos.x - b.center.x, pos.y - b.center.y) <= 15 + 1e-7);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-shade-write-invariant.js
+  // src/integration/hmk-shade-write-invariant.js
   var json = JSON.stringify;
   var insist = (ok16) => {
     if (!ok16) throw Error("Total Release Shade: neplatn\xE1 nebo ztracen\xE1 prom\u011Bna");
@@ -28190,7 +28388,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-pelahn-burst-write-invariant.js
+  // src/integration/hmk-pelahn-burst-write-invariant.js
   var eq3 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var valid11 = (x) => {
     if (!x) throw Error("Raw P\xE8le\xE1hn persistence: nepovolen\xFD p\u0159echod zdroj\u016F");
@@ -28219,7 +28417,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     valid11(source4.startRound === a.round && a.active === true && a.order[a.cursor] === source4.casterId && b.log.some((e) => e.type === "turn-complete" && e.actorId === source4.casterId && e.round === source4.startRound && e.action === "incant"));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-vortex-round-preflight.js
+  // src/integration/hmk-neutral-vortex-round-preflight.js
   var levels3 = ["CF", "F", "S", "CS"];
   var whole16 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var check17 = (p, msg) => {
@@ -28432,7 +28630,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-vial-ledger.js
+  // src/integration/hmk-alchemy-vial-ledger.js
   var ALCHEMY_VIAL_FORMAT = "hmk-alchemy-vial-binding-v1";
   var ALCHEMY_VIAL_EMPTY_FORMAT = "hmk-alchemy-vial-empty-v1";
   var ALCHEMY_VIAL_FULL_LB = 0.5;
@@ -28702,7 +28900,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-profusion.js
+  // src/integration/hmk-alchemy-profusion.js
   var PROFUSION_UNITS = Object.freeze([
     Object.freeze([5, 0]),
     Object.freeze([3, 5, 8, 0]),
@@ -28739,7 +28937,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/rules/possessions-printed.js
+  // src/rules/possessions-printed.js
   var EXPEDITION_EQUIPMENT_P120 = Object.freeze([
     {
       "id": "hmk-p120-001",
@@ -29708,7 +29906,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var WATER_WEIGHT_P121 = Object.freeze([["4 ounces", 0.25], ["Pint (20 ounces)", 1.25], ["Quart (2 pints)", 2.5], ["Gallon (4 quarts)", 10], ["5 Gallons", 50], ["10 Gallons", 100], ["50 Gallons", 500]]);
   var MUNDANE_FIRE_P121 = Object.freeze([{ "fs": 0, "amount": "Scant", "diameter": "1\u2033", "target": "Location", "impact": "d4 + 2f" }, { "fs": 1, "amount": "Trace", "diameter": "1\u2032", "target": "Location", "impact": "d4 + 3f" }, { "fs": 2, "amount": "Minor", "diameter": "3\u2032", "target": "Location", "impact": "d4 + 4f" }, { "fs": 3, "amount": "Substantial", "diameter": "10\u2032", "target": "Area", "impact": "d4 + 5f" }, { "fs": 4, "amount": "Great", "diameter": "20\u2032", "target": "Area", "impact": "d4 + 6f" }]);
 
-  // ../qa-94299-healing-minute/src/rules/craft-workshop-p121.js
+  // src/rules/craft-workshop-p121.js
   var WORKSHOP_SKILLS_P121 = Object.freeze(["Alchemy", "Brewing", "Ceramics", "Fletching", "Glassworking", "Hideworking", "Jewelcraft", "Masonry", "Metalcraft", "Milling", "Weaponcraft", "Woodworking"]);
   function workshopQuality(wealth, { alchemy = false } = {}) {
     if (!Number.isInteger(wealth) || wealth < 0) throw new RangeError("Wealth must be a non-negative integer");
@@ -29735,16 +29933,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return Object.freeze({ target: area2 ? "Area" : "Location", automaticLocation: !area2 && contactHand ? "Hand" : null, injurySequencePage: 167, sourcePage: 121 });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=93.988
+  // src/integration/hmk-medical-origin.js?v=93.988
   var MEDICAL_ORIGIN7 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var woundTravelOrigins7 = /* @__PURE__ */ new Set([MEDICAL_ORIGIN7.TRAVEL, MEDICAL_ORIGIN7.WEATHER, MEDICAL_ORIGIN7.FALL]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-preparation.js
+  // src/integration/hmk-alchemy-preparation.js
   var PRINCIPLES = ["Metal", "Air", "Water", "Light", "Dimension", "Artefact", "Kelestia", "Knowledge", "Mineral", "Dryness", "Fire", "Silence", "Incantation", "Smoke", "Incorporeality", "Life", "Cold", "Artifice", "Growth", "Mind", "Substance", "Emotion", "Identity", "Toxicity", "Stasis", "Darkness", "Sound", "Aura", "Defence", "Earth", "Death", "Illusion", "Action", "Heat", "Decay"];
   var CONVOCATIONS = ["Jmorvi", "Lyahvi", "Odivshe", "Lyahvi", "Neutral", "Neutral", "Savorya", "Savorya", "Jmorvi", "Peleahn", "Peleahn", "Odivshe", "Neutral", "Peleahn", "Lyahvi", "Fyvria", "Odivshe", "Jmorvi", "Fyvria", "Savorya", "Jmorvi", "Savorya", "Neutral", "Jmorvi", "Odivshe", "Odivshe", "Lyahvi", "Savorya", "Neutral", "Fyvria", "Fyvria", "Lyahvi", "Peleahn", "Peleahn", "Fyvria"];
   var CANONICAL_ALCHEMY_ELIXIRS = Object.freeze(STARTING_ELIXIR_NAMES.map((name6, i) => Object.freeze({ name: name6, principle: PRINCIPLES[i], convocation: CONVOCATIONS[i] })));
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-arcane-targets.js
+  // src/integration/hmk-alchemy-arcane-targets.js
   var assert8 = (value2, message) => {
     if (!value2) throw Error("Alchemy Arcane: " + message);
   };
@@ -29846,7 +30044,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-vortex-census-audit.js
+  // src/integration/hmk-neutral-vortex-census-audit.js
   var check19 = (v, m) => {
     if (!v) throw Error("Neutral Vortex census: " + m);
   };
@@ -29993,7 +30191,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-vortex-suppression-lifecycle.js
+  // src/integration/hmk-neutral-vortex-suppression-lifecycle.js
   var fail12 = (why) => {
     throw Error("Neutral Vortex suppression: " + why);
   };
@@ -30082,7 +30280,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-vortex-sequence.js
+  // src/integration/hmk-neutral-vortex-sequence.js
   var check20 = (condition, reason) => {
     if (!condition) throw Error("Neutral Vortex sequence: " + reason);
   };
@@ -30341,12 +30539,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-total-release-invariant.js
+  // src/integration/hmk-neutral-total-release-invariant.js
   var js2 = JSON.stringify;
   var insist2 = (yes, why) => {
     if (!yes) throw Error("Neutral Total Release persistence: " + why);
   };
-  var int14 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
+  var int15 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var kind = "hmk-neutral-total-release-native-cl1-v1";
   var receipts2 = (d) => (d?.journal ?? []).filter((j) => j?.calendarNeutralTotalRelease);
   function validateNeutralTotalReleaseHistory(document2) {
@@ -30364,7 +30562,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       insist2(starts.length === 1, "neexistuje jedin\xFD p\u016Fvodn\xED Neutral Spellstart");
       const dice5 = proof2.physicalDice;
       insist2(
-        Array.isArray(dice5) && dice5.length >= 3 && dice5.every((d) => int14(d.faces, 1, 100) && int14(d.value, 1, d.faces) && d.source === "GM-entered-physical-die") && dice5[0].faces === 100 && dice5[1].faces === 100 && dice5[1].value === 100 && dice5[2].faces === 100 && c.spirit?.spiritD100 === dice5[2].value && c.spirit?.spellCL === 1 && c.spirit?.shade === false && c.spirit?.psycheStress === 3 && dice5.length === 3 + c.spirit.lossD6.length && c.spirit.lossD6.every((d, i) => dice5[i + 3].faces === 6 && dice5[i + 3].value === d),
+        Array.isArray(dice5) && dice5.length >= 3 && dice5.every((d) => int15(d.faces, 1, 100) && int15(d.value, 1, d.faces) && d.source === "GM-entered-physical-die") && dice5[0].faces === 100 && dice5[1].faces === 100 && dice5[1].value === 100 && dice5[2].faces === 100 && c.spirit?.spiritD100 === dice5[2].value && c.spirit?.spellCL === 1 && c.spirit?.shade === false && c.spirit?.psycheStress === 3 && dice5.length === 3 + c.spirit.lossD6.length && c.spirit.lossD6.every((d, i) => dice5[i + 3].faces === 6 && dice5[i + 3].value === d),
         "chyb\xED \xFApln\xE9 fyzick\xE9 Casting/Misfire/Spirit kostky"
       );
       const vortex = c.vortex;
@@ -30481,7 +30679,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
   }
 
-  // ../qa-94299-healing-minute/src/integration/verified-combat-storage.js
+  // src/integration/verified-combat-storage.js
   var result = (ok16, readOnly, code2) => ({ ok: ok16, readOnly, code: code2 });
   function persistVerifiedCombatSnapshot({ storage, key: key7, baseline, serialized, gmClockAdvance = false, restoreBackup = false, characterDeletionId = null } = {}) {
     if (!storage || typeof key7 !== "string" || !key7 || !(baseline === null || typeof baseline === "string") || typeof serialized !== "string")
@@ -30545,7 +30743,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return result(false, true, "ambiguous-or-concurrent-change");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spell-psyche-trait-choice.js
+  // src/integration/hmk-spell-psyche-trait-choice.js
   var cp2 = structuredClone;
   var js3 = JSON.stringify;
   var check21 = (ok16, msg) => {
@@ -30685,27 +30883,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...res, document: res.ok ? out : null, serialized: res.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medium-invocation.js?v=94.199
+  // src/integration/hmk-medium-invocation.js?v=94.199
   var MEDIUM_AURAL_EVENT = "hmk-medium-talent-aural";
   var check22 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
-  var int15 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
+  var int16 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var same7 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  var die3 = (d) => int15(d?.roll, 1, 100) && ["manual", "software"].includes(d.origin);
+  var die3 = (d) => int16(d?.roll, 1, 100) && ["manual", "software"].includes(d.origin);
   var MEDIUM_ROUND_PHASES = Object.freeze(Array.from({ length: ROUNDS_PER_MINUTE }, (_, i) => i + 1));
   var mediumStartPhase = (proof2) => proof2.roundSeconds === 5 ? proof2.phase : 2 * proof2.phase - 1;
   var at3 = (minute9, phase) => minute9 * ROUNDS_PER_MINUTE + phase - 1;
   function mediumInvocationLevel(ml2, fatigue2, noise, roll3) {
     check22(
-      int15(ml2, 20, 1e3) && int15(fatigue2, 0, 4e5) && typeof noise === "boolean",
+      int16(ml2, 20, 1e3) && int16(fatigue2, 0, 4e5) && typeof noise === "boolean",
       "Aktivn\xED Medium vy\u017Eaduje Talent ML 20+ a dolo\u017Eenou \xFAnavu."
     );
     const eml2 = effectiveMasteryLevel(ml2 - fatigue2 - (noise ? 10 : 0));
     return { eml: eml2, level: Object.keys(SL)[successLevel(roll3, eml2)] };
   }
   function mediumInvocation({ ml: ml2, fatigue: fatigue2, noise, seanceConfirmed, phase, locale, invocation, misfire, roundSeconds }) {
-    check22(seanceConfirmed === true && typeof locale === "string" && locale.trim().length > 0 && locale.length <= 120 && (roundSeconds === void 0 || roundSeconds === 5) && int15(phase, 1, roundSeconds === 5 ? ROUNDS_PER_MINUTE : 6) && die3(invocation), "Potvr\u010Fte deset minut soust\u0159ed\u011Bn\xED, m\xEDstn\xED astr\xE1ln\xED oblast, kolo a Invocation d100.");
+    check22(seanceConfirmed === true && typeof locale === "string" && locale.trim().length > 0 && locale.length <= 120 && (roundSeconds === void 0 || roundSeconds === 5) && int16(phase, 1, roundSeconds === 5 ? ROUNDS_PER_MINUTE : 6) && die3(invocation), "Potvr\u010Fte deset minut soust\u0159ed\u011Bn\xED, m\xEDstn\xED astr\xE1ln\xED oblast, kolo a Invocation d100.");
     const { eml: eml2, level: level3 } = mediumInvocationLevel(ml2, fatigue2, noise, invocation.roll);
     const cf0 = level3 === "CF" && invocation.roll % 10 === 0;
     check22(cf0 ? die3(misfire) : misfire === null, "Samostatn\xFD Talent Misfire d100 pat\u0159\xED pr\xE1v\u011B k CF0.");
@@ -30745,7 +30943,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const proof2 = row.mediumInvocationProof;
       if (!proof2) continue;
-      check22(row.id && !ids4.has(row.id) && row.characterId && row.calendarCampaignId && int15(row.campaignMinute, 10, 1e9) && same7(proof2, mediumInvocation(proof2)), "Neplatn\xFD z\xE1znam aktivn\xEDho Medium.");
+      check22(row.id && !ids4.has(row.id) && row.characterId && row.calendarCampaignId && int16(row.campaignMinute, 10, 1e9) && same7(proof2, mediumInvocation(proof2)), "Neplatn\xFD z\xE1znam aktivn\xEDho Medium.");
       const key7 = JSON.stringify([row.calendarCampaignId, row.characterId]);
       const moment2 = at3(row.campaignMinute, mediumStartPhase(proof2));
       const last = ends.get(key7);
@@ -30767,17 +30965,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return [...phases].sort((a, b) => a - b);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medium-shade-conflict.js?v=94.199
+  // src/integration/hmk-medium-shade-conflict.js?v=94.199
   var MEDIUM_SHADE_AURAL_EVENT = "hmk-medium-shade-aural";
   var check23 = (value2, message) => {
     if (!value2) throw Error(message);
   };
-  var int16 = (value2, min2, max) => Number.isSafeInteger(value2) && value2 >= min2 && value2 <= max;
+  var int17 = (value2, min2, max) => Number.isSafeInteger(value2) && value2 >= min2 && value2 <= max;
   var same8 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function mediumShadeExchange(source4, { shade, shadeML, modifier, roll: roll3, origin: origin3 }) {
     const p = source4?.mediumInvocationProof;
     check23(p?.hostileShade && p.auralShock > 0, "Tento z\xE1znam Medium neotev\u0159el Spirit Conflict.");
-    check23(typeof shade === "string" && shade.trim() && shade.length <= 100 && int16(shadeML, 1, 1e3) && int16(modifier, -100, 100) && int16(roll3, 1, 100) && ["manual", "software"].includes(origin3), "Dopl\u0148te ozna\u010Den\xED st\xEDnu, Spirit ML a Spirit d100.");
+    check23(typeof shade === "string" && shade.trim() && shade.length <= 100 && int17(shadeML, 1, 1e3) && int17(modifier, -100, 100) && int17(roll3, 1, 100) && ["manual", "software"].includes(origin3), "Dopl\u0148te ozna\u010Den\xED st\xEDnu, Spirit ML a Spirit d100.");
     const eml2 = effectiveMasteryLevel(shadeML + modifier), sl = successLevel(roll3, eml2);
     const result4 = spiritConflict({
       attacker: { ml: shadeML, roll: roll3, sl },
@@ -30824,7 +31022,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-spatial-barriers.js
+  // src/integration/hmk-guided-spatial-barriers.js
   var guard4 = (yes, msg) => {
     if (!yes) throw Error(msg);
   };
@@ -30914,7 +31112,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return validateSpatialBarriers(barriers);
   }
 
-  // ../qa-94299-healing-minute/src/rules/actions.js
+  // src/rules/actions.js
   function chargeEligibility({ threatenedAtTurnStart = false } = {}) {
     return !threatenedAtTurnStart;
   }
@@ -30932,10 +31130,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { maxDistanceFt: distance7, stopAtThreateningEZ: true, time: "1-turn", stumbleIfDoubleNotStraight: rate === "double" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/encounter-turn-sequence.js?v=94.158
+  // src/integration/encounter-turn-sequence.js?v=94.158
   var ACTIONS = /* @__PURE__ */ new Set(["attack", "charge", "evade", "grope", "incant", "move", "pass", "ready", "other", "incapacitated", "concentrate-start", "concentrate-hold", "concentrate-abandon"]);
   var MAX_ROUND = 9999;
-  var int17 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
+  var int18 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
   function fail13(message) {
     throw new Error(message);
   }
@@ -30954,13 +31152,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const isPC = x.isPC === true;
       const source4 = x.spiritWorld === true || x.initiativeML === null ? "spirit" : "initiative";
       const ml2 = source4 === "spirit" ? x.spiritML : x.initiativeML;
-      requireValid(int17(ml2, 0, 200), "Initiative Rank vy\u017Eaduje skute\u010Dn\xE9 Initiative ML nebo Spirit ML (HMK str.159)");
+      requireValid(int18(ml2, 0, 200), "Initiative Rank vy\u017Eaduje skute\u010Dn\xE9 Initiative ML nebo Spirit ML (HMK str.159)");
       const awareness = x.awarenessEML;
-      requireValid(int17(awareness, 0, 200), "Shodu IR rozhoduje potvrzen\xE9 Awareness EML");
+      requireValid(int18(awareness, 0, 200), "Shodu IR rozhoduje potvrzen\xE9 Awareness EML");
       requireValid(["aware", "confused", "unaware"].includes(x.alertness ?? "aware"), "Neplatn\xFD v\xFDchoz\xED stav Alertness");
       const empathy = astralscape ? x.empathyEML : null;
-      if (astralscape) requireValid(int17(empathy, 0, 200), "Astralscape vy\u017Eaduje Empathy EML pro shody");
-      requireValid(x.tieOrder === null || x.tieOrder === void 0 || int17(x.tieOrder, 0, 999), "GM po\u0159ad\xED shody mus\xED b\xFDt cel\xE9 \u010D\xEDslo 0\u2013999");
+      if (astralscape) requireValid(int18(empathy, 0, 200), "Astralscape vy\u017Eaduje Empathy EML pro shody");
+      requireValid(x.tieOrder === null || x.tieOrder === void 0 || int18(x.tieOrder, 0, 999), "GM po\u0159ad\xED shody mus\xED b\xFDt cel\xE9 \u010D\xEDslo 0\u2013999");
       return {
         id: x.id,
         name: String(x.name || x.id),
@@ -30988,12 +31186,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function validateEncounterSequence(input) {
     const s = clone4(input);
-    requireValid(s && s.format === "hmk-initiative-sequence-v1" && int17(s.round, 1, MAX_ROUND), "Neplatn\xE1 \u010Dasov\xE1 osa Initiative");
+    requireValid(s && s.format === "hmk-initiative-sequence-v1" && int18(s.round, 1, MAX_ROUND), "Neplatn\xE1 \u010Dasov\xE1 osa Initiative");
     requireValid(Array.isArray(s.roster) && s.roster.length > 0 && s.roster.length <= 100, "Chyb\xED \xFA\u010Dastn\xEDci");
     requireValid(Array.isArray(s.order) && s.order.length === s.roster.length, "Nesouhlas\xED po\u0159ad\xED \xFA\u010Dastn\xEDk\u016F");
     const ids4 = s.roster.map((x) => x.id), idset = new Set(ids4);
     requireValid(idset.size === ids4.length && new Set(s.order).size === s.order.length && s.order.every((id4) => idset.has(id4)), "Po\u0159ad\xED obsahuje nezn\xE1m\xE9 postavy");
-    requireValid(int17(s.cursor, 0, s.order.length) && typeof s.active === "boolean", "Neplatn\xFD ukazatel tahu");
+    requireValid(int18(s.cursor, 0, s.order.length) && typeof s.active === "boolean", "Neplatn\xFD ukazatel tahu");
     requireValid(Array.isArray(s.log) && s.log.length <= 3e4, "Neplatn\xE1 historie tah\u016F");
     listPelahnBurstSources(s);
     requireValid(s.readied && typeof s.readied === "object" && !Array.isArray(s.readied), "Neplatn\xFD seznam p\u0159ipraven\xFDch akc\xED");
@@ -31051,7 +31249,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (mark.loaded !== null && mark.loaded !== void 0) {
           const loaded = mark.loaded;
           requireValid(
-            typeof loaded.ammoId === "string" && loaded.ammoId.length > 0 && ["arrow", "bolt", "stone"].includes(loaded.ammoType) && typeof loaded.loadEventId === "string" && loaded.loadEventId.length > 0 && int17(loaded.completedRound, 1, s.round) && loaded.itemSnapshot && s.log.some((e) => e.type === "missile-load-complete" && e.actorId === mark.actorId && e.weaponId === weaponId && e.ammoId === loaded.ammoId && e.eventId === loaded.loadEventId),
+            typeof loaded.ammoId === "string" && loaded.ammoId.length > 0 && ["arrow", "bolt", "stone"].includes(loaded.ammoType) && typeof loaded.loadEventId === "string" && loaded.loadEventId.length > 0 && int18(loaded.completedRound, 1, s.round) && loaded.itemSnapshot && s.log.some((e) => e.type === "missile-load-complete" && e.actorId === mark.actorId && e.weaponId === weaponId && e.ammoId === loaded.ammoId && e.eventId === loaded.loadEventId),
             "Nabit\xE9 st\u0159elivo nem\xE1 ov\u011B\u0159enou dokon\u010Denou Load ud\xE1lost t\xE9to Initiative"
           );
         }
@@ -31064,7 +31262,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       );
       for (const [weaponId, aim] of Object.entries(s.missileAim)) if (aim !== null) {
         requireValid(
-          aim?.weaponId === weaponId && idset.has(aim.actorId) && typeof aim.weaponWitness === "string" && typeof aim.eventId === "string" && int17(aim.startedRound, 1, s.round) && int17(aim.completedRound, 2, s.round) && aim.completedRound === aim.startedRound + 1 && s.log.some((e) => e.type === "missile-aim-complete" && e.eventId === aim.eventId && e.actorId === aim.actorId && e.weaponId === weaponId && e.round === aim.completedRound),
+          aim?.weaponId === weaponId && idset.has(aim.actorId) && typeof aim.weaponWitness === "string" && typeof aim.eventId === "string" && int18(aim.startedRound, 1, s.round) && int18(aim.completedRound, 2, s.round) && aim.completedRound === aim.startedRound + 1 && s.log.some((e) => e.type === "missile-aim-complete" && e.eventId === aim.eventId && e.actorId === aim.actorId && e.weaponId === weaponId && e.round === aim.completedRound),
           "Aim nem\xE1 dolo\u017Eenou dokon\u010Denou p\u0159edchoz\xED koncentraci"
         );
       }
@@ -31088,7 +31286,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
   function createEncounterSequence({ roster, round: round7 = 1, timelineId, astralscape = false } = {}) {
-    requireValid(int17(round7, 1, MAX_ROUND), "Prvn\xED kolo mus\xED b\xFDt cel\xE9 \u010D\xEDslo 1\u20139999");
+    requireValid(int18(round7, 1, MAX_ROUND), "Prvn\xED kolo mus\xED b\xFDt cel\xE9 \u010D\xEDslo 1\u20139999");
     requireValid(typeof timelineId === "string" && timelineId.length > 0 && timelineId.length <= 100, "Chyb\xED ID st\u0159etnut\xED");
     const sorted2 = orderHMKInitiative(roster, { astralscape });
     return validateEncounterSequence({
@@ -31130,9 +31328,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!commitment || commitment.status !== "in-progress") return null;
     const all = state.events || [];
     const index = commitment.startEventIndex;
-    if (index !== void 0 && (!int17(index, 0, 5e3) || index > all.length))
+    if (index !== void 0 && (!int18(index, 0, 5e3) || index > all.length))
       return "invalid-concentration-event-witness";
-    const recent = index === void 0 ? all.filter((e) => int17(e.round, 1, MAX_ROUND) && e.round >= commitment.startRound) : all.slice(index);
+    const recent = index === void 0 ? all.filter((e) => int18(e.round, 1, MAX_ROUND) && e.round >= commitment.startRound) : all.slice(index);
     for (const e of recent) {
       const d = e.details || {};
       if (e.type === "confirmed-hit" && ["STN", "INC", "UNC", "KIA"].includes(d.shock)) return "historical-shock-hit";
@@ -31182,20 +31380,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
       }
       for (const w of ps.wounds || []) {
-        if (w.bleeding && int17(w.nextAdvanceRound, 1, MAX_ROUND) && w.nextAdvanceRound <= s.round) {
+        if (w.bleeding && int18(w.nextAdvanceRound, 1, MAX_ROUND) && w.nextAdvanceRound <= s.round) {
           due2.push({ characterId: id4, type: "blood-loss", woundId: w.id, dueRound: w.nextAdvanceRound });
         }
       }
       for (const m of unresolvedInjuryMishaps(ps)) due2.push({ characterId: id4, type: "injury-mishap", mishapId: m.id, dueRound: s.round });
       for (const m of dueInjuryMorale(ps)) due2.push({ characterId: id4, type: "injury-morale", woundId: m.woundId, dueRound: s.round });
-      for (const brave of activeFearSources(ps).filter((f) => f.state === "brave" && f.timelineId === s.timelineId && int17(f.braveExpiresAtRound, 1, MAX_ROUND) && f.braveExpiresAtRound <= s.round))
+      for (const brave of activeFearSources(ps).filter((f) => f.state === "brave" && f.timelineId === s.timelineId && int18(f.braveExpiresAtRound, 1, MAX_ROUND) && f.braveExpiresAtRound <= s.round))
         due2.push({
           characterId: id4,
           type: "fear-brave-expiry",
           dueRound: brave.braveExpiresAtRound,
           sourceEventId: brave.sourceEventId
         });
-      if (ps.morale?.state === "brave" && ps.morale.braveTimelineId === s.timelineId && int17(ps.morale.braveSince, 1, MAX_ROUND) && ps.morale.braveSince + 60 <= s.round) {
+      if (ps.morale?.state === "brave" && ps.morale.braveTimelineId === s.timelineId && int18(ps.morale.braveSince, 1, MAX_ROUND) && ps.morale.braveSince + 60 <= s.round) {
         due2.push({ characterId: id4, type: "brave-expiry", dueRound: ps.morale.braveSince + 60 });
       }
       const q = ps.shockFollowup;
@@ -31408,7 +31606,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function placeEncounterConcentration(s, { actorId, durationRounds, eventCount }) {
     const row = s.roster.find((x) => x.id === actorId);
-    requireValid(!!row && int17(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND && int17(eventCount, 0, 1e6), "Koncentrace vy\u017Eaduje \u017Eiv\xE9ho akt\xE9ra a dolo\u017Een\xE9 trv\xE1n\xED");
+    requireValid(!!row && int18(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND && int18(eventCount, 0, 1e6), "Koncentrace vy\u017Eaduje \u017Eiv\xE9ho akt\xE9ra a dolo\u017Een\xE9 trv\xE1n\xED");
     s.commitments ??= {};
     requireValid(
       !s.commitments[actorId] || ["completed", "abandoned"].includes(s.commitments[actorId].status),
@@ -31450,7 +31648,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const causes = pr.stumbleCauses ?? [pr.stumbleCause];
       const rolls = ev?.rolls ?? (ev?.roll === void 0 ? [] : [{ cause: "blindness", roll: ev.roll, eml: ev.eml, technique: ev.technique, usedArms: ev.usedArms }]);
       requireValid(
-        pr.blindnessStumble === true && Array.isArray(causes) && causes[0] === "blindness" && causes.length >= 1 && causes.length <= 2 && new Set(causes).size === causes.length && causes.every((x) => ["blindness", "double-bend"].includes(x)) && Array.isArray(rolls) && rolls.length >= 1 && rolls.length <= causes.length && rolls.every((r, i) => r?.cause === causes[i] && int17(r.roll, 1, 100) && int17(r.eml, -500, 500) && ["agility", "acrobatics"].includes(r.technique) && Array.isArray(r.usedArms)),
+        pr.blindnessStumble === true && Array.isArray(causes) && causes[0] === "blindness" && causes.length >= 1 && causes.length <= 2 && new Set(causes).size === causes.length && causes.every((x) => ["blindness", "double-bend"].includes(x)) && Array.isArray(rolls) && rolls.length >= 1 && rolls.length <= causes.length && rolls.every((r, i) => r?.cause === causes[i] && int18(r.roll, 1, 100) && int18(r.eml, -500, 500) && ["agility", "acrobatics"].includes(r.technique) && Array.isArray(r.usedArms)),
         "HMK str.160,184: slep\xFD p\u0159i Full/Double Move mus\xED m\xEDt samostatn\xFD skute\u010Dn\xFD Stumble d100 pro ka\u017Edou dosa\u017Eenou p\u0159\xED\u010Dinu"
       );
       const failing = rolls.findIndex((r) => successLevel(r.roll, r.eml) < SL.S);
@@ -31480,26 +31678,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           "spell-pyre-misfire-mental-trauma",
           "spell-pyre-total-release"
         ].includes(e.type) || !Array.isArray(e.physicalDice) || typeof e.eventId !== "string") return false;
-        const roll3 = e.physicalDice.find((d) => d.faces === 100 && int17(d.value, 1, 100) && d.source === "GM-entered-physical-die");
+        const roll3 = e.physicalDice.find((d) => d.faces === 100 && int18(d.value, 1, 100) && d.source === "GM-entered-physical-die");
         if (!roll3) return false;
         if (e.type === "spell-pyre-total-release") {
-          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int17(e.castingEML, 1, 100) || e.castingSL !== "CF" || e.effect !== false || e.castingFatigue !== 15 || e.misfireKind !== "total-release" || e.crucial !== true || e.misfirePsycheStress !== 3 || successLevel(roll3.value, e.castingEML) !== SL.CF) return false;
+          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int18(e.castingEML, 1, 100) || e.castingSL !== "CF" || e.effect !== false || e.castingFatigue !== 15 || e.misfireKind !== "total-release" || e.crucial !== true || e.misfirePsycheStress !== 3 || successLevel(roll3.value, e.castingEML) !== SL.CF) return false;
           const [cast, mis, spirit, ...dice5] = e.physicalDice;
-          if (e.physicalDice.length < 3 || cast.value !== roll3.value || mis.faces !== 100 || mis.value !== 100 || spirit.faces !== 100 || !int17(spirit.value, 1, 100) || e.physicalDice.some((d) => d.source !== "GM-entered-physical-die")) return false;
+          if (e.physicalDice.length < 3 || cast.value !== roll3.value || mis.faces !== 100 || mis.value !== 100 || spirit.faces !== 100 || !int18(spirit.value, 1, 100) || e.physicalDice.some((d) => d.source !== "GM-entered-physical-die")) return false;
           const shock5 = { CF: 0, F: 6, S: 4, CS: 2 }[e.totalReleaseSpiritSL];
-          if (shock5 === void 0 || e.misfireAuralShock !== shock5 || dice5.length !== shock5 || !dice5.every((d) => d.faces === 6 && int17(d.value, 1, 6)) || dice5.reduce((n, d) => n + d.value, 0) !== e.totalReleaseSpiritMLLoss) return false;
+          if (shock5 === void 0 || e.misfireAuralShock !== shock5 || dice5.length !== shock5 || !dice5.every((d) => d.faces === 6 && int18(d.value, 1, 6)) || dice5.reduce((n, d) => n + d.value, 0) !== e.totalReleaseSpiritMLLoss) return false;
           if (!listPelahnBurstSources(s).some((b) => b.id === e.eventId && b.spell === "Pyre" && b.complexity === 3 && b.durationRounds === 3 && b.startRound === s.round && b.endRound === s.round + 2)) return false;
           if (e.totalReleaseSpiritSL === "CF" && !s.log.some((x) => x.type === "pelahn-total-release-shade" && x.eventId === e.eventId && x.actorId === id4 && x.spiritD100 === spirit.value)) return false;
           const source4 = s.log.find((x) => x.type === "pelahn-total-release-source" && x.eventId === e.eventId && x.spell === "Pyre" && x.complexity === 3 && JSON.stringify(x.physicalDice) === JSON.stringify(e.physicalDice));
           return Boolean(source4) && p.events.some((x) => x.id === e.eventId + ":total-release" && x.type === "hmk-spell-total-release" && x.details?.spell === "Pyre" && x.details?.castingD100 === cast.value && x.details?.spiritD100 === spirit.value && x.details?.spiritMLLoss === e.totalReleaseSpiritMLLoss && x.details?.auralShock === shock5 && x.details?.psycheStress === 3);
         }
         if (e.type.startsWith("spell-pyre-")) {
-          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int17(e.castingEML, 1, 100) || !int17(e.castingFatigue, 0, 9999)) return false;
+          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int18(e.castingEML, 1, 100) || !int18(e.castingFatigue, 0, 9999)) return false;
           const actualSL = successLevel(roll3.value, e.castingEML);
           const label4 = actualSL === SL.CF ? "CF" : actualSL === SL.F ? "F" : actualSL === SL.CS ? "CS" : "S";
           if (e.castingSL !== label4 || e.effect !== (label4 === "S" || label4 === "CS")) return false;
           const misfire = e.physicalDice[1];
-          if (label4 === "CF" && (!misfire || misfire.faces !== 100 || !int17(misfire.value, 1, 99) || misfire.source !== "GM-entered-physical-die")) return false;
+          if (label4 === "CF" && (!misfire || misfire.faces !== 100 || !int18(misfire.value, 1, 99) || misfire.source !== "GM-entered-physical-die")) return false;
           if (label4 !== "CF" && misfire) return false;
           const mis = label4 === "CF" ? classifySpellMisfire(misfire.value, 3) : null;
           const fatigue2 = label4 === "CS" ? 5 : label4 === "CF" ? 15 + mis.extraFatigue : 10;
@@ -31663,7 +31861,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         "HMK str.182: Shock, Grim Wound nebo Grievous Skull p\u0159eru\u0161uje koncentraci"
       );
       requireValid(!helpless && row.alertness === "aware", "V\xEDcekolovou akci m\u016F\u017Ee za\u010D\xEDt pouze schopn\xFD a Aware \xFA\u010Dastn\xEDk");
-      requireValid(int17(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND, "Po\u017Eadov\xE1na potvrzen\xE1 d\xE9lka 1+ round akce");
+      requireValid(int18(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND, "Po\u017Eadov\xE1na potvrzen\xE1 d\xE9lka 1+ round akce");
       placeEncounterConcentration(s, { actorId: id4, durationRounds, eventCount: p.events.length });
     } else if (["concentrate-hold", "concentrate-abandon"].includes(action)) fail13("Tato akce nen\xED v koncentraci");
     if (action === "ready") {
@@ -31838,7 +32036,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireValid(r && !r.resolved && r.fromRound === s.round, "Nen\xED otev\u0159en\xE1 p\u0159ipraven\xE1 akce z tohoto kola");
     requireValid(!s.interruptActiveId, "Jin\xE1 p\u0159ipraven\xE1 akce u\u017E pr\xE1v\u011B p\u0159eru\u0161uje tah");
     requireValid(!s.pendingEndTurnAction, "Po skute\u010Dn\u011B dokon\u010Den\xE9 akci se nejprve mus\xED vyhodnotit Shock Reroll");
-    requireValid(int17(interruptIR, 0, 200), "Je nutn\xE9 potvrzen\xE9 IR, p\u0159i kter\xE9m se akce vyvolala");
+    requireValid(int18(interruptIR, 0, 200), "Je nutn\xE9 potvrzen\xE9 IR, p\u0159i kter\xE9m se akce vyvolala");
     if (s.active) {
       const interrupted = s.roster.find((x) => x.id === s.order[s.cursor]);
       requireValid(interruptIR === interrupted.rank, "P\u0159eru\u0161en\xED b\u011Bhem ciz\xEDho tahu nast\xE1v\xE1 na skute\u010Dn\xE9m Initiative Rank tohoto tahu");
@@ -31965,7 +32163,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function setEncounterTieOrder(sequence, { actorId, tieOrder, gmConfirmed = false } = {}) {
     const s = validateEncounterSequence(sequence);
     requireValid(gmConfirmed === true, "Po\u0159ad\xED shody mus\xED potvrdit GM \u010Di hr\xE1\u010Di");
-    requireValid(int17(tieOrder, 0, 999), "Po\u0159ad\xED shody mus\xED b\xFDt 0\u2013999");
+    requireValid(int18(tieOrder, 0, 999), "Po\u0159ad\xED shody mus\xED b\xFDt 0\u2013999");
     const row = s.roster.find((r) => r.id === actorId);
     requireValid(!!row, "\xDA\u010Dastn\xEDk nenalezen");
     row.tieOrder = tieOrder;
@@ -32070,11 +32268,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Reaction u\u017E byl v tomto okam\u017Eiku vyhodnocen"
     );
     const p = persistentState(states10, actorId);
-    requireValid(int17(roll3, 1, 100), "Reaction pot\u0159ebuje skute\u010Dn\xFD d100");
+    requireValid(int18(roll3, 1, 100), "Reaction pot\u0159ebuje skute\u010Dn\xFD d100");
     const fat = p.fatigue ?? {};
     const total = Number(fat.windedness ?? 0) + Number(fat.weariness ?? 0) + Number(fat.otherWeakness ?? 0) + Number(p.bloodLoss?.weaknessFatigue ?? 0);
-    requireValid(int17(total, 0, 999), "Fatigue pro Reaction nen\xED potvrzen\xE1");
-    requireValid(int17(row.baseInitiativeML, 0, 200), "Reaction vy\u017Eaduje skute\u010Dn\xE9 Initiative ML a ne jen posunut\xFD IR");
+    requireValid(int18(total, 0, 999), "Fatigue pro Reaction nen\xED potvrzen\xE1");
+    requireValid(int18(row.baseInitiativeML, 0, 200), "Reaction vy\u017Eaduje skute\u010Dn\xE9 Initiative ML a ne jen posunut\xFD IR");
     const rawEML = row.baseInitiativeML - total;
     const sl = successLevel(roll3, rawEML);
     const success = sl === SL.S || sl === SL.CS;
@@ -32085,7 +32283,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-turn-choices.js
+  // src/integration/hmk-guided-turn-choices.js
   var PLAYER_ACTIONS = ["attack", "charge", "evade", "grope", "incant", "move", "pass", "ready", "concentrate-start", "concentrate-hold", "concentrate-abandon"];
   function guidedTurnChoices(sequence, states10) {
     const s = validateEncounterSequence(sequence);
@@ -32127,7 +32325,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { kind: "player-choice", actorId, choices };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-decay.js?v=94.170
+  // src/integration/hmk-alchemy-decay.js?v=94.170
   var ALCHEMY_DECAY_FORMAT = "hmk-alchemy-elixir-decay-v1";
   var ALCHEMY_DECAY_PERIOD_MINUTES2 = 30 * 1440;
   var requireTrue3 = (x, message) => {
@@ -32351,7 +32549,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-ill-effects.js?v=94.174
+  // src/integration/hmk-alchemy-ill-effects.js?v=94.174
   var WEAR5 = ["Airtap", "Aqua", "Fireshield", "Iceshield", "Shadowbreath", "Soulcloak", "Sustenance", "Warmth"];
   var WEAR10 = ["Soulbuffer", "Traumashield"];
   var AURAL1 = ["Egosight", "Erudition", "Exsiccation", "Footpad", "Physic", "Verity", "Wakefulness"];
@@ -32451,7 +32649,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-imbibing.js?v=94.174
+  // src/integration/hmk-alchemy-imbibing.js?v=94.174
   var ALCHEMY_IMBIBING_FORMAT = "hmk-alchemy-imbibing-v1";
   var ok5 = (x, m) => {
     if (!x) throw Error(m);
@@ -33630,7 +33828,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-expedition.js?v=94.179
+  // src/integration/hmk-calendar-expedition.js?v=94.179
   var whole21 = (v, min2 = 0, max = 1e5) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var assert9 = (v, msg) => {
     if (!v) throw Error(msg);
@@ -33644,14 +33842,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { tn, roll: roll3, success: roll3 <= tn, sourcePage: 62 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-airtap.js?v=94.175
+  // src/integration/hmk-alchemy-airtap.js?v=94.175
   function airtapMovementFatigue(base3, sources, periods = sources.length) {
     if (!sources.length) return null;
     return { sources, base: base3, added: Math.round(base3 * (1 - sources.length / (2 * periods))) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-spatial-actions.js
-  var requireRule = (p, m) => {
+  // src/integration/hmk-guided-spatial-actions.js
+  var requireRule2 = (p, m) => {
     if (!p) throw Error(m);
   };
   var number2 = (v) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= 1e6;
@@ -33663,22 +33861,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var isPermanentlyBlind = (state) => !!state?.ailmentSequelae?.some((x) => x?.active === true && x?.permanent === true && x?.condition === "blindness");
   var EQ = 1e-7;
   function ensureGeometry({ actorId, battlefield }) {
-    requireRule(battlefield && Array.isArray(battlefield.units), "Chyb\xED mapa skute\u010Dn\xFDch pozic v\u0161ech \xFA\u010Dastn\xEDk\u016F");
+    requireRule2(battlefield && Array.isArray(battlefield.units), "Chyb\xED mapa skute\u010Dn\xFDch pozic v\u0161ech \xFA\u010Dastn\xEDk\u016F");
     const unique8 = /* @__PURE__ */ new Set();
     for (const u of battlefield.units) {
-      requireRule(typeof u.id === "string" && u.id && !unique8.has(u.id) && pt2(u), "Neplatn\xE1 \u010Di duplicitn\xED poloha \xFA\u010Dastn\xEDka");
+      requireRule2(typeof u.id === "string" && u.id && !unique8.has(u.id) && pt2(u), "Neplatn\xE1 \u010Di duplicitn\xED poloha \xFA\u010Dastn\xEDka");
       unique8.add(u.id);
-      requireRule(
+      requireRule2(
         typeof u.foe === "boolean" && typeof u.threatens === "boolean" && typeof u.aware === "boolean" && typeof u.helpless === "boolean" && typeof u.concentrating === "boolean" && typeof u.reachImpeded === "boolean",
         `U ${u.id} chyb\xED potvrzen\xE9 okolnosti Engagement Zone / hr\xE1\u010Dsk\xE1 volba Threat`
       );
-      requireRule(number2(u.reachFt) && u.reachFt >= 0, "Chyb\xED dolo\u017Een\xFD Reach zbran\u011B");
-      requireRule(
+      requireRule2(number2(u.reachFt) && u.reachFt >= 0, "Chyb\xED dolo\u017Een\xFD Reach zbran\u011B");
+      requireRule2(
         !u.threatens || u.foe && u.aware && !u.helpless && !u.concentrating && !u.reachImpeded,
         "Threat je povolen jen schopn\xE9mu, Aware protivn\xEDkovi s neomezen\xFDm dosahem"
       );
     }
-    requireRule(unique8.has(actorId), "Chyb\xED poloha jednaj\xEDc\xED postavy");
+    requireRule2(unique8.has(actorId), "Chyb\xED poloha jednaj\xEDc\xED postavy");
     return battlefield.units;
   }
   function firstContact(start, end, enemy, radius2) {
@@ -33713,49 +33911,49 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     const units2 = ensureGeometry({ actorId, battlefield });
     const barriers = validateSpatialBarriers(battlefield.barriers ?? []);
-    requireRule(["move", "evade", "charge"].includes(action), "Nezn\xE1m\xE1 pohybov\xE1 akce HMK");
-    requireRule(typeof blindness === "boolean", "Slepota mus\xED poch\xE1zet z dolo\u017Een\xE9ho stavu postavy");
-    requireRule(Array.isArray(path) && path.length >= 2 && path.length <= 100 && path.every(pt2), "Je nutn\xE1 dolo\u017Een\xE1 trasa pohybu");
-    requireRule(
+    requireRule2(["move", "evade", "charge"].includes(action), "Nezn\xE1m\xE1 pohybov\xE1 akce HMK");
+    requireRule2(typeof blindness === "boolean", "Slepota mus\xED poch\xE1zet z dolo\u017Een\xE9ho stavu postavy");
+    requireRule2(Array.isArray(path) && path.length >= 2 && path.length <= 100 && path.every(pt2), "Je nutn\xE1 dolo\u017Een\xE1 trasa pohybu");
+    requireRule2(
       moralePurpose === null || ["routed", "withdrawing"].includes(moralePurpose),
       "Nezn\xE1m\xFD pravidlov\xFD \xFA\u010Del povinn\xE9ho Morale pohybu"
     );
-    requireRule(typeof retreatConfirmed === "boolean", "Chyb\xED dolo\u017Een\xE9 rozhodnut\xED GM o \xFAstupu");
+    requireRule2(typeof retreatConfirmed === "boolean", "Chyb\xED dolo\u017Een\xE9 rozhodnut\xED GM o \xFAstupu");
     if (moralePurpose) {
-      requireRule(
+      requireRule2(
         action === "move" && retreatConfirmed === true,
         "HMK str.162: GM mus\xED v\xFDslovn\u011B potvrdit \xFAt\u011Bk nebo \xFAstup od boje"
       );
-      if (moralePurpose === "routed") requireRule(
+      if (moralePurpose === "routed") requireRule2(
         moveRate === "full",
         "HMK str.162: Routed mus\xED pou\u017E\xEDt full Move; half/double nesta\u010D\xED"
       );
     }
     if (overrunProof !== null) {
-      requireRule(
+      requireRule2(
         action === "move" && ["half", "full"].includes(moveRate) && overrunProof?.format === "hmk-size-overrun-v1" && whole22(overrunProof.mountZN, 1, 100) && Array.isArray(overrunProof.opponents) && overrunProof.opponents.length > 0 && overrunProof.opponents.every((x) => typeof x.id === "string" && whole22(x.zoneNumbers, 1, 100)) && new Set(overrunProof.opponents.map((x) => x.id)).size === overrunProof.opponents.length && overrunProof.opponents.reduce((s, x) => s + x.zoneNumbers, 0) < overrunProof.mountZN && overrunProof.opponents.every((x) => units2.some((u) => u.id === x.id && u.foe)),
         "HMK p353: Overrun vy\u017Eaduje jedine\u010Dn\xE9 skute\u010Dn\xE9 protivn\xEDky a p\u0159\xEDsn\u011B ni\u017E\u0161\xED sou\u010Det ZN"
       );
     }
     const ignoredOverrunIds = new Set(overrunProof?.opponents.map((x) => x.id) ?? []);
     const actor = units2.find((u) => u.id === actorId);
-    requireRule(distance(actor, path[0]) < EQ, "Za\u010D\xE1tek trasy nesouhlas\xED s ulo\u017Eenou pozic\xED \xFA\u010Dastn\xEDka");
-    requireRule(whole22(effectiveMove, 0, 1e5), "Chyb\xED skute\u010Dn\xFD efektivn\xED Move po ENC, Fatigue a zran\u011Bn\xED");
-    requireRule(whole22(difficultSources, 0, 8), "Ne\xFApln\xE9 zdroje Difficult Movement");
-    requireRule(!stunned || action !== "evade", "STN nesm\xED prov\xE9st Evade (HMK str.161)");
-    requireRule(!actor.helpless && !actor.concentrating, "Neschopn\xFD nebo soust\u0159ed\xEDc\xED se \xFA\u010Dastn\xEDk nesm\xED zah\xE1jit pohyb");
+    requireRule2(distance(actor, path[0]) < EQ, "Za\u010D\xE1tek trasy nesouhlas\xED s ulo\u017Eenou pozic\xED \xFA\u010Dastn\xEDka");
+    requireRule2(whole22(effectiveMove, 0, 1e5), "Chyb\xED skute\u010Dn\xFD efektivn\xED Move po ENC, Fatigue a zran\u011Bn\xED");
+    requireRule2(whole22(difficultSources, 0, 8), "Ne\xFApln\xE9 zdroje Difficult Movement");
+    requireRule2(!stunned || action !== "evade", "STN nesm\xED prov\xE9st Evade (HMK str.161)");
+    requireRule2(!actor.helpless && !actor.concentrating, "Neschopn\xFD nebo soust\u0159ed\xEDc\xED se \xFA\u010Dastn\xEDk nesm\xED zah\xE1jit pohyb");
     const threatenedAtStart = units2.some((u) => u.foe && u.threatens && distance(actor, u) <= Math.max(5, u.reachFt) + EQ);
-    if (action === "charge") requireRule(
+    if (action === "charge") requireRule2(
       chargeEligibility({ threatenedAtTurnStart: threatenedAtStart }) && !threatenedAtStart,
       "Charge nelze zah\xE1jit v ohro\u017Een\xED protivn\xEDka"
     );
     let max;
     if (action === "evade") {
-      requireRule(whole22(dodgeIndex, 0, 20), "Evade vy\u017Eaduje dolo\u017Een\xFD Effective Dodge Index");
+      requireRule2(whole22(dodgeIndex, 0, 20), "Evade vy\u017Eaduje dolo\u017Een\xFD Effective Dodge Index");
       max = evadeAction({ stunned, distanceFt: 10, halfMoveFt: round5(effectiveMove / 2), effectiveDodgeIndex: dodgeIndex }).maxMoveFt;
     } else if (action === "charge") max = round5(effectiveMove / 2);
     else {
-      requireRule(["half", "full", "double"].includes(moveRate), "Move mus\xED ur\u010Dit half/full/double");
+      requireRule2(["half", "full", "double"].includes(moveRate), "Move mus\xED ur\u010Dit half/full/double");
       max = moveAction({ effectiveMove, rate: moveRate }).maxDistanceFt;
     }
     const terrainFactor = 2 ** difficultSources * (stunned ? 2 : 1);
@@ -33777,7 +33975,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const den = vx * vx + vy * vy;
           const at4 = den > EQ ? Math.max(0, Math.min(1, ((enemy.x - from5.x) * vx + (enemy.y - from5.y) * vy) / den)) : 0;
           const near = { x: from5.x + at4 * vx, y: from5.y + at4 * vy };
-          requireRule(
+          requireRule2(
             distance(near, enemy) > EQ,
             "Overrun trasa k\u0159\xED\u017E\xED obsazen\xFD prostor protivn\xEDka bez potvrzen\xFDch ZN"
           );
@@ -33795,28 +33993,28 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (reachable < 1 - EQ) break;
     }
     const hitBarrier = pathCrossesClosedBarrier(actualPath, barriers);
-    requireRule(!hitBarrier, "Trasa prot\xEDn\xE1 zav\u0159en\xE9 dve\u0159e nebo pevnou p\u0159ek\xE1\u017Eku: " + (hitBarrier?.id ?? ""));
+    requireRule2(!hitBarrier, "Trasa prot\xEDn\xE1 zav\u0159en\xE9 dve\u0159e nebo pevnou p\u0159ek\xE1\u017Eku: " + (hitBarrier?.id ?? ""));
     const requested = path.slice(1).reduce((n, p, i) => n + distance(path[i], p), 0);
-    requireRule(requested > 0, "Akce mus\xED m\xEDt skute\u010Dn\xFD pohyb");
-    requireRule(travelled > 0, "Threatening Engagement Zone zastavila pohyb v jeho po\u010D\xE1tku");
+    requireRule2(requested > 0, "Akce mus\xED m\xEDt skute\u010Dn\xFD pohyb");
+    requireRule2(travelled > 0, "Threatening Engagement Zone zastavila pohyb v jeho po\u010D\xE1tku");
     if (action === "evade") {
-      requireRule(travelled >= 10 - EQ, "Evade vy\u017Eaduje alespo\u0148 10 stop skute\u010Dn\xE9ho pohybu");
+      requireRule2(travelled >= 10 - EQ, "Evade vy\u017Eaduje alespo\u0148 10 stop skute\u010Dn\xE9ho pohybu");
     }
     if (action === "charge") {
-      requireRule(["melee", "thrown"].includes(chargeAttack), "Charge mus\xED p\u0159edem ur\u010Dit Melee nebo Thrown Attack");
+      requireRule2(["melee", "thrown"].includes(chargeAttack), "Charge mus\xED p\u0159edem ur\u010Dit Melee nebo Thrown Attack");
       const finish3 = actualPath.at(-1);
       const enemies = units2.filter((u) => u.foe);
       const target = enemies.find((u) => u.id === chargeTargetId);
-      requireRule(!!target, "Charge vy\u017Eaduje konkr\xE9tn\xEDho skute\u010Dn\xE9ho protivn\xEDka, nikoli libovoln\xFD dosahovan\xFD c\xEDl");
+      requireRule2(!!target, "Charge vy\u017Eaduje konkr\xE9tn\xEDho skute\u010Dn\xE9ho protivn\xEDka, nikoli libovoln\xFD dosahovan\xFD c\xEDl");
       const targetDistance = distance(finish3, target);
       const engaged = targetDistance <= Math.max(5, actor.reachFt) + EQ;
       const threatened = enemies.some((u) => u.threatens && distance(finish3, u) <= Math.max(5, u.reachFt) + EQ);
-      if (chargeAttack === "thrown") requireRule(
+      if (chargeAttack === "thrown") requireRule2(
         targetDistance >= 5 - EQ,
         "HMK p.163: Charge Thrown vy\u017Eaduje vzd\xE1lenost skute\u010Dn\xE9ho c\xEDle alespo\u0148 5 stop"
       );
       const eligibility = chargeAttackChoice({ threatenedAfterMovement: threatened, targetEngaged: engaged });
-      requireRule(
+      requireRule2(
         chargeAttack === "melee" ? eligibility.mayMeleeAttack : eligibility.mayThrownAttack,
         "Po dokon\u010Den\xED Charge nen\xED zvolen\xFD druh \xFAtoku pravidlov\u011B povolen"
       );
@@ -33874,10 +34072,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/encounter-turn-sequence.js
+  // src/integration/encounter-turn-sequence.js
   var ACTIONS2 = /* @__PURE__ */ new Set(["attack", "charge", "evade", "grope", "incant", "move", "pass", "ready", "other", "incapacitated", "concentrate-start", "concentrate-hold", "concentrate-abandon"]);
   var MAX_ROUND2 = 9999;
-  var int18 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
+  var int19 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
   function fail14(message) {
     throw new Error(message);
   }
@@ -33889,12 +34087,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function validateEncounterSequence2(input) {
     const s = clone5(input);
-    requireValid2(s && s.format === "hmk-initiative-sequence-v1" && int18(s.round, 1, MAX_ROUND2), "Neplatn\xE1 \u010Dasov\xE1 osa Initiative");
+    requireValid2(s && s.format === "hmk-initiative-sequence-v1" && int19(s.round, 1, MAX_ROUND2), "Neplatn\xE1 \u010Dasov\xE1 osa Initiative");
     requireValid2(Array.isArray(s.roster) && s.roster.length > 0 && s.roster.length <= 100, "Chyb\xED \xFA\u010Dastn\xEDci");
     requireValid2(Array.isArray(s.order) && s.order.length === s.roster.length, "Nesouhlas\xED po\u0159ad\xED \xFA\u010Dastn\xEDk\u016F");
     const ids4 = s.roster.map((x) => x.id), idset = new Set(ids4);
     requireValid2(idset.size === ids4.length && new Set(s.order).size === s.order.length && s.order.every((id4) => idset.has(id4)), "Po\u0159ad\xED obsahuje nezn\xE1m\xE9 postavy");
-    requireValid2(int18(s.cursor, 0, s.order.length) && typeof s.active === "boolean", "Neplatn\xFD ukazatel tahu");
+    requireValid2(int19(s.cursor, 0, s.order.length) && typeof s.active === "boolean", "Neplatn\xFD ukazatel tahu");
     requireValid2(Array.isArray(s.log) && s.log.length <= 3e4, "Neplatn\xE1 historie tah\u016F");
     listPelahnBurstSources(s);
     requireValid2(s.readied && typeof s.readied === "object" && !Array.isArray(s.readied), "Neplatn\xFD seznam p\u0159ipraven\xFDch akc\xED");
@@ -33952,7 +34150,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (mark.loaded !== null && mark.loaded !== void 0) {
           const loaded = mark.loaded;
           requireValid2(
-            typeof loaded.ammoId === "string" && loaded.ammoId.length > 0 && ["arrow", "bolt", "stone"].includes(loaded.ammoType) && typeof loaded.loadEventId === "string" && loaded.loadEventId.length > 0 && int18(loaded.completedRound, 1, s.round) && loaded.itemSnapshot && s.log.some((e) => e.type === "missile-load-complete" && e.actorId === mark.actorId && e.weaponId === weaponId && e.ammoId === loaded.ammoId && e.eventId === loaded.loadEventId),
+            typeof loaded.ammoId === "string" && loaded.ammoId.length > 0 && ["arrow", "bolt", "stone"].includes(loaded.ammoType) && typeof loaded.loadEventId === "string" && loaded.loadEventId.length > 0 && int19(loaded.completedRound, 1, s.round) && loaded.itemSnapshot && s.log.some((e) => e.type === "missile-load-complete" && e.actorId === mark.actorId && e.weaponId === weaponId && e.ammoId === loaded.ammoId && e.eventId === loaded.loadEventId),
             "Nabit\xE9 st\u0159elivo nem\xE1 ov\u011B\u0159enou dokon\u010Denou Load ud\xE1lost t\xE9to Initiative"
           );
         }
@@ -33965,7 +34163,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       );
       for (const [weaponId, aim] of Object.entries(s.missileAim)) if (aim !== null) {
         requireValid2(
-          aim?.weaponId === weaponId && idset.has(aim.actorId) && typeof aim.weaponWitness === "string" && typeof aim.eventId === "string" && int18(aim.startedRound, 1, s.round) && int18(aim.completedRound, 2, s.round) && aim.completedRound === aim.startedRound + 1 && s.log.some((e) => e.type === "missile-aim-complete" && e.eventId === aim.eventId && e.actorId === aim.actorId && e.weaponId === weaponId && e.round === aim.completedRound),
+          aim?.weaponId === weaponId && idset.has(aim.actorId) && typeof aim.weaponWitness === "string" && typeof aim.eventId === "string" && int19(aim.startedRound, 1, s.round) && int19(aim.completedRound, 2, s.round) && aim.completedRound === aim.startedRound + 1 && s.log.some((e) => e.type === "missile-aim-complete" && e.eventId === aim.eventId && e.actorId === aim.actorId && e.weaponId === weaponId && e.round === aim.completedRound),
           "Aim nem\xE1 dolo\u017Eenou dokon\u010Denou p\u0159edchoz\xED koncentraci"
         );
       }
@@ -34008,9 +34206,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!commitment || commitment.status !== "in-progress") return null;
     const all = state.events || [];
     const index = commitment.startEventIndex;
-    if (index !== void 0 && (!int18(index, 0, 5e3) || index > all.length))
+    if (index !== void 0 && (!int19(index, 0, 5e3) || index > all.length))
       return "invalid-concentration-event-witness";
-    const recent = index === void 0 ? all.filter((e) => int18(e.round, 1, MAX_ROUND2) && e.round >= commitment.startRound) : all.slice(index);
+    const recent = index === void 0 ? all.filter((e) => int19(e.round, 1, MAX_ROUND2) && e.round >= commitment.startRound) : all.slice(index);
     for (const e of recent) {
       const d = e.details || {};
       if (e.type === "confirmed-hit" && ["STN", "INC", "UNC", "KIA"].includes(d.shock)) return "historical-shock-hit";
@@ -34049,20 +34247,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
       }
       for (const w of ps.wounds || []) {
-        if (w.bleeding && int18(w.nextAdvanceRound, 1, MAX_ROUND2) && w.nextAdvanceRound <= s.round) {
+        if (w.bleeding && int19(w.nextAdvanceRound, 1, MAX_ROUND2) && w.nextAdvanceRound <= s.round) {
           due2.push({ characterId: id4, type: "blood-loss", woundId: w.id, dueRound: w.nextAdvanceRound });
         }
       }
       for (const m of unresolvedInjuryMishaps(ps)) due2.push({ characterId: id4, type: "injury-mishap", mishapId: m.id, dueRound: s.round });
       for (const m of dueInjuryMorale(ps)) due2.push({ characterId: id4, type: "injury-morale", woundId: m.woundId, dueRound: s.round });
-      for (const brave of activeFearSources(ps).filter((f) => f.state === "brave" && f.timelineId === s.timelineId && int18(f.braveExpiresAtRound, 1, MAX_ROUND2) && f.braveExpiresAtRound <= s.round))
+      for (const brave of activeFearSources(ps).filter((f) => f.state === "brave" && f.timelineId === s.timelineId && int19(f.braveExpiresAtRound, 1, MAX_ROUND2) && f.braveExpiresAtRound <= s.round))
         due2.push({
           characterId: id4,
           type: "fear-brave-expiry",
           dueRound: brave.braveExpiresAtRound,
           sourceEventId: brave.sourceEventId
         });
-      if (ps.morale?.state === "brave" && ps.morale.braveTimelineId === s.timelineId && int18(ps.morale.braveSince, 1, MAX_ROUND2) && ps.morale.braveSince + 60 <= s.round) {
+      if (ps.morale?.state === "brave" && ps.morale.braveTimelineId === s.timelineId && int19(ps.morale.braveSince, 1, MAX_ROUND2) && ps.morale.braveSince + 60 <= s.round) {
         due2.push({ characterId: id4, type: "brave-expiry", dueRound: ps.morale.braveSince + 60 });
       }
       const q = ps.shockFollowup;
@@ -34219,7 +34417,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function placeEncounterConcentration2(s, { actorId, durationRounds, eventCount }) {
     const row = s.roster.find((x) => x.id === actorId);
-    requireValid2(!!row && int18(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND2 && int18(eventCount, 0, 1e6), "Koncentrace vy\u017Eaduje \u017Eiv\xE9ho akt\xE9ra a dolo\u017Een\xE9 trv\xE1n\xED");
+    requireValid2(!!row && int19(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND2 && int19(eventCount, 0, 1e6), "Koncentrace vy\u017Eaduje \u017Eiv\xE9ho akt\xE9ra a dolo\u017Een\xE9 trv\xE1n\xED");
     s.commitments ??= {};
     requireValid2(
       !s.commitments[actorId] || ["completed", "abandoned"].includes(s.commitments[actorId].status),
@@ -34294,7 +34492,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const causes = pr.stumbleCauses ?? [pr.stumbleCause];
       const rolls = ev?.rolls ?? (ev?.roll === void 0 ? [] : [{ cause: "blindness", roll: ev.roll, eml: ev.eml, technique: ev.technique, usedArms: ev.usedArms }]);
       requireValid2(
-        pr.blindnessStumble === true && Array.isArray(causes) && causes[0] === "blindness" && causes.length >= 1 && causes.length <= 2 && new Set(causes).size === causes.length && causes.every((x) => ["blindness", "double-bend"].includes(x)) && Array.isArray(rolls) && rolls.length >= 1 && rolls.length <= causes.length && rolls.every((r, i) => r?.cause === causes[i] && int18(r.roll, 1, 100) && int18(r.eml, -500, 500) && ["agility", "acrobatics"].includes(r.technique) && Array.isArray(r.usedArms)),
+        pr.blindnessStumble === true && Array.isArray(causes) && causes[0] === "blindness" && causes.length >= 1 && causes.length <= 2 && new Set(causes).size === causes.length && causes.every((x) => ["blindness", "double-bend"].includes(x)) && Array.isArray(rolls) && rolls.length >= 1 && rolls.length <= causes.length && rolls.every((r, i) => r?.cause === causes[i] && int19(r.roll, 1, 100) && int19(r.eml, -500, 500) && ["agility", "acrobatics"].includes(r.technique) && Array.isArray(r.usedArms)),
         "HMK str.160,184: slep\xFD p\u0159i Full/Double Move mus\xED m\xEDt samostatn\xFD skute\u010Dn\xFD Stumble d100 pro ka\u017Edou dosa\u017Eenou p\u0159\xED\u010Dinu"
       );
       const failing = rolls.findIndex((r) => successLevel(r.roll, r.eml) < SL.S);
@@ -34324,26 +34522,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           "spell-pyre-misfire-mental-trauma",
           "spell-pyre-total-release"
         ].includes(e.type) || !Array.isArray(e.physicalDice) || typeof e.eventId !== "string") return false;
-        const roll3 = e.physicalDice.find((d) => d.faces === 100 && int18(d.value, 1, 100) && d.source === "GM-entered-physical-die");
+        const roll3 = e.physicalDice.find((d) => d.faces === 100 && int19(d.value, 1, 100) && d.source === "GM-entered-physical-die");
         if (!roll3) return false;
         if (e.type === "spell-pyre-total-release") {
-          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int18(e.castingEML, 1, 100) || e.castingSL !== "CF" || e.effect !== false || e.castingFatigue !== 15 || e.misfireKind !== "total-release" || e.crucial !== true || e.misfirePsycheStress !== 3 || successLevel(roll3.value, e.castingEML) !== SL.CF) return false;
+          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int19(e.castingEML, 1, 100) || e.castingSL !== "CF" || e.effect !== false || e.castingFatigue !== 15 || e.misfireKind !== "total-release" || e.crucial !== true || e.misfirePsycheStress !== 3 || successLevel(roll3.value, e.castingEML) !== SL.CF) return false;
           const [cast, mis, spirit, ...dice5] = e.physicalDice;
-          if (e.physicalDice.length < 3 || cast.value !== roll3.value || mis.faces !== 100 || mis.value !== 100 || spirit.faces !== 100 || !int18(spirit.value, 1, 100) || e.physicalDice.some((d) => d.source !== "GM-entered-physical-die")) return false;
+          if (e.physicalDice.length < 3 || cast.value !== roll3.value || mis.faces !== 100 || mis.value !== 100 || spirit.faces !== 100 || !int19(spirit.value, 1, 100) || e.physicalDice.some((d) => d.source !== "GM-entered-physical-die")) return false;
           const shock5 = { CF: 0, F: 6, S: 4, CS: 2 }[e.totalReleaseSpiritSL];
-          if (shock5 === void 0 || e.misfireAuralShock !== shock5 || dice5.length !== shock5 || !dice5.every((d) => d.faces === 6 && int18(d.value, 1, 6)) || dice5.reduce((n, d) => n + d.value, 0) !== e.totalReleaseSpiritMLLoss) return false;
+          if (shock5 === void 0 || e.misfireAuralShock !== shock5 || dice5.length !== shock5 || !dice5.every((d) => d.faces === 6 && int19(d.value, 1, 6)) || dice5.reduce((n, d) => n + d.value, 0) !== e.totalReleaseSpiritMLLoss) return false;
           if (!listPelahnBurstSources(s).some((b) => b.id === e.eventId && b.spell === "Pyre" && b.complexity === 3 && b.durationRounds === 3 && b.startRound === s.round && b.endRound === s.round + 2)) return false;
           if (e.totalReleaseSpiritSL === "CF" && !s.log.some((x) => x.type === "pelahn-total-release-shade" && x.eventId === e.eventId && x.actorId === id4 && x.spiritD100 === spirit.value)) return false;
           const source4 = s.log.find((x) => x.type === "pelahn-total-release-source" && x.eventId === e.eventId && x.spell === "Pyre" && x.complexity === 3 && JSON.stringify(x.physicalDice) === JSON.stringify(e.physicalDice));
           return Boolean(source4) && p.events.some((x) => x.id === e.eventId + ":total-release" && x.type === "hmk-spell-total-release" && x.details?.spell === "Pyre" && x.details?.castingD100 === cast.value && x.details?.spiritD100 === spirit.value && x.details?.spiritMLLoss === e.totalReleaseSpiritMLLoss && x.details?.auralShock === shock5 && x.details?.psycheStress === 3);
         }
         if (e.type.startsWith("spell-pyre-")) {
-          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int18(e.castingEML, 1, 100) || !int18(e.castingFatigue, 0, 9999)) return false;
+          if ((bonusStart.spell ?? "Doom Flame") !== "Pyre" || e.spellstartRound !== bonusStart.round || !int19(e.castingEML, 1, 100) || !int19(e.castingFatigue, 0, 9999)) return false;
           const actualSL = successLevel(roll3.value, e.castingEML);
           const label4 = actualSL === SL.CF ? "CF" : actualSL === SL.F ? "F" : actualSL === SL.CS ? "CS" : "S";
           if (e.castingSL !== label4 || e.effect !== (label4 === "S" || label4 === "CS")) return false;
           const misfire = e.physicalDice[1];
-          if (label4 === "CF" && (!misfire || misfire.faces !== 100 || !int18(misfire.value, 1, 99) || misfire.source !== "GM-entered-physical-die")) return false;
+          if (label4 === "CF" && (!misfire || misfire.faces !== 100 || !int19(misfire.value, 1, 99) || misfire.source !== "GM-entered-physical-die")) return false;
           if (label4 !== "CF" && misfire) return false;
           const mis = label4 === "CF" ? classifySpellMisfire(misfire.value, 3) : null;
           const fatigue2 = label4 === "CS" ? 5 : label4 === "CF" ? 15 + mis.extraFatigue : 10;
@@ -34507,7 +34705,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         "HMK str.182: Shock, Grim Wound nebo Grievous Skull p\u0159eru\u0161uje koncentraci"
       );
       requireValid2(!helpless && row.alertness === "aware", "V\xEDcekolovou akci m\u016F\u017Ee za\u010D\xEDt pouze schopn\xFD a Aware \xFA\u010Dastn\xEDk");
-      requireValid2(int18(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND2, "Po\u017Eadov\xE1na potvrzen\xE1 d\xE9lka 1+ round akce");
+      requireValid2(int19(durationRounds, 1, 9999) && s.round + durationRounds <= MAX_ROUND2, "Po\u017Eadov\xE1na potvrzen\xE1 d\xE9lka 1+ round akce");
       placeEncounterConcentration2(s, { actorId: id4, durationRounds, eventCount: p.events.length });
     } else if (["concentrate-hold", "concentrate-abandon"].includes(action)) fail14("Tato akce nen\xED v koncentraci");
     if (action === "ready") {
@@ -34780,7 +34978,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-arcane-casting-readiness.js
+  // src/integration/hmk-alchemy-arcane-casting-readiness.js
   var SPELLS2 = Object.freeze({
     Detect: Object.freeze({ id: "Neutral::Detect", complexity: 1, time: "2 rounds", timeRounds: 2, los: false, rangeMultiplier: 5, sourcePage: 251 }),
     Reveal: Object.freeze({ id: "Neutral::Reveal", complexity: 1, time: "1 minute", timeRounds: 6, los: false, rangeMultiplier: 1, sourcePage: 254 }),
@@ -34984,11 +35182,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-view-spell.js?v=94.190
+  // src/integration/hmk-view-spell.js?v=94.190
   var requireView = (value2, error) => {
     if (!value2) throw Error(error);
   };
-  var int19 = (value2, min2, max) => Number.isSafeInteger(value2) && value2 >= min2 && value2 <= max;
+  var int20 = (value2, min2, max) => Number.isSafeInteger(value2) && value2 >= min2 && value2 <= max;
   var same10 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var dieOrigin = (source4) => source4 === "manual" || source4 === "software";
   function knowsView(caster) {
@@ -35005,7 +35203,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function castProof({ casterId, observerId, spellML, eml: eml2, d100: d1002, origin: origin3, distance: distance7, point: point2, touch, phase }) {
     requireView(
-      casterId && observerId && int19(spellML, 10, 1e3) && int19(eml2, -1e3, 1e3) && int19(d1002, 1, 100) && dieOrigin(origin3) && int19(phase, 1, 6),
+      casterId && observerId && int20(spellML, 10, 1e3) && int20(eml2, -1e3, 1e3) && int20(d1002, 1, 100) && dieOrigin(origin3) && int20(phase, 1, 6),
       "Potvr\u010Fte Spell ML, Casting EML a p\u016Fvodn\xED d100."
     );
     const sl = successLevel(d1002, eml2);
@@ -35054,11 +35252,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireView(typeof obscurity === "boolean", "Potvr\u010Fte pr\u016Fsvitnou p\u0159ek\xE1\u017Eku v tomto kole.");
     const { si, extended } = cast.viewSpellProof;
     requireView(
-      extended ? int19(rangeDie?.roll, 1, 10) && dieOrigin(rangeDie.origin) : rangeDie === null,
+      extended ? int20(rangeDie?.roll, 1, 10) && dieOrigin(rangeDie.origin) : rangeDie === null,
       "Pro prodlou\u017Een\xFD dosah je pot\u0159eba pr\xE1v\u011B jeden View d10."
     );
     requireView(
-      obscurity ? int19(obscurityDie?.roll, 1, 10) && dieOrigin(obscurityDie.origin) : obscurityDie === null,
+      obscurity ? int20(obscurityDie?.roll, 1, 10) && dieOrigin(obscurityDie.origin) : obscurityDie === null,
       "Pr\u016Fsvitn\xE1 p\u0159ek\xE1\u017Eka vy\u017Eaduje samostatn\xFD View d10."
     );
     const clear = (!extended || rangeDie.roll <= si) && (!obscurity || obscurityDie.roll <= si);
@@ -35069,7 +35267,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const proof2 = row.viewSpellProof;
       if (!proof2) continue;
-      requireView(row.id && row.calendarCampaignId && int19(row.campaignMinute, 0, 1e9) && !ids4.has(row.id), "Chyb\xED platn\xE1 identita z\xE1znamu View.");
+      requireView(row.id && row.calendarCampaignId && int20(row.campaignMinute, 0, 1e9) && !ids4.has(row.id), "Chyb\xED platn\xE1 identita z\xE1znamu View.");
       if (proof2.kind === "cast") {
         const slot = JSON.stringify([row.calendarCampaignId, row.campaignMinute, proof2.casterId, proof2.phase]);
         requireView(!slots.has(slot) && row.characterId === proof2.observerId && same10(proof2, castProof(proof2)), "Neplatn\xFD nebo duplicitn\xED Spellfire View.");
@@ -35088,7 +35286,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireView(before.every((row) => !row.viewSpellProof || same10(row, next.get(row.id))), "Potvrzen\xE9 View nelze p\u0159epsat.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-ambient-energy.js?v=94.189
+  // src/integration/hmk-ambient-energy.js?v=94.189
   var ENERGY_USES = {
     Temperature: { element: "Air", daily: true, help: "Vyhodno\u0165te dodate\u010Dn\xE9 Temperature d10 a n\xE1stup zm\u011Bny podle str. 306." },
     Wind: { element: "Air", daily: true, help: "Vyhodno\u0165te dodate\u010Dn\xE9 Windforce d100, volbu s\xEDly v\u011Btru a n\xE1stup zm\u011Bny podle str. 306." },
@@ -35102,7 +35300,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var insist3 = (valid22, reason) => {
     if (!valid22) throw Error(reason);
   };
-  var int20 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
+  var int21 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var textKey = (value2) => String(value2 ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("cs");
   var sourceRoll = (source4) => source4 === "manual" || source4 === "software";
   var attempts = (journal, { actorId, campaignId: campaignId3, minute: minute9 }) => journal.filter((row) => row.ambientEnergyProof && row.characterId === actorId && row.calendarCampaignId === campaignId3 && row.campaignMinute <= minute9);
@@ -35127,7 +35325,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return SUCCESS_LEVEL_NAMES[Math.max(0, primary.sl - (lowered ? 1 : 0))];
   }
   function verifyD100(test5) {
-    insist3(test5 && sourceRoll(test5.rollOrigin) && int20(test5.traumaSLPenalty ?? 0, 0, 1), "Potvr\u010Fte skute\u010Dn\xFD d100.");
+    insist3(test5 && sourceRoll(test5.rollOrigin) && int21(test5.traumaSLPenalty ?? 0, 0, 1), "Potvr\u010Fte skute\u010Dn\xFD d100.");
     const expected = adjustSkillResultForTrauma(
       resolveSkillTest({ ml: test5.ml, roll: test5.roll, gmModifier: test5.gmModifier }),
       { slPenalty: test5.traumaSLPenalty ?? 0 }
@@ -35139,16 +35337,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function makeProof({ mode: mode2, use, element, anima, field: field3, target, manifestation, free, storedIndex, primary, secondary, will, bonusId, baseModifier }) {
     insist3(
-      (mode2 === "ambient" || mode2 === "stored") && Object.hasOwn(ENERGY_USES, use) && ENERGY_USES[use].element === element && int20(anima, 1, 3) && textKey(target).length >= 2 && target.length <= 120,
+      (mode2 === "ambient" || mode2 === "stored") && Object.hasOwn(ENERGY_USES, use) && ENERGY_USES[use].element === element && int21(anima, 1, 3) && textKey(target).length >= 2 && target.length <= 120,
       "Zvolte \xFA\u010Dinek, Anima a konkr\xE9tn\xED c\xEDl ovl\xE1dnut\xED energie."
     );
-    insist3(mode2 === "ambient" ? textKey(field3).length >= 2 && field3.length <= 120 && int20(free, anima * 2, 100) && storedIndex === null : field3 === null && free === null && int20(storedIndex, 0, 999), "Chyb\xED dolo\u017Een\xE9 pole, voln\xFD Spirit Index nebo konkr\xE9tn\xED ulo\u017Een\xE1 s\xEDla.");
+    insist3(mode2 === "ambient" ? textKey(field3).length >= 2 && field3.length <= 120 && int21(free, anima * 2, 100) && storedIndex === null : field3 === null && free === null && int21(storedIndex, 0, 999), "Chyb\xED dolo\u017Een\xE9 pole, voln\xFD Spirit Index nebo konkr\xE9tn\xED ulo\u017Een\xE1 s\xEDla.");
     verifyD100(primary);
     insist3(
-      int20(baseModifier, -1e3, 1e3) && primary.gmModifier === baseModifier + (bonusId ? 20 : 0),
+      int21(baseModifier, -1e3, 1e3) && primary.gmModifier === baseModifier + (bonusId ? 20 : 0),
       "EML nesouhlas\xED s dolo\u017Een\xFDm bonusem Energy Wielding."
     );
-    insist3(mode2 === "ambient" ? int20(secondary?.roll, 1, 10) && int20(secondary?.tn, 0, 100) && sourceRoll(secondary.origin) || secondary?.roll === null && secondary.tn === 0 && secondary.origin === "untrained" : secondary === null, "Ambient Field vy\u017Eaduje Trance SR d10.");
+    insist3(mode2 === "ambient" ? int21(secondary?.roll, 1, 10) && int21(secondary?.tn, 0, 100) && sourceRoll(secondary.origin) || secondary?.roll === null && secondary.tn === 0 && secondary.origin === "untrained" : secondary === null, "Ambient Field vy\u017Eaduje Trance SR d10.");
     const level3 = energyWieldingLevel(primary, secondary);
     insist3(level3 === "CF" ? !!will : will === null, "Will d100 n\xE1sleduje pr\xE1v\u011B po kone\u010Dn\xE9m CF.");
     if (will) verifyD100(will);
@@ -35215,7 +35413,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const p = row.ambientEnergyProof;
       if (!p) continue;
       const { id: id4, characterId: actorId, calendarCampaignId: campaignId3, campaignMinute: minute9 } = row;
-      insist3(id4 && actorId && campaignId3 && int20(minute9, 0, 1e9) && !seen.has(id4), "Neplatn\xFD p\u016Fvod Energy Wielding.");
+      insist3(id4 && actorId && campaignId3 && int21(minute9, 0, 1e9) && !seen.has(id4), "Neplatn\xFD p\u016Fvod Energy Wielding.");
       insist3(JSON.stringify(p) === JSON.stringify(makeProof(p)), "Neplatn\xFD ulo\u017Een\xFD v\xFDsledek Energy Wielding.");
       enforceLimits(checked2, { actorId, campaignId: campaignId3, minute: minute9 }, p);
       checked2.push(row);
@@ -35230,7 +35428,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-airtap.js?v=94.179
+  // src/integration/hmk-alchemy-airtap.js?v=94.179
   function campaignAirtapEvidence(journal, clock, actor, minute9 = clock?.minute) {
     if (!clock?.characterIds?.includes(actor?.id) || actor.hmk?.healthState?.shock === "KIA") return null;
     return airtapEvidence({
@@ -35276,7 +35474,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return base3(minutes) + minutes * rate - (base3(protectedMinutes) + protectedMinutes * rate) / 2;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-special-secondary-routines.js?v=94.200
+  // src/integration/hmk-special-secondary-routines.js?v=94.200
   var SPECIAL_SECONDARY_ROLLS = Object.freeze([
     { id: "fatigue-climbing", family: "fatigue", movementMinutes: 5, name: "Lezen\xED \u2013 5 minut", page: 176, skill: "Endurance", base: "PF", period: "5 minut", description: "\xDAsp\u011Bch END SR sni\u017Euje novou Windedness \xFAnavu o 5." },
     { id: "fatigue-digging", family: "fatigue", name: "Kop\xE1n\xED / zved\xE1n\xED \u2013 5 minut", page: 176, skill: "Endurance", base: "PF", period: "5 minut" },
@@ -35342,7 +35540,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { kind: routine.family, tn, index, rolls, successes, needed, success: validPrimary && successes === needed, requiresPriestSuccess: routine.id === "astral-rite-member", priestSuccessLevel };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-shaman-talisman-state.js?v=94.182
+  // src/integration/hmk-shaman-talisman-state.js?v=94.182
   var ok6 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -35638,7 +35836,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return ml2 - base3;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-special-outcome-commit.js?v=94.187
+  // src/integration/hmk-special-outcome-commit.js?v=94.187
   var W = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var YEAR = 360 * DAY_MINUTES;
   var MONTH = 30 * DAY_MINUTES;
@@ -35658,11 +35856,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-pages-564.js
+  // src/integration/hmk-bestiary-pages-564.js
   var BESTIARY_PAGES_564 = Object.freeze([{ "page": 351, "group": "Introduction" }, { "page": 352, "group": "Introduction" }, { "page": 353, "group": "Introduction" }, { "page": 354, "group": "Animals" }, { "page": 355, "group": "Animals" }, { "page": 356, "group": "Animals" }, { "page": 357, "group": "Animals" }, { "page": 358, "group": "Elementals" }, { "page": 359, "group": "Elementals" }, { "page": 360, "group": "Elementals" }, { "page": 361, "group": "Elementals" }, { "page": 362, "group": "Elementals" }, { "page": 363, "group": "Folk" }, { "page": 364, "group": "Folk" }, { "page": 365, "group": "Folk" }, { "page": 366, "group": "Folk" }, { "page": 367, "group": "Folk" }, { "page": 368, "group": "Folk" }, { "page": 369, "group": "G\xE2rg\xFAn" }, { "page": 370, "group": "G\xE2rg\xFAn" }, { "page": 371, "group": "G\xE2rg\xFAn" }, { "page": 372, "group": "\xCDvash\xF9" }, { "page": 373, "group": "\xCDvash\xF9" }, { "page": 374, "group": "\xCDvash\xF9" }, { "page": 375, "group": "\xCDvash\xF9" }, { "page": 376, "group": "\xCDvash\xF9" }, { "page": 377, "group": "M\xF4rvrin" }, { "page": 378, "group": "M\xF4rvrin" }, { "page": 379, "group": "M\xF4rvrin" }, { "page": 380, "group": "M\xF4rvrin" }, { "page": 381, "group": "M\xF4rvrin" }, { "page": 382, "group": "M\xF4rvrin" }, { "page": 383, "group": "M\xF4rvrin" }, { "page": 384, "group": "M\xF4rvrin" }, { "page": 385, "group": "Mythic Creatures" }, { "page": 386, "group": "Mythic Creatures" }, { "page": 387, "group": "Mythic Creatures" }, { "page": 388, "group": "Mythic Creatures" }, { "page": 389, "group": "Mythic Creatures" }, { "page": 390, "group": "Mythic Creatures" }, { "page": 391, "group": "Mythic Creatures" }, { "page": 392, "group": "Mythic Creatures" }, { "page": 393, "group": "Spirits" }, { "page": 394, "group": "Spirits" }, { "page": 395, "group": "Spirits" }, { "page": 396, "group": "Spirits" }, { "page": 397, "group": "Spirits" }, { "page": 398, "group": "Spirits" }, { "page": 399, "group": "Spirits" }, { "page": 400, "group": "Spirits" }, { "page": 401, "group": "Advice & Options" }]);
   var BESTIARY_SPECIAL_ENTRIES_564 = Object.freeze([{ "id": "ahvisian-air-360", "group": "Elementals", "name": "\xC0hvis\xEDan \u2013 Air", "page": 360, "sourcePages": [358, 359, 360], "generation": "variable" }, { "id": "beleras-fire-360", "group": "Elementals", "name": "B\xE9leras \u2013 Fire", "page": 360, "sourcePages": [358, 359, 360], "generation": "variable" }, { "id": "orivax-metal-361", "group": "Elementals", "name": "\xD4rivax \u2013 Metal", "page": 361, "sourcePages": [358, 359, 361], "generation": "variable" }, { "id": "ivrihn-earth-361", "group": "Elementals", "name": "\xCDvrihn \u2013 Earth", "page": 361, "sourcePages": [358, 359, 361], "generation": "variable" }, { "id": "sheor-water-362", "group": "Elementals", "name": "Sh\xE9\xF4r \u2013 Water", "page": 362, "sourcePages": [358, 359, 362], "generation": "variable" }, { "id": "savir-s-aura-362", "group": "Elementals", "name": "S\xE2vir\xECs \u2013 Aura", "page": 362, "sourcePages": [358, 359, 362], "generation": "variable" }, { "id": "rural-courtier-364", "group": "Folk", "name": "Rural Courtier", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "rural-farmer-364", "group": "Folk", "name": "Rural Farmer", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "rural-fisher-364", "group": "Folk", "name": "Rural Fisher", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "rural-herder-364", "group": "Folk", "name": "Rural Herder", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "rural-hunter-364", "group": "Folk", "name": "Rural Hunter", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "rural-knight-364", "group": "Folk", "name": "Rural Knight", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "rural-man-at-arms-364", "group": "Folk", "name": "Rural Man-at-arms", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "rural-yeoman-364", "group": "Folk", "name": "Rural Yeoman", "page": 364, "sourcePages": [364], "generation": "example" }, { "id": "urban-beggar-365", "group": "Folk", "name": "Urban Beggar", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "urban-labourer-365", "group": "Folk", "name": "Urban Labourer", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "urban-l-a-kavair-365", "group": "Folk", "name": "Urban L\xECa-Kav\xE1ir", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "urban-mercantyler-365", "group": "Folk", "name": "Urban Mercantyler", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "urban-mercenary-365", "group": "Folk", "name": "Urban Mercenary", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "urban-physician-365", "group": "Folk", "name": "Urban Physician", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "urban-scholar-365", "group": "Folk", "name": "Urban Scholar", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "urban-weaponcrafter-365", "group": "Folk", "name": "Urban Weaponcrafter", "page": 365, "sourcePages": [365], "generation": "example" }, { "id": "sinai-forester-366", "group": "Folk", "name": "Sin\xE1i Forester", "page": 366, "sourcePages": [366], "generation": "fixed", "attributes": { "str": 12, "aur": 16, "end": 12, "wil": 14, "dex": 18, "rea": 12, "agl": 16, "cre": 12, "per": 16, "emp": 12, "cml": 14, "elo": 12, "mor": 14 }, "skills": { "awareness": 80, "initiative": 80, "shock": 66, "spirit": 75, "stealth": 84, "move": 60 }, "move": 60 }, { "id": "kuzha-mercantyler-367", "group": "Folk", "name": "K\xFAzha Mercantyler", "page": 367, "sourcePages": [367], "generation": "fixed" }, { "id": "kuzha-mercenary-367", "group": "Folk", "name": "K\xFAzha Mercenary", "page": 367, "sourcePages": [367], "generation": "fixed" }, { "id": "malak-368", "group": "Folk", "name": "Mal\xE1k", "page": 368, "sourcePages": [368], "generation": "fixed", "attributes": { "str": 14, "end": 15, "dex": 14, "agl": 16, "per": 12, "cml": 10, "aur": 8, "wil": 13, "rea": 9, "cre": 8, "emp": 8, "elo": 8, "mor": 12 }, "skills": { "awareness": 60, "initiative": 74, "shock": 84, "spirit": 40, "stealth": 70 }, "move": 65 }, { "id": "gargu-arak-370", "group": "G\xE2rg\xFAn", "name": "Garg\xFA-Ar\xE1k", "page": 370, "sourcePages": [369, 370, 371], "generation": "fixed", "attributes": { "str": 10, "end": 10, "dex": 13, "agl": 10, "per": 13, "aur": 9, "wil": 10, "rea": 10, "cre": 10, "emp": 6, "elo": 10, "mor": 6 }, "skills": { "awareness": 60, "stealth": 55, "survival": 66, "spirit": 27, "initiative": 50, "shock": 50 }, "combat": { "dodge": 55, "press": 60, "tar": 1 }, "move": 40, "statPage": 371 }, { "id": "gargu-hyeka-370", "group": "G\xE2rg\xFAn", "name": "Garg\xFA-Hy\xE9ka", "page": 370, "sourcePages": [369, 370, 371], "generation": "fixed", "attributes": { "str": 11, "end": 11, "dex": 12, "agl": 9, "per": 11, "aur": 7, "wil": 11, "rea": 9, "cre": 6, "emp": 5, "elo": 9, "mor": 6 }, "skills": { "awareness": 55, "stealth": 30, "survival": 33, "spirit": 27, "initiative": 50, "shock": 55 }, "combat": { "dodge": 50, "press": 50, "tar": 1 }, "move": 35, "statPage": 371 }, { "id": "gargu-khanu-370", "group": "G\xE2rg\xFAn", "name": "Garg\xFA-Kh\xE1nu", "page": 370, "sourcePages": [369, 370, 371], "generation": "fixed", "attributes": { "str": 13, "end": 13, "dex": 12, "agl": 9, "per": 10, "aur": 9, "wil": 13, "rea": 10, "cre": 7, "emp": 6, "elo": 10, "mor": 6 }, "skills": { "awareness": 55, "stealth": 36, "survival": 44, "spirit": 33, "initiative": 60, "shock": 65 }, "combat": { "dodge": 45, "press": 55, "tar": 1 }, "move": 35, "statPage": 371 }, { "id": "gargu-kyani-370", "group": "G\xE2rg\xFAn", "name": "Garg\xFA-Ky\xE1ni", "page": 370, "sourcePages": [369, 370, 371], "generation": "fixed", "attributes": { "str": 11, "end": 11, "dex": 12, "agl": 10, "per": 10, "aur": 10, "wil": 12, "rea": 11, "cre": 9, "emp": 8, "elo": 11, "mor": 9 }, "skills": { "awareness": 55, "stealth": 40, "survival": 55, "spirit": 33, "initiative": 60, "shock": 55 }, "combat": { "dodge": 50, "press": 55, "tar": 1 }, "move": 35, "statPage": 371 }, { "id": "gargu-viasal-370", "group": "G\xE2rg\xFAn", "name": "Garg\xFA-Vi\xE1sal", "page": 370, "sourcePages": [369, 370, 371], "generation": "fixed", "attributes": { "str": 12, "end": 12, "dex": 12, "agl": 10, "per": 10, "aur": 8, "wil": 13, "rea": 9, "cre": 7, "emp": 4, "elo": 8, "mor": 6 }, "skills": { "awareness": 55, "stealth": 40, "survival": 44, "spirit": 30, "initiative": 55, "shock": 60 }, "combat": { "dodge": 50, "press": 55, "tar": 1 }, "move": 35, "statPage": 371 }, { "id": "aklash-373", "group": "\xCDvash\xF9", "name": "\xC1klash", "page": 373, "sourcePages": [372, 373], "generation": "fixed", "attributes": { "str": 24, "end": 18, "dex": 10, "agl": 8, "per": 7, "aur": 5, "wil": 14, "rea": 4, "cre": 2, "emp": 3, "elo": 2, "abe": 2 }, "skills": { "awareness": 50, "initiative": 60, "shock": 88, "spirit": 27, "stealth": 40, "chokingWind": 75 }, "move": 45 }, { "id": "domorser-373", "group": "\xCDvash\xF9", "name": "D\xF3m\xF4rs\xE8r", "page": 373, "sourcePages": [372, 373], "generation": "fixed", "attributes": { "str": 16, "end": 18, "dex": 8, "agl": 14, "per": 20, "aur": 12, "wil": 16, "rea": 8, "cre": 6, "abe": 1 }, "skills": { "awareness": 90, "initiative": 60, "shock": 75, "spirit": 56, "stealth": 85, "climbing": 55, "jumping": 75, "sensitivity": 70, "telepathy": 70 }, "move": 140 }, { "id": "hru-374", "group": "\xCDvash\xF9", "name": "Hr\xFA", "page": 374, "sourcePages": [372, 374], "generation": "fixed", "attributes": { "str": 50, "end": 40, "dex": 8, "agl": 6, "per": 8, "aur": 6, "wil": 12, "rea": 10, "cre": 4, "emp": 6, "elo": 1, "abe": 3 }, "skills": { "awareness": 30, "initiative": 55, "shock": 90, "spirit": 27, "stealth": 21 }, "move": 35 }, { "id": "nolah-374", "group": "\xCDvash\xF9", "name": "N\xF3lah", "page": 374, "sourcePages": [372, 374], "generation": "fixed", "attributes": { "str": 14, "end": 19, "dex": 12, "agl": 17, "per": 13, "aur": 15, "wil": 11, "rea": 12, "cre": 12, "emp": 8, "elo": 5, "abe": 1 }, "skills": { "awareness": 60, "initiative": 60, "shock": 80, "spirit": 52, "stealth": 75, "geas": 65 }, "move": 65 }, { "id": "umbath-375", "group": "\xCDvash\xF9", "name": "Umb\xE1th", "page": 375, "sourcePages": [372, 375], "generation": "fixed", "attributes": { "abe": 1, "aur": 19, "wil": 12, "rea": 13, "cre": 16 }, "skills": { "initiative": 65, "spirit": 80, "torment": 95, "dodge": 70 }, "fly": 85 }, { "id": "vlasta-375", "group": "\xCDvash\xF9", "name": "Vl\xE1sta", "page": 375, "sourcePages": [372, 375], "generation": "fixed", "attributes": { "str": 4, "end": 10, "dex": 16, "agl": 20, "per": 17, "aur": 3, "wil": 10, "rea": 2, "cre": 4, "snt": 3, "abe": 1 }, "skills": { "awareness": 70, "initiative": 52, "shock": 52, "spirit": 18, "stealth": 54, "jumping": 60 }, "move": 90 }, { "id": "ivashu-generated-species-376", "group": "\xCDvash\xF9", "name": "\xCDvash\xF9 \u2013 generated species", "page": 376, "sourcePages": [372, 376], "generation": "variable" }, { "id": "amorvrin-free-undead-379", "group": "M\xF4rvrin", "name": "Am\xF4rvrin (Free Undead)", "page": 379, "sourcePages": [377, 378, 379, 380], "generation": "variable" }, { "id": "dalmorvrin-lesser-undead-381", "group": "M\xF4rvrin", "name": "Dalm\xF4rvrin (Lesser Undead)", "page": 381, "sourcePages": [377, 378, 381], "generation": "variable" }, { "id": "gulmorvrin-unfree-undead-382", "group": "M\xF4rvrin", "name": "G\xF9lm\xF4rvrin (Unfree Undead)", "page": 382, "sourcePages": [377, 378, 382], "generation": "variable" }, { "id": "amorvrus-printed-example-383", "group": "M\xF4rvrin", "name": "Am\xF4rvrus \u2013 printed example", "page": 383, "sourcePages": [377, 378, 379, 380, 383], "generation": "fixed", "attributes": { "str": 11, "aur": 10, "end": 10, "wil": 12, "dex": 9, "rea": 14, "agl": 9, "cre": 10, "per": 12, "emp": 8, "cml": 6, "elo": 12 }, "skills": { "awareness": 48, "initiative": 71, "shock": 62, "spirit": 44, "move": 50 }, "move": 50 }, { "id": "gulmora-printed-example-384", "group": "M\xF4rvrin", "name": "G\xF9lm\xF4ra \u2013 printed example", "page": 384, "sourcePages": [377, 378, 382, 384], "generation": "fixed", "attributes": { "str": 16, "aur": 14, "end": 18, "wil": 14, "dex": 14, "rea": 14, "agl": 18, "cre": 12, "per": 12, "emp": 5, "abe": 6, "elo": 5, "mor": 2 }, "skills": { "awareness": 76, "initiative": 80, "shock": 93, "spirit": 80, "stealth": 88, "move": 75 }, "move": 75 }, { "id": "young-dragon-388", "group": "Mythic Creatures", "name": "Young Dragon", "page": 388, "sourcePages": [385, 386, 387, 388, 389], "generation": "fixed", "attributes": { "str": 36, "end": 27, "dex": 6, "agl": 10, "per": 15, "aur": 12, "wil": 17, "rea": 11, "cre": 9, "emp": 7, "elo": 11 }, "move": 70, "fly": 200, "skills": { "awareness": 80, "initiative": 70, "shock": 80, "spirit": 70 } }, { "id": "mature-dragon-388", "group": "Mythic Creatures", "name": "Mature Dragon", "page": 388, "sourcePages": [385, 386, 387, 388, 389], "generation": "fixed", "attributes": { "str": 48, "end": 36, "dex": 7, "agl": 9, "per": 15, "aur": 13, "wil": 19, "rea": 13, "cre": 11, "emp": 10, "elo": 13 }, "move": 65, "fly": 190, "skills": { "awareness": 85, "initiative": 80, "shock": 85, "spirit": 84 } }, { "id": "old-dragon-388", "group": "Mythic Creatures", "name": "Old Dragon", "page": 388, "sourcePages": [385, 386, 387, 388, 389], "generation": "fixed", "attributes": { "str": 60, "end": 45, "dex": 8, "agl": 8, "per": 15, "aur": 14, "wil": 21, "rea": 17, "cre": 13, "emp": 13, "elo": 17 }, "move": 60, "fly": 180, "skills": { "awareness": 90, "initiative": 95, "shock": 90, "spirit": 93 } }, { "id": "gryphon-griffin-marenu-390", "group": "Mythic Creatures", "name": "Gryphon / Griffin (M\xE2renu)", "page": 390, "sourcePages": [385, 390], "generation": "fixed", "attributes": { "str": 22, "end": 11, "agl": 10, "per": 20, "snt": 3, "aur": 8, "wil": 12, "rea": 7, "cre": 6 }, "skills": { "awareness": 80, "initiative": 49, "shock": 59, "spirit": 40, "stealth": 75 }, "move": 65, "fly": 200, "weapons": [{ "name": "Beak", "attack": 75, "defence": 75, "impact": "d8+3p", "special": "Wing-pounce TN7" }, { "name": "Talon", "attack": 63, "defence": 63, "impact": "d10+2e", "special": "Wing-pounce TN7" }, { "name": "Claw", "attack": 63, "defence": 63, "impact": "d8+2e" }] }, { "id": "hirenu-hippogriff-390", "group": "Mythic Creatures", "name": "Hir\xE9nu \u2013 Hippogriff", "page": 390, "sourcePages": [385, 390], "generation": "fixed", "attributes": { "str": 17, "end": 13, "agl": 14, "per": 19, "aur": 7, "wil": 13, "rea": 8, "cre": 7, "snt": 3 }, "skills": { "awareness": 80, "initiative": 62, "shock": 66, "spirit": 40, "stealth": 80 }, "move": 70, "fly": 200, "weapons": [{ "name": "Talon", "attack": 62, "defence": 62, "impact": "d10+5e" }, { "name": "Kick", "attack": 55, "defence": 55, "impact": "d6+3b", "special": "Trample \u201310" }, { "name": "Beak", "attack": 55, "defence": 55, "impact": "d8+6p" }] }, { "id": "unicorn-ermael-391", "group": "Mythic Creatures", "name": "Unicorn (\xCArmael)", "page": 391, "sourcePages": [385, 391], "generation": "fixed", "attributes": { "str": 24, "end": 16, "agl": 10, "per": 19, "snt": 5, "aur": 15, "wil": 15, "rea": 8, "cre": 8, "emp": 10, "mor": 11 }, "skills": { "awareness": 85, "initiative": 60, "shock": 80, "spirit": 60, "stealth": 70 }, "move": 160 }, { "id": "warg-dire-wolf-391", "group": "Mythic Creatures", "name": "Warg \u2013 Dire Wolf", "page": 391, "sourcePages": [385, 391], "generation": "fixed", "attributes": { "str": 18, "end": 18, "agl": 12, "per": 16, "snt": 5, "aur": 6, "wil": 16, "rea": 7, "cre": 10 }, "skills": { "awareness": 80, "initiative": 60, "shock": 80, "spirit": 44, "stealth": 56, "telepathy": 68 }, "move": 150 }, { "id": "wyre-wyvern-392", "group": "Mythic Creatures", "name": "W\xFDr\xE8 \u2013 Wyvern", "page": 392, "sourcePages": [385, 392], "generation": "fixed", "attributes": { "str": 24, "end": 18, "agl": 10, "per": 17, "snt": 3, "aur": 3, "wil": 13, "rea": 4, "cre": 2 }, "skills": { "awareness": 75, "initiative": 45, "shock": 70, "spirit": 24, "stealth": 65 }, "move": 50 }, { "id": "yelgri-harpy-392", "group": "Mythic Creatures", "name": "Y\xE9lgri \u2013 Harpy", "page": 392, "sourcePages": [385, 392], "generation": "fixed", "attributes": { "str": 8, "end": 7, "dex": 8, "agl": 10, "per": 16, "aur": 5, "wil": 10, "rea": 6, "cre": 6, "emp": 3, "elo": 2 }, "skills": { "awareness": 65, "initiative": 40, "shock": 40, "spirit": 21, "stealth": 65 }, "move": 55, "fly": 200, "weapons": [{ "name": "Javelin (two-handed)", "attack": 54, "defence": 54, "impact": "d8+2p" }, { "name": "Stick", "attack": 49, "defence": 49, "impact": "d6-2b" }, { "name": "Claw", "attack": 45, "defence": 45, "impact": "d8-2p" }, { "name": "Stone (thrown)", "attack": 55, "defence": null, "impact": "d6+0b" }] }, { "id": "asir-air-sprite-394", "group": "Spirits", "name": "As\xEEr \u2013 Air Sprite", "page": 394, "sourcePages": [393, 394], "generation": "fixed", "attributes": { "str": null, "aur": 13, "end": null, "wil": 10, "dex": null, "rea": 10, "agl": null, "cre": 14, "per": null, "emp": 10, "cml": null, "elo": 4 }, "skills": { "awareness": 60, "initiative": 50, "spirit": 72, "stealth": 70, "fly": 70 } }, { "id": "da-anchen-eldest-ones-395", "group": "Spirits", "name": "D\xE2 \xC2nchen \u2013 Eldest Ones", "page": 395, "sourcePages": [393, 395], "generation": "fixed", "skills": { "spirit": 90, "move": 10 }, "move": 10 }, { "id": "ghost-396", "group": "Spirits", "name": "Ghost", "page": 396, "sourcePages": [393, 396], "generation": "variable" }, { "id": "greater-gytevsha-397", "group": "Spirits", "name": "Greater Gyt\xE9vsha", "page": 397, "sourcePages": [393, 397], "generation": "fixed" }, { "id": "lesser-gytevsha-397", "group": "Spirits", "name": "Lesser Gyt\xE9vsha", "page": 397, "sourcePages": [393, 397], "generation": "fixed" }, { "id": "place-energy-l-llyn-398", "group": "Spirits", "name": "Place Energy (L\xE6llyn)", "page": 398, "sourcePages": [393, 398], "generation": "variable" }, { "id": "v-hir-general-rules-399", "group": "Spirits", "name": "V\u2019h\xEEr \u2013 general rules", "page": 399, "sourcePages": [393, 399, 400], "generation": "variable" }, { "id": "ar-v-hir-2nd-order-400", "group": "Spirits", "name": "Ar\u2019 V\u2019h\xEEr (2nd order)", "page": 400, "sourcePages": [393, 399, 400], "generation": "fixed", "attributes": { "str": 28, "end": 20, "dex": 16, "agl": 15, "per": 10, "abe": 4, "aur": 20, "wil": 23, "rea": 14, "cre": 14, "emp": 6, "elo": 12, "mor": 2 }, "skills": { "awareness": 80, "stealth": 52, "spirit": 84, "initiative": 95, "shock": 96 }, "move": 80, "fly": 40, "combat": { "dodge": 81, "press": 92, "tar": 2, "shock": 96, "av": { "b": 12, "e": 14, "p": 13, "f": 11 }, "bodyTable": "a" } }, { "id": "tan-v-hir-3rd-order-400", "group": "Spirits", "name": "Tan\u2019 V\u2019h\xEEr (3rd order)", "page": 400, "sourcePages": [393, 399, 400], "generation": "fixed", "attributes": { "str": 24, "end": 19, "dex": 15, "agl": 14, "per": 10, "abe": 3, "aur": 18, "wil": 19, "rea": 13, "cre": 13, "emp": 5, "elo": 10, "mor": 3 }, "skills": { "awareness": 70, "stealth": 48, "spirit": 72, "initiative": 80, "shock": 88 }, "move": 70, "fly": 35, "combat": { "dodge": 77, "press": 88, "tar": 1, "shock": 88, "av": { "b": 10, "e": 12, "p": 11, "f": 9 }, "bodyTable": "b" } }, { "id": "su-ura-4th-order-400", "group": "Spirits", "name": "Su\u2019\xFBra (4th order)", "page": 400, "sourcePages": [393, 399, 400], "generation": "fixed", "attributes": { "str": 21, "end": 18, "dex": 14, "agl": 14, "per": 10, "abe": 2, "aur": 16, "wil": 17, "rea": 12, "cre": 12, "emp": 5, "elo": 8, "mor": 4 }, "skills": { "awareness": 65, "stealth": 48, "spirit": 64, "initiative": 75, "shock": 80 }, "move": 65, "fly": 35, "combat": { "dodge": 72, "press": 80, "tar": 1, "shock": 80, "av": { "b": 8, "e": 10, "p": 9, "f": 7 }, "bodyTable": "b" } }, { "id": "hesa-v-hir-5th-order-400", "group": "Spirits", "name": "Hesa V\u2019h\xEEr (5th order)", "page": 400, "sourcePages": [393, 399, 400], "generation": "fixed", "attributes": { "str": 19, "end": 17, "dex": 13, "agl": 13, "per": 11, "abe": 2, "aur": 14, "wil": 15, "rea": 11, "cre": 11, "emp": 4, "elo": 6, "mor": 5 }, "skills": { "awareness": 65, "stealth": 48, "spirit": 56, "initiative": 65, "shock": 72 }, "move": 60, "fly": 30, "combat": { "dodge": 72, "press": 76, "tar": 1, "shock": 72, "av": { "b": 7, "e": 9, "p": 8, "f": 6 }, "bodyTable": "b" } }, { "id": "ban-v-hir-6th-order-400", "group": "Spirits", "name": "Ban\u2019 V\u2019h\xEEr (6th order)", "page": 400, "sourcePages": [393, 399, 400], "generation": "fixed", "attributes": { "str": 16, "end": 16, "dex": 12, "agl": 13, "per": 11, "abe": 1, "aur": 12, "wil": 13, "rea": 10, "cre": 10, "emp": 4, "elo": 5, "mor": 6 }, "skills": { "awareness": 60, "stealth": 48, "spirit": 48, "initiative": 60, "shock": 64 }, "move": 50, "fly": 30, "combat": { "dodge": 72, "press": 72, "tar": 1, "shock": 64, "av": { "b": 6, "e": 8, "p": 7, "f": 5 }, "bodyTable": "c" } }, { "id": "vayera-7th-order-400", "group": "Spirits", "name": "Vay\xEAra (7th order)", "page": 400, "sourcePages": [393, 399, 400], "generation": "fixed", "attributes": { "str": 13, "end": 14, "dex": 11, "agl": 12, "per": 12, "abe": 1, "aur": 9, "wil": 11, "rea": 9, "cre": 9, "emp": 3, "elo": 4, "mor": 7 }, "skills": { "awareness": 55, "stealth": 48, "spirit": 36, "initiative": 50, "shock": 56 }, "move": 45, "fly": 30, "combat": { "dodge": 72, "press": 68, "tar": 1, "shock": 56, "av": { "b": 4, "e": 6, "p": 5, "f": 3 }, "bodyTable": "c" } }, { "id": "vii-8th-order-400", "group": "Spirits", "name": "Vii (8th order)", "page": 400, "sourcePages": [393, 399, 400], "generation": "fixed", "attributes": { "str": 9, "end": 12, "dex": 10, "agl": 12, "per": 12, "abe": 1, "aur": 6, "wil": 9, "rea": 8, "cre": 8, "emp": 3, "elo": 3, "mor": 8 }, "skills": { "awareness": 55, "stealth": 48, "spirit": 24, "initiative": 45, "shock": 44 }, "move": 40, "fly": 30, "combat": { "dodge": 66, "press": 62, "tar": 1, "shock": 44, "av": { "b": 2, "e": 4, "p": 3, "f": 1 }, "bodyTable": "c" } }]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-runtime-564.js
+  // src/integration/hmk-bestiary-runtime-564.js
   var BESTIARY_ENTRIES_564 = Object.freeze([
     ...BESTIARY_ANIMALS_563.map((p) => Object.freeze({ ...p, group: p.group === "domestic" ? "Animals \u2013 Domestic" : "Animals \u2013 Wild", generation: "printed-animal", sourcePages: [p.page] })),
     ...BESTIARY_SPECIAL_ENTRIES_564
@@ -35778,7 +35976,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ready: false, profiled: !!numeric2, reason: numeric2 ? "Referen\u010Dn\xED \u010D\xEDseln\xFD profil; \u017Eiv\xFD Combat State, Injury Sequence a zvl\xE1\u0161tn\xED schopnosti nebyly ov\u011B\u0159en\u011B napojeny." : "Prom\u011Bnliv\xFD nebo uk\xE1zkov\xFD profil; vy\u017Eaduje pravidlovou generaci \u010Di rozhodnut\xED GM." };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-ivashu-hailing.js?v=94.188
+  // src/integration/hmk-ivashu-hailing.js?v=94.188
   var IVASHU_SPECIES = BESTIARY_ENTRIES_564.filter((entry5) => entry5.group === "\xCDvash\xF9");
   var IVASHU_PROXIMITIES = [
     { id: "near", label: "M\xE9n\u011B ne\u017E 1 000 stop", tn: 6 },
@@ -35948,7 +36146,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ensure6(before.filter((row) => row.ivashuHailing).every((row) => same11(row, next.get(row.id))), "Potvrzen\xFD Hailing \xCDvash\xF9 nelze p\u0159epsat.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-energy-spirit-rite.js?v=94.187
+  // src/integration/hmk-energy-spirit-rite.js?v=94.187
   var PERIOD = 30 * DAY_MINUTES;
   var valid12 = (value2, min2, max) => Number.isSafeInteger(value2) && value2 >= min2 && value2 <= max;
   var knownOrigin = (origin3) => ["manual", "software"].includes(origin3);
@@ -36092,7 +36290,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       requireRite(JSON.stringify(next.get(old.id)) === JSON.stringify(old), "Potvrzen\xFD Energy Spirit Rite nelze p\u0159epsat.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chat-store.js?v=94.106
+  // src/integration/hmk-chat-store.js?v=94.106
   var CHAT_LOCAL_KEY = "hmk-ledger-chat-v1";
   var CHAT_PALETTE = [["#ffffff", "B\xEDl\xE1"], ["#f6b9b9", "Sv\u011Btle \u010Derven\xE1"], ["#f4c1dc", "R\u016F\u017Eov\xE1"], ["#ffd0a1", "Oran\u017Eov\xE1"], ["#fff39a", "\u017Dlut\xE1"], ["#cce8a1", "Jarn\xED zelen\xE1"], ["#a8e0b8", "M\xE1tov\xE1"], ["#a6e4df", "Tyrkysov\xE1"], ["#b4d8fa", "Nebesk\xE1 modr\xE1"], ["#c6c6f7", "Levandulov\xE1"], ["#e3c4f5", "Fialov\xE1"], ["#d4dce5", "St\u0159\xEDbrn\xE1"]];
   var LEGACY_COLORS = ["#e7cfa9", "#f7d9d6", "#dbe9cf", "#d8e9f7", "#e7ddf5", "#fff0ba", "#f6ddc7", "#d7e9e5", "#e5e5e5"];
@@ -36127,7 +36325,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!s || s.length > max) throw Error("Vypl\u0148te text (nejv\xFD\u0161e " + max + " znak\u016F).");
     return s;
   };
-  var copy4 = (x) => structuredClone(x);
+  var copy5 = (x) => structuredClone(x);
   var orderedMessages = (d) => [...d.messages].sort((a, b) => a.sequence - b.sequence);
   function chatPages(d) {
     const all = orderedMessages(d);
@@ -36242,7 +36440,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { changed, removed };
   }
   function applyChatOperation(doc, op) {
-    const d = copy4(validateChat(doc));
+    const d = copy5(validateChat(doc));
     hydrateChronicle(d);
     if (!id3(op?.opId) || !date(op.at)) throw Error("Neplatn\xE1 operace chatu.");
     let result4 = {};
@@ -36263,7 +36461,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           if (!s) throw Error("Toto jm\xE9no ji\u017E nen\xED dostupn\xE9. Vyberte jin\xE9.");
           op = { ...op, author: { kind: "custom", id: s.id, name: s.name, color: s.color } };
         }
-        d.messages.push({ id: op.id, sequence: d.nextSequence++, revision: 1, author: copy4(op.author), text: textValue(op.text, 12e3), createdAt: op.at, updatedAt: op.at, gameDate: str(op.gameDate, 120) ? op.gameDate : null, lastOp: op.opId });
+        d.messages.push({ id: op.id, sequence: d.nextSequence++, revision: 1, author: copy5(op.author), text: textValue(op.text, 12e3), createdAt: op.at, updatedAt: op.at, gameDate: str(op.gameDate, 120) ? op.gameDate : null, lastOp: op.opId });
         break;
       }
       case "edit-message": {
@@ -36389,7 +36587,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { read, commit };
   }
 
-  // ../qa-94299-healing-minute/src/ui/chat.js?v=94.106
+  // src/ui/chat.js?v=94.106
   var escape = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var gm = () => document.documentElement.dataset.hmkGm === "true";
   var gmAuthor = { kind: "gm", id: "gm", name: "GameMaster", color: GM_COLOR };
@@ -37011,7 +37209,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { open, remount };
   }
 
-  // ../qa-94299-healing-minute/src/ui/gm-mode.js?v=94.152
+  // src/ui/gm-mode.js?v=94.152
   var GM_QA_WITHOUT_PASSWORD = true;
   var KEY2 = "hmk-keeper-gm-remember-v1";
   var GM_PAGES = /* @__PURE__ */ new Set(["calendar", "encounter", "gmhistory", "backup", "trash"]);
@@ -37123,7 +37321,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/ui/atlas-cartography.js?v=94.098
+  // src/ui/atlas-cartography.js?v=94.098
   var MAP_IDS = ["overview", "K5"];
   var GEO = { overview: { width: 2449, height: 2363, pixelsPerKm: 300 / 2.54 / 20 }, K5: { width: 4172, height: 4031, pixelsPerKm: 141.28 * (400 / 72) / 20 } };
   var K5_RECT = { x: GEO.overview.width / 2, y: GEO.overview.height / 4, width: GEO.overview.width / 4, height: GEO.overview.height / 4 };
@@ -38844,7 +39042,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/ui/atlas-viewer.js?v=94.098
+  // src/ui/atlas-viewer.js?v=94.098
   var OVERVIEW = Object.freeze({
     id: "overview",
     width: 2449,
@@ -40356,7 +40554,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-construction.js?v=94.000
+  // src/integration/hmk-construction.js?v=94.000
   var masonry = [
     ["Castle, large", 15700, 9400],
     ["Castle, medium", 4700, 2800],
@@ -40409,7 +40607,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { workerCount, averageML: Math.floor(totalML / workerCount) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-shipwright.js?v=94.000
+  // src/integration/hmk-shipwright.js?v=94.000
   var carvel = "carvel";
   var clinker = "clinker";
   var SHIPWRIGHT_VESSELS = Object.freeze(Object.fromEntries([
@@ -40446,7 +40644,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var ensure8 = (test5, message) => {
     if (!test5) throw Error(message);
   };
-  var int21 = (n, min2, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min2 && n <= max;
+  var int22 = (n, min2, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var same12 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var styles = [carvel, clinker];
   function shipwrightHomeStyle(region) {
@@ -40455,7 +40653,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function shipwrightPlan({ vessel, style, region, homeStyle, knowsKarune, masterML, groups: groups2, startMinute }) {
     const item6 = Object.hasOwn(SHIPWRIGHT_VESSELS, vessel) ? SHIPWRIGHT_VESSELS[vessel] : null;
     const tradition = shipwrightHomeStyle(region);
-    ensure8(item6 && tradition && int21(masterML, 1, 1e3) && int21(startMinute, 0), "Vyberte plavidlo, dolo\u017Een\xFD region a mistra s Shipwright ML.");
+    ensure8(item6 && tradition && int22(masterML, 1, 1e3) && int22(startMinute, 0), "Vyberte plavidlo, dolo\u017Een\xFD region a mistra s Shipwright ML.");
     ensure8(
       tradition === "shipyard" ? homeStyle === null : styles.includes(homeStyle) && (!styles.includes(tradition) || homeStyle === tradition),
       "Dom\xE1c\xED styl neodpov\xEDd\xE1 dolo\u017Een\xE9mu regionu mistra."
@@ -40502,7 +40700,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const base3 = SHIPWRIGHT_VESSELS[plan.vessel].workerMonths * minutesPerWorkMonth;
     const workMinutes = Math.ceil(base3 * timePct / (100 * plan.workerCount));
     const costD = Math.round(plan.costD * costPct / 100), dueMinute = plan.startMinute + workMinutes;
-    ensure8(int21(workMinutes, 1) && int21(costD, 0) && int21(dueMinute, 0), "Upraven\xE1 doba \u010Di cena je mimo podporovan\xFD rozsah.");
+    ensure8(int22(workMinutes, 1) && int22(costD, 0) && int22(dueMinute, 0), "Upraven\xE1 doba \u010Di cena je mimo podporovan\xFD rozsah.");
     return { timePct, costPct, reason: reason.trim(), workMinutes, costD, dueMinute };
   }
   function validateShipwright(journal, characters) {
@@ -40511,7 +40709,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const start = row.calendarShipwrightStart, roll3 = row.calendarShipwrightRoll, terms = row.calendarShipwrightFactors, done = row.calendarShipwrightComplete;
       if (!start && !roll3 && !terms && !done) continue;
       ensure8(
-        [start, roll3, terms, done].filter(Boolean).length === 1 && int21(row.campaignMinute, 0) && typeof row.calendarCampaignId === "string" && row.calendarCampaignId && characters.some((person) => person.id === row.characterId),
+        [start, roll3, terms, done].filter(Boolean).length === 1 && int22(row.campaignMinute, 0) && typeof row.calendarCampaignId === "string" && row.calendarCampaignId && characters.some((person) => person.id === row.characterId),
         "Neplatn\xFD doklad Shipwright."
       );
       if (start) {
@@ -40543,7 +40741,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ensure8(same12(row, current2.get(row.id)), "Potvrzen\xFD doklad Shipwright nelze zm\u011Bnit ani smazat.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-crafts-600.js
+  // src/integration/hmk-skill-crafts-600.js
   var item3 = (name6, hours, costD, extra = {}) => Object.freeze({ name: name6, hours, costD, ...extra });
   var CRAFT_WORK_6003 = Object.freeze({
     brewing: Object.freeze({
@@ -40638,7 +40836,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { quality: "Chutn\xE9", persuasion: 5 * Math.min(5, sv - 4), nauseaCheck: false };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-cookery-meal.js?v=94.223
+  // src/integration/hmk-cookery-meal.js?v=94.223
   function cookeryNauseaTest({ endurance, will, roll: roll3, fate = null }) {
     if (![endurance, will].every((n) => Number.isSafeInteger(n) && n > 0))
       throw Error("Str\xE1vn\xEDk pot\u0159ebuje dolo\u017Een\xE9 END a WIL.");
@@ -40716,7 +40914,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-construction.js?v=94.007
+  // src/integration/hmk-construction.js?v=94.007
   var masonry2 = [
     ["Castle, large", 15700, 9400],
     ["Castle, medium", 4700, 2800],
@@ -40885,7 +41083,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-talisman-roll-confirm-93919.js?v=94.256
+  // src/integration/hmk-talisman-roll-confirm-93919.js?v=94.256
   var accepted = /* @__PURE__ */ new WeakMap();
   var integer20 = (v) => /^\d+$/.test(String(v).trim()) && Number.isSafeInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 100;
   var installed = false;
@@ -41007,7 +41205,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return 1;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-special-secondary-routines.js?v=94.196
+  // src/integration/hmk-special-secondary-routines.js?v=94.196
   var SPECIAL_SECONDARY_ROLLS2 = Object.freeze([
     { id: "fatigue-climbing", family: "fatigue", movementMinutes: 5, name: "Lezen\xED \u2013 5 minut", page: 176, skill: "Endurance", base: "PF", period: "5 minut", description: "\xDAsp\u011Bch END SR sni\u017Euje novou Windedness \xFAnavu o 5." },
     { id: "fatigue-digging", family: "fatigue", name: "Kop\xE1n\xED / zved\xE1n\xED \u2013 5 minut", page: 176, skill: "Endurance", base: "PF", period: "5 minut" },
@@ -41043,7 +41241,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return SPECIAL_SECONDARY_ROLLS2.find((r) => r.id === id4) || null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-confirmed-dice-ui-93928.js
+  // src/integration/hmk-confirmed-dice-ui-93928.js
   function groupConfirmedDieControls93928(field3, generator, accept = null) {
     if (!(field3 instanceof HTMLInputElement) || !(generator instanceof HTMLButtonElement) || accept && !(accept instanceof HTMLButtonElement)) return false;
     const label4 = field3.closest("label");
@@ -41063,7 +41261,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-roll-queue-93916.js?v=94.214
+  // src/integration/hmk-skill-roll-queue-93916.js?v=94.214
   var FORM_IDS = [
     "skill-secondary-form",
     "skill-value-form",
@@ -41569,7 +41767,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     refresh();
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118
+  // src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118
   function groupConfirmedDieControls939282(field3, generator, accept = null) {
     if (!(field3 instanceof HTMLInputElement) || !(generator instanceof HTMLButtonElement) || accept && !(accept instanceof HTMLButtonElement)) return false;
     const label4 = field3.closest("label");
@@ -41589,8 +41787,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-healing-persistence.js?v=94.272
-  var aspectKey = (w) => {
+  // src/integration/hmk-healing-persistence.js?v=94.272
+  var aspectKey2 = (w) => {
     const x = String(w.aspect).toLowerCase();
     return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
   };
@@ -41619,7 +41817,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const required6 = context2.existing.length > 0;
     const compound = required6 && compoundD10 === null ? null : compoundInjury({ existing: context2.existing, incoming, d10: compoundD10 });
     const prior = compound?.compoundedExisting;
-    const priorEdgeNewG5 = prior?.level === 5 && aspectKey(prior) === "edge" && context2.existing.some((w) => w.id === prior.id && w.level === 4);
+    const priorEdgeNewG5 = prior?.level === 5 && aspectKey2(prior) === "edge" && context2.existing.some((w) => w.id === prior.id && w.level === 4);
     const edge2 = compound?.injury ?? incoming;
     const strengthTarget = priorEdgeNewG5 ? prior : edge2;
     return {
@@ -41632,7 +41830,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.282
+  // src/integration/hmk-confirmed-noncombat-chains-93918.js?v=94.282
   var SELECTOR = 'form[data-cookery-meal=nausea],form[data-medium-turn-kind=attack],form[data-hmk-medium-shade],form[data-hmk-medium-invocation],form[data-hmk-view-cast],form[data-hmk-view-round],form[data-hmk-ambient-energy],form[data-hmk-ivashu-attempt],form[data-hmk-ivashu-arrival],form[data-hmk-ivashu-control],form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-skill-critical-form],form[data-hmk-fishing-catch],form[data-herb-assess],form[data-herb-complete],form[data-weather-blood-start],form[data-skill-cold-shock],form[data-weather-shock-followup],form[data-alchemy-finish],form[data-weather-trauma-course],form[data-weather-blood-complete],form[data-faerie-roll],form[data-hmk-engineering-design],form[data-shipwright-roll],form[data-construction-roll],form[data-fletching-finish="roll"],form[data-brew-start],form[data-brew-wine],form[data-jewelcraft-work],form[data-writing-spread],form[data-script-reading]:not([data-script-reading="done"]),form[data-script-copy="test"],form[data-hmk-scribing-work],form[data-parallel-cold-reroll],form[data-parallel-cold-course],.hmk-weather-care form#hmk-frost-amputation-form';
   var SELECTIONS = {
     mediumTurn: ["phase"],
@@ -42372,7 +42570,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return decorated;
   }
 
-  // ../qa-94314-patch-browser/src/integration/hmk-simple-roll-confirm-93915.js?v=94.314
+  // src/integration/hmk-simple-roll-confirm-93915.js?v=94.314
   var FACES2 = /* @__PURE__ */ new Set([2, 3, 4, 6, 8, 10, 12, 20, 30, 100]);
   var SKIP_FORM = "#hsk-talisman-bestowal,#creation-step-form,#skill-secondary-form,#skill-value-form,#skill-assistance-form,#skill-tiebreak-form,#hsk-special-sr-form,[data-hmk-wild-spoil],[data-hmk-animal-training],[data-hmk-fishing-catch],[data-herb-assess],[data-weather-blood-start],[data-weather-shock-followup],[data-weather-trauma-course],[data-trek-global-weather],[data-trek-global-shift],[data-malnutrition-course],#hmk-time-episode-form,#hmk-g04-mounted-move-start,#hmk-g04-area-commit,[data-skill-physical-impact],[data-climbing-fall-form],[data-alchemy-finish],[data-alchemy-acid-flesh-round],[data-hmk-beast-frost-sequence-573],[data-hmk-beast-contact-566]";
   var EXCLUDE_ANCESTOR = ".journal-book--combat,.hmk-sheet-combat-action,.hmk-guided-attack,.hmk-guided-combat";
@@ -42437,7 +42635,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { decorated, skipped };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-noncombat-roll-queue-93913.js?v=94.256
+  // src/integration/hmk-noncombat-roll-queue-93913.js?v=94.256
   var SPEC = Object.freeze({
     "data-hmk-wild-spoil": ["rolls"],
     "data-hmk-animal-training": ["trainingD10"]
@@ -42607,7 +42805,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-animal-training-interruption-93902.js
+  // src/integration/hmk-animal-training-interruption-93902.js
   var TRAINING_INTERRUPTION_FORMAT93902 = "hmk-animal-training-interruption-93902-v1";
   var err = (s) => {
     throw Error("Animal Training: " + s);
@@ -42698,7 +42896,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-animal-training-work-93914.js
+  // src/integration/hmk-animal-training-work-93914.js
   var ANIMAL_WORK_POLICY93914 = "hmk-animal-training-work-policy-93914-v1";
   var ANIMAL_WORK_FORMAT93914 = "hmk-animal-training-work-93914-v1";
   var ANIMAL_WORK_DAILY_TARGET93914 = 60;
@@ -42880,7 +43078,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-finite-state-93897.js
+  // src/integration/hmk-finite-state-93897.js
   function assertFiniteState93897(value2) {
     const stack = [{ value: value2, path: "$" }], visited = /* @__PURE__ */ new WeakSet();
     while (stack.length) {
@@ -42896,10 +43094,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-travel-riding-93823.js
+  // src/integration/hmk-travel-riding-93823.js
   var TRAVEL_RIDING_FORMAT_93823 = "hmk-travel-ride-position-93823";
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-wilderness-tasks.js
+  // src/integration/hmk-trekking-wilderness-tasks.js
   var test3 = (yes, msg) => {
     if (!yes) throw Error(msg);
   };
@@ -43207,7 +43405,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-travel-detail.js?v=94.160
+  // src/integration/hmk-episode-travel-detail.js?v=94.160
   var requireTrue4 = (v, message) => {
     if (!v) throw Error(message);
   };
@@ -43706,7 +43904,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return out;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mixed-transport-93859.js?v=93.956
+  // src/integration/hmk-mixed-transport-93859.js?v=93.956
   var TRAVEL_OCCUPANCY_FORMAT_93956 = "hmk-travel-occupancy-93956";
   function travelCompanionAssignment93956(value2 = "") {
     if (value2.startsWith("ride:")) return { position: "mounted", personId: value2.slice(5) };
@@ -43771,7 +43969,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-shared-time-window-93767.js
+  // src/integration/hmk-shared-time-window-93767.js
   var SHARED_WINDOW_FORMAT_93767 = "hmk-gm-shared-time-window-v1";
   var requireTrue5 = (condition, message) => {
     if (!condition) throw Error(message);
@@ -43947,7 +44145,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-shared-planner-93771.js
+  // src/integration/hmk-shared-planner-93771.js
   function sharedDailyWindowLimit93771(minute9) {
     if (!Number.isSafeInteger(minute9) || minute9 < 0) throw Error("Neplatn\xE1 minuta kampan\u011B.");
     return 1440 - minute9 % 1440;
@@ -43981,7 +44179,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { scheduled, errors };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-rows-93772.js
+  // src/integration/hmk-episode-rows-93772.js
   function planEpisodeRows93772(window2, rows2 = [], weatherIds = []) {
     const scheduled = [], errors = [], used = {};
     if (!window2) return { scheduled, errors, used };
@@ -44028,7 +44226,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return Math.max(0, window2.minutes - rows2.reduce((n, r) => n + (r.id !== id4 && r.actorId === actorId && Number.isSafeInteger(r.minutes) ? r.minutes : 0), 0));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-fixed-93773.js
+  // src/integration/hmk-episode-fixed-93773.js
   function planFixedEpisode93773(window2, rows2 = [], weatherIds = []) {
     const scheduled = [], errors = [], used = {};
     if (!window2 || !Number.isSafeInteger(window2.minutes) || window2.minutes < 1) return { scheduled, errors: [{ id: "", message: "Neplatn\xFD spole\u010Dn\xFD interval." }], used };
@@ -44110,7 +44308,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return endMinute;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-incident-window-93863.js
+  // src/integration/hmk-incident-window-93863.js
   function incidentMinutes93863({ minutes, atMinute, kind: kind2, incomingDelay = 0 } = {}) {
     if (!Number.isSafeInteger(minutes) || minutes < 1 || minutes > 10080 || !Number.isSafeInteger(atMinute) || atMinute < 1 || atMinute > minutes || !Number.isSafeInteger(incomingDelay) || incomingDelay < 0 || incomingDelay > 1e7)
       throw Error("Accident: zadejte cel\xE9 \u010D\xEDslo minuty nehody v rozsahu 1 a\u017E d\xE9lka p\u016Fvodn\xEDho intervalu.");
@@ -44124,7 +44322,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-interruption-93868.js
+  // src/integration/hmk-episode-interruption-93868.js
   var DEFERRED_EVENT_FORMAT_93868 = "hmk-episode-deferred-event-v93.868";
   var integer21 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   function must5(ok16, message) {
@@ -44202,7 +44400,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { required: count, used: allRolls.slice(0, count), unused: allRolls.slice(count) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-universal-window-interruption-93869.js
+  // src/integration/hmk-universal-window-interruption-93869.js
   var UNIVERSAL_STOP_FORMAT_93869 = "hmk-confirmed-window-activity-stop-v93.869";
   var UNIVERSAL_STOP_REASONS_93869 = Object.freeze({
     "external-injury": "Zran\u011Bn\xED / nehoda mimo automatick\xFD Survival Hazard",
@@ -44293,7 +44491,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return resolved.size;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-shared-serial-receipts-93769.js
+  // src/integration/hmk-shared-serial-receipts-93769.js
   var SERIAL_ACTIVITY_FORMAT_93769 = "hmk-shared-activity-delta-v1";
   var check24 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
@@ -44380,7 +44578,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return copy21;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-antivenin-bridge.js
+  // src/integration/hmk-herbal-antivenin-bridge.js
   var ensure11 = (ok16, msg) => {
     if (!ok16) throw Error("Antivenin: " + msg);
   };
@@ -44435,20 +44633,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-poison-course.js
+  // src/integration/hmk-poison-course.js
   var check25 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
-  var int22 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
+  var int23 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var shock = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
   var isGoodId = (id4) => typeof id4 === "string" && id4.trim().length >= 3 && id4.length <= 120;
-  var fourDice = (arr) => Array.isArray(arr) && arr.length === 4 && arr.every((n) => int22(n, 1, 10));
+  var fourDice = (arr) => Array.isArray(arr) && arr.length === 4 && arr.every((n) => int23(n, 1, 10));
   var SYMPTOMS = ["chills", "coughing", "diarrhoea", "dizziness", "fever", "headache", "lesions/rash", "pain", "swelling", "vomiting"];
   var sym = (d) => SYMPTOMS[d === 10 ? 9 : d - 1];
   function profile2(actor) {
     const a = actor?.hmk?.attributes;
     check25(
-      actor?.id && int22(a?.end, 1, 99) && int22(a?.wil, 1, 99),
+      actor?.id && int23(a?.end, 1, 99) && int23(a?.wil, 1, 99),
       "Poison Course: chyb\xED ov\u011B\u0159en\xE9 Endurance a Will postavy"
     );
     return healingBase2({ endurance: a.end, will: a.wil });
@@ -44456,7 +44654,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function prepare(actor, state, round7) {
     profile2(actor);
     validateCombatState(state);
-    check25(int22(round7, 1, 9999) && round7 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check25(int23(round7, 1, 9999) && round7 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
     return structuredClone(state);
   }
   function noOtherObstacles(s, exceptId = null) {
@@ -44509,20 +44707,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     check25(["digested", "vector", "contact"].includes(transmission), "Poison: potvr\u010Fte skute\u010Dnou cestu p\u0159enosu");
     if (alchemicalSource !== null) {
       check25(
-        !herbalSource && typeof alchemicalSource.useId === "string" && sourceId === "alchemy:" + alchemicalSource.useId && int22(alchemicalSource.as, 1, 13) && initialHR === Math.max(0, Math.min(6, 10 - alchemicalSource.as)) && transmission === "digested" && onsetMinutes === 0 && periodMinutes === 0,
+        !herbalSource && typeof alchemicalSource.useId === "string" && sourceId === "alchemy:" + alchemicalSource.useId && int23(alchemicalSource.as, 1, 13) && initialHR === Math.max(0, Math.min(6, 10 - alchemicalSource.as)) && transmission === "digested" && onsetMinutes === 0 && periodMinutes === 0,
         "Alchemy Poison vy\u017Eaduje dolo\u017Eenou AS a n\xE1stup i Course po jednom kole."
       );
     } else if (herbalSource !== null) {
       check25(
-        herbalSource && typeof herbalSource.applicationId === "string" && herbalSource.applicationId.length >= 3 && int22(herbalSource.potency, 1, 3) && int22(herbalSource.sv, 1, 14) && sourceId === "herb:" + herbalSource.applicationId && transmission === "digested" && initialHR === (herbalSource.potency === 2 ? 3 : 4) && (herbalSource.potency === 3 ? onsetMinutes === 0 && int22(herbalSource.onsetRounds, 1, 14) && herbalSource.onsetRounds === 15 - herbalSource.sv && int22(herbalSource.originRound, 1, 9999) && round7 === herbalSource.originRound + herbalSource.onsetRounds && typeof herbalSource.timelineId === "string" && herbalSource.timelineId.length >= 3 : onsetMinutes === (15 - herbalSource.sv) * (herbalSource.potency === 1 ? 60 : 1)),
+        herbalSource && typeof herbalSource.applicationId === "string" && herbalSource.applicationId.length >= 3 && int23(herbalSource.potency, 1, 3) && int23(herbalSource.sv, 1, 14) && sourceId === "herb:" + herbalSource.applicationId && transmission === "digested" && initialHR === (herbalSource.potency === 2 ? 3 : 4) && (herbalSource.potency === 3 ? onsetMinutes === 0 && int23(herbalSource.onsetRounds, 1, 14) && herbalSource.onsetRounds === 15 - herbalSource.sv && int23(herbalSource.originRound, 1, 9999) && round7 === herbalSource.originRound + herbalSource.onsetRounds && typeof herbalSource.timelineId === "string" && herbalSource.timelineId.length >= 3 : onsetMinutes === (15 - herbalSource.sv) * (herbalSource.potency === 1 ? 60 : 1)),
         "Herbal Poison: skute\u010Dn\xFD HR a n\xE1stup mus\xED p\u0159esn\u011B odpov\xEDdat HMK 75"
       );
-      check25(int22(periodMinutes, 10, 60), "Herbal Poison: GM mus\xED dolo\u017Eit Course period 10\u201360 minut podle HMK 186");
+      check25(int23(periodMinutes, 10, 60), "Herbal Poison: GM mus\xED dolo\u017Eit Course period 10\u201360 minut podle HMK 186");
     } else check25(
-      int22(onsetMinutes, 10, 60) && int22(periodMinutes, 10, 60),
+      int23(onsetMinutes, 10, 60) && int23(periodMinutes, 10, 60),
       "Pro standardn\xED toxin jsou pot\u0159ebn\xE9 GM potvrzen\xE9 \u010Dasy 10\u201360 minut (p.186)"
     );
-    check25(int22(initialHR, alchemicalSource ? 0 : 1, alchemicalSource ? 6 : 5) && fourDice(symptomD10s), "Poison: potvr\u010Fte HR1\u20135 a \u010Dty\u0159i skute\u010Dn\xE9 d10 symptom\u016F (p.183)");
+    check25(int23(initialHR, alchemicalSource ? 0 : 1, alchemicalSource ? 6 : 5) && fourDice(symptomD10s), "Poison: potvr\u010Fte HR1\u20135 a \u010Dty\u0159i skute\u010Dn\xE9 d10 symptom\u016F (p.183)");
     check25(standardLethal === true, "Alternativn\xED Poison v\xFDsledek (paralysis apod.) vy\u017Eaduje jin\xFD dolo\u017Een\xFD pr\u016Fchod GM");
     noOtherObstacles(s);
     const id4 = "poison:" + sourceId.trim();
@@ -44576,51 +44774,51 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, course: structuredClone(t), report: { phase: "onset", ...effects, elapsedMinutes } };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-healing-persistence.js
-  var int23 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
-  var requireRule2 = (ok16, message) => {
+  // src/integration/hmk-healing-persistence.js
+  var int24 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
+  var requireRule3 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
-  var copy5 = (x) => structuredClone(x);
-  var aspectKey2 = (w) => {
+  var copy6 = (x) => structuredClone(x);
+  var aspectKey3 = (w) => {
     const x = String(w.aspect).toLowerCase();
     return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
   };
-  function begin(state, { eventId, round: round7, daySinceInjury }) {
-    const s = copy5(state ?? initialCombatState());
+  function begin2(state, { eventId, round: round7, daySinceInjury }) {
+    const s = copy6(state ?? initialCombatState());
     validateCombatState(s);
-    requireRule2(int23(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
-    requireRule2(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
-    requireRule2(int23(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
-    requireRule2(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
+    requireRule3(int24(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
+    requireRule3(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
+    requireRule3(int24(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
+    requireRule3(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
     return s;
   }
-  function track(s, { eventId, round: round7, type, details }) {
+  function track2(s, { eventId, round: round7, type, details }) {
     s.events.push({ id: eventId, type, round: round7, details });
     s.lastRound = round7;
     validateCombatState(s);
     return s;
   }
-  function wound(s, id4) {
+  function wound2(s, id4) {
     const w = s.wounds.find((x) => x.id === id4);
-    requireRule2(!!w, "R\xE1na neexistuje");
-    requireRule2(w.healed !== true, "R\xE1na u\u017E je vyl\xE9\u010Den\xE1");
+    requireRule3(!!w, "R\xE1na neexistuje");
+    requireRule3(w.healed !== true, "R\xE1na u\u017E je vyl\xE9\u010Den\xE1");
     return w;
   }
-  function verifyWoundDay(s, id4, day2) {
-    const previous = s.events.filter((e) => e.details?.woundId === id4 && int23(e.details?.daySinceInjury, 0, 1e5)).map((e) => e.details.daySinceInjury);
-    requireRule2(
+  function verifyWoundDay2(s, id4, day2) {
+    const previous = s.events.filter((e) => e.details?.woundId === id4 && int24(e.details?.daySinceInjury, 0, 1e5)).map((e) => e.details.daySinceInjury);
+    requireRule3(
       !previous.length || day2 >= Math.max(...previous),
       "\u010Casov\xE1 osa t\xE9to r\xE1ny se vrac\xED do minulosti: " + id4
     );
   }
-  function correctedMountedHealingRate(w, base3) {
+  function correctedMountedHealingRate2(w, base3) {
     const penalty = w.mountedLegTreatmentHRModifier;
     if (penalty === void 0) return { rate: base3, blocked: false };
     if (w.bodyKind === "animal" && w.originDomain === "travel-accident" && ["flg", "hlg", "leg", "wng"].includes(w.location) && [-1, -2, -3].includes(penalty))
       return { rate: base3, blocked: false };
-    requireRule2(
-      w.bodyKind === "horse" && ["flg", "hlg"].includes(w.location) && { M: -1, S: -2, G: -3 }[w.severity] === penalty && int23(base3, 0, 100),
+    requireRule3(
+      w.bodyKind === "horse" && ["flg", "hlg"].includes(w.location) && { M: -1, S: -2, G: -3 }[w.severity] === penalty && int24(base3, 0, 100),
       "Horse leg HR: neov\u011B\u0159en\xFD druh zran\u011Bn\xED nebo postih"
     );
     const rate = Math.max(0, base3 + penalty);
@@ -44635,6 +44833,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     physicianML: physicianML2 = null,
     physicianIndex = null,
     physicianRoll = null,
+    healerId = null,
     dexSecondaryModifier = 0,
     veterinaryModifier = null,
     available: available2 = [],
@@ -44644,29 +44843,38 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     procedureTime = null,
     gmConfirmed = false
   } = {}) {
-    const s = begin(state, { round: round7, eventId, daySinceInjury });
-    const w = wound(s, woundId);
-    verifyWoundDay(s, woundId, daySinceInjury);
+    const s = begin2(state, { round: round7, eventId, daySinceInjury });
+    const w = wound2(s, woundId);
+    verifyWoundDay2(s, woundId, daySinceInjury);
     area2 = area2 || w.location === "area";
     const severeArea = isSevereThermalAreaWound(w);
     const firstGrimDay = severeArea ? grimWoundDueDay(w) : Math.max(1, daySinceInjury + 1);
-    requireRule2(gmConfirmed === true, "GM mus\xED potvrdit podm\xEDnky l\xE9\u010Den\xED");
-    requireRule2(!s.wounds.some((x) => x.bleeding) && !s.extendedShock, "HMK str.180: nejprve mus\xED skon\u010Dit ve\u0161ker\xE9 krv\xE1cen\xED a Extended Shock");
-    requireRule2(!w.healing?.infected, "Nejd\u0159\xEDve je nutn\xE9 vy\u0159e\u0161it aktivn\xED infekci");
-    requireRule2(!w.healing?.treated || !untreated, "Ji\u017E o\u0161et\u0159en\xE1 r\xE1na nem\u016F\u017Ee b\xFDt zp\u011Btn\u011B ozna\u010Dena jako neo\u0161et\u0159en\xE1");
-    const aspect = w.projectileArrowOrBolt === true || w.impaled ? "projectile" : aspectKey2(w);
+    requireRule3(gmConfirmed === true, "GM mus\xED potvrdit podm\xEDnky l\xE9\u010Den\xED");
+    const { bleeding, shock: shock5 } = concurrentTreatmentBlockers(s);
+    requireRule3(!bleeding.length && !shock5, "HMK str.180: nejprve mus\xED skon\u010Dit ve\u0161ker\xE9 krv\xE1cen\xED a Extended Shock");
+    requireRule3(!w.healing?.infected, "Nejd\u0159\xEDve je nutn\xE9 vy\u0159e\u0161it aktivn\xED infekci");
+    requireRule3(!w.healing?.treated || !untreated, "Ji\u017E o\u0161et\u0159en\xE1 r\xE1na nem\u016F\u017Ee b\xFDt zp\u011Btn\u011B ozna\u010Dena jako neo\u0161et\u0159en\xE1");
+    const aspect = w.projectileArrowOrBolt === true || w.impaled ? "projectile" : aspectKey3(w);
     const c = treatmentContract({ aspect, injuryLevel: w.level, broadhead });
     if (!untreated) {
-      requireRule2(Array.isArray(available2), "Mus\xED b\xFDt uvedeno skute\u010Dn\u011B dostupn\xE9 vybaven\xED");
+      requireRule3(Array.isArray(available2), "Mus\xED b\xFDt uvedeno skute\u010Dn\u011B dostupn\xE9 vybaven\xED");
       const equipment = canPerformTreatment({ treatment: c.treatment, injuryLevel: w.level, aspect, available: available2 });
-      requireRule2(equipment.allowed, "Chyb\xED l\xE9\u010Debn\xE9 vybaven\xED: " + equipment.missing.join(", "));
-      requireRule2(int23(physicianIndex, 0, 20) && int23(physicianML2, 0, 200) && int23(physicianRoll, 1, 100), "Chyb\xED Physician Index / ML nebo skute\u010Dn\xFD d100");
-      requireRule2(int23(dexSecondaryModifier, -100, 100), "Neplatn\xFD DEX Secondary Modifier");
+      requireRule3(equipment.allowed, "Chyb\xED l\xE9\u010Debn\xE9 vybaven\xED: " + equipment.missing.join(", "));
+      requireRule3(int24(physicianIndex, 0, 20) && int24(physicianML2, 0, 200) && int24(physicianRoll, 1, 100), "Chyb\xED Physician Index / ML nebo skute\u010Dn\xFD d100");
+      requireRule3(int24(dexSecondaryModifier, -100, 100), "Neplatn\xFD DEX Secondary Modifier");
       const previous = w.healing?.treatments ?? [];
-      requireRule2(!isThermalAreaWound(w) || !previous.length, "Plo\u0161n\xE9 Fire/Frost poran\u011Bn\xED m\xE1 jedin\xFD Treatment Roll (HMK str.179).");
-      requireRule2(previous.length === 0 || physicianIndex > Math.max(...previous.map((x) => x.physicianIndex)), "N\xE1sleduj\xEDc\xED l\xE9\u010Ditel mus\xED m\xEDt vy\u0161\u0161\xED Physician Index");
-      requireRule2(
-        veterinaryModifier === null || ["animal", "horse"].includes(w.bodyKind) && int23(veterinaryModifier, -10, 100),
+      requireRule3(
+        healerId === null || typeof healerId === "string" && healerId.length > 0 && healerId.length <= 200,
+        "Neplatn\xFD doklad toto\u017Enosti l\xE9\u010Ditele"
+      );
+      requireRule3(
+        healerId === null || !previous.some((x) => x.healerId === healerId),
+        "Tent\xFD\u017E l\xE9\u010Ditel u\u017E tuto r\xE1nu o\u0161et\u0159oval (HMK str.180)."
+      );
+      requireRule3(!isThermalAreaWound(w) || !previous.length, "Plo\u0161n\xE9 Fire/Frost poran\u011Bn\xED m\xE1 jedin\xFD Treatment Roll (HMK str.179).");
+      requireRule3(previous.length === 0 || physicianIndex > Math.max(...previous.map((x) => x.physicianIndex)), "N\xE1sleduj\xEDc\xED l\xE9\u010Ditel mus\xED m\xEDt vy\u0161\u0161\xED Physician Index");
+      requireRule3(
+        veterinaryModifier === null || ["animal", "horse"].includes(w.bodyKind) && int24(veterinaryModifier, -10, 100),
         "Veterin\xE1rn\xED modifik\xE1tor vy\u017Eaduje zv\xED\u0159ec\xED r\xE1nu a dolo\u017Een\xFD Animalcraft l\xE9\u010Ditele"
       );
       const eml2 = treatmentRollEMLFromInjury({
@@ -44684,8 +44892,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (result5.result.kind === "edge-injury") throw Error("Amputation Treatment: v\xFDsledn\xE9 nov\xE9 Edge zran\u011Bn\xED vy\u017Eaduje samostatn\xE9 vyhodnocen\xED Injury Sequence a Shock p\u0159ed ulo\u017Een\xEDm");
       const requiredMinutes = treatmentDurationMinutes({ treatment: c.treatment, injuryLevel: w.level });
       if (procedureTime !== null) {
-        requireRule2(
-          int23(procedureTime.startMinute, 0, 1e9) && int23(procedureTime.endMinute, 0, 1e9) && procedureTime.endMinute > procedureTime.startMinute && procedureTime.gmConfirmed === true && (procedureTime.endMinute - procedureTime.startMinute >= requiredMinutes || typeof procedureTime.varianceReason === "string" && procedureTime.varianceReason.trim().length >= 6),
+        requireRule3(
+          int24(procedureTime.startMinute, 0, 1e9) && int24(procedureTime.endMinute, 0, 1e9) && procedureTime.endMinute > procedureTime.startMinute && procedureTime.gmConfirmed === true && (procedureTime.endMinute - procedureTime.startMinute >= requiredMinutes || typeof procedureTime.varianceReason === "string" && procedureTime.varianceReason.trim().length >= 6),
           "\u010Cas z\xE1kroku: dolo\u017Ete skute\u010Dn\xFD po\u010D\xE1tek/konec; krat\u0161\xED dobu ne\u017E orienta\u010Dn\xEDch " + requiredMinutes + " minut mus\xED GM zd\u016Fvodnit"
         );
       }
@@ -44699,6 +44907,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         physicianRoll,
         rawEML: eml2,
         sl,
+        ...healerId ? { healerId } : {},
         ...veterinaryEvidence,
         slName: Object.keys(SL).find((k) => SL[k] === sl),
         result: result5.result,
@@ -44722,8 +44931,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           ...prior,
           treated: true,
           treatments,
-          healingRate: Math.max(1, correctedMountedHealingRate(w, treatment.result.healingRate).rate - (w.aggravationUntreatedReduction ?? 0)),
-          noMundaneHealing: severeArea || correctedMountedHealingRate(w, treatment.result.healingRate).blocked,
+          healingRate: Math.max(1, correctedMountedHealingRate2(w, treatment.result.healingRate).rate - (w.aggravationUntreatedReduction ?? 0)),
+          noMundaneHealing: severeArea || correctedMountedHealingRate2(w, treatment.result.healingRate).blocked,
           infectionPossible: !!treatment.result.infectionPossible,
           permanentEligible: !!treatment.result.permanentImpairmentEligible,
           cauterised: prior.cauterised ?? w.cauterised ?? false,
@@ -44739,7 +44948,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
       }
       if (c.treatment === "ext") w.impaled = false;
-      track(s, { eventId, round: round7, type: "injury-treatment", details: {
+      track2(s, { eventId, round: round7, type: "injury-treatment", details: {
         woundId,
         daySinceInjury,
         physicianIndex,
@@ -44756,10 +44965,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       } });
       return { state: s, healed: w.healed === true, treatment: w.healing };
     }
-    if (aspectKey2(w) === "frost" && w.severity === "G") {
+    if (aspectKey3(w) === "frost" && w.severity === "G") {
       const site = String(w.location).toLowerCase();
       const anatomical = hmkHumanLocationSymbols(site);
-      requireRule2(
+      requireRule3(
         !!anatomical && (w.bodyKind === void 0 || w.bodyKind === "human") && untreated === true && !w.healing?.treated,
         "Frost G bez amputace vy\u017Eaduje skute\u010Dnou neo\u0161et\u0159enou anatomickou r\xE1nu"
       );
@@ -44776,7 +44985,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         healingRate: null,
         blockedReason: amputationDeferred ? "grievous-frost-amputation-deferred" : "grievous-frost-no-treatment"
       };
-      track(s, { eventId, round: round7, type: amputationDeferred ? "frost-amputation-deferred" : "frost-grim-untreatable", details: {
+      track2(s, { eventId, round: round7, type: amputationDeferred ? "frost-amputation-deferred" : "frost-grim-untreatable", details: {
         woundId,
         daySinceInjury,
         location: w.location,
@@ -44784,15 +44993,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       } });
       return { state: s, healed: false, treatment: w.healing };
     }
-    requireRule2(!w.healing?.treated, "Treatment already confirmed");
+    requireRule3(!w.healing?.treated, "Treatment already confirmed");
     const result4 = resolveTreatmentTable({ aspect, injuryLevel: w.level, untreated: true, physicianIndex: 0, broadhead, area: area2 });
     if (result4.result.kind === "edge-injury") throw Error("Neo\u0161et\u0159en\xE1 frost amputace pot\u0159ebuje samostatn\xE9 potvrzen\xED n\xE1sledn\xE9ho Edge zran\u011Bn\xED");
     w.healing = {
       treated: true,
       untreated: true,
       treatments: [],
-      healingRate: Math.max(1, correctedMountedHealingRate(w, result4.result.healingRate).rate - (w.aggravationUntreatedReduction ?? 0)),
-      noMundaneHealing: severeArea || correctedMountedHealingRate(w, result4.result.healingRate).blocked,
+      healingRate: Math.max(1, correctedMountedHealingRate2(w, result4.result.healingRate).rate - (w.aggravationUntreatedReduction ?? 0)),
+      noMundaneHealing: severeArea || correctedMountedHealingRate2(w, result4.result.healingRate).blocked,
       infectionPossible: !!result4.result.infectionPossible,
       permanentEligible: !!result4.result.permanentImpairmentEligible,
       grimWound: result4.grimWound,
@@ -44807,7 +45016,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       w.bleeding = true;
       w.nextAdvanceRound = round7 + 60;
     }
-    track(s, { eventId, round: round7, type: "injury-untreated", details: {
+    track2(s, { eventId, round: round7, type: "injury-untreated", details: {
       woundId,
       daySinceInjury,
       untreatedBleeder,
@@ -44830,12 +45039,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   });
   var amputatableLimbSites = /* @__PURE__ */ new Set(["sh", "ua", "el", "fo", "ha", "th", "kn", "ca", "ft"]);
   function canAmputateFrostWound(w) {
-    if (!w || w.healed || w.severity !== "G" || !int23(w.level, 4, 5) || aspectKey2(w) !== "frost" || w.bodyKind !== void 0 && w.bodyKind !== "human") return false;
+    if (!w || w.healed || w.severity !== "G" || !int24(w.level, 4, 5) || aspectKey3(w) !== "frost" || w.bodyKind !== void 0 && w.bodyKind !== "human") return false;
     const site = String(w.location).toLowerCase();
     return ["fa", "face"].includes(site) || amputatableLimbSites.has(site) && ["left", "right"].includes(w.side);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-trauma-completion.js
+  // src/integration/hmk-weather-trauma-completion.js
   var external2 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var reverse2 = Object.fromEntries(Object.entries(external2).map(([k, v]) => [v, k]));
   var bodyShock2 = (() => {
@@ -44852,7 +45061,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var complexionTN2 = Object.freeze({ "very-light": 10, light: 7, medium: 4, dark: 2, "very-dark": 1 });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-sleep-deprivation.js
+  // src/integration/hmk-sleep-deprivation.js
   var check26 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -45039,18 +45248,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, report };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-timed-courses.js?v=94.287
+  // src/integration/hmk-episode-timed-courses.js?v=94.287
   var field = (name6, label4, max = 100) => ({ name: name6, label: label4, min: 1, max });
   var d100 = [field("roll", "Skute\u010Dn\xFD d100")];
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-timed-medical.js?v=94.287
+  // src/integration/hmk-episode-timed-medical.js?v=94.287
   var incapacitating = /* @__PURE__ */ new Set(["INC", "UNC", "KIA"]);
   function episodeActorCanAct(state) {
     if (!state) return true;
     return !incapacitating.has(state.shock) && !state.coma?.active && !state.asphyxiaComaPending?.active;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-github-cloud-sync.js?v=94.099
+  // src/integration/hmk-github-cloud-sync.js?v=94.099
   var CLOUD_CONFIG_KEY = "hmk-cloud-github-config-v1";
   var CLOUD_PENDING_KEY = "hmk-cloud-github-pending-v1";
   var CLOUD_SESSION_KEY = "hmk-cloud-github-session-v1";
@@ -45629,7 +45838,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }, canWrite, onLocalWrite, chatConnection, connect, flush, refresh, replaceWithCloud, resetSharedCampaign, resetDevelopmentCampaign, disconnect, rememberCurrentDevice, forgetDeviceToken, startup };
   }
 
-  // ../qa-94299-healing-minute/src/rules/weapon-modes.js
+  // src/rules/weapon-modes.js
   function strengthImpactModifier(str4) {
     if (!Number.isInteger(str4) || str4 < 1) throw new RangeError("STR must be a positive integer");
     if (str4 === 1) return -10;
@@ -45676,7 +45885,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     throw new RangeError("Unknown special Strike Mode");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-crossbow-archery-choice.js
+  // src/integration/hmk-crossbow-archery-choice.js
   var requireValue = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -45709,7 +45918,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-library-tabs.js
+  // src/integration/hmk-library-tabs.js
   var LIBRARY_TABS = Object.freeze([
     { id: "melee", name: "Zbran\u011B zbl\xEDzka" },
     { id: "ranged", name: "St\u0159eln\xE9 / vrhac\xED" },
@@ -45763,7 +45972,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, parts };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-library-armour-filters-93799.js
+  // src/integration/hmk-library-armour-filters-93799.js
   var ARMOUR_FILTER_MATERIALS_93799 = Object.freeze([
     ["C", "Cloth"],
     ["L", "Leather"],
@@ -45829,7 +46038,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return items.filter((item6) => armourCatalogMatches93799(item6, material2, location2));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-library-ranged-filters-93805.js
+  // src/integration/hmk-library-ranged-filters-93805.js
   function rangedCategories93805(item6) {
     if (!libraryTabsForItem(item6).includes("ranged")) return [];
     const p = item6?.properties || {};
@@ -45849,7 +46058,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return items.filter((item6) => !libraryTabsForItem(item6).includes("ranged") || rangedCategories93805(item6).includes(kind2));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-creation.js
+  // src/integration/hmk-character-creation.js
   var CHARACTER_STEPS3 = Object.freeze([
     ["Folk", 20],
     ["Age", 21],
@@ -46152,7 +46361,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-covenant-clergy-path.js
+  // src/integration/hmk-covenant-clergy-path.js
   function covenantClergyPath(character2) {
     const rows2 = calculateSheetSkills3(character2).filter((row) => /^Ritual \(.+\)$/.test(row.name) && Object.hasOwn(VERIFIED_COVENANT_DOCTRINES, row.name.slice(8, -1)));
     if (!rows2.length) return { available: false, reason: "Nejsou vyvinuty konkr\xE9tn\xED Ritualy n\u011Bkter\xE9ho z deseti kult\u016F Covenant." };
@@ -46162,7 +46371,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { available: true, religion: faith, ritualSkill: best.name, ml: ml2, circle, role: circle === 3 ? "Kn\u011Bz Covenant (Clergy)" : circle === 2 ? "Bojov\xFD \u0159\xE1d Covenant (Fighting Order)" : circle === 1 ? "Laik Covenant (Laity)" : "Zat\xEDm bez c\xEDrkevn\xEDho stupn\u011B", sourcePage: 343 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-creation.js?v=94.131
+  // src/integration/hmk-character-creation.js?v=94.131
   var CHARACTER_STEPS4 = Object.freeze([
     ["Folk", 20],
     ["Age", 21],
@@ -46591,7 +46800,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ready: ready6, missingSteps, issues, reason: ready6 ? "" : missingSteps.length ? "Pravidlov\xE1 tvorba nem\xE1 potvrzeno v\u0161ech 14 krok\u016F." : issues.length ? "Revize tvorby hl\xE1s\xED nevy\u0159e\u0161en\xE9 n\xE1vaznosti." : "Pravidlov\xE1 tvorba zat\xEDm nen\xED dokon\u010Dena." };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-specialty-access.js?v=94.131
+  // src/integration/hmk-character-specialty-access.js?v=94.131
   var CHARACTER_SPECIALTY_DEFINITIONS = Object.freeze([
     { id: "special-alchemy", label: "Alchemy", title: "Alchemy \xB7 elix\xEDry", page: "HMK 265\u2013274" },
     { id: "special-spellbook", label: "Spellbook", title: "Sh\xE8k-Pv\xE2r \xB7 nau\u010Den\xE1 kouzla", page: "HMK 200\u2013205, 211" },
@@ -46689,7 +46898,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var characterSpecialtyById = (character2, id4) => characterSpecialtyChapters(character2).find((ch) => ch.id === id4) || null;
   var isCharacterSpecialtySection = (id4) => CHARACTER_SPECIALTY_DEFINITIONS.some((ch) => ch.id === id4);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-hazard-access.js
+  // src/integration/hmk-character-hazard-access.js
   function characterHazardAccess(state) {
     const s = state && typeof state === "object" ? state : {};
     const ev = Array.isArray(s.events) ? s.events : [];
@@ -46711,7 +46920,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-ui-navigation-history.js
+  // src/integration/hmk-ui-navigation-history.js
   var uiRouteSignature = (route) => JSON.stringify(route);
   function createNavigationHistory({ limit: limit2 = 120 } = {}) {
     if (!Number.isSafeInteger(limit2) || limit2 < 2) throw Error("Neplatn\xE1 d\xE9lka historie");
@@ -46751,10 +46960,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-targeted-witnesses.js
+  // src/integration/hmk-targeted-witnesses.js
   var TARGET_WITNESSES = Object.freeze({ "Alchemist": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Animal Trainer": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Apothecary": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Astrologer": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Beggar": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Bureaucrat": [{ "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Priestly" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Noble" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1zen Province", "society": "Imperial", "socialClass": "Priestly" }], "Cartographer/Artist": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Chandler (Ceramics)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Drawing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Fletching)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Glassworking)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Hideworking)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Jewelcraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Lockcraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Masonry)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Metalcraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Milling)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Musician)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Textilecraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Weaponcraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chandler (Woodworking)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Charcoaler": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Chieftain (Farmer)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "East \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Noble", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Farming" }], "Chieftain (Fisher)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "East \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Noble", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Fishing" }], "Chieftain (Herder)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "East \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Herding" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "East \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Noble", "subsistence": "Herding" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Noble", "subsistence": "Herding" }], "Chieftain (Hunter)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "East \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Foraging" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Noble", "subsistence": "Foraging" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Foraging" }], "Clothier": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Cook": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Courtesan": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Embalmer": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Farmer": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Fisher": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Forester": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "K\xE1ld\xF4r Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Noble" }], "Gaoler": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Gladiator": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }], "Glassworker": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Harper": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Harper/Skald": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Orb\xE1al Kingdom", "society": "Tributary", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Orb\xE1al Kingdom", "society": "Tributary", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Orb\xE1al Kingdom", "society": "Tributary", "socialClass": "Priestly" }], "Herald": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Herder": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Hideworker": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Hunter": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Huscarl": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Orb\xE1al Kingdom", "society": "Tributary", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Orb\xE1al Kingdom", "society": "Tributary", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Orb\xE1al Kingdom", "society": "Tributary", "socialClass": "Noble" }], "Innkeeper": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Invoker": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Invoker (Tribal: Farming)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Priestly", "subsistence": "Farming" }], "Invoker (Tribal: Fishing)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Priestly", "subsistence": "Fishing" }], "Invoker (Tribal: Foraging)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Foraging" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Priestly", "subsistence": "Foraging" }], "Invoker (Tribal: Herding)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Herding" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Noble", "subsistence": "Herding" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal-Settled", "socialClass": "Priestly", "subsistence": "Herding" }], "Jester": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Jeweller": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Knight Bachelor": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "K\xE1ld\xF4r Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Noble" }], "Labourer, Farm": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Labourer, Semi-skilled": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Labourer, Unskilled": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Legionnaire": [{ "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Military" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Priestly" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Noble" }], "Lexigrapher": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Litigant": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Locksmith": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Longshoreman": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "L\xECa-Kav\xE1ir (Acrobatics)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "L\xECa-Kav\xE1ir (Guile)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Man-at-arms": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }], "Man-at-arms (Archer)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }], "Man-at-arms (Archer, Slings)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }], "Man-at-arms (Cavalry, Melee)": [{ "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Military" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Priestly" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Noble" }], "Man-at-arms (Cavalry, Missile: Archery)": [{ "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Military" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Priestly" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Noble" }], "Man-at-arms (Cavalry, Missile: Slings)": [{ "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Military" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Priestly" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Noble" }], "Man-at-arms (Cavalry, Missile: Throwing)": [{ "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Military" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Priestly" }, { "folk": "Human", "region": "\xC1zery\xE0n", "realm": "\xC1shon Province", "society": "Imperial", "socialClass": "Noble" }], "Man-at-arms (Sapper)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }], "Mason": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Mercantyler": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Mercenary": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }], "Metalsmith": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Miller": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Miner": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Ostler": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Perfumer": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Physician": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Pilot": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Potter": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Hal\xE9a)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Ilv\xEEr: Ceramics)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Ilv\xEEr: Drawing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Ilv\xEEr: Textilecraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Lar\xE1ni)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (M\xF4rgath)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Nav\xE9h)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Pe\xF3ni)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Si\xE9m: Astrology)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (Si\xE9m: Runecraft)": [{ "folk": "K\xFAzhai", "region": "K\xFAzhai (Elder Folk)", "realm": "\xC1zadm\xEAre Kingdom", "society": "K\xFAzhan", "socialClass": "Zerkuz" }, { "folk": "K\xFAzhai", "region": "K\xFAzhai (Elder Folk)", "realm": "\xCArdar Kingdom", "society": "K\xFAzhan", "socialClass": "Zerkuz" }, { "folk": "K\xFAzhai", "region": "K\xFAzhai (Elder Folk)", "realm": "H\xE2rhakeim city", "society": "K\xFAzhan", "socialClass": "Zerkuz" }], "Priest (S\xE1raj\xECn)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (S\xE1v\xE8-K\u2019n\xF4r)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Priest (\xC1grik)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Elder Realms", "society": "Feudal", "socialClass": "Priestly" }], "Prostitute": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Ratter": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Runemaster": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Salter": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Scholar": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Scribe": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Seaman": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Servant, Domestic": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Shaman (Spirit)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Amplification)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Clairvoyance)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Disembodiment)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Elemental Bolt)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Enthral)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Extratemporality)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Healing)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Hex)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Medium)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Natural Attunement)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Negation)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Prescience)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Psychometry)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Sensitivity)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Telekinesis)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Telepathy)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Transference)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Transmutation)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shaman (Talent: Visnomy)": [{ "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Farming" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Fishing" }, { "folk": "Human", "region": "\xC1lt\xF4r", "realm": "West \xC1lti lands", "society": "Tribal", "socialClass": "Priestly", "subsistence": "Foraging" }], "Shipwright": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Animalcraft + Herblore)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Animalcraft + Physician)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Animalcraft + Timbercraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Animalcraft + Tracking)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Herblore + Physician)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Herblore + Timbercraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Herblore + Tracking)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Physician + Timbercraft)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Physician + Tracking)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (F\xFDvria: Timbercraft + Tracking)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (Jm\xF4rvi)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (Ly\xE1hvi)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (Od\xEDvsh\xE8)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (P\xE8le\xE1hn)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Sh\xE8k-Pv\xE2r (S\xE0v\xF4rya)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Slave (Craft: Acrobatics + Awareness)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Acrobatics + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Acrobatics + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Acrobatics + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Acrobatics + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Acrobatics + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Acrobatics + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Acrobatics + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Awareness + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Awareness + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Awareness + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Awareness + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Awareness + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Awareness + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Awareness + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Climbing + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Climbing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Climbing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Climbing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Climbing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Climbing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Dancing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Dancing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Dancing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Dancing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Dancing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Jumping + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Jumping + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Jumping + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Jumping + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Legerdemain + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Legerdemain + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Legerdemain + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Riding + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Riding + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Craft: Stealth + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Awareness)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Acrobatics + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Awareness + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Awareness + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Awareness + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Awareness + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Awareness + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Awareness + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Awareness + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Climbing + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Climbing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Climbing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Climbing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Climbing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Climbing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Dancing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Dancing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Dancing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Dancing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Dancing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Jumping + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Jumping + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Jumping + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Jumping + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Legerdemain + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Legerdemain + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Legerdemain + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Riding + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Riding + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Domestic: Stealth + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Awareness)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Acrobatics + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Awareness + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Awareness + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Awareness + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Awareness + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Awareness + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Awareness + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Awareness + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Climbing + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Climbing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Climbing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Climbing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Climbing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Climbing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Dancing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Dancing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Dancing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Dancing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Dancing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Jumping + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Jumping + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Jumping + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Jumping + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Legerdemain + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Legerdemain + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Legerdemain + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Riding + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Riding + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Farming: Stealth + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Awareness)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Acrobatics + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Awareness + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Awareness + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Awareness + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Awareness + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Awareness + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Awareness + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Awareness + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Climbing + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Climbing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Climbing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Climbing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Climbing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Climbing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Dancing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Dancing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Dancing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Dancing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Dancing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Jumping + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Jumping + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Jumping + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Jumping + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Legerdemain + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Legerdemain + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Legerdemain + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Riding + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Riding + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Fishing: Stealth + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Gladiator)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Awareness)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Acrobatics + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Awareness + Climbing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Awareness + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Awareness + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Awareness + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Awareness + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Awareness + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Awareness + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Climbing + Dancing)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Climbing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Climbing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Climbing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Climbing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Climbing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Dancing + Jumping)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Dancing + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Dancing + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Dancing + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Dancing + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Jumping + Legerdemain)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Jumping + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Jumping + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Jumping + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Legerdemain + Riding)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Legerdemain + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Legerdemain + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Riding + Stealth)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Riding + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Slave (Herding: Stealth + Swimming)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Swordmaster": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Noble" }], "Teamster": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Tenant Officer (Beadle)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Tenant Officer (Herder)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Tenant Officer (Reeve)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Tenant Officer (Woodward)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Unfree" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }], "Tentmaker": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Thatcher": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Thespian (Acrobatics 4, Legerdemain 3)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Thespian (Acrobatics 4, Musician 3)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Thespian (Legerdemain 4, Acrobatics 3)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Thespian (Legerdemain 4, Musician 3)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Thespian (Musician 4, Acrobatics 3)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Thespian (Musician 4, Legerdemain 3)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Timberwright": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Toymaker": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Trapper": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Weaponcrafter (Armourer)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Weaponcrafter (Bowyer)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Woodcrafter": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Priestly" }], "Woodcutter": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Yeoman (Archer)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Yeoman (Foot)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }], "Yeoman (Horse)": [{ "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Free" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Guilded" }, { "folk": "Human", "region": "H\xE2rn", "realm": "Chyb\xEDsa Kingdom", "society": "Feudal", "socialClass": "Military" }] });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-eligibility.js
+  // src/integration/hmk-creation-eligibility.js
   var uniq2 = (a) => [...new Set(a)];
   function parentOccupationSource2(society, socialClass, { classRoll = null, classDie = 100 } = {}) {
     let s = { "City-State": "Imperial", "Viking": "Tributary", "Ch\xE9lemby": "Tributary" }[society] ?? society;
@@ -46839,7 +47048,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ).sort((a, b) => a.localeCompare(b, "en"));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-occupation-target-planner.js?v=94.218
+  // src/integration/hmk-occupation-target-planner.js?v=94.218
   function acceptableName(actual2, request) {
     return actual2 === request || actual2.startsWith(request + " (") || actual2.startsWith(request + ":");
   }
@@ -46954,7 +47163,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     throw Error("Nelze v pl\xE1novac\xEDm limitu z\xEDskat po\u017Eadovan\xFD d\xEDl\u010D\xED hod");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-auto-character-generator.js?v=94.221
+  // src/integration/hmk-auto-character-generator.js?v=94.221
   var AUTO_TRAIT_PROFILES = Object.freeze({
     random: { label: "\u010Cist\u011B n\xE1hodn\xE1 postava", skills: [], jobs: [], traits: [] },
     warrior: { label: "Odv\xE1\u017En\xFD a bojovn\xFD", skills: ["Melee", "Initiative", "Riding", "Archery", "Throwing"], jobs: ["Man-at-arms", "Yeoman", "Mercenary", "Swordmaster", "Huscarl", "Gladiator", "Legionnaire"], traits: ["confident", "energetic", "persistent", "aggressive", "tenacious", "rebellious"] },
@@ -47409,7 +47618,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     c.values.autoGeneration = { mode: mode2, profile: profile6, attempt, diceSource: "software", version: 3 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-appearance-p427.js
+  // src/integration/hmk-appearance-p427.js
   var CHARACTER_BUILD = { "5": [[[56, 82], [53, 70], [42, 61]], [[57, 84], [54, 73], [43, 63]], [[58, 86], [55, 75], [44, 65]], [[59, 88], [56, 77], [45, 67]], [[60, 90], [57, 79], [46, 69]], [[61, 92], [58, 81], [47, 71]]], "6": [[[58, 91], [55, 79], [44, 69]], [[59, 93], [56, 82], [45, 71]], [[60, 95], [57, 84], [46, 73]], [[61, 97], [58, 86], [47, 75]], [[62, 99], [59, 88], [48, 77]], [[63, 101], [60, 90], [49, 79]]], "7": [[[60, 100], [57, 87], [46, 77]], [[61, 102], [58, 89], [47, 78]], [[62, 104], [59, 90], [48, 80]], [[63, 107], [60, 92], [49, 82]], [[64, 109], [61, 94], [50, 84]], [[65, 111], [62, 96], [51, 86]]], "8": [[[62, 111], [59, 97], [48, 85]], [[63, 114], [60, 99], [49, 87]], [[64, 117], [61, 101], [50, 89]], [[65, 120], [62, 104], [51, 91]], [[66, 123], [63, 107], [52, 93]], [[67, 126], [64, 109], [53, 95]]], "9": [[[64, 122], [61, 106], [50, 92]], [[65, 125], [62, 109], [51, 94]], [[66, 128], [63, 112], [52, 96]], [[67, 131], [64, 115], [53, 98]], [[68, 134], [65, 118], [54, 100]], [[69, 137], [66, 121], [55, 103]]], "10": [[[66, 132], [63, 116], [52, 98]], [[67, 135], [64, 119], [53, 100]], [[68, 138], [65, 122], [54, 102]], [[69, 141], [66, 125], [55, 105]], [[70, 144], [67, 128], [56, 108]], [[71, 147], [68, 131], [57, 111]]], "11": [[[67, 138], [64, 122], [53, 103]], [[68, 142], [65, 125], [54, 105]], [[69, 146], [66, 128], [55, 108]], [[70, 150], [67, 131], [56, 111]], [[71, 154], [68, 135], [57, 114]], [[72, 158], [69, 139], [58, 117]]], "12": [[[68, 146], [65, 129], [54, 108]], [[69, 150], [66, 132], [55, 111]], [[70, 154], [67, 135], [56, 114]], [[71, 158], [68, 139], [57, 117]], [[72, 162], [69, 143], [58, 120]], [[73, 166], [70, 147], [59, 123]]], "13": [[[69, 154], [66, 136], [55, 114]], [[70, 158], [67, 139], [56, 117]], [[71, 162], [68, 143], [57, 120]], [[72, 166], [69, 147], [58, 123]], [[73, 170], [70, 151], [59, 126]], [[74, 174], [71, 154], [60, 129]]], "14": [[[70, 162], [67, 143], [56, 120]], [[71, 166], [68, 147], [57, 123]], [[72, 170], [69, 151], [58, 126]], [[73, 174], [70, 155], [59, 129]], [[74, 178], [71, 158], [60, 132]], [[75, 182], [72, 161], [61, 135]]], "15": [[[71, 172], [68, 152], [57, 126]], [[72, 175], [69, 156], [58, 129]], [[73, 179], [70, 160], [59, 132]], [[74, 183], [71, 163], [60, 135]], [[75, 187], [72, 167], [61, 138]], [[76, 191], [73, 171], [62, 141]]], "16": [[[72, 180], [69, 161], [58, 132]], [[73, 184], [70, 165], [59, 135]], [[74, 188], [71, 168], [60, 138]], [[75, 192], [72, 172], [61, 141]], [[76, 196], [73, 176], [62, 144]], [[77, 200], [74, 180], [63, 147]]], "17": [[[73, 190], [70, 171], [59, 139]], [[74, 195], [71, 174], [60, 142]], [[75, 200], [72, 178], [61, 145]], [[76, 205], [73, 182], [62, 148]], [[77, 210], [74, 186], [63, 151]], [[78, 215], [75, 190], [64, 154]]], "18": [[[74, 201], [71, 180], [60, 146]], [[75, 206], [72, 184], [61, 149]], [[76, 211], [73, 188], [62, 152]], [[77, 216], [74, 192], [63, 155]], [[78, 221], [75, 196], [64, 158]], [[79, 226], [76, 200], [65, 161]]] };
   var RANGES = [[1, 15], [16, 35], [36, 55], [56, 75], [76, 90], [91, 100]];
   var inBand = (n, b) => n >= b[0] && n <= b[1];
@@ -47670,7 +47879,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: !issues.length, issues };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-starting-armour-layout.js
+  // src/integration/hmk-starting-armour-layout.js
   var COLUMN_SLOTS = ["base", "underNear", "overNear", "underFar", "overFar"];
   function evaluatedWornOrder(worn) {
     const articles = [];
@@ -47785,7 +47994,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-auto-starting-kit.js
+  // src/integration/hmk-auto-starting-kit.js
   var printedRows = [...EXPEDITION_EQUIPMENT_P120, ...CRAFT_ITEMS_TOOLS_P121];
   var money = (row) => /^\d+d$/.test(row.pricePrinted || "") ? Number(row.pricePrinted.slice(0, -1)) : null;
   var PRINTED_STARTER_GEAR_P120 = Object.freeze(printedRows.filter((row) => money(row) !== null && !["Cloak (Cloth)", "Cloak (Padded)"].includes(row.name)).map((row) => Object.freeze({
@@ -47887,7 +48096,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-generator-lexicon-cs.js
+  // src/integration/hmk-generator-lexicon-cs.js
   var entries = [
     // Trades, social roles, professions: only identifiers from the original HMK tables.
     ["occupation", "Mercenary", "warrior", "najemn(?:\\w*) vojak(?:\\w*)|vojensk(?:\\w*) zold(?:\\w*)"],
@@ -48122,7 +48331,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ["Odv\xE1\u017En\xFD", "postavi se nebezpeci|riskuje pro druhe"]
   ].map(([key7, re]) => Object.freeze({ key: key7, re })));
 
-  // ../qa-94299-healing-minute/src/integration/hmk-generator-traits.js
+  // src/integration/hmk-generator-traits.js
   var groups = {
     "T\u011Blesn\xE1 stavba": ["\u0160t\xEDhl\xFD", "Huben\xFD", "Podsadit\xFD", "Mohutn\xFD", "Svalnat\xFD", "Ob\xE9zn\xED", "Vysok\xFD", "N\xEDzk\xFD", "Drobn\xE9 postavy", "Zavalit\xFD", "Mr\u0161tn\xFD", "Nemotorn\xFD", "Vytrval\xFD", "K\u0159ehk\xFD"],
     "Vzhled": ["Jizva na tv\xE1\u0159i", "Pihovat\xFD", "O\u0161lehan\xFD v\u011Btrem", "Upraven\xFD", "Zanedban\xFD", "V\xFDrazn\xE9 o\u010Di", "Bled\xFD", "Op\xE1len\xFD", "Hust\xE9 vousy", "Dlouh\xE9 vlasy", "Kr\xE1tk\xE9 vlasy", "Neobvykl\xE9 oble\u010Den\xED"],
@@ -48458,7 +48667,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-sheet-legacy-authority.js
+  // src/integration/hmk-sheet-legacy-authority.js
   function isCreationOwned(character2) {
     return !!character2?.hmk?.creation;
   }
@@ -48483,7 +48692,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { manual, collisions, unmapped: manual.filter((x) => !calculated.has(x.name)), needsReview: isCreationOwned(character2) && manual.length > 0 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-sheet-audit.js
+  // src/integration/hmk-character-sheet-audit.js
   function auditCharacterSheet(character2, inventory = []) {
     const issues = [], notes = [], h = character2?.hmk ?? {}, creation = h.creation;
     const attrs = h.attributes ?? {};
@@ -48512,7 +48721,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: issues.length === 0, issues, notes, inventoryCount: owned2.length, creationStatus: creation?.status ?? "legacy", authority: creation ? "creation" : "legacy" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-situational-skill-checks.js?v=94.213
+  // src/integration/hmk-situational-skill-checks.js?v=94.213
   var SLEIGHT_OF_HAND_PAGE = 77;
   var DISCOURSE_DEBATE_PAGE = 68;
   var PERFORMANCE_SKILLS = Object.freeze({ Dancing: 68, Legerdemain: 77, Musician: 81, Singing: 84 });
@@ -48551,7 +48760,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return masteries2.reduce((best, mastery4) => OLFACTORY_SKILLS.includes(mastery4.name) && mastery4.ml > (best?.ml ?? 0) ? mastery4 : best, null);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-test-engine.js?v=94.014
+  // src/integration/hmk-skill-test-engine.js?v=94.014
   var GM_SENSE_NAMES3 = new Set(GM_SENSES2.flatMap(({ skill: skill6, attribute }) => [skill6, attribute]));
   var ATTRIBUTE_LABELS2 = { str: "Strength", end: "Endurance", dex: "Dexterity", agl: "Agility", per: "Perception", cml: "Comeliness", aur: "Aura", wil: "Will", rea: "Reasoning", cre: "Creativity", emp: "Empathy", elo: "Eloquence" };
   var SUCCESS_LEVEL_NAMES3 = Object.freeze(["CF", "F", "S", "CS"]);
@@ -48671,7 +48880,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-fishing-catch-548.js
+  // src/integration/hmk-fishing-catch-548.js
   var required2 = (yes, message) => {
     if (!yes) throw Error(message);
   };
@@ -48792,16 +49001,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-animal-training-548.js
+  // src/integration/hmk-animal-training-548.js
   var requireTrue6 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
-  var int24 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
+  var int25 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   var starCount = (sv) => Math.min(5, Math.max(0, sv - 4));
   function animalTrainingCandidate(proof2) {
     if (proof2?.type !== "secondary-mastery-value-test" || (proof2.skills?.[0] || proof2.skill) !== "Animalcraft") return null;
     const a = proof2.a || proof2.result;
-    if (!a || !int24(a.roll, 1, 100) || !int24(a.sv, -200, 500) || !["CF", "F", "S", "CS"].includes(a.level)) return null;
+    if (!a || !int25(a.roll, 1, 100) || !int25(a.sv, -200, 500) || !["CF", "F", "S", "CS"].includes(a.level)) return null;
     return { actorId: proof2.actorId, roll: a.roll, sv: a.sv, level: a.level, page: 65 };
   }
   function resolveAnimalTraining({
@@ -48825,15 +49034,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const source4 = animalTrainingCandidate(proof2);
     requireTrue6(source4 && typeof originId === "string" && originId.length > 0 && actorId === source4.actorId, "Chyb\xED p\u016Fvodn\xED skute\u010Dn\xFD Animalcraft Success Value test stejn\xE9ho tren\xE9ra");
     requireTrue6(typeof animalName === "string" && animalName.trim().length >= 1 && animalName.length <= 120, "Nutno ur\u010Dit konkr\xE9tn\xED tr\xE9novan\xE9 zv\xED\u0159e");
-    requireTrue6(int24(reasoning, 1, 100) && int24(creativity, 1, 100), "REA a CRE zv\xED\u0159ete musej\xED b\xFDt skute\u010Dn\xE9 atributy");
+    requireTrue6(int25(reasoning, 1, 100) && int25(creativity, 1, 100), "REA a CRE zv\xED\u0159ete musej\xED b\xFDt skute\u010Dn\xE9 atributy");
     requireTrue6(typeof newborn === "boolean" && typeof wasWild === "boolean", "V\u011Bk a divokost zv\xED\u0159ete mus\xED b\xFDt potvrzeny");
     requireTrue6(periodConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD dokon\u010Den\xFD v\xFDcvik (6 m\u011Bs\xEDc\u016F; asi hodina denn\u011B)");
     requireTrue6(baseSVNotPreAdjusted === true, "GM mus\xED potvrdit, \u017Ee v\u011Bk/divokost je\u0161t\u011B nejsou v ulo\u017Een\xE9m SV zahrnuty");
-    requireTrue6(int24(previousBestStars, 0, 5), "Nedolo\u017Een\xFD p\u0159edchoz\xED nejlep\u0161\xED hv\u011Bzdn\xFD v\xFDsledek");
+    requireTrue6(int25(previousBestStars, 0, 5), "Nedolo\u017Een\xFD p\u0159edchoz\xED nejlep\u0161\xED hv\u011Bzdn\xFD v\xFDsledek");
     const creativityCap = Math.ceil(creativity / 2);
-    requireTrue6(speciesCap === null || int24(speciesCap, 0, creativityCap), "Limit druhu se mus\xED op\xEDrat o ov\u011B\u0159en\xFD katalog St\xE1je a nesm\xED p\u0159esahovat CRE limit");
+    requireTrue6(speciesCap === null || int25(speciesCap, 0, creativityCap), "Limit druhu se mus\xED op\xEDrat o ov\u011B\u0159en\xFD katalog St\xE1je a nesm\xED p\u0159esahovat CRE limit");
     const masteryBoostCap = speciesCap === null ? creativityCap : speciesCap;
-    requireTrue6(int24(previousMasteryBoosts, 0, masteryBoostCap), "P\u0159edchoz\xED z\xEDskan\xE9 mastery boosty p\u0159ekra\u010Duj\xED CRE limit");
+    requireTrue6(int25(previousMasteryBoosts, 0, masteryBoostCap), "P\u0159edchoz\xED z\xEDskan\xE9 mastery boosty p\u0159ekra\u010Duj\xED CRE limit");
     const adjustedSV = source4.sv - (newborn ? 0 : 1) - (wasWild ? 1 : 0);
     const stars2 = starCount(adjustedSV);
     const isRetraining = previousBestStars > 0;
@@ -48847,9 +49056,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       Array.isArray(trainingD10) && trainingD10.length === rollsRequired,
       `HMK 65 vy\u017Eaduje pr\xE1v\u011B ${rollsRequired} fyzick\xFDch d10 Training Rolls`
     );
-    requireTrue6(trainingD10.every((x) => int24(x, 1, 10)), "Training Roll mus\xED b\xFDt cel\xE9 skute\u010Dn\xE9 d10 (1\u201310)");
+    requireTrue6(trainingD10.every((x) => int25(x, 1, 10)), "Training Roll mus\xED b\xFDt cel\xE9 skute\u010Dn\xE9 d10 (1\u201310)");
     requireTrue6(
-      source4.level === "CF" ? int24(criticalD3, 1, 3) : criticalD3 === null,
+      source4.level === "CF" ? int25(criticalD3, 1, 3) : criticalD3 === null,
       "Jen Critical Failure p\u0159id\xE1v\xE1 skute\u010Dn\xFD d3 m\u011Bs\xEDc\u016F; bez CF se d3 neh\xE1z\xED"
     );
     const trainingSuccesses = trainingD10.filter((d) => d <= reasoning).length;
@@ -48900,7 +49109,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-creation.js?v=93.979
+  // src/integration/hmk-character-creation.js?v=93.979
   var CHARACTER_STEPS5 = Object.freeze([
     ["Folk", 20],
     ["Age", 21],
@@ -49082,13 +49291,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...base3, name: name6, specialization: x.name, sourcePage: x.type === "Ritual" ? 47 : 48 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-fatigue.js
+  // src/integration/melee-fatigue.js
   function fatigueEMLModifier(fatigue2) {
     if (!Number.isSafeInteger(fatigue2) || fatigue2 < 0 || fatigue2 > 1e3 || fatigue2 % 5 !== 0) return { ok: false, reason: "invalid-fatigue-multiple-of-five" };
     return { ok: true, label: "Fatigue (HMK p.176)", value: -fatigue2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-context.js?v=93.979
+  // src/integration/hmk-skill-context.js?v=93.979
   var I = (value2, min2, max, label4) => {
     const n = Number(value2);
     if (value2 === null || value2 === void 0 || typeof value2 === "string" && value2.trim() === "" || !Number.isSafeInteger(n) || n < min2 || n > max) throw Error(label4 + ": vy\u017Eaduje dolo\u017Een\xE9 cel\xE9 \u010D\xEDslo " + min2 + " a\u017E " + max);
@@ -49184,7 +49393,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { kind: "hmk-skill-conditions-v1", skill: name6, applicability: preview.applicability, fatigue: fatigue2, enc, mounted, modifier: fatigue2.modifier + enc.modifier, sourcePages: [112, 122, 176], readOnly: true };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-trauma.js?v=93.979
+  // src/integration/hmk-skill-trauma.js?v=93.979
   var hasLiveInjury = (wounds) => Array.isArray(wounds) && wounds.some((w) => !w.healed || (Number(w.healing?.permanentImpairment) || 0) > 0);
   var IMPAIRED_NAME = Object.freeze({ Acrobatics: "acrobatics", Agility: "agility", Archery: "archery", Awareness: "awareness", Climbing: "climbing", Dancing: "dancing", Dexterity: "dexterity", Dodge: "dodge", Jumping: "jumping", Legerdemain: "legerdemain", Melee: "melee", Riding: "riding", Slings: "slings", Stealth: "stealth", Strength: "strength", Swimming: "swimming", Throwing: "throwing" });
   var DERIVED_PER = /* @__PURE__ */ new Set(["Sight", "Sound", "Odour"]);
@@ -49350,7 +49559,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/combatant-load.js?v=94.010
+  // src/integration/combatant-load.js?v=94.010
   var ZONES2 = ["head", "arms", "torso", "legs"];
   var SUITS2 = new Map(PRINTED_ARMOUR_SUITS_P113_116.map((s) => [s.name, s]));
   var ARMOUR2 = new Map(PRINTED_ARMOUR_ARTICLES_P118.map((a) => [a.id, a]));
@@ -49610,7 +49819,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return result4;
   }
 
-  // ../qa-94299-healing-minute/src/integration/live-combat-armour.js?v=94.010
+  // src/integration/live-combat-armour.js?v=94.010
   var catalogue3 = new Map(PRINTED_ARMOUR_ARTICLES_P118.map((a) => [a.id, a]));
   var aspects4 = /* @__PURE__ */ new Set(["b", "e", "p", "f"]);
   var materialCodes3 = { C: "cloth", L: "leather", D: "padded", Q: "quilted", G: "gambeson", K: "kurbul", S: "scale", M: "mail", P: "plate" };
@@ -49673,7 +49882,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ready: true, article: source4 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-auto-context.js?v=94.290
+  // src/integration/hmk-skill-auto-context.js?v=94.290
   function partialSkillArmourLoad(actor, inventory) {
     const checked2 = resolveCombatantLoad2({ character: actor, inventory, mounted: false });
     if (checked2.encReady && Number.isSafeInteger(checked2.modifiedENC))
@@ -49907,7 +50116,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-load-evidence.js
+  // src/integration/hmk-skill-load-evidence.js
   var signed = (n) => n >= 0 ? "+" + n : String(n);
   var number3 = (n) => Number.isSafeInteger(n) ? String(n) : null;
   function span(lo, hi) {
@@ -49959,7 +50168,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return '<div class="hsk-load-evidence" role="note"><b>Kontrola ENC / Bulk \xB7 HMK str. 112, 117, 122</b>' + lines.map((x) => "<p>" + E3(x) + "</p>").join("") + (ctx?.armourIsProvisional ? "<p><strong>* V\xFDsledek je p\u0159edb\u011B\u017En\xFD.</strong> Neov\u011B\u0159en\xE9 postihy nelze pokl\xE1dat za potvrzen\xE9 nuly.</p>" : "") + "</div>";
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-secondary-routines.js
+  // src/integration/hmk-skill-secondary-routines.js
   var HMK_SECONDARY_ROLL_ROUTINES = Object.freeze([
     { id: "alchemy-elixir", mode: "value", primary: "Alchemy", name: "P\u0159\xEDprava / vynal\xE9z\xE1n\xED elix\xEDru", modifiers: ["Herblore", "Mineralogy"], rollSkill: "Mathematics", page: 268, svBonus: 1, bonusRequiresPrimarySuccess: true, effect: "P\u0159i prim\xE1rn\xEDm S/CS a \xFAsp\u011B\u0161n\xE9m Mathematics SR p\u0159idej +1 SV. P\u0159i F/CF se bonus nep\u0159id\xE1." },
     { id: "climbing-difficult", mode: "value", primary: "Climbing", name: "N\xE1ro\u010Dn\xE9 lezen\xED", modifiers: [], rollSkill: "Endurance", page: 67, effect: "\xDAsp\u011B\u0161n\xFD Endurance SR sni\u017Euje p\u0159\xEDr\u016Fstek \xFAnavy o 5; prim\xE1rn\xED v\xFDsledek Climbing t\xEDm nen\xED zru\u0161en." },
@@ -49996,7 +50205,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-special-outcome-commit.js?v=94.200
+  // src/integration/hmk-special-outcome-commit.js?v=94.200
   var W2 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var YEAR2 = 360 * DAY_MINUTES;
   var MONTH2 = 30 * DAY_MINUTES;
@@ -50041,7 +50250,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return b && b.subjects.includes(skill6) ? b.bonus : 0;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-imbibing.js
+  // src/integration/hmk-alchemy-imbibing.js
   var relevant4 = (j, c) => j.calendarCampaignId === c;
   var newElixirNames2 = ["Mindsalve", "Fireshield", "Poison", "Quiescence", "Iceshield", "Warmth", "Soulcloak", "Exsiccation", "Shadowbreath", "Airtap"];
   var fullImbibingNames2 = ["Darkvision", "Erudition", "Physic", "Footpad", "Egosight", "Healing", "Verity", ...newElixirNames2];
@@ -50058,13 +50267,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return journal.filter((j) => relevant4(j, campaignId3) && j.calendarAlchemyImbibing?.targetId === targetId && j.calendarAlchemyImbibing?.elixirName === "Footpad" && j.campaignMinute <= minute9).map((j) => ({ useId: j.id, ...j.calendarAlchemyImbibing, state: alchemyElixirStrength2(journal, campaignId3, j.calendarAlchemyImbibing.finishId, minute9) })).filter((x) => x.state.currentAS > 0 && x.state.activeTemporary && x.state.imbibingId === x.useId);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-darkvision-healing.js
+  // src/integration/hmk-alchemy-darkvision-healing.js
   var DARKVISION_HEAL_FORMAT = "hmk-darkvision-ill-healing-v1";
   var DAY7 = 1440;
   var req2 = (v, msg) => {
     if (!v) throw Error(msg);
   };
-  var int25 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
+  var int26 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var originOK4 = (x) => ["manual", "cryptographic-software-die"].includes(x);
   var useRow = (journal, campaignId3, useId) => {
     let use = journal.find((j) => j.id === useId && j.calendarCampaignId === campaignId3 && j.calendarAlchemyImbibing);
@@ -50089,7 +50298,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return use;
   };
   function darkvisionHealingState(journal = [], campaignId3, useId, minute9 = 1e9) {
-    req2(int25(minute9, 0, 1e9), "Darkvision Healing: neplatn\xE1 minuta");
+    req2(int26(minute9, 0, 1e9), "Darkvision Healing: neplatn\xE1 minuta");
     const use = useRow(journal, campaignId3, useId), p = use.calendarAlchemyImbibing;
     const rows2 = journal.filter((j) => j.calendarCampaignId === campaignId3 && j.campaignMinute <= minute9);
     const starts = rows2.filter((j) => j.calendarAlchemyDarkvisionHealingStart?.useId === useId);
@@ -50141,9 +50350,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       state.pendingStart && minute9 === state.onsetMinute && targetId === state.targetId,
       "Darkvision Healing: zah\xE1jen\xED l\xE9\u010Debn\xE9 periody mus\xED b\xFDt dolo\u017Eeno p\u0159i CF Imbibing ve stejn\xE9 kampani a minut\u011B"
     );
-    req2(int25(hpD6, 1, 6) && originOK4(origin3) && gmConfirmed === true, "Darkvision Healing: povinn\xFD d6 HP, p\u016Fvod hodu a potvrzen\xED GM");
+    req2(int26(hpD6, 1, 6) && originOK4(origin3) && gmConfirmed === true, "Darkvision Healing: povinn\xFD d6 HP, p\u016Fvod hodu a potvrzen\xED GM");
     const dueMinute = minute9 + hpD6 * DAY7;
-    req2(int25(dueMinute, 0, 1e9), "Darkvision Healing: term\xEDn mimo kalend\xE1\u0159");
+    req2(int26(dueMinute, 0, 1e9), "Darkvision Healing: term\xEDn mimo kalend\xE1\u0159");
     return {
       format: DARKVISION_HEAL_FORMAT,
       campaignId: campaignId3,
@@ -50166,7 +50375,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Darkvision Healing: Healing Roll je mo\u017En\xFD pouze p\u0159esn\u011B v povinn\xE9m term\xEDnu"
     );
     req2(
-      int25(endurance, 1, 99) && int25(will, 1, 99) && int25(d1002, 1, 100) && originOK4(origin3) && gmConfirmed === true,
+      int26(endurance, 1, 99) && int26(will, 1, 99) && int26(d1002, 1, 100) && originOK4(origin3) && gmConfirmed === true,
       "Darkvision Healing: chyb\xED skute\u010Dn\xE9 END, WIL, d100, p\u016Fvod hodu nebo potvrzen\xED GM"
     );
     const hb = healingBase2({ endurance, will }), rawEML = hb * state.healingRate;
@@ -50200,7 +50409,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return journal.filter((j) => j.calendarCampaignId === campaignId3 && (j.calendarAlchemyImbibing?.illEffect?.kind === "vision-light-penalty" && j.calendarAlchemyImbibing.finalAS > 0 || j.calendarAlchemyDarkvisionProfusionIll?.illEffect?.kind === "vision-light-penalty")).map((j) => darkvisionHealingState(journal, campaignId3, j.id, minute9)).filter((s) => !s.recovered);
   }
   function requireDarkvisionHealingGMTimeMayAdvance({ journal = [], campaignId: campaignId3, beforeMinute, afterMinute } = {}) {
-    req2(int25(beforeMinute, 0, 1e9) && int25(afterMinute, beforeMinute, 1e9), "Darkvision Healing: neplatn\xFD posun GM");
+    req2(int26(beforeMinute, 0, 1e9) && int26(afterMinute, beforeMinute, 1e9), "Darkvision Healing: neplatn\xFD posun GM");
     for (const s of pendingDarkvisionHealing(journal, campaignId3, afterMinute)) {
       if (s.pendingStart && s.onsetMinute < afterMinute) throw Error("Darkvision Healing: nejprve dolo\u017Ete d6 Healing Period po CF Imbibing (" + s.useId + ").");
       if (s.nextDueMinute !== null && s.nextDueMinute < afterMinute)
@@ -50259,7 +50468,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-darkvision-skill.js
+  // src/integration/hmk-alchemy-darkvision-skill.js
   var requireTrue7 = (v, message) => {
     if (!v) throw Error(message);
   };
@@ -50337,7 +50546,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-workbench-ui.js?v=94.290
+  // src/integration/hmk-skill-workbench-ui.js?v=94.290
   var E = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var stars = (n) => n > 0 ? "\u2605".repeat(Math.min(10, n)) : "\u2014";
   function masteries(character2, name6, selected2 = "") {
@@ -50894,7 +51103,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  <p class="tiny muted">CF kon\u010D\xEDc\xED nulou = CF0, p\u011Btkou = CF5. Fumble / Stumble nastane jen tam, kde to konkr\xE9tn\xED pravidlo vy\u017Eaduje (zejm\xE9na Combat). Samotn\xE9 CF0/CF5 mimo takovou \u010Dinnost nen\xED automatick\xFDm p\xE1dem.</p></section>`;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-narrative.js
+  // src/integration/hmk-skill-narrative.js
   var INTENTS = Object.freeze({
     "Charm": "pokou\u0161\xED se z\xEDskat p\u0159\xEDze\u0148 \u010Di sympatie",
     "Command": "sna\u017E\xED se prosadit svou v\u016Fli a z\xEDskat poslu\u0161nost",
@@ -51160,7 +51369,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return "Proto\u017Ee \u010Dinnost vy\u017Eaduje v\xEDt\u011Bze, rem\xEDzu " + attackerName + " a " + defenderName + " v dovednosti " + primary + " rozhodl " + reason + ". " + winnerName + " z\xEDsk\xE1v\xE1 t\u011Bsn\xE9 v\xEDt\u011Bzstv\xED 1 \u2605. Tento rozst\u0159el nep\u0159id\xE1v\xE1 \u017E\xE1dn\xFD dal\u0161\xED n\xE1sledek.";
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-opposed-history-555.js
+  // src/integration/hmk-opposed-history-555.js
   var isSharedOpposedReceipt = (row) => !!row?.skillTestProof && ["opposed-success-test", "opposed-tiebreak"].includes(row.skillTestProof.type) && typeof row.skillTestProof.actorId === "string" && !!row.skillTestProof.actorId && typeof row.skillTestProof.opponentId === "string" && !!row.skillTestProof.opponentId;
   function historyParticipantIds(row) {
     const ids4 = isSharedOpposedReceipt(row) ? [row.skillTestProof.actorId, row.skillTestProof.opponentId] : [row?.characterId];
@@ -51186,7 +51395,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return title2 + " (" + (p.actorId !== p.opponentId && first === second ? first + " [aktivn\xED]" : first) + " proti " + (p.actorId !== p.opponentId && first === second ? second + " [oponent]" : second) + ")";
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-result-evidence-529.js
+  // src/integration/hmk-skill-result-evidence-529.js
   var isCompletedSkillTest = (row) => Boolean(row?.skillTestProof && ["secondary-mastery-test", "secondary-mastery-value-test", "success-value-test", "success-value-specific", "special-secondary-roll", "assistance-success-test", "opposed-success-test", "opposed-tiebreak", "success-test", "critical-followup", "climbing-falling", "skill-physical-consequence", "balance-nerves-will"].includes(row.skillTestProof.type));
   var signed2 = (value2) => Number.isFinite(value2) ? String(value2) : "\u2014";
   var emlDieComparison = (eml2, roll3) => Number.isInteger(eml2) && Number.isInteger(roll3) ? `d100 (${roll3}) ${roll3 <= eml2 ? roll3 === eml2 ? "=" : "<" : ">"} EML ${eml2}` : null;
@@ -51271,7 +51480,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return `<section class="hsk-saved-proof" data-hmk-skill-proof="${esc4(row.id || "")}"><div class="hsk-saved-proof__summary"><strong>${esc4(historyDisplayTitle(row, options.nameById))}</strong><span>${esc4(badges.join(" \xB7 "))}</span></div>${proofLayout(esc4, { narration, calculation: fallback2 }, "Pravidlov\xE9 doklady \xB7 v\xFDpo\u010Det a hody")}</section>`;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-novel-93961.js?v=94.043
+  // src/integration/hmk-chronicle-novel-93961.js?v=94.043
   var terrainGroups = {
     "needleleaf-forest": "needles",
     "coniferous-forest": "needles",
@@ -51461,7 +51670,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ].filter((_, i) => i !== 1 || metres >= 5));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-literary-93892.js?v=93.961
+  // src/integration/hmk-chronicle-literary-93892.js?v=93.961
   var str2 = (value2) => String(value2 ?? "").trim();
   var hash = (value2) => {
     let h = 2166136261;
@@ -51784,7 +51993,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { pre: before, post: after };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-travel-detail.js?v=94.137
+  // src/integration/hmk-episode-travel-detail.js?v=94.137
   var EPISODE_DISTANCE_FT2 = Object.freeze({
     "alpine-vegetation": 200,
     "cropland-grassland": 250,
@@ -51810,7 +52019,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     NW: "severoz\xE1pad"
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-travel-93951.js?v=93.964
+  // src/integration/hmk-chronicle-travel-93951.js?v=93.964
   var unique3 = (values3) => [...new Set(values3.filter(Boolean))];
   var number4 = new Intl.NumberFormat("cs", { maximumFractionDigits: 2 });
   function chronicleTravelParty(p, name6) {
@@ -51910,7 +52119,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return lead + object + " jm\xE9nem " + animal.name;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-personal-logbook-93882.js?v=94.043
+  // src/integration/hmk-personal-logbook-93882.js?v=94.043
   var txt = (value2) => String(value2 ?? "").trim();
   var numeric = (value2) => Number.isFinite(value2) ? value2 : null;
   var personalTestLevel = Object.freeze({ CS: "kritick\xFD \xFAsp\u011Bch", S: "\xFAsp\u011Bch", F: "ne\xFAsp\u011Bch", CF: "kritick\xFD ne\xFAsp\u011Bch" });
@@ -52578,7 +52787,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return beats;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-travel-93951.js?v=94.137
+  // src/integration/hmk-chronicle-travel-93951.js?v=94.137
   var list2 = (values3) => new Intl.ListFormat("cs").format(values3);
   var unique4 = (values3) => [...new Set(values3.filter(Boolean))];
   var number5 = new Intl.NumberFormat("cs", { maximumFractionDigits: 2 });
@@ -53283,7 +53492,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return sections2;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-presentation-93889.js?v=93.962
+  // src/integration/hmk-chronicle-presentation-93889.js?v=93.962
   var CHRONICLE_PRESENTATION_FORMAT_93889 = "hmk-chronicle-presentation-v1";
   var ACTIONS3 = /* @__PURE__ */ new Set(["edit", "hide", "restore", "edit-campaign-episode", "edit-campaign-event"]);
   var maxText = 1800;
@@ -53405,7 +53614,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return appendChronicleRevision(database, { id: id4, campaignId: campaignId3, createdAt, action: "edit-campaign-episode", episodeId, paragraphs, layout, ...shared2 ? { shared: true } : {} });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-logbook-skill-stats.js?v=94.197
+  // src/integration/hmk-logbook-skill-stats.js?v=94.197
   var SKILL_CHECK_LEVELS = ["S", "CS", "F", "CF"];
   var VALUE_TESTS = /* @__PURE__ */ new Set(["success-value-test", "success-value-specific", "secondary-mastery-value-test", "skill-value-result"]);
   var SUCCESS_TESTS = /* @__PURE__ */ new Set(["success-test", "secondary-mastery-test", "opposed-success-test", "assistance-success-test"]);
@@ -53539,7 +53748,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return [...bySkill.values()].sort((a, b) => a.name.localeCompare(b.name, "cs"));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-jumping-distance.js?v=94.207
+  // src/integration/hmk-jumping-distance.js?v=94.207
   function jumpingDistance({ sv, mode: mode2, fullMove, turnMove, runUp = 0, otherMove = 0, heightIn = null }) {
     if (!Number.isSafeInteger(sv) || !["horizontal", "vertical"].includes(mode2))
       throw Error("Chyb\xED p\u016Fvodn\xED Jumping SV nebo zp\u016Fsob skoku.");
@@ -53568,7 +53777,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-balance-547.js?v=94.210
+  // src/integration/hmk-skill-balance-547.js?v=94.210
   var fail18 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -53588,7 +53797,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-fishing-time-93910.js?v=93.910
+  // src/integration/hmk-fishing-time-93910.js?v=93.910
   var FISH_START_V2 = "hmk-fishing-start-93910-v2";
   var FISH_WORK_V2 = "hmk-fishing-work-93910-v2";
   var FISH_CANCEL_V2 = "hmk-fishing-cancel-93910-v2";
@@ -53787,7 +53996,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trapping-93908.js?v=93.909
+  // src/integration/hmk-trapping-93908.js?v=93.909
   var check28 = (ok16, msg) => {
     if (!ok16) throw Error("Trapping: " + msg);
   };
@@ -54031,7 +54240,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-wild-catch-93908.js?v=93.914
+  // src/integration/hmk-wild-catch-93908.js?v=93.914
   var check29 = (ok16, msg) => {
     if (!ok16) throw Error("\xDAlovek: " + msg);
   };
@@ -54205,7 +54414,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-wild-freshness-93912.js?v=93.914
+  // src/integration/hmk-wild-freshness-93912.js?v=93.914
   var WILD_FRESH_CARRY_939122 = "hmk-wild-catch-carry-93912-v2";
   var SPOIL_93912 = "hmk-wild-catch-spoil-93912-v1";
   var SALT_START_93912 = "hmk-wild-catch-salt-start-93912-v1";
@@ -54416,7 +54625,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-engineering-design-548.js?v=94.046
+  // src/integration/hmk-engineering-design-548.js?v=94.046
   var ensure12 = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -54530,7 +54739,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-timed-work-591.js?v=94.044
+  // src/integration/hmk-skill-timed-work-591.js?v=94.044
   var assert11 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -54820,11 +55029,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js?v=93.982
+  // src/integration/hmk-medical-origin.js?v=93.982
   var MEDICAL_ORIGIN8 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var woundTravelOrigins8 = /* @__PURE__ */ new Set([MEDICAL_ORIGIN8.TRAVEL, MEDICAL_ORIGIN8.WEATHER, MEDICAL_ORIGIN8.FALL]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-climbing-fall-sequence.js?v=94.275
+  // src/integration/hmk-climbing-fall-sequence.js?v=94.275
   var must7 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -55115,11 +55324,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-fall-injury-join.js?v=94.270
+  // src/integration/hmk-mounted-fall-injury-join.js?v=94.270
   var required3 = (v, m) => {
     if (!v) throw Error(m);
   };
-  var int26 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
+  var int27 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   var name2 = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   var states3 = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
   var from2 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
@@ -55134,11 +55343,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   };
   var skill2 = (c, n) => {
     const xs = c?.hmk?.skills?.filter((x) => String(x.name || "").trim().toLowerCase() === n);
-    required3(xs?.length === 1 && int26(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
+    required3(xs?.length === 1 && int27(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
     return xs[0].ml;
   };
   function humanLocation2(z, l) {
-    required3(int26(z, 1, 10) && int26(l, 1, 10), "P\xE1d \u010Dlov\u011Bka vy\u017Eaduje d10 ZD a d10 LD");
+    required3(int27(z, 1, 10) && int27(l, 1, 10), "P\xE1d \u010Dlov\u011Bka vy\u017Eaduje d10 ZD a d10 LD");
     const zone = HUMAN_ZONE2(z), hit = HUMAN_ROWS2[zone].find((r) => l >= r[1] && l <= r[2]);
     required3(hit, "Neplatn\xE1 lidsk\xE1 lokalizace p\xE1du");
     return { location: hit[0], locationShock: hit[3], side: zone === "arms" || zone === "legs" ? z % 2 ? "left" : "right" : null };
@@ -55166,21 +55375,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     fateShockProof = null
   } = {}) {
     validateCombatState3(state);
-    required3(int26(strikeImpact, -100, 999) && int26(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
+    required3(int27(strikeImpact, -100, 999) && int27(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
     const symbols = ["horse", "animal"].includes(bodyKind) ? hmkAnimalLocationSymbols2(location2) : hmkHumanLocationSymbols2(location2);
-    required3(symbols && int26(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
+    required3(symbols && int27(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
     const effectiveImpact2 = strikeImpact - AV;
     const base3 = injuryFromEffectiveImpact2({ effectiveImpact: effectiveImpact2, aspect, rigidArmour: false });
     const old = state.wounds.filter((w) => !w.healed && w.location === location2 && (!limb3.has(location2) && !["sh", "ua", "el", "fo", "ha"].includes(location2) || w.side === side) && compoundCompatible2(w, { location: location2, aspect, area: false }));
     const newInjury = base3.injury ? { ...base3.injury, id: `wound:${eventId}`, location: location2, aspect, area: false } : null;
     let comp = null;
     if (newInjury && old.length) {
-      required3(int26(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
+      required3(int27(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
       comp = compoundInjury2({ existing: old, incoming: newInjury, d10: compoundD10 });
     } else required3(compoundD10 === null, "Nepot\u0159ebn\xFD Compound d10 nen\xED povolen");
     const injuryShock = comp?.injuryShock ?? base3.injuryShock;
     const requiresShock = effectiveImpact2 > 0;
-    if (requiresShock) required3(int26(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
+    if (requiresShock) required3(int27(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
     else required3(shockRoll === null, "Shock d100 bez \xFA\u010Dinn\xE9ho Impact nen\xED povolen");
     if (!requiresShock) return {
       state: cpy2(state),
@@ -55298,7 +55507,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-animal-accident-anatomy-93862.js
+  // src/integration/hmk-animal-accident-anatomy-93862.js
   var isD = (n, max) => Number.isSafeInteger(n) && n >= 1 && n <= max;
   var need10 = (v, t) => {
     if (!v) throw Error(t);
@@ -55365,11 +55574,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-fall-injury-join.js?v=94.118
+  // src/integration/hmk-mounted-fall-injury-join.js?v=94.118
   var required4 = (v, m) => {
     if (!v) throw Error(m);
   };
-  var int27 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
+  var int28 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   var name3 = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   var states4 = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
   var from3 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
@@ -55377,7 +55586,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var limb4 = /* @__PURE__ */ new Set(["th", "kn", "ca", "ft", "flg", "hlg", "wng", "leg", "ear"]);
   var skill3 = (c, n) => {
     const xs = c?.hmk?.skills?.filter((x) => String(x.name || "").trim().toLowerCase() === n);
-    required4(xs?.length === 1 && int27(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
+    required4(xs?.length === 1 && int28(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
     return xs[0].ml;
   };
   function woundFromFall3({
@@ -55403,21 +55612,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     fateShockProof = null
   } = {}) {
     validateCombatState3(state);
-    required4(int27(strikeImpact, -100, 999) && int27(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
+    required4(int28(strikeImpact, -100, 999) && int28(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
     const symbols = ["horse", "animal"].includes(bodyKind) ? hmkAnimalLocationSymbols2(location2) : hmkHumanLocationSymbols2(location2);
-    required4(symbols && int27(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
+    required4(symbols && int28(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
     const effectiveImpact2 = strikeImpact - AV;
     const base3 = injuryFromEffectiveImpact2({ effectiveImpact: effectiveImpact2, aspect, rigidArmour: false });
     const old = state.wounds.filter((w) => !w.healed && w.location === location2 && (!limb4.has(location2) && !["sh", "ua", "el", "fo", "ha"].includes(location2) || w.side === side) && compoundCompatible2(w, { location: location2, aspect, area: false }));
     const newInjury = base3.injury ? { ...base3.injury, id: `wound:${eventId}`, location: location2, aspect, area: false } : null;
     let comp = null;
     if (newInjury && old.length) {
-      required4(int27(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
+      required4(int28(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
       comp = compoundInjury2({ existing: old, incoming: newInjury, d10: compoundD10 });
     } else required4(compoundD10 === null, "Nepot\u0159ebn\xFD Compound d10 nen\xED povolen");
     const injuryShock = comp?.injuryShock ?? base3.injuryShock;
     const requiresShock = effectiveImpact2 > 0;
-    if (requiresShock) required4(int27(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
+    if (requiresShock) required4(int28(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
     else required4(shockRoll === null, "Shock d100 bez \xFA\u010Dinn\xE9ho Impact nen\xED povolen");
     if (!requiresShock) return {
       state: cpy3(state),
@@ -55535,7 +55744,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-animal-survival-539.js?v=94.118
+  // src/integration/hmk-skill-animal-survival-539.js?v=94.118
   var requireFact5 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -55756,11 +55965,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-fall-injury-join.js?v=94.269
+  // src/integration/hmk-mounted-fall-injury-join.js?v=94.269
   var required5 = (v, m) => {
     if (!v) throw Error(m);
   };
-  var int28 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
+  var int29 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   var name4 = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   var states5 = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
   var from4 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
@@ -55775,11 +55984,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   };
   var skill4 = (c, n) => {
     const xs = c?.hmk?.skills?.filter((x) => String(x.name || "").trim().toLowerCase() === n);
-    required5(xs?.length === 1 && int28(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
+    required5(xs?.length === 1 && int29(xs[0].ml, 0, 200), "Chyb\xED \u017Eiv\xE1 " + n + " ML pro " + (c?.id || "?"));
     return xs[0].ml;
   };
   function humanLocation3(z, l) {
-    required5(int28(z, 1, 10) && int28(l, 1, 10), "P\xE1d \u010Dlov\u011Bka vy\u017Eaduje d10 ZD a d10 LD");
+    required5(int29(z, 1, 10) && int29(l, 1, 10), "P\xE1d \u010Dlov\u011Bka vy\u017Eaduje d10 ZD a d10 LD");
     const zone = HUMAN_ZONE3(z), hit = HUMAN_ROWS3[zone].find((r) => l >= r[1] && l <= r[2]);
     required5(hit, "Neplatn\xE1 lidsk\xE1 lokalizace p\xE1du");
     return { location: hit[0], locationShock: hit[3], side: zone === "arms" || zone === "legs" ? z % 2 ? "left" : "right" : null };
@@ -55807,21 +56016,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     fateShockProof = null
   } = {}) {
     validateCombatState3(state);
-    required5(int28(strikeImpact, -100, 999) && int28(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
+    required5(int29(strikeImpact, -100, 999) && int29(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
     const symbols = ["horse", "animal"].includes(bodyKind) ? hmkAnimalLocationSymbols2(location2) : hmkHumanLocationSymbols2(location2);
-    required5(symbols && int28(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
+    required5(symbols && int29(locationShock, 1, 10), "Nezn\xE1m\xE1 anatomie zasa\u017Een\xE9ho m\xEDsta");
     const effectiveImpact2 = strikeImpact - AV;
     const base3 = injuryFromEffectiveImpact2({ effectiveImpact: effectiveImpact2, aspect, rigidArmour: false });
     const old = state.wounds.filter((w) => !w.healed && w.location === location2 && (!limb5.has(location2) && !["sh", "ua", "el", "fo", "ha"].includes(location2) || w.side === side) && compoundCompatible2(w, { location: location2, aspect, area: false }));
     const newInjury = base3.injury ? { ...base3.injury, id: `wound:${eventId}`, location: location2, aspect, area: false } : null;
     let comp = null;
     if (newInjury && old.length) {
-      required5(int28(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
+      required5(int29(compoundD10, 1, 10), "Povinn\xFD fyzick\xFD Compound d10 u " + eventId);
       comp = compoundInjury2({ existing: old, incoming: newInjury, d10: compoundD10 });
     } else required5(compoundD10 === null, "Nepot\u0159ebn\xFD Compound d10 nen\xED povolen");
     const injuryShock = comp?.injuryShock ?? base3.injuryShock;
     const requiresShock = effectiveImpact2 > 0;
-    if (requiresShock) required5(int28(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
+    if (requiresShock) required5(int29(shockRoll, 1, 100), "Fyzick\xFD Shock d100 chyb\xED pro " + eventId);
     else required5(shockRoll === null, "Shock d100 bez \xFA\u010Dinn\xE9ho Impact nen\xED povolen");
     if (!requiresShock) return {
       state: cpy4(state),
@@ -55939,7 +56148,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/live-combat-armour.js?v=94.263
+  // src/integration/live-combat-armour.js?v=94.263
   var acidArmourDamage3 = (item6, loc) => {
     const map = item6?.acidAVDamageByLocation;
     if (map === void 0) return 0;
@@ -56152,7 +56361,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-physical-consequences.js?v=94.270
+  // src/integration/hmk-skill-physical-consequences.js?v=94.270
   var must8 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -56358,7 +56567,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-accident-agility-gate-93864.js
+  // src/integration/hmk-accident-agility-gate-93864.js
   var must9 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -56410,215 +56619,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return !!(stage && stage.format === ACCIDENT_AGILITY_STAGE_FORMAT_93864 && stage.sourceId === sourceId && stage.campaignId === campaignId3 && stage.victimId === victimId && stage.roll === roll3 && stage.ml === ml2 && stage.eml === eml2 && stage.level === level3 && stage.confirmed === true);
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-healing-persistence.js?v=94.133
-  var int29 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
-  var requireRule3 = (ok16, message) => {
-    if (!ok16) throw Error(message);
-  };
-  var copy6 = (x) => structuredClone(x);
-  var aspectKey3 = (w) => {
-    const x = String(w.aspect).toLowerCase();
-    return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
-  };
-  function begin2(state, { eventId, round: round7, daySinceInjury }) {
-    const s = copy6(state ?? initialCombatState());
-    validateCombatState(s);
-    requireRule3(int29(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
-    requireRule3(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
-    requireRule3(int29(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
-    requireRule3(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
-    return s;
-  }
-  function track2(s, { eventId, round: round7, type, details }) {
-    s.events.push({ id: eventId, type, round: round7, details });
-    s.lastRound = round7;
-    validateCombatState(s);
-    return s;
-  }
-  function wound2(s, id4) {
-    const w = s.wounds.find((x) => x.id === id4);
-    requireRule3(!!w, "R\xE1na neexistuje");
-    requireRule3(w.healed !== true, "R\xE1na u\u017E je vyl\xE9\u010Den\xE1");
-    return w;
-  }
-  function verifyWoundDay2(s, id4, day2) {
-    const previous = s.events.filter((e) => e.details?.woundId === id4 && int29(e.details?.daySinceInjury, 0, 1e5)).map((e) => e.details.daySinceInjury);
-    requireRule3(
-      !previous.length || day2 >= Math.max(...previous),
-      "\u010Casov\xE1 osa t\xE9to r\xE1ny se vrac\xED do minulosti: " + id4
-    );
-  }
-  function accruePermanentImpairment(w, elapsedDays) {
-    const h = w.healing;
-    if (!h?.permanentEligible || !int29(elapsedDays, 0, 1e5)) return;
-    if (w.severity === "M" && h.daysToMinor == null) return;
-    const days = h.daysToMinor ?? elapsedDays;
-    const amount = permanentHealingImpairment({ daysToMinor: days, eligible: true });
-    h.permanentImpairment = Math.max(h.permanentImpairment ?? 0, amount);
-  }
-  function correctedMountedHealingRate2(w, base3) {
-    const penalty = w.mountedLegTreatmentHRModifier;
-    if (penalty === void 0) return { rate: base3, blocked: false };
-    if (w.bodyKind === "animal" && w.originDomain === "travel-accident" && ["flg", "hlg", "leg", "wng"].includes(w.location) && [-1, -2, -3].includes(penalty))
-      return { rate: base3, blocked: false };
-    requireRule3(
-      w.bodyKind === "horse" && ["flg", "hlg"].includes(w.location) && { M: -1, S: -2, G: -3 }[w.severity] === penalty && int29(base3, 0, 100),
-      "Horse leg HR: neov\u011B\u0159en\xFD druh zran\u011Bn\xED nebo postih"
-    );
-    const rate = Math.max(0, base3 + penalty);
-    return { rate, blocked: rate <= 2 };
-  }
-  function setInfectionWeakness(s, w, next) {
-    const prior = w.healing?.infectionWeakness ?? 0;
-    requireRule3(int29(next, 0, 10) && s.fatigue.otherWeakness + next - prior >= 0, "Nekonzistentn\xED infek\u010Dn\xED Weakness");
-    s.fatigue.otherWeakness += next - prior;
-    w.healing.infectionWeakness = next;
-  }
-  function injuryArcaneHealingRate(w) {
-    if (w.healing?.treated) return int29(w.healing.healingRate, 1, 6) ? w.healing.healingRate : null;
-    const aspect = w.projectileArrowOrBolt === true || w.impaled ? "projectile" : aspectKey3(w);
-    if (!Object.hasOwn(TREATMENT_ROLL_TABLE, aspect)) return null;
-    const cf = treatmentContract({ aspect, injuryLevel: w.level }).results[SL.CF];
-    if (cf.kind !== "hr") return null;
-    return Math.max(1, correctedMountedHealingRate2(w, cf.healingRate).rate - (w.aggravationUntreatedReduction ?? 0));
-  }
-  function applyConfirmedInjuryHealing3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
-    const s = begin2(state, { round: round7, eventId, daySinceInjury });
-    const w = wound2(s, woundId), h = w.healing ?? {};
-    verifyWoundDay2(s, woundId, daySinceInjury);
-    const severeArea = isSevereThermalAreaWound(w);
-    requireRule3(arcaneFreeRoll || !severeArea, "Plo\u0161n\xE1 r\xE1na G4/G5 vy\u017Eaduje zvl\xE1\u0161tn\xED zp\u016Fsob hojen\xED (HMK str.179).");
-    const hr = arcaneFreeRoll ? injuryArcaneHealingRate(w) : h.healingRate;
-    requireRule3(
-      gmConfirmed === true && (arcaneFreeRoll || h.treated) && int29(hr, 1, 6),
-      arcaneFreeRoll ? "R\xE1na nem\xE1 dolo\u017Eenou Healing Rate" : "R\xE1na nem\xE1 potvrzenou l\xE9\u010Dbu ani Healing Rate"
-    );
-    requireRule3(
-      arcaneFreeRoll ? int29(arcaneBonus, 0, 100) && historicalEvidence === null : arcaneBonus === 0,
-      "Neplatn\xFD bonus nebo historick\xFD doklad okam\u017Eit\xE9ho Arcane Recovery"
-    );
-    requireRule3(
-      arcaneFreeRoll || !h.noMundaneHealing && !(w.bodyKind === "horse" && ["flg", "hlg"].includes(w.location) && h.healingRate <= 2),
-      "HMK str.354: HR kon\u011B po zlomenin\u011B nohy \u22642, bez esoteriky se r\xE1na nem\u016F\u017Ee hojit"
-    );
-    requireRule3(!s.wounds.some((x) => x.healing?.infected), "HMK str.181: jak\xE1koli aktivn\xED infekce p\u0159eru\u0161uje v\u0161echny Injury Healing Rolls");
-    if (historicalEvidence !== null) {
-      const { dueMinute, recordedAtMinute, woundOnsetMinute, recordedAtDay } = historicalEvidence;
-      const timed = [dueMinute, recordedAtMinute, woundOnsetMinute].some((value2) => value2 !== void 0);
-      const overdue = timed ? int29(woundOnsetMinute, 0, 1e9) && int29(dueMinute, 0, 1e9) && dueMinute === woundCourseMinute(woundOnsetMinute, daySinceInjury, h.courseMinuteOffset) && int29(recordedAtMinute, dueMinute + 1, 1e9) && recordedAtDay === Math.floor((recordedAtMinute - woundOnsetMinute) / 1440) : int29(recordedAtDay, daySinceInjury + 1, 1e5);
-      requireRule3(
-        gmConfirmed === true && historicalEvidence.gmConfirmed === true && overdue && historicalEvidence.noBonusConfirmed === true && typeof historicalEvidence.origin === "string" && historicalEvidence.origin.trim().length >= 6 && historicalEvidence.origin.trim().length <= 500,
-        "Historick\xFD Healing Roll vy\u017Eaduje dolo\u017Een\xFD p\u016Fvod p\u016Fvodn\xEDho d100, GM potvrzen\xED a aktu\xE1ln\xED den"
-      );
-      requireRule3(herbalContext === null, "Zp\u011Btn\xFD Healing Roll nesm\xED p\u0159evz\xEDt dne\u0161n\xED bylinn\xFD bonus jako historick\xFD");
-    }
-    requireRule3(arcaneFreeRoll || daySinceInjury === h.nextHealingDay, "Healing Roll je splatn\xFD p\u0159esn\u011B podle p\u011Btiden\xEDho intervalu: den " + h.nextHealingDay);
-    requireRule3(int29(roll3, 1, 100), "Povinn\xFD skute\u010Dn\xFD d100");
-    const herb = herbalContext ? curativeHealingEvidence({ ...herbalContext, woundId }) : { bonus: 0, sourceIds: [] };
-    const hb = healingBase({ endurance, will }), rawEML = hb * hr + herb.bonus + arcaneBonus;
-    let sl = successLevel(roll3, rawEML);
-    if (sl === SL.F && healingFailureIsCritical({ roll: roll3, cauterised: !!h.cauterised, area: !!h.area || w.location === "area" })) sl = SL.CF;
-    const result4 = resolveInjuryHealingRoll({ injuryLevel: w.level, sl, infectionPossible: !!h.infectionPossible, arcaneRecovery: arcaneFreeRoll });
-    const originalSeverity = w.severity;
-    if (result4.infected) {
-      h.infected = true;
-      h.infectionHR = infectionInitialHR(h.healingRate);
-      h.nextInfectionDay = daySinceInjury + 1;
-      setInfectionWeakness(s, w, infectionWeaknessFatigue(h.infectionHR));
-    } else if (result4.injuryLevel === 0) {
-      w.healing = h;
-      if (originalSeverity !== "M" && h.daysToMinor == null) h.daysToMinor = daySinceInjury;
-      w.healed = true;
-      h.healedDay = daySinceInjury;
-      w.bleeding = false;
-      w.nextAdvanceRound = null;
-      h.grimWound = false;
-      h.nextGrimShockDay = null;
-    } else if (!result4.arcaneFailureIgnored) {
-      w.level = result4.injuryLevel;
-      w.severity = severityFromInjuryLevel(w.level);
-      if (w.severity !== "G") {
-        h.grimWound = false;
-        h.nextGrimShockDay = null;
-        if (severeArea && h.treated) {
-          h.noMundaneHealing = false;
-          h.nextHealingDay = daySinceInjury + 5;
-        }
-      }
-      if (originalSeverity !== "M" && w.severity === "M" && h.daysToMinor == null) h.daysToMinor = daySinceInjury;
-    }
-    if (!result4.arcaneFailureIgnored) accruePermanentImpairment(w, daySinceInjury);
-    if (!arcaneFreeRoll && !w.healed && !result4.infected) h.nextHealingDay = daySinceInjury + 5;
-    track2(s, { eventId, round: round7, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
-    return { state: s, healed: !!w.healed, infected: !!h.infected, result: result4 };
-  }
-  function verifyHistoricalCourse(evidence3, day2, offset = 0) {
-    requireRule3(
-      int29(evidence3.onsetMinute, 0, 1e9) && evidence3.dueMinute === woundCourseMinute(evidence3.onsetMinute, day2, offset) && int29(evidence3.recordedAtMinute, evidence3.dueMinute + 1, 1e9) && typeof evidence3.origin === "string" && evidence3.origin.trim().length >= 6 && evidence3.origin.trim().length <= 500,
-      "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
-    );
-  }
-  function applyConfirmedBloodLossHealing3({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
-    const s = copy6(state ?? initialCombatState());
-    validateCombatState(s);
-    requireRule3(gmConfirmed === true && s.shock !== "KIA", "GM mus\xED potvrdit skute\u010Dn\xFD Blood Loss Healing");
-    requireRule3(int29(round7, 1, 9999) && round7 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
-    requireRule3(int29(daySinceBloodLoss, 0, 1e5) && int29(endurance, 1, 40) && int29(roll3, 1, 100), "Povinn\xFD den, END a skute\u010Dn\xFD d100");
-    requireRule3(arcaneFreeRoll ? int29(arcaneBonus, 0, 100) : arcaneBonus === 0, "Neplatn\xFD bonus okam\u017Eit\xE9ho Arcane Recovery");
-    requireRule3(s.bloodLoss.bp > 0, "Postava nem\xE1 BP k obnoven\xED");
-    const due2 = s.bloodLoss.healingNextDay ?? 10;
-    requireRule3(arcaneFreeRoll || daySinceBloodLoss === due2, "Blood Loss Healing Roll je splatn\xFD den " + due2);
-    if (historicalEvidence) {
-      verifyHistoricalCourse(historicalEvidence, daySinceBloodLoss);
-      requireRule3(!arcaneFreeRoll && int29(historicalEvidence.otherWeakness, 0, 9999), "Dopl\u0148te p\u016Fvodn\xED slabost z jin\xFDch p\u0159\xED\u010Din.");
-      requireRule3(
-        !s.events.some((e) => ["travel-blood-loss", "travel-blood-stoppage"].includes(e.type) && e.details?.gainedBP > 0 && (e.details.periodEndMinute ?? e.details.campaignMinute) > historicalEvidence.dueMinute),
-        "Po tomto term\xEDnu p\u0159ibyla dal\u0161\xED ztr\xE1ta krve. Nejprve ov\u011B\u0159te historickou posloupnost ztr\xE1t a obnovy BP."
-      );
-    }
-    const otherWeakness = historicalEvidence?.otherWeakness ?? s.fatigue.otherWeakness;
-    const enduranceML = endurance * 5;
-    const eml2 = enduranceML - otherWeakness + arcaneBonus, sl = successLevel(roll3, eml2);
-    const prior = s.bloodLoss.bp;
-    const outcome2 = resolveBloodLossHealing({ bp: prior, sl, arcaneRecovery: arcaneFreeRoll });
-    s.bloodLoss.bp = outcome2.bp;
-    s.bloodLoss.weaknessFatigue = outcome2.weaknessFatigue;
-    if (!outcome2.bp) s.bloodLoss.healingNextDay = null;
-    else if (!arcaneFreeRoll) s.bloodLoss.healingNextDay = daySinceBloodLoss + (outcome2.skipNextPeriod ? 20 : 10);
-    track2(s, { eventId, round: round7, type: "blood-loss-healing", details: {
-      daySinceBloodLoss,
-      roll: roll3,
-      endurance,
-      enduranceML,
-      otherWeakness,
-      otherFatigue: otherWeakness,
-      excludedWindedness: s.fatigue.windedness,
-      excludedWeariness: s.fatigue.weariness,
-      excludedAnaemia: prior * 5,
-      eml: eml2,
-      sl: Object.keys(SL).find((k) => SL[k] === sl),
-      bpBefore: prior,
-      bpAfter: s.bloodLoss.bp,
-      nextDay: s.bloodLoss.healingNextDay,
-      ...historicalEvidence ? { historicalEvidence } : {},
-      ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: outcome2.arcaneFailureIgnored === true } : {}
-    } });
-    return { state: s, bpBefore: prior, bpAfter: s.bloodLoss.bp, nextHealingDay: s.bloodLoss.healingNextDay };
-  }
-  var amputationLocationAliases4 = Object.freeze({
-    shoulder: "sh",
-    "upper arm": "ua",
-    elbow: "el",
-    forearm: "fo",
-    hand: "ha",
-    thigh: "th",
-    knee: "kn",
-    calf: "ca",
-    foot: "ft",
-    face: "fa"
-  });
-
-  // ../qa-94313-patch-browser/src/integration/hmk-weather-hazard-aftermath.js?v=94.313
+  // src/integration/hmk-weather-hazard-aftermath.js?v=94.313
   var need11 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -57040,7 +57041,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const s = prepared2(state, round7, sourceId, id4, gmConfirmed);
     need11(actor?.id && s.bloodLoss.bp > 0, "Balm vy\u017Eaduje aktivn\xED Blood Loss.");
     const casting = verifiedBalmCasting(input, 7);
-    const result4 = applyConfirmedBloodLossHealing3({
+    const result4 = applyConfirmedBloodLossHealing({
       state: s,
       round: round7,
       eventId: id4,
@@ -57077,7 +57078,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     need11(actor?.id && wound5, "Balm vy\u017Eaduje konkr\xE9tn\xED aktivn\xED r\xE1nu.");
     const { end: endurance, wil: will } = actor.hmk?.attributes ?? {};
     verifiedBalmHealingBase(actor);
-    const result4 = applyConfirmedInjuryHealing3({
+    const result4 = applyConfirmedInjuryHealing({
       state: s,
       round: round7,
       eventId: id4,
@@ -57112,7 +57113,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4.state, report };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-gm-shock-state-93826.js
+  // src/integration/hmk-gm-shock-state-93826.js
   var states6 = /* @__PURE__ */ new Set(["NONE", "STN", "INC", "UNC", "KIA"]);
   var need12 = (x, m) => {
     if (!x) throw Error(m);
@@ -57224,7 +57225,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, cancelled, postureCleared: state.posture?.prone === true && s.posture?.prone === false };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-trauma-completion.js?v=94.275
+  // src/integration/hmk-weather-trauma-completion.js?v=94.275
   var requireIt3 = (v, message) => {
     if (!v) throw Error(message);
   };
@@ -57620,7 +57621,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, report };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-verified-area-protection.js
+  // src/integration/hmk-verified-area-protection.js
   var assert12 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -57729,7 +57730,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/rules/weapon-damage.js
+  // src/rules/weapon-damage.js
   function weaponDamageImpact({ strikeImpact, csTiebreak = false, targetIsShield = false, thrust = false, sourceNatural = false, targetArmed = false } = {}) {
     let impact = strikeImpact;
     if (csTiebreak) impact += 5;
@@ -57749,7 +57750,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return loss === 0 ? 0 : -loss;
   }
 
-  // ../qa-94299-healing-minute/src/rules/area.js
+  // src/rules/area.js
   function areaEffectiveImpact(strikeImpact, areaAV) {
     return strikeImpact - areaAV;
   }
@@ -57764,7 +57765,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { strikeImpact, areaAV, effectiveImpact: eff, evade: { used: evadeDodgeSL != null, dodgeSL: evadeDodgeSL, shockIndexModifier, prone: evadeDodgeSL != null }, injury };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-combat-aftereffects.js
+  // src/integration/hmk-combat-aftereffects.js
   var assert13 = (b, m) => {
     if (!b) throw Error(m);
   };
@@ -57887,7 +57888,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: record4(s, eventId, round7, "hmk-mounted-impact", { mountRiderImpact, straightDistanceFt, ...result4 }), result: result4 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mundane-fire-smoke.js?v=94.262
+  // src/integration/hmk-mundane-fire-smoke.js?v=94.262
   var requireIt4 = (x, message) => {
     if (!x) throw Error(message);
   };
@@ -58267,7 +58268,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, report };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-poison-course.js?v=94.158
+  // src/integration/hmk-poison-course.js?v=94.158
   var check30 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -58513,7 +58514,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-poison-exposure.js
+  // src/integration/hmk-herbal-poison-exposure.js
   var need13 = (ok16, msg) => {
     if (!ok16) throw Error("Herbal Poison: " + msg);
   };
@@ -58663,7 +58664,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-great-poison.js
+  // src/integration/hmk-herbal-great-poison.js
   var need14 = (ok16, msg) => {
     if (!ok16) throw Error("Great Poison: " + msg);
   };
@@ -58813,7 +58814,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-weapon-paste.js
+  // src/integration/hmk-herbal-weapon-paste.js
   var need15 = (v, m) => {
     if (!v) throw Error("Poison paste: " + m);
   };
@@ -59085,7 +59086,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-weapon-resistance.js
+  // src/integration/hmk-herbal-weapon-resistance.js
   var need16 = (v, m) => {
     if (!v) throw Error("Poison Resistance: " + m);
   };
@@ -59215,7 +59216,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-disease-course.js?v=94.153
+  // src/integration/hmk-disease-course.js?v=94.153
   var check31 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -59551,7 +59552,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-secondary-routines.js?v=94.005
+  // src/integration/hmk-skill-secondary-routines.js?v=94.005
   var HMK_SECONDARY_ROLL_ROUTINES2 = Object.freeze([
     { id: "alchemy-elixir", mode: "value", primary: "Alchemy", name: "P\u0159\xEDprava / vynal\xE9z\xE1n\xED elix\xEDru", modifiers: ["Herblore", "Mineralogy"], rollSkill: "Mathematics", page: 268, svBonus: 1, bonusRequiresPrimarySuccess: true, effect: "P\u0159i prim\xE1rn\xEDm S/CS a \xFAsp\u011B\u0161n\xE9m Mathematics SR p\u0159idej +1 SV. P\u0159i F/CF se bonus nep\u0159id\xE1." },
     { id: "climbing-difficult", mode: "value", primary: "Climbing", name: "N\xE1ro\u010Dn\xE9 lezen\xED", modifiers: [], rollSkill: "Endurance", page: 67, effect: "\xDAsp\u011B\u0161n\xFD Endurance SR sni\u017Euje p\u0159\xEDr\u016Fstek \xFAnavy o 5; prim\xE1rn\xED v\xFDsledek Climbing t\xEDm nen\xED zru\u0161en." },
@@ -59591,7 +59592,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-special-outcome-commit.js?v=94.201
+  // src/integration/hmk-special-outcome-commit.js?v=94.201
   var ensure13 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -60074,7 +60075,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-opposed-skill-pairs.js?v=94.213
+  // src/integration/hmk-opposed-skill-pairs.js?v=94.213
   var HMK_OPPOSED_ACTIONS = Object.freeze({
     Charm: [["Seduction", "Will", 138]],
     Command: [["Authority", "Will", 138], ["Intimidation", "Initiative", 138]],
@@ -60108,7 +60109,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { status: "untrained", name: "", matches: [] };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-context.js
+  // src/integration/hmk-skill-context.js
   var DERIVED_SKILL_BASES2 = Object.freeze({ Shock: ["str", "end"], Dodge: ["agl", "per"], Sight: ["eye", "wil"], Sound: ["hrg", "wil"], Odour: ["sml", "wil"] });
   var ATTRIBUTE_NAMES2 = /* @__PURE__ */ new Set(["Strength", "Endurance", "Dexterity", "Agility", "Perception", "Eyesight", "Hearing", "Smell", "Comeliness", "Aura", "Will", "Reasoning", "Creativity", "Empathy", "Eloquence"]);
   function encApplicability2(actor, name6) {
@@ -60169,11 +60170,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return out;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-trauma.js
+  // src/integration/hmk-skill-trauma.js
   var hasLiveInjury2 = (wounds) => Array.isArray(wounds) && wounds.some((w) => !w.healed || (Number(w.healing?.permanentImpairment) || 0) > 0);
   var IMPAIRED_NAME2 = Object.freeze({ Acrobatics: "acrobatics", Agility: "agility", Archery: "archery", Awareness: "awareness", Climbing: "climbing", Dancing: "dancing", Dexterity: "dexterity", Dodge: "dodge", Jumping: "jumping", Legerdemain: "legerdemain", Melee: "melee", Riding: "riding", Slings: "slings", Stealth: "stealth", Strength: "strength", Swimming: "swimming", Throwing: "throwing" });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-consequence-resolution.js?v=94.262
+  // src/integration/hmk-skill-consequence-resolution.js?v=94.262
   var int32 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var COMBAT_SKILLS2 = Object.freeze({ Melee: "melee", Archery: "missile", Throwing: "missile", Slings: "missile", Dodge: "dodge" });
   function automaticCriticalFailure2({ ml: ml2, reason, woundIds = [], svExtra = 0 } = {}) {
@@ -60290,7 +60291,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/rules/expedition-effects.js
+  // src/rules/expedition-effects.js
   var EXPEDITION_EFFECTS_P120 = Object.freeze([
     { item: "Arrow bag, holds 24", kind: "capacity", arrows: 24, drawRounds: 1, waterproof: true, waxSealed: true, lacedClosure: true, woodGridSeparators: true },
     { item: "Backpack, 30 lb", kind: "stowage", capacityLb: 30, packedEffectiveWeightFactor: 0.5 },
@@ -60320,7 +60321,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   ]);
   var POTION_APPLICATION_P120 = Object.freeze({ modes: ["ingested", "poultice"], examplesSourcePage: 75 });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-cold-gear-93740.js
+  // src/integration/hmk-cold-gear-93740.js
   var pairs = EXPEDITION_EFFECTS_P120.filter((r) => Number.isSafeInteger(r.coldAV)).map((r) => [
     r.item.toLowerCase(),
     { av: r.coldAV, kind: r.kind === "shelter" ? "shelter" : r.item.startsWith("Cloak") ? "cloak" : "gear" }
@@ -60426,7 +60427,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return r ? `Cold Hazard AV +${r.av} (${r.kind === "shelter" ? "postaven\xFD stan" : "skute\u010Dn\xE9 pou\u017Eit\xED"}; HMK 149)` : "";
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-inventory-edit.js
+  // src/integration/hmk-inventory-edit.js
   var SLOTS4 = ["none", "main_hand", "off_hand", "worn", "carried", "chest"];
   function fail20(reason) {
     throw Error(reason);
@@ -60479,7 +60480,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-exact-layer-order-524.js
+  // src/integration/hmk-exact-layer-order-524.js
   var addEdges = (edges, arr) => {
     const additions = [];
     for (let i = 1; i < arr.length; i++) {
@@ -60587,7 +60588,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return best;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-outfit-optimizer.js
+  // src/integration/hmk-outfit-optimizer.js
   var ASPECTS2 = ["b", "e", "p", "f"];
   var fail21 = (reason) => ({ ready: false, reason, optimal: false });
   var normalizePrintedName = (name6) => String(name6 || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/^great helm$/, "plate great helm");
@@ -60950,7 +60951,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return inventory.map((item6) => ids4.has(item6.id) ? { ...item6, slot: "carried", gearStowage: "normal", layerOrder: null, layerSlot: null, bulkExceptionZones: [] } : item6);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-inventory-chest.js
+  // src/integration/hmk-inventory-chest.js
   var CHEST_TRANSFER = "hmk-chest-transfer-v1";
   var check32 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -61076,7 +61077,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-inventory-batch-522.js
+  // src/integration/hmk-inventory-batch-522.js
   var check33 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -61185,7 +61186,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...staged, inventory: finalInventory, plan, changed };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-inventory-sale-523.js?v=94.219
+  // src/integration/hmk-inventory-sale-523.js?v=94.219
   var check34 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -61243,7 +61244,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return changed;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-foraging-water-storage.js
+  // src/integration/hmk-foraging-water-storage.js
   var check35 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -61318,7 +61319,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-roll-choices.js?v=94.221
+  // src/integration/hmk-creation-roll-choices.js?v=94.221
   var has2 = (v) => v !== void 0 && v !== null && String(v).trim() !== "";
   function creationChoicesFromPhysicalDice2(character2, step, values3 = {}) {
     const h = character2?.hmk ?? {}, out = {};
@@ -61376,7 +61377,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...incoming, ...calculated };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-parent-occupation-tables.js?v=94.216
+  // src/integration/hmk-parent-occupation-tables.js?v=94.216
   var spec2 = {
     Feudal: {
       Unfree: `4|Slave|subroll
@@ -61863,7 +61864,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-occupation-excerpts.js
+  // src/integration/hmk-creation-occupation-excerpts.js
   var OCCUPATION_TABLE_PROSE = Object.freeze({
     "alchemist": [
       42,
@@ -62179,7 +62180,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ]
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-source-quotes.js
+  // src/integration/hmk-creation-source-quotes.js
   var FIELD_LITERAL_QUOTES = Object.freeze({
     "ageGroup": [
       21,
@@ -62693,7 +62694,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ]
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-creation-rule-help.js
+  // src/integration/hmk-creation-rule-help.js
   var ADDITIONAL_FIELD_NOTES = Object.freeze({
     graceAspect: [53, "Dvan\xE1ct Divine Aspects p\u0159ipad\xE1 v \xFAvahu pouze pro postavu marked nebo s alespo\u0148 jedn\xEDm Grace; vybere se p\u0159esn\u011B jeden.", "Fyzick\xFD hod Divine Grace byl proveden samostatn\u011B; \u017E\xE1dn\xE1 dal\u0161\xED kostka pro volbu Aspect nen\xED p\u0159edeps\xE1na."],
     moralityChoice: [55, "Morality se posuzuje podle ortodoxn\xEDho rozmez\xED dan\xE9ho n\xE1bo\u017Eenstv\xED. V\xFDsledn\xFD postih je odvozen\xFD, nikoli zad\xE1van\xFD ru\u010Dn\u011B.", "Vyberte skute\u010Dnou Morality, neh\xE1zejte zde dal\u0161\xED kostkou."],
@@ -63026,7 +63027,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-creation-ui.js?v=94.221
+  // src/integration/hmk-character-creation-ui.js?v=94.221
   var E2 = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
   var opt = (values3, current2) => values3.map((v) => `<option value="${E2(v)}" ${String(v) === String(current2) ? "selected" : ""}>${E2(v)}</option>`).join("");
   var sel = (name6, label4, values3, current2) => `<label>${E2(label4)}<select name="${name6}" required><option value="">Vyberte\u2026</option>${opt(values3, current2)}</select></label>`;
@@ -63809,7 +63810,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-printed-suit-policy.js
+  // src/integration/armour-printed-suit-policy.js
   var NAMES = Object.freeze(["Mail Hauberk", "K\xFBrb\xFAl & Mail", "Plate & Mail"]);
   var PRINTED_SUIT_LAYER_EXCEPTIONS = Object.freeze(NAMES.map((name6) => {
     const s = PRINTED_ARMOUR_SUITS_P113_116.find((x) => x.name === name6);
@@ -63824,7 +63825,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return Object.freeze({ exempt: true, mode: "published-preset-app-policy", sourcePage: 116, printedEnc: preset.enc, printedWeightLb: preset.weightLb, bulkPenalty: null, reason: preset.reason });
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-suit-library-mode.js
+  // src/integration/armour-suit-library-mode.js
   function classifySuitLibraryEntry({ name: name6, articles, modified = false } = {}) {
     const suit = PRINTED_ARMOUR_SUITS_P113_116.find((s) => s.name === name6);
     if (!suit) return { recognized: false, mode: "custom-outfit", exception: false, reason: "Not an exact HMK printed suit" };
@@ -63846,7 +63847,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-library-consistency.js
+  // src/integration/armour-library-consistency.js
   var ASPECTS3 = ["b", "e", "p", "f"];
   function auditArmourLibraryConsistency({ suits = PRINTED_ARMOUR_SUITS_P113_116, articles = PRINTED_ARMOUR_ARTICLES_P118 } = {}) {
     const errors = [], warnings = [], crosswalk = reconcileSuitArticles({ suits, articles });
@@ -63907,7 +63908,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: errors.length === 0, suits: suits.length, articles: articles.length, matchedParts: crosswalk.matched, totalParts: crosswalk.parts, cells, coveredCells, rigidCells, errors, warnings, results };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-parallel-cold-shock.js?v=94.282
+  // src/integration/hmk-parallel-cold-shock.js?v=94.282
   var fail22 = (m) => {
     throw Error(m);
   };
@@ -64133,7 +64134,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, report: { sourceId, kind: kind2, sl: level2(sl), oldHR, nextHR: hr, shock: s.shock, roll: roll3, eml: eml2 } };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alternate-maneuver-write-gate.js
+  // src/integration/hmk-alternate-maneuver-write-gate.js
   var UNVERIFIED = /* @__PURE__ */ new Set([
     "hmk-maneuver-form",
     "hmk-grab-retest-form",
@@ -64164,7 +64165,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/verified-combat-storage.js?v=94.137
+  // src/integration/verified-combat-storage.js?v=94.137
   var result3 = (ok16, readOnly, code2) => ({ ok: ok16, readOnly, code: code2 });
   function persistVerifiedCombatSnapshot2({ storage, key: key7, baseline, serialized, gmClockAdvance = false, restoreBackup = false, characterDeletionId = null } = {}) {
     if (!storage || typeof key7 !== "string" || !key7 || !(baseline === null || typeof baseline === "string") || typeof serialized !== "string")
@@ -64228,7 +64229,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return result3(false, true, "ambiguous-or-concurrent-change");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-travel-draft-storage.js?v=94.137
+  // src/integration/hmk-travel-draft-storage.js?v=94.137
   var PREFIX = "hmk-travel-draft-dictionary-v1\n";
   var words = /[A-Za-z0-9_-]{4,}/g;
   function packTravelDraft(raw) {
@@ -64264,7 +64265,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/vendor/pako-1.0.11.js
+  // src/vendor/pako-1.0.11.js
   var pako = (function() {
     return (function r(s, o, l) {
       function h(e, t2) {
@@ -65341,7 +65342,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   })();
   var { gzip, ungzip } = pako;
 
-  // ../qa-94299-healing-minute/src/integration/hmk-campaign-storage.js?v=94.138
+  // src/integration/hmk-campaign-storage.js?v=94.138
   var PREFIX2 = "hmk-campaign-gzip-v1:";
   var COMPRESSION_THRESHOLD = 1024 * 1024;
   function encodeCheckpoint(json2) {
@@ -65383,7 +65384,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-neutral-spellstart.js
+  // src/integration/hmk-alchemy-neutral-spellstart.js
   var cp3 = structuredClone;
   var js4 = JSON.stringify;
   var ok8 = (v, m) => {
@@ -65588,7 +65589,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...saved, document: saved.ok ? fresh.nextDocument : null, serialized: saved.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-extended.js?v=94.174
+  // src/integration/hmk-alchemy-extended.js?v=94.174
   var check36 = (condition, message) => {
     if (!condition) throw Error("Alchemy: " + message);
   };
@@ -65998,7 +65999,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check36(JSON.stringify(row) === JSON.stringify(rows2.get(row.id)), "doklad \xFA\u010Dinku nelze zm\u011Bnit ani odstranit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-neutral-detection.js
+  // src/integration/hmk-alchemy-neutral-detection.js
   var check37 = (v, m) => {
     if (!v) throw Error("Neutral Detect: " + m);
   };
@@ -66085,7 +66086,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spatial-evasion.js
+  // src/integration/hmk-spatial-evasion.js
   var validIndex = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 20;
   function liveSpatialEvade(sequence, { targetId, targetState } = {}) {
     const seq = validateEncounterSequence2(sequence);
@@ -66100,7 +66101,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { active: true, index: -penalty / 5, sourceEventId: evidence3.id, source: "HMK p.166, committed Evade" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-area-cohort-preview.js?v=94.158
+  // src/integration/hmk-area-cohort-preview.js?v=94.158
   var assert14 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -66266,7 +66267,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-special-morale.js
+  // src/integration/hmk-guided-special-morale.js
   var good = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -66447,7 +66448,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4, sequence: next, event: result4.events.at(-1), result: r };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-area-preflight.js?v=94.158
+  // src/integration/hmk-alchemy-area-preflight.js?v=94.158
   var check38 = (b, m) => {
     if (!b) throw Error("Alchemy Area: " + m);
   };
@@ -66760,7 +66761,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-area-los.js
+  // src/integration/hmk-alchemy-area-los.js
   var requireValid3 = (yes, msg) => {
     if (!yes) throw Error("Fumebomb LOS: " + msg);
   };
@@ -66808,7 +66809,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { clear: true, smokeSources: circles.map((x) => x.sourceId) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-neutral-spellfire-commit.js?v=94.158
+  // src/integration/hmk-alchemy-neutral-spellfire-commit.js?v=94.158
   var js5 = JSON.stringify;
   var cp5 = structuredClone;
   function check39(v, message) {
@@ -67215,7 +67216,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return persistNeutralSpellfireFailure(args);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-neutral-spellfire-commit.js
+  // src/integration/hmk-alchemy-neutral-spellfire-commit.js
   var cp6 = structuredClone;
   function check40(v, message) {
     if (!v) throw Error("Neutral Spellfire: " + message);
@@ -67241,7 +67242,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: seq, commitment: c, spellstart: start };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-total-release-chain.js
+  // src/integration/hmk-neutral-total-release-chain.js
   var guard6 = (ok16, m) => {
     if (!ok16) throw Error("Neutral Total Release chain: " + m);
   };
@@ -67433,7 +67434,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-neutral-total-release-writer.js
+  // src/integration/hmk-neutral-total-release-writer.js
   var js6 = JSON.stringify;
   var cp7 = structuredClone;
   var must10 = (ok16, what) => {
@@ -67659,7 +67660,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/persistent-combat-state.js?v=93.988
+  // src/integration/persistent-combat-state.js?v=93.988
   var SHOCK4 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE4 = Object.fromEntries(Object.entries(SHOCK4).map(([k, v]) => [v, k]));
   var slValues4 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -67912,7 +67913,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-health-store.js?v=93.988
+  // src/integration/hmk-character-health-store.js?v=93.988
   var ensure14 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -67939,7 +67940,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return state;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-fear-aberrance-persistence.js
+  // src/integration/hmk-fear-aberrance-persistence.js
   var valid16 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var check41 = (x, m) => {
     if (!x) throw Error("Fear/Aberrance: " + m);
@@ -68228,7 +68229,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...r, document: r.ok ? out : null, serialized: r.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-area-cohort-preview.js?v=94.159
+  // src/integration/hmk-area-cohort-preview.js?v=94.159
   var assert15 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -68403,7 +68404,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-area-atomic-cohort.js?v=94.158
+  // src/integration/hmk-area-atomic-cohort.js?v=94.158
   var check42 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -68529,7 +68530,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/rules/movement.js
+  // src/rules/movement.js
   function movementAttributeAverage({ agility, strength: strength2 } = {}) {
     if (!Number.isFinite(agility) || !Number.isFinite(strength2)) throw new TypeError("AGL and STR required");
     const raw = (agility + strength2) / 2;
@@ -68555,7 +68556,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { average: avg, modifier: moveModifierFromAverage(avg), move: base3 + moveModifierFromAverage(avg) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-proactive-area-evade.js
+  // src/integration/hmk-proactive-area-evade.js
   var assert16 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -68654,7 +68655,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-doom-flame.js
+  // src/integration/hmk-guided-doom-flame.js
   var cp8 = structuredClone;
   var js7 = JSON.stringify;
   var check43 = (v, m) => {
@@ -68865,7 +68866,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-verified-modifiers.js
+  // src/integration/melee-verified-modifiers.js
   function verifiedMeleeModifiers(snapshot3, { role = "attack", defence = "block", threateningFoeCount = 0, twoHanded = false } = {}) {
     const m = snapshot3?.properties?.verifiedModes?.[0];
     if (!m || typeof m !== "object") return { ok: false, reason: "unverified-weapon-mode" };
@@ -68901,14 +68902,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, bonus: impactTABonus({ aspect, count, override: perAspect === null ? null : { [aspect]: perAspect } }) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/character-reach-size.js
+  // src/integration/character-reach-size.js
   function resolveCharacterReachSizeModifier(character2) {
     const value2 = character2?.hmk?.creatureSizeReachModifier;
     if (!Number.isSafeInteger(value2)) return { ok: false, reason: "missing-verified-creature-size-reach-modifier" };
     return { ok: true, value: value2, source: "character-hmk-profile" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/special-strike-preview.js
+  // src/integration/special-strike-preview.js
   function specialStrikeFromSnapshot(snapshot3, mode2, { gauntlets = false } = {}) {
     if (!snapshot3 || snapshot3.category !== "weapon") return { ok: false, reason: "not-a-weapon" };
     const p = snapshot3.properties || {};
@@ -68924,7 +68925,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return result4.allowed ? { ok: true, ...result4, source: "equipped-inventory-snapshot", previewOnly: true } : { ok: false, reason: result4.reason };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-auto-reach.js
+  // src/integration/melee-auto-reach.js
   function reachFromEquippedSnapshot(snapshot3, { mode: mode2 = "primary", sizeReachModifier, grip = "one" } = {}) {
     if (!snapshot3 || snapshot3.category !== "weapon") return { ok: false, reason: "not-an-equipped-weapon" };
     if (!["one", "two"].includes(grip)) return { ok: false, reason: "invalid-weapon-grip" };
@@ -68956,7 +68957,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return reachFromEquippedSnapshot(matching[0].snapshot, { ...options, grip: options.grip ?? (matching[0].grip === "two" || matching[0].snapshot?.properties?.twoHanded === true || matching[0].snapshot?.properties?.verifiedModes?.[0]?.twoHanded === true ? "two" : "one") });
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-reach.js
+  // src/integration/melee-reach.js
   function verifiedReachEMLModifiers({ attackerRCH, defenderRCH, inClose = false } = {}) {
     if (!Number.isInteger(attackerRCH) || !Number.isInteger(defenderRCH) || attackerRCH < 0 || defenderRCH < 0 || typeof inClose !== "boolean") return { ok: false, reason: "invalid-reach-state" };
     const attacker = reachModifier({ attackerRCH, opponentRCH: defenderRCH, inClose });
@@ -68964,7 +68965,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, attacker, defender, inClose };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-outnumbered.js
+  // src/integration/melee-outnumbered.js
   function outnumberedEMLModifier(threateningFoeCount) {
     if (!Number.isSafeInteger(threateningFoeCount) || threateningFoeCount < 1 || threateningFoeCount > 100)
       return { ok: false, reason: "Po\u010Det skute\u010Dn\u011B ohro\u017Euj\xEDc\xEDch protivn\xEDk\u016F mus\xED b\xFDt cel\xE9 \u010D\xEDslo 1\u2013100." };
@@ -68972,7 +68973,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, label: "Outnumbered (HMK p.159; GM potvrzen\xFD po\u010Det)", value: value2 === 0 ? 0 : value2, threateningFoeCount };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-position-modifiers.js
+  // src/integration/melee-position-modifiers.js
   function proneMeleeEMLModifier({ prone = false, walks = true } = {}) {
     if (typeof prone !== "boolean" || typeof walks !== "boolean") return { ok: false, reason: "invalid-prone-state" };
     if (prone && !walks) return { ok: false, reason: "nonwalking-creature-cannot-be-prone" };
@@ -68980,7 +68981,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, label: "Prone (HMK p.171)", value: value2, source: "rules/positioning.js" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-eml.js
+  // src/integration/melee-eml.js
   function assembleMeleeEML({ baseML, modifiers = [] } = {}) {
     if (!Number.isSafeInteger(baseML) || baseML < 0 || baseML > 200) return { ok: false, reason: "invalid-base-ML" };
     if (!Array.isArray(modifiers) || modifiers.some((m) => !m || typeof m.label !== "string" || !m.label.trim() || !Number.isSafeInteger(m.value) || Math.abs(m.value) > 200)) return { ok: false, reason: "invalid-EML-modifier" };
@@ -68989,7 +68990,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, baseML, modifiers: modifiers.map((m) => ({ label: m.label, value: m.value })), rawEML: total, effectiveEML: Math.max(5, Math.min(95, total)), clamped: total < 5 || total > 95 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-attack-gate.js
+  // src/integration/melee-attack-gate.js
   function resolveMeleeAttackGate({ defence, attackerEML, attackerRoll, defenderEML, defenderRoll, attackerML = null, defenderML = null, impactTA = 0, finalD10Attacker = null, finalD10Defender = null, attackerSetup = 0, defenderSetup = 0, attackerSLPenalty = 0, defenderSLPenalty = 0, attackerForcedCF = false, defenderForcedCF = false } = {}) {
     if (!Object.values(DEFENCE).includes(defence)) return { ok: false, reason: "unknown-defence" };
     if (!Number.isSafeInteger(attackerEML) || attackerEML < 0 || attackerEML > 100 || !Number.isSafeInteger(attackerRoll) || attackerRoll < 1 || attackerRoll > 100) return { ok: false, reason: "invalid-attacker-test" };
@@ -69012,7 +69013,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, attackerStrike, counterStrike, strikeOwner: attackerStrike ? "attacker" : counterStrike ? "defender" : null, impactBonus: null, impactTA, attackerSL: a.sl, defenderSL: d?.sl ?? null, attackerNaturalSL: aNatural, defenderNaturalSL: dNatural, attackerSLPenalty, defenderSLPenalty, attackerForcedCF, defenderForcedCF, defenderInjuryMishap: !!defenderForcedCF && defence !== DEFENCE.IGNORE, attackerSetup, defenderSetup, defence, winner: outcome2.winner, taTypes: outcome2.taTypes, stars: outcome2.stars, extraTA: outcome2.extraTA, striker: outcome2.striker, usedTiebreak: outcome2.usedTiebreak, tiebreakOriginalML: outcome2.usedTiebreak && a.roll === d?.roll ? { attackerML, defenderML, source: "HMK p.61 original ML (not EML)" } : null, weaponDamageCheck: outcome2.weaponDamageCheck, tiedSuccess: outcome2.tiedSuccess, attackerMishap: outcome2.attackerMishap, defenderMishap: outcome2.defenderMishap, summary: outcome2.striker === "defender" ? "Counterstrike obr\xE1nce: z\xE1sah p\u016Fvodn\xEDho \xFAto\u010Dn\xEDka." : outcome2.strike ? "Z\xE1sah \xFAto\u010Dn\xEDka." : "Bez z\xE1sahu \xFAto\u010Dn\xEDka." };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-melee-sequence.js
+  // src/integration/hmk-guided-melee-sequence.js
   var int35 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var check44 = (v, msg) => {
     if (!v) throw new Error(msg);
@@ -69187,7 +69188,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
   }
 
-  // ../qa-94299-healing-minute/src/rules/missile.js
+  // src/rules/missile.js
   var MISSILE_RANGE = { PB: "direct-pb", DIRECT: "direct", VOLLEY2: "volley-2", VOLLEY3: "volley-3", VOLLEY4: "volley-4" };
   function missileRange({ distance: distance7, baseRange, thrownPbZD = null, chargingThrow = false, volleyMaxMultiplier = null, volleyBaseRange = null } = {}) {
     if (distance7 < 0 || baseRange <= 0) throw new RangeError("Valid distance and Base Range required");
@@ -69316,7 +69317,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { outOfRange: false, deviationFt: dieRoll * 5, direction: directionD8 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-missile-combat.js
+  // src/integration/hmk-missile-combat.js
   var integer32 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   function need18(ok16, msg) {
     if (!ok16) throw Error(msg);
@@ -69501,7 +69502,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return outcome2.sl !== "CF";
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-deadly-attack.js
+  // src/integration/hmk-deadly-attack.js
   function verifiedDeadlyHelplessReason(state) {
     if (!state || typeof state !== "object" || state.shock === "KIA") return null;
     if (state.alchemyDormancy?.length) return "quiescence";
@@ -69548,7 +69549,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return result4;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-deadly-aim.js
+  // src/integration/hmk-deadly-aim.js
   var must11 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -69596,7 +69597,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-full-hit.js
+  // src/integration/hmk-guided-full-hit.js
   var assert17 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -69982,7 +69983,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { strike: true, state: transition.state, transition, draft: draft2, proof: last.details.physicalDice };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-block-weapon-damage.js
+  // src/integration/hmk-guided-block-weapon-damage.js
   var check45 = (p, m) => {
     if (!p) throw Error(m);
   };
@@ -70147,7 +70148,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-attack-journey.js
+  // src/integration/hmk-guided-attack-journey.js
   var assert18 = (x, message) => {
     if (!x) throw Error(message);
   };
@@ -70646,7 +70647,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...hit, weaponDamage: wq, inventory: wq.inventory };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-missile-preparation.js
+  // src/integration/hmk-guided-missile-preparation.js
   var demand2 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -70751,7 +70752,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: validateEncounterSequence2(s), spent: mark.loaded };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-live-attack-inputs.js
+  // src/integration/hmk-guided-live-attack-inputs.js
   var must12 = (test5, text2) => {
     if (!test5) throw Error(text2);
   };
@@ -71282,7 +71283,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-printed-thrown-weapon-modes.js
+  // src/integration/hmk-printed-thrown-weapon-modes.js
   var TABLE2 = {
     "axes:p99": { "Sh\xF4rk\xE1na": { heft: 10, baseRangeFt: 40, pbZoneDie: 8, impactModifier: 2, aspect: "e" } },
     "polearms:p102": {
@@ -71320,7 +71321,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return t.source === "HMK p.110 / Thrown Weapons" && t.impactDie === "d8" && t.impactModifier === r.impactModifier && t.aspect === r.aspect && t.pbZoneDie === r.pbZoneDie && t.baseRangeFt === r.baseRangeFt && t.heft === r.heft && t.volleyMaxMultiplier === 2;
   }
 
-  // ../qa-94299-healing-minute/src/rules/pelahn-spell-catalog-hmk12.js
+  // src/rules/pelahn-spell-catalog-hmk12.js
   var SPECS = [
     // name, complexity, base time in rounds (null = printed Free action), page
     ["Brand", 3, 1, 226],
@@ -71377,7 +71378,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return spell?.resolverStatus === "bounded" && Number.isSafeInteger(spell.castingTimeRounds) && spell.castingTimeRounds > 0 ? spell : null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-pelahn-incant-registry.js
+  // src/integration/hmk-pelahn-incant-registry.js
   function pelahnBonusIncantChoices(character2) {
     const known2 = character2?.hmk?.arcane?.knownSpells;
     if (!Array.isArray(known2)) return [];
@@ -71390,7 +71391,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return entry5;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-pelahn-total-release-core.js
+  // src/integration/hmk-pelahn-total-release-core.js
   var cp9 = structuredClone;
   var whole30 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var check46 = (x, m) => {
@@ -71609,7 +71610,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return out;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-pelahn-live-initiative.js
+  // src/integration/hmk-pelahn-live-initiative.js
   var cp10 = structuredClone;
   var js8 = JSON.stringify;
   var check47 = (v, m) => {
@@ -72507,7 +72508,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return b ? Math.hypot(a.x - b.x, a.y - b.y) : Infinity;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-pyre.js
+  // src/integration/hmk-guided-pyre.js
   var cp11 = structuredClone;
   var js9 = JSON.stringify;
   var check48 = (x, m) => {
@@ -72801,7 +72802,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...result4, document: result4.ok ? out : null, serialized: result4.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-doom-flame.js?v=94.158
+  // src/integration/hmk-guided-doom-flame.js?v=94.158
   var cp12 = structuredClone;
   var js10 = JSON.stringify;
   var check49 = (v, m) => {
@@ -73388,7 +73389,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...res, document: res.ok ? out : null, serialized: res.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-size-overrun.js
+  // src/integration/hmk-mounted-size-overrun.js
   var ensure15 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -73423,7 +73424,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { format: "hmk-size-overrun-v1", mountZN: result4.mountZoneNumbers, opponents: contacts };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-airtap.js?v=94.176
+  // src/integration/hmk-alchemy-airtap.js?v=94.176
   function campaignAirtapEvidence2(journal, clock, actor, minute9 = clock?.minute) {
     if (!clock?.characterIds?.includes(actor?.id) || actor.hmk?.healthState?.shock === "KIA") return null;
     return airtapEvidence2({
@@ -73461,7 +73462,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { useId: source4.useId, finishId: source4.finishId, fromMinute: minute9, untilMinute: source4.state.nextDueMinute, sourcePage: 271 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-shared-turn.js
+  // src/integration/hmk-mounted-shared-turn.js
   var assert19 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -73756,7 +73757,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-ride-by.js
+  // src/integration/hmk-mounted-ride-by.js
   var check50 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -74116,7 +74117,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...r, document: r.ok ? out : null, serialized: r.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mounted-shared-turn.js?v=94.176
+  // src/integration/hmk-mounted-shared-turn.js?v=94.176
   var assert20 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -74657,7 +74658,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...result4, serialized: result4.ok ? serialized : null, document: result4.ok ? out : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spell-aural-recovery.js
+  // src/integration/hmk-spell-aural-recovery.js
   var cp16 = structuredClone;
   var js12 = JSON.stringify;
   var check51 = (x, m) => {
@@ -74798,7 +74799,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...verified2, document: verified2.ok ? next : null, serialized: verified2.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spell-psyche-manifestation.js
+  // src/integration/hmk-spell-psyche-manifestation.js
   var cp17 = structuredClone;
   var js13 = JSON.stringify;
   var check52 = (x, m) => {
@@ -74915,7 +74916,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...result4, document: result4.ok ? out : null, serialized: result4.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spell-psyche-recovery.js
+  // src/integration/hmk-spell-psyche-recovery.js
   var cp18 = structuredClone;
   var js14 = JSON.stringify;
   var check53 = (v, m) => {
@@ -75192,7 +75193,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...r, document: r.ok ? next : null, serialized: r.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-psyche-impulse-expression.js
+  // src/integration/hmk-psyche-impulse-expression.js
   var cp19 = structuredClone;
   var js15 = JSON.stringify;
   var check54 = (x, m) => {
@@ -75397,7 +75398,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...r, document: r.ok ? next : null, serialized: r.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-g04-guided-actions-ui.js?v=94.176
+  // src/integration/hmk-g04-guided-actions-ui.js?v=94.176
   var cp20 = structuredClone;
   var js16 = JSON.stringify;
   var esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]);
@@ -76353,7 +76354,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { panel, psycheExpressionPanel, handleSubmit, hasActive: () => !!draft2, clear, restore, getNotice: () => notice2 };
   }
 
-  // ../qa-94299-healing-minute/src/rules/projectiles-printed-p108-110.js
+  // src/rules/projectiles-printed-p108-110.js
   var SOURCE_108 = "H\xE2rnMaster: Roleplaying in the World of K\xE8th\xEEra, printed p.108, Projectiles";
   var SOURCE_110 = "H\xE2rnMaster: Roleplaying in the World of K\xE8th\xEEra, printed p.110, Slings";
   var SHAFTS = Object.freeze([
@@ -76411,7 +76412,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     })
   ]);
 
-  // ../qa-94299-healing-minute/src/integration/setup-ta-selection.js
+  // src/integration/setup-ta-selection.js
   function parseSetupTASelection(raw) {
     if (typeof raw !== "string") throw new TypeError("Setup TA selection must be text");
     if (!raw.trim()) return [];
@@ -76420,7 +76421,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return ids4;
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-ta-awards.js
+  // src/integration/melee-ta-awards.js
   function meleeTAAwardOptions(gate, { attackerId, defenderId } = {}) {
     if (!gate?.ok || !attackerId || !defenderId || attackerId === defenderId) return { ok: false, reason: "invalid-melee-outcome" };
     const ownerId = gate.striker === "defender" || !gate.striker && gate.defence !== "ignore" && gate.winner === "defender" ? defenderId : attackerId;
@@ -76436,7 +76437,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ownerId: options.ownerId, type, count };
   }
 
-  // ../qa-94299-healing-minute/src/integration/tactical-advantage-ledger.js
+  // src/integration/tactical-advantage-ledger.js
   function validateTALedger(value2) {
     if (!value2 || typeof value2 !== "object" || !Array.isArray(value2.credits) || !Array.isArray(value2.actionUses)) throw new TypeError("Invalid TA ledger");
     for (const c of value2.credits) {
@@ -76489,7 +76490,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { count: ids4.length, next };
   }
 
-  // ../qa-94299-healing-minute/src/integration/in-close-transition.js
+  // src/integration/in-close-transition.js
   function validateInCloseTransition({ active: active3, reason, withinFiveFeet = false, targetCondition = null, successfulGrab = false, actionTA = false, separationFeet = null, gmTightQuarters = false } = {}) {
     if (typeof active3 !== "boolean") return { ok: false, reason: "State must be boolean" };
     if (active3) {
@@ -76504,7 +76505,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: false, reason: "HMK In Close exit condition not verified" };
   }
 
-  // ../qa-94299-healing-minute/src/integration/melee-reach-consistency.js
+  // src/integration/melee-reach-consistency.js
   function validateStrikeReachSelection({ strikeWeaponId, strikeMode = "primary", reachWeaponId, reachMode = "primary" } = {}) {
     if (typeof strikeWeaponId !== "string" || !strikeWeaponId || typeof reachWeaponId !== "string" || !reachWeaponId) return { ok: false, reason: "missing-strike-or-reach-weapon" };
     if (strikeWeaponId !== reachWeaponId) return { ok: false, reason: "strike-and-reach-weapon-mismatch" };
@@ -76512,13 +76513,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true };
   }
 
-  // ../qa-94299-healing-minute/src/rules/engagement.js
+  // src/rules/engagement.js
   function engagementZoneSpaces(reach) {
     if (!Number.isFinite(reach) || reach < 0) throw new TypeError("Non-negative Reach required");
     return Math.max(1, Math.floor((reach + 2) / 5));
   }
 
-  // ../qa-94299-healing-minute/src/integration/live-injury-impairment.js?v=94.270
+  // src/integration/live-injury-impairment.js?v=94.270
   var LOCATION_ZONES2 = Object.freeze({
     sk: "head",
     skull: "head",
@@ -76665,7 +76666,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/weapon-strike-impact.js
+  // src/integration/weapon-strike-impact.js
   function resolveWeaponStrikeImpact(snapshot3, mode2, roll3, { gauntlets = false, additionalModifier = 0 } = {}) {
     if (!snapshot3 || snapshot3.category !== "weapon") return { ok: false, reason: "not-a-weapon" };
     if (!Number.isSafeInteger(roll3) || !Number.isSafeInteger(additionalModifier)) return { ok: false, reason: "non-integer-roll-or-modifier" };
@@ -76687,7 +76688,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ok: true, mode: mode2, roll: roll3, die: strike.die, weaponModifier: strike.modifier, additionalModifier, impact: Math.max(0, roll3 + strike.modifier + additionalModifier), aspect: strike.aspect, length: strike.length, zd: strike.zd, cfGripInjury: strike.cfGripInjury || null, source: "equipped-weapon", attackDefenceResolved: false };
   }
 
-  // ../qa-94299-healing-minute/src/integration/injury-special-hmk.js?v=94.270
+  // src/integration/injury-special-hmk.js?v=94.270
   var LOCATIONS3 = {
     nk: { triangle: 20, bleeds: 3, zone: "head" },
     neck: { triangle: 20, bleeds: 3, zone: "head" },
@@ -76748,7 +76749,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return v ? { ...v } : null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-travel-encounter-context-93750.js
+  // src/integration/hmk-travel-encounter-context-93750.js
   var states8 = Object.freeze({
     "party-confused": "confused",
     "party-unaware": "unaware",
@@ -76787,7 +76788,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/rules/armour-suit-reference.js
+  // src/rules/armour-suit-reference.js
   var HMK_ARMOUR_SUIT_NAMES = Object.freeze([
     "Clothing",
     "Heavy Clothing",
@@ -76803,7 +76804,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     "Plate & Mail"
   ]);
 
-  // ../qa-94299-healing-minute/src/integration/catalog-coverage.js
+  // src/integration/catalog-coverage.js
   var HMK_EQUIPMENT_SECTIONS = Object.freeze([
     { id: "weapons", label: "Zbran\u011B", category: "weapon", pages: "99\u2013105", minimum: null },
     { id: "shields", label: "\u0160t\xEDty", category: "shield", pages: "104", minimum: null },
@@ -76827,7 +76828,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }) };
   }
 
-  // ../qa-94299-healing-minute/src/rules/conveyance-printed-p122.js
+  // src/rules/conveyance-printed-p122.js
   var BEASTS_P122 = Object.freeze([
     {
       "id": "hmk-p122-beast-01",
@@ -77068,7 +77069,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     page: 122
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-survival-accident-pool-93846.js
+  // src/integration/hmk-survival-accident-pool-93846.js
   var unique6 = (values3 = []) => [...new Set(values3.filter((x) => typeof x === "string" && x.length > 0))];
   function survivalAccidentVictimPool93846({ memberIds: memberIds2 = [], stableAnimalIds = [], legacyAnimalIds = [], characters = [], activeIds = [] } = {}) {
     const people = unique6(memberIds2), animals = unique6([...stableAnimalIds, ...legacyAnimalIds]);
@@ -77095,7 +77096,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-travel-riding-93823.js?v=93.956
+  // src/integration/hmk-travel-riding-93823.js?v=93.956
   var TRAVEL_RIDING_FORMAT_938232 = "hmk-travel-ride-position-93823";
   var validId4 = (s) => typeof s === "string" && s.length > 0;
   function recordedTravelRide93823(data2, campaignId3, animalId) {
@@ -77148,7 +77149,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-stable-hub-574.js
+  // src/integration/hmk-stable-hub-574.js
   var STABLE_HUB_FORMAT_574 = "hmk-stable-hub-574";
   var STABLE_VEHICLES_P122 = Object.freeze(VEHICLES_TACK_P122.filter((x) => ["Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(x.name)));
   function stableHubEvents(data2, campaignId3, animalId) {
@@ -77251,7 +77252,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-livestock-562.js
+  // src/integration/hmk-livestock-562.js
   var stats = Object.freeze({
     "Bovine (Oxen)": { breed: "bovine", bodyWeightLb: 1500, str: 32, move: 80, role: "V\u016Fl \xB7 n\xE1klad / tah" },
     Camel: { breed: "camel", bodyWeightLb: 1100, str: 28, move: 120, role: "Velbloud \xB7 n\xE1klad / j\xEDzda" },
@@ -77328,7 +77329,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return out;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-stable-auto-health-93861.js
+  // src/integration/hmk-stable-auto-health-93861.js
   var need19 = (b, s) => {
     if (!b) throw Error("St\xE1j \xB7 automatick\xFD zdravotn\xED profil: " + s);
   };
@@ -77416,7 +77417,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-equipment-hazard-skill-93843.js
+  // src/integration/hmk-equipment-hazard-skill-93843.js
   var skillCodes = Object.freeze({ H: "Hideworking", M: "Metalcraft", T: "Textilecraft", W: "Woodworking" });
   var skills = new Set(Object.values(skillCodes));
   function equipmentHazardSkill93843(item6) {
@@ -77448,7 +77449,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { skill: null, source: "unknown", reason: "Katalog nedokl\xE1d\xE1 materi\xE1l ani vhodnou oprav\xE1\u0159skou dovednost. Pro opravu zvolte p\u0159edm\u011Bt s dolo\u017Een\xFDm materi\xE1lem; neh\xE1zejte n\xE1hodnou dovednost." };
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-livestock-562.js?v=94.300
+  // src/integration/hmk-livestock-562.js?v=94.300
   var stats2 = Object.freeze({
     "Bovine (Oxen)": { breed: "bovine", bodyWeightLb: 1500, str: 32, move: 80, role: "V\u016Fl \xB7 n\xE1klad / tah" },
     Camel: { breed: "camel", bodyWeightLb: 1100, str: 28, move: 120, role: "Velbloud \xB7 n\xE1klad / j\xEDzda" },
@@ -77571,7 +77572,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mixed-transport-93859.js
+  // src/integration/hmk-mixed-transport-93859.js
   var TRAVEL_OCCUPANCY_FORMAT_939562 = "hmk-travel-occupancy-93956";
   function travelCompanionAssignment939562(value2 = "") {
     if (value2.startsWith("ride:")) return { position: "mounted", personId: value2.slice(5) };
@@ -77636,7 +77637,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-stable-operations-575.js
+  // src/integration/hmk-stable-operations-575.js
   var demand3 = (yes, why) => {
     if (!yes) throw Error("St\xE1j 93.575: " + why);
   };
@@ -77747,7 +77748,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-transport-passengers-93816.js?v=94.300
+  // src/integration/hmk-transport-passengers-93816.js?v=94.300
   var fail23 = (s) => {
     throw Error("P\u0159eprava: " + s);
   };
@@ -77869,7 +77870,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-transport-animal-cargo-93879.js
+  // src/integration/hmk-transport-animal-cargo-93879.js
   var need20 = (ok16, msg) => {
     if (!ok16) throw Error("P\u0159eprava zv\xED\u0159ete: " + msg);
   };
@@ -77909,7 +77910,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return verifiedLivestock(data2, campaignId3).flatMap((carrier) => stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.filter((e) => e.carriedAnimalId).map((e) => e.carriedAnimalId));
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-travel-vehicle-93756.js?v=94.300
+  // src/integration/hmk-travel-vehicle-93756.js?v=94.300
   var insist4 = (yes, message) => {
     if (!yes) throw Error("P\u0159evoz \u2013 vozidlo: " + message);
   };
@@ -78064,7 +78065,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
+  // src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
   var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
   var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
   var isOx = (a) => a?.spec?.breed === "bovine";
@@ -78167,7 +78168,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { checks, gear: listGear, mode: mode2, required: required6 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-stable-hub-574.js?v=94.136
+  // src/integration/hmk-stable-hub-574.js?v=94.136
   var STABLE_HUB_FORMAT_5742 = "hmk-stable-hub-574";
   var types = /* @__PURE__ */ new Set(["sale", "release", "tack-add", "tack-remove", "vehicle-add", "vehicle-remove", "cargo-add", "cargo-remove", "inventory-load", "inventory-unload", "inventory-gear-attach", "inventory-gear-detach", "legacy-gear-detach", "vehicle-cargo-add", "vehicle-cargo-remove", "training-activate", "care", "rider-mount", "rider-dismount"]);
   var STABLE_VEHICLES_P1222 = Object.freeze(VEHICLES_TACK_P122.filter((x) => ["Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(x.name)));
@@ -78540,7 +78541,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trek-positions-93764.js
+  // src/integration/hmk-trek-positions-93764.js
   var TREK_POSITION_FORMAT_93764 = "hmk-gm-travel-position-v93.764";
   var insist5 = (ok16, why) => {
     if (!ok16) throw Error("Poloha pochodu: " + why);
@@ -78652,7 +78653,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-member-release-93765.js
+  // src/integration/hmk-calendar-member-release-93765.js
   var need21 = (ok16, msg) => {
     if (!ok16) throw Error("Vy\u0159azen\xED z kalend\xE1\u0159e: " + msg);
   };
@@ -78709,7 +78710,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return out;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-visible-anatomy-93761.js
+  // src/integration/hmk-bestiary-visible-anatomy-93761.js
   var human = [
     ["1", "1\u20135 Skull; 6\u20138 Face; 9\u201310 Neck"],
     ["2\u20133", "1\u20133 Shoulder; 4\u20136 Upper arm; 7 Elbow; 8\u20139 Forearm; 10 Hand"],
@@ -78772,7 +78773,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { kind: "conditional", page: entry5.page, reason: needsGM };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-special-569.js
+  // src/integration/hmk-bestiary-special-569.js
   var RULES = Object.freeze({
     boar: [{ key: "gore", title: "Gore \xB7 n\xE1raz kl\u016F", page: 354, description: "\xDAsp\u011B\u0161n\xFD Tusk Strike jako sou\u010D\xE1st Charge: +4 k Impactu." }],
     eagle: [{ key: "dive", title: "Dive \xB7 st\u0159emhlav\xFD n\xE1let", page: 354, description: "\xDAsp\u011B\u0161n\xFD Talon Strike p\u0159i let\xEDc\xEDm Charge: +5 k Impactu." }],
@@ -78825,7 +78826,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-native-ui-565.js
+  // src/integration/hmk-bestiary-native-ui-565.js
   var escape2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var show = (x) => x === null || x === void 0 ? "\u2014" : String(x);
   var labels5 = { str: "STR", end: "END", dex: "DEX", agl: "AGL", per: "PER", aur: "AUR", wil: "WIL", rea: "REA", cre: "CRE", emp: "EMP", elo: "ELO", cml: "CML", mor: "MOR", abe: "ABE", snt: "SNT" };
@@ -78851,7 +78852,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return `<div class="hmk-bestiary-native-stats"><div class="hmk-beast-facts-grid">${attr.length ? section("Atributy", stats3(attr), "hmk-beast-attributes") : section("Atributy", "<p>\xDApln\xFD \u010D\xEDseln\xFD profil nen\xED dolo\u017Een.</p>")}${skill6.length ? section("Dovednosti", stats3(skill6), "hmk-beast-skills") : section("Dovednosti", "<p>Vy\u017Eaduj\xED zvl\xE1\u0161tn\xED generov\xE1n\xED nebo \xFAdaje GM.</p>")}${combat.length ? section("Boj a pohyb", stats3(combat), "hmk-beast-combat") : ""}${av.length ? section("Ochrana b / e / p / f", stats3(av), "hmk-beast-protection") : ""}</div><div class="hmk-beast-extras">${anat}${attack}${specialBlock}</div>${!attack && !anat && !specialBlock ? `<p class="hc-hint">Bojov\xE9 \xFAtoky, zvl\xE1\u0161tn\xED schopnosti \u010Di anatomie nejsou u tohoto profilu kompletn\u011B strukturovan\xE9; bez dolo\u017Een\xE9ho postupu je nelze automatizovat.</p>` : ""}</div>`;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-intro-569.js
+  // src/integration/hmk-bestiary-intro-569.js
   var A = {
     bovine: "Skot a p\u0159\xEDbuzn\xE1 velk\xE1 st\xE1dov\xE1 zv\xED\u0159ata. Vyu\u017E\xEDvaj\xED se k tahu pluh\u016F a voz\u016F, pro ml\xE9ko i maso.",
     camel: "Odoln\xE9 pou\u0161tn\xED pracovn\xED a jezdeck\xE9 zv\xED\u0159e z Hepek\xE9rie, p\u0159izp\u016Fsoben\xE9 dlouh\xFDm cest\xE1m.",
@@ -78967,7 +78968,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return `HMK 1.2, Bestiary, str. ${entry5?.page || "\u2014"}`;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-combat-565.js
+  // src/integration/hmk-bestiary-combat-565.js
   var labels6 = ["CF", "F", "S", "CS"];
   var number6 = (n, low, high, field3) => {
     if (!Number.isSafeInteger(n) || n < low || n > high) throw Error(`${field3}: neplatn\xE1 celo\u010D\xEDseln\xE1 hodnota`);
@@ -79093,7 +79094,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-departure-93760.js
+  // src/integration/hmk-bestiary-departure-93760.js
   var ensure16 = (ok16, message) => {
     if (!ok16) throw Error("Besti\xE1\u0159 \xB7 ukon\u010Den\xED \xFA\u010Dasti: " + message);
   };
@@ -79168,7 +79169,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/armour-loadout-audit.js
+  // src/integration/armour-loadout-audit.js
   var ASPECTS4 = ["b", "e", "p", "f"];
   var BODY_ZONES2 = { head: ["sk", "fa", "nk"], arms: ["sh", "ua", "el", "fo", "ha"], torso: ["tx", "ab", "pv"], legs: ["th", "kn", "ca", "ft"] };
   var MATERIAL_CODES3 = { C: "C", cloth: "C", L: "L", leather: "L", D: "D", padded: "D", Q: "Q", quilted: "Q", G: "G", gambeson: "G", K: "K", kurbul: "K", S: "S", scale: "S", M: "M", mail: "M", P: "P", plate: "P" };
@@ -79234,7 +79235,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-armour-display.js
+  // src/integration/hmk-armour-display.js
   var HMK_ARMOUR_LOCATIONS = Object.freeze({
     sk: "Lebka",
     fa: "Obli\u010Dej",
@@ -79328,7 +79329,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return [...new Set(output)];
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-inventory-overview.js?v=94.010
+  // src/integration/hmk-inventory-overview.js?v=94.010
   var isFiniteNonnegative = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
   var knownPrice = (item6) => {
     const p = item6?.snapshot?.properties || {};
@@ -79411,7 +79412,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/combat-state-projection.js
+  // src/integration/combat-state-projection.js
   var states9 = Object.freeze({ NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA });
   var reverse4 = Object.fromEntries(Object.entries(states9).map(([key7, value2]) => [value2, key7]));
   function projectCombatState({ participants = [], entries: entries3 = [], validateDraft = () => ({ ok: true }) } = {}) {
@@ -79512,7 +79513,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { format: "hmk-combat-state-projection-v2", status: "preview-only", mutatesCharacter: false, source: "src/rules/shock.js", events: entries3.length, applied, combatants: [...byId2.values()], issues, limitations: ["Not an authoritative combat resolver", "Projection stops for a combatant on first continuity failure", "No automatic recovery or bleeding", "No character persistence", "Uses existing preview draft inputs"] };
   }
 
-  // ../qa-94299-healing-minute/src/rules/injury.js?v=94.270
+  // src/rules/injury.js?v=94.270
   function severityFromInjuryLevel5(level3) {
     if (level3 <= 0) return null;
     if (level3 === 1) return "M";
@@ -79541,7 +79542,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { injury: { severity: severityFromInjuryLevel5(level3), level: level3, aspect }, glancing: false, injuryShock: level3, shockTestModifier: 0 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/combatant-load.js?v=94.012
+  // src/integration/combatant-load.js?v=94.012
   var ZONES3 = ["head", "arms", "torso", "legs"];
   var SUITS3 = new Map(PRINTED_ARMOUR_SUITS_P113_116.map((s) => [s.name, s]));
   var ARMOUR3 = new Map(PRINTED_ARMOUR_ARTICLES_P118.map((a) => [a.id, a]));
@@ -79801,7 +79802,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return result4;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-combat-mishap.js
+  // src/integration/hmk-guided-combat-mishap.js
   var assert21 = (c, m) => {
     if (!c) throw Error(m);
   };
@@ -79882,7 +79883,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: next, result: result4 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-mishap-recovery.js
+  // src/integration/hmk-guided-mishap-recovery.js
   var need22 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -80305,7 +80306,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: nextSeq, states: { ...states10, [s.actorId]: state }, inventory: nextInventory, proof: proof2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-readied-followup.js
+  // src/integration/hmk-guided-readied-followup.js
   var requireFact6 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -80427,7 +80428,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return chooseGuidedRecoveryHand(session, hand, { character: character2, state: st, inventory });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-item-grope.js
+  // src/integration/hmk-guided-item-grope.js
   var requireFact7 = (yes, message) => {
     if (!yes) throw Error(message);
   };
@@ -80700,7 +80701,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: validateEncounterSequence2(completed), inventory: nextInventory, proof: proof2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-missile-preparation.js?v=94.009
+  // src/integration/hmk-guided-missile-preparation.js?v=94.009
   var demand4 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -81371,7 +81372,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: validateEncounterSequence2(next), inventory: nextInventory, proof: proof2 };
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-healing-persistence.js?v=94.305
+  // src/integration/hmk-healing-persistence.js?v=94.305
   var int41 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var requireRule4 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -81461,7 +81462,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const severeArea = isSevereThermalAreaWound(w);
     const firstGrimDay = severeArea ? grimWoundDueDay(w) : Math.max(1, daySinceInjury + 1);
     requireRule4(gmConfirmed === true, "GM mus\xED potvrdit podm\xEDnky l\xE9\u010Den\xED");
-    requireRule4(!s.wounds.some((x) => x.bleeding) && !s.extendedShock, "HMK str.180: nejprve mus\xED skon\u010Dit ve\u0161ker\xE9 krv\xE1cen\xED a Extended Shock");
+    const { bleeding, shock: shock5 } = concurrentTreatmentBlockers(s);
+    requireRule4(!bleeding.length && !shock5, "HMK str.180: nejprve mus\xED skon\u010Dit ve\u0161ker\xE9 krv\xE1cen\xED a Extended Shock");
     requireRule4(!w.healing?.infected, "Nejd\u0159\xEDve je nutn\xE9 vy\u0159e\u0161it aktivn\xED infekci");
     requireRule4(!w.healing?.treated || !untreated, "Ji\u017E o\u0161et\u0159en\xE1 r\xE1na nem\u016F\u017Ee b\xFDt zp\u011Btn\u011B ozna\u010Dena jako neo\u0161et\u0159en\xE1");
     const aspect = w.projectileArrowOrBolt === true || w.impaled ? "projectile" : aspectKey4(w);
@@ -81643,7 +81645,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (cf.kind !== "hr") return null;
     return Math.max(1, correctedMountedHealingRate3(w, cf.healingRate).rate - (w.aggravationUntreatedReduction ?? 0));
   }
-  function applyConfirmedInjuryHealing4({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+  function applyConfirmedInjuryHealing3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
     const s = begin3(state, { round: round7, eventId, daySinceInjury });
     const w = wound3(s, woundId), h = w.healing ?? {};
     verifyWoundDay3(s, woundId, daySinceInjury);
@@ -81831,7 +81833,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     track3(s, { eventId, round: round7, type: "infection-course", details: { woundId, daySinceInjury, hb, rawEML, physicianSV, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), afterHR: result4.hr, dead: result4.dead, defeated: result4.defeated, resumedInjuries: resumed, ...historicalEvidence ? { historicalEvidence } : {}, ...arcaneFreeRoll ? { arcaneFreeRoll } : {} } });
     return { state: s, result: result4 };
   }
-  function applyConfirmedBloodLossHealing4({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+  function applyConfirmedBloodLossHealing3({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
     const s = copy13(state ?? initialCombatState());
     validateCombatState(s);
     requireRule4(gmConfirmed === true && s.shock !== "KIA", "GM mus\xED potvrdit skute\u010Dn\xFD Blood Loss Healing");
@@ -81934,7 +81936,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     track3(s, { eventId, round: round7, type: "grim-wound-shock", details: { woundId, daySinceInjury, locationShock, injuryShock, shockML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), index, newShock: s.shock, ...historicalEvidence ? { originMinute, historicalEvidence } : {} } });
     return { state: s, shock: s.shock, index };
   }
-  var amputationLocationAliases5 = Object.freeze({
+  var amputationLocationAliases4 = Object.freeze({
     shoulder: "sh",
     "upper arm": "ua",
     elbow: "el",
@@ -81948,7 +81950,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   });
   var amputationLocation = (location2) => {
     const key7 = String(location2).trim().toLowerCase();
-    return amputationLocationAliases5[key7] ?? key7;
+    return amputationLocationAliases4[key7] ?? key7;
   };
   var amputatableLimbSites2 = /* @__PURE__ */ new Set(["sh", "ua", "el", "fo", "ha", "th", "kn", "ca", "ft"]);
   function amputationCompoundContext(wounds, source4) {
@@ -82032,8 +82034,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed === true && !!symbols && (infection ? canAmputateInfectedLimb(source4) : canStartFrostAmputation(source4)),
       infection ? "Amputace infekce vy\u017Eaduje aktivn\u011B infikovanou lidskou kon\u010Detinu a dolo\u017Eenou stranu (HMK str.181)" : "Frost G Amputation: ov\u011B\u0159en\xE1 lidsk\xE1 kon\u010Detina nebo obli\u010Dej (HMK str.178)"
     );
+    const { bleeding, shock: shock5 } = concurrentTreatmentBlockers(s);
     requireRule4(
-      !s.extendedShock && !s.wounds.some((x) => x.bleeding) && (!infection || !s.coma?.active && !s.shockFollowup),
+      !shock5 && !bleeding.length && (!infection || !s.coma?.active && !s.shockFollowup),
       "P\u0159ed z\xE1krokem mus\xED skon\u010Dit krv\xE1cen\xED a povinn\xE9 vyhodnocen\xED Shock / Coma"
     );
     const context2 = amputationCompoundContext(s.wounds, source4);
@@ -82218,8 +82221,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, edgeWound, shock: s.shock, resumedInjuries };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-healing-persistence.js?v=94.113
-  var amputationLocationAliases6 = Object.freeze({
+  // src/integration/hmk-healing-persistence.js?v=94.113
+  var amputationLocationAliases5 = Object.freeze({
     shoulder: "sh",
     "upper arm": "ua",
     elbow: "el",
@@ -82233,14 +82236,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   });
   var amputationLocation2 = (location2) => {
     const key7 = String(location2).trim().toLowerCase();
-    return amputationLocationAliases6[key7] ?? key7;
+    return amputationLocationAliases5[key7] ?? key7;
   };
   var amputatableLimbSites3 = /* @__PURE__ */ new Set(["sh", "ua", "el", "fo", "ha", "th", "kn", "ca", "ft"]);
   function canAmputateInfectedLimb2(w) {
     return !!w && !w.healed && w.healing?.infected === true && (w.bodyKind === void 0 || w.bodyKind === "human") && amputatableLimbSites3.has(amputationLocation2(w.location)) && ["left", "right"].includes(w.side);
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-treatment-timing.js?v=94.113
+  // src/integration/hmk-weather-treatment-timing.js?v=94.113
   var nonNegativeInteger = (x) => Number.isSafeInteger(x) && x >= 0;
   function weatherTreatmentTiming({ wound: wound5, startMinute, onsetMinute, untreated = false, allowAmputation = false } = {}) {
     if (!wound5 || wound5.healed) throw Error("Treatment: neexistuj\xEDc\xED nebo ji\u017E zhojen\xE1 r\xE1na.");
@@ -82274,7 +82277,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-area-av.js
+  // src/integration/hmk-weather-area-av.js
   var COV = Object.freeze({
     sk: 0.04,
     fa: 0.03,
@@ -82308,7 +82311,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ready: true, value: Math.round(raw + 1e-10), raw, locations, method: "weighted-p133", wornCount: worn.length };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-bestiary-frost-auto-av-93725.js
+  // src/integration/hmk-bestiary-frost-auto-av-93725.js
   function resolveBestiaryFrostAV93725({ profile: profile6, inventory, beastId, ownerAnimalId = null } = {}) {
     const native = profile6?.combat?.av?.f;
     if (!Number.isSafeInteger(native) || native < -100 || native > 100)
@@ -82341,7 +82344,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
+  // src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288
   var check55 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -82853,7 +82856,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, sl: slName2(sl), eml: eml2, sourceId: medicalSource.sourceId };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-calendar-scope.js
+  // src/integration/hmk-episode-calendar-scope.js
   function isTravelEpisodeReceipt(row) {
     if (!row || typeof row !== "object") return false;
     const proof2 = row.skillTestProof;
@@ -82885,7 +82888,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-event-routing.js?v=94.110
+  // src/integration/hmk-calendar-event-routing.js?v=94.110
   var woundCareKinds2 = /* @__PURE__ */ new Set(["treatment", "frost-amputation", "healing", "infection", "grim", "bleeding", "injury-morale", "injury-mishap"]);
   var shockKinds2 = /* @__PURE__ */ new Set(["weather-shock", "shock-followup", "blood-shock"]);
   function noncombatHealthDestination2(event, state) {
@@ -82958,7 +82961,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-campaign-calendar.js?v=94.140
+  // src/integration/hmk-campaign-calendar.js?v=94.140
   var DAY_MINUTES2 = 1440;
   var validInt3 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var ensure17 = (ok16, msg) => {
@@ -83488,7 +83491,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-history.js?v=94.170
+  // src/integration/hmk-calendar-history.js?v=94.170
   var safeMinute5 = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
   function historicalHMKCalendarEntries(clock, characters = [], journal = []) {
     if (!clock) return [];
@@ -83548,7 +83551,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return out.sort((a, b) => a.minute - b.minute || a.id.localeCompare(b.id));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-expedition.js
+  // src/integration/hmk-calendar-expedition.js
   var whole35 = (v, min2 = 0, max = 1e5) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var assert22 = (v, msg) => {
     if (!v) throw Error(msg);
@@ -83632,7 +83635,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return evidence3;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-animal-fatigue.js
+  // src/integration/hmk-trekking-animal-fatigue.js
   var check56 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -83718,7 +83721,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return partialDecision;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-animal-timeline.js
+  // src/integration/hmk-trekking-animal-timeline.js
   function animalDoubleTimeTimeline(initialFatigue, policy) {
     if (!Number.isSafeInteger(initialFatigue) || initialFatigue < 0 || policy?.period !== "hour" || !Number.isSafeInteger(policy.rate) || policy.rate < 0)
       throw Error("Neplatn\xE9 \u010Dasov\xE9 podklady \xFAnavy zv\xED\u0159ete.");
@@ -83740,7 +83743,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return t.firstImmobileHour !== null && t.firstImmobileHour < 4 ? startMinute + 60 * t.firstImmobileHour : null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-animal-rest.js
+  // src/integration/hmk-trekking-animal-rest.js
   var requireFact8 = (v, m) => {
     if (!v) throw Error(m);
   };
@@ -83799,7 +83802,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-activities.js
+  // src/integration/hmk-calendar-activities.js
   var check57 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -84429,7 +84432,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-timeline-visibility.js
+  // src/integration/hmk-calendar-timeline-visibility.js
   var WORLD_CONSEQUENCES = [
     "combatProof",
     "specialOutcomeProof",
@@ -84477,7 +84480,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return activities.filter((event) => event.origin !== "activity" || !["resolved", "cancelled"].includes(event.status) || historicallyVisible.has(event.kind));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-event-controls.js
+  // src/integration/hmk-calendar-event-controls.js
   var CALENDAR_UI_PROOF = "hmk-calendar-ui-receipt-v1";
   var valid20 = (x) => typeof x === "string" && x.length > 0 && x.length <= 240;
   function calendarUIReceipts(journal = [], campaignId3 = "") {
@@ -84512,7 +84515,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return events2.filter((x) => x.id !== target.id && Number.isSafeInteger(x.minute) && Number.isSafeInteger(x.endMinute) && x.endMinute > x.minute && x.minute <= at4 && at4 < x.endMinute && (!x.characterId || !target.characterId || x.characterId === target.characterId));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-campaign-calendar-ui.js?v=94.170
+  // src/integration/hmk-campaign-calendar-ui.js?v=94.170
   var pad = (x) => String(x).padStart(2, "0");
   var dayNumber = (m) => Math.floor(m / 1440) + 1;
   var minDay = (n) => Math.max(1, Math.min(n, 694444));
@@ -84717,7 +84720,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  ${create}`;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-chronology.js
+  // src/integration/hmk-calendar-chronology.js
   var MAX_EPISODE_MINUTES = 10080;
   var integer38 = (n) => Number.isSafeInteger(n) && n >= 0;
   function mandatoryCalendarWindow({ minute: minute9, agenda, gmAgenda = [], maxMinutes = MAX_EPISODE_MINUTES } = {}) {
@@ -84758,7 +84761,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return [...groups2.values()].sort((a, b) => a.minute - b.minute || a.characterId.localeCompare(b.characterId));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-dice-evidence.js
+  // src/integration/hmk-calendar-dice-evidence.js
   var CALENDAR_DICE_FIELDS = Object.freeze({
     "treatment": { roll: 100, physicianRoll: 100 },
     "healing": { roll: 100 },
@@ -84860,7 +84863,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return added;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spell-aural-recovery.js?v=94.199
+  // src/integration/hmk-spell-aural-recovery.js?v=94.199
   var cp21 = structuredClone;
   var js17 = JSON.stringify;
   var check58 = (x, m) => {
@@ -85001,7 +85004,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...verified2, document: verified2.ok ? next : null, serialized: verified2.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-transcendence-will.js
+  // src/integration/hmk-herbal-transcendence-will.js
   var TRANSCENDENCE_WILL_FORMAT = "hmk-transcendence-cf-will-v1";
   var check59 = (ok16, message) => {
     if (!ok16) throw Error("Transcendence Will: " + message);
@@ -85127,7 +85130,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-spell-psyche-manifestation.js?v=94.244
+  // src/integration/hmk-spell-psyche-manifestation.js?v=94.244
   var cp22 = structuredClone;
   var js18 = JSON.stringify;
   var check60 = (x, m) => {
@@ -85244,7 +85247,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...result4, document: result4.ok ? out : null, serialized: result4.ok ? serialized : null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-nutrition-rest-bridge.js
+  // src/integration/hmk-nutrition-rest-bridge.js
   function nutritionRestActivity({ journal = [], clock, actor, conditionRow, id: id4 } = {}) {
     const p = conditionRow?.calendarNutritionConditions, settings = NUTRITION_CONDITIONS[p?.kind];
     if (!settings?.completeRest) return null;
@@ -85274,10 +85277,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return interruptHMKActivity({ journal, clock, activityId: row.id, reason, id: id4, createdAt });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-animal-weather.js
+  // src/integration/hmk-trekking-animal-weather.js
   var ANIMAL_AREA_AV2 = Object.freeze({ donkey: 3, pony: 3, mule: 3, palfrey: 4, courser: 4, charger: 4, destrier: 5 });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-party-modes.js?v=94.158
+  // src/integration/hmk-trekking-party-modes.js?v=94.158
   var check61 = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -85328,7 +85331,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { id: id4, name: name6, eligible: reasons.length === 0, reasons, reason: reasons.join("; ") };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-routine.js?v=94.145
+  // src/integration/hmk-trekking-routine.js?v=94.145
   var assert23 = (yes, msg) => {
     if (!yes) throw Error(msg);
   };
@@ -85825,7 +85828,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-travel-detail.js
+  // src/integration/hmk-episode-travel-detail.js
   var requireTrue8 = (v, message) => {
     if (!v) throw Error(message);
   };
@@ -86050,7 +86053,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     NW: "severoz\xE1pad"
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-weather-timeline.js
+  // src/integration/hmk-episode-weather-timeline.js
   var ensure18 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -86128,7 +86131,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-hourly-weather.js?v=94.043
+  // src/integration/hmk-hourly-weather.js?v=94.043
   var HOUR = 60;
   var DAY9 = 1440;
   var VEIL = ["clear", "broken", "overcast"];
@@ -86285,7 +86288,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }).filter(Boolean).join(" ");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-planner.js
+  // src/integration/hmk-calendar-planner.js
   var TR_MONTHS2 = Object.freeze(["N\xFAzy\xE6l", "Pe\xF3nu", "Kel\xE9n", "N\xF3lus", "Lar\xE1n\xE8", "\xC1grazh\xE2r", "Az\xFAra", "Hal\xE1n\xE8", "Sav\xF4r", "Ilv\xEDn", "N\xE1vek", "Morg\xE1t"]);
   var CALENDAR_DAY_MINUTES2 = 1440;
   var SUNSIGN_STARTS2 = Object.freeze([3, 33, 62, 93, 124, 156, 185, 214, 243, 272, 302, 331]);
@@ -86311,7 +86314,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { year, month, day: day2, monthName: TR_MONTHS2[month - 1], tenday: 1 + Math.floor((day2 - 1) / 10), tendayDay: 1 + (day2 - 1) % 10, dayNumber: dayNumber2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-calendar-timeline-93730.js
+  // src/integration/hmk-weather-calendar-timeline-93730.js
   var valid21 = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   function calendarTravelWeatherSegments({
     clock,
@@ -86384,7 +86387,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-phrases-93730.js
+  // src/integration/hmk-weather-phrases-93730.js
   function visibleWeather({ hazard = null, precipitation = "none", continuous = null } = {}) {
     const cold3 = hazard === "cold", heat = hazard === "heat";
     const precip = precipitation === "rain" ? "d\xE9\u0161\u0165" : precipitation === "snow" ? "sn\u011B\u017Een\xED" : precipitation === "sleet" ? "d\xE9\u0161\u0165 se sn\u011Bhem / mrznouc\xED d\xE9\u0161\u0165" : precipitation === "unconfirmed" ? "sr\xE1\u017Eky dosud neur\u010Deny" : "beze sr\xE1\u017Eek";
@@ -86400,7 +86403,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-passive-93820.js
+  // src/integration/hmk-weather-passive-93820.js
   var assert24 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -86439,7 +86442,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return p.eml === r.eml && p.level === r.level && Array.isArray(p.sourcePages) && p.sourcePages.join(",") === "62,149,169" && Object.keys(p).sort().join("|") === "eml|enduranceML|fatigue|fatigueModifier|format|gmConfirmed|level|roll|scope|shock|sourcePages|survivalML";
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-equipment-time-work-93844.js
+  // src/integration/hmk-equipment-time-work-93844.js
   var EQUIPMENT_TIME_WORK_FORMAT_93844 = "hmk-equipment-minute-work-v93.844";
   var EQUIPMENT_TIME_POLICY_93844 = "hmk-148-240-minute-splittable-v93.844";
   var EQUIPMENT_TIME_MINUTES_93844 = 240;
@@ -86535,7 +86538,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-equipment-gm-93845.js
+  // src/integration/hmk-equipment-gm-93845.js
   function equipmentCurrentWQ93845(item6) {
     const direct = item6?.currentWQ;
     if (Number.isSafeInteger(direct) && direct >= 0) return direct;
@@ -86574,7 +86577,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return item6;
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-transport-passengers-93816.js
+  // src/integration/hmk-transport-passengers-93816.js
   var fail27 = (s) => {
     throw Error("P\u0159eprava: " + s);
   };
@@ -86628,7 +86631,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94312-fate-immersion/src/integration/hmk-time-episodes.js?v=94.305
+  // src/integration/hmk-time-episodes.js?v=94.305
   var EPISODE_FORMAT = "hmk-gm-time-episode-v1";
   var DEFAULT_EPISODE_MAP_SCALE = 4e5;
   var EPISODE_TRACKING_BEARING_POLICY_93904 = "hmk-tracking-cf-free-bearing-v93.904";
@@ -88805,14 +88808,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { foodDays: 0, waterDays: 0, herbDoses: 0 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-skin-coverage.js
+  // src/integration/hmk-weather-skin-coverage.js
   var tones = /* @__PURE__ */ new Map([["very light", "very-light"], ["light", "light"], ["medium", "medium"], ["dark", "dark"], ["very dark", "very-dark"]]);
   function weatherSkinComplexion(character2) {
     const value2 = String(character2?.hmk?.complexion || character2?.hmk?.creation?.values?.complexion || "").trim().toLowerCase();
     return tones.get(value2) || null;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-encounter-ui-93949.js
+  // src/integration/hmk-episode-encounter-ui-93949.js
   var forestTerrains = /* @__PURE__ */ new Set(["mixed-forest", "mixed-woodland", "cold-woodland", "needleleaf-forest"]);
   var dice4 = { d4: 4, hearingD10: 10, partyRoll: 100, foeRoll: 100 };
   var labels7 = { d4: "Vzd\xE1lenost \xB7 d4", hearingD10: "Hearing \xB7 d10", partyRoll: "Dru\u017Eina \xB7 d100", foeRoll: "Protistrana \xB7 d100" };
@@ -88957,7 +88960,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-episode-encounter-gm-93902.js
+  // src/integration/hmk-episode-encounter-gm-93902.js
   var EPISODE_ENCOUNTER_GM_FORMAT_93902 = "hmk-episode-encounter-gm-93902-v1";
   var fail28 = (message) => {
     throw Error(message);
@@ -89094,7 +89097,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-field-craft.js?v=94.041
+  // src/integration/hmk-field-craft.js?v=94.041
   var PERFUMERY_GOODS = Object.freeze({
     Incense: [16, 8],
     "Oil, cinnamon": [1, 60],
@@ -89148,7 +89151,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...result4, removed, remaining: plan.injury - removed };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-dalmorvrin-repair.js?v=94.042
+  // src/integration/hmk-dalmorvrin-repair.js?v=94.042
   var DALMORVRIN_TEMPLATE = "dalmorvrin-lesser-undead-381";
   function dalmorvrinRepairState(journal, campaignId3, targetId) {
     let injury = null, pending = null;
@@ -89194,7 +89197,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-campaign-wind.js?v=94.042
+  // src/integration/hmk-campaign-wind.js?v=94.042
   var directions6 = { N: "severu", NE: "severov\xFDchodu", SE: "jihov\xFDchodu", S: "jihu", SW: "jihoz\xE1padu", NW: "severoz\xE1padu" };
   var forces = ["slab\xFD", "m\xEDrn\xFD", "siln\xFD", "vich\u0159ice", "bou\u0159e"];
   function windRecords(journal, campaignId3) {
@@ -89259,7 +89262,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-weather-shift.js
+  // src/integration/hmk-trekking-weather-shift.js
   var WEATHER_SHIFT_FORMAT = "hmk-trek-gm-weather-shift-v1";
   var ok11 = (yes, msg) => {
     if (!yes) throw Error(msg);
@@ -89356,7 +89359,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-current-weather-93736.js
+  // src/integration/hmk-calendar-current-weather-93736.js
   function currentCampaignWeatherRows({ journal = [], clock } = {}) {
     if (!clock || !Number.isSafeInteger(clock.minute) || clock.minute < 0) return [];
     const minute9 = clock.minute, dayIndex = Math.floor(minute9 / 1440);
@@ -89383,7 +89386,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-weather-travel-split.js
+  // src/integration/hmk-trekking-weather-travel-split.js
   var ok12 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -89433,7 +89436,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-trekking-day-planner.js
+  // src/integration/hmk-trekking-day-planner.js
   var TREK_DAY_PLAN_FORMAT = "hmk-trekking-day-plan-v1";
   var TREK_WATCH_CANCEL_FORMAT = "hmk-trekking-watch-intent-cancel-v1";
   var TREK_WATCH_REACTIVATE_FORMAT = "hmk-trekking-watch-intent-reactivate-v1";
@@ -89533,7 +89536,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-mundane.js
+  // src/integration/hmk-herbal-mundane.js
   var MUNDANE_CRAFT_FORMAT = "hmk-mundane-herbal-craft-v1";
   var MUNDANE_CRAFT_SKILLS = Object.freeze(["Brewing", "Cookery", "Embalming", "Perfumery"]);
   var check63 = (v, m) => {
@@ -89680,7 +89683,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-ill-effects.js
+  // src/integration/hmk-alchemy-ill-effects.js
   var WEAR52 = ["Airtap", "Aqua", "Fireshield", "Iceshield", "Shadowbreath", "Soulcloak", "Sustenance", "Warmth"];
   var WEAR102 = ["Soulbuffer", "Traumashield"];
   var AURAL12 = ["Egosight", "Erudition", "Exsiccation", "Footpad", "Physic", "Verity", "Wakefulness"];
@@ -89713,7 +89716,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return CANONICAL_ALCHEMY_ILL_EFFECTS2[name6];
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-craft-item-help.js?v=94.174
+  // src/integration/hmk-craft-item-help.js?v=94.174
   var elixirHelp = Object.freeze({
     Acid: "Nalijte na materi\xE1l nebo rozbijte lahvi\u010Dku o c\xEDl. Ka\u017Ed\xE9 kolo kontaktu ho\u010Fte d10 proti aktu\xE1ln\xED AS. \xDAsp\u011Bch zp\u016Fsob\xED 1 po\u0161kozen\xED, AS klesne o 1 p\u0159i ka\u017Ed\xE9m hodu. Na zbrani kles\xE1 WQ, na od\u011Bvu \u010Di zbroji AV a na t\u011Ble p\u0159ib\xFDv\xE1 f Burn Injury Level s n\xE1sledn\xFDm Shock Roll. Rozst\u0159ik m\xE1 pr\u016Fm\u011Br 6 palc\u016F a zas\xE1hne jednu lidskou lokaci. U p\u0159edm\u011Btu velk\xE9ho 6 palc\u016F sta\u010D\xED k jeho zni\u010Den\xED orienta\u010Dn\u011B 5 \xFAsp\u011Bch\u016F na d\u0159evo, 7 na kov a 9 na k\xE1men.",
     Airtap: "Vypij p\u0159ed pot\xE1p\u011Bn\xEDm nebo dlouh\xFDm p\u0159esunem. Dech vydr\u017E\xED dvakr\xE1t d\xE9le a \xFAnava z pohybu p\u0159ib\xFDv\xE1 polovi\u010Dn\xED rychlost\xED. \xDAnava ze ses\xEDl\xE1n\xED kouzel, invokace a n\xE1vratu du\u0161e do t\u011Bla se po\u010D\xEDt\xE1 b\u011B\u017En\u011B.",
@@ -89859,7 +89862,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     stimulant: "Pije se. Do\u010Dasn\u011B zvy\u0161uje Initiative a Awareness."
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-preparation.js?v=94.243
+  // src/integration/hmk-alchemy-preparation.js?v=94.243
   var ALCHEMY_START_FORMAT = "hmk-alchemy-preparation-start-v1";
   var ALCHEMY_FINISH_FORMAT = "hmk-alchemy-preparation-finish-v1";
   var ALCHEMY_ABORT_FORMAT = "hmk-alchemy-preparation-abort-v1";
@@ -90367,7 +90370,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, arcane: a, auralShockAdded: cf.auralShockAdded, shockState: cf.shockRoll?.state ?? null };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-field-craft.js?v=94.237
+  // src/integration/hmk-field-craft.js?v=94.237
   var PERFUMERY_GOODS2 = Object.freeze({
     Incense: [16, 8],
     "Oil, cinnamon": [1, 60],
@@ -90487,7 +90490,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...result4, removed, remaining: plan.injury - removed };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-timbercraft-work.js?v=94.041
+  // src/integration/hmk-timbercraft-work.js?v=94.041
   var TIMBER_SPECIES = Object.freeze({
     Ash: [18, 5, 9, 40],
     Birch: [3, 2, 7, 15],
@@ -90667,7 +90670,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-starting-doses.js?v=94.039
+  // src/integration/hmk-alchemy-starting-doses.js?v=94.039
   var FORMAT3 = "hmk-alchemy-starting-dose-v1";
   var minuteOK3 = (minute9) => Number.isSafeInteger(minute9) && minute9 >= 0 && minute9 <= 1e9;
   var exact = (left, right) => JSON.stringify(left) === JSON.stringify(right);
@@ -90735,7 +90738,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-examination.js?v=94.039
+  // src/integration/hmk-alchemy-examination.js?v=94.039
   var FORMAT4 = "hmk-alchemy-examination-v1";
   var IDENTIFY_FORMAT = "hmk-alchemy-examination-v2";
   var fields = ["calendarAlchemyExaminationStart", "calendarAlchemyExamination"];
@@ -90908,7 +90911,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check65(equal(row, next.get(row.id)), "Potvrzen\xE9 Recognise / Identify nelze p\u0159epsat ani odstranit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-healing-persistence.js?v=94.151
+  // src/integration/hmk-healing-persistence.js?v=94.151
   var int43 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var requireRule5 = (ok16, message) => {
     if (!ok16) throw Error(message);
@@ -90980,7 +90983,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (cf.kind !== "hr") return null;
     return Math.max(1, correctedMountedHealingRate4(w, cf.healingRate).rate - (w.aggravationUntreatedReduction ?? 0));
   }
-  function applyConfirmedInjuryHealing5({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+  function applyConfirmedInjuryHealing4({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
     const s = begin4(state, { round: round7, eventId, daySinceInjury });
     const w = wound4(s, woundId), h = w.healing ?? {};
     verifyWoundDay4(s, woundId, daySinceInjury);
@@ -91093,7 +91096,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
     );
   }
-  function applyConfirmedInfectionCourse3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
+  function applyConfirmedInfectionCourse3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, sourceResumption = null, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
     const s = begin4(state, { round: round7, eventId, daySinceInjury });
     const w = wound4(s, woundId), h = w.healing;
     verifyWoundDay4(s, woundId, daySinceInjury);
@@ -91140,8 +91143,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       setInfectionWeakness3(s, w, 0);
       if (!s.wounds.some((x) => x.healing?.infected)) {
         if (!h.noMundaneHealing) {
-          h.nextHealingDay = daySinceInjury + 5;
-          resumed.push({ woundId, confirmedElapsedDays: daySinceInjury, nextHealingDay: h.nextHealingDay });
+          const day2 = sourceResumption?.day ?? daySinceInjury;
+          if (sourceResumption) {
+            const offset = sourceResumption.minuteOffset;
+            requireRule5(int43(day2, daySinceInjury, 1e5) && int43(offset, 0, 1439), "Neplatn\xFD \u010Das obnoven\xED hojen\xED po infekci");
+            if (offset) h.courseMinuteOffset = offset;
+            else delete h.courseMinuteOffset;
+          }
+          h.nextHealingDay = day2 + 5;
+          resumed.push({
+            woundId,
+            confirmedElapsedDays: day2,
+            nextHealingDay: h.nextHealingDay,
+            ...sourceResumption?.minuteOffset ? { courseMinuteOffset: sourceResumption.minuteOffset } : {}
+          });
         }
         resumed.push(...resumeOtherInjuryHealing2(s, woundId, otherWoundDays, otherWoundMinuteOffsets));
       }
@@ -91156,7 +91171,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     track4(s, { eventId, round: round7, type: "infection-course", details: { woundId, daySinceInjury, hb, rawEML, physicianSV, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), afterHR: result4.hr, dead: result4.dead, defeated: result4.defeated, resumedInjuries: resumed, ...historicalEvidence ? { historicalEvidence } : {}, ...arcaneFreeRoll ? { arcaneFreeRoll } : {} } });
     return { state: s, result: result4 };
   }
-  function applyConfirmedBloodLossHealing5({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+  function applyConfirmedBloodLossHealing4({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
     const s = copy14(state ?? initialCombatState());
     validateCombatState(s);
     requireRule5(gmConfirmed === true && s.shock !== "KIA", "GM mus\xED potvrdit skute\u010Dn\xFD Blood Loss Healing");
@@ -91203,7 +91218,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } });
     return { state: s, bpBefore: prior, bpAfter: s.bloodLoss.bp, nextHealingDay: s.bloodLoss.healingNextDay };
   }
-  var amputationLocationAliases7 = Object.freeze({
+  var amputationLocationAliases6 = Object.freeze({
     shoulder: "sh",
     "upper arm": "ua",
     elbow: "el",
@@ -91216,7 +91231,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     face: "fa"
   });
 
-  // ../qa-94299-healing-minute/src/integration/hmk-weather-hazard-aftermath.js?v=94.151
+  // src/integration/hmk-weather-hazard-aftermath.js?v=94.151
   var need23 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -91291,7 +91306,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-poison-course.js?v=94.153
+  // src/integration/hmk-poison-course.js?v=94.153
   var check66 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -91434,7 +91449,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-malnutrition-medical.js?v=94.154
+  // src/integration/hmk-malnutrition-medical.js?v=94.154
   var MALNUTRITION_FORMAT = "hmk-malnutrition-medical-v1";
   var DAY11 = 1440;
   var check67 = (v, m) => {
@@ -91808,7 +91823,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-healing-recovery.js?v=94.174
+  // src/integration/hmk-alchemy-healing-recovery.js?v=94.174
   var integer41 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var check68 = (condition, message) => {
     if (!condition) throw Error("Healing: " + message);
@@ -91946,10 +91961,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           action = resolveAlchemyNutritionRecovery({ ...common2, actor, clock, campaignId: campaignId3, journal, episodeId: trauma.sourceId });
           break;
         case "injury":
-          action = applyConfirmedInjuryHealing5(woundContext);
+          action = applyConfirmedInjuryHealing4(woundContext);
           break;
         case "blood-loss":
-          action = applyConfirmedBloodLossHealing5({ ...common2, daySinceBloodLoss: day2 });
+          action = applyConfirmedBloodLossHealing4({ ...common2, daySinceBloodLoss: day2 });
           break;
         case "infection": {
           const otherWoundDays = Object.fromEntries(infectionResumptionRequirements2(next, trauma.sourceId).flatMap(({ woundId }) => {
@@ -92430,7 +92445,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return state.events.some((event) => event.type === eventType && event.details.campaignId === campaignId3 && event.details.minute === minute9 && event.details.rolled.some((roll3) => key6(roll3) === key6(trauma)));
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-erudition-skill.js
+  // src/integration/hmk-alchemy-erudition-skill.js
   var LORE = new Set(SKILL_DEFINITIONS3.filter((x) => x.group === "Lore").map((x) => x.name));
   function eruditionSkillEvidence({ journal = [], campaignId: campaignId3, minute: minute9, actorId, skill: skill6, auralShockLevels = 0 } = {}) {
     if (!campaignId3 || !actorId || !Number.isSafeInteger(minute9) || minute9 < 0 || !Number.isSafeInteger(auralShockLevels) || auralShockLevels < 0)
@@ -92463,7 +92478,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-footpad-skill.js
+  // src/integration/hmk-alchemy-footpad-skill.js
   function footpadSkillEvidence({
     journal = [],
     campaignId: campaignId3,
@@ -92506,7 +92521,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-footpad-acoustics.js
+  // src/integration/hmk-alchemy-footpad-acoustics.js
   var FOOTPAD_ACOUSTIC_FORMAT = "hmk-alchemy-footpad-acoustic-v1";
   var check69 = (x, m) => {
     if (!x) throw Error(m);
@@ -92660,7 +92675,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-warmth.js?v=94.174
+  // src/integration/hmk-alchemy-warmth.js?v=94.174
   var check70 = (condition, message) => {
     if (!condition) throw Error("Warmth: " + message);
   };
@@ -92728,7 +92743,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check70(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "Potvrzen\xFD dosah nelze zm\u011Bnit ani odstranit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-soulcloak.js?v=94.174
+  // src/integration/hmk-alchemy-soulcloak.js?v=94.174
   var check71 = (condition, message) => {
     if (!condition) throw Error("Soulcloak: " + message);
   };
@@ -92803,7 +92818,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check71(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "doklad obrany nelze zm\u011Bnit ani odstranit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-exsiccation.js?v=94.174
+  // src/integration/hmk-alchemy-exsiccation.js?v=94.174
   var breathField = { Exsiccation: "calendarAlchemyExsiccationBreath", Shadowbreath: "calendarAlchemyShadowbreath" };
   var requireProof3 = (condition, message) => {
     if (!condition) throw Error("Alchemy \xB7 v\xFDdech: " + message);
@@ -92877,7 +92892,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       requireProof3(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "doklad v\xFDdechu nelze zm\u011Bnit ani odstranit.");
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-verity.js?v=94.174
+  // src/integration/hmk-alchemy-verity.js?v=94.174
   var check72 = (condition, message) => {
     if (!condition) throw Error("Verity: " + message);
   };
@@ -92944,7 +92959,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-egosight.js
+  // src/integration/hmk-alchemy-egosight.js
   var EGOSIGHT_TOUCH_FORMAT = "hmk-egosight-touch-v1";
   var check73 = (condition, message) => {
     if (!condition) throw Error(message);
@@ -93046,7 +93061,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-acid-applied.js
+  // src/integration/hmk-alchemy-acid-applied.js
   var ACID_APPLICATION_FORMAT = "hmk-alchemy-acid-application-v1";
   var ACID_ROUND_FORMAT = "hmk-alchemy-acid-object-round-v1";
   var fail29 = (ok16, msg) => {
@@ -93272,7 +93287,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-applied-objects.js?v=94.035
+  // src/integration/hmk-alchemy-applied-objects.js?v=94.035
   var MENDING_FORMAT = "hmk-alchemy-mending-applied-v1";
   var AEGIS_FORMAT = "hmk-alchemy-object-aegis-applied-v1";
   var AEGIS_TEST_FORMAT = "hmk-alchemy-object-aegis-test-v1";
@@ -93667,7 +93682,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-acid-weapon.js
+  // src/integration/hmk-alchemy-acid-weapon.js
   var ACID_WEAPON_APPLY = "hmk-alchemy-acid-weapon-application-v1";
   var ACID_WEAPON_ROUND = "hmk-alchemy-acid-weapon-round-v1";
   var check75 = (ok16, msg) => {
@@ -93874,7 +93889,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-acid-armour.js?v=94.012
+  // src/integration/hmk-alchemy-acid-armour.js?v=94.012
   var ACID_ARMOUR_APPLY = "hmk-alchemy-acid-armour-application-v1";
   var ACID_ARMOUR_ROUND = "hmk-alchemy-acid-armour-round-v1";
   var check76 = (v, msg) => {
@@ -94151,7 +94166,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-acid-flesh.js
+  // src/integration/hmk-alchemy-acid-flesh.js
   var ACID_FLESH_APPLY = "hmk-acid-flesh-application-v1";
   var ACID_FLESH_ROUND = "hmk-acid-flesh-burn-round-v1";
   var need24 = (b, msg) => {
@@ -94535,7 +94550,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-acid-thrown.js
+  // src/integration/hmk-alchemy-acid-thrown.js
   var ACID_THROW_FORMAT = "hmk-acid-thrown-vial-v1";
   var ALCHEMY_AREA_THROW_FORMAT = "hmk-alchemy-area-thrown-vial-v1";
   var ok14 = (yes, msg) => {
@@ -94959,7 +94974,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-area-thrown-source.js?v=94.158
+  // src/integration/hmk-alchemy-area-thrown-source.js?v=94.158
   var check77 = (v, m) => {
     if (!v) throw Error("Alchemy Area Source: " + m);
   };
@@ -95122,7 +95137,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-area-atomic-plan.js?v=94.158
+  // src/integration/hmk-alchemy-area-atomic-plan.js?v=94.158
   var assert25 = (v, m) => {
     if (!v) throw Error("Alchemy Area Atomic: " + m);
   };
@@ -95350,7 +95365,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-alchemy-area-los.js?v=94.158
+  // src/integration/hmk-alchemy-area-los.js?v=94.158
   var requireValid5 = (yes, msg) => {
     if (!yes) throw Error("Fumebomb LOS: " + msg);
   };
@@ -95398,7 +95413,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { clear: true, smokeSources: circles.map((x) => x.sourceId) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-concoctions.js?v=94.031
+  // src/integration/hmk-herbal-concoctions.js?v=94.031
   var requireTrue9 = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -95659,7 +95674,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return rows2;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-emetic-shock.js
+  // src/integration/hmk-herbal-emetic-shock.js
   var need25 = (x, m) => {
     if (!x) throw Error("Emetic: " + m);
   };
@@ -95839,7 +95854,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-stimulant.js
+  // src/integration/hmk-herbal-stimulant.js
   var need26 = (ok16, msg) => {
     if (!ok16) throw Error("Stimulant: " + msg);
   };
@@ -95965,7 +95980,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-charm.js
+  // src/integration/hmk-herbal-charm.js
   var need27 = (v, m) => {
     if (!v) throw Error("Charm / byliny: " + m);
   };
@@ -96052,7 +96067,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-herbal-hallucinogenic.js
+  // src/integration/hmk-herbal-hallucinogenic.js
   var check78 = (ok16, message) => {
     if (!ok16) throw Error("Hallucinogenic: " + message);
   };
@@ -96470,7 +96485,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-skill-activity-timeproof-537.js?v=94.005
+  // src/integration/hmk-skill-activity-timeproof-537.js?v=94.005
   var check79 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -96509,7 +96524,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-character-provisions-overview.js
+  // src/integration/hmk-character-provisions-overview.js
   var DAY13 = 1440;
   var rounded = (x) => Math.round(x * 2) / 2;
   var status = (got, need31) => got >= need31 ? "full" : got === 0 ? "none" : got === need31 / 2 ? "half" : "partial";
@@ -96631,7 +96646,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-logbook-visibility.js?v=94.019
+  // src/integration/hmk-logbook-visibility.js?v=94.019
   var PERSONAL_KEYS = /* @__PURE__ */ new Set(["id", "characterId", "title", "body", "createdAt", "updatedAt", "campaignMinute", "calendarCampaignId", "campaignTRDate"]);
   function isPersonalNote(entry5) {
     return !!entry5 && !entry5.cashReceipt && !!entry5.id && !!entry5.characterId && Object.keys(entry5).every((key7) => PERSONAL_KEYS.has(key7));
@@ -96664,7 +96679,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-physical-ration-ledger.js?v=94.116
+  // src/integration/hmk-physical-ration-ledger.js?v=94.116
   var PHYSICAL_RATION_STOCK = "hmk-physical-ration-stock-v1";
   var PHYSICAL_RATION_USE2 = "hmk-physical-ration-use-v1";
   var PHYSICAL_RATION_TRANSFER = "hmk-physical-ration-transfer-v1";
@@ -97036,7 +97051,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-provisions-simple-view.js
+  // src/integration/hmk-provisions-simple-view.js
   var half3 = (n) => Math.round(n * 2) / 2;
   function rationEquivalentMinutes(units2, dailyNeed = 1) {
     if (!Number.isFinite(units2) || units2 < 0 || ![0.5, 1, 2].includes(dailyNeed)) return null;
@@ -97101,7 +97116,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-malnutrition-prognosis.js
+  // src/integration/hmk-malnutrition-prognosis.js
   var DAY15 = 1440;
   var MALNUTRITION_HR_STATES = Object.freeze({
     6: "Vyl\xE9\u010Deno",
@@ -97149,7 +97164,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-nutrition-assisted-intake.js
+  // src/integration/hmk-nutrition-assisted-intake.js
   var ASSISTED_INTAKE_FORMAT = "hmk-nutrition-assisted-intake-v1";
   var DAY16 = 1440;
   var check81 = (v, m) => {
@@ -97209,7 +97224,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-calendar-multi-campaign.js?v=94.219
+  // src/integration/hmk-calendar-multi-campaign.js?v=94.219
   var fail31 = (msg) => {
     throw Error(msg);
   };
@@ -97369,7 +97384,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-campaign-calendar.js?v=94.299
+  // src/integration/hmk-campaign-calendar.js?v=94.299
   var DAY_MINUTES3 = 1440;
   var validInt4 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var ensure19 = (ok16, msg) => {
@@ -98096,7 +98111,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return next;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-maneuver-persistence.js
+  // src/integration/hmk-maneuver-persistence.js
   var ok15 = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -98293,7 +98308,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: log(s, round7, eventId, "hmk-grab-take", { itemId, attackerId, targetId, zone: t.zone }), inventory: items };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-automatic-decisions.js
+  // src/integration/hmk-automatic-decisions.js
   var integer45 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var ensure20 = (condition, message) => {
     if (!condition) throw new Error(message);
@@ -98692,7 +98707,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...result4, proof: proof2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-mandatory-handoff.js
+  // src/integration/hmk-mandatory-handoff.js
   var TYPE_TO_RUNNER = Object.freeze({
     "injury-mishap": "injury-mishap",
     "blood-loss": "blood-loss",
@@ -98736,7 +98751,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { id: bridge.event.id, kind: bridge.event.kind, round: bridge.round, timelineId: bridge.timelineId };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-combat-action-link.js
+  // src/integration/hmk-combat-action-link.js
   var validId7 = (x) => typeof x === "string" && x.length > 0 && x.length <= 160;
   var ACTIONS4 = Object.freeze(["melee", "press", "trip", "grab", "missile"]);
   var need28 = (ok16, msg) => {
@@ -98856,7 +98871,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-trauma-course.js
+  // src/integration/hmk-guided-trauma-course.js
   var ensure21 = (test5, reason) => {
     if (!test5) throw Error(reason);
   };
@@ -99047,7 +99062,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4.state, transition: result4, event: final };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-blood-stoppage.js
+  // src/integration/hmk-guided-blood-stoppage.js
   var insist6 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -99314,7 +99329,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-blood-cohort.js
+  // src/integration/hmk-guided-blood-cohort.js
   var insist7 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -99400,7 +99415,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-morale-reaction.js
+  // src/integration/hmk-guided-morale-reaction.js
   var requireFact9 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -99509,7 +99524,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: transition.state, event, context: ctx };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-rally.js
+  // src/integration/hmk-guided-rally.js
   var check82 = (v, msg) => {
     if (!v) throw Error(msg);
   };
@@ -99760,7 +99775,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: n, event: n.events.at(-1), success };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-group-cohesion.js
+  // src/integration/hmk-guided-group-cohesion.js
   var need29 = (ok16, msg) => {
     if (!ok16) throw Error(msg);
   };
@@ -99966,7 +99981,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4, sequence: next, event: result4.events.at(-1) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/persistent-combat-state.js?v=94.282
+  // src/integration/persistent-combat-state.js?v=94.282
   var SHOCK6 = { NONE: SHOCK_STATE.NONE, STN: SHOCK_STATE.STN, INC: SHOCK_STATE.INC, UNC: SHOCK_STATE.UNC, KIA: SHOCK_STATE.KIA };
   var REVERSE5 = Object.fromEntries(Object.entries(SHOCK6).map(([k, v]) => [v, k]));
   var slValues5 = /* @__PURE__ */ new Set([SL.CF, SL.F, SL.S, SL.CS]);
@@ -101036,7 +101051,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-melee-mishap-followup.js
+  // src/integration/hmk-guided-melee-mishap-followup.js
   var assert26 = (x, message) => {
     if (!x) throw Error(message);
   };
@@ -101225,7 +101240,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { states: clone16(s.states), inventory: clone16(s.inventory), proofs: clone16(s.proofs), physicalDice: clone16(s.physicalDice) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-free-press-followup.js
+  // src/integration/hmk-guided-free-press-followup.js
   var need30 = (c, m) => {
     if (!c) throw Error(m);
   };
@@ -101438,7 +101453,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-mounted-control.js
+  // src/integration/hmk-guided-mounted-control.js
   var assert27 = (c, m) => {
     if (!c) throw Error(m);
   };
@@ -101553,7 +101568,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-turn-choices.js?v=94.158
+  // src/integration/hmk-guided-turn-choices.js?v=94.158
   var PLAYER_ACTIONS2 = ["attack", "charge", "evade", "grope", "incant", "move", "pass", "ready", "concentrate-start", "concentrate-hold", "concentrate-abandon"];
   function guidedTurnChoices2(sequence, states10) {
     const s = validateEncounterSequence(sequence);
@@ -101595,7 +101610,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { kind: "player-choice", actorId, choices };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-turn-action.js?v=94.158
+  // src/integration/hmk-guided-turn-action.js?v=94.158
   var assert28 = (ok16, message) => {
     if (!ok16) throw Error(message);
   };
@@ -101756,7 +101771,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-free-actions.js
+  // src/integration/hmk-guided-free-actions.js
   var check83 = (value2, message) => {
     if (!value2) throw Error(message);
   };
@@ -101940,7 +101955,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: next, inventory: nextInventory, proof: proof2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-intimidation.js
+  // src/integration/hmk-guided-intimidation.js
   var check84 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -102076,7 +102091,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: next, proof: proof2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-declared-maneuver.js
+  // src/integration/hmk-guided-declared-maneuver.js
   var req3 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -102820,7 +102835,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-guided-spatial-actions.js?v=94.175
+  // src/integration/hmk-guided-spatial-actions.js?v=94.175
   var requireRule6 = (p, m) => {
     if (!p) throw Error(m);
   };
@@ -103263,7 +103278,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sequence: next, battlefield: updated, actorState, proof: proof2, fatigueAdded, stumbleStop: stop };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-movement-556.js
+  // src/integration/hmk-chronicle-movement-556.js
   function projectChronicleMovement({ baseMove: baseMove2, load, fatigue: fatigue2, injury, shock: shock5 = "NONE", narcoticPenalty = 0 } = {}) {
     const fail32 = (reason) => ({ ready: false, reason });
     if (!Number.isSafeInteger(baseMove2) || baseMove2 < 0) return fail32("Chyb\xED pravidlov\xE9 z\xE1kladn\xED Move");
@@ -103291,7 +103306,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-conditions-557.js
+  // src/integration/hmk-chronicle-conditions-557.js
   var CHRONICLE_FATIGUE_HELP = Object.freeze({
     Winded: "Windedness: kr\xE1tkodob\xE1 \xFAnava z n\xE1mahy; odstra\u0148uje se dolo\u017Een\xFDm klidem, obvykle po 10 minut\xE1ch podle podm\xEDnek HMK.",
     Weary: "Weariness: dlouhodob\u011Bj\u0161\xED \xFAnava vznikaj\xEDc\xED cestov\xE1n\xEDm nebo nedostatkem odpo\u010Dinku; obnovuje se dolo\u017Een\xFDm odpo\u010Dinkem \u010Di sp\xE1nkem.",
@@ -103335,7 +103350,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ];
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-chronicle-health-558.js?v=94.273
+  // src/integration/hmk-chronicle-health-558.js?v=94.273
   var HR_HELP_558 = "Healing Rate (HR), HMK str. 184\u2013186: sedm stup\u0148\u016F 0 a\u017E 6. HR6 = zotaven\xED; HR5 = +5 Weakness Fatigue; HR4 = +10 Weakness Fatigue; HR3 = Stunned (STN); HR2 = Incapacitated (INC); HR1 = Unconscious (UNC); HR0 = smrt u smrteln\xFDch pr\u016Fb\u011Bh\u016F. Stupn\u011B se nes\u010D\xEDtaj\xED, \xFA\u010Dinek sou\u010Dasn\xE9ho HR nahrazuje p\u0159edchoz\xED. Hlad za\u010D\xEDn\xE1 HR5 a \u017E\xEDze\u0148 HR4. Advance hlad: 3 dny, p\u0159i polovi\u010Dn\xEDch d\xE1vk\xE1ch 6 dn\xED; \u017E\xEDze\u0148: 1 / 2 dny. \xDApln\xFD klid prodlu\u017Euje Advance interval na dvojn\xE1sobek. Pln\xE1 denn\xED d\xE1vka umo\u017En\xED Healing Roll po jednom dni. Ka\u017Ed\xFD hod m\u016F\u017Ee dal\u0161\xED pr\u016Fb\u011Bh zm\u011Bnit, p\u0159edem nelze ur\u010Dit datum smrti ani zotaven\xED.";
   var HR_LEVELS_558 = Object.freeze([
     "HR0 \xB7 smrt (p\u0159i smrteln\xE9m pr\u016Fb\u011Bhu)",
@@ -103578,7 +103593,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { rows: rows2, issues, hasActiveMalnutrition: rows2.some((r) => r.label.startsWith("Hlad") || r.label.startsWith("\u017D\xEDze\u0148")) };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-asphyxia-coma.js?v=94.202
+  // src/integration/hmk-asphyxia-coma.js?v=94.202
   var assert29 = (x, m) => {
     if (!x) throw Error(m);
   };
@@ -103636,11 +103651,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: s, report: proof2 };
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-medical-origin.js
+  // src/integration/hmk-medical-origin.js
   var MEDICAL_ORIGIN9 = Object.freeze({ WEATHER: "travel-weather", FIRE: "mundane-fire", TRAVEL: "travel-accident", FALL: "skill-fall", FISHING: "skill-fishing", ALCHEMY: "alchemy-dissolution", ASPHYXIA: "swimming-asphyxia", COMBAT: "combat", GM: "gm-confirmed" });
   var woundTravelOrigins9 = /* @__PURE__ */ new Set([MEDICAL_ORIGIN9.TRAVEL, MEDICAL_ORIGIN9.WEATHER, MEDICAL_ORIGIN9.FALL]);
 
-  // ../qa-94299-healing-minute/src/integration/hmk-gm-health-override.js?v=94.116
+  // src/integration/hmk-gm-health-override.js?v=94.116
   var GM_HEALTH_LOCATIONS = Object.freeze(["sk", "fa", "nk", "sh", "ua", "el", "fo", "ha", "tx", "ab", "pv", "th", "kn", "ca", "ft"]);
   var ASPECTS5 = /* @__PURE__ */ new Set(["blunt", "edge", "point", "fire"]);
   var assert30 = (condition, message) => {
@@ -103995,7 +104010,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // ../qa-94299-healing-minute/src/integration/hmk-extended-shock-aid-93965.js?v=93.965
+  // src/integration/hmk-extended-shock-aid-93965.js?v=93.965
   function extendedShockAidEpisode(state, anchor) {
     if (!state?.extendedShock) return null;
     const onset = anchor?.combatEventId || state.events?.findLast((e) => e.type === "shock-recovery" && Number.isSafeInteger(e.details?.extendedShockHR))?.id || anchor?.eventId;
@@ -104046,7 +104061,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.317";
+  var APP_VERSION = "94.318";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
   var campaignStorage = createCampaignStorage(localStorage, STORAGE);
@@ -141794,7 +141809,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
           args.endurance = Number(v.endurance);
           args.historicalEvidence = { ...historical, otherWeakness: Number(v.historicalWeakness) };
         }
-        r = applyConfirmedBloodLossHealing4(args);
+        r = applyConfirmedBloodLossHealing3(args);
       }
       if (!uiConfirm("Ulo\u017Eit dolo\u017Een\xE9 dlouhodob\xE9 l\xE9\u010Den\xED postavy " + c.name + "?")) return;
       if (mutate(() => {
@@ -142186,7 +142201,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         } else if (environmentalCare && clock?.minute !== dueMinute) {
           throw Error("Healing Roll je dostupn\xFD v p\u0159esn\xE9 minut\u011B term\xEDnu. Po term\xEDnu lze zapsat pouze p\u016Fvodn\xED dolo\u017Een\xFD d100.");
         }
-        t = applyConfirmedInjuryHealing4({
+        t = applyConfirmedInjuryHealing3({
           ...args,
           endurance: Number(v.endurance),
           will: Number(v.will),
@@ -143805,7 +143820,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const options = open.map((w) => `<option value="${esc3(w.id)}">${esc3(label4(w))}</option>`).join("");
     const resumeWound = interruptedTreatment(c)?.woundId, shockAid = extendedShockAidContext965(c);
     const deceased = live3.shock === "KIA";
-    const treatmentReady = !deceased && !concurrentTreatmentBlockerText(concurrentTreatmentBlockers(live3)) && !unresolvedInjuryMishaps2(live3).length && !dueInjuryMorale2(live3).length && !live3.wounds.some((w) => w.healing?.infected);
+    const blockers = concurrentTreatmentBlockers(live3);
+    const treatmentReady = !deceased && !concurrentTreatmentBlockerText(blockers) && !unresolvedInjuryMishaps2(live3).length && !dueInjuryMorale2(live3).length && !live3.wounds.some((w) => w.healing?.infected);
     const woundRows = open.map((w) => {
       const items = gmWoundObligationSummary(c, w);
       const upcoming = items.procedures[0];
@@ -143823,7 +143839,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const mayRepeat = inlineBlood && !upcoming && environmental && treatmentReady && !shockPending && !combatInitiativeSequence && !!data.campaignClock && w.healing?.treatments?.length && !grievousFrost && !isThermalAreaWound(w) && availableWoundTreatmentHealers966(c, w).length > 0;
       const healerChoice = healers.length ? `<label>L\xE9\u010Ditel pro o\u0161et\u0159en\xED r\xE1ny
    <select data-wound-treatment-healer><option value="">Vyberte l\xE9\u010Ditele\u2026</option>${healers.map(weatherHealerOptionHTML).join("")}</select></label>` : "";
-      const labelText = upcoming ? "Otev\u0159\xEDt pr\u016Fb\u011Bh o\u0161et\u0159en\xED" : w.bleeding ? "P\u0159ej\xEDt k zastaven\xED krv\xE1cen\xED" : mayChoose ? hasHealer ? "Otev\u0159\xEDt Treatment" : "Otev\u0159\xEDt postup bez dostupn\xE9ho l\xE9\u010Ditele" : live3.extendedShock ? "P\u0159ej\xEDt k Extended Shock Course" : frostNoTreatment && !w.healing && treatmentReady ? "Otev\u0159\xEDt z\xE1pis Grim Wound" : "Pokra\u010Dovat ke zdravotn\xEDmu kroku";
+      const labelText = upcoming ? "Otev\u0159\xEDt pr\u016Fb\u011Bh o\u0161et\u0159en\xED" : w.bleeding ? "P\u0159ej\xEDt k zastaven\xED krv\xE1cen\xED" : mayChoose ? hasHealer ? "Otev\u0159\xEDt Treatment" : "Otev\u0159\xEDt postup bez dostupn\xE9ho l\xE9\u010Ditele" : blockers.shock ? "P\u0159ej\xEDt k Extended Shock Course" : frostNoTreatment && !w.healing && treatmentReady ? "Otev\u0159\xEDt z\xE1pis Grim Wound" : "Pokra\u010Dovat ke zdravotn\xEDmu kroku";
       const hasNextStep = !deceased && (upcoming || !blood && (!w.healing || w.bleeding || w.healing?.nextHealingDay != null || w.healing?.grimWound || isSevereThermalAreaWound(w) || w.healing?.infected));
       const action = hasNextStep || mayRepeat ? `<div class="hmk-wound-medical-actions" data-wound-medical-actions>
    ${hasNextStep ? `<button type="button" data-wound-treatment="${esc3(w.id)}">${labelText}</button>` : ""}
@@ -143971,7 +143987,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       ...(agenda?.deferred || []).filter((event2) => event2.kind === "grim")
     ].filter((x) => x.characterId === actor.id);
     const nextOf = (kind3, source5) => available2.find((x) => x.kind === kind3 && (source5 === void 0 || (x.sourceId || x.woundId || "") === source5));
-    const bleeding = concurrentTreatmentBlockers(state).bleeding;
+    const { bleeding, shock: extendedShock } = concurrentTreatmentBlockers(state);
     const bloodTerm = available2.find((x) => x.kind === "bleeding" && bleeding.some((y) => y.id === (x.sourceId || x.woundId)));
     const bleed = bleeding.find((x) => x.id === w.id) || bleeding.find((x) => x.id === (bloodTerm?.sourceId || bloodTerm?.woundId)) || bleeding[0];
     const mishap = unresolvedInjuryMishaps2(state)[0], morale = dueInjuryMorale2(state)[0];
@@ -143981,10 +143997,10 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     if (bleed) {
       kind2 = "bleeding";
       source4 = bleed.id;
-    } else if (state.extendedShock || state.coma?.active) {
-      const course = available2.filter((x) => !x.sourceId && ["extended-shock", "coma"].includes(x.kind)).sort((a, b) => a.minute - b.minute)[0];
-      kind2 = course?.kind || (state.extendedShock ? "extended-shock" : "coma");
-      source4 = "";
+    } else if (extendedShock || state.coma?.active) {
+      const course = available2.filter((x) => noncombatTraumaKinds.has(x.kind)).sort((a, b) => a.minute - b.minute)[0];
+      kind2 = course?.kind || (extendedShock ? "extended-shock" : "coma");
+      source4 = course?.sourceId || "";
     } else if (mishap) {
       kind2 = "injury-mishap";
       source4 = mishap.id;

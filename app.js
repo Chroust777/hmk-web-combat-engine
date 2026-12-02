@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.317';
+const APP_VERSION='94.318';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -31081,7 +31081,8 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
  const options=open.map(w=>`<option value="${esc(w.id)}">${esc(label(w))}</option>`).join('');
  const resumeWound=interruptedTreatment(c)?.woundId,shockAid=extendedShockAidContext965(c);
  const deceased=live.shock==='KIA';
- const treatmentReady=!deceased&&!concurrentTreatmentBlockerText(concurrentTreatmentBlockers(live))&&
+ const blockers=concurrentTreatmentBlockers(live);
+ const treatmentReady=!deceased&&!concurrentTreatmentBlockerText(blockers)&&
   !unresolvedInjuryMishaps(live).length&&!dueInjuryMorale(live).length&&
   !live.wounds.some(w=>w.healing?.infected);
  const woundRows=open.map(w=>{
@@ -31109,7 +31110,7 @@ function gmWoundManagementPanel(c,{inlineBlood=false}={}){
    <select data-wound-treatment-healer><option value="">Vyberte léčitele…</option>${healers.map(weatherHealerOptionHTML).join('')}</select></label>`:'';
   const labelText=upcoming?'Otevřít průběh ošetření':w.bleeding?'Přejít k zastavení krvácení':
    mayChoose?(hasHealer?'Otevřít Treatment':'Otevřít postup bez dostupného léčitele'):
-   live.extendedShock?'Přejít k Extended Shock Course':
+   blockers.shock?'Přejít k Extended Shock Course':
    frostNoTreatment&&!w.healing&&treatmentReady?'Otevřít zápis Grim Wound':'Pokračovat ke zdravotnímu kroku';
   const hasNextStep=!deceased&&(upcoming||(!blood&&(!w.healing||w.bleeding||w.healing?.nextHealingDay!=null||w.healing?.grimWound||isSevereThermalAreaWound(w)||w.healing?.infected)));
   const action=hasNextStep||mayRepeat?`<div class="hmk-wound-medical-actions" data-wound-medical-actions>
@@ -31227,7 +31228,7 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
  const available=[...(agenda?.due||[]),...(agenda?.future||[]),
   ...(agenda?.deferred||[]).filter(event=>event.kind==='grim')].filter(x=>x.characterId===actor.id);
  const nextOf=(kind,source)=>available.find(x=>x.kind===kind&&(source===undefined||(x.sourceId||x.woundId||'')===source));
- const bleeding=concurrentTreatmentBlockers(state).bleeding;
+ const {bleeding,shock:extendedShock}=concurrentTreatmentBlockers(state);
  const bloodTerm=available.find(x=>x.kind==='bleeding'&&bleeding.some(y=>y.id===(x.sourceId||x.woundId)));
  const bleed=bleeding.find(x=>x.id===w.id)||bleeding.find(x=>x.id===(bloodTerm?.sourceId||bloodTerm?.woundId))||bleeding[0];
  const mishap=unresolvedInjuryMishaps(state)[0],morale=dueInjuryMorale(state)[0];
@@ -31238,10 +31239,9 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
   availableWoundTreatmentHealers966(actor,w,{amputation:frost}).some(healer=>healer.id===healerId);
  let kind=frost&&canAmputateFrostWound(w)?'frost-amputation':'treatment',source=w.id;
  if(bleed){kind='bleeding';source=bleed.id;}
- else if(state.extendedShock||state.coma?.active){
-  const course=available.filter(x=>!x.sourceId&&['extended-shock','coma'].includes(x.kind))
-   .sort((a,b)=>a.minute-b.minute)[0];
-  kind=course?.kind||(state.extendedShock?'extended-shock':'coma');source='';
+ else if(extendedShock||state.coma?.active){
+  const course=available.filter(x=>noncombatTraumaKinds.has(x.kind)).sort((a,b)=>a.minute-b.minute)[0];
+  kind=course?.kind||(extendedShock?'extended-shock':'coma');source=course?.sourceId||'';
  }
  else if(mishap){kind='injury-mishap';source=mishap.id;}
  else if(weather&&isNoncombatMedicalOrigin(shock?.domain)){kind='weather-shock';source=shock.sourceId;}
