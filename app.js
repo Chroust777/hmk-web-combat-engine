@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.318';
+const APP_VERSION='94.319';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -19849,16 +19849,21 @@ document.addEventListener('submit',async event=>{
       agilityGMConfirmation:accident?acceptedAgilityProof:null,report:{...report,state:undefined}}});
    }))throw Error('Zranění nebylo uloženo');
   }
+  const result=document.createElement('p');
+  result.textContent='Následek byl potvrzen a uložen do historie a příslušného stavu.';
   if(accident){
    hskFinishAgilityStage93864(sourceId);
-   if(originalTrek){
+   // Saving rerenders the workbench, so use the new follow-up panel.
+   const display=originalTrek&&document.querySelector('#hmk-skill-workbench [data-hmk-followup-display-598]');
+   if(display){
     const back=document.createElement('button');
     back.type='button';back.dataset.hmkExclusiveReturn='';back.textContent='← Vrátit se do Cestování';
-    document.querySelector('main')?.prepend(back);
+    display.replaceChildren(result,back);
     back.focus();
+    return;
    }
   }
-  form.replaceWith(Object.assign(document.createElement('p'),{textContent:'Následek byl potvrzen a uložen do historie a příslušného stavu.'}));
+  form.replaceWith(result);
  }catch(e){if(out)out.textContent='Následek nebyl zapsán: '+e.message;}
 },true);
 /** Sequential Swimming evidence: original Swimming d100 is never rerolled.
