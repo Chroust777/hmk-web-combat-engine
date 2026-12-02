@@ -157,3 +157,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 
 - Na žádost uživatele dočasně pozastaven audit Alchymie; otevřené body v94.333–334 zůstávají beze změny. Atlas rozšířen o K4 stejným způsobem jako K5: originální vektorové PDF, samostatná legenda, stejná kalibrace a sektorový výřez, sdílené nástroje a navigace. Registr map a validace kampaně zobecněny; mlha synchronizována v kódu pro oba sektory se zachováním starých dat. Původní mapové soubory nezměněny.
 - PASS: syntaxe JS, 50 převodů, měřítko, hranice, validace a migrace staršího snapshotu, vizuální kontrola PDF a legendy. Živé testy blokovány prohlížečem a nedostupným CDN; interakce, skutečné vykreslování PDF.js, synchronizace mlhy a zápisy v produkci nejsou potvrzeny. Podrobnosti a reprodukční testy v `docs/HMK_ATLAS_PATCH_v94.335.md` a `tools/test-atlas-94335.*`. Bez nasazení.
+
+## Atlas · K6 · v94.336
+
+- Navázáno na atlasový patch v94.335. Do Atlasu doplněn sektor K6 stejným způsobem jako K4/K5: originální vektorové PDF, samostatná legenda, stejná kalibrace, shodný detailní viewport a rozšířená společná logika Atlasu bez zásahu do ostatních modulů.
+- PASS: syntaxe JS, 75 převodů, měřítko, hranice K4/K5 a K5/K6, validace a migrace staršího snapshotu, vizuální kontrola PDF a legendy K6. Podrobnosti v `docs/HMK_ATLAS_PATCH_v94.336.md` a `tools/test-atlas-94336.*`.
+- ŽIVĚ NEOVĚŘENO: lokální browser test zablokován `ERR_BLOCKED_BY_ADMINISTRATOR`, takže skutečné vykreslení PDF.js, interakce a produkční běh v browseru nejsou v tomto prostředí potvrzeny. Bez nasazení.

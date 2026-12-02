@@ -37884,11 +37884,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // Atlas v94.335: isolated source modules
+  // Atlas v94.336: isolated source modules
   const {ATLAS_DETAIL_IDS,atlasProjectPoint,atlasSectorAt,atlasCartographyEmpty,validateAtlasCartography,normalizeAtlasCartography,atlasCartographyPanel,mountAtlasCartography} = (()=>{
 /** Hârn Atlas cartography v94.084. Independent annotations only, no rules engine linkage. */
 // Registered detail maps; keep K5's established source coordinates unchanged.
-const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4']);
+const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4','K6']);
 const detailGeometry=Object.freeze({width:4172,height:4031,pixelsPerKm:141.28*(400/72)/20});
 const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailGeometry]))};
 const MAP_IDS=['overview',...ATLAS_DETAIL_IDS];
@@ -38866,6 +38866,7 @@ const OVERVIEW=Object.freeze({
  scaleNote:'1 hex = 5 hârnických lig ≈ 20 km',
  pixelsPerKm:300/2.54/20
 });
+const DETAIL_LEGEND_SIZE=Object.freeze({K4:{width:880,height:3001},K5:{width:814,height:2981},K6:{width:670,height:1590}});
 const detailMap=(id)=>Object.freeze({
  id, width:4172,height:4031,margin:0,
  pdf:`./assets/atlas/${id.toLowerCase()}-detail-map.pdf`,
@@ -38873,7 +38874,7 @@ const detailMap=(id)=>Object.freeze({
  title:`Atlas Hârnica · ${id}`,
  subtitle:`Detailní mapa sektoru ${id} · originální kresba a všechny místní názvy`,
  legendTitle:`Legenda sektoru ${id}`,legendNote:'',
- legendWidth:id==='K4'?880:814,legendHeight:id==='K4'?3001:2981,
+ legendWidth:DETAIL_LEGEND_SIZE[id]?.width||814,legendHeight:DETAIL_LEGEND_SIZE[id]?.height||2981,
  legendAlt:`Legenda mapy ${id}: vegetace, sněhové oblasti, reliéf, brody, cesty, sídla, oblasti a grafické měřítko v ligách`,
  scaleNote:'0–5 lig na původní mapě ≈ 0–20 km',
  // The five-league bar measured from PDF vector text positions spans 141.28 pt.
@@ -104369,7 +104370,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.335";
+  var APP_VERSION = "94.336";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
