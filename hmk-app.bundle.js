@@ -37884,13 +37884,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // Atlas v94.341: isolated source modules
+  // Atlas v94.342: isolated source modules
   const {ATLAS_DETAIL_IDS,atlasProjectPoint,atlasSectorAt,atlasCartographyEmpty,validateAtlasCartography,normalizeAtlasCartography,atlasCartographyPanel,mountAtlasCartography} = (()=>{
 /** Hârn Atlas cartography v94.084. Independent annotations only, no rules engine linkage. */
 // Registered detail maps; keep K5's established source coordinates unchanged.
-const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4','K6','L4','L5','J4','L6','J5']);
+const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4','K6','L4','L5','J4','L6','J5','J6']);
 const detailGeometry=Object.freeze({width:4172,height:4031,pixelsPerKm:141.28*(400/72)/20});
-const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailGeometry]))};
+const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,id==='J6'?Object.freeze({...detailGeometry,pixelsPerKm:141.663*4172/763.5/20}):detailGeometry]))};
 const MAP_IDS=['overview',...ATLAS_DETAIL_IDS];
 const sectorWidth=GEO.overview.width/4,sectorHeight=GEO.overview.height/4;
 const sectorRect=id=>({x:'IJKL'.indexOf(id[0])*sectorWidth,y:(Number(id[1])-4)*sectorHeight,width:sectorWidth,height:sectorHeight});
@@ -38866,11 +38866,11 @@ const OVERVIEW=Object.freeze({
  scaleNote:'1 hex = 5 hârnických lig ≈ 20 km',
  pixelsPerKm:300/2.54/20
 });
-const DETAIL_LEGEND_SIZE=Object.freeze({K4:{width:872,height:2999},K5:{width:814,height:2981},K6:{width:949,height:2999},L4:{width:949,height:2999},L5:{width:980,height:2999},J4:{width:1001,height:3013},L6:{width:959,height:3018},J5:{width:911,height:3026}});
+const DETAIL_LEGEND_SIZE=Object.freeze({K4:{width:872,height:2999},K5:{width:814,height:2981},K6:{width:949,height:2999},L4:{width:949,height:2999},L5:{width:980,height:2999},J4:{width:1001,height:3013},L6:{width:959,height:3018},J5:{width:911,height:3026},J6:{width:935,height:3038}});
 const detailMap=(id)=>Object.freeze({
  id, width:4172,height:4031,margin:0,
  pdf:`./assets/atlas/${id.toLowerCase()}-detail-map.pdf`,
- key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp?v=94.341`,
+ key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp?v=94.342`,
  title:`Atlas Hârnica · ${id}`,
  subtitle:`Detailní mapa sektoru ${id} · originální kresba a všechny místní názvy`,
  legendTitle:`Legenda sektoru ${id}`,legendNote:'',
@@ -38879,9 +38879,9 @@ const detailMap=(id)=>Object.freeze({
  scaleNote:'0–5 lig na původní mapě ≈ 0–20 km',
  // The five-league bar measured from PDF vector text positions spans 141.28 pt.
  // The K5 stage reproduces the same source PDF crop at 400/72 screen px per pt.
- pixelsPerKm:141.28*(400/72)/20,
+ pixelsPerKm:id==='J6'?141.663*4172/763.5/20:141.28*(400/72)/20,
  // Rect in the original PDF's ROTATED, landscape page coordinates (points).
- pdfCrop:Object.freeze({x:id==='L5'?349.3:340.3,y:id==='L6'?28.4:31.1,w:750.8,h:725.4})
+ pdfCrop:Object.freeze(id==='J6'?{x:341.6,y:27.5,w:763.5,h:763.5*4031/4172}:{x:id==='L5'?349.3:340.3,y:id==='L6'?28.4:31.1,w:750.8,h:725.4})
 });
 // PDF.js loads only when a detail is opened; no external JS is loaded on the overview.
 const PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';
@@ -104370,7 +104370,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.341";
+  var APP_VERSION = "94.342";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";

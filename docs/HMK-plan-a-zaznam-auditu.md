@@ -193,3 +193,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Doplněn J5 pod J4 a vlevo od K5, originální PDF, legenda 300 DPI bez černého svislého titulku podle K5. Rámeček shodný s J4/K4; dosavadní výřez i společná kalibrace zachovány (odchylka grafické stupnice J5 cca 0,27 %). Ostatní mapy a herní moduly beze změny.
 - PASS: syntaxe JS, 200 převodů, hranice J4/J5 a J5/K5 i dřívější hranice, kalibrace v kódu, validace/migrace, vizuální kontrola mapového výřezu a legendy, bitová shoda J5 s originálem. Podrobnosti docs/HMK_ATLAS_PATCH_v94.341.md a tools/test-atlas-94341.mjs.
 - Živý prohlížečový průchod neproveden; předchozí lokální testy blokovány prostředím. Bez nasazení. Audit Alchymie nadále pozastaven.
+
+## Atlas · J6 · v94.342
+
+- Přidán sektor J6 (Kaldor • Evael, PDF verze 2.0), devátý detail; legenda 300 DPI podle K5 bez černého pruhu. Vlastní výřez a kalibrace J6 podle skutečné stupnice; starší mapy beze změny.
+- PASS: syntaxe JS, 225 převodů souřadnic, hranice J5/J6 a J6/K6, měřítko, trasy, validace a migrace starších snapshotů, vizuální kontrola mapy a legendy. Podrobnosti v `docs/HMK_ATLAS_PATCH_v94.342.md` a `tools/test-atlas-94342.mjs`.
+- Živý prohlížečový průchod neopakován kvůli dřívější blokaci prostředí. Bez nasazení. Alchymie zůstává pozastavena.

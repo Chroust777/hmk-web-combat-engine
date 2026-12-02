@@ -1,8 +1,8 @@
 /** Hârn Atlas cartography v94.084. Independent annotations only, no rules engine linkage. */
 // Registered detail maps; keep K5's established source coordinates unchanged.
-export const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4','K6','L4','L5','J4','L6','J5']);
+export const ATLAS_DETAIL_IDS=Object.freeze(['K5','K4','K6','L4','L5','J4','L6','J5','J6']);
 const detailGeometry=Object.freeze({width:4172,height:4031,pixelsPerKm:141.28*(400/72)/20});
-const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailGeometry]))};
+const GEO={overview:{width:2449,height:2363,pixelsPerKm:300/2.54/20},...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,id==='J6'?Object.freeze({...detailGeometry,pixelsPerKm:141.663*4172/763.5/20}):detailGeometry]))};
 const MAP_IDS=['overview',...ATLAS_DETAIL_IDS];
 const sectorWidth=GEO.overview.width/4,sectorHeight=GEO.overview.height/4;
 const sectorRect=id=>({x:'IJKL'.indexOf(id[0])*sectorWidth,y:(Number(id[1])-4)*sectorHeight,width:sectorWidth,height:sectorHeight});
