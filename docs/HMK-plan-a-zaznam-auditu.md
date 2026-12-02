@@ -199,3 +199,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Přidán sektor J6 (Kaldor • Evael, PDF verze 2.0), devátý detail; legenda 300 DPI podle K5 bez černého pruhu. Vlastní výřez a kalibrace J6 podle skutečné stupnice; starší mapy beze změny.
 - PASS: syntaxe JS, 225 převodů souřadnic, hranice J5/J6 a J6/K6, měřítko, trasy, validace a migrace starších snapshotů, vizuální kontrola mapy a legendy. Podrobnosti v `docs/HMK_ATLAS_PATCH_v94.342.md` a `tools/test-atlas-94342.mjs`.
 - Živý prohlížečový průchod neopakován kvůli dřívější blokaci prostředí. Bez nasazení. Alchymie zůstává pozastavena.
+
+## Atlas · I6 · v94.343
+
+- Přidán sektor I6 (Chelna Gap, PDF verze 1.1), desátý detail; legenda 300 DPI podle K5 bez černého pruhu. Vlastní výřez a kalibrace podle skutečné stupnice I6; starší mapy a ostatní moduly beze změny.
+- PASS: syntaxe JS, 250 převodů souřadnic, hranice I6/J6, měřítko, trasy, validace a migrace starších snapshotů, vizuální kontrola mapy a legendy, bitová shoda I6 s originálem, reprodukovatelný bundle. Podrobnosti v `docs/HMK_ATLAS_PATCH_v94.343.md` a `tools/test-atlas-94343.mjs`.
+- Živý prohlížečový průchod neopakován kvůli dřívější blokaci prostředí. Bez nasazení. Alchymie zůstává pozastavena.
