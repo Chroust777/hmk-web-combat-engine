@@ -181,3 +181,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Doplněn J4 západně od K4, originální PDF, legenda 300 DPI bez černého svislého titulku podle K5. Zachována dosavadní registrace, měřítko a společná logika Atlasu; ostatní mapy a herní moduly beze změny.
 - PASS: syntaxe JS, 150 převodů souřadnic, hranice J4/K4 a dřívější hranice, kalibrace v kódu, validace/migrace, bitová shoda J4 s originálem. Podrobnosti v docs/HMK_ATLAS_PATCH_v94.339.md a tools/test-atlas-94339.mjs.
 - Živý prohlížečový průchod neproveden; dřívější lokální testy blokovány. Náhled výřezu vytvořen, jeho otevření selhalo na přenosové chybě. Bez nasazení; Alchymie nadále pozastavena.
+
+## Atlas · L6 · v94.340
+
+- Doplněn L6 (Haralen) vpravo od K6 a pod L5, originální PDF, legenda 300 DPI bez černého svislého titulku podle K5. Výřez posunut o −2,7 pt podle skutečného rámce; společná kalibrace zachována (odchylka grafické stupnice L6 cca 0,27 %). Ostatní mapy a herní moduly beze změny.
+- PASS: syntaxe JS, 175 převodů, hranice K6/L6 a L5/L6 i dřívější hranice, kalibrace v kódu, validace/migrace, vizuální kontrola mapového výřezu a legendy, bitová shoda L6 s originálem. Podrobnosti docs/HMK_ATLAS_PATCH_v94.340.md a tools/test-atlas-94340.mjs.
+- Živý prohlížečový průchod neproveden; předchozí lokální testy blokovány prostředím. Bez nasazení. Audit Alchymie nadále pozastaven.
