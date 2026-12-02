@@ -252,7 +252,7 @@ export function gmSenseRows(character,skills){
  });
 }
 
-function boostedMastery(sb,sm,boosts,ml=sb===null?null:sb*sm){
+export function boostedMastery(sb,sm,boosts,ml=sb===null?null:sb*sm){
  const increase=[];
  while(boosts>0&&ml!==null){
   const boost=ml<=39?10:ml<=44?9:ml<=49?8:ml<=59?7:ml<=69?6:ml<=79?5:ml<=99?4:3;
@@ -284,7 +284,11 @@ export function calculateSkill(definition,attributes,allocations={}){
  const totalDP=sources.reduce((n,x)=>n+x.dp,0);
  if(sources.some(x=>!Number.isSafeInteger(x.dp)||x.dp<0||x.dp>100))throw Error('Neplatná alokace Skill DP');
  const bonusSM=definition.foreignBoost??0;const sm=Math.min(5,definition.baseSM+totalDP+bonusSM);
- const {ml,increase}=boostedMastery(sb,sm,Math.max(0,definition.baseSM+totalDP+bonusSM-5));
+ const availableBoosts=Math.max(0,definition.baseSM+totalDP+bonusSM-5);
+ const expertiseDP=definition.expertiseDP??0;
+ if(!Number.isSafeInteger(expertiseDP)||expertiseDP<0||expertiseDP>availableBoosts)
+  throw Error('Mercantilism musí zachovat doložené DP přidělené odbornosti.');
+ const {ml,increase}=boostedMastery(sb,sm,availableBoosts-expertiseDP);
  return {...definition,sb,sm,ml,bonusSM,primaryValue:a??null,secondaryValue:b??null,baseML:sb===null?null:sb*definition.baseSM,dp:sources,totalDP,boosts:increase,mlCap:sb===null?null:sb*7};
 }
 export function calculateSheetSkills(character){
@@ -356,7 +360,8 @@ export function calculateSheetSkills(character){
    // Awareness is a single shared SM with three independently based subskills.
    return {...calculateSkill({...base,foreignBoost},attrs,allocations),ml:null,sb:null,perceptionParent:true};
   }
-  return calculateSkill({...base,foreignBoost},attrs,allocations);
+  const expertiseDP=name==='Mercantilism'?h.advancement?.mercantileExpertiseDP:undefined;
+  return calculateSkill({...base,foreignBoost,expertiseDP},attrs,allocations);
  }).filter(Boolean);
  const inherited=[
   {name:'Shock',parent:'Initiative',primary:'str',secondary:'end'},
