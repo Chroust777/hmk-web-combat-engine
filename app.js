@@ -14,7 +14,7 @@ import {installChat} from './src/ui/chat.js?v=94.106';
 import {gmNavigationMarkup,gmPageAttribute,isGameMasterActive} from './src/ui/gm-mode.js?v=94.152';
 import {atlasView,mountAtlasView,validateAtlasMarkers} from './src/ui/atlas-viewer.js?v=94.098';
 import {validateAtlasCartography} from './src/ui/atlas-cartography.js?v=94.098';
-import {SHIPWRIGHT_VESSELS,SHIPWRIGHT_REGIONS,shipwrightHomeStyle,shipwrightPlan,resolveShipwrightRoll,resolveShipwrightFactors,validateShipwright,assertShipwrightAppendOnly} from './src/integration/hmk-shipwright.js?v=94.000';
+import {SHIPWRIGHT_VESSELS,SHIPWRIGHT_REGIONS,shipwrightHomeStyle,shipwrightStylePenalty,shipwrightPlan,resolveShipwrightRoll,resolveShipwrightFactors,validateShipwright,assertShipwrightAppendOnly} from './src/integration/hmk-shipwright.js?v=94.328';
 import {cookeryNauseaTest,isPersuasionSkill,cookeryPersuasionContext,validateCookeryMeals,assertCookeryAppendOnly} from './src/integration/hmk-cookery-meal.js?v=94.223';
 import {CONSTRUCTION_STRUCTURES,formatConstructionWork,constructionPlan,constructionDesignModifier,resolveConstruction,validateConstruction,assertConstructionAppendOnly} from './src/integration/hmk-construction.js?v=94.007';
 import {armourWorkItem} from './src/integration/hmk-making-armour.js?v=94.012';
@@ -88,7 +88,7 @@ import {WILD_FRESH_CARRY_93912,wildFreshState93912,wildSpoilage93912,wildSaltSta
 import {animalTrainingCandidate,resolveAnimalTraining} from './src/integration/hmk-animal-training-548.js';
 import {ENGINEERING_DESIGN_DAYS,engineeringDesignCandidate,resolveEngineeringDesign,engineeringDesignWorkMinutes,engineeringSecondarySkill} from './src/integration/hmk-engineering-design-548.js?v=94.046';
 import {CERAMICS_BATCH_LIMIT,MINERALOGY_BATCH_LIMIT,batchCraftQuantity,ceramicsQuality,brewingPrice995,brewingWorkshopDice995,isUnusableBrewingSV,cookeryEffect994,CRAFT_WORK_600,craftDurationText600,CRAFT_LABELS_600,CRAFT_SKILL_600,projectTiming600,confirmCraftStart600,calendarDayStart600} from './src/integration/hmk-skill-crafts-600.js?v=94.224';
-import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.044';
+import {MILLING_PROJECTS,millingBaseline,WRITING_WORK_MINUTES_591,writingProjectState,writingCompletionMinute,SKILL_TIMED_WORK_FORMAT_591,timedSkillBaseMinutes591,printedCraftMaterialCost,skillTimedEarliest591,validateSkillTimedWork591,assertSkillTimedAppendOnly591,projectProductSpecification,projectProductReceipt,TIMED_CRAFT_ITEMS_599,TIMED_CRAFT_LABELS_599} from './src/integration/hmk-skill-timed-work-591.js?v=94.328';
 import {prepareClimbingFallingSequence,prepareShortClimbingFall,inspectClimbingFallingStep,passiveRepeatFallAvailable} from './src/integration/hmk-climbing-fall-sequence.js?v=94.275';
 import {woundFromFall,humanLocation} from './src/integration/hmk-mounted-fall-injury-join.js?v=94.270';
 import {prepareSkillPhysicalInjury,resolveSkillPhysicalImpactArmour} from './src/integration/hmk-skill-physical-consequences.js?v=94.270';
@@ -438,7 +438,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.327';
+const APP_VERSION='94.328';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
 const campaignStorage=createCampaignStorage(localStorage,STORAGE);
@@ -7095,7 +7095,8 @@ function shipwrightPanel(actor,clock=data.campaignClock){
    <option value="carvel">Carvel</option><option value="clinker">Clinker</option></select></label>
   <label>GM potvrzuje znalost návrhu Karúnè<input name="knowsKarune" type="checkbox"></label>
   <label>Skupiny dělníků (počet, Woodworking ML)<textarea name="groups" rows="3" placeholder="5, 62" required></textarea></label>
-  <p>Každá skupina patří na vlastní řádek. Mistr má Shipwright ML ${masterML}. Základní pracovní měsíc má 24 dní.</p>
+  <p>Každá skupina patří na vlastní řádek. Základní pracovní měsíc má 24 dní.</p>
+  <p data-shipwright-style-preview data-master-ml="${masterML}" aria-live="polite"></p>
   ${projectResourcesHTML('Zajistěte loděnici, stavební materiál, nástroje a dělníky. Kvalifikaci, styl a případnou znalost návrhu Karúnè doložte výše.')}
   <label>Materiál k úhradě (d, zadává GM)<input type="number" name="projectMaterialCost" min="0" step="any">
     <small data-project-cash-balance>${esc(projectCashText(actor))}</small></label><button type="submit">Zapsat zahájení stavby plavidla</button>${projectDraftCancelHTML}<output role="status"></output>
@@ -7145,9 +7146,18 @@ function refreshShipwrightForm(form){
  if(knowsKarune.disabled)knowsKarune.checked=false;
  visible(shipStyle,ship.styles.length>1);
  if(ship.styles.length===1)shipStyle.value=ship.styles[0];
+ const preview=form.querySelector('[data-shipwright-style-preview]');
+ const domestic=askHome?homeStyle.value:training;
+ const masterML=Number(preview.dataset.masterMl);
+ if(!domestic){
+  preview.textContent='Mistr má Shipwright ML '+masterML+'. Vyberte region a případně domácí styl.';
+  return;
+ }
+ const penalty=shipwrightStylePenalty(vessel.value,training,shipStyle.value,domestic);
+ preview.textContent='Shipwright ML '+masterML+(penalty?' → '+Math.max(0,masterML+penalty)+' po postihu za cizí styl ('+penalty+' ML).':'. Bez postihu za styl.');
 }
 document.addEventListener('change',event=>{
- if(['vessel','shipRegion'].includes(event.target.name))refreshShipwrightForm(event.target.closest('[data-shipwright-project="start"]'));
+ if(['vessel','shipRegion','homeStyle','shipStyle'].includes(event.target.name))refreshShipwrightForm(event.target.closest('[data-shipwright-project="start"]'));
 });
 document.addEventListener('submit',event=>{
  const form=event.target,stage=form?.dataset?.shipwrightProject;
@@ -9336,7 +9346,12 @@ function refreshProjectTextSource(form){
  const actor=character(selected),journal=projectJournal(),cid=campaignKey(data.campaignClock);
  const id=form.elements.sourceId.value,copy=form.dataset.scriptCopy==='start';
  const source=copy?copySource(journal,id,cid):readingSource(journal,id,cid);
- if(!source)return;
+ if(!source){
+  form.querySelector('[data-project-action-requirements]').textContent='Vyberte předlohu. Potřebná dovednost a ML se určují podle jejího jazyka a písma.';
+  projectActionRequirementMarkup.delete(form.querySelector('[data-project-action-requirements]'));
+  form.querySelector('button[type="submit"]').disabled=true;
+  return;
+ }
  const lookup=projectQualifications(actor);
  const scriptML=lookup(projectSkill(source.script)).currentML;
  const languageML=lookup(projectSkill(source.language)).currentML;
@@ -9504,6 +9519,53 @@ function jewelcraftResultSummary(jewel,sv){
  return jewel.material+' · '+jewel.ounces+' oz · '+jewel.days+' dní · základní materiál '+money(jewel.baseMaterialCostD)+
   ' · kameny '+money(jewel.gemValueD)+' · '+value;
 }
+function projectProductHandoffHTML(start,product){
+ const measured=product.weightLb===null;
+ return `<form data-project-product-handoff><input type="hidden" name="startId" value="${esc(start.id)}">
+  ${measured?`<label>Skutečná hmotnost ${product.kind==='brewing'?'várky v přepravní nádobě':'výrobku'} (lb)
+   <input type="number" step="any" min="0.000001" max="100000" name="weightLb" required></label>`:''}
+  <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje fyzické předání výrobku.</label>
+  <button type="submit">Předat do inventáře</button><output role="status"></output></form>`;
+}
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form?.matches?.('[data-project-product-handoff]'))return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ try{
+  const clock=data.campaignClock,cid=campaignKey(clock),now=clock?.minute,fields=new FormData(form);
+  if(!clock||!calendarMemberIds(clock,[character(selected)]).length||fields.get('confirmed')!=='on')
+   throw Error('GM musí potvrdit předání postavě v otevřené kampani.');
+  const handoff=()=>{
+   const journal=projectJournal();
+   const start=journal.find(row=>row.id===fields.get('startId')&&row.calendarCampaignId===cid&&row.characterId===selected);
+   if(!start||characterProjectCancellation(start,journal)||
+    journal.some(row=>row.calendarProjectProduct?.startId===start.id))throw Error('Výrobek už byl předán nebo zakázka není dostupná.');
+   const quality=journal.find(row=>row.calendarSkillProjectSV591?.startId===start.id);
+   const completion=journal.find(row=>row.calendarSkillBrewReady600?.startId===start.id||row.calendarSkillFletching996?.startId===start.id);
+   const allocation=journal.find(row=>row.id===completion?.calendarSkillFletching996?.allocationId);
+   const product=projectProductSpecification(start,quality,completion,allocation);
+   if(!product)throw Error('Nejprve doložte použitelný výsledek zakázky.');
+   const receipt=projectProductReceipt(start,product,product.weightLb??Number(fields.get('weightLb')));
+   if(data.inventory.some(item=>item.id===receipt.inventoryId))throw Error('Výrobek už je v inventáři.');
+   // A fired glass vial has the same physical format as the printed
+   // vial and can enter the existing alchemy and herbal vial workflows.
+   const vial=product.kind==='glassworking'&&start.calendarSkillProjectStart591.scope==='vial4oz'?
+    findCatalogItem(PRINTED_VIAL):null;
+   const sourceItemId=vial?.id;
+   data.inventory.push({id:receipt.inventoryId,characterId:selected,slot:'carried',quantity:1,
+    ...(sourceItemId?{sourceItemId}:{}),
+    snapshot:{id:sourceItemId??receipt.inventoryId,name:product.name,category:vial?.category??'other',description:
+     `${product.quality} · SV ${product.sv} (${product.level}) · ${start.calendarSkillProjectStart591.projectName}`,
+     properties:{...vial?.properties,weightLb:receipt.weightLb,...(product.pricePence===null?{}:{pricePence:product.pricePence}),
+      ...(product.complexity?{lockComplexity:product.complexity}:{})}}});
+   data.journal.push({id:uuid(),createdAt:stamp(),characterId:selected,calendarCampaignId:cid,campaignMinute:now,
+    title:'Výrobek · '+product.name,body:'Předáno do inventáře · SV '+product.sv+' · '+product.quality+'.',
+    calendarProjectProduct:receipt});
+  };
+  mutate(handoff);
+ }catch(error){form.querySelector('output').textContent=error.message;}
+},true);
 function characterProjectRows(actor,kinds,agenda){
  const clock=data.campaignClock,cid=campaignKey(clock),now=clock.minute;
  const own=data.journal.filter(row=>row.calendarCampaignId===cid&&row.characterId===actor.id);
@@ -9540,7 +9602,11 @@ function characterProjectRows(actor,kinds,agenda){
    roll&&kind==='jewelcraft'&&timed.jewelcraft994?jewelcraftResultSummary(timed.jewelcraft994,roll.sv):
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
   const summary=roll?`Success Value ${roll.sv} · ${roll.level}${Number.isInteger(roll.roll)?` · d100 (${roll.roll})`:''}`:result?.body;
-  const inventoryId=result?.calendarSkillFletching996?.inventoryId??result?.calendarSkillProjectSV591?.inventoryId??faerieReceipt?.calendarFaeriecraft.inventoryId;
+  const handoff=own.find(entry=>entry.calendarProjectProduct?.startId===row.id)?.calendarProjectProduct;
+  const lockAllocation=kind==='lockcraft'&&result?.calendarSkillFletching996?
+   journal.find(entry=>entry.id===result.calendarSkillFletching996.allocationId):null;
+  const product=!open&&!cancelled&&!handoff?projectProductSpecification(row,linked,result,lockAllocation):null;
+  const inventoryId=handoff?.inventoryId??result?.calendarSkillFletching996?.inventoryId??result?.calendarSkillProjectSV591?.inventoryId??faerieReceipt?.calendarFaeriecraft.inventoryId;
   const item=inventoryId?data.inventory.find(x=>x.id===inventoryId&&x.characterId===actor.id):null;
   let timing='',next='';
   if(open){
@@ -9583,6 +9649,7 @@ function characterProjectRows(actor,kinds,agenda){
    ${cancelled?`<p>Zrušeno ${esc(medicalFullMoment(cancelled.campaignMinute))}</p>`:(faerieTiming||timing)}
    ${kind==='metalcraft'&&timed.craftItemName?`<p>${esc(timed.craftItemName)} · výrobní náklad ${esc(timed.craftItemCostD.toLocaleString('cs-CZ'))} d</p>`:''}
    ${summary?`<p>${esc(summary)}</p>`:''}${craftResult?`<p>${esc(craftResult)}</p>`:''}${timed?.mineralogyQuantity?`<p>${timed.mineralogyQuantity} ks · materiál ${timed.craftItemCostD} d</p>`:''}${roll&&MILLING_PROJECTS[kind]?`<p>${esc(result.body.split('\n').at(-1))}</p>`:''}${kind==='cookery'&&roll?cookeryMealHTML(actor,row,result,clock,journal):''}
+   ${product?projectProductHandoffHTML(row,product):''}
    ${next||open||cancelled||item?`<div class="hmk-project-actions">${next}
     ${open?projectCancelButton(row):cancelled?`<button type="button" class="secondary" data-project-remove="${esc(row.id)}">Odstranit z přehledu</button>`:''}
     ${item?`<button type="button" class="secondary" data-character-project-item="${esc(item.id)}">Zobrazit výrobek · ${esc(slotLabel(item.slot))}</button>`:''}
@@ -10678,7 +10745,11 @@ function characterProjectsChapter(actor){
    const requirements=forms[0]?.querySelector('.hmk-project-resources')?.outerHTML||'';
    procedures.push({id:kind,label:kind==='writing'?'Napsat text (HMK str. 132)':label,requirements:skills,html:forms.length?forms.map(form=>form.outerHTML).join(''):
     `${requirements}<p>Příprava nyní není dostupná.</p><button type="button" disabled>Zahájit činnost</button>`});
-   if(kind==='faeriecraft'&&!forms.length)procedures.at(-1).html=projectResourcesHTML([faerieOriginRequirement(actor),'Osvojený Spirit a odpovídající řemeslo, klidné místo pro reverie a vybavení pro vybranou zakázku.'])+procedures.at(-1).html;
+   if(kind==='faeriecraft'&&!forms.length){
+    const preview=procedures.at(-1);
+    preview.requirements=[projectSkill('Spirit'),projectAnySkill(Object.keys(FAERIE_CRAFTS),'Řemeslo podle výrobku')];
+    preview.html=projectResourcesHTML([faerieOriginRequirement(actor),'Klidné místo pro reverie a vybavení pro vybranou zakázku.'])+preview.html;
+   }
    for(const form of forms)form.remove();
    let quickActions='';
    if(content.querySelector('.hsk-project-pending-list')){
@@ -24632,6 +24703,7 @@ document.addEventListener('submit',e=>{
     if(plan.attributesById[id]){
      target.hmk.attributes=plan.attributesById[id];
      target.hmk.alchemyWeaknessLosses=plan.weaknessLossesById[id];
+     if(target.hmk.creation)syncCreationSkills(target.hmk,uuid);
     }
     synchronizeCombatInjuries(target,state);
    }
