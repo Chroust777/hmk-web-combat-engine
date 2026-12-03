@@ -66169,9 +66169,17 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     }
     return { ...out, rows: rows2 };
   }
-  function requireExtendedAlchemyTime({ actors, clock, journal, campaignId: campaignId3, afterMinute }) {
-    const pending = actors.flatMap((actor) => pendingExtendedAlchemy(actor, clock, journal, campaignId3)).find((item6) => item6.elixirName === "Poison" ? livingCourse(item6.course) : item6.nextMinute < afterMinute && item6.active);
-    check36(!pending, "nejprve vyhodno\u0165te " + (pending?.elixirName === "Poison" ? "zb\xFDvaj\xEDc\xED kola Poison." : "denn\xED Mindsalve."));
+  function requireExtendedAlchemyTime({actors,clock,journal,campaignId,afterMinute,checkPoison=true}){
+    const pending=actors.flatMap(actor=>pendingExtendedAlchemy(actor,clock,journal,campaignId));
+    if(checkPoison)check36(!pending.some(item=>item.elixirName==='Poison'&&livingCourse(item.course)),
+      'nejprve vyhodnoťte zbývající kola Poison.');
+    const scheduled=pending.filter(item=>item.elixirName==='Mindsalve'&&item.nextMinute<afterMinute)
+      .sort((a,b)=>a.nextMinute-b.nextMinute)[0];
+    if(scheduled){
+      const error=new Error('Alchemy: nejprve vyhodnoťte denní Mindsalve.');
+      error.mindsalveDue=scheduled;
+      throw error;
+    }
   }
   function validateExtendedAlchemy(journal, actors, branches, activeCampaign) {
     const prior = [];
@@ -104598,7 +104606,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.366";
+  var APP_VERSION = "94.367";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -109557,7 +109565,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       ${a.elixirName === "Poison" ? Array.from({ length: 4 }, (_, i) => `<label>Symptom ${i + 1} \xB7 d10<input name="symptom${i}" type="number" min="1" max="10"></label>`).join("") : ""}
       ${["Fireshield", "Iceshield", "Warmth", "Mindsalve", "Soulcloak", "Exsiccation", "Shadowbreath", "Airtap", ...REMAINING_ALCHEMY_NAMES].includes(a.elixirName) ? activeDarkvision(data.journal, campaignKey4(clock), c.id, clock.minute).map((source4) => `<label>P\u0159i \xFA\u010Dinn\xE9m CF \xB7 HP d6 pro aktivn\xED Darkvision<input name="extendedHp_${esc3(source4.useId)}" type="number" min="1" max="6"></label>`).join("") : ""}
       <label class="hc-check"><input name="confirmed" type="checkbox" required> GM potvrzuje \xFApln\xE9 vypit\xED nebo pod\xE1n\xED b\u011Bhem jednoho kola.</label>
-      <button type="submit">Zapsat vypit\xED</button></form></details>`;
+      <button type="submit">Zapsat vypit\xED</button>${plan.length?'<output role="status"></output>':''}</form></details>`;
         }).join("") : ""}
     ${state?.full && a.elixirName === "Verity" && alchemyStates.some((z) => z.finishId === x.id && z.currentAS > 0) && target?.characterId === state.ownerId && target?.slot === state.slot && ["carried", "none"].includes(state.slot) ? participants.map((c) => {
           const candidates = availableMasteries2(c).filter((m) => m.name === "Aura" || m.name === "Alchemy");
@@ -136083,7 +136091,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
        <fieldset data-mindsalve-rolls hidden disabled>${plan.map((item6, i) => `<label>${esc3(item6.trait)} \xB7 Will d100<input name="mind${i}" type="number" min="1" max="100" required></label>`).join("")}</fieldset>` : onset ? "" : `<label>Course d100<input name="course" type="number" min="1" max="100" required></label>
         <label>Potvrzen\xE9 Physician SV (voliteln\xE9)<input name="physicianSV" type="number" min="0" max="30" value="0"></label>`}
       <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje ${mind ? "denn\xED term\xEDn" : "uplynut\xED dal\u0161\xEDho p\u011Btisekundov\xE9ho kola"}.</label>
-      <button type="submit">Zapsat ${mind ? "Mindsalve" : onset ? "n\xE1stup Poison" : "Poison Course"}</button>` : ""}
+      <button type="submit">Zapsat ${mind ? "Mindsalve" : onset ? "n\xE1stup Poison" : "Poison Course"}</button>
+      ${mind?'<output role="status"></output>':''}` : ""}
      </form>`;
       }).join("")}</section>`;
     }).join("");
@@ -136157,12 +136166,15 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (isStableAnimalProfile93813(actor) && (proof2.elixirName !== "Airtap" || !alchemyStableRecipients(clock).some((item6) => item6.id === actor.id)))
         throw Error("Alchemy: Airtap lze podat jen \u017Eiv\xE9mu registrovan\xE9mu zv\xED\u0159eti v aktu\xE1ln\xED kampani.");
       const empty = createAlchemyVialEmpty2({ ...context2, reason: proof2.elixirName + " \xB7 pod\xE1n\xED", confirmedByGM: true });
+      const mindPlan=proof2.finalAS&&proof2.elixirName==='Mindsalve'?mindsalveRollPlan(actor):[];
+      const missingMindRoll=mindPlan.findIndex((_,index)=>!v['mind'+index]);
+      if(missingMindRoll>=0&&hskHighlightRequired(form,'mind'+missingMindRoll,'Zadejte Will d100 pro tento případ PSY.'))return;
       const result4 = startExtendedAlchemy({
         actor,
         proof: proof2,
         useId,
         journal: data.journal,
-        mindRolls: proof2.finalAS && proof2.elixirName === "Mindsalve" ? values3("mind", mindsalveRollPlan(actor).length) : [],
+        mindRolls: values3("mind",mindPlan.length),
         symptomD10s: proof2.finalAS && proof2.elixirName === "Poison" ? values3("symptom", 4) : []
       });
       const ownAural = proof2.elixirName === "Exsiccation" && proof2.illEffect ? applyAlchemyExsiccationAural({ state: result4.state, arcane: result4.arcane, proof: proof2, eventId: useId }) : REMAINING_ALCHEMY_NAMES.includes(proof2.elixirName) && proof2.illEffect?.kind === "aural-shock" ? remainingAuralChange({ state: result4.state, arcane: result4.arcane, levels: proof2.illEffect.levels, eventId: useId + ":ill", minute: minute9, useId }) : null;
@@ -138376,6 +138388,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         requireAlchemyDecayGMTimeMayAdvance({journal:gmCancellationPendingJournal(next2,projectJournal()),
           campaignId:campaignKey4(next2),beforeMinute:data.campaignClock.minute,afterMinute:next2.minute});
         assertAlchemyHealingMayAdvance(data.characters,data.campaignClock,campaignKey4(next2),next2.minute);
+        requireExtendedAlchemyTime({actors:data.characters,clock:data.campaignClock,journal:data.journal,
+          campaignId:campaignKey4(next2),afterMinute:next2.minute,checkPoison:false});
         if (!uiConfirm("Potvrdit skute\u010Dn\xE9 plynut\xED \u010Dasu do " + displayCampaignMinute2(next2.minute) + "? N\xE1stup bez hodu se automaticky zap\xED\u0161e; splatn\xE9 hody se samy nevynechaj\xED.")) return;
         mutate(() => {
           data.campaignClock = next2;
@@ -138396,6 +138410,22 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         data.campaignClock = next;
       })) calendarUI.prefillMinute = null;
     } catch (err2) {
+      if(f.id==='campaign-quick-advance-form'&&err2.mindsalveDue){
+        const {actorId,useId,nextMinute}=err2.mindsalveDue;
+        const label='Mindsalve · '+(character(actorId)?.name??'Postava')+' · '+displayCampaignMinute2(nextMinute)+'. ';
+        if(nextMinute>data.campaignClock.minute){
+          uiAlert(label+'Posuňte čas nejvýše do této splatnosti.');
+          return;
+        }
+        uiAlert(label+'Nejprve vyhodnoťte denní kontrolu. Čas kampaně se neposunul.');
+        activeCalendarSection='overview';render();
+        const form=document.querySelector(`form[data-alchemy-extended-step] [name="useId"][value="${CSS.escape(useId)}"]`)?.form;
+        const die=form?.elements.namedItem('daily');
+        die?.scrollIntoView({block:'center'});
+        die?.classList.add('hmk-medical-required-target');
+        die?.focus({preventScroll:true});
+        return;
+      }
       if(f.id==='campaign-quick-advance-form'&&err2.alchemyHealing){
         const {actor,useId,nextMinute}=err2.alchemyHealing;
         const label='Healing · '+actor.name+' · '+displayCampaignMinute2(nextMinute)+'. ';
