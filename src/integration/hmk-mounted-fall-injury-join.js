@@ -11,7 +11,7 @@ import {resolveCombatantLoad} from './combatant-load.js';
 import {projectLiveInjuries} from './live-injury-impairment.js';
 import {applyConfirmedHit,combatFatigueTotals,validateCombatState} from './persistent-combat-state.js?v=94.204';
 import {injuryFromEffectiveImpact,compoundInjury,compoundCompatible,bleedingEligibleForInjury} from '../rules/injury.js?v=94.269';
-import {calculateShockState,applyShockState,SHOCK_STATE} from '../rules/shock.js';
+import {calculateShockState,shockStateFromIndex,applyShockState,SHOCK_STATE} from '../rules/shock.js';
 import {hmkHumanLocationSymbols,hmkAnimalLocationSymbols} from './injury-special-hmk.js?v=94.269';
 import {guidedMandatoryEvents,createGuidedMandatory,guidedMandatoryRequirement,submitGuidedMandatoryDie,commitGuidedMandatory} from './hmk-guided-mandatory.js';
 import {successLevel,SL} from '../rules/tests.js';
@@ -56,7 +56,7 @@ export function humanLocation(z,l){
 }
 export function woundFromFall({state,character,round,timelineId,eventId,bodyKind,location,side,locationShock,
  strikeImpact,AV,aspect='b',shockRoll=null,compoundD10=null,physicalDice,hrModifier=0,
- injuryOrigin='combat',originMinute=null,medicalSourceId=null,fateShockProof=null}={}){
+ injuryOrigin='combat',originMinute=null,medicalSourceId=null,fateShockProof=null,traumashield=null}={}){
  validateCombatState(state);
  required(int(strikeImpact,-100,999)&&int(AV,-100,999)&&['b','e'].includes(aspect),'Impact/AV/aspect musí být doloženy');
  const symbols=['horse','animal'].includes(bodyKind)?hmkAnimalLocationSymbols(location):hmkHumanLocationSymbols(location);
@@ -98,6 +98,8 @@ export function woundFromFall({state,character,round,timelineId,eventId,bodyKind
   shockSL=Math.min(SL.CS,originalShockSL+verified.increase);
  }
  const sh=calculateShockState({locationShock,injuryShock,shockSL});
+ const shield=traumashield?.(sh.index,eventId)??null;
+ if(shield){sh.index=shield.after;sh.state=shockStateFromIndex(shield.after);}
  const carrying=applyShockState(from[state.shock],sh.state),carry=Object.keys(from).find(k=>from[k]===carrying);
  required(carry,'Nepodporovaný Shock Carryover');
  const candidate=comp?.injury??newInjury;
@@ -117,7 +119,7 @@ export function woundFromFall({state,character,round,timelineId,eventId,bodyKind
  required(evt,'Povinný Injury Sequence event chybí');
  evt.details.physicalDice={format:'hmk-manual-dice-proof-v1',rolls:cpy(physicalDice)};
  evt.details.falling={kind:bodyKind,aspect,AV,impact:strikeImpact,effectiveImpact,shockML,
-  shockEML,shockRoll,shockSL:name[shockSL],originalShockSL:name[originalShockSL],fateShockProof:cpy(fateShockProof),compoundD10};
+  shockEML,shockRoll,shockSL:name[shockSL],originalShockSL:name[originalShockSL],fateShockProof:cpy(fateShockProof),compoundD10,...(shield?{traumashield:shield}:{})};
  if(bodyKind==='horse'&&['flg','hlg'].includes(location)&&newInjury){
   const touched=[`wound:${eventId}`,comp?.compoundedExisting?.id].filter(Boolean);
   for(const wid of touched){

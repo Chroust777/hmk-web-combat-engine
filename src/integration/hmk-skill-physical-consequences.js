@@ -27,7 +27,7 @@ export function resolveSkillPhysicalImpactArmour({inventory,targetId,location,as
 }
 export function prepareSkillPhysicalInjury({kind,actor,inventory,state,sourceId,round=1,gmConfirmed=false,
  impactDie,zoneD10,locationD10,direction='front',shockD100=null,compoundD10=null,
- hazardD10=null,agilityD100=null,randomVictimConfirmed=false,autoDieValues={},originMinute=null,fateShockProof=null,fateAgilityProof=null}={}){
+ hazardD10=null,agilityD100=null,randomVictimConfirmed=false,autoDieValues={},originMinute=null,fateShockProof=null,fateAgilityProof=null,traumashield=null}={}){
  must(['fishing-cf','survival-accident'].includes(kind),'Neznámý typ zranění Skill Tests');
  must(gmConfirmed===true&&actor?.id&&Array.isArray(inventory)&&state&&typeof sourceId==='string'&&sourceId&&
   die(round,9999),'Nutné potvrzení GM, cílová postava, aktuální Combat State a zdroj události');
@@ -99,7 +99,7 @@ export function prepareSkillPhysicalInjury({kind,actor,inventory,state,sourceId,
  const applied=woundFromFall({state,character:actor,round,timelineId:'skill:'+sourceId,eventId:evt,
   bodyKind:'human',aspect,location:loc.location,side:loc.side,locationShock:loc.locationShock,
   strikeImpact:impact,AV:armour.armourValue,shockRoll:shockD100,compoundD10,physicalDice:dice,fateShockProof,
-  injuryOrigin,originMinute,medicalSourceId:sourceId});
+  injuryOrigin,originMinute,medicalSourceId:sourceId,traumashield});
  const next=structuredClone(applied.state);
  next.events.push({id:evt+':complete',type:'skill-physical-consequence',round,details:{kind,sourceId,
   impact,aspect,location:loc.location,side:loc.side,armourValue:armour.armourValue,

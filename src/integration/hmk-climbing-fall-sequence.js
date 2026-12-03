@@ -96,7 +96,7 @@ export function inspectClimbingFallingStep({actor,inventory,state,fallHeightFt,s
   needsShock,needsCompound,existingWounds:existing.length,technique:row.technique};
 }
 
-export function prepareClimbingFallingSequence({actor,inventory,state,fallHeightFt,surface,originSkill='Climbing',slope='sheer',direction='front',rows,round=1,timelineId,eventId,gmConfirmed=false,originMinute=null}={}){
+export function prepareClimbingFallingSequence({actor,inventory,state,fallHeightFt,surface,originSkill='Climbing',slope='sheer',direction='front',rows,round=1,timelineId,eventId,gmConfirmed=false,originMinute=null,traumashield=null}={}){
  must(gmConfirmed===true&&actor?.id&&Array.isArray(inventory)&&state&&typeof eventId==='string'&&eventId&&typeof timelineId==='string'&&timelineId&&die(round,9999),
   'Pád vyžaduje živou postavu, Combat State, totožnost události a potvrzení GM');
  validateCombatState(state);
@@ -134,7 +134,7 @@ export function prepareClimbingFallingSequence({actor,inventory,state,fallHeight
   const result=woundFromFall({state:current,character:actor,round,timelineId,eventId:eventId+':impact:'+i,
    bodyKind:'human',location:loc.location,side:loc.side,locationShock:loc.locationShock,
    strikeImpact,AV:armour.armourValue,shockRoll:r.shockD100??null,compoundD10:r.compoundD10??null,
-   physicalDice,...(originMinute!==null?{injuryOrigin:MEDICAL_ORIGIN.FALL,originMinute,medicalSourceId:eventId+':impact:'+i}:{})});
+   physicalDice,traumashield:traumashield?(index,impactId)=>traumashield(index,impactId,i):null,...(originMinute!==null?{injuryOrigin:MEDICAL_ORIGIN.FALL,originMinute,medicalSourceId:eventId+':impact:'+i}:{})});
   current=result.state;
   proofs.push({index:i,location:loc.location,side:loc.side,impact:strikeImpact,effectiveImpact:result.effectiveImpact,
    armourValue:armour.armourValue,fallingTechnique:step.passive?null:r.technique,fallingD100:r.fallingD100,fallingEML:eml,

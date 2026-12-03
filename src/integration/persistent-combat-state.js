@@ -79,11 +79,16 @@ export function applyConfirmedAlchemyFumebombShock({state,round,eventId,sourceId
  * Combat State event stream; it is an Attribute loss, NOT Fatigue or injury.
  * There is no rule-based automatic recovery time to schedule here.
  */
-export function applyConfirmedAlchemyShoutShock({state,round,eventId,sourceId,level,minute,timelineId}={}){
+export function applyConfirmedAlchemyShoutShock({state,round,eventId,sourceId,level,minute,timelineId,traumashield=null}={}){
  const s=ready(state,round,eventId);
  requireCond(s.shock!=='KIA'&&!s.extendedShock&&!s.coma?.active&&typeof sourceId==='string'&&sourceId&&whole(minute,0,1e9),
   'Shout: cíli chybí použitelný zdravotní stav.');
  const shock=calculateShockState({locationShock:6,injuryShock:0,shockSL:parsedSL(level)});
+ if(traumashield){
+  requireCond(traumashield.before===shock.index&&[shock.index,shock.index-1].includes(traumashield.after),'Shout: neplatný Traumashield.');
+  shock.index=traumashield.after;
+  shock.state=shockStateFromIndex(shock.index);
+ }
  const before=s.shock;
  s.shock=REVERSE[applyShockState(SHOCK[before],shock.state)];
  applyShockProne(s);
@@ -91,7 +96,7 @@ export function applyConfirmedAlchemyShoutShock({state,round,eventId,sourceId,le
   s.shockOriginRound=round;installShockFollowup(s,{round,timelineId});
   if(s.shockFollowup)Object.assign(s.shockFollowup,{domain:'alchemy-shout',sourceId:eventId,originMinute:minute});
  }
- return record(s,eventId,'alchemy-shout-shock',round,{sourceId,level,index:shock.index,before,after:s.shock,timelineId,sourcePage:274});
+ return record(s,eventId,'alchemy-shout-shock',round,{sourceId,level,index:shock.index,...(traumashield?{traumashield}:{}),before,after:s.shock,timelineId,sourcePage:274});
 }
 export function applyConfirmedAlchemyWeakness({state,round,eventId,sourceId,timelineId,
  as,strengthBefore,gmConfirmed=false}={}){
