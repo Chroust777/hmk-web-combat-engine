@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.362';
+const APP_VERSION='94.363';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -24226,9 +24226,14 @@ document.addEventListener('click',async event=>{
   const updated=document.querySelector('#skill-conspiracy-form');if(updated)updated.closest('details').open=true;
  }catch(err){const output=form.querySelector('output');if(output)output.textContent=err.message;}
 },true);
+function hskClearRequired(field){
+ field.classList.remove('hsk-required-invalid');
+ field.removeAttribute('aria-invalid');
+ field.closest('label')?.classList.remove('hsk-required-invalid-label');
+}
 function hskHighlightRequired(form,name,message){
  const field=form?.elements?.namedItem(name);if(!field?.classList)return false;
- for(const el of form.querySelectorAll('.hsk-required-invalid')){el.classList.remove('hsk-required-invalid');el.removeAttribute('aria-invalid');el.closest('label')?.classList.remove('hsk-required-invalid-label');}
+ for(const el of form.querySelectorAll('.hsk-required-invalid'))hskClearRequired(el);
  field.classList.add('hsk-required-invalid');field.setAttribute('aria-invalid','true');
  field.closest('label')?.classList.add('hsk-required-invalid-label');
  (field.closest('label')||field).scrollIntoView({block:'center',behavior:'smooth'});
@@ -24238,10 +24243,7 @@ function hskHighlightRequired(form,name,message){
 }
 for(const type of ['input','change'])document.addEventListener(type,event=>{
  const field=event.target;
- if(field?.classList?.contains('hsk-required-invalid')){
-  field.classList.remove('hsk-required-invalid');field.removeAttribute('aria-invalid');
-  field.closest('label')?.classList.remove('hsk-required-invalid-label');
- }
+ if(field?.classList?.contains('hsk-required-invalid'))hskClearRequired(field);
 },true);
 document.addEventListener('invalid',event=>{
  const control=event.target,form=control?.form;
@@ -26133,8 +26135,8 @@ document.addEventListener('change',event=>{
  label.hidden=event.target.value!=='Passion';
  label.querySelector('input').required=!label.hidden;
 },true);
-function remainingAlchemyField(name,label,{min=1,max=100,value='',optional=false}={}){
- return `<label>${label}<input type="number" min="${min}" max="${max}" step="1" name="${name}" value="${value}" ${optional?'':'required'}></label>`;
+function remainingAlchemyField(name,label,{min=1,max=100,optional=false}={}){
+ return `<label>${label}<input type="number" min="${min}" max="${max}" step="1" name="${name}" ${optional?'':'required'}></label>`;
 }
 function remainingAlchemyActionHTML(source,actor,clock,action){
  const {row,steps,as}=source;
@@ -26154,18 +26156,34 @@ function remainingAlchemyActionHTML(source,actor,clock,action){
   ${['fate','casting','shock'].includes(action)?remainingAlchemyField('d10','Skutečný d10 proti AS '+as,{max:10,optional:action==='fate'}):''}
   ${action==='reembody'?remainingAlchemyField('d100','Spirit d100'):''}
   ${trance?remainingAlchemyField('tranceD10','Volitelný Trance SR d10 (TN '+Math.floor(trance.ml/10)+')',{max:10,optional:true}):''}
-  ${['physical','sensing','end-burst','reembody'].includes(action)?
-   remainingAlchemyField('rounds','Skutečná pětisekundová kola',{min:action==='sensing'?0:1,max:12,value:action==='end-burst'?last?.effect?.rounds??'':''}):''}
+  ${action==='end-burst'?remainingAlchemyField('rounds','Uplynulá pětisekundová kola · zadejte '+last.effect.rounds,
+   {min:last.effect.rounds,max:last.effect.rounds}):''}
+  ${['physical','sensing','reembody'].includes(action)?
+   remainingAlchemyField('rounds','Skutečná pětisekundová kola',{min:action==='sensing'?0:1,max:12}):''}
   ${action==='sensing'?'<label>Pozorování potvrzené GM <input name="note" maxlength="240" required></label>':''}
-  ${action==='shout'?`<p>Označte všechny přítomné cíle do 30 ft. Každý hází proti SHK 6.</p>${shoutTargets.map((c,i)=>
+  ${action==='shout'?`<p>Po provedení Shout v jednom tahu označte všechny cíle do 30 ft. Každý cíl hází proti SHK 6.</p>${shoutTargets.map((c,i)=>
    `<fieldset><legend>${esc(c.name)}</legend><label><input type="checkbox" name="target${i}" value="${esc(c.id)}"> Zasažený cíl</label>
-    <label>Vzdálenost ft <input name="distance${i}" type="number" min="0" max="30" step="any"></label>
-    ${remainingAlchemyField('shockDie'+i,'Skutečný Shock d100',{optional:true})}
-    ${activeTraumashields(c).length?remainingAlchemyField('shieldDie'+i,'Traumashield · d10 pro zasažený cíl',{max:10,optional:true}):''}</fieldset>`).join('')}`:''}
-  <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje skutečný úkon a uvedené hodnoty.</label>
+    <fieldset data-alchemy-shout-rolls disabled><legend>Vzdálenost a hody cíle</legend>
+     <label>Vzdálenost ft <input name="distance${i}" type="number" min="0" max="30" step="any" required></label>
+    ${remainingAlchemyField('shockDie'+i,'Skutečný Shock d100')}
+    ${activeTraumashields(c).length?remainingAlchemyField('shieldDie'+i,'Traumashield · d10 pro zasažený cíl',{max:10}):''}</fieldset></fieldset>`).join('')}`:''}
+  <p class="hc-hint">Tlačítkem potvrzujete skutečný úkon a zadané hodnoty.</p>
   <button type="submit">${labels[action]}</button><output role="status"></output>
  </form></details>`;
 }
+document.addEventListener('change',event=>{
+ const target=event.target;
+ if(!target.matches?.('form[data-alchemy-remaining-action="shout"] input[type="checkbox"][name^="target"]'))return;
+ const rolls=target.closest('fieldset').querySelector('[data-alchemy-shout-rolls]');
+ rolls.disabled=!target.checked;
+ if(rolls.disabled){
+  const invalid=rolls.querySelector('.hsk-required-invalid');
+  if(invalid){
+   hskClearRequired(invalid);
+   target.form.querySelector('output').textContent='';
+  }
+ }
+},true);
 function remainingAlchemyHTML(actor,clock){
  if(actor.hmk?.healthState?.shock==='KIA')return '';
  const campaignId=campaignKey(clock),minute=clock.minute;
@@ -26266,7 +26284,7 @@ document.addEventListener('submit',event=>{
     eml:ml-combatFatigueTotals(persistentStateOf(target)).total-remainingAlchemyShockPenalty(data.journal,campaignId,target.id,minute)};
   });
   const proof=createRemainingAlchemyAction({journal:data.journal,campaignId,minute,actorId:actor.id,
-   useId:value('useId'),action,input,gmConfirmed:value('confirmed')==='on'});
+   useId:value('useId'),action,input,gmConfirmed:true});
   const row=remainingAlchemyActionRow(proof);
   const shout=action==='shout'?prepareRemainingShout(proof,row,members,form):null;
   if(!mutate(()=>{
@@ -26316,8 +26334,7 @@ function remainingAlchemyAilmentsHTML(actor,clock){
    ${ill.nextMinute===clock.minute?`<form data-alchemy-remaining-healing>
     <input type="hidden" name="actorId" value="${esc(actor.id)}"><input type="hidden" name="originId" value="${esc(ill.originId)}">
     ${remainingAlchemyField('d100','Healing d100')}
-    <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje Healing Roll.</label>
-    <button type="submit">Zapsat Healing</button><output role="status"></output>
+    <button type="submit">Potvrdit a zapsat Healing</button><output role="status"></output>
    </form>`:''}</section>`;
  }).join('');
 }
@@ -26332,7 +26349,7 @@ document.addEventListener('submit',event=>{
   if(!actor||actor.hmk?.healthState?.shock==='KIA'||combatInitiativeSequence)throw Error('Chybí živá postava v kalendáři GM.');
   const attrs=actor.hmk.attributes;
   const proof=createRemainingAlchemyHealing({journal:data.journal,campaignId:campaignKey(clock),actorId:actor.id,
-   minute:clock.minute,originId:v.originId,endurance:attrs.end,will:attrs.wil,d100:Number(v.d100),gmConfirmed:!!v.confirmed});
+   minute:clock.minute,originId:v.originId,endurance:attrs.end,will:attrs.wil,d100:Number(v.d100),gmConfirmed:true});
   const body=proof.level+' · HR '+proof.hrBefore+' → '+proof.hrAfter;
   if(mutate(()=>data.journal.push({id:uuid(),createdAt:stamp(),characterId:actor.id,calendarCampaignId:proof.campaignId,
    campaignMinute:proof.minute,title:'Alchemy · Healing vedlejšího účinku',body,calendarAlchemyRemainingHealing:proof}))){

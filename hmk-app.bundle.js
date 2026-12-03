@@ -104588,7 +104588,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.362";
+  var APP_VERSION = "94.363";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -132283,14 +132283,15 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (output) output.textContent = err2.message;
     }
   }, true);
+  function hskClearRequired(field){
+    field.classList.remove('hsk-required-invalid');
+    field.removeAttribute('aria-invalid');
+    field.closest('label')?.classList.remove('hsk-required-invalid-label');
+  }
   function hskHighlightRequired(form, name6, message) {
     const field3 = form?.elements?.namedItem(name6);
     if (!field3?.classList) return false;
-    for (const el of form.querySelectorAll(".hsk-required-invalid")) {
-      el.classList.remove("hsk-required-invalid");
-      el.removeAttribute("aria-invalid");
-      el.closest("label")?.classList.remove("hsk-required-invalid-label");
-    }
+    for (const el of form.querySelectorAll(".hsk-required-invalid")) hskClearRequired(el);
     field3.classList.add("hsk-required-invalid");
     field3.setAttribute("aria-invalid", "true");
     field3.closest("label")?.classList.add("hsk-required-invalid-label");
@@ -132305,11 +132306,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }
   for (const type of ["input", "change"]) document.addEventListener(type, (event) => {
     const field3 = event.target;
-    if (field3?.classList?.contains("hsk-required-invalid")) {
-      field3.classList.remove("hsk-required-invalid");
-      field3.removeAttribute("aria-invalid");
-      field3.closest("label")?.classList.remove("hsk-required-invalid-label");
-    }
+    if (field3?.classList?.contains("hsk-required-invalid")) hskClearRequired(field3);
   }, true);
   document.addEventListener("invalid", (event) => {
     const control = event.target, form = control?.form;
@@ -135733,8 +135730,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     label4.hidden = event.target.value !== "Passion";
     label4.querySelector("input").required = !label4.hidden;
   }, true);
-  function remainingAlchemyField(name6, label4, { min: min2 = 1, max = 100, value: value2 = "", optional: optional2 = false } = {}) {
-    return `<label>${label4}<input type="number" min="${min2}" max="${max}" step="1" name="${name6}" value="${value2}" ${optional2 ? "" : "required"}></label>`;
+  function remainingAlchemyField(name6, label4, { min: min2 = 1, max = 100, optional: optional2 = false } = {}) {
+    return `<label>${label4}<input type="number" min="${min2}" max="${max}" step="1" name="${name6}" ${optional2 ? "" : "required"}></label>`;
   }
   function remainingAlchemyActionHTML(source4, actor, clock, action) {
     const { row, steps, as } = source4;
@@ -135754,15 +135751,32 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   ${["fate", "casting", "shock"].includes(action) ? remainingAlchemyField("d10", "Skute\u010Dn\xFD d10 proti AS " + as, { max: 10, optional: action === "fate" }) : ""}
   ${action === "reembody" ? remainingAlchemyField("d100", "Spirit d100") : ""}
   ${trance?remainingAlchemyField("tranceD10","Volitelný Trance SR d10 (TN "+Math.floor(trance.ml/10)+")",{max:10,optional:true}):""}
-  ${["physical", "sensing", "end-burst", "reembody"].includes(action) ? remainingAlchemyField("rounds", "Skute\u010Dn\xE1 p\u011Btisekundov\xE1 kola", { min: action === "sensing" ? 0 : 1, max: 12, value: action === "end-burst" ? last?.effect?.rounds ?? "" : "" }) : ""}
+  ${action==='end-burst'?remainingAlchemyField('rounds','Uplynulá pětisekundová kola · zadejte '+last.effect.rounds,
+   {min:last.effect.rounds,max:last.effect.rounds}):''}
+  ${['physical','sensing','reembody'].includes(action)?
+   remainingAlchemyField('rounds','Skutečná pětisekundová kola',{min:action==='sensing'?0:1,max:12}):''}
   ${action === "sensing" ? '<label>Pozorov\xE1n\xED potvrzen\xE9 GM <input name="note" maxlength="240" required></label>' : ""}
-  ${action === "shout" ? `<p>Ozna\u010Dte v\u0161echny p\u0159\xEDtomn\xE9 c\xEDle do 30 ft. Ka\u017Ed\xFD h\xE1z\xED proti SHK 6.</p>${shoutTargets.map((c, i) => `<fieldset><legend>${esc3(c.name)}</legend><label><input type="checkbox" name="target${i}" value="${esc3(c.id)}"> Zasa\u017Een\xFD c\xEDl</label>
-    <label>Vzd\xE1lenost ft <input name="distance${i}" type="number" min="0" max="30" step="any"></label>
-    ${remainingAlchemyField("shockDie" + i, "Skute\u010Dn\xFD Shock d100", { optional: true })}${activeTraumashields(c).length ? remainingAlchemyField("shieldDie"+i,"Traumashield · d10 pro zasažený cíl",{max:10,optional:true}) : ""}</fieldset>`).join("")}` : ""}
-  <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje skute\u010Dn\xFD \xFAkon a uveden\xE9 hodnoty.</label>
+  ${action === "shout" ? `<p>Po provedení Shout v jednom tahu označte všechny cíle do 30 ft. Každý cíl hází proti SHK 6.</p>${shoutTargets.map((c, i) => `<fieldset><legend>${esc3(c.name)}</legend><label><input type="checkbox" name="target${i}" value="${esc3(c.id)}"> Zasa\u017Een\xFD c\xEDl</label>
+    <fieldset data-alchemy-shout-rolls disabled><legend>Vzdálenost a hody cíle</legend>
+     <label>Vzdálenost ft <input name="distance${i}" type="number" min="0" max="30" step="any" required></label>
+    ${remainingAlchemyField("shockDie" + i, "Skutečný Shock d100")}${activeTraumashields(c).length ? remainingAlchemyField("shieldDie"+i,"Traumashield · d10 pro zasažený cíl",{max:10}) : ""}</fieldset></fieldset>`).join("")}` : ""}
+  <p class="hc-hint">Tlačítkem potvrzujete skutečný úkon a zadané hodnoty.</p>
   <button type="submit">${labels8[action]}</button><output role="status"></output>
  </form></details>`;
   }
+    document.addEventListener('change',event=>{
+   const target=event.target;
+   if(!target.matches?.('form[data-alchemy-remaining-action="shout"] input[type="checkbox"][name^="target"]'))return;
+   const rolls=target.closest('fieldset').querySelector('[data-alchemy-shout-rolls]');
+   rolls.disabled=!target.checked;
+   if(rolls.disabled){
+    const invalid=rolls.querySelector('.hsk-required-invalid');
+    if(invalid){
+     hskClearRequired(invalid);
+     target.form.querySelector('output').textContent='';
+    }
+   }
+  },true);
   function remainingAlchemyHTML(actor, clock) {
     if (actor.hmk?.healthState?.shock === "KIA") return "";
     const campaignId3 = campaignKey4(clock), minute9 = clock.minute;
@@ -135903,7 +135917,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         useId: value2("useId"),
         action,
         input,
-        gmConfirmed: value2("confirmed") === "on"
+        gmConfirmed: true
       });
       const row = remainingAlchemyActionRow(proof2);
       const shout=action==="shout"?prepareRemainingShout(proof2,row,members,form):null;
@@ -135968,8 +135982,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
    ${ill.nextMinute === clock.minute ? `<form data-alchemy-remaining-healing>
     <input type="hidden" name="actorId" value="${esc3(actor.id)}"><input type="hidden" name="originId" value="${esc3(ill.originId)}">
     ${remainingAlchemyField("d100", "Healing d100")}
-    <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje Healing Roll.</label>
-    <button type="submit">Zapsat Healing</button><output role="status"></output>
+    <button type="submit">Potvrdit a zapsat Healing</button><output role="status"></output>
    </form>` : ""}</section>`;
     }).join("");
   }
@@ -135993,7 +136006,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         endurance: attrs.end,
         will: attrs.wil,
         d100: Number(v.d100),
-        gmConfirmed: !!v.confirmed
+        gmConfirmed: true
       });
       const body2 = proof2.level + " \xB7 HR " + proof2.hrBefore + " \u2192 " + proof2.hrAfter;
       if (mutate(() => data.journal.push({
