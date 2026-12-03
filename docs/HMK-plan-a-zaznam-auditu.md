@@ -396,3 +396,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Živá regrese všech 14 kroků PC u Human a Ænarin včetně ukládání a návratu. Po revizi se odemkl deník a Obory a projekty.
 - Náhodné NPC i NPC podle rysů skončily jako hotové postavy. U druhého byla ověřena profese Cook a zachování zadaného textu a rysu v dokladu. Oba deníky prošly obnovením stránky.
 - Podrobnosti v `docs/HMK_CHARACTER_CREATION_AUDIT_PATCH_v94.371.md`. Zbývá integrovaná regrese aplikace a kontrola nasazení.
+
+## Bod 4 uzavřen · Integrovaná regrese aplikace · v94.372
+
+- V rozehrané kampani dokončen jeden pěší interval a kontrola Kalendáře, čichový hod, obor a inventář, zranění ohněm, poznámka, hráčský a GM režim a obnova. Samostatně prošly Cookery → Charm a založení první postavy v čistém prohlížeči.
+- Doplňující kombinace Crucial Dissolution, Soulbuffer a Traumashield má živý výsledek. Zapsán Shock za stávající posloupnosti a pohlcení Aural Shock po zápisu. Tím je doložen otevřený případ z bodů 1 a 2.
+- Podrobnosti v `docs/HMK_INTEGRATED_AUDIT_PATCH_v94.372.md`. Zbývá bod 5 na cílovém nasazení.
