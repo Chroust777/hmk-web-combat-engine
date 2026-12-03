@@ -271,3 +271,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - **Nehybnost.** Ve v94.352 byla při vypití Dreamwalk v části zúčtování rozšířených účinků ztracena evidence nehybnosti. Quiescence a Dreamwalk nyní používají společné odvození stavu. Živě ověřena nehybnost po vypití a po obnově, včetně blokace vlastního podání další dávky a posunu za termín návratu.
 - **Reembodiment.** Původní postup postrádal Trance Secondary Roll. Při doloženém ML 55 zvýšil d10 1 výsledek Spirit S → CS a uchránil před 5 Weariness. Při d10 10 nebo bez SR zůstal Spirit S a přibylo 5 Weariness. Ověřen generátor a zápis hodnot.
 - **Aural Shock.** Po kritickém neúspěchu při vypití nastoupil Aural Shock 3 až po návratu. Bez Soulbuffer prošlo zotavení v Kalendáři, s aktivním Soulbuffer klesla jeho AS 10 → 7 a Aural Shock byl pohlcen. Záznamy přežily obnovu, včetně již dokončeného návratu z v94.352. Podrobnosti v `docs/HMK_DREAMWALK_RETURN_PATCH_v94.353.md`.
+
+## Atlas · stabilita sektorových map při posouvání · v94.354
+
+- **Potvrzená závada.** Všech deset detailů používalo stejné PDF vykreslování. Po delším tahu ale pomaleji vykreslované soubory dočasně odkryly okraj mapy mimo poslední ostrý výřez. V mobilní zkoušce se to projevilo u K6 a I6. Kontrolní K5 při shodném postupu dokreslil nový výřez včas.
+- **Opraveno.** Ostrý výřez má větší rezervu a při malém tahu se nemění. Pod ním zůstává vykreslená celá mapa ze stejného originálního PDF. Nový výřez lze zobrazit až po dokončení a pouze pro aktuální pohled. Kalibrace, měřítko a herní data se nepřevádějí.
+- **Ověření.** Desktopový a dotykový mobilní Chromium v izolovaných relacích prošly všech 10 sektorů. Kontrola zahrnovala posun stránky a legendy, malé i dlouhé tahy a překryv po překreslení. Podrobnosti v `docs/HMK_ATLAS_SCROLL_PATCH_v94.354.md`.
