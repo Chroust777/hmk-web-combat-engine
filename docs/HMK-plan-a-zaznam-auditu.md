@@ -341,3 +341,8 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 
 - Při rychlém posunu přes Decay ukáže Kalendář dávku a termín před potvrzením posunu. V termínu otevře stejný d10 jako **Otevřít Decay** a zaměří jej. Ručně znovu zadaný výsledek má ruční původ, i když se číslo shoduje s předchozím vygenerovaným hodem.
 - Živý průchod po 30 dnech ověřil čtyři kontroly v téže minutě. Vypitý Might použil skutečnou AS 9 a při F klesl na 7. Uložené dávky při S klesly z AS 10 na 9. Shout poté použil novou AS při vypití. Opětovný posun času prošel po uzavření kontrol. Ověřena další splatnost, obnova a načtení staršího uložení v94.363. Podrobnosti v `docs/HMK_ALCHEMY_DECAY_PATCH_v94.364.md`.
+
+## Alchymie · Quiescence při měsíčním Decay · v94.365
+
+- Uložená dávka má běžný pokles podle příkladu HMK 1.2 str. 269. Obrácený pokles na str. 273 platí pro aktivní účinek po vypití. Formulář uvádí správný režim a termíny nadále běží od dokončení. Historické doklady se při načtení nemění.
+- Živě ověřena příprava dvou lahviček, vypití, čtyři měsíční kontroly se S i F a konec nehybnosti po AS 0. Uložená dávka 6 → 4 → 3 → 1 → 0, vypitá dávka 7 → 5 → 4 → 2 → 0. Samostatně ověřena změna režimu u téže lahvičky po vypití a pokračování ze staršího zápisu. Podrobnosti v `docs/HMK_QUIESCENCE_DECAY_PATCH_v94.365.md`.
