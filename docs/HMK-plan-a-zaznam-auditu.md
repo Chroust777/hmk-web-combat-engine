@@ -330,3 +330,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - V izolované kampani Soulbuffer po Physic zůstal na AS 1. Z pěti úrovní pohltil jednu. Dva denní Will CS provedly Aural Shock 4 → 2 → 0 a příslušnou Weakness 20 → 10 → 0. Nezávislá Weariness 100 zůstala. Při opačném pořadí vyvolávajícího elixíru a Soulbuffer bylo pohlceno všech pět již existujících úrovní, AS 10 → 5 a nebyl vypsán další termín Will.
 - Ověřen generátor d100, potvrzení ruční hodnoty, prázdné lahvičky, historické doklady a načtení uložení z v94.361. Podrobnosti v `docs/HMK_SOULBUFFER_PATCH_v94.362.md`.
 - Další otevřený krok ve formulářích alchymie je revize potvrzení při použití aktivního účinku. V původním formuláři zůstal checkbox „GM potvrzuje skutečný úkon a uvedené hodnoty“ u postupů jako Might a Shout. Změnu je potřeba ověřit na těchto navazujících akcích.
+
+## Alchymie · potvrzení aktivních účinků a Healing · v94.363
+
+- Dokončena revize potvrzení ve společném formuláři aktivních účinků. Ve v94.362 už prohlížeč checkboxy skrýval. V upravených formulářích je nyní přímo nahrazuje tlačítko a potvrzení se dál propisuje do původního dokladu.
+- V izolované kampani prošla aktivace Might +4 STR, zobrazení trvání v Chronicle Spread, blokace krátkého trvání a ukončení po potvrzených deseti kolech s AS 10 → 9. Shout vyžaduje údaje jen u vybraného cíle. Chybějící vzdálenost, Shock d100 i povinný Traumashield d10 vedou na červené pole. Ověřeno odmítnutí 31 ft, úspěšný zápis obou účinků a Healing sluchu po 10 minutách.
+- Nové doklady přetrvaly po obnově a doklady v94.362 se načetly beze změny. Podrobnosti v `docs/HMK_ALCHEMY_ACTIONS_PATCH_v94.363.md`.
