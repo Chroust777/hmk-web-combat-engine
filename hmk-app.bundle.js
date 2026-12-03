@@ -104588,7 +104588,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.361";
+  var APP_VERSION = "94.362";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -114260,8 +114260,13 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     "injury-untreated": "Bez o\u0161et\u0159en\xED",
     "grim-shock": "Grim Shock"
   };
+  function soulbufferAbsorptionText(proof){
+   if(proof?.name!=='Soulbuffer'||proof.action!=='absorb')return '';
+   const {absorbed,remaining}=proof.effect;
+   return `AS ${proof.asBefore} → ${proof.asAfter} · Aural Shock ${proof.input.levels} → ${remaining} · pohlceno ${absorbed} · Weakness −${absorbed*5}`;
+  }
   function characterHealthHistory950(c, logs) {
-    const relevant5 = (entry5) => entry5.calendarAlchemyHealingRecovery || entry5.calendarAlchemyHealingInteraction || entry5.calendarEpisodeTimedMedical || entry5.calendarMalnutritionMedical || entry5.calendarGMHealthOverride || BALM_RECOVERY_PROOF_TYPES.has(entry5.skillTestProof?.type) || /^(?:skill-weather-|skill-cold-water-|weather-|parallel-cold-|skill-physical-consequence|skill-swimming-aftermath|skill-aggravation-aftermath|mundane-fire-|mundane-smoke-|poison-|disease-)/.test(entry5.skillTestProof?.type || "") || !entry5.skillTestProof && !isPersonalNote(entry5) && /treatment|healing|infection|blood|shock|coma|amput|zranění|léčen/i.test(entry5.title || "");
+    const relevant5 = (entry5) => soulbufferAbsorptionText(entry5.calendarAlchemyRemainingAction) || entry5.calendarAlchemyHealingRecovery || entry5.calendarAlchemyHealingInteraction || entry5.calendarEpisodeTimedMedical || entry5.calendarMalnutritionMedical || entry5.calendarGMHealthOverride || BALM_RECOVERY_PROOF_TYPES.has(entry5.skillTestProof?.type) || /^(?:skill-weather-|skill-cold-water-|weather-|parallel-cold-|skill-physical-consequence|skill-swimming-aftermath|skill-aggravation-aftermath|mundane-fire-|mundane-smoke-|poison-|disease-)/.test(entry5.skillTestProof?.type || "") || !entry5.skillTestProof && !isPersonalNote(entry5) && /treatment|healing|infection|blood|shock|coma|amput|zranění|léčen/i.test(entry5.title || "");
     const receipts3 = logs.filter(relevant5);
     const represented = new Set(receipts3.flatMap((j) => [
       j.id,
@@ -114303,7 +114308,8 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       title: entry5.title,
       time: personalNoteGameMoment(entry5),
       html: journalTimedMedicalResultHTML(entry5),
-      text: BALM_RECOVERY_PROOF_TYPES.has(entry5.skillTestProof?.type) ? entry5.body || "" : resultText(entry5.skillTestProof?.report) || entry5.body || "",
+      text: soulbufferAbsorptionText(entry5.calendarAlchemyRemainingAction) ||
+        (BALM_RECOVERY_PROOF_TYPES.has(entry5.skillTestProof?.type) ? entry5.body || "" : resultText(entry5.skillTestProof?.report) || entry5.body || ""),
       minute: entry5.campaignMinute ?? -1
     })), ...events2.reverse().map((e) => {
       const d = e.details || {}, procedure = d.procedureTime;
@@ -135794,7 +135800,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   return rows2.join("") + impulses + remainingAlchemyAilmentsHTML(actor, clock);
   }
   function remainingAlchemyActionRow(proof2, id4 = uuid()) {
-    const body2 = [
+    const body2 = soulbufferAbsorptionText(proof2) || [
       REMAINING_ALCHEMY_LABELS[proof2.action] ?? proof2.action,
       "AS " + proof2.asBefore + " \u2192 " + proof2.asAfter,
       proof2.input.reference,

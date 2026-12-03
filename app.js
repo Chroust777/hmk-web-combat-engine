@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.361';
+const APP_VERSION='94.362';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -9388,8 +9388,13 @@ const HEALTH_EVENT_LABELS_950={
  'confirmed-hit':'Zranění','frost-amputation':'Amputace','injury-amputation':'Amputace',
  'injury-untreated':'Bez ošetření','grim-shock':'Grim Shock'
 };
+function soulbufferAbsorptionText(proof){
+ if(proof?.name!=='Soulbuffer'||proof.action!=='absorb')return '';
+ const {absorbed,remaining}=proof.effect;
+ return `AS ${proof.asBefore} → ${proof.asAfter} · Aural Shock ${proof.input.levels} → ${remaining} · pohlceno ${absorbed} · Weakness −${absorbed*5}`;
+}
 function characterHealthHistory950(c,logs){
- const relevant=entry=>entry.calendarAlchemyHealingRecovery||entry.calendarAlchemyHealingInteraction||entry.calendarEpisodeTimedMedical||entry.calendarMalnutritionMedical||entry.calendarGMHealthOverride||
+ const relevant=entry=>soulbufferAbsorptionText(entry.calendarAlchemyRemainingAction)||entry.calendarAlchemyHealingRecovery||entry.calendarAlchemyHealingInteraction||entry.calendarEpisodeTimedMedical||entry.calendarMalnutritionMedical||entry.calendarGMHealthOverride||
   BALM_RECOVERY_PROOF_TYPES.has(entry.skillTestProof?.type)||
   /^(?:skill-weather-|skill-cold-water-|weather-|parallel-cold-|skill-physical-consequence|skill-swimming-aftermath|skill-aggravation-aftermath|mundane-fire-|mundane-smoke-|poison-|disease-)/.test(entry.skillTestProof?.type||'')||
   (!entry.skillTestProof&&!isPersonalNote(entry)&&/treatment|healing|infection|blood|shock|coma|amput|zranění|léčen/i.test(entry.title||''));
@@ -9409,8 +9414,8 @@ function characterHealthHistory950(c,logs){
   return parts.flatMap(([key,label])=>['string','number','boolean'].includes(typeof d?.[key])?[label+' '+(typeof d[key]==='boolean'?(d[key]?'ano':'ne'):d[key])]:[]).join(' · ');
  };
  const rows=[...receipts.map(entry=>({id:entry.id,title:entry.title,time:personalNoteGameMoment(entry),
-  html:journalTimedMedicalResultHTML(entry),text:BALM_RECOVERY_PROOF_TYPES.has(entry.skillTestProof?.type)?
-   entry.body||'':resultText(entry.skillTestProof?.report)||entry.body||'',
+  html:journalTimedMedicalResultHTML(entry),text:soulbufferAbsorptionText(entry.calendarAlchemyRemainingAction)||
+   (BALM_RECOVERY_PROOF_TYPES.has(entry.skillTestProof?.type)?entry.body||'':resultText(entry.skillTestProof?.report)||entry.body||''),
   minute:entry.campaignMinute??-1})),...events.reverse().map(e=>{
    const d=e.details||{},procedure=d.procedureTime;
    const moment=calendarMoments.get(e.id);
@@ -26199,7 +26204,7 @@ function remainingAlchemyHTML(actor,clock){
   return rows.join('')+impulses+remainingAlchemyAilmentsHTML(actor,clock);
 }
 function remainingAlchemyActionRow(proof,id=uuid()){
- const body=[REMAINING_ALCHEMY_LABELS[proof.action]??proof.action,'AS '+proof.asBefore+' → '+proof.asAfter,
+ const body=soulbufferAbsorptionText(proof)||[REMAINING_ALCHEMY_LABELS[proof.action]??proof.action,'AS '+proof.asBefore+' → '+proof.asAfter,
   proof.input.reference,proof.effect.level,proof.input.tranceD10?('Trance d10 ('+proof.input.tranceD10+') / TN '+Math.floor(proof.input.tranceML/10)+
    ' · Spirit '+proof.effect.baseLevel+' → '+proof.effect.level):null,
   proof.action==='shock'?'SHK '+proof.input.shock+' → '+proof.effect.shock:null,proof.effect.targets?.map(t=>t.actorId+' '+t.level).join(', ')].filter(Boolean).join(' · ');
