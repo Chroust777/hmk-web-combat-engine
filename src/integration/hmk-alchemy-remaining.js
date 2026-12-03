@@ -123,7 +123,8 @@ export function validateRemainingAlchemy(journal){
     ill.targetId===row.characterId&&use?.targetId===ill.targetId&&trigger?.targetId===ill.targetId&&ill.name===use.elixirName&&
     same(ill.plan,plan)&&!prior.some(x=>x.calendarAlchemyRemainingIll?.useId===ill.useId&&x.calendarAlchemyRemainingIll.triggerId===ill.triggerId)&&
     (plan.kind!=='exposure-penalty'||whole(ill.hpD6,1,6)&&ill.dueMinute===ill.minute+ill.hpD6*ALCHEMY_DAY)&&
-    (plan.kind!=='psyche-impulse'||whole(ill.d10,1,10)&&ill.trait===PSYCHE_ALCHEMY_TRAITS[ill.d10-1]),
+    (plan.kind!=='psyche-impulse'||whole(ill.d10,1,10)&&ill.trait===PSYCHE_ALCHEMY_TRAITS[ill.d10-1]&&
+     (ill.d10Origin===undefined||['manual','cryptographic-software-die'].includes(ill.d10Origin))),
     'neplatný doklad Ill Effect.');
   }
   if(healing)checkRemaining(healing.campaignId===row.calendarCampaignId&&healing.actorId===row.characterId&&
