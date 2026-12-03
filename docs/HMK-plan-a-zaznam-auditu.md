@@ -235,3 +235,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Traumashield přímo v původním formuláři běžného ohně. Živě ověřeny Location, Area, dotyk rukou, nulový účinný Impact, Aural Shock a stejný zásah bez dávky. U Location se původní SHK 7 snížil na 6, což zabránilo STN. U Area se SHK 8 snížil na 7. Původní hod, d10, AS a skutečný zdravotní stav mají společný uložený doklad.
 - Aqua počítá pouze doložené minuty mimo Aural Shock. Sustenance pracuje v dosavadní denní jednotce a neodečte dávku za účetní den, v němž byla pozastavena. Živě prošly tři uzávěrky po skutečném vypití, Erudition CF, skutečný Will Recovery v Kalendáři, zachování předchozích uzávěrek a obnova stránky.
 - Otevřeny další relevantní prvotní Shock Roll s vlastním SHK, zbývající větve Profusion a praktické návaznosti oborů a projektů. Detail v `docs/HMK_FIRE_NUTRITION_PATCH_v94.347.md`.
+
+## Traumashield u amputací a Grim Wound, hranice Profusion · v94.348
+
+- Živě ověřen Traumashield při amputaci těžké omrzliny po časovaném zahájení i při amputaci infikované končetiny přímo z Infection Course. Obě větve SHK 7 → 6 a AS 10 → 9. Dávka se zapíše spolu s operací v její koncové minutě. Denní Grim Wound Shock prošel SHK 6 → 5, novým denním termínem a zachováním zápisu při obnovení.
+- Profusion živě prošlo s počty 0 až 4 aktivních dávek, rozšířením skupiny kritických neúspěchů, zachováním S i CS a samostatným Physic bez přepočtu Profusion. U čtyř aktivních účinků Physic na F snížil všechna AS z 10 na 1. Pravidlová kontrola prošla 2 000 kombinacemi hodu, ML a počtu dávek přímo nad tabulkou HMK.
+- Příští praktické průchody navážou na otevřené vazby oborů a projektů. Podrobnosti a hranice testů v `docs/HMK_Grim_Amputation_Profusion_PATCH_v94.348.md`.
