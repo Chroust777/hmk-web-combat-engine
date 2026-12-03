@@ -240,7 +240,10 @@ export function mountAtlasCartography({workspace,viewport,map,read,write,screenP
  };
  const refreshBrushCursor=(clientX,clientY)=>{
   if(!brushCursor)return;
-  if(!mode.startsWith('fog-')||!local.fog.enabled||clientX===null||!inMap(clientX,clientY)){brushCursor.hidden=true;return;}
+  if(!mode.startsWith('fog-')||!local.fog.enabled||clientX===null||!inMap(clientX,clientY)){
+   if(!brushCursor.hidden)brushCursor.hidden=true;
+   return;
+  }
   const r=getFogRadius()*map.pixelsPerKm*getCamera().zoom,rect=viewport.getBoundingClientRect();
   brushCursor.style.left=`${clientX-rect.left}px`;brushCursor.style.top=`${clientY-rect.top}px`;
   brushCursor.style.width=`${2*r}px`;brushCursor.style.height=`${2*r}px`;brushCursor.hidden=false;
