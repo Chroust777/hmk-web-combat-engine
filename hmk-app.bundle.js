@@ -22619,7 +22619,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     injuryOrigin = "combat",
     originMinute = null,
     medicalSourceId = null,
-    fateShockProof = null
+    fateShockProof = null,
+    traumashield = null
   } = {}) {
     validateCombatState3(state);
     required(int11(strikeImpact, -100, 999) && int11(AV, -100, 999) && ["b", "e"].includes(aspect), "Impact/AV/aspect mus\xED b\xFDt dolo\u017Eeny");
@@ -22672,6 +22673,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       shockSL = Math.min(SL.CS, originalShockSL + verified2.increase);
     }
     const sh = calculateShockState({ locationShock, injuryShock, shockSL });
+    const shield=traumashield?.(sh.index,eventId)??null;
+    if(shield){sh.index=shield.after;sh.state=shockStateFromIndex(shield.after);}
     const carrying = applyShockState(from[state.shock], sh.state), carry = Object.keys(from).find((k) => from[k] === carrying);
     required(carry, "Nepodporovan\xFD Shock Carryover");
     const candidate2 = comp?.injury ?? newInjury;
@@ -22729,7 +22732,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       shockSL: name[shockSL],
       originalShockSL: name[originalShockSL],
       fateShockProof: cpy(fateShockProof),
-      compoundD10
+      compoundD10,
+      ...(shield?{traumashield:shield}:{})
     };
     if (bodyKind === "horse" && ["flg", "hlg"].includes(location2) && newInjury) {
       const touched = [`wound:${eventId}`, comp?.compoundedExisting?.id].filter(Boolean);
@@ -55209,7 +55213,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       technique: row.technique
     };
   }
-  function prepareClimbingFallingSequence({ actor, inventory, state, fallHeightFt, surface: surface2, originSkill = "Climbing", slope = "sheer", direction = "front", rows: rows2, round: round7 = 1, timelineId, eventId, gmConfirmed = false, originMinute = null } = {}) {
+  function prepareClimbingFallingSequence({ actor, inventory, state, fallHeightFt, surface: surface2, originSkill = "Climbing", slope = "sheer", direction = "front", rows: rows2, round: round7 = 1, timelineId, eventId, gmConfirmed = false, originMinute = null, traumashield = null } = {}) {
     must7(
       gmConfirmed === true && actor?.id && Array.isArray(inventory) && state && typeof eventId === "string" && eventId && typeof timelineId === "string" && timelineId && die7(round7, 9999),
       "P\xE1d vy\u017Eaduje \u017Eivou postavu, Combat State, toto\u017Enost ud\xE1losti a potvrzen\xED GM"
@@ -55283,6 +55287,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         shockRoll: r.shockD100 ?? null,
         compoundD10: r.compoundD10 ?? null,
         physicalDice,
+        traumashield:traumashield?(index,impactId)=>traumashield(index,impactId,i):null,
         ...originMinute !== null ? { injuryOrigin: MEDICAL_ORIGIN8.FALL, originMinute, medicalSourceId: eventId + ":impact:" + i } : {}
       });
       current2 = result4.state;
@@ -56465,7 +56470,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     autoDieValues = {},
     originMinute = null,
     fateShockProof = null,
-    fateAgilityProof = null
+    fateAgilityProof = null,
+    traumashield = null
   } = {}) {
     must8(["fishing-cf", "survival-accident"].includes(kind2), "Nezn\xE1m\xFD typ zran\u011Bn\xED Skill Tests");
     must8(gmConfirmed === true && actor?.id && Array.isArray(inventory) && state && typeof sourceId === "string" && sourceId && die8(round7, 9999), "Nutn\xE9 potvrzen\xED GM, c\xEDlov\xE1 postava, aktu\xE1ln\xED Combat State a zdroj ud\xE1losti");
@@ -56570,7 +56576,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       ...compoundD10 == null ? [] : [dieEvidence("compoundD10", 10, compoundD10)]
     );
     const injuryOrigin = kind2 === "survival-accident" ? "travel-accident" : Number.isSafeInteger(originMinute) ? "skill-fishing" : "combat";
-    const applied = woundFromFall4({
+    const applied = woundFromFall({
       state,
       character: actor,
       round: round7,
@@ -56587,6 +56593,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       compoundD10,
       physicalDice: dice5,
       fateShockProof,
+      traumashield,
       injuryOrigin,
       originMinute,
       medicalSourceId: sourceId
@@ -57525,7 +57532,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     gmConfirmed = false,
     allLocationsReviewed = false,
     iceshieldAV = 0,
-    warmthAV = 0
+    warmthAV = 0,
+    traumashield = null
   } = {}) {
     let s = prepared3({ actor, state, sourceId, round: round7, gmConfirmed });
     requireIt3(integer25(originMinute, 0, 1e9), "Ko\u017En\xED Weather n\xE1sledky vy\u017Eaduj\xED skute\u010Dnou kalend\xE1\u0159ovou minutu");
@@ -57591,6 +57599,11 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       const shockEML = baseSkill(actor, "Shock") - combatFatigueTotals(s).total;
       const shockSL = successLevel(r.shockD100, shockEML);
       const shock5 = calculateShockState({ locationShock: bodyShock3[where], injuryShock: shockIL, shockSL });
+      const shield = traumashield?.(shock5.index,eventId,n) ?? null;
+      if(shield){
+        shock5.index=shield.after;
+        shock5.state=shockStateFromIndex(shield.after);
+      }
       const carry = reverse3[applyShockState(external3[s.shock], shock5.state)];
       const draft2 = {
         ok: true,
@@ -57652,6 +57665,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         shockIL,
         shockD100: r.shockD100,
         shockEML,
+        ...(shield ? {traumashield:shield} : {}),
         compoundD10: r.compoundD10 ?? null
       };
       wounds.push({ location: where, side, il: r.il, rawIL: r.rawIL ?? r.il, gmFrostRuling: r.gmFrostRuling, severity, woundId: applied.wound?.id, shock: s.shock });
@@ -100354,13 +100368,18 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   function initialCombatState5() {
     return { format: "hmk-character-health-v1", shock: "NONE", bloodLoss: { bp: 0, weaknessFatigue: 0 }, fatigue: { windedness: 0, weariness: 0, otherWeakness: 0 }, wounds: [], events: [], lastRound: 0, shockOriginRound: null, shockFollowup: null, extendedShock: null, coma: null, bloodShockPending: false, morale: { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null }, mishaps: [], posture: { prone: false, dropPending: false, passNextTurn: false } };
   }
-  function applyConfirmedAlchemyShoutShock({ state, round: round7, eventId, sourceId, level: level3, minute: minute9, timelineId } = {}) {
+  function applyConfirmedAlchemyShoutShock({ state, round: round7, eventId, sourceId, level: level3, minute: minute9, timelineId, traumashield = null } = {}) {
     const s = ready5(state, round7, eventId);
     requireCond5(
       s.shock !== "KIA" && !s.extendedShock && !s.coma?.active && typeof sourceId === "string" && sourceId && whole54(minute9, 0, 1e9),
       "Shout: c\xEDli chyb\xED pou\u017Eiteln\xFD zdravotn\xED stav."
     );
     const shock5 = calculateShockState({ locationShock: 6, injuryShock: 0, shockSL: parsedSL3(level3) });
+    if(traumashield){
+      requireCond5(traumashield.before===shock5.index&&[shock5.index,shock5.index-1].includes(traumashield.after),'Shout: neplatný Traumashield.');
+      shock5.index=traumashield.after;
+      shock5.state=shockStateFromIndex(shock5.index);
+    }
     const before = s.shock;
     s.shock = REVERSE5[applyShockState(SHOCK6[before], shock5.state)];
     applyShockProne3(s);
@@ -100369,7 +100388,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       installShockFollowup3(s, { round: round7, timelineId });
       if (s.shockFollowup) Object.assign(s.shockFollowup, { domain: "alchemy-shout", sourceId: eventId, originMinute: minute9 });
     }
-    return record6(s, eventId, "alchemy-shout-shock", round7, { sourceId, level: level3, index: shock5.index, before, after: s.shock, timelineId, sourcePage: 274 });
+    return record6(s, eventId, "alchemy-shout-shock", round7, { sourceId, level: level3, index: shock5.index, ...(traumashield?{traumashield}:{}), before, after: s.shock, timelineId, sourcePage: 274 });
   }
   function combatFatigueTotals3(state) {
     validateCombatState5(state);
@@ -104418,7 +104437,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.345";
+  var APP_VERSION = "94.346";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -104916,6 +104935,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
           throw Error("Footpad CF: chyb\xED nem\u011Bnn\xFD Combat State d\u016Fkaz");
       }
       validateRemainingAlchemy(d.journal);
+      validateTraumashieldLinks(d);
       validateVerityRevealJournal(d.journal);
       validateVerityProfusionJournal(d.journal);
       validateDarkvisionProfusionJournal(d.journal);
@@ -113885,6 +113905,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     Exsiccation:'možnost vydechnout kouř',
     Fireshield:'zvýšená Fire AV a změny odolnosti vůči horku',
     Footpad:'ztišení pohybu',
+  Formfix:'d10 po neúspěšném Spellcasting nebo Invocation',
     Iceshield:'zvýšená Frost AV a odolnost vůči chladu',
     Quiescence:'nehybné tělo a klid duše',
     Shadowbreath:'možnost vydechnout tmu',
@@ -113911,7 +113932,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
      }else description='posílení STR +4 je připraveno k aktivaci';
     }
     const time=state.nextDueMinute<=minute9?'Decay je splatný':'další Decay '+displayCampaignMinute2(state.nextDueMinute);
-    const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity'].includes(name);
+    const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield'].includes(name);
     return [[name,'AS '+state.currentAS,description,aural?'účinek pozastaven kvůli Aural Shock':'',time,'konec při AS 0'].filter(Boolean).join(' · ')];
    });
    const ongoing=remaining.flatMap(({name,row,as})=>{
@@ -124098,7 +124119,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     impactD10: [10, "Impact"],
     fallingD100: [100, "Test dopadu"],
     compoundD10: [10, "Compound"],
-    shockD100: [100, "Shock"]
+    shockD100: [100, "Shock"],
+    traumashieldD10: [10,"Traumashield"]
   });
   var fallConfirmed982 = /* @__PURE__ */ new WeakMap();
   var confirmedPassiveImpact = /* @__PURE__ */ new WeakSet();
@@ -124115,7 +124137,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
  <label>Test dopadu<select name="technique" disabled><option value="Jumping">Jumping</option><option value="Acrobatics">Acrobatics</option><option value="Swimming">Swimming (jen hlubok\xE1 voda)</option></select></label>
  ${hskClimbingFallDie("fallingD100")}
  ${i ? '<button type="button" class="secondary hmk-simple-current-93915" data-fall-passive hidden disabled>Potvrdit pasivn\xED dopad \xB7 GM (Impact +0)</button>' : ""}
- ${hskClimbingFallDie("compoundD10")}${hskClimbingFallDie("shockD100")}
+ ${hskClimbingFallDie("compoundD10")}${hskClimbingFallDie("shockD100")}${hskClimbingFallDie("traumashieldD10")}
  </div></fieldset>`;
   }
   function isSkillFallFollowup(proof2) {
@@ -124301,8 +124323,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
  <label>Skute\u010Dn\xFD sm\u011Br dopadu<select name="direction"><option value="front">Zep\u0159edu</option><option value="rear">Zezadu</option><option value="side">Z boku</option></select>${accidentStep("direction", "sm\u011Br")}</label>
  <label data-hmk-help="HMK str. 168: Compound d10 se odemkne jen p\u0159i nov\xE9 skute\u010Dn\xE9 r\xE1n\u011B a ji\u017E existuj\xEDc\xED kompatibiln\xED nezhojen\xE9 r\xE1n\u011B T\xC9\u017DE anatomick\xE9 lokace a strany. Nejde o nov\xFD hod p\u0159i samotn\xE9m CF." tabindex="0">Compound d10 \xB7 jen p\u0159i slu\u010Dov\xE1n\xED ran<input type="number" name="compoundD10" min="1" max="10" data-hmk-dice-when-enabled="true" disabled>${accidentStep("compoundD10", "Compound")}</label>
  <label data-hmk-help="HMK str. 167\u2013169: Shock d100 se odemkne pouze po dolo\u017Een\xE9m kladn\xE9m \xFA\u010Dinn\xE9m Impactu po ode\u010Dten\xED skute\u010Dn\xE9 zbroje. Pokud je Impact 0 nebo z\xE1porn\xFD, tento hod neexistuje." tabindex="0">Shock d100 \xB7 po \xFA\u010Dinn\xE9m Impactu<input type="number" name="shockD100" min="1" max="100" data-hmk-dice-when-enabled="true" disabled>${accidentStep("shockD100", "Shock")}</label>
+ <label hidden>Traumashield · d10<input name="traumashieldD10" type="number" min="1" max="10" data-hmk-dice-when-enabled="true" disabled>${accidentStep("traumashieldD10","Traumashield")}</label>
  </div>${survival ? '<button type="button" class="hc-small" data-accident-injury-dice>Vlo\u017Eit Impact, ZD a LD</button>' : ""}<p class="tiny" data-hsk-physical-dice-status role="status">Shock a Compound jsou zam\u010Den\xE9 a\u017E do dolo\u017Een\xED skute\u010Dn\xE9ho \xFA\u010Dinn\xE9ho Impactu a star\u0161\xEDch ran.</p></div>
- ${survival ? "" : '<label><input type="checkbox" name="gmConfirmed" required> GM potvrdil skute\u010Dn\xE9 dopady a ochranu zbroje</label>'}
+ ${survival ? "" : '<p class="hc-hint">Uložením potvrzujete skutečné dopady a ochranu zbroje.</p>'}
  <button type="button" class="secondary hc-small" data-action="export-working-state">St\xE1hnout diagnostiku tohoto Hazardu (JSON)</button>
  <button type="submit" ${survival ? 'data-hsk-physical-final disabled title="Nejprve GM potvrd\xED Agility d100."' : ""}>${survival ? "Vyhodnotit Hazard a p\u0159\xEDpadnou Injury Sequence" : "Trvale zapsat Fishing zran\u011Bn\xED"}</button>
  <output role="status" aria-live="polite"></output></form>`;
@@ -124702,6 +124725,44 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const state = persistentStateOf(actor), aspect = kind2 === "frostbite" ? "frost" : "fire";
     return (state.wounds || []).some((w) => !w.healed && w.location === loc && (!HSK_SKIN_LIMBS.has(loc) || w.side === side) && compoundCompatible3(w, { location: loc, aspect, area: false }));
   }
+  function validateTraumashieldLinks(document){
+   const campaignId=campaignKey4(document.campaignClock);
+   if(!campaignId)return;
+   const characters=new Map([...document.characters,...document.trash].map(actor=>[actor.id,actor]));
+   const checked=new Set();
+   for(const row of document.journal){
+    const proof=row.calendarAlchemyRemainingAction;
+    if(row.calendarCampaignId!==campaignId||proof?.name!=='Traumashield'||!proof.input.linkedShock)continue;
+    const event=characters.get(proof.actorId)?.hmk?.healthState?.events?.find(e=>e.id===proof.input.reference);
+    const link=event?.details?.weatherTrauma?.traumashield??event?.details?.falling?.traumashield??event?.details?.traumashield;
+    const key=proof.actorId+'\0'+proof.input.reference;
+    if(!link||link.actionId!==row.id||link.before!==proof.input.shock||link.after!==proof.effect.shock||checked.has(key))
+     throw Error('Traumashield: účinek neodpovídá původnímu Shocku.');
+    checked.add(key);
+   }
+  }
+  function activeTraumashields(actor,journal=data.journal){
+   const clock=data.campaignClock;
+   if(!clock||actor.hmk?.arcane?.auralShockLevels>0||actor.hmk?.healthState?.shock==='KIA'||
+    !calendarMemberIds(clock,data.characters).some(member=>member.id===actor.id))return [];
+   return remainingAlchemyCondition(journal,campaignKey4(clock),actor.id,clock.minute)
+    .filter(source=>source.name==='Traumashield'&&!source.decayDue)
+    .sort((a,b)=>b.as-a.as);
+  }
+  function prepareTraumashieldShock(actor,staged,reference,index,d10,origin){
+   const journal=[...data.journal,...staged],source=activeTraumashields(actor,journal)[0];
+   if(!source){
+    if(d10!==null)throw Error('Traumashield: pro tento Shock již není aktivní dávka.');
+    return null;
+   }
+   if(!['manual','cryptographic-software-die'].includes(origin))throw Error('Traumashield: potvrďte d10 v původním formuláři.');
+   const clock=data.campaignClock;
+   const proof=createRemainingAlchemyAction({journal,campaignId:campaignKey4(clock),actorId:actor.id,
+    minute:clock.minute,useId:source.row.id,action:'shock',input:{reference,shock:index,d10,origin,linkedShock:true},gmConfirmed:true});
+   const row=remainingAlchemyActionRow(proof);
+   staged.push(row);
+   return {actionId:row.id,before:index,after:proof.effect.shock};
+  }
   function hskSkinAddLocation(form, code2, side, direction = "front") {
     const actor = character(selected), kind2 = form.dataset.weatherSkinKind;
     const info3 = HSK_SKIN_LOCATIONS.find((x) => x[0] === code2);
@@ -124731,11 +124792,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
  <label>Rozhodnut\xED<select name="gmFrostChoice" disabled><option value="">\u2014 GM zat\xEDm nerozhodl \u2014</option><option value="G5">GM v\xFDslovn\u011B schvaluje G5 (omezen\xED b\u011B\u017Enou \u0161k\xE1lou)</option></select></label>
  <label>Konkr\xE9tn\xED d\u016Fvod GM (min. 10 znak\u016F)<textarea name="gmFrostReason" rows="2" minlength="10" maxlength="500" disabled placeholder="Zd\u016Fvodn\u011Bn\xED v\xFDjimky; p\u016Fvodn\xED IL bude zachov\xE1no"></textarea></label></div>
  <div class="hc-weather-skin-rolls"><label data-weather-skin-shock-wrap hidden data-hmk-help="${esc3(HSK_SKIN_HELP.shock)}">Shock \xB7 d100 ${hskSkinTip("shock")}<input type="number" data-weather-skin-shock name="shockD100" min="1" max="100" inputmode="numeric" data-hmk-dice-when-enabled="true" disabled></label>
+ <label hidden>Traumashield · d10 <input type="number" name="traumashieldD10" min="1" max="10" inputmode="numeric" disabled></label>
  <label data-weather-skin-compound-wrap hidden data-hmk-help="${esc3(HSK_SKIN_HELP.compound)}">Compound \xB7 d10 ${hskSkinTip("compound")}<input type="number" data-weather-skin-compound-die name="compoundD10" min="1" max="10" inputmode="numeric" data-hmk-dice-when-enabled="true" disabled></label></div>`;
     form.querySelector("[data-weather-skin-rows]").append(panel);
     enhanceHMKDiceFields();
   }
-  var HSK_SKIN_DICE = 'input:is([name="windD20"],[name="durationD20"],[name="skinD10"],[name="compoundD10"],[name="shockD100"])';
+  var HSK_SKIN_DICE = 'input:is([name="windD20"],[name="durationD20"],[name="skinD10"],[name="compoundD10"],[name="shockD100"],[name="traumashieldD10"])';
   function hskSkinDieAccepted(field3) {
     return !!field3?.value && field3.value === field3.dataset.skinAcceptedValue && field3.validity.valid;
   }
@@ -124809,6 +124871,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const missingComplexion = !none && kind2 === "sunburn" && !skinComplexion?.value;
     const firstDice = !none && kind2 === "frostbite" ? [wind, duration2].filter((f) => !hskSkinDieAccepted(f)) : [];
     const compoundDice = [], shockDice = [];
+   const shieldDice=[],shields=activeTraumashields(actor).map(source=>source.as);
     let decision = missingComplexion ? skinComplexion : null;
     let unresolved = false;
     for (const row of rows2) {
@@ -124893,11 +124956,20 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       }
       if (needComp && !hskSkinDieAccepted(compound)) compoundDice.push(compound);
       if (needShock && !hskSkinDieAccepted(shock5)) shockDice.push(shock5);
+    const shield=row.querySelector('[name=traumashieldD10]');
+    if(needShock&&hskSkinDieAccepted(shock5)&&shields.length&&!shieldDice.length){
+     shields.sort((a,b)=>b-a);
+     if(!hskSkinDieAccepted(shield))shieldDice.push(shield);
+     else if(Number(shield.value)<=shields[0]){
+      if(--shields[0]===0)shields.shift();
+     }
+    }
+ 
     }
     const unconfirmed = [...form.querySelectorAll("[data-weather-skin-coverage]")].find((x) => !x.value);
     if (unconfirmed) return hskSkinApplyStep(form, [], unconfirmed, false, false);
     const covered = form.dataset.skinCoverageComplete === "yes";
-    const fields2 = decision ? [] : !evaluationConfirmed ? firstDice : compoundDice.length ? compoundDice : shockDice;
+    const fields2 = decision ? [] : !evaluationConfirmed ? firstDice : compoundDice.length ? compoundDice : shockDice.length ? shockDice : shieldDice;
     const pending = fields2.length || decision || unresolved;
     return hskSkinApplyStep(
       form,
@@ -126488,6 +126560,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (out) out.textContent = "Fishing materi\xE1ln\xED n\xE1sledek nebyl ulo\u017Een: " + err2.message;
     }
   }, true);
+  function prepareFallTraumashield(actor,actions,impactId,index,die){
+ const origin=die?.value?(die.origin==='cryptographic-software-die'?'cryptographic-software-die':'manual'):null;
+ return prepareTraumashieldShock(actor,actions,impactId,index,die?.value??null,origin);
+}
   function hskClimbingFallGuide(form) {
     const guide = form.querySelector("[data-climb-fall-guide]");
     const add = form.querySelector("[data-climb-fall-add]"), submit = form.querySelector('button[type="submit"]');
@@ -126516,6 +126592,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (needsHeight)
         throw Error("Nejprve zadejte skute\u010Dnou v\xFD\u0161ku p\xE1du 6\u20131000 stop.");
       let state = persistentStateOf(actor);
+      const shieldActions=[];
       const round7 = Math.max(1, combatClock.round || 1, state.lastRound || 0), timelineId = "skill-falling:" + source4.id;
       for (const [i, node] of nodes.entries()) {
         const technique = node.querySelector('[name="technique"]');
@@ -126551,7 +126628,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           request(node, "shockD100", i);
           break;
         }
-        const outcome2 = woundFromFall2({
+        const shieldSource=step.needsShock&&activeTraumashields(actor,[...data.journal,...shieldActions])[0];
+        if(shieldSource&&row.traumashieldD10===null){
+          request(node,"traumashieldD10",i);
+          break;
+        }
+        const shieldDie=fallConfirmed982.get(fields2.traumashieldD10);
+        const outcome2 = woundFromFall({
           state,
           character: actor,
           round: round7,
@@ -126565,7 +126648,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           AV: step.armourValue,
           shockRoll: row.shockD100,
           compoundD10: row.compoundD10,
-          physicalDice: []
+          physicalDice: [],
+          traumashield:(index,impactId)=>prepareFallTraumashield(actor,shieldActions,impactId,index,shieldDie)
         });
         state = outcome2.state;
         if (i === nodes.length - 1) {
@@ -126745,6 +126829,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         };
       });
       const id4 = "climbing-fall:" + sourceId;
+      const shieldActions=[];
       const report = prepareClimbingFallingSequence({
         actor,
         inventory: data.inventory,
@@ -126759,6 +126844,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         timelineId: "skill-falling:" + sourceId,
         eventId: id4,
         gmConfirmed: true,
+        traumashield:(index,impactId,i)=>prepareFallTraumashield(actor,shieldActions,impactId,index,
+          {value:rows2[i].traumashieldD10,origin:rows2[i].rollOrigins.traumashieldD10}),
         originMinute: data.campaignClock && calendarMemberIds(data.campaignClock, data.characters).some((c) => c.id === actor.id) ? data.campaignClock.minute : null
       });
       const body2 = "Falling Routine HMK str. 67 \xB7 p\xE1d " + report.fallHeightFt + " ft \xB7 " + report.surface + " \xB7 " + report.slope + "\n" + report.proofs.map((p, i) => "Dopad " + (i + 1) + ": " + p.location + ", Impact " + p.impact + ", AV " + p.armourValue + ", efekt " + p.effectiveImpact + ", " + (p.gmRuling ? "pasivn\xED dopad, rozhodnut\xED GM (+0 Impact)" : p.fallingTechnique + " d100 " + p.fallingD100 + " / EML " + p.fallingEML + " \u2192 " + p.level) + ", Shock " + (p.shock || "\u2014")).join("\n") + "\nProne: " + (report.prone ? "ano" : "ne");
@@ -126780,6 +126867,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (!mutate(() => {
         if (data.journal.some((x) => x.skillTestProof?.type === "climbing-falling" && x.skillTestProof.sourceId === sourceId)) throw Error("Duplicitn\xED p\xE1d");
         synchronizeCombatInjuries(actor, report.state);
+        data.journal.push(...shieldActions);
         data.journal.push({
           id: uuid(),
           characterId: actor.id,
@@ -126857,6 +126945,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     for (const [input, needed] of [[shock5, needShock], [compound, needCompound]]) {
       hmkSyncConditionalRollField(input, needed);
     }
+    const shield=form.elements.namedItem("traumashieldD10");
+    const hasShock=Number(shock5.value)>=1&&Number(shock5.value)<=100;
+    const verifiedShock=hasShock&&(form.elements.namedItem("kind").value!=="survival-accident"||shock5.dataset.accidentAccepted===shock5.value);
+    const needsShield=needShock&&verifiedShock&&!victim.hmk?.verifiedMountedBreed&&activeTraumashields(victim).length>0;
+    hmkSyncConditionalRollField(shield,needsShield);
+    shield.closest("label").hidden=!needsShield;
     const status2 = form.querySelector("[data-hsk-physical-dice-status]");
     if (status2) status2.textContent = explanation;
   }
@@ -126876,7 +126970,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     let next = pending ? dice5.find((field3) => !field3.value || !field3.validity.valid) || dice5[0] : null;
     for (const button2 of form.querySelectorAll("[data-accident-accept]")) {
       const name6 = button2.dataset.accidentAccept, field3 = form.elements.namedItem(name6);
-      const optional2 = name6 === "shockD100" || name6 === "compoundD10";
+      const optional2 = name6 === "shockD100" || name6 === "compoundD10" || name6 === "traumashieldD10";
       const applies3 = failed && (!optional2 || field3.required) && !(animal && name6 === "direction");
       const accepted2 = applies3 && field3.dataset.accidentAccepted === field3.value && field3.value !== "";
       if (!applies3) delete field3.dataset.accidentAccepted;
@@ -127028,7 +127122,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }
   document.addEventListener("input", (e) => {
     const form = e.target?.closest?.("[data-skill-physical-impact]");
-    if (form && ["hazardD10", "agilityD100", "impactDie", "zoneD10", "locationD10"].includes(e.target.name)) refreshPhysicalDiceByKind(form);
+    if (form && ["hazardD10", "agilityD100", "impactDie", "zoneD10", "locationD10","shockD100"].includes(e.target.name)) refreshPhysicalDiceByKind(form);
   }, true);
   document.addEventListener("change", (e) => {
     const form = e.target?.closest?.("[data-skill-physical-impact]");
@@ -127212,7 +127306,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           state: persistentStateOf(target),
           sourceId,
           round: round7,
-          gmConfirmed: kind2 === "survival-accident" || form.elements.namedItem("gmConfirmed")?.checked === true,
+          gmConfirmed: true,
           impactDie: optional2("impactDie"),
           zoneD10: optional2("zoneD10"),
           locationD10: optional2("locationD10"),
@@ -127229,11 +127323,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           }))
         };
         let report = prepareSkillPhysicalInjury(injuryArgs);
+        let shockFate=null;
         if (report.shock && target.kind === "PC" && optional2("shockD100") != null) {
           const reserved = acceptedAgilityProof?.fateAgilityProof?.cost || 0;
           const available2 = target.hmk?.fatePoints - reserved;
           const adjusted = reserved ? { ...target, hmk: { ...target.hmk, fatePoints: available2 } } : target;
-          const shockFate = await hmkOfferFate93866({
+          shockFate = await hmkOfferFate93866({
             actor: adjusted,
             skill: "Shock",
             group: "Combat",
@@ -127241,9 +127336,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
             uiHost: form
           });
           if (shockFate?.cancelled) throw Error("Fate: Shock a jeho Injury Sequence nebyly ulo\u017Eeny.");
-          if (shockFate) {
-            report = prepareSkillPhysicalInjury({ ...injuryArgs, fateShockProof: shockFate });
-          }
+        }
+        const shieldActions=[],field=form.elements.namedItem("traumashieldD10");
+        if(shockFate||report.shock&&report.bodyKind!=="animal"&&(field.value||activeTraumashields(target).length)){
+          const die={value:optional2("traumashieldD10"),origin:field.dataset.hmkAutoDice===field.value?"cryptographic-software-die":"manual"};
+          const traumashield=(index,impactId)=>prepareFallTraumashield(target,shieldActions,impactId,index,die);
+          report=prepareSkillPhysicalInjury({...injuryArgs,fateShockProof:shockFate,traumashield});
         }
         const expectedAgilitySL = accident && acceptedAgilityProof.fateAgilityProof ? ["CF", "F", "S", "CS"][Math.min(3, ["CF", "F", "S", "CS"].indexOf(acceptedAgilityProof.level) + acceptedAgilityProof.fateAgilityProof.increase)] : acceptedAgilityProof?.level;
         if (accident && (report.sl !== expectedAgilitySL || report.eml !== acceptedAgilityProof.eml))
@@ -127254,6 +127352,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           if (report.fateAgilityProof) hmkApplyFateReceipt93866(report.fateAgilityProof, target.id);
           if (report.fateShockProof) hmkApplyFateReceipt93866(report.fateShockProof, target.id);
           synchronizeCombatInjuries(target, report.state);
+          data.journal.push(...shieldActions);
           data.journal.push({
             id: uuid(),
             characterId: target.id,
@@ -128527,7 +128626,16 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         witness8(row.querySelector("[data-weather-skin-shock]"), 100, loc, side);
         witness8(row.querySelector("[data-weather-skin-compound-die]"), 10, loc, side);
       }
-      const outcome2 = prepareExposureSkinInjuries({
+      const shieldActions=[];
+  const shieldDice=selectedRows.map(row=>row.querySelector('[name=traumashieldD10]'));
+  const traumashield=(index,eventId,rowIndex)=>{
+   const field=shieldDice[rowIndex];
+   const accepted=hskSkinDieAccepted(field);
+   const die=accepted?Number(field.value):null;
+   const origin=accepted?(field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual'):null;
+   return prepareTraumashieldShock(actor,shieldActions,eventId,index,die,origin);
+  };
+  const outcome2 = prepareExposureSkinInjuries({
         actor,
         inventory: data.inventory,
         state: orig,
@@ -128541,11 +128649,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         originMinute: data.campaignClock?.minute ?? 0,
         ...form.dataset.weatherSkinKind === "frostbite" ? alchemyColdModifiers(actor) : {},
         gmConfirmed: true,
-        allLocationsReviewed: true
+        allLocationsReviewed: true,
+        traumashield
       });
       if (!mutate(() => {
         if (data.journal.some((x) => x.skillTestProof?.type === "skill-weather-skin" && x.skillTestProof.sourceId === sourceId)) throw Error("Dvoj\xED z\xE1pis ko\u017En\xEDho traumatu");
         synchronizeCombatInjuries(actor, outcome2.state);
+        data.journal.push(...shieldActions);
         data.journal.push({
           id: uuid(),
           characterId: actor.id,
@@ -135344,7 +135454,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   ${action === "sensing" ? '<label>Pozorov\xE1n\xED potvrzen\xE9 GM <input name="note" maxlength="240" required></label>' : ""}
   ${action === "shout" ? `<p>Ozna\u010Dte v\u0161echny p\u0159\xEDtomn\xE9 c\xEDle do 30 ft. Ka\u017Ed\xFD h\xE1z\xED proti SHK 6.</p>${shoutTargets.map((c, i) => `<fieldset><legend>${esc3(c.name)}</legend><label><input type="checkbox" name="target${i}" value="${esc3(c.id)}"> Zasa\u017Een\xFD c\xEDl</label>
     <label>Vzd\xE1lenost ft <input name="distance${i}" type="number" min="0" max="30" step="any"></label>
-    ${remainingAlchemyField("shockDie" + i, "Skute\u010Dn\xFD Shock d100", { optional: true })}</fieldset>`).join("")}` : ""}
+    ${remainingAlchemyField("shockDie" + i, "Skute\u010Dn\xFD Shock d100", { optional: true })}${activeTraumashields(c).length ? remainingAlchemyField("shieldDie"+i,"Traumashield · d10 pro zasažený cíl",{max:10,optional:true}) : ""}</fieldset>`).join("")}` : ""}
   <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje skute\u010Dn\xFD \xFAkon a uveden\xE9 hodnoty.</label>
   <button type="submit">${labels8[action]}</button><output role="status"></output>
  </form></details>`;
@@ -135385,6 +135495,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       "AS " + proof2.asBefore + " \u2192 " + proof2.asAfter,
       proof2.input.reference,
       proof2.effect.level,
+      proof2.action==="shock"?"SHK "+proof2.input.shock+" → "+proof2.effect.shock:null,
       proof2.effect.targets?.map((t) => t.actorId + " " + t.level).join(", ")
     ].filter(Boolean).join(" \xB7 ");
     return {
@@ -135474,6 +135585,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         gmConfirmed: value2("confirmed") === "on"
       });
       const row = remainingAlchemyActionRow(proof2);
+      const shout=action==="shout"?prepareRemainingShout(proof2,row,members,form):null;
       if (!mutate(() => {
         data.journal.push(row);
         if (action === "reembody") {
@@ -135500,7 +135612,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
             });
           }
         }
-        if (action === "shout") applyRemainingShout(proof2, row, members);
+        if(shout){
+          data.journal.push(...shout.actions);
+          for(const {actor,state} of shout.health)actor.hmk.healthState=state;
+        }
       })) throw Error("Z\xE1pis \xFA\u010Dinku se nepoda\u0159il.");
       notice = row.body;
       render();
@@ -135509,19 +135624,21 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       else alert(error.message);
     }
   }, true);
-  function applyRemainingShout(proof2, row, members) {
-    for (const result4 of proof2.effect.targets) {
-      const actor = members.find((person) => person.id === result4.actorId), state = persistentStateOf(actor);
-      actor.hmk.healthState = applyConfirmedAlchemyShoutShock({
-        state,
-        round: Math.max(state.lastRound, 1),
-        eventId: row.id + ":" + actor.id,
-        sourceId: row.id,
-        level: result4.level,
-        minute: proof2.minute,
-        timelineId: null
-      });
-    }
+  function prepareRemainingShout(proof,row,members,form){
+   const actions=[];
+   const health=proof.effect.targets.map(result=>{
+    const actor=members.find(person=>person.id===result.actorId),state=persistentStateOf(actor);
+    const target=[...form.elements].find(field=>/^target\d+$/.test(field.name)&&field.value===actor.id);
+    const field=form.elements.namedItem('shieldDie'+target.name.slice(6));
+    const d10=field?.value?Number(field.value):null;
+    if(d10===null&&activeTraumashields(actor).length)throw Error('Traumashield: doplňte d10 u cíle '+actor.name+'.');
+    const index={CF:8,F:7,S:6,CS:5}[result.level];
+    const origin=d10===null?null:field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual';
+    const shield=prepareTraumashieldShock(actor,actions,row.id+':'+actor.id,index,d10,origin);
+    return {actor,state:applyConfirmedAlchemyShoutShock({state,round:Math.max(state.lastRound,1),
+     eventId:row.id+':'+actor.id,sourceId:row.id,level:result.level,traumashield:shield,minute:proof.minute,timelineId:null})};
+   });
+   return {actions,health};
   }
   function remainingAlchemyAilmentsHTML(actor, clock) {
     return remainingAlchemyAilments(data.journal, campaignKey4(clock), actor.id, clock.minute).map((ill) => {

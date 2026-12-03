@@ -444,7 +444,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.345';
+const APP_VERSION='94.346';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -817,7 +817,7 @@ function validate(d){
    event.details?.imbibingD100!==p.d100||event.details?.auralShock!==1||event.details?.weaknessAdded!==5)
    throw Error('Footpad CF: chybí neměnný Combat State důkaz');
  }
- validateRemainingAlchemy(d.journal);validateVerityRevealJournal(d.journal);validateVerityProfusionJournal(d.journal);validateDarkvisionProfusionJournal(d.journal);validateEruditionProfusionJournal(d.journal);validateFootpadProfusionJournal(d.journal);
+ validateRemainingAlchemy(d.journal);validateTraumashieldLinks(d);validateVerityRevealJournal(d.journal);validateVerityProfusionJournal(d.journal);validateDarkvisionProfusionJournal(d.journal);validateEruditionProfusionJournal(d.journal);validateFootpadProfusionJournal(d.journal);
  for(const row of d.journal){
   const secondary=row.calendarAlchemyVerityProfusionIll??row.calendarAlchemyExsiccationProfusionIll,primary=row.calendarAlchemyImbibing;
   const proof=secondary??(['Verity','Exsiccation'].includes(primary?.elixirName)&&primary.illEffect?primary:null);
@@ -9207,6 +9207,7 @@ function potionEffectsForCharacter(c,minute){
   Exsiccation:'možnost vydechnout kouř',
   Fireshield:'zvýšená Fire AV a změny odolnosti vůči horku',
   Footpad:'ztišení pohybu',
+  Formfix:'d10 po neúspěšném Spellcasting nebo Invocation',
   Iceshield:'zvýšená Frost AV a odolnost vůči chladu',
   Quiescence:'nehybné tělo a klid duše',
   Shadowbreath:'možnost vydechnout tmu',
@@ -9233,7 +9234,7 @@ function potionEffectsForCharacter(c,minute){
    }else description='posílení STR +4 je připraveno k aktivaci';
   }
   const time=state.nextDueMinute<=minute?'Decay je splatný':'další Decay '+displayCampaignMinute(state.nextDueMinute);
-  const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity'].includes(name);
+  const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield'].includes(name);
   return [[name,'AS '+state.currentAS,description,aural?'účinek pozastaven kvůli Aural Shock':'',time,'konec při AS 0'].filter(Boolean).join(' · ')];
  });
  const ongoing=remaining.flatMap(({name,row,as})=>{
@@ -17702,7 +17703,7 @@ document.addEventListener('submit',async event=>{
 },true);
 const fallDice982=Object.freeze({
  zoneD10:[10,'ZD · tělesná zóna'],locationD10:[10,'LD · lokalita'],impactD10:[10,'Impact'],
- fallingD100:[100,'Test dopadu'],compoundD10:[10,'Compound'],shockD100:[100,'Shock']
+ fallingD100:[100,'Test dopadu'],compoundD10:[10,'Compound'],shockD100:[100,'Shock'],traumashieldD10:[10,'Traumashield']
 });
 const fallConfirmed982=new WeakMap();
 const confirmedPassiveImpact=new WeakSet();
@@ -17719,7 +17720,7 @@ function hskClimbingFallRow(i){
  <label>Test dopadu<select name="technique" disabled><option value="Jumping">Jumping</option><option value="Acrobatics">Acrobatics</option><option value="Swimming">Swimming (jen hluboká voda)</option></select></label>
  ${hskClimbingFallDie('fallingD100')}
  ${i?'<button type="button" class="secondary hmk-simple-current-93915" data-fall-passive hidden disabled>Potvrdit pasivní dopad · GM (Impact +0)</button>':''}
- ${hskClimbingFallDie('compoundD10')}${hskClimbingFallDie('shockD100')}
+ ${hskClimbingFallDie('compoundD10')}${hskClimbingFallDie('shockD100')}${hskClimbingFallDie('traumashieldD10')}
  </div></fieldset>`;
 }
 function isSkillFallFollowup(proof){
@@ -17921,8 +17922,9 @@ function hskSkillPhysicalImpactForm(entry){
  <label>Skutečný směr dopadu<select name="direction"><option value="front">Zepředu</option><option value="rear">Zezadu</option><option value="side">Z boku</option></select>${accidentStep('direction','směr')}</label>
  <label data-hmk-help="HMK str. 168: Compound d10 se odemkne jen při nové skutečné ráně a již existující kompatibilní nezhojené ráně TÉŽE anatomické lokace a strany. Nejde o nový hod při samotném CF." tabindex="0">Compound d10 · jen při slučování ran<input type="number" name="compoundD10" min="1" max="10" data-hmk-dice-when-enabled="true" disabled>${accidentStep('compoundD10','Compound')}</label>
  <label data-hmk-help="HMK str. 167–169: Shock d100 se odemkne pouze po doloženém kladném účinném Impactu po odečtení skutečné zbroje. Pokud je Impact 0 nebo záporný, tento hod neexistuje." tabindex="0">Shock d100 · po účinném Impactu<input type="number" name="shockD100" min="1" max="100" data-hmk-dice-when-enabled="true" disabled>${accidentStep('shockD100','Shock')}</label>
+ <label hidden>Traumashield · d10<input name="traumashieldD10" type="number" min="1" max="10" data-hmk-dice-when-enabled="true" disabled>${accidentStep('traumashieldD10','Traumashield')}</label>
  </div>${survival?'<button type="button" class="hc-small" data-accident-injury-dice>Vložit Impact, ZD a LD</button>':''}<p class="tiny" data-hsk-physical-dice-status role="status">Shock a Compound jsou zamčené až do doložení skutečného účinného Impactu a starších ran.</p></div>
- ${survival?'':'<label><input type="checkbox" name="gmConfirmed" required> GM potvrdil skutečné dopady a ochranu zbroje</label>'}
+ ${survival?'':'<p class="hc-hint">Uložením potvrzujete skutečné dopady a ochranu zbroje.</p>'}
  <button type="button" class="secondary hc-small" data-action="export-working-state">Stáhnout diagnostiku tohoto Hazardu (JSON)</button>
  <button type="submit" ${survival?'data-hsk-physical-final disabled title="Nejprve GM potvrdí Agility d100."':''}>${survival?'Vyhodnotit Hazard a případnou Injury Sequence':'Trvale zapsat Fishing zranění'}</button>
  <output role="status" aria-live="polite"></output></form>`;
@@ -18343,6 +18345,44 @@ function hskSkinCompatible(actor,loc,side,kind){
  return (state.wounds||[]).some(w=>!w.healed&&w.location===loc&&
   (!HSK_SKIN_LIMBS.has(loc)||w.side===side)&&compoundCompatible(w,{location:loc,aspect,area:false}));
 }
+function validateTraumashieldLinks(document){
+ const campaignId=campaignKey(document.campaignClock);
+ if(!campaignId)return;
+ const characters=new Map([...document.characters,...document.trash].map(actor=>[actor.id,actor]));
+ const checked=new Set();
+ for(const row of document.journal){
+  const proof=row.calendarAlchemyRemainingAction;
+  if(row.calendarCampaignId!==campaignId||proof?.name!=='Traumashield'||!proof.input.linkedShock)continue;
+  const event=characters.get(proof.actorId)?.hmk?.healthState?.events?.find(e=>e.id===proof.input.reference);
+  const link=event?.details?.weatherTrauma?.traumashield??event?.details?.falling?.traumashield??event?.details?.traumashield;
+  const key=proof.actorId+'\0'+proof.input.reference;
+  if(!link||link.actionId!==row.id||link.before!==proof.input.shock||link.after!==proof.effect.shock||checked.has(key))
+   throw Error('Traumashield: účinek neodpovídá původnímu Shocku.');
+  checked.add(key);
+ }
+}
+function activeTraumashields(actor,journal=data.journal){
+ const clock=data.campaignClock;
+ if(!clock||actor.hmk?.arcane?.auralShockLevels>0||actor.hmk?.healthState?.shock==='KIA'||
+  !calendarMemberIds(clock,data.characters).some(member=>member.id===actor.id))return [];
+ return remainingAlchemyCondition(journal,campaignKey(clock),actor.id,clock.minute)
+  .filter(source=>source.name==='Traumashield'&&!source.decayDue)
+  .sort((a,b)=>b.as-a.as);
+}
+function prepareTraumashieldShock(actor,staged,reference,index,d10,origin){
+ const journal=[...data.journal,...staged],source=activeTraumashields(actor,journal)[0];
+ if(!source){
+  if(d10!==null)throw Error('Traumashield: pro tento Shock již není aktivní dávka.');
+  return null;
+ }
+ if(!['manual','cryptographic-software-die'].includes(origin))throw Error('Traumashield: potvrďte d10 v původním formuláři.');
+ const clock=data.campaignClock;
+ const proof=createRemainingAlchemyAction({journal,campaignId:campaignKey(clock),actorId:actor.id,
+  minute:clock.minute,useId:source.row.id,action:'shock',input:{reference,shock:index,d10,origin,linkedShock:true},gmConfirmed:true});
+ const row=remainingAlchemyActionRow(proof);
+ staged.push(row);
+ return {actionId:row.id,before:index,after:proof.effect.shock};
+}
 function hskSkinAddLocation(form,code,side,direction='front'){
  const actor=character(selected),kind=form.dataset.weatherSkinKind;
  const info=HSK_SKIN_LOCATIONS.find(x=>x[0]===code);
@@ -18366,11 +18406,12 @@ function hskSkinAddLocation(form,code,side,direction='front'){
  <label>Rozhodnutí<select name="gmFrostChoice" disabled><option value="">— GM zatím nerozhodl —</option><option value="G5">GM výslovně schvaluje G5 (omezení běžnou škálou)</option></select></label>
  <label>Konkrétní důvod GM (min. 10 znaků)<textarea name="gmFrostReason" rows="2" minlength="10" maxlength="500" disabled placeholder="Zdůvodnění výjimky; původní IL bude zachováno"></textarea></label></div>
  <div class="hc-weather-skin-rolls"><label data-weather-skin-shock-wrap hidden data-hmk-help="${esc(HSK_SKIN_HELP.shock)}">Shock · d100 ${hskSkinTip('shock')}<input type="number" data-weather-skin-shock name="shockD100" min="1" max="100" inputmode="numeric" data-hmk-dice-when-enabled="true" disabled></label>
+ <label hidden>Traumashield · d10 <input type="number" name="traumashieldD10" min="1" max="10" inputmode="numeric" disabled></label>
  <label data-weather-skin-compound-wrap hidden data-hmk-help="${esc(HSK_SKIN_HELP.compound)}">Compound · d10 ${hskSkinTip('compound')}<input type="number" data-weather-skin-compound-die name="compoundD10" min="1" max="10" inputmode="numeric" data-hmk-dice-when-enabled="true" disabled></label></div>`;
  form.querySelector('[data-weather-skin-rows]').append(panel);
  enhanceHMKDiceFields();
 }
-const HSK_SKIN_DICE='input:is([name="windD20"],[name="durationD20"],[name="skinD10"],[name="compoundD10"],[name="shockD100"])';
+const HSK_SKIN_DICE='input:is([name="windD20"],[name="durationD20"],[name="skinD10"],[name="compoundD10"],[name="shockD100"],[name="traumashieldD10"])';
 function hskSkinDieAccepted(field){
  return !!field?.value&&field.value===field.dataset.skinAcceptedValue&&field.validity.valid;
 }
@@ -18440,6 +18481,7 @@ function hskSkinRefresh(form){
  const missingComplexion=!none&&kind==='sunburn'&&!skinComplexion?.value;
  const firstDice=!none&&kind==='frostbite'?[wind,duration].filter(f=>!hskSkinDieAccepted(f)):[];
  const compoundDice=[],shockDice=[];
+ const shieldDice=[],shields=activeTraumashields(actor).map(source=>source.as);
  let decision=missingComplexion?skinComplexion:null;
  let unresolved=false;
  for(const row of rows){
@@ -18509,11 +18551,20 @@ function hskSkinRefresh(form){
   }
   if(needComp&&!hskSkinDieAccepted(compound))compoundDice.push(compound);
   if(needShock&&!hskSkinDieAccepted(shock))shockDice.push(shock);
+  const shield=row.querySelector('[name=traumashieldD10]');
+  if(needShock&&hskSkinDieAccepted(shock)&&shields.length&&!shieldDice.length){
+   shields.sort((a,b)=>b-a);
+   if(!hskSkinDieAccepted(shield))shieldDice.push(shield);
+   else if(Number(shield.value)<=shields[0]){
+    if(--shields[0]===0)shields.shift();
+   }
+  }
+ 
  }
  const unconfirmed=[...form.querySelectorAll('[data-weather-skin-coverage]')].find(x=>!x.value);
  if(unconfirmed)return hskSkinApplyStep(form,[],unconfirmed,false,false);
  const covered=form.dataset.skinCoverageComplete==='yes';
- const fields=decision?[]:!evaluationConfirmed?firstDice:compoundDice.length?compoundDice:shockDice;
+ const fields=decision?[]:!evaluationConfirmed?firstDice:compoundDice.length?compoundDice:shockDice.length?shockDice:shieldDice;
  const pending=fields.length||decision||unresolved;
  return hskSkinApplyStep(form,fields,decision,covered&&!none&&rows.length>0&&!pending&&!evaluationConfirmed,
   covered&&(none||rows.length>0&&evaluationConfirmed&&!pending));
@@ -19951,6 +20002,10 @@ document.addEventListener('submit',event=>{
 /** Inline falling ledger: show requirements before committing any physical result.
  * Previews operate exclusively on cloned Combat State and never generate dice.
  */
+function prepareFallTraumashield(actor,actions,impactId,index,die){
+ const origin=die?.value?(die.origin==='cryptographic-software-die'?'cryptographic-software-die':'manual'):null;
+ return prepareTraumashieldShock(actor,actions,impactId,index,die?.value??null,origin);
+}
 function hskClimbingFallGuide(form){
  const guide=form.querySelector('[data-climb-fall-guide]');
  const add=form.querySelector('[data-climb-fall-add]'),submit=form.querySelector('button[type="submit"]');
@@ -19978,6 +20033,7 @@ function hskClimbingFallGuide(form){
   if(needsHeight)
    throw Error('Nejprve zadejte skutečnou výšku pádu 6–1000 stop.');
   let state=persistentStateOf(actor);
+  const shieldActions=[];
   const round=Math.max(1,combatClock.round||1,state.lastRound||0),timelineId='skill-falling:'+source.id;
   for(const [i,node] of nodes.entries()){
    const technique=node.querySelector('[name="technique"]');
@@ -20008,9 +20064,13 @@ function hskClimbingFallGuide(form){
    updates.push('Dopad '+(i+1)+' · '+landing+' · lokalita '+step.location+' · účinný Impact '+step.effectiveImpact+'.');
    if(step.needsCompound&&row.compoundD10===null){request(node,'compoundD10',i);break;}
    if(step.needsShock&&row.shockD100===null){request(node,'shockD100',i);break;}
+   const shieldSource=step.needsShock&&activeTraumashields(actor,[...data.journal,...shieldActions])[0];
+   if(shieldSource&&row.traumashieldD10===null){request(node,'traumashieldD10',i);break;}
+   const die=fallConfirmed982.get(fields.traumashieldD10);
    const outcome=woundFromFall({state,character:actor,round,timelineId,eventId:'fall-guide:'+source.id+':impact:'+i,
     bodyKind:'human',location:step.location,side:step.side,locationShock:step.locationShock,
-    strikeImpact:step.strikeImpact,AV:step.armourValue,shockRoll:row.shockD100,compoundD10:row.compoundD10,physicalDice:[]});
+    strikeImpact:step.strikeImpact,AV:step.armourValue,shockRoll:row.shockD100,compoundD10:row.compoundD10,physicalDice:[],
+    traumashield:(index,impactId)=>prepareFallTraumashield(actor,shieldActions,impactId,index,die)});
    state=outcome.state;
    if(i===nodes.length-1){
     canAdd=step.repeatRequired&&state.shock!=='KIA';
@@ -20142,11 +20202,14 @@ document.addEventListener('submit',event=>{
     rollOrigins:Object.fromEntries(Object.entries(rolls).map(([key,die])=>[key,die?.origin]))};
   });
   const id='climbing-fall:'+sourceId;
+  const shieldActions=[];
   const report=prepareClimbingFallingSequence({actor,inventory:data.inventory,state:persistentStateOf(actor),
    fallHeightFt:Number(form.elements.namedItem('heightFt').value),originSkill:follow.skill,surface:form.elements.namedItem('surface').value,
    slope:form.elements.namedItem('slope').value,
    direction:form.elements.namedItem('direction').value,rows,round:Math.max(1,combatClock.round||1,persistentStateOf(actor).lastRound||0),
    timelineId:'skill-falling:'+sourceId,eventId:id,gmConfirmed:true,
+   traumashield:(index,impactId,i)=>prepareFallTraumashield(actor,shieldActions,impactId,index,
+    {value:rows[i].traumashieldD10,origin:rows[i].rollOrigins.traumashieldD10}),
    originMinute:data.campaignClock&&calendarMemberIds(data.campaignClock,data.characters).some(c=>c.id===actor.id)?data.campaignClock.minute:null});
   const body='Falling Routine HMK str. 67 · pád '+report.fallHeightFt+' ft · '+report.surface+' · '+report.slope+'\n'+
    report.proofs.map((p,i)=>'Dopad '+(i+1)+': '+p.location+', Impact '+p.impact+', AV '+p.armourValue+', efekt '+p.effectiveImpact+
@@ -20156,6 +20219,7 @@ document.addEventListener('submit',event=>{
    surface:report.surface,slope:report.slope,direction:report.direction,proofs:report.proofs,prone:report.prone,physicalDice:report.physicalDice,status:'committed'};
   if(!mutate(()=>{if(data.journal.some(x=>x.skillTestProof?.type==='climbing-falling'&&x.skillTestProof.sourceId===sourceId))throw Error('Duplicitní pád');
    synchronizeCombatInjuries(actor,report.state);
+   data.journal.push(...shieldActions);
    data.journal.push({id:uuid(),characterId:actor.id,title:'Pád po '+follow.skill+' · HMK str. 67',body,createdAt:stamp(),calendarCampaignId:data.campaignClock?campaignKey(data.campaignClock):null,
     campaignMinute:Number.isSafeInteger(data.campaignClock?.minute)?data.campaignClock.minute:null,skillTestProof:evidence});}))throw Error('Transakce nebyla uložena');
   const receipt=document.createElement('p');receipt.className='notice';receipt.role='status';
@@ -20211,6 +20275,12 @@ function refreshSkillPhysicalImpactDice(form,{victim=null,failed=false,level=nul
  for(const [input,needed] of [[shock,needShock],[compound,needCompound]]){
   hmkSyncConditionalRollField(input,needed);
  }
+ const shield=form.elements.namedItem('traumashieldD10');
+ const hasShock=Number(shock.value)>=1&&Number(shock.value)<=100;
+ const verifiedShock=hasShock&&(form.elements.namedItem('kind').value!=='survival-accident'||shock.dataset.accidentAccepted===shock.value);
+ const needsShield=needShock&&verifiedShock&&!victim.hmk?.verifiedMountedBreed&&activeTraumashields(victim).length>0;
+ hmkSyncConditionalRollField(shield,needsShield);
+ shield.closest('label').hidden=!needsShield;
  const status=form.querySelector('[data-hsk-physical-dice-status]');if(status)status.textContent=explanation;
 }
 const travelAccidentInjuryDice=['impactDie','zoneD10','locationD10'];
@@ -20229,7 +20299,7 @@ function syncTravelAccidentSteps(form,failed,{animal=false}={}){
  let next=pending?dice.find(field=>!field.value||!field.validity.valid)||dice[0]:null;
  for(const button of form.querySelectorAll('[data-accident-accept]')){
   const name=button.dataset.accidentAccept,field=form.elements.namedItem(name);
-  const optional=name==='shockD100'||name==='compoundD10';
+  const optional=['shockD100','compoundD10','traumashieldD10'].includes(name);
   const applies=failed&&(!optional||field.required)&&!(animal&&name==='direction');
   const accepted=applies&&field.dataset.accidentAccepted===field.value&&field.value!=='';
   if(!applies)delete field.dataset.accidentAccepted;
@@ -20376,7 +20446,7 @@ function refreshPhysicalDiceByKind(form){
  const actor=character(source?.skillTestProof?.actorId);
  refreshSkillPhysicalImpactDice(form,{victim:actor,failed:!!actor});
 }
-document.addEventListener('input',e=>{const form=e.target?.closest?.('[data-skill-physical-impact]');if(form&&['hazardD10','agilityD100','impactDie','zoneD10','locationD10'].includes(e.target.name))refreshPhysicalDiceByKind(form);},true);
+document.addEventListener('input',e=>{const form=e.target?.closest?.('[data-skill-physical-impact]');if(form&&['hazardD10','agilityD100','impactDie','zoneD10','locationD10','shockD100'].includes(e.target.name))refreshPhysicalDiceByKind(form);},true);
 document.addEventListener('change',e=>{
  const form=e.target?.closest?.('[data-skill-physical-impact]');
  if(!form||!['hazardD10','agilityD100','targetId','direction','impactDie','zoneD10','locationD10'].includes(e.target.name))return;
@@ -20524,7 +20594,7 @@ document.addEventListener('submit',async event=>{
    }))throw Error('Hazard nelze uložit');
   }else{
    const injuryArgs={kind,actor:target,inventory:data.inventory,fateAgilityProof:accident?acceptedAgilityProof?.fateAgilityProof||null:null,
-    state:persistentStateOf(target),sourceId,round,gmConfirmed:kind==='survival-accident'||form.elements.namedItem('gmConfirmed')?.checked===true,
+    state:persistentStateOf(target),sourceId,round,gmConfirmed:true,
     impactDie:optional('impactDie'),zoneD10:optional('zoneD10'),locationD10:optional('locationD10'),
     direction:raw('direction'),shockD100:optional('shockD100'),compoundD10:optional('compoundD10'),
     hazardD10,agilityD100:optional('agilityD100'),randomVictimConfirmed:kind==='survival-accident'?!!raw('targetId'):false,
@@ -20535,14 +20605,20 @@ document.addEventListener('submit',async event=>{
         Number(control.value)===acceptedAgilityProof.roll)))?
       [[name,Number(control.value)]]:[];}))};
    let report=prepareSkillPhysicalInjury(injuryArgs);
+   let shockFate=null;
    if(report.shock&&target.kind==='PC'&&optional('shockD100')!=null){
     const reserved=acceptedAgilityProof?.fateAgilityProof?.cost||0;
     const available=target.hmk?.fatePoints-reserved;
     const adjusted=reserved?{...target,hmk:{...target.hmk,fatePoints:available}}:target;
-    const shockFate=await hmkOfferFate93866({actor:adjusted,skill:'Shock',group:'Combat',
+    shockFate=await hmkOfferFate93866({actor:adjusted,skill:'Shock',group:'Combat',
      original:{level:report.shock,roll:optional('shockD100')},uiHost:form});
     if(shockFate?.cancelled)throw Error('Fate: Shock a jeho Injury Sequence nebyly uloženy.');
-    if(shockFate){report=prepareSkillPhysicalInjury({...injuryArgs,fateShockProof:shockFate});}
+   }
+   const shieldActions=[],field=form.elements.namedItem('traumashieldD10');
+   if(shockFate||report.shock&&report.bodyKind!=='animal'&&(field.value||activeTraumashields(target).length)){
+    const die={value:optional('traumashieldD10'),origin:field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual'};
+    const traumashield=(index,impactId)=>prepareFallTraumashield(target,shieldActions,impactId,index,die);
+    report=prepareSkillPhysicalInjury({...injuryArgs,fateShockProof:shockFate,traumashield});
    }
    const expectedAgilitySL=accident&&acceptedAgilityProof.fateAgilityProof?
     ['CF','F','S','CS'][Math.min(3,['CF','F','S','CS'].indexOf(acceptedAgilityProof.level)+acceptedAgilityProof.fateAgilityProof.increase)]:
@@ -20558,6 +20634,7 @@ document.addEventListener('submit',async event=>{
     if(report.fateAgilityProof)hmkApplyFateReceipt93866(report.fateAgilityProof,target.id);
     if(report.fateShockProof)hmkApplyFateReceipt93866(report.fateShockProof,target.id);
     synchronizeCombatInjuries(target,report.state);
+    data.journal.push(...shieldActions);
     data.journal.push({id:uuid(),characterId:target.id,title:'Následek Skill Testu · '+kind,body,createdAt:stamp(),calendarCampaignId:data.campaignClock?campaignKey(data.campaignClock):null,
      campaignMinute:Number.isSafeInteger(data.campaignClock?.minute)?data.campaignClock.minute:null,
      skillTestProof:{type:'skill-physical-consequence',sourceId,kind,actorId:target.id,
@@ -21500,16 +21577,26 @@ document.addEventListener('submit',event=>{
    witness(row.querySelector('[data-weather-skin-shock]'),100,loc,side);
    witness(row.querySelector('[data-weather-skin-compound-die]'),10,loc,side);
   }
+  const shieldActions=[];
+  const shieldDice=selectedRows.map(row=>row.querySelector('[name=traumashieldD10]'));
+  const traumashield=(index,eventId,rowIndex)=>{
+   const field=shieldDice[rowIndex];
+   const accepted=hskSkinDieAccepted(field);
+   const die=accepted?Number(field.value):null;
+   const origin=accepted?(field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual'):null;
+   return prepareTraumashieldShock(actor,shieldActions,eventId,index,die,origin);
+  };
   const outcome=prepareExposureSkinInjuries({actor,inventory:data.inventory,state:orig,sourceId,
    round:Math.max(1,combatClock.round||1,orig.lastRound||0),rows,
    windD20:none?null:toNumber(form.elements.namedItem('windD20')?.value),durationD20:none?null:toNumber(form.elements.namedItem('durationD20')?.value),
    complexion:form.elements.namedItem('complexion')?.value||null,
    maximumExposureMinutes,originMinute:data.campaignClock?.minute??0,
    ...(form.dataset.weatherSkinKind==='frostbite'?alchemyColdModifiers(actor):{}),
-   gmConfirmed:true,allLocationsReviewed:true});
+   gmConfirmed:true,allLocationsReviewed:true,traumashield});
   if(!mutate(()=>{
    if(data.journal.some(x=>x.skillTestProof?.type==='skill-weather-skin'&&x.skillTestProof.sourceId===sourceId))throw Error('Dvojí zápis kožního traumatu');
    synchronizeCombatInjuries(actor,outcome.state);
+   data.journal.push(...shieldActions);
    data.journal.push({id:uuid(),characterId:actor.id,...skinTime,title:'Weather '+outcome.report.kind+' · HMK str.185',
     body:'Zkontrolováno '+outcome.report.reviewedLocations+' lokací · založeno '+outcome.report.wounds.length+' ran: '+
      outcome.report.wounds.map(w=>w.location+' '+(w.side||'')+' '+w.severity+w.il+(w.rawIL>w.il?' [původní IL'+w.rawIL+', GM G5]':'')).join(', ')+
@@ -25919,7 +26006,8 @@ function remainingAlchemyActionHTML(source,actor,clock,action){
   ${action==='shout'?`<p>Označte všechny přítomné cíle do 30 ft. Každý hází proti SHK 6.</p>${shoutTargets.map((c,i)=>
    `<fieldset><legend>${esc(c.name)}</legend><label><input type="checkbox" name="target${i}" value="${esc(c.id)}"> Zasažený cíl</label>
     <label>Vzdálenost ft <input name="distance${i}" type="number" min="0" max="30" step="any"></label>
-    ${remainingAlchemyField('shockDie'+i,'Skutečný Shock d100',{optional:true})}</fieldset>`).join('')}`:''}
+    ${remainingAlchemyField('shockDie'+i,'Skutečný Shock d100',{optional:true})}
+    ${activeTraumashields(c).length?remainingAlchemyField('shieldDie'+i,'Traumashield · d10 pro zasažený cíl',{max:10,optional:true}):''}</fieldset>`).join('')}`:''}
   <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje skutečný úkon a uvedené hodnoty.</label>
   <button type="submit">${labels[action]}</button><output role="status"></output>
  </form></details>`;
@@ -25959,7 +26047,7 @@ function remainingAlchemyHTML(actor,clock){
 }
 function remainingAlchemyActionRow(proof,id=uuid()){
  const body=[REMAINING_ALCHEMY_LABELS[proof.action]??proof.action,'AS '+proof.asBefore+' → '+proof.asAfter,
-  proof.input.reference,proof.effect.level,proof.effect.targets?.map(t=>t.actorId+' '+t.level).join(', ')].filter(Boolean).join(' · ');
+  proof.input.reference,proof.effect.level,proof.action==='shock'?'SHK '+proof.input.shock+' → '+proof.effect.shock:null,proof.effect.targets?.map(t=>t.actorId+' '+t.level).join(', ')].filter(Boolean).join(' · ');
  return {id,characterId:proof.actorId,calendarCampaignId:proof.campaignId,campaignMinute:proof.minute,createdAt:stamp(),
   title:'Alchemy · '+proof.name,body,calendarAlchemyRemainingAction:proof};
 }
@@ -26010,6 +26098,7 @@ document.addEventListener('submit',event=>{
   const proof=createRemainingAlchemyAction({journal:data.journal,campaignId,minute,actorId:actor.id,
    useId:value('useId'),action,input,gmConfirmed:value('confirmed')==='on'});
   const row=remainingAlchemyActionRow(proof);
+  const shout=action==='shout'?prepareRemainingShout(proof,row,members,form):null;
   if(!mutate(()=>{
    data.journal.push(row);
    if(action==='reembody'){
@@ -26025,18 +26114,30 @@ document.addEventListener('submit',event=>{
       kind:'aural',characterId:actor.id,episodeId:row.id,eventId:uuid(),gmConfirmed:true});
     }
    }
-   if(action==='shout')applyRemainingShout(proof,row,members);
+   if(shout){
+    data.journal.push(...shout.actions);
+    for(const {actor,state} of shout.health)actor.hmk.healthState=state;
+   }
   }))throw Error('Zápis účinku se nepodařil.');
   notice=row.body;render();
  }catch(error){if(out.isConnected)out.textContent=error.message;else alert(error.message);}
 },true);
 
-function applyRemainingShout(proof,row,members){
- for(const result of proof.effect.targets){
+function prepareRemainingShout(proof,row,members,form){
+ const actions=[];
+ const health=proof.effect.targets.map(result=>{
   const actor=members.find(person=>person.id===result.actorId),state=persistentStateOf(actor);
-  actor.hmk.healthState=applyConfirmedAlchemyShoutShock({state,round:Math.max(state.lastRound,1),
-   eventId:row.id+':'+actor.id,sourceId:row.id,level:result.level,minute:proof.minute,timelineId:null});
- }
+  const target=[...form.elements].find(field=>/^target\d+$/.test(field.name)&&field.value===actor.id);
+  const field=form.elements.namedItem('shieldDie'+target.name.slice(6));
+  const d10=field?.value?Number(field.value):null;
+  if(d10===null&&activeTraumashields(actor).length)throw Error('Traumashield: doplňte d10 u cíle '+actor.name+'.');
+  const index={CF:8,F:7,S:6,CS:5}[result.level];
+  const origin=d10===null?null:field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual';
+  const shield=prepareTraumashieldShock(actor,actions,row.id+':'+actor.id,index,d10,origin);
+  return {actor,state:applyConfirmedAlchemyShoutShock({state,round:Math.max(state.lastRound,1),
+   eventId:row.id+':'+actor.id,sourceId:row.id,level:result.level,traumashield:shield,minute:proof.minute,timelineId:null})};
+ });
+ return {actions,health};
 }
 function remainingAlchemyAilmentsHTML(actor,clock){
  return remainingAlchemyAilments(data.journal,campaignKey(clock),actor.id,clock.minute).map(ill=>{
