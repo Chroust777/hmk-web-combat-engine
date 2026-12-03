@@ -145,7 +145,8 @@ export function resolveInjurySequence({
   projectile=false,
   metalArmour=false,
   shockIndexModifier=0,
-  bleedingImpactBonus=0
+  bleedingImpactBonus=0,
+  adjustShockIndex=null
 }={}){
   if(!location) throw new Error('Resolved injury location is required');
   if(!Number.isFinite(effectiveImpact)) throw new Error('Effective impact is required');
@@ -160,7 +161,7 @@ export function resolveInjurySequence({
   if(base.glancing){
     if(shockSL==null) return {complete:false,pending:{type:INJURY_PENDING.SHOCK,modifier:base.shockTestModifier},location,base};
     const rawShock=calculateShockState({locationShock:location.area?6:location.locationShock,injuryShock:1,shockSL});
-    const shock={index:Math.max(0,rawShock.index+shockIndexModifier),state:null}; shock.state=shockStateFromIndex(shock.index);
+    const shock={index:Math.max(0,adjustShockIndex?.(rawShock.index+shockIndexModifier)??rawShock.index+shockIndexModifier),state:null}; shock.state=shockStateFromIndex(shock.index);
     const finalState=applyShockState(currentShockState,shock.state);
     return {complete:true,pending:null,location,base,step3:null,shock:{...shock,state:finalState,rawState:shock.state,shockSL,testModifier:base.shockTestModifier},effect:null,mishaps:[],morale:{required:false,timing:null},impaled:false,dead:finalState===SHOCK_STATE.KIA};
   }
@@ -202,7 +203,7 @@ export function resolveInjurySequence({
     return {complete:false,pending:{type:INJURY_PENDING.SHOCK,modifier:shockTestModifier},location,base,metal,step3};
   }
   const rawShock=calculateShockState({locationShock:location.area?6:location.locationShock,injuryShock:step3.injuryShock,shockSL});
-  const shock={index:Math.max(0,rawShock.index+shockIndexModifier),state:null}; shock.state=shockStateFromIndex(shock.index);
+  const shock={index:Math.max(0,adjustShockIndex?.(rawShock.index+shockIndexModifier)??rawShock.index+shockIndexModifier),state:null}; shock.state=shockStateFromIndex(shock.index);
   const finalState=applyShockState(currentShockState,shock.state);
   const effect=location.area?{...acuteInjuryEffect({severity:step3.injury.severity,shockSL}),...areaInjuryEffect({severity:step3.injury.severity})}:acuteInjuryEffect({severity:step3.injury.severity,shockSL});
   const mishapZone=location.area&&step3.injury.severity==='G'?'head':location.zone;
