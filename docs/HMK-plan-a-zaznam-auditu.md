@@ -294,3 +294,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 
 - Uživatel potvrdil, že po v94.356 se grafika při mobilním scrollování už nerozpadá. Změna ve v94.357 řeší bílé pozadí legendy, které zůstalo po vypnutí prolínání.
 - Hlavní mapa a deset detailních sektorů zobrazují původní popisky a symboly s průhledným podkladem. Je pod nimi průběžná textura pergamenu příslušného panelu. Mobilní způsob vykreslování a dotykové ovládání zůstávají z v94.356. Podrobnosti v `docs/HMK_ATLAS_PARCHMENT_LEGENDS_PATCH_v94.357.md`.
+
+## Alchymie · Wakefulness a spánková deprivace · v94.358
+
+- Po návratu z Dreamwalk a dokončení oprav Atlasu ověřen ruční zápis 24 hodin bdění ve Zdraví a Expozici. Ve v94.357 dávka vypitá uvnitř sledovaného období nezabránila předčasnému připsání Weariness. Původní formulář teď kontroluje ochranu před zápisem, včetně dávek vypitých uvnitř období, a potvrzení je součástí tlačítka.
+- Izolovaný živý průchod s přípravou Wakefulness a Physic ověřil odmítnutí dílčího i celého chráněného období, skutečné vypití Physic (AS 10 → 0), následný Endurance SR za 24 hodin bez ochrany a uchování zápisů po obnovení.
+- Další ověření naváže na automatické pokračování otevřené epizody přes Kalendář a pravidelný odpočinek při Wakefulness. Podrobnosti v `docs/HMK_WAKEFULNESS_PATCH_v94.358.md`.
