@@ -318,3 +318,8 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Chronicle Spread u aktivního Passion zobrazuje Disorder určený receptem a doložený vedlejší Impulse s PSY. Ve v94.359 byl v tomto přehledu vidět pouze údaj o síle dávky. Historické doklady přetrvávají po skončení účinku.
 - Původní formulář při potřebě doplnit Impulse zaměří d10 příslušné dávky. Zápis pokračuje po potvrzení skutečného hodu. Doložen je přímý CF Passion i souběh po Aqua CF. Nedokončený hod v těchto průchodech nespotřeboval lahvičku.
 - V izolované kampani ověřena výroba, fyzické lahvičky, snížení účinku prostřednictvím Physic, generovaný i ruční d10 a obnova kampaně. Rozsah v `docs/HMK_PASSION_PATCH_v94.360.md`.
+
+## Alchymie · Equipoise d10 v dialogu Fate · v94.361
+
+- Po úspěšném Fate je dostupný generátor Equipoise d10 a ruční vstup. Chybějící hod se zvýrazní a zaměří. Neúspěšný Fate skryje a vyčistí vstup. Deník ukládá d10 včetně jeho původu.
+- Živě ověřena výroba a vypití dávky, uložení generovaného úspěchu s AS 10 → 8, ručního neúspěchu s AS 8 → 7 a Fate F se zachováním AS 7. Kontrola zahrnovala také chybějící d10, zrušení testu, obnovení stránky a načtení staršího uložení. Výpočty Fate jsou stejné. Podrobnosti v `docs/HMK_EQUIPOISE_FATE_PATCH_v94.361.md`.
