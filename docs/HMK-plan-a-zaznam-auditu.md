@@ -377,3 +377,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 | 5 · Závěrečný audit nasazení | Ověřit stejný sestavený balík na cílovém webu a skutečný vzdálený zápis a načtení izolované kampaně v testovacím repozitáři. Zkontrolovat finální GM režim a Atlas na cílovém mobilním zobrazení. Pro vzdálený zápis je potřeba přístup ke schválenému testovacímu repozitáři. |
 
 „Hotovo“ označuje průchod všemi pěti body, doložené výsledky a odstranění potvrzených chyb v dohodnutém rozsahu. Cestovní a veterinární audit v94.321, situační hody v94.325 a dílenské předání v94.332 mají vlastní uzavřené výsledky. Jejich doložené matice se neopakují od začátku. Potvrzený mobilní výsledek po v94.356 a pergamenové legendy po v94.357 vstupují do závěrečné regrese.
+
+## Bod 1 uzavřen · Traumashield mimo střetnutí · v94.369
+
+- Živě ověřen první Acid Burn a pokračování s růstem stejného zranění. Úspěch ochrany snížil Shock o stupeň a AS z 5 na 4. Při neúspěchu zůstala AS 4. Neúspěšný kontakt bez nového Shock ochranu nespustil. Potvrzeny společné doklady a obnova kampaně.
+- Ostatní zdroje a hranice rozsahu jsou doloženy v `docs/HMK_TRAUMASHIELD_AUDIT_PATCH_v94.369.md`. Převzaty doklady z v94.346–348 a v94.363. Případ pozastavení Traumashieldu v souběhu se Soulbufferem patří do kontroly kombinací elixírů.
+- Zbývají body 2–5. Další je uzavření Alchymie.
