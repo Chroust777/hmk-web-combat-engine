@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.351';
+const APP_VERSION='94.352';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -9193,6 +9193,10 @@ function sheetMandatoryBridge(c){
  if(!bridge.ready)return `<section class="panel wide hmk-skill-mandatory-bridge">${header}<p class="notice">${esc(bridge.reason)}</p><button type="button" class="secondary" data-nav="encounter">Přejít k příslušnému Combat kroku</button></section>`;
  return `<section class="panel wide hmk-skill-mandatory-bridge">${header}${guidedMandatoryPanel(roster)}</section>`;
 }
+function ghostsightAstralShift(steps){
+ const shift=steps?.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction;
+ return shift?.action==='astral'?shift:null;
+}
 function potionEffectsForCharacter(c,minute){
  const campaignId=campaignKey(data.campaignClock);
  if(!campaignId||!Number.isSafeInteger(minute)||!calendarMemberIds(data.campaignClock,data.characters).some(actor=>actor.id===c.id))return [];
@@ -9234,6 +9238,10 @@ function potionEffectsForCharacter(c,minute){
   if(!state.activeTemporary||state.imbibingId!==row.id)return [];
   const name=use.elixirName;
   let description=descriptions[name];
+  if(name==='Ghostsight'&&!shock){
+   const shift=ghostsightAstralShift(remaining.find(source=>source.row.id===row.id)?.steps);
+   description=shift?'astrální pohled · nejvýše '+shift.effect.maxRounds+' kol od přepnutí':'fyzický pohled';
+  }
   if(name==='Might'){
    const burst=remaining.find(source=>source.row.id===row.id)?.steps.at(-1)?.calendarAlchemyRemainingAction;
    if(burst?.action==='burst'){
@@ -9244,7 +9252,7 @@ function potionEffectsForCharacter(c,minute){
    }else description='posílení STR +4 je připraveno k aktivaci';
   }
   const time=state.nextDueMinute<=minute?'Decay je splatný':'další Decay '+displayCampaignMinute(state.nextDueMinute);
-  const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield','Aqua'].includes(name);
+  const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield','Aqua','Ghostsight'].includes(name);
   return [[name,'AS '+state.currentAS,description,aural?'účinek pozastaven kvůli Aural Shock':'',time,'konec při AS 0'].filter(Boolean).join(' · ')];
  });
  const ongoing=remaining.flatMap(({name,row,as})=>{
@@ -26097,13 +26105,16 @@ function remainingAlchemyHTML(actor,clock){
   const last=steps.at(-1)?.calendarAlchemyRemainingAction;
   const auralShock=actor.hmk?.arcane?.auralShockLevels>0;
   const closingMight=name==='Might'&&last?.action==='burst';
-  const available=closingMight?['end-burst']:auralShock&&name!=='Dreamwalk'?[]:
-   {Equipoise:['fate'],Formfix:['casting'],Ghostsight:steps.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action==='astral'?
-    ['sensing','physical']:['astral'],Might:['burst'],Shout:['shout'],Traumashield:['shock'],Dreamwalk:['reembody']}[name]??[];
+  const astral=name==='Ghostsight'?ghostsightAstralShift(steps):null;
+  const available=closingMight?['end-burst']:auralShock&&name!=='Dreamwalk'?(astral?['physical']:[]):
+   {Equipoise:['fate'],Formfix:['casting'],Ghostsight:astral?['sensing','physical']:['astral'],
+    Might:['burst'],Shout:['shout'],Traumashield:['shock'],Dreamwalk:['reembody']}[name]??[];
   const state={
    Aqua:'Potřeba vody během účinku je čtvrtinová.',
    Dreamwalk:'Tělo je v kómatu. Astrální cesta trvá nejvýše '+as+' kol.',
-   Ghostsight:'Současný pohled je '+(steps.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action==='astral'?'astrální.':'fyzický.'),
+   Ghostsight:auralShock?'Ghostsight je pozastaven kvůli Aural Shock.'+
+    (astral?' Potvrďte návrat k fyzickému pohledu.':''):
+    astral?'Astrální pohled · nejvýše '+astral.effect.maxRounds+' kol od přepnutí.':'Fyzický pohled.',
    Might:auralShock?'Posílení pozastaveno kvůli Aural Shock.'+
     (closingMight?' Po uplynutí '+last.effect.rounds+' kol potvrďte jeho konec.':''):
     closingMight?'STR +4 po '+last.effect.rounds+' kol.':'Připraveno k vyvolání posílení.',
@@ -26157,8 +26168,8 @@ document.addEventListener('submit',event=>{
   const members=calendarMemberIds(clock,data.characters),actor=members.find(person=>person.id===value('actorId'));
   if(!actor||actor.hmk?.healthState?.shock==='KIA')throw Error('Aktivní příjemce dávky chybí.');
   const {alchemyRemainingAction:action}=form.dataset,campaignId=campaignKey(clock),minute=clock.minute;
-  // Closing a burst records elapsed rounds and does not require the actor to act.
-  if(action!=='reembody'&&action!=='end-burst'&&(actor.hmk?.arcane?.auralShockLevels>0||
+  // These transitions close an existing effect, even when the actor cannot use it.
+  if(!['reembody','end-burst','physical'].includes(action)&&(actor.hmk?.arcane?.auralShockLevels>0||
    ['INC','UNC'].includes(actor.hmk?.healthState?.shock)||actor.hmk?.healthState?.alchemyDormancy?.length))
    throw Error('Postava teď nemůže jednat ze svého těla.');
   const input={};

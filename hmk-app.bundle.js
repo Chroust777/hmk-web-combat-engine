@@ -104507,7 +104507,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.351";
+  var APP_VERSION = "94.352";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -113965,6 +113965,10 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     if (!bridge.ready) return `<section class="panel wide hmk-skill-mandatory-bridge">${header}<p class="notice">${esc3(bridge.reason)}</p><button type="button" class="secondary" data-nav="encounter">P\u0159ej\xEDt k p\u0159\xEDslu\u0161n\xE9mu Combat kroku</button></section>`;
     return `<section class="panel wide hmk-skill-mandatory-bridge">${header}${guidedMandatoryPanel(roster)}</section>`;
   }
+  function ghostsightAstralShift(steps){
+   const shift=steps?.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction;
+   return shift?.action==='astral'?shift:null;
+  }
   function potionEffectsForCharacter(c, minute9) {
     const campaignId3 = campaignKey4(data.campaignClock);
     if (!campaignId3 || !Number.isSafeInteger(minute9) || !calendarMemberIds(data.campaignClock, data.characters).some(actor => actor.id === c.id)) return [];
@@ -114003,7 +114007,11 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     if(!state.activeTemporary||state.imbibingId!==row.id)return [];
     const name=use.elixirName;
     let description=descriptions[name];
-    if(name==='Might'){
+    if(name==='Ghostsight'&&!shock){
+   const shift=ghostsightAstralShift(remaining.find(source=>source.row.id===row.id)?.steps);
+   description=shift?'astrální pohled · nejvýše '+shift.effect.maxRounds+' kol od přepnutí':'fyzický pohled';
+  }
+  if(name==='Might'){
      const burst=remaining.find(source=>source.row.id===row.id)?.steps.at(-1)?.calendarAlchemyRemainingAction;
      if(burst?.action==='burst'){
       const str=c.hmk?.attributes?.str;
@@ -114013,7 +114021,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
      }else description='posílení STR +4 je připraveno k aktivaci';
     }
     const time=state.nextDueMinute<=minute9?'Decay je splatný':'další Decay '+displayCampaignMinute2(state.nextDueMinute);
-    const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield','Aqua'].includes(name);
+    const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield','Aqua','Ghostsight'].includes(name);
     return [[name,'AS '+state.currentAS,description,aural?'účinek pozastaven kvůli Aural Shock':'',time,'konec při AS 0'].filter(Boolean).join(' · ')];
    });
    const ongoing=remaining.flatMap(({name,row,as})=>{
@@ -135615,11 +135623,15 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const last = steps.at(-1)?.calendarAlchemyRemainingAction;
       const auralShock=actor.hmk?.arcane?.auralShockLevels>0;
       const closingMight=name6==="Might"&&last?.action==="burst";
-      const available2 = closingMight ? ["end-burst"] : auralShock && name6 !== "Dreamwalk" ? [] : { Equipoise: ["fate"], Formfix: ["casting"], Ghostsight: steps.findLast((step) => ["astral", "physical"].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action === "astral" ? ["sensing", "physical"] : ["astral"], Might: ["burst"], Shout: ["shout"], Traumashield: ["shock"], Dreamwalk: ["reembody"] }[name6] ?? [];
+      const astral=name6==="Ghostsight"?ghostsightAstralShift(steps):null;
+      const available2 = closingMight ? ["end-burst"] : auralShock && name6 !== "Dreamwalk" ? (astral ? ["physical"] : []) :
+        { Equipoise: ["fate"], Formfix: ["casting"], Ghostsight: astral ? ["sensing", "physical"] : ["astral"], Might: ["burst"], Shout: ["shout"], Traumashield: ["shock"], Dreamwalk: ["reembody"] }[name6] ?? [];
       const state = {
         Aqua: "Pot\u0159eba vody b\u011Bhem \xFA\u010Dinku je \u010Dtvrtinov\xE1.",
         Dreamwalk: "T\u011Blo je v k\xF3matu. Astr\xE1ln\xED cesta trv\xE1 nejv\xFD\u0161e " + as + " kol.",
-        Ghostsight: "Sou\u010Dasn\xFD pohled je " + (steps.findLast((step) => ["astral", "physical"].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action === "astral" ? "astr\xE1ln\xED." : "fyzick\xFD."),
+        Ghostsight: auralShock ? "Ghostsight je pozastaven kvůli Aural Shock." +
+          (astral ? " Potvrďte návrat k fyzickému pohledu." : "") :
+          astral ? "Astrální pohled · nejvýše " + astral.effect.maxRounds + " kol od přepnutí." : "Fyzický pohled.",
         Might: auralShock ? "Posílení pozastaveno kvůli Aural Shock." +
           (closingMight ? " Po uplynutí " + last.effect.rounds + " kol potvrďte jeho konec." : "") :
           closingMight ? "STR +4 po " + last.effect.rounds + " kol." : "P\u0159ipraveno k vyvol\xE1n\xED pos\xEDlen\xED.",
@@ -135704,7 +135716,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const members = calendarMemberIds(clock, data.characters), actor = members.find((person) => person.id === value2("actorId"));
       if (!actor || actor.hmk?.healthState?.shock === "KIA") throw Error("Aktivn\xED p\u0159\xEDjemce d\xE1vky chyb\xED.");
       const { alchemyRemainingAction: action } = form.dataset, campaignId3 = campaignKey4(clock), minute9 = clock.minute;
-      if (action !== "reembody" && action !== "end-burst" && (actor.hmk?.arcane?.auralShockLevels > 0 || ["INC", "UNC"].includes(actor.hmk?.healthState?.shock) || actor.hmk?.healthState?.alchemyDormancy?.length))
+      if (!["reembody", "end-burst", "physical"].includes(action) && (actor.hmk?.arcane?.auralShockLevels > 0 || ["INC", "UNC"].includes(actor.hmk?.healthState?.shock) || actor.hmk?.healthState?.alchemyDormancy?.length))
         throw Error("Postava te\u010F nem\u016F\u017Ee jednat ze sv\xE9ho t\u011Bla.");
       const input = {};
       if (value2("reference")) input.reference = String(value2("reference"));
