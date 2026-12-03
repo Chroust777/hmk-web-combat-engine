@@ -346,3 +346,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 
 - Uložená dávka má běžný pokles podle příkladu HMK 1.2 str. 269. Obrácený pokles na str. 273 platí pro aktivní účinek po vypití. Formulář uvádí správný režim a termíny nadále běží od dokončení. Historické doklady se při načtení nemění.
 - Živě ověřena příprava dvou lahviček, vypití, čtyři měsíční kontroly se S i F a konec nehybnosti po AS 0. Uložená dávka 6 → 4 → 3 → 1 → 0, vypitá dávka 7 → 5 → 4 → 2 → 0. Samostatně ověřena změna režimu u téže lahvičky po vypití a pokračování ze staršího zápisu. Podrobnosti v `docs/HMK_QUIESCENCE_DECAY_PATCH_v94.365.md`.
+
+## Alchymie · Healing a denní zotavení z Kalendáře · v94.366
+
+- Opraven dvojitý generátor d100 a denního d10. Rychlý posun přes denní Healing ukáže termín před potvrzením. V termínu otevře stejný formulář jako tlačítko v Kalendáři a zaměří d10.
+- Doloženo v izolované kampani s původní ranou S3. Po Imbibing CF následoval denní neúspěch s AS 8 → 7 bez dalšího d100 a dva úspěchy s AS 7 → 6 → 5. Rána se zhojila přes M1, odpadl další termín i Weakness z dávky. V samostatné větvi Physic při splatnosti vynuloval AS 8 → 0 a zrušil denní kontrolu. Rána i původní zápis zůstaly zachované.
+- Ověřeno načtení v94.365, pokračování času a obnova po zápisu. Podrobnosti v `docs/HMK_HEALING_DAILY_PATCH_v94.366.md`.
