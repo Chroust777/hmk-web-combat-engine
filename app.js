@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.348';
+const APP_VERSION='94.349';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -4485,7 +4485,8 @@ const projectRuleSteps={
   'Po uplynutí doby práce otevřete hod Metalcraft v Kalendáři nebo na kartě zakázky.',
   'Karta zakázky ukáže vybraný výrobek, výrobní náklad a kvalitu po vyhodnocení hodu.'],
  breadBaking:['Zadejte doloženou dobu přípravy a pečení. Doba ani výtěžnost samotného chleba nejsou pevně dané.',
-  'Po uplynutí této doby proveďte Cookery Success Value. Výsledek kvality najdete u projektu vpravo.'],
+  'Po uplynutí této doby proveďte Cookery Success Value. Výsledek kvality najdete u projektu vpravo.',
+  'Jedlou várku předejte do inventáře se skutečnou hmotností. Pro podávání celého jídla použijte Cookery.'],
  milling:['Zadejte počet domácností, které mlýn obsluhuje.',
   'Po roce vyhodnoťte produkci pomocí Milling Success Value a skutečný výnos určete v kampani.'],
  writing:['Vyberte psaní, opis, evidenci předlohy nebo čtení.',
@@ -9836,6 +9837,7 @@ function characterProjectRows(actor,kinds,agenda){
    roll&&kind==='ceramics'?ceramicsQuality(roll.sv).quality:
    roll&&['glassworking','woodworking','metalcraft'].includes(kind)?(roll.sv<=0?'Nepoužitelný výrobek':successValueTier(roll.sv).label):
    roll&&kind==='cookery'?cookeryResultSummary(roll.sv):
+   roll&&kind==='breadBaking'?cookeryEffect994(roll.sv).quality:
    roll&&kind==='jewelcraft'&&timed.jewelcraft994?jewelcraftResultSummary(timed.jewelcraft994,roll.sv):
    roll&&kind==='mineralogy'?`${timed.mineralogyQuantity??1} ks · TN ${roll.sv} pro d10`:'';
   const summary=roll?`Success Value ${roll.sv} · ${roll.level}${Number.isInteger(roll.roll)?` · d100 (${roll.roll})`:''}`:result?.body;
@@ -9886,7 +9888,7 @@ function characterProjectRows(actor,kinds,agenda){
    <p><strong>${cancelled?'Zrušeno':open?'Rozpracováno':'Uzavřeno'}</strong> · zahájeno ${esc(medicalFullMoment(row.campaignMinute))}</p>
    ${cancelled?`<p>Zrušeno ${esc(medicalFullMoment(cancelled.campaignMinute))}</p>`:(faerieTiming||timing)}
    ${kind==='metalcraft'&&timed.craftItemName?`<p>${esc(timed.craftItemName)} · výrobní náklad ${esc(timed.craftItemCostD.toLocaleString('cs-CZ'))} d</p>`:''}
-   ${summary?`<p>${esc(summary)}</p>`:''}${craftResult?`<p>${esc(craftResult)}</p>`:''}${timed?.mineralogyQuantity?`<p>${timed.mineralogyQuantity} ks · materiál ${timed.craftItemCostD} d</p>`:''}${roll&&MILLING_PROJECTS[kind]?`<p>${esc(result.body.split('\n').at(-1))}</p>`:''}${kind==='cookery'&&roll?cookeryMealHTML(actor,row,result,clock,journal):''}
+   ${summary?`<p>${esc(summary)}</p>`:''}${craftResult?`<p>${esc(craftResult)}</p>`:''}${timed?.mineralogyQuantity?`<p>${timed.mineralogyQuantity} ks · materiál ${timed.craftItemCostD} d</p>`:''}${roll&&kind==='milling'?`<p>${esc(result.body.split('\n').at(-1))}</p>`:''}${kind==='cookery'&&roll?cookeryMealHTML(actor,row,result,clock,journal):''}
    ${product?projectProductHandoffHTML(row,product):''}
    ${vesselHandoff&&!item?'<p>Plavidlo již bylo předáno do evidence majetku.</p>':''}
    ${next||open||cancelled||item?`<div class="hmk-project-actions">${next}

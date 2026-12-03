@@ -54897,7 +54897,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       pricePence: null,
       sv: roll3.sv,
       level: roll3.level,
-      quality: kind2 === "milling" ? "Skute\u010Dn\xE1 v\xFDt\u011B\u017Enost ov\u011B\u0159en\xE1 GM" : ceramicsQuality2(roll3.sv).quality
+      quality: kind2 === "milling" ? "Skute\u010Dn\xE1 v\xFDt\u011B\u017Enost ov\u011B\u0159en\xE1 GM" : kind2 === "breadBaking" ? cookeryEffect9942(roll3.sv).quality : ceramicsQuality2(roll3.sv).quality
     };
     const printed = TIMED_CRAFT_ITEMS_5992[kind2]?.[scope];
     const craft = Object.hasOwn(CRAFT_WORK_6002, kind2) && ["hideworking", "textilecraft", "metalcraft"].includes(kind2) ? CRAFT_WORK_6002[kind2][scope] : null;
@@ -104507,7 +104507,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.348";
+  var APP_VERSION = "94.349";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -108926,7 +108926,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     ],
     breadBaking: [
       "Zadejte dolo\u017Eenou dobu p\u0159\xEDpravy a pe\u010Den\xED. Doba ani v\xFDt\u011B\u017Enost samotn\xE9ho chleba nejsou pevn\u011B dan\xE9.",
-      "Po uplynut\xED t\xE9to doby prove\u010Fte Cookery Success Value. V\xFDsledek kvality najdete u projektu vpravo."
+      "Po uplynut\xED t\xE9to doby prove\u010Fte Cookery Success Value. V\xFDsledek kvality najdete u projektu vpravo.",
+      "Jedlou várku předejte do inventáře se skutečnou hmotností. Pro podávání celého jídla použijte Cookery."
     ],
     milling: [
       "Zadejte po\u010Det dom\xE1cnost\xED, kter\xE9 ml\xFDn obsluhuje.",
@@ -114684,7 +114685,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       const faerieTiming = faerieReceipt?.calendarFaeriecraft.stage === "expire" ? `<p>Lh\u016Fta vypr\u0161ela ${esc3(medicalFullMoment(row.campaignMinute + FAERIE_SPAN))}</p>
    <p>Uzav\u0159eno ${esc3(medicalFullMoment(faerieReceipt.campaignMinute))}</p>` : faerieReceipt ? `<p>Dokon\u010Deno ${esc3(medicalFullMoment(faerieReceipt.campaignMinute))}</p>` : "";
       const roll3 = result4?.calendarSkillProjectSV591 ? result4.skillTestProof?.a || result4.skillTestProof?.result : null;
-      const craftResult2 = unusableBrewing ? "Nepou\u017Eiteln\xE1 v\xE1rka." : roll3 && kind2 === "ceramics" ? ceramicsQuality(roll3.sv).quality : roll3 && ["glassworking", "woodworking", "metalcraft"].includes(kind2) ? roll3.sv <= 0 ? "Nepou\u017Eiteln\xFD v\xFDrobek" : successValueTier3(roll3.sv).label : roll3 && kind2 === "cookery" ? cookeryResultSummary(roll3.sv) : roll3 && kind2 === "jewelcraft" && timed.jewelcraft994 ? jewelcraftResultSummary(timed.jewelcraft994, roll3.sv) : roll3 && kind2 === "mineralogy" ? `${timed.mineralogyQuantity ?? 1} ks \xB7 TN ${roll3.sv} pro d10` : "";
+      const craftResult2 = unusableBrewing ? "Nepou\u017Eiteln\xE1 v\xE1rka." : roll3 && kind2 === "ceramics" ? ceramicsQuality(roll3.sv).quality : roll3 && ["glassworking", "woodworking", "metalcraft"].includes(kind2) ? roll3.sv <= 0 ? "Nepou\u017Eiteln\xFD v\xFDrobek" : successValueTier3(roll3.sv).label : roll3 && kind2 === "cookery" ? cookeryResultSummary(roll3.sv) : roll3 && kind2 === "breadBaking" ? cookeryEffect994(roll3.sv).quality : roll3 && kind2 === "jewelcraft" && timed.jewelcraft994 ? jewelcraftResultSummary(timed.jewelcraft994, roll3.sv) : roll3 && kind2 === "mineralogy" ? `${timed.mineralogyQuantity ?? 1} ks \xB7 TN ${roll3.sv} pro d10` : "";
       const summary = roll3 ? `Success Value ${roll3.sv} \xB7 ${roll3.level}${Number.isInteger(roll3.roll) ? ` \xB7 d100 (${roll3.roll})` : ""}` : result4?.body;
       const handoff = own8.find((entry5) => entry5.calendarProjectProduct?.startId === row.id)?.calendarProjectProduct;
       const lockAllocation = result4?.calendarSkillFletching996 ? journal.find((entry5) => entry5.id === result4.calendarSkillFletching996.allocationId) : null;
@@ -114729,7 +114730,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
    <p><strong>${cancelled ? "Zru\u0161eno" : open ? "Rozpracov\xE1no" : "Uzav\u0159eno"}</strong> \xB7 zah\xE1jeno ${esc3(medicalFullMoment(row.campaignMinute))}</p>
    ${cancelled ? `<p>Zru\u0161eno ${esc3(medicalFullMoment(cancelled.campaignMinute))}</p>` : faerieTiming || timing}
    ${kind2 === "metalcraft" && timed.craftItemName ? `<p>${esc3(timed.craftItemName)} \xB7 v\xFDrobn\xED n\xE1klad ${esc3(timed.craftItemCostD.toLocaleString("cs-CZ"))} d</p>` : ""}
-   ${summary ? `<p>${esc3(summary)}</p>` : ""}${craftResult2 ? `<p>${esc3(craftResult2)}</p>` : ""}${timed?.mineralogyQuantity ? `<p>${timed.mineralogyQuantity} ks \xB7 materi\xE1l ${timed.craftItemCostD} d</p>` : ""}${roll3 && MILLING_PROJECTS2[kind2] ? `<p>${esc3(result4.body.split("\n").at(-1))}</p>` : ""}${kind2 === "cookery" && roll3 ? cookeryMealHTML(actor, row, result4, clock, journal) : ""}
+   ${summary ? `<p>${esc3(summary)}</p>` : ""}${craftResult2 ? `<p>${esc3(craftResult2)}</p>` : ""}${timed?.mineralogyQuantity ? `<p>${timed.mineralogyQuantity} ks \xB7 materi\xE1l ${timed.craftItemCostD} d</p>` : ""}${roll3 && kind2 === "milling" ? `<p>${esc3(result4.body.split("\n").at(-1))}</p>` : ""}${kind2 === "cookery" && roll3 ? cookeryMealHTML(actor, row, result4, clock, journal) : ""}
    ${product ? projectProductHandoffHTML(row, product) : ""}
    ${vesselHandoff && !item6 ? "<p>Plavidlo ji\u017E bylo p\u0159ed\xE1no do evidence majetku.</p>" : ""}
    ${next || open || cancelled || item6 ? `<div class="hmk-project-actions">${next}
