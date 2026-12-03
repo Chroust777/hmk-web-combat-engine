@@ -11,7 +11,7 @@ import {TREATMENT_ROLL_TABLE,treatmentContract,canPerformTreatment,resolveTreatm
  resolveInfectionCourse,infectionWeaknessFatigue,resolveBloodLossHealing,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay,woundCourseMinute} from '../rules/healing.js?v=94.299';
 import {validateCombatState,initialCombatState} from './persistent-combat-state.js';
 import {hmkHumanLocationSymbols,hmkAmputationAssessment,hmkInjuryMishaps} from './injury-special-hmk.js';
-import {calculateShockState,applyShockState,SHOCK_STATE} from '../rules/shock.js';
+import {calculateShockState,shockStateFromIndex,applyShockState,SHOCK_STATE} from '../rules/shock.js';
 import {treatmentDurationMinutes} from '../rules/healing.js?v=94.299';
 import {curativeHealingEvidence} from './hmk-herbal-healing-bridge.js?v=94.031';
 import {medicalOriginOfWound,isNoncombatMedicalOrigin,MEDICAL_ORIGIN} from './hmk-medical-origin.js?v=94.113';
@@ -376,7 +376,7 @@ export function applyConfirmedBloodLossHealing({state,round,eventId,daySinceBloo
  return {state:s,bpBefore:prior,bpAfter:s.bloodLoss.bp,nextHealingDay:s.bloodLoss.healingNextDay};
 }
 /** Grim G/CF wound: daily Location Shock Roll until no longer G or CF-treated (p180). */
-export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySinceInjury,locationShock,shockML,roll,originMinute=null,historicalEvidence=null,gmConfirmed=false}={}){
+export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySinceInjury,locationShock,shockML,roll,originMinute=null,historicalEvidence=null,gmConfirmed=false,traumashield=null}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
  const severeArea=isSevereThermalAreaWound(w);
  requireRule(gmConfirmed===true&&w.severity==='G'&&(w.healing?.grimWound===true||severeArea),'Rána není aktivní Grim Wound');
@@ -404,7 +404,9 @@ export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySin
  // HMK pp169,180: Grim Shock repeats injury sequence step 4: Location Shock
  // PLUS the wound's current Injury Level PLUS the actual Shock Roll modifier.
  const injuryShock=w.level;
- const index=locationShock+injuryShock+modifier;
+ const originalIndex=locationShock+injuryShock+modifier;
+ const shield=historicalEvidence?null:traumashield?.(originalIndex,eventId)??null;
+ const index=shield?.after??originalIndex;
  const incoming=index>=10?'KIA':index===9?'UNC':index===8?'INC':index===7?'STN':'NONE';
  const rank={NONE:0,STN:1,INC:2,UNC:3,KIA:4};
  if(s.shock===incoming&&s.shock==='STN')s.shock='INC';
@@ -421,7 +423,7 @@ export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySin
    ...(calendarShock?{domain:domain===MEDICAL_ORIGIN.GM?'gm-health':domain,sourceId:eventId,originMinute,woundId}:{})};
  }
  w.healing.nextGrimShockDay=daySinceInjury+1;
- track(s,{eventId,round,type:'grim-wound-shock',details:{woundId,daySinceInjury,locationShock,injuryShock,shockML,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),index,newShock:s.shock,...(historicalEvidence?{originMinute,historicalEvidence}:{})}});
+ track(s,{eventId,round,type:'grim-wound-shock',details:{woundId,daySinceInjury,locationShock,injuryShock,shockML,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),index,newShock:s.shock,...(shield?{traumashield:shield}:{}),...(historicalEvidence?{originMinute,historicalEvidence}:{})}});
  return {state:s,shock:s.shock,index};
 }
 
@@ -486,7 +488,7 @@ export function applyConfirmedInfectionAmputation(args={}){
 function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  physicianML,physicianIndex,physicianRoll,dexSecondaryModifier=0,
  locationShock,shockML,shockRoll,compoundD10=null,amputationStrengthML=null,amputationRoll=null,
- procedureTime=null,otherWoundDays={},otherWoundMinuteOffsets={},gmConfirmed=false},infection){
+ procedureTime=null,otherWoundDays={},otherWoundMinuteOffsets={},gmConfirmed=false,traumashield=null},infection){
  const s=begin(state,{round,eventId,daySinceInjury});const source=wound(s,woundId);
  verifyWoundDay(s,woundId,daySinceInjury);
  const symbols=hmkHumanLocationSymbols(source.location);
@@ -525,6 +527,11 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  const shockEML=shockML-fatigue-(amp?.shockTestModifier===-20?20:0);
  const shockSL=successLevel(shockRoll,shockEML);
  const impact=calculateShockState({locationShock,injuryShock:compound.injuryShock,shockSL});
+ const shield=traumashield?.(impact.index,eventId)??null;
+ if(shield){
+  impact.index=shield.after;
+  impact.state=shockStateFromIndex(shield.after);
+ }
  const names={none:'NONE',stunned:'STN',incapacitated:'INC',unconscious:'UNC',killed:'KIA'};
  const next=names[applyShockState(SHOCK_STATE[s.shock],impact.state)];
  requireRule(!!next,'Neznámý Shock Carryover po Amputation Treatment');
@@ -600,7 +607,7 @@ function applyConfirmedAmputation({state,round,eventId,woundId,daySinceInjury,
  track(s,{eventId,round,type:infection?'infection-amputation-treatment':'frost-amputation-treatment',details:{woundId:source.id,newWoundId:edgeWound.id,
   daySinceInjury,physicianML,physicianIndex,physicianRoll,eml,sl:Object.keys(SL).find(x=>SL[x]===sl),
   edgeLevel:edgeWound.level,bleeding:edgeWound.bleeding,locationShock,shockML,shockRoll,shockEML,
-  injuryShock:compound.injuryShock,compound:required?{d10:compoundD10,tn:compound.tn,success:compound.success,
+  injuryShock:compound.injuryShock,...(shield?{traumashield:shield}:{}),compound:required?{d10:compoundD10,tn:compound.tn,success:compound.success,
    affectedId:compound.compoundedInjuryId??null,reopenedBleederId}:null,
   shockSL:edgeWound.shockSL,shock:s.shock,amputation:amp,procedureMinutes:1,
   procedureTime:procedureTime?{...procedureTime}:null,...(infection?{infectionDefeated:true,resumedInjuries}:{}),source:infection?'HMK pp178,180–181,168–169':'HMK pp178,180,168–169'}});
