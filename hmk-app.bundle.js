@@ -104507,7 +104507,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.349";
+  var APP_VERSION = "94.350";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -123590,6 +123590,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const who = result4.winner === "a" ? actor : result4.winner === "b" ? opponent : null;
     return "Rozprava \xB7 " + result4.topic + " \xB7 SV " + result4.svA + " / " + result4.svB + (who ? " \xB7 P\u0159esv\u011Bd\u010Div\u011Bj\u0161\xED argument p\u0159edlo\u017Eil/a " + who.name : " \xB7 Argumenty maj\xED stejnou v\xE1hu") + " (HMK 68).";
   }
+  function hskStrengthLiftText(result,sr){
+   if(sr?.routineId!=='strength-lift'||result?.forcedCF||!Number.isSafeInteger(result?.ml)||
+    result.ml<=0||result.ml%5!==0||!Number.isSafeInteger(result.svTier?.stars))return '';
+   const strength=result.ml/5,stars=result.svTier.stars;
+   const overhead=strength*10+stars*50,low=strength*20+stars*100;
+   return `Zvedání (HMK 85) · STR ${strength} · ${stars} ★ · nad hlavu ${overhead} lb · nízký zdvih ${low} lb.`;
+  }
   function hskVerdictSide(label4, who, result4, sr, range2 = null) {
     if (!result4) return "";
     return '<section class="hsk-verdict-section"><h4>' + esc3(label4 + " \xB7 " + (who || "Postava")) + '</h4><div class="hsk-verdict-grid">' + hskVerdictMetric("Primary ML", result4.ml) + hskVerdictMetric("EML", range2 ? range2.low + "\u2013" + range2.high : result4.eml, range2 ? "rozsah mo\u017En\xE9ho ENC; nikoli potvrzen\xFD v\xFDsledek" : "") + (result4.swimmingTest ? hskVerdictMetric("Swimming ENC", result4.swimmingTest.swimmingENC) : "") + hskVerdictMetric("d100", result4.roll ?? (result4.swimmingTest?.automaticSink ? "Potopen\xED bez hodu" : "CF bez hodu")) + hskVerdictMetric("Success Level", result4.swimmingTest?.automaticSink ? "Automatick\xE9 potopen\xED" : result4.victoryLevel || result4.level, result4.level === "CF" ? result4.splitCF || "" : "") + (sr ? hskVerdictMetric("Secondary d10", sr.roll === null ? "bez hodu" : sr.roll, sr.name) : "") + (sr ? hskVerdictMetric("TN / SR", sr.tn + " / " + (sr.success ? "S" : "F"), "HMK str. " + sr.sourcePage) : "") + "</div>" + (sr ? '<p class="hsk-verdict-footnote">' + esc3(sr.effect || "") + "</p>" : "") + "</section>";
@@ -123610,6 +123617,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       html += '<section class="hsk-verdict-section"><h4>Rozst\u0159el</h4><div class="hsk-verdict-grid">' + hskVerdictMetric("V\xEDt\u011Bz", winner?.name || "\u2014") + hskVerdictMetric("Victory Stars", "1 \u2605") + hskVerdictMetric("Rozhoduj\xEDc\xED krit\xE9rium", proof2.method === "higher-d100" ? "Vy\u0161\u0161\xED d100" : proof2.method === "higher-ml" ? "Vy\u0161\u0161\xED ML" : "Rozhoduj\xEDc\xED d10") + "</div></section>";
     } else {
       html += hskVerdictSide("Postava", actor?.name, a, proof2.secondaryRollResult, proof2.emlRangeA);
+      const lift=hskStrengthLiftText(a,proof2.secondaryRollResult);
+      if(lift)html+='<p class="hsk-verdict-footnote">'+esc3(lift)+"</p>";
       if (proof2.climbingFatigue) html += '<p class="hsk-verdict-footnote">PF ' + esc3(proof2.climbingFatigue.pf) + " \xB7 ulo\u017Een\xE1 Windedness +" + esc3(proof2.climbingFatigue.added) + " za minutu lezen\xED (HMK 67).</p>";
       if (b) html += hskVerdictSide("Oponent", opponent?.name, b, proof2.secondaryRollResultB, proof2.emlRangeB);
       let winner = "\u2014", stars2 = 0, summary = "";
@@ -132320,6 +132329,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         a.consequence = classifySkillConsequence({ actor, skill: a.info.primary, result: a.result, trauma: a.ctx.trauma, context: "general" });
       }
       let body2 = hskResultText("A", a), comparison = null, fateB = null, sleight = null, debateResult = null;
+      const lift=hskStrengthLiftText(a.result,a.sr);
+      if(lift)body2+="\n"+lift;
       if (b) {
         const other = b.person;
         fateB = await hmkOfferFate93866({ actor: other, skill: b.info.primary, group: b.mastery.group, original: b.result });

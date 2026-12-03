@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.349';
+const APP_VERSION='94.350';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -17171,6 +17171,13 @@ function hskDebateText(result,actor,opponent){
  return 'Rozprava · '+result.topic+' · SV '+result.svA+' / '+result.svB+
   (who?' · Přesvědčivější argument předložil/a '+who.name:' · Argumenty mají stejnou váhu')+' (HMK 68).';
 }
+function hskStrengthLiftText(result,sr){
+ if(sr?.routineId!=='strength-lift'||result?.forcedCF||!Number.isSafeInteger(result?.ml)||
+  result.ml<=0||result.ml%5!==0||!Number.isSafeInteger(result.svTier?.stars))return '';
+ const strength=result.ml/5,stars=result.svTier.stars;
+ const overhead=strength*10+stars*50,low=strength*20+stars*100;
+ return `Zvedání (HMK 85) · STR ${strength} · ${stars} ★ · nad hlavu ${overhead} lb · nízký zdvih ${low} lb.`;
+}
 function hskVerdictSide(label,who,result,sr,range=null){
  if(!result)return '';
  return '<section class="hsk-verdict-section"><h4>'+esc(label+' · '+(who||'Postava'))+'</h4><div class="hsk-verdict-grid">'+
@@ -17211,6 +17218,8 @@ function hskResultRichHTML(proof,body){
    hskVerdictMetric('Rozhodující kritérium',proof.method==='higher-d100'?'Vyšší d100':proof.method==='higher-ml'?'Vyšší ML':'Rozhodující d10')+'</div></section>';
  }else{
   html+=hskVerdictSide('Postava',actor?.name,a,proof.secondaryRollResult,proof.emlRangeA);
+  const lift=hskStrengthLiftText(a,proof.secondaryRollResult);
+  if(lift)html+='<p class="hsk-verdict-footnote">'+esc(lift)+'</p>';
   if(proof.climbingFatigue)html+='<p class="hsk-verdict-footnote">PF '+esc(proof.climbingFatigue.pf)+' · uložená Windedness +'+esc(proof.climbingFatigue.added)+' za minutu lezení (HMK 67).</p>';
   if(b)html+=hskVerdictSide('Oponent',opponent?.name,b,proof.secondaryRollResultB,proof.emlRangeB);
   let winner='—',stars=0,summary='';
@@ -24284,6 +24293,8 @@ document.addEventListener('submit',async event=>{
   if(fateA){const prior=a.result;a.result=hmkFateApplySkillSide93866({fatedResult:prior,fate:fateA,sr:a.sr,form,skill:a.info.primary,side:'A',originalResult:prior});
    a.consequence=classifySkillConsequence({actor,skill:a.info.primary,result:a.result,trauma:a.ctx.trauma,context:'general'});}
   let body=hskResultText('A',a),comparison=null,fateB=null,sleight=null,debateResult=null;
+  const lift=hskStrengthLiftText(a.result,a.sr);
+  if(lift)body+='\n'+lift;
   if(b){
    const other=b.person;
    fateB=await hmkOfferFate93866({actor:other,skill:b.info.primary,group:b.mastery.group,original:b.result});
