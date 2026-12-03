@@ -8,7 +8,7 @@ import {atlasCartographyPanel,mountAtlasCartography,atlasProjectPoint,atlasSecto
 const OVERVIEW=Object.freeze({
  id:'overview', width:2449,height:2363,margin:48,
  image:'./assets/atlas/harn-I4-L7.webp',
- key:'./assets/atlas/harn-map-key.webp',
+ key:'./assets/atlas/harn-map-key.webp?v=94.357',
  title:'Atlas Hârnu',
  subtitle:'Přehledová mapa I4–L7 · vyberte sektor, pro který je připravena detailní mapa',
  legendTitle:'Legenda hlavní mapy',legendNote:'Originální vysvětlivky HârnWorld',
@@ -21,7 +21,7 @@ const DETAIL_LEGEND_SIZE=Object.freeze({K4:{width:872,height:2999},K5:{width:814
 const detailMap=(id)=>Object.freeze({
  id, width:4172,height:4031,margin:0,
  pdf:`./assets/atlas/${id.toLowerCase()}-detail-map.pdf`,
- key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp?v=94.343`,
+ key:`./assets/atlas/${id.toLowerCase()}-detail-legend.webp?v=94.357`,
  title:`Atlas Hârnica · ${id}`,
  subtitle:`Detailní mapa sektoru ${id} · originální kresba a všechny místní názvy`,
  legendTitle:`Legenda sektoru ${id}`,legendNote:'',
