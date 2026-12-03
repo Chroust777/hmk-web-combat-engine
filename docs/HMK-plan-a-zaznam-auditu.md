@@ -241,3 +241,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Živě ověřen Traumashield při amputaci těžké omrzliny po časovaném zahájení i při amputaci infikované končetiny přímo z Infection Course. Obě větve SHK 7 → 6 a AS 10 → 9. Dávka se zapíše spolu s operací v její koncové minutě. Denní Grim Wound Shock prošel SHK 6 → 5, novým denním termínem a zachováním zápisu při obnovení.
 - Profusion živě prošlo s počty 0 až 4 aktivních dávek, rozšířením skupiny kritických neúspěchů, zachováním S i CS a samostatným Physic bez přepočtu Profusion. U čtyř aktivních účinků Physic na F snížil všechna AS z 10 na 1. Pravidlová kontrola prošla 2 000 kombinacemi hodu, ML a počtu dávek přímo nad tabulkou HMK.
 - Příští praktické průchody navážou na otevřené vazby oborů a projektů. Podrobnosti a hranice testů v `docs/HMK_Grim_Amputation_Profusion_PATCH_v94.348.md`.
+
+## Pečení chleba, převzetí výrobku a použití vyrobené lahvičky · v94.349
+
+- U Pečení chleba vede karta projektu i nově převzatý výrobek stejnou kvalitu podle Cookery jako deník. V inventáři se dříve používala stupnice Ceramics. V lokálním Chromium prošly SV 0, 2, 4 a 7 od zahájení přes termín, generování a potvrzení hodu po převzetí jedlé várky. Předání bez checkboxu vyžaduje skutečnou hmotnost. Várka i doklad přežily obnovu a druhé převzetí nebylo možné. Načtení starší uložené kampaně zachovalo její inventář a historii.
+- Živý průchod Glassworking → 4oz lahvička → inventář → Aqua → vypití. Chronicle Spread zobrazuje účinek AS 10. Dávka má záznam o vyprázdnění téže vyrobené lahvičky a ta zůstala v inventáři i po obnovení.
+- Výroba a předání obou výrobků Mineralogy mají dřívější ověření. Pravidlová aplikace směsí při útoku je mimo rozsah tohoto auditu (HMK str. 81 a 110). Závěr se týká výše uvedených průchodů. Podrobnosti v `docs/HMK_BREAD_VIAL_PATCH_v94.349.md`.
