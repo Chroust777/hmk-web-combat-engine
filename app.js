@@ -321,7 +321,7 @@ import {remainingAlchemyCondition,dreamwalkSources,remainingAuralChange,createRe
  validateRemainingAlchemy,assertRemainingAlchemyAppendOnly,aquaWaterNeed,sustenanceBalance,
  remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime,
  recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js';
-import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
+import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,alchemyDormancyUses,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
 import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits,airtapPeriodFatigue} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
 import {soulcloakStatus,createSoulcloakDefence,validateSoulcloakJournal,assertSoulcloakAppendOnly} from './src/integration/hmk-alchemy-soulcloak.js?v=94.174';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.352';
+const APP_VERSION='94.353';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -859,8 +859,11 @@ function validate(d){
  validateExtendedAlchemy(d.journal,[...d.characters,...d.trash],d.campaignActorBranches,campaignKey(d.campaignClock));
  if(d.campaignClock&&d.journal.some(row=>row.calendarAlchemyImbibing?.elixirName==='Quiescence'))
  for(const actor of calendarMemberIds(d.campaignClock,d.characters)){
-  const dormancy=quiescenceUses(d.journal,campaignKey(d.campaignClock),actor.id,d.campaignClock.minute);
-  if(JSON.stringify(actor.hmk?.healthState?.alchemyDormancy??[])!==JSON.stringify(dormancy))
+  const campaignId=campaignKey(d.campaignClock),minute=d.campaignClock.minute;
+  const dormancy=alchemyDormancyUses(d.journal,campaignId,actor.id,minute);
+  const actual=JSON.stringify(actor.hmk?.healthState?.alchemyDormancy??[]);
+  const legacy=quiescenceUses(d.journal,campaignId,actor.id,minute);
+  if(actual!==JSON.stringify(dormancy)&&actual!==JSON.stringify(legacy))
    throw Error('Quiescence: nehybnost nesouhlasí s účinnými dávkami.');
  }
  validateAlchemyHealingRecovery(d.journal,[...d.characters,...d.trash],d.campaignActorBranches,campaignKey(d.campaignClock));
@@ -1218,7 +1221,7 @@ function settleAlchemyExtendedEffects({includeCombatParticipants=false}={}){
   if(!state)continue;
   const settlement=settleExtendedAlchemy({actor,clock,journal:data.journal,campaignId});
   if(settlement.rows.length)commitExtendedAlchemy(actor,settlement);
-  setAlchemyDormancy(actor,quiescenceUses(data.journal,campaignId,actor.id,clock.minute));
+  setAlchemyDormancy(actor,alchemyDormancyUses(data.journal,campaignId,actor.id,clock.minute));
  }
 }
 function setAlchemyDormancy(actor,uses){
@@ -26071,6 +26074,7 @@ function remainingAlchemyField(name,label,{min=1,max=100,value='',optional=false
 function remainingAlchemyActionHTML(source,actor,clock,action){
  const {row,steps,as}=source;
  const last=steps.at(-1)?.calendarAlchemyRemainingAction;
+ const trance=action==='reembody'?availableMasteries(actor).find(skill=>skill.name==='Trance'):null;
  const labels=REMAINING_ALCHEMY_LABELS,repeat=['fate','casting','shock','shout','sensing'].includes(action);
  const levels=action==='casting'?['CF','F']:['CF','F','S','CS'];
  const percent=action==='fate'||action==='casting';
@@ -26084,6 +26088,7 @@ function remainingAlchemyActionHTML(source,actor,clock,action){
   ${action==='shock'?remainingAlchemyField('shock','Původní SHK',{min:0,max:50}):''}
   ${['fate','casting','shock'].includes(action)?remainingAlchemyField('d10','Skutečný d10 proti AS '+as,{max:10,optional:action==='fate'}):''}
   ${action==='reembody'?remainingAlchemyField('d100','Spirit d100'):''}
+  ${trance?remainingAlchemyField('tranceD10','Volitelný Trance SR d10 (TN '+Math.floor(trance.ml/10)+')',{max:10,optional:true}):''}
   ${['physical','sensing','end-burst','reembody'].includes(action)?
    remainingAlchemyField('rounds','Skutečná pětisekundová kola',{min:action==='sensing'?0:1,max:12,value:action==='end-burst'?last?.effect?.rounds??'':''}):''}
   ${action==='sensing'?'<label>Pozorování potvrzené GM <input name="note" maxlength="240" required></label>':''}
@@ -26138,7 +26143,9 @@ function remainingAlchemyHTML(actor,clock){
 }
 function remainingAlchemyActionRow(proof,id=uuid()){
  const body=[REMAINING_ALCHEMY_LABELS[proof.action]??proof.action,'AS '+proof.asBefore+' → '+proof.asAfter,
-  proof.input.reference,proof.effect.level,proof.action==='shock'?'SHK '+proof.input.shock+' → '+proof.effect.shock:null,proof.effect.targets?.map(t=>t.actorId+' '+t.level).join(', ')].filter(Boolean).join(' · ');
+  proof.input.reference,proof.effect.level,proof.input.tranceD10?('Trance d10 ('+proof.input.tranceD10+') / TN '+Math.floor(proof.input.tranceML/10)+
+   ' · Spirit '+proof.effect.baseLevel+' → '+proof.effect.level):null,
+  proof.action==='shock'?'SHK '+proof.input.shock+' → '+proof.effect.shock:null,proof.effect.targets?.map(t=>t.actorId+' '+t.level).join(', ')].filter(Boolean).join(' · ');
  return {id,characterId:proof.actorId,calendarCampaignId:proof.campaignId,campaignMinute:proof.minute,createdAt:stamp(),
   title:'Alchemy · '+proof.name,body,calendarAlchemyRemainingAction:proof};
 }
@@ -26178,7 +26185,16 @@ document.addEventListener('submit',event=>{
   if(value('level'))input.level=value('level');
   for(const name of ['d10','shock','d100','rounds'])if(form.elements.namedItem(name))input[name]=number(name);
   if(value('note'))input.note=value('note');
-  if(action==='reembody')input.spiritML=availableMasteries(actor).find(skill=>skill.name==='Spirit')?.ml;
+  if(action==='reembody'){
+   const masteries=availableMasteries(actor);
+   input.spiritML=masteries.find(skill=>skill.name==='Spirit')?.ml;
+   const tranceDie=form.elements.namedItem('tranceD10');
+   if(tranceDie?.value){
+    input.tranceML=masteries.find(skill=>skill.name==='Trance')?.ml;
+    input.tranceD10=skillDie(form,'tranceD10',10).roll;
+    input.tranceOrigin=tranceDie.dataset.hmkAutoDice===tranceDie.value?'cryptographic-software-die':'manual';
+   }
+  }
   if(action==='shout')input.targets=[...form.elements].filter(field=>/^target\d+$/.test(field.name)&&field.checked).map(field=>{
    const suffix=field.name.slice(6),target=members.find(person=>person.id===field.value);
    if(!target||target.hmk?.healthState?.shock==='KIA'||number('distance'+suffix)===null)throw Error('Vyberte skutečnou vzdálenost živého cíle.');

@@ -677,8 +677,14 @@
           whole3(input.spiritML, 1, 1e3) && whole3(input.d100, 1, 100) && whole3(input.rounds, 1, as),
           "n\xE1vrat vy\u017Eaduje Spirit ML, skute\u010Dn\xFD d100 a astr\xE1ln\xED kola v r\xE1mci AS."
         );
-        const sl = successLevel(input.d100, input.spiritML);
-        return done({ level: ["CF", "F", "S", "CS"][sl], weariness: [20, 10, 5, 0][sl], stunned: sl < 2 });
+        const baseSL=successLevel(input.d100,input.spiritML);
+  const hasTrance=['tranceML','tranceD10','tranceOrigin'].some(key=>Object.hasOwn(input,key));
+  if(hasTrance)checkRemaining(whole3(input.tranceML,1,1000)&&whole3(input.tranceD10,1,10)&&
+   ['manual','cryptographic-software-die'].includes(input.tranceOrigin),'Trance SR vyžaduje doložené ML a skutečný d10.');
+  const secondarySuccess=hasTrance&&input.tranceD10<=Math.floor(input.tranceML/10);
+  const sl=Math.min(3,baseSL+Number(secondarySuccess)),levels=['CF','F','S','CS'];
+  return done({level:levels[sl],weariness:[20,10,5,0][sl],stunned:sl<2,
+   ...(hasTrance?{baseLevel:levels[baseSL],secondarySuccess}:{})});
       }
       default:
         throw Error("Alchemy: neplatn\xFD \xFAkon tohoto elix\xEDru.");
@@ -24610,7 +24616,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         d100: proof2.input.d100,
         spiritML: proof2.input.spiritML,
         adjustedSL: proof2.effect.level,
-        secondarySuccess: false
+        secondarySuccess: proof2.effect.secondarySuccess ?? false
       }
     }).state;
   }
@@ -65762,6 +65768,10 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   function quiescenceUses(journal, campaignId3, actorId, minute9) {
     return activeAdditionalTemporary(journal, campaignId3, actorId, minute9, "Quiescence").map((source4) => source4.useId);
   }
+  function alchemyDormancyUses(journal,campaignId,actorId,minute){
+   return [...quiescenceUses(journal,campaignId,actorId,minute),
+    ...dreamwalkSources(journal,campaignId,actorId,minute).map(row=>row.id)];
+  }
   function projectAlchemyDormancy(document2) {
     const clock = document2.campaignClock;
     if (!clock) return;
@@ -65769,10 +65779,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     for (const actor of document2.characters) {
       const state = actor.hmk?.healthState;
       if (!state || !clock.characterIds?.includes(actor.id)) continue;
-      const uses = [
-        ...quiescenceUses(document2.journal, campaignId3, actor.id, clock.minute),
-        ...dreamwalkSources(document2.journal, campaignId3, actor.id, clock.minute).map((row) => row.id)
-      ];
+      const uses = alchemyDormancyUses(document2.journal, campaignId3, actor.id, clock.minute);
       if (uses.length) state.alchemyDormancy = uses;
       else if (state.alchemyDormancy) delete state.alchemyDormancy;
       const strength2 = !uses.length && !(actor.hmk.arcane?.auralShockLevels > 0) && state.shock !== "KIA" ? mightStrengthBonus(document2.journal, campaignId3, actor.id, clock.minute) : 0;
@@ -104507,7 +104514,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.352";
+  var APP_VERSION = "94.353";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -105045,8 +105052,11 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       validateExtendedAlchemy(d.journal, [...d.characters, ...d.trash], d.campaignActorBranches, campaignKey4(d.campaignClock));
       if (d.campaignClock && d.journal.some((row) => row.calendarAlchemyImbibing?.elixirName === "Quiescence"))
         for (const actor of calendarMemberIds(d.campaignClock, d.characters)) {
-          const dormancy = quiescenceUses(d.journal, campaignKey4(d.campaignClock), actor.id, d.campaignClock.minute);
-          if (JSON.stringify(actor.hmk?.healthState?.alchemyDormancy ?? []) !== JSON.stringify(dormancy))
+          const campaignId=campaignKey4(d.campaignClock),minute=d.campaignClock.minute;
+  const dormancy=alchemyDormancyUses(d.journal,campaignId,actor.id,minute);
+  const actual=JSON.stringify(actor.hmk?.healthState?.alchemyDormancy??[]);
+  const legacy=quiescenceUses(d.journal,campaignId,actor.id,minute);
+  if(actual!==JSON.stringify(dormancy)&&actual!==JSON.stringify(legacy))
             throw Error("Quiescence: nehybnost nesouhlas\xED s \xFA\u010Dinn\xFDmi d\xE1vkami.");
         }
       validateAlchemyHealingRecovery(d.journal, [...d.characters, ...d.trash], d.campaignActorBranches, campaignKey4(d.campaignClock));
@@ -105531,7 +105541,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       if (!state) continue;
       const settlement = settleExtendedAlchemy({ actor, clock, journal: data.journal, campaignId: campaignId3 });
       if (settlement.rows.length) commitExtendedAlchemy(actor, settlement);
-      setAlchemyDormancy(actor, quiescenceUses(data.journal, campaignId3, actor.id, clock.minute));
+      setAlchemyDormancy(actor, alchemyDormancyUses(data.journal, campaignId3, actor.id, clock.minute));
     }
   }
   function setAlchemyDormancy(actor, uses) {
@@ -135592,6 +135602,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   function remainingAlchemyActionHTML(source4, actor, clock, action) {
     const { row, steps, as } = source4;
     const last = steps.at(-1)?.calendarAlchemyRemainingAction;
+    const trance=action==="reembody"?availableMasteries2(actor).find(skill=>skill.name==="Trance"):null;
     const labels8 = REMAINING_ALCHEMY_LABELS, repeat = ["fate", "casting", "shock", "shout", "sensing"].includes(action);
     const levels9 = action === "casting" ? ["CF", "F"] : ["CF", "F", "S", "CS"];
     const percent = action === "fate" || action === "casting";
@@ -135605,6 +135616,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   ${action === "shock" ? remainingAlchemyField("shock", "P\u016Fvodn\xED SHK", { min: 0, max: 50 }) : ""}
   ${["fate", "casting", "shock"].includes(action) ? remainingAlchemyField("d10", "Skute\u010Dn\xFD d10 proti AS " + as, { max: 10, optional: action === "fate" }) : ""}
   ${action === "reembody" ? remainingAlchemyField("d100", "Spirit d100") : ""}
+  ${trance?remainingAlchemyField("tranceD10","Volitelný Trance SR d10 (TN "+Math.floor(trance.ml/10)+")",{max:10,optional:true}):""}
   ${["physical", "sensing", "end-burst", "reembody"].includes(action) ? remainingAlchemyField("rounds", "Skute\u010Dn\xE1 p\u011Btisekundov\xE1 kola", { min: action === "sensing" ? 0 : 1, max: 12, value: action === "end-burst" ? last?.effect?.rounds ?? "" : "" }) : ""}
   ${action === "sensing" ? '<label>Pozorov\xE1n\xED potvrzen\xE9 GM <input name="note" maxlength="240" required></label>' : ""}
   ${action === "shout" ? `<p>Ozna\u010Dte v\u0161echny p\u0159\xEDtomn\xE9 c\xEDle do 30 ft. Ka\u017Ed\xFD h\xE1z\xED proti SHK 6.</p>${shoutTargets.map((c, i) => `<fieldset><legend>${esc3(c.name)}</legend><label><input type="checkbox" name="target${i}" value="${esc3(c.id)}"> Zasa\u017Een\xFD c\xEDl</label>
@@ -135658,6 +135670,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       "AS " + proof2.asBefore + " \u2192 " + proof2.asAfter,
       proof2.input.reference,
       proof2.effect.level,
+      proof2.input.tranceD10?('Trance d10 ('+proof2.input.tranceD10+') / TN '+Math.floor(proof2.input.tranceML/10)+
+   ' · Spirit '+proof2.effect.baseLevel+' → '+proof2.effect.level):null,
       proof2.action==="shock"?"SHK "+proof2.input.shock+" → "+proof2.effect.shock:null,
       proof2.effect.targets?.map((t) => t.actorId + " " + t.level).join(", ")
     ].filter(Boolean).join(" \xB7 ");
@@ -135724,7 +135738,16 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (value2("level")) input.level = value2("level");
       for (const name6 of ["d10", "shock", "d100", "rounds"]) if (form.elements.namedItem(name6)) input[name6] = number8(name6);
       if (value2("note")) input.note = value2("note");
-      if (action === "reembody") input.spiritML = availableMasteries2(actor).find((skill6) => skill6.name === "Spirit")?.ml;
+      if(action==='reembody'){
+   const masteries=availableMasteries2(actor);
+   input.spiritML=masteries.find(skill=>skill.name==='Spirit')?.ml;
+   const tranceDie=form.elements.namedItem('tranceD10');
+   if(tranceDie?.value){
+    input.tranceML=masteries.find(skill=>skill.name==='Trance')?.ml;
+    input.tranceD10=skillDie(form,'tranceD10',10).roll;
+    input.tranceOrigin=tranceDie.dataset.hmkAutoDice===tranceDie.value?'cryptographic-software-die':'manual';
+   }
+  }
       if (action === "shout") input.targets = [...form.elements].filter((field3) => /^target\d+$/.test(field3.name) && field3.checked).map((field3) => {
         const suffix = field3.name.slice(6), target = members.find((person) => person.id === field3.value);
         if (!target || target.hmk?.healthState?.shock === "KIA" || number8("distance" + suffix) === null) throw Error("Vyberte skute\u010Dnou vzd\xE1lenost \u017Eiv\xE9ho c\xEDle.");
