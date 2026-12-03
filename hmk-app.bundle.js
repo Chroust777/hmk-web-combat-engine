@@ -104611,7 +104611,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.375";
+  var APP_VERSION = "94.376";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -152518,6 +152518,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const source4 = data.journal.find((j) => j.id === weather.sourceId);
       const season = source4?.calendarTrekDayWeather?.season || source4?.calendarTrekWeatherShift?.season || weather.weather?.season || v.season;
       if (!["spring", "summer", "autumn", "winter"].includes(season)) throw Error("Foraging p\u0159i cest\u011B pot\u0159ebuje dolo\u017Een\xE9 ro\u010Dn\xED obdob\xED.");
+      foragingTableRow({ habitat: v.travelHabitat, season });
       const partial = /* @__PURE__ */ new Map();
       result4.travelForaging = [];
       for (let n = 0; n < modes.foraging; n++) {
@@ -152535,6 +152536,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const source4 = weather.sourceId ? data.journal.find((j) => j.id === weather.sourceId) : null;
       const season = source4?.calendarTrekDayWeather?.season || source4?.calendarTrekWeatherShift?.season || weather.weather?.season || v.season;
       if (!["spring", "summer", "autumn", "winter"].includes(season)) throw Error("Foraging pot\u0159ebuje ro\u010Dn\xED obdob\xED vybran\xE9 oblasti.");
+      if (modes.foraging > 0) foragingTableRow({ habitat: v.habitat, season });
       result4.standaloneForaging = [];
       const partial = /* @__PURE__ */ new Map();
       for (let n = 0; n < modes.foraging; n++) {

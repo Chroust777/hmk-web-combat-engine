@@ -202,7 +202,7 @@ import { BEASTS_P122, VEHICLES_TACK_P122, CONVEYANCE_RULES_P122 } from './src/ru
 import {survivalAccidentVictimPool93846} from './src/integration/hmk-survival-accident-pool-93846.js';
 import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} from './src/integration/hmk-fate-routine-93866.js';
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
-import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.375';
+import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.376';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
 import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
 import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.375';
+const APP_VERSION='94.376';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -37599,6 +37599,7 @@ function episodePreviewFromForm(form,clock){
   const source=data.journal.find(j=>j.id===weather.sourceId);
   const season=source?.calendarTrekDayWeather?.season||source?.calendarTrekWeatherShift?.season||weather.weather?.season||v.season;
   if(!['spring','summer','autumn','winter'].includes(season))throw Error('Foraging při cestě potřebuje doložené roční období.');
+  foragingTableRow({habitat:v.travelHabitat,season});
   const partial=new Map();result.travelForaging=[];
   for(let n=0;n<modes.foraging;n++){
    const raw=String(v['travelForageD10_'+n]??'').trim(),die=Number(raw);
@@ -37615,6 +37616,7 @@ function episodePreviewFromForm(form,clock){
    const source=weather.sourceId?data.journal.find(j=>j.id===weather.sourceId):null;
    const season=source?.calendarTrekDayWeather?.season||source?.calendarTrekWeatherShift?.season||weather.weather?.season||v.season;
    if(!['spring','summer','autumn','winter'].includes(season))throw Error('Foraging potřebuje roční období vybrané oblasti.');
+   if(modes.foraging>0)foragingTableRow({habitat:v.habitat,season});
    result.standaloneForaging=[];
    const partial=new Map();
    for(let n=0;n<modes.foraging;n++){
