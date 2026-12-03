@@ -202,7 +202,7 @@ import { BEASTS_P122, VEHICLES_TACK_P122, CONVEYANCE_RULES_P122 } from './src/ru
 import {survivalAccidentVictimPool93846} from './src/integration/hmk-survival-accident-pool-93846.js';
 import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} from './src/integration/hmk-fate-routine-93866.js';
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
-import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.376';
+import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.377';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
 import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
 import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.376';
+const APP_VERSION='94.377';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -38656,12 +38656,19 @@ function sharedEpisodeRowsHTML93772(){
   const groupNumber=r.groupNumber??index+1;
   const reserved=new Set(sharedTimeWindowPlans.filter(q=>q.id!==r.id).flatMap(q=>q.memberIds||[]));
   const eligible=actors.filter(c=>!reserved.has(c.id));
+  const actorChoices=eligible.map(actor=>({actor,check:sharedActiveActorEligibility93867(actor.id,r.kind)}));
+  const blockedActors=actorChoices.filter(({check})=>!check.eligible);
+  const actorHelp=!locked&&!r.actorId&&actorChoices.length&&blockedActors.length===actorChoices.length
+   ?blockedActors.map(({actor,check})=>actor.name+': '+check.reason+'.').join(' ')+
+    (blockedActors.some(({actor,check})=>check.reasons?.length===1&&persistentStateOf(actor).posture?.prone)
+     ?' Ve Zdraví & Expozici otevřete „Ručně nastavit Shock stav postavy (GM)“ a potvrďte skutečné vstání.' :'')
+   :'';
   const members=r.memberIds||[];
   const groupChoices=Array.from({length:Math.max(groupLimit,groupNumber)},(_,i)=>i+1);
   const memberHTML=`<details class="hc-episode-group-members" ${!members.length?'data-hmk-travel-invalid="yes"':''} ${sharedPlanMembersOpen93806===r.id?'open':''}><summary>${members.length} ${members.length===1?'člen':'členové'} · ${esc(members.map(id=>character(id)?.name||id).join(', ')||'vybrat')}</summary><div class="hc-episode-group-member-list">${actors.map(c=>`<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc(r.id)}" value="${esc(c.id)}" ${members.includes(c.id)?'checked':''} ${locked||reserved.has(c.id)||!(r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).eligible?'disabled':''} title="${esc((r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).reason||'')}">${esc(c.name)}${!(r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).eligible?' · NEZPŮSOBILÝ':''}${c.id===r.actorId?' · hlavní vykonavatel':''}${r.kind==='tracking'?' · Tracking ML '+(availableMasteries(character(c.id)).find(m=>m.name==='Tracking')?.ml||0):r.kind==='forage'?' · Survival ML '+(availableMasteries(character(c.id)).find(m=>m.name==='Survival')?.ml||0):r.kind==='watch'?' · Awareness ML '+(availableMasteries(character(c.id)).find(m=>m.name==='Awareness')?.ml||0):''}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc(r.id)}" data-shared-plan-guide="${esc(r.id)}" value="${esc(c.id)}" ${c.id===r.actorId?'checked':''} ${locked||!members.includes(c.id)||!sharedActiveActorEligibility93867(c.id,r.kind).eligible||r.kind==='tracking'&&!episodeHasTracking93833(c.id)?'disabled':''} title="${esc(sharedActiveActorEligibility93867(c.id,r.kind).reason||'Hlavní vykonavatel')}">Hlavní</label>`).join('')}</div><p class="hc-hint">Každá skupina má jednoho hlavního vykonavatele. Přítomní členové jsou evidováni společně; jejich Assistance se neposkytuje automaticky, ale až na výslovně potvrzeném Skill Testu s vlastním ML.</p></details>`;
   return `<tr data-shared-plan-card="${esc(r.id)}" class="${r.done?'hc-shared-plan-done':''} ${active?'hc-shared-plan-active':''}">
   <td><select aria-label="Skupina řádku ${index+1}" data-shared-plan-group="${esc(r.id)}" ${locked?'disabled':''}>${groupChoices.map(n=>`<option value="${n}" ${n===groupNumber?'selected':''} ${n!==groupNumber&&usedNumbers.has(n)?'disabled':''}>Skupina ${n}</option>`).join('')}</select></td>
-  <td><select aria-label="${r.kind==='travel'?'Průvodce':'Postava'} skupiny ${groupNumber}" data-shared-row-actor="${esc(r.id)}" ${!r.actorId||!members.includes(r.actorId)?'aria-invalid="true"':''} ${locked?'disabled':''}><option value="">— ${r.kind==='travel'?'Průvodce':'Postava'} —</option>${eligible.map(c=>`<option value="${esc(c.id)}" ${r.actorId===c.id?'selected':''} ${!sharedActiveActorEligibility93867(c.id,r.kind).eligible?'disabled':''} title="${esc(sharedActiveActorEligibility93867(c.id,r.kind).reason||'')}">${esc(c.name)}${!sharedActiveActorEligibility93867(c.id,r.kind).eligible?' · NEZPŮSOBILÝ':''}${c.kind&&c.kind!=='PC'?' · '+esc(c.kind):''}</option>`).join('')}</select></td>
+  <td><select aria-label="${r.kind==='travel'?'Průvodce':'Postava'} skupiny ${groupNumber}" data-shared-row-actor="${esc(r.id)}" ${!r.actorId||!members.includes(r.actorId)?'aria-invalid="true"':''} ${locked?'disabled':''}><option value="">— ${r.kind==='travel'?'Průvodce':'Postava'} —</option>${actorChoices.map(({actor,check})=>`<option value="${esc(actor.id)}" ${r.actorId===actor.id?'selected':''} ${check.eligible?'':'disabled'} title="${esc(check.reason)}">${esc(actor.name+(check.eligible?'':' · '+check.reason))}</option>`).join('')}</select>${actorHelp?`<small class="hc-shared-plan-error" role="status">${esc(actorHelp)}</small>`:''}</td>
   <td>${memberHTML}</td>
   <td><select aria-label="Činnost skupiny ${groupNumber}" data-shared-plan-kind="${esc(r.id)}" ${locked?'disabled':''}>${SHARED_PLAN_KINDS_93771.map(([key,name])=>episodeTrackingOption93833(r.actorId,key,name,r.kind===key)).join('')}</select></td>
   <td>${sharedFixedMode93773()?`<strong>${sharedTimeWindowDraft.minutes} min</strong><small>Celý interval</small>`:`<input aria-label="Délka činnosti ${index+1}" type="number" min="1" max="${max}" value="${r.minutes||''}" data-shared-plan-minutes="${esc(r.id)}" ${locked?'disabled':''}>`}</td>
