@@ -323,3 +323,10 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 
 - Po úspěšném Fate je dostupný generátor Equipoise d10 a ruční vstup. Chybějící hod se zvýrazní a zaměří. Neúspěšný Fate skryje a vyčistí vstup. Deník ukládá d10 včetně jeho původu.
 - Živě ověřena výroba a vypití dávky, uložení generovaného úspěchu s AS 10 → 8, ručního neúspěchu s AS 8 → 7 a Fate F se zachováním AS 7. Kontrola zahrnovala také chybějící d10, zrušení testu, obnovení stránky a načtení staršího uložení. Výpočty Fate jsou stejné. Podrobnosti v `docs/HMK_EQUIPOISE_FATE_PATCH_v94.361.md`.
+
+## Alchymie · Soulbuffer a zbývající Aural Shock · v94.362
+
+- Uzavřeno částečné a úplné pohlcení v těle podle HMK 1.2 str. 190 a 274. Zdravotní historie ukazuje spotřebu AS, pohlcené i zbývající úrovně Aural Shock a změnu Weakness. Umí je zobrazit i ze staršího dokladu.
+- V izolované kampani Soulbuffer po Physic zůstal na AS 1. Z pěti úrovní pohltil jednu. Dva denní Will CS provedly Aural Shock 4 → 2 → 0 a příslušnou Weakness 20 → 10 → 0. Nezávislá Weariness 100 zůstala. Při opačném pořadí vyvolávajícího elixíru a Soulbuffer bylo pohlceno všech pět již existujících úrovní, AS 10 → 5 a nebyl vypsán další termín Will.
+- Ověřen generátor d100, potvrzení ruční hodnoty, prázdné lahvičky, historické doklady a načtení uložení z v94.361. Podrobnosti v `docs/HMK_SOULBUFFER_PATCH_v94.362.md`.
+- Další otevřený krok ve formulářích alchymie je revize potvrzení při použití aktivního účinku. V původním formuláři zůstal checkbox „GM potvrzuje skutečný úkon a uvedené hodnoty“ u postupů jako Might a Shout. Změnu je potřeba ověřit na těchto navazujících akcích.
