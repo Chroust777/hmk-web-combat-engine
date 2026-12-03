@@ -342,8 +342,13 @@ export function closeResolvedAlchemyHealing({actor,clock,campaignId}){
 }
 
 export function assertAlchemyHealingMayAdvance(characters,clock,campaignId,targetMinute){
- const missed=pendingAlchemyHealing(characters,clock,campaignId).find(source=>source.nextMinute<targetMinute);
- check(!missed,'nejprve vyhodnoťte denní zotavení u postavy '+missed?.actor.name+' v minutě '+missed?.nextMinute+'.');
+ const missed=pendingAlchemyHealing(characters,clock,campaignId)
+  .sort((a,b)=>a.nextMinute-b.nextMinute).find(source=>source.nextMinute<targetMinute);
+ if(missed){
+  const error=new Error('Alchemy: nejprve vyhodnoťte denní zotavení u postavy '+missed.actor.name+' v minutě '+missed.nextMinute+'.');
+  error.alchemyHealing=missed;
+  throw error;
+ }
 }
 
 function healingInteraction(previous,trigger,use,triggerId){
