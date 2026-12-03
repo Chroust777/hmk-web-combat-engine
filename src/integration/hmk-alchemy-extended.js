@@ -41,6 +41,11 @@ export function quiescenceUses(journal,campaignId,actorId,minute){
  return activeAdditionalTemporary(journal,campaignId,actorId,minute,'Quiescence').map(source=>source.useId);
 }
 
+export function alchemyDormancyUses(journal,campaignId,actorId,minute){
+ return [...quiescenceUses(journal,campaignId,actorId,minute),
+  ...dreamwalkSources(journal,campaignId,actorId,minute).map(row=>row.id)];
+}
+
 export function projectAlchemyDormancy(document){
  const clock=document.campaignClock;
  if(!clock)return;
@@ -48,8 +53,7 @@ export function projectAlchemyDormancy(document){
  for(const actor of document.characters){
   const state=actor.hmk?.healthState;
   if(!state||!clock.characterIds?.includes(actor.id))continue;
-  const uses=[...quiescenceUses(document.journal,campaignId,actor.id,clock.minute),
-   ...dreamwalkSources(document.journal,campaignId,actor.id,clock.minute).map(row=>row.id)];
+  const uses=alchemyDormancyUses(document.journal,campaignId,actor.id,clock.minute);
   if(uses.length)state.alchemyDormancy=uses;
   else if(state.alchemyDormancy)delete state.alchemyDormancy;
   const strength=!uses.length&&!(actor.hmk.arcane?.auralShockLevels>0)&&state.shock!=='KIA'?

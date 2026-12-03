@@ -61,8 +61,14 @@ export function remainingActionOutcome(name,as,action,input){
  case 'Dreamwalk / reembody':{
   checkRemaining(whole(input.spiritML,1,1000)&&whole(input.d100,1,100)&&whole(input.rounds,1,as),
    'návrat vyžaduje Spirit ML, skutečný d100 a astrální kola v rámci AS.');
-  const sl=successLevel(input.d100,input.spiritML);
-  return done({level:['CF','F','S','CS'][sl],weariness:[20,10,5,0][sl],stunned:sl<2});
+  const baseSL=successLevel(input.d100,input.spiritML);
+  const hasTrance=['tranceML','tranceD10','tranceOrigin'].some(key=>Object.hasOwn(input,key));
+  if(hasTrance)checkRemaining(whole(input.tranceML,1,1000)&&whole(input.tranceD10,1,10)&&
+   ['manual','cryptographic-software-die'].includes(input.tranceOrigin),'Trance SR vyžaduje doložené ML a skutečný d10.');
+  const secondarySuccess=hasTrance&&input.tranceD10<=Math.floor(input.tranceML/10);
+  const sl=Math.min(3,baseSL+Number(secondarySuccess)),levels=['CF','F','S','CS'];
+  return done({level:levels[sl],weariness:[20,10,5,0][sl],stunned:sl<2,
+   ...(hasTrance?{baseLevel:levels[baseSL],secondarySuccess}:{})});
  }
  default: throw Error('Alchemy: neplatný úkon tohoto elixíru.');
  }

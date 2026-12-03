@@ -149,7 +149,7 @@ export function remainingAuralChange({state,arcane,levels,eventId,minute,useId,a
 export function resolveDreamwalkReturn(state,proof,eventId){
  return applyConfirmedAstralReembodiment({state,round:Math.max(1,state.lastRound),eventId,
   proof:{format:'hmk-reembodiment-audited-v1',gmConfirmed:true,...proof.effect,sourceId:proof.useId,
-   d100:proof.input.d100,spiritML:proof.input.spiritML,adjustedSL:proof.effect.level,secondarySuccess:false}}).state;
+   d100:proof.input.d100,spiritML:proof.input.spiritML,adjustedSL:proof.effect.level,secondarySuccess:proof.effect.secondarySuccess??false}}).state;
 }
 
 /** Aqua replaces the water requirement for only the overlap of a verified
