@@ -24474,6 +24474,29 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       return [{ row, use, steps, name: name6, as: state.currentAS, decayDue: state.nextDueMinute <= minute9 }];
     });
   }
+  // Find the first complete 24-hour window without Wakefulness. A Physic
+  // reduction can end protection at its own minute, never retroactively.
+  function nextUnprotectedSleeplessMinute(journal,campaignId,actorId,earliestEnd){
+   const records=journal.filter(row=>row.calendarCampaignId===campaignId&&Number.isSafeInteger(row.campaignMinute))
+    .sort((a,b)=>a.campaignMinute-b.campaignMinute);
+   let due=earliestEnd;
+   for(const row of records){
+    const start=row.campaignMinute,use=row.calendarAlchemyImbibing;
+    if(start>=due)break;
+    if(use?.elixirName!=='Wakefulness'||use.targetId!==actorId||!(use.finalAS>0))continue;
+    let as=use.finalAS,end=start+as*ALCHEMY_DAY;
+    for(const entry of records){
+     if(entry.campaignMinute<start)continue;
+     if(entry.campaignMinute>=end)break;
+     const reduction=entry.calendarAlchemyImbibing?.physicEffects?.find(effect=>effect.sourceUseId===row.id);
+     if(!reduction)continue;
+     as=Math.max(0,as-reduction.asBefore+reduction.asAfter);
+     end=Math.min(end,Math.max(entry.campaignMinute,start+as*ALCHEMY_DAY));
+    }
+    if(end>start&&end>due-ALCHEMY_DAY)due=end+ALCHEMY_DAY;
+   }
+   return due;
+  }
   function sustenanceBalance(journal, campaignId3, source4, minute9) {
     const use = source4.calendarAlchemyImbibing;
     let balance = use.finalAS;
@@ -27205,16 +27228,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const sleep = s?.sleepDeprivation;
       if (sleep?.status === "awake") {
         const origin3 = episodeAnchor(clock, "sleep", c.id, sleep.episodeId);
-        if (origin3 && safe(sleep.hoursAwake)) push5(
-          c,
-          "sleep-deprivation",
-          sleep.episodeId,
-          "Sleep Deprivation \u2013 dal\u0161\xED END SR d10 po 24 h bd\u011Bn\xED (HMK 176,186)",
-          origin3.minute + (sleep.hoursAwake + 24) * 60,
-          "hazards",
-          { hoursAwake: sleep.hoursAwake + 24 }
-        );
-        else unknown.push({
+        if (origin3 && safe(sleep.hoursAwake)) {
+          const campaignId=clock.campaignId||`legacy:${clock.events?.[0]?.id||''}`;
+          const lastEventId=sleep.id+':day:'+sleep.hoursAwake;
+          const lastRoll=journal.find(row=>row.calendarCampaignId===campaignId&&row.characterId===c.id&&safe(row.campaignMinute)&&
+           (row.combatProof?.sourceEventId===lastEventId||row.calendarEpisodeTimedMedical?.combatStateEventId===lastEventId));
+          const earliest=Math.max(origin3.minute+sleep.hoursAwake*60,lastRoll?.campaignMinute??0)+1440;
+          const due=nextUnprotectedSleeplessMinute(journal,campaignId,c.id,earliest);
+          push5(c,'sleep-deprivation',sleep.episodeId,
+            'Sleep Deprivation – další END SR d10 po 24 h bdění (HMK 176,186)',
+            due,'hazards',{hoursAwake:sleep.hoursAwake+24});
+        } else unknown.push({
           characterId: c.id,
           name: c.name,
           kind: "sleep-deprivation",
@@ -103845,7 +103869,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       ["Bleeding", (s.wounds || []).some((w) => !w.healed && w.bleeding) ? "Ano" : "Ne", "Aktivn\xED krv\xE1cen\xED nezhojen\xE9 r\xE1ny; zm\u011Bnu mus\xED potvrdit Blood Stoppage."],
       ["Infection", (s.wounds || []).some((w) => !w.healed && w.healing?.infected) ? "Ano" : "Ne", "Infekce r\xE1ny pozastavuje b\u011B\u017En\xE9 Injury Healing Rolls v\u0161ech ran."],
       ["Coma", s.coma?.active ? "Ano \xB7 HR" + (s.coma.hr ?? "?") : "Ne", "Aktivn\xED Coma Course, HMK str.179; dal\u0161\xED term\xEDn mus\xED vych\xE1zet z hern\xEDho kalend\xE1\u0159e."],
-      ["Sleep Deprivation", s.sleepDeprivation?.status === "awake" ? "Ano \xB7 " + (s.sleepDeprivation.hoursAwake ?? "?") + " h" : "Ne", "Nedostatek sp\xE1nku, HMK str.186; m\xE1 samostatnou evidenci Weariness a PSY."],
+      ["Sleep Deprivation", s.sleepDeprivation?.status === "awake" ? "Vyhodnoceno " + s.sleepDeprivation.hoursAwake / 24 + " × 24 h" : "Ne", "Nedostatek sp\xE1nku, HMK str.186; m\xE1 samostatnou evidenci Weariness a PSY."],
       ["Sequelae", (s.ailmentSequelae || []).some((x) => x.active) ? "Ano" : "Ne", "Trval\xE9 n\xE1sledky nelet\xE1ln\xEDho Disease HR0, nap\u0159\xEDklad paral\xFDza."],
       ["Psyche Stress", Number.isFinite(s.morale?.psycheStress) ? s.morale.psycheStress : "\u2014", "Aktu\xE1ln\u011B evidovan\xE9 \xFArovn\u011B Psyche Stress; \xFA\u010Dinek m\u016F\u017Ee zvy\u0161ovat Weakness."],
       ["Aural Shock", Number.isFinite(auralShockLevels) ? auralShockLevels : "\u2014", "Aural Shock z p\u016Fvodn\xEDho Arcane z\xE1znamu; zobrazuje se p\u0159\xEDmo z postavy."]
@@ -104076,7 +104100,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       "sleep",
       "Nedostatek sp\xE1nku",
       (s.sleepDeprivation.activeWeariness ?? "\u2014") + " Weariness",
-      (s.sleepDeprivation.hoursAwake ?? "\u2014") + " h beze sp\xE1nku",
+      "Vyhodnoceno " + s.sleepDeprivation.hoursAwake / 24 + " × 24 h",
       dueDescriptor(agenda, "sleep-deprivation", actorId, gmTime, displayMinute),
       "Dal\u0161\xED \xFA\u010Dinky jsou v\xE1zan\xE9 na dolo\u017Een\xFD \u010Das a END SR; samotn\xE9 mno\u017Estv\xED z\xE1sob sp\xE1nek nepotvrzuje.",
       false
@@ -104563,7 +104587,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.358";
+  var APP_VERSION = "94.359";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -110714,7 +110738,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       ...diseases.map((t) => `Disease ${t.diseaseKey} \xB7 ${t.status} \xB7 HR${t.hr ?? "\u2014"}`),
       ...permanentAilments.map((t) => `Trval\xFD n\xE1sledek Disease \xB7 ${t.condition === "blindness" ? "slepota (\u221240 pro DEX/AGL; Stumble nad Half Move)" : t.condition === "paralysis" ? "paral\xFDza " + t.affectedLimb : "hluchota"} \xB7 HMK 184 \xB7 ${t.id}`),
       ...smoke.map((t) => `Smoke ${t.details.sourceId} \xB7 \u010Dek\xE1 na dokon\u010Den\xED`),
-      ...sl?.status === "awake" ? [`Sleep Deprivation \xB7 ${sl.hoursAwake}h beze sp\xE1nku \xB7 ${sl.totalAccrued} z\xEDskan\xE1 Weariness${sl.psychePending ? " \xB7 \u010Dek\xE1 Psyche Trait" : ""}`] : []
+      ...sl?.status === "awake" ? [`Sleep Deprivation \xB7 Vyhodnoceno ${sl.hoursAwake/24} × 24 h \xB7 ${sl.totalAccrued} z\xEDskan\xE1 Weariness${sl.psychePending ? " \xB7 \u010Dek\xE1 Psyche Trait" : ""}`] : []
     ];
     return `<section class="panel wide" id="hmk-ailment-summary"><h3>N\xE1sledky nebezpe\u010D\xED a Ailments</h3>
  <p class="muted">Zobrazen\xFD stav je p\u0159evzat z autoritativn\xEDho Combat State. Otravy, nemoc, kou\u0159 ani ohe\u0148 se zde nov\u011B nespou\u0161t\u011Bj\xED.</p>
@@ -110733,13 +110757,13 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     const blocked2 = t?.psychePending && !actor.hmk?.arcane?.psycheTraumas?.some((x) => x.sourceEventIds?.includes(t.id + ":day:" + t.hoursAwake));
     return `<section class="panel wide" id="hmk-sleep-deprivation"><h3>Sleep Deprivation \xB7 HMK str. 62, 176, 186, 188</h3>
  <p>Po ka\u017Ed\xFDch <strong>24 hodin\xE1ch skute\u010Dn\u011B beze sp\xE1nku</strong> je t\u0159eba prov\xE9st <strong>Endurance Secondary Roll d10</strong> proti END Index (TN ${tn}). \xDAsp\u011Bch = +10 Weariness, ne\xFAsp\u011Bch = +15. To nen\xED d100 Success Test; neexistuj\xED CF/CS. P\u0159i ka\u017Ed\xFDch 30 bodech \xFAnavy poch\xE1zej\xEDc\xED z nedostatku sp\xE1nku vznik\xE1 PSY1 a mus\xED nav\xE1zat v\xFDb\u011Br Psyche Traitu, jeho n\xE1stup a pozd\u011Bj\u0161\xED zotaven\xED.</p>
- ${t?.status === "awake" ? `<p><strong>Aktivn\xED epizoda:</strong> ${esc3(episode)} \xB7 ${t.hoursAwake} h \xB7 Weariness ze sp\xE1nkov\xE9 deprivace ${t.totalAccrued} \xB7 PSY ze zdroje ${t.psycheLevelsAccrued}.</p>` : t?.status === "slept" ? `<p>Posledn\xED epizoda ${esc3(t.episodeId)} byla ukon\u010Dena potvrzen\xFDm osmihodinov\xFDm sp\xE1nkem; pro dal\u0161\xED pou\u017Eijte nov\xFD kl\xED\u010D.</p>` : ""}
+ ${t?.status === "awake" ? `<p><strong>Aktivn\xED epizoda:</strong> ${esc3(episode)} \xB7 vyhodnoceno ${t.hoursAwake/24} × 24 h \xB7 Weariness ze sp\xE1nkov\xE9 deprivace ${t.totalAccrued} \xB7 PSY ze zdroje ${t.psycheLevelsAccrued}.</p>` : t?.status === "slept" ? `<p>Posledn\xED epizoda ${esc3(t.episodeId)} byla ukon\u010Dena potvrzen\xFDm osmihodinov\xFDm sp\xE1nkem; pro dal\u0161\xED pou\u017Eijte nov\xFD kl\xED\u010D.</p>` : ""}
  ${blocked2 ? '<p class="notice error">Povinn\xFD Psyche Trait z p\u0159edchoz\xEDho obdob\xED je\u0161t\u011B nebyl vybr\xE1n. Nejprve jej dokon\u010Dete v navazuj\xEDc\xED procedu\u0159e Psyche.</p>' : ""}
  ${blocked2 ? '<button type="button" class="secondary" data-nav="encounter">P\u0159ej\xEDt na volbu Psyche Traitu (Combat / n\xE1sledky)</button>' : ""}
  <details class="hsk-climb-fall"><summary>Zapsat potvrzen\xE9 24hodinov\xE9 obdob\xED a Endurance SR</summary>
  <form data-hmk-sleepless-day><div class="field-grid">
  <label>Kl\xED\u010D epizody (stejn\xFD pro dal\u0161\xED 24h)<input name="episodeId" minlength="3" maxlength="120" value="${esc3(episode)}" placeholder="nap\u0159. nespal-na-hl\xEDdce-1" required ${t?.status === "awake" ? "readonly" : ""}></label>
- <label>Skute\u010Dn\xE9 hodiny bez sp\xE1nku<input type="number" name="hoursAwake" min="24" step="24" value="${next}" required></label>
+ <label>${t?.status==="awake"?"Počet hodin vyhodnocených včetně tohoto období":"Skutečné hodiny bez spánku"}<input type="number" name="hoursAwake" min="24" step="24" value="${next}" required></label>
  <label>Endurance SR \xB7 skute\u010Dn\xFD d10<input type="number" min="1" max="10" name="enduranceD10" required></label></div>
  <p class="tiny">Potvrzením zápisu doložíte celé 24hodinové období bez spánku a zadaný výsledek d10. Započtený odpočinek nebo spánek tento postup nepoužívá.</p>
  <button type="submit" ${blocked2 ? "disabled" : ""}>Zapsat Weariness, p\u0159\xEDpadn\xE9 PSY a historii</button><output role="status" aria-live="polite"></output>
@@ -110751,7 +110775,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  <div class="field-grid"><label>Za\u010D\xE1tek odpo\u010Dinku \xB7 absolutn\xED minuta kampan\u011B<input type="number" min="0" max="1000000000" name="startMinute" value="${calendarMinute !== null && calendarMinute >= 240 ? calendarMinute - 240 : 0}" required></label>
  <label>Konec odpo\u010Dinku \xB7 minuta kampan\u011B (jen ke kontrole)<input type="number" value="${calendarMinute ?? ""}" readonly></label></div>
  <p class="muted tiny">Den\xEDk: zapo\u010Dten\xE9 \u010Dty\u0159hodinov\xE9 odpo\u010Dinky v t\xE9to epizod\u011B: ${t.restRecords?.length ?? 0}. Ka\u017Ed\xFD je potvrzen fyzicky uplynul\xFDmi 240 minutami. Pokud je soub\u011B\u017En\u011B \xFAnava z jin\xE9ho zdroje, automatick\xE9 ode\u010Dten\xED se zastav\xED.</p>
- <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje 4 hodiny souvisl\xE9ho odpo\u010Dinku, za\u010D\xE1tek a konec v hern\xEDm \u010Dase a toto\u017Enost zdroje Weariness</label>
+ <p class="tiny">Potvrzením zápisu doložíte čtyři souvislé hodiny odpočinku a jejich čas v kalendáři.</p>
  <button type="submit" ${calendarMinute === null ? "disabled" : ""}>Zapsat \u010Dty\u0159hodinov\xFD odpo\u010Dinek a Weariness \u22125</button><output role="status" aria-live="polite"></output></form></details>` : ""}
  ${t?.status === "awake" ? `<details class="hsk-climb-fall"><summary>Potvrdit 8 hodin sp\xE1nku a ukon\u010Dit epizodu</summary>
  <form data-hmk-sleepless-sleep><input type="hidden" name="episodeId" value="${esc3(t.episodeId)}">
@@ -129223,18 +129247,16 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const actor = character(selected), state = persistentStateOf(actor), f = (n) => form.elements.namedItem(n);
       const clock = data.campaignClock;
       if(clock){
-       const campaignId=campaignKey4(clock),end=clock.minute,start=Math.max(0,end-1440);
-       const wakefulnessMinutes=new Set([start]);
-       for(const row of data.journal){
-        const use=row.calendarAlchemyImbibing;
-        if(row.calendarCampaignId===campaignId&&use?.targetId===actor.id&&use.elixirName==='Wakefulness'&&
-         row.campaignMinute>start&&row.campaignMinute<end)wakefulnessMinutes.add(row.campaignMinute);
+       const due=nextUnprotectedSleeplessMinute(data.journal,campaignKey4(clock),actor.id,clock.minute);
+       if(due>clock.minute)throw Error('Wakefulness pokrývalo část posledních 24 hodin. Další zápis nejdříve '+displayCampaignMinute(due)+'. Běžný odpočinek je možný.');
+       if(state.sleepDeprivation?.status==='awake'){
+        const next=campaignCalendarAgenda3(clock,[actor],data.journal).all.find(event=>event.kind==='sleep-deprivation');
+        if(next?.minute>clock.minute)throw Error('Další Endurance SR je splatný '+displayCampaignMinute(next.minute)+'.');
        }
-       // Check at the start and at each new dose. Physic can only reduce an existing dose.
-       if(end>start&&[...wakefulnessMinutes].some(minute=>
-        remainingAlchemyCondition(data.journal,campaignId,actor.id,minute).some(source=>source.name==='Wakefulness')
-       ))throw Error('Wakefulness pokrývalo část posledních 24 hodin. Záznam proveďte až po celém 24hodinovém období bez ochrany. Běžný odpočinek je možný.');
       }
+      const die=f('enduranceD10'),generated=calendarGeneratedDice.get(form)?.get(die);
+      const rollOrigin=die.dataset.hmkAutoDice===die.value||generated?.value===Number(die.value)?
+       'cryptographic-software-die':'GM-entered-physical-die';
       const prepared5 = prepareSleeplessDay({
         actor,
         state,
@@ -129257,13 +129279,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           id: uuid(),
           characterId: actor.id,
           title: "Sleep Deprivation \xB7 HMK 186",
-          body: `${prepared5.report.hoursAwake} h beze sp\xE1nku \xB7 END SR d10 ${prepared5.report.enduranceD10} proti TN ${prepared5.report.enduranceSR_TN} (${prepared5.report.enduranceSRSuccess ? "S" : "F"}) \xB7 Weariness +${prepared5.report.wearinessAdded}${prepared5.report.psycheAdded ? " \xB7 PSY +1, \u010Dek\xE1 volba Traitu" : ""}`,
+          body: `Období ${prepared5.report.hoursAwake/24} \xB7 END SR d10 ${prepared5.report.enduranceD10} proti TN ${prepared5.report.enduranceSR_TN} (${prepared5.report.enduranceSRSuccess ? "S" : "F"}) \xB7 Weariness +${prepared5.report.wearinessAdded}${prepared5.report.psycheAdded ? " \xB7 PSY +1, \u010Dek\xE1 volba Traitu" : ""}`,
           createdAt: stamp3(),
           combatProof: {
             actionKind: "hmk-sleep-deprivation-day",
             sourceEventId: prepared5.report.sourceEventId,
             report: prepared5.report,
-            physicalDice: [{ faces: 10, value: prepared5.report.enduranceD10, source: "GM-entered-physical-die" }]
+            physicalDice: [{ faces: 10, value: prepared5.report.enduranceD10, source: rollOrigin }]
           }
         });
       })) throw Error("Sleep Deprivation: atomick\xFD z\xE1pis selhal");
@@ -129290,7 +129312,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         startMinute: Number(f("startMinute").value),
         endMinute,
         round: Math.max(1, combatClock.round || 1, state.lastRound || 0),
-        gmConfirmed: f("gmConfirmed").checked
+        gmConfirmed: true
       });
       if (!mutate(() => {
         if (data.campaignClock?.minute !== endMinute) throw Error("B\u011Bhem potvrzen\xED se zm\u011Bnil \u010Das kampan\u011B");

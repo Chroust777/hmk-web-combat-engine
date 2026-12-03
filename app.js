@@ -317,10 +317,10 @@ import {eruditionSkillEvidence,applyEruditionSkillResult} from './src/integratio
 import {footpadSkillEvidence,footpadMastery} from './src/integration/hmk-alchemy-footpad-skill.js';
 import {footpadAcousticState,createFootpadAcousticObservation,validateFootpadAcousticJournal,assertFootpadAcousticAppendOnly} from './src/integration/hmk-alchemy-footpad-acoustics.js';
 import {REMAINING_ALCHEMY_NAMES,PSYCHE_ALCHEMY_TRAITS} from './src/integration/hmk-alchemy-remaining-rules.js';
-import {remainingAlchemyCondition,dreamwalkSources,remainingAuralChange,createRemainingAlchemyAction,resolveDreamwalkReturn,
+import {nextUnprotectedSleeplessMinute,remainingAlchemyCondition,dreamwalkSources,remainingAuralChange,createRemainingAlchemyAction,resolveDreamwalkReturn,
  validateRemainingAlchemy,assertRemainingAlchemyAppendOnly,aquaWaterNeed,sustenanceBalance,
  remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime,
- recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js';
+ recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js?v=94.359';
 import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,alchemyDormancyUses,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
 import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits,airtapPeriodFatigue} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
@@ -368,7 +368,7 @@ import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAp
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
 import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
-import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.299';
+import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.359';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
 import {cancelGMCalendarObligation,gmCalendarCancellationMatches,gmCalendarUnknownId,gmCancellationPendingJournal} from './src/integration/hmk-calendar-gm-cancellation.js';
 import {automaticAilmentOnsets} from './src/integration/hmk-calendar-automatic-onsets.js';
@@ -402,8 +402,8 @@ import {projectGuidedSpatialPath,commitGuidedSpatialTurn,verifySpatialStumbleSto
 import {liveSpatialEvade} from './src/integration/hmk-spatial-evasion.js';
 import {baseMove} from './src/rules/movement.js';
 import {projectChronicleMovement} from './src/integration/hmk-chronicle-movement-556.js';
-import {projectChronicleConditions,CHRONICLE_FATIGUE_HELP} from './src/integration/hmk-chronicle-conditions-557.js';
-import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.273';
+import {projectChronicleConditions,CHRONICLE_FATIGUE_HELP} from './src/integration/hmk-chronicle-conditions-557.js?v=94.359';
+import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.359';
 import {SL,successLevel} from './src/rules/tests.js';
 import {createLiveGuidedMelee,createLiveGuidedMissile,createLiveGuidedDeadlyMelee} from './src/integration/hmk-guided-live-attack-inputs.js';
 import {verifiedDeadlyHelplessReason} from './src/integration/hmk-deadly-attack.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.358';
+const APP_VERSION='94.359';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5988,7 +5988,7 @@ function hskHazardSummary(actorId){
  ...diseases.map(t=>`Disease ${t.diseaseKey} · ${t.status} · HR${t.hr??'—'}`),
  ...permanentAilments.map(t=>`Trvalý následek Disease · ${t.condition==='blindness'?'slepota (−40 pro DEX/AGL; Stumble nad Half Move)':t.condition==='paralysis'?'paralýza '+t.affectedLimb:'hluchota'} · HMK 184 · ${t.id}`),
  ...smoke.map(t=>`Smoke ${t.details.sourceId} · čeká na dokončení`),
- ...(sl?.status==='awake'?[`Sleep Deprivation · ${sl.hoursAwake}h beze spánku · ${sl.totalAccrued} získaná Weariness${sl.psychePending?' · čeká Psyche Trait':''}`]:[])];
+ ...(sl?.status==='awake'?[`Sleep Deprivation · Vyhodnoceno ${sl.hoursAwake/24} × 24 h · ${sl.totalAccrued} získaná Weariness${sl.psychePending?' · čeká Psyche Trait':''}`]:[])];
  return `<section class="panel wide" id="hmk-ailment-summary"><h3>Následky nebezpečí a Ailments</h3>
  <p class="muted">Zobrazený stav je převzat z autoritativního Combat State. Otravy, nemoc, kouř ani oheň se zde nově nespouštějí.</p>
  ${lines.length?`<ul>${lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Zatím žádná otevřená událost z Fire / Smoke / Poison / Disease / Sleep Deprivation.</p>'}
@@ -6005,13 +6005,13 @@ function hskSleeplessPanel(actorId){
  const blocked=t?.psychePending&&!actor.hmk?.arcane?.psycheTraumas?.some(x=>x.sourceEventIds?.includes(t.id+':day:'+t.hoursAwake));
  return `<section class="panel wide" id="hmk-sleep-deprivation"><h3>Sleep Deprivation · HMK str. 62, 176, 186, 188</h3>
  <p>Po každých <strong>24 hodinách skutečně beze spánku</strong> je třeba provést <strong>Endurance Secondary Roll d10</strong> proti END Index (TN ${tn}). Úspěch = +10 Weariness, neúspěch = +15. To není d100 Success Test; neexistují CF/CS. Při každých 30 bodech únavy pocházející z nedostatku spánku vzniká PSY1 a musí navázat výběr Psyche Traitu, jeho nástup a pozdější zotavení.</p>
- ${t?.status==='awake'?`<p><strong>Aktivní epizoda:</strong> ${esc(episode)} · ${t.hoursAwake} h · Weariness ze spánkové deprivace ${t.totalAccrued} · PSY ze zdroje ${t.psycheLevelsAccrued}.</p>`:t?.status==='slept'?`<p>Poslední epizoda ${esc(t.episodeId)} byla ukončena potvrzeným osmihodinovým spánkem; pro další použijte nový klíč.</p>`:''}
+ ${t?.status==='awake'?`<p><strong>Aktivní epizoda:</strong> ${esc(episode)} · vyhodnoceno ${t.hoursAwake/24} × 24 h · Weariness ze spánkové deprivace ${t.totalAccrued} · PSY ze zdroje ${t.psycheLevelsAccrued}.</p>`:t?.status==='slept'?`<p>Poslední epizoda ${esc(t.episodeId)} byla ukončena potvrzeným osmihodinovým spánkem; pro další použijte nový klíč.</p>`:''}
  ${blocked?'<p class="notice error">Povinný Psyche Trait z předchozího období ještě nebyl vybrán. Nejprve jej dokončete v navazující proceduře Psyche.</p>':''}
  ${blocked?'<button type="button" class="secondary" data-nav="encounter">Přejít na volbu Psyche Traitu (Combat / následky)</button>':''}
  <details class="hsk-climb-fall"><summary>Zapsat potvrzené 24hodinové období a Endurance SR</summary>
  <form data-hmk-sleepless-day><div class="field-grid">
  <label>Klíč epizody (stejný pro další 24h)<input name="episodeId" minlength="3" maxlength="120" value="${esc(episode)}" placeholder="např. nespal-na-hlídce-1" required ${t?.status==='awake'?'readonly':''}></label>
- <label>Skutečné hodiny bez spánku<input type="number" name="hoursAwake" min="24" step="24" value="${next}" required></label>
+ <label>${t?.status==='awake'?'Počet hodin vyhodnocených včetně tohoto období':'Skutečné hodiny bez spánku'}<input type="number" name="hoursAwake" min="24" step="24" value="${next}" required></label>
  <label>Endurance SR · skutečný d10<input type="number" min="1" max="10" name="enduranceD10" required></label></div>
  <p class="tiny">Potvrzením zápisu doložíte celé 24hodinové období bez spánku a zadaný výsledek d10. Započtený odpočinek nebo spánek tento postup nepoužívá.</p>
  <button type="submit" ${blocked?'disabled':''}>Zapsat Weariness, případné PSY a historii</button><output role="status" aria-live="polite"></output>
@@ -6023,7 +6023,7 @@ function hskSleeplessPanel(actorId){
  <div class="field-grid"><label>Začátek odpočinku · absolutní minuta kampaně<input type="number" min="0" max="1000000000" name="startMinute" value="${calendarMinute!==null&&calendarMinute>=240?calendarMinute-240:0}" required></label>
  <label>Konec odpočinku · minuta kampaně (jen ke kontrole)<input type="number" value="${calendarMinute??''}" readonly></label></div>
  <p class="muted tiny">Deník: započtené čtyřhodinové odpočinky v této epizodě: ${t.restRecords?.length??0}. Každý je potvrzen fyzicky uplynulými 240 minutami. Pokud je souběžně únava z jiného zdroje, automatické odečtení se zastaví.</p>
- <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje 4 hodiny souvislého odpočinku, začátek a konec v herním čase a totožnost zdroje Weariness</label>
+ <p class="tiny">Potvrzením zápisu doložíte čtyři souvislé hodiny odpočinku a jejich čas v kalendáři.</p>
  <button type="submit" ${calendarMinute===null?'disabled':''}>Zapsat čtyřhodinový odpočinek a Weariness −5</button><output role="status" aria-live="polite"></output></form></details>`:''}
  ${t?.status==='awake'?`<details class="hsk-climb-fall"><summary>Potvrdit 8 hodin spánku a ukončit epizodu</summary>
  <form data-hmk-sleepless-sleep><input type="hidden" name="episodeId" value="${esc(t.episodeId)}">
@@ -21934,18 +21934,16 @@ document.addEventListener('submit',event=>{
   const actor=character(selected),state=persistentStateOf(actor),f=n=>form.elements.namedItem(n);
   const clock=data.campaignClock;
   if(clock){
-   const campaignId=campaignKey(clock),end=clock.minute,start=Math.max(0,end-1440);
-   const wakefulnessMinutes=new Set([start]);
-   for(const row of data.journal){
-    const use=row.calendarAlchemyImbibing;
-    if(row.calendarCampaignId===campaignId&&use?.targetId===actor.id&&use.elixirName==='Wakefulness'&&
-     row.campaignMinute>start&&row.campaignMinute<end)wakefulnessMinutes.add(row.campaignMinute);
+   const due=nextUnprotectedSleeplessMinute(data.journal,campaignKey(clock),actor.id,clock.minute);
+   if(due>clock.minute)throw Error('Wakefulness pokrývalo část posledních 24 hodin. Další zápis nejdříve '+displayCampaignMinute(due)+'. Běžný odpočinek je možný.');
+   if(state.sleepDeprivation?.status==='awake'){
+    const next=campaignCalendarAgenda(clock,[actor],data.journal).all.find(event=>event.kind==='sleep-deprivation');
+    if(next?.minute>clock.minute)throw Error('Další Endurance SR je splatný '+displayCampaignMinute(next.minute)+'.');
    }
-   // Check at the start and at each new dose. Physic can only reduce an existing dose.
-   if(end>start&&[...wakefulnessMinutes].some(minute=>
-    remainingAlchemyCondition(data.journal,campaignId,actor.id,minute).some(source=>source.name==='Wakefulness')
-   ))throw Error('Wakefulness pokrývalo část posledních 24 hodin. Záznam proveďte až po celém 24hodinovém období bez ochrany. Běžný odpočinek je možný.');
   }
+  const die=f('enduranceD10'),generated=calendarGeneratedDice.get(form)?.get(die);
+  const rollOrigin=die.dataset.hmkAutoDice===die.value||generated?.value===Number(die.value)?
+   'cryptographic-software-die':'GM-entered-physical-die';
   const prepared=prepareSleeplessDay({actor,state,episodeId:f('episodeId').value.trim(),
    hoursAwake:Number(f('hoursAwake').value),enduranceD10:Number(f('enduranceD10').value),
    round:Math.max(1,combatClock.round||1,state.lastRound||0),gmConfirmed:true});
@@ -21957,9 +21955,9 @@ document.addEventListener('submit',event=>{
     if(actor.hmk.arcane.pendingPsycheTraitChoice)throw Error('Existuje nevyřízený Psyche Trait');
     actor.hmk.arcane.pendingPsycheTraitChoice={sourceEventId:prepared.report.sourceEventId,levels:prepared.report.psycheAdded};}
    data.journal.push({id:uuid(),characterId:actor.id,title:'Sleep Deprivation · HMK 186',
-    body:`${prepared.report.hoursAwake} h beze spánku · END SR d10 ${prepared.report.enduranceD10} proti TN ${prepared.report.enduranceSR_TN} (${prepared.report.enduranceSRSuccess?'S':'F'}) · Weariness +${prepared.report.wearinessAdded}${prepared.report.psycheAdded?' · PSY +1, čeká volba Traitu':''}`,
+    body:`Období ${prepared.report.hoursAwake/24} · END SR d10 ${prepared.report.enduranceD10} proti TN ${prepared.report.enduranceSR_TN} (${prepared.report.enduranceSRSuccess?'S':'F'}) · Weariness +${prepared.report.wearinessAdded}${prepared.report.psycheAdded?' · PSY +1, čeká volba Traitu':''}`,
     createdAt:stamp(),combatProof:{actionKind:'hmk-sleep-deprivation-day',sourceEventId:prepared.report.sourceEventId,
-     report:prepared.report,physicalDice:[{faces:10,value:prepared.report.enduranceD10,source:'GM-entered-physical-die'}]}});
+     report:prepared.report,physicalDice:[{faces:10,value:prepared.report.enduranceD10,source:rollOrigin}]}});
   }))throw Error('Sleep Deprivation: atomický zápis selhal');
  }catch(e){if(out&&out.isConnected)out.textContent='Spánková deprivace nebyla zapsána: '+e.message;else alert(e.message);}
 },true);
@@ -21973,7 +21971,7 @@ document.addEventListener('submit',event=>{
   if(!Number.isSafeInteger(endMinute))throw Error('Čtyřhodinový odpočinek vyžaduje existující kalendář kampaně');
   const prepared=prepareSleeplessFourHourRest({actor,state,episodeId:f('episodeId').value,
    startMinute:Number(f('startMinute').value),endMinute,
-   round:Math.max(1,combatClock.round||1,state.lastRound||0),gmConfirmed:f('gmConfirmed').checked});
+   round:Math.max(1,combatClock.round||1,state.lastRound||0),gmConfirmed:true});
   if(!mutate(()=>{
    if(data.campaignClock?.minute!==endMinute)throw Error('Během potvrzení se změnil čas kampaně');
    const latest=persistentStateOf(actor);
