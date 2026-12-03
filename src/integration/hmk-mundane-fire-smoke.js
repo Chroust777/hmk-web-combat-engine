@@ -45,7 +45,7 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
  fireSize,impactD4,fullRound=false,grabAndHold=false,contactHand=false,
  handSide=null,zoneD10=null,locationD10=null,direction='front',
  areaAVMethod='weighted',areaEvadeNotAttempted=false,
- shockD100=null,compoundD10=null,fireshieldAV=0,originMinute=null,gmConfirmed=false}={}){
+ shockD100=null,compoundD10=null,fireshieldAV=0,originMinute=null,gmConfirmed=false,traumashield=null}={}){
  requireIt(gmConfirmed===true&&validSource(sourceId)&&Array.isArray(inventory),'Potvrďte GM, inventář a jednoznačný klíč události');
  requireIt(integer(fireshieldAV,0,6),'Neplatný Fireshield AV.');
  const s=roundState(actor,state,round),id='mundane-fire:'+sourceId.trim();
@@ -59,6 +59,11 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
  const strikeImpact=impactD4+impact.flatImpact;
  const type=mundaneFireTarget({fireSize,contactHand});
  let updated,site,armour,injury,locationShock,injuryShock,shock=null;
+ let shield=null;
+ const adjustShockIndex=traumashield?index=>{
+  shield=traumashield(index,id+':proof');
+  return shield?.after??index;
+ }:null;
  if(type.target==='Area'){
   requireIt(!contactHand&&isNone(zoneD10)&&isNone(locationD10)&&isNone(handSide),
     'Area Fire nemá umělou anatomickou lokaci ani Hand kontakt');
@@ -75,7 +80,7 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
     'Area Compound d10 je povinný výhradně při nové kompatibilní ráně');
   const shockEML=mastery(actor,'Shock')-combatFatigueTotals(s).total;
   const step=applyConfirmedAreaStrike({state:s,round,eventId:id,strikeImpact,areaAV:armour.areaAV,
-   aspect:'fire',shockML:shockEML,shockRoll:shockD100??null,compoundD10:compoundD10??null,gmConfirmed:true});
+   aspect:'fire',shockML:shockEML,shockRoll:shockD100??null,compoundD10:compoundD10??null,gmConfirmed:true,adjustShockIndex});
   updated=step.state;injury=updated.wounds.find(w=>w.originEventId===id)??null;
   locationShock=6;injuryShock=step.result.injury?.step3?.injuryShock??null;
   shock=step.result.injury?.shock?.state?stateOf[step.result.injury.shock.state]:null;
@@ -112,7 +117,7 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
   const sl=needsShock?successLevel(shockD100,shockEML):null;
   const seq=resolveInjurySequence({location:{id:loc.location,location:loc.location,
    locationShock:loc.locationShock,area:false},effectiveImpact:effective,aspect:'fire',
-   existingInjuries:olds,compoundD10,shockSL:sl,currentShockState:
+   existingInjuries:olds,compoundD10,shockSL:sl,adjustShockIndex,currentShockState:
     {NONE:'none',STN:'stunned',INC:'incapacitated',UNC:'unconscious',KIA:'killed'}[s.shock]});
   requireIt(seq.complete,'Fire Injury není dokončena: '+(seq.pending?.type||'neznámá návaznost'));
   const outcome=base.injury?'injury':base.glancing?'glancing':'none';
@@ -145,7 +150,7 @@ export function prepareMundaneFireStrike({actor,inventory,state,sourceId,round=1
   fullRound,grabAndHold,contactHand,site,armourValue:type.target==='Area'?armour.areaAV:armour.armourValue,
   fireMode:type.target,areaAVMethod:type.target==='Area'?armour.method:null,
   direction:type.target==='Location'?direction:null,shockD100,compoundD10,
-  resultShock:updated.shock,sourcePage:121};
+  resultShock:updated.shock,...(shield?{traumashield:shield}:{}),sourcePage:121};
  updated.events.push({id:id+':proof',type:'mundane-fire-proof',round,details:detail});
  updated.lastRound=round;validateCombatState(updated);
  return {state:updated,report:{...detail,woundId:injury?.id??null,injury:injury?

@@ -13,6 +13,8 @@ import {auralShockRecovery} from '../rules/mental-trauma.js';
 import {validateCombatState} from './persistent-combat-state.js';
 import {validateEncounterSequence} from './encounter-turn-sequence.js';
 import {persistVerifiedCombatSnapshot} from './verified-combat-storage.js';
+import {recordAlchemyNutritionAural} from './hmk-alchemy-remaining.js';
+import {campaignKey} from './hmk-calendar-multi-campaign.js';
 const cp=structuredClone,js=JSON.stringify;
 const check=(x,m)=>{if(!x)throw Error(m)};
 const whole=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -96,6 +98,9 @@ export function persistSpellAuralRecovery({document,characterId,eventId,gameDay,
   title:`HMK Aural Shock Recovery · den ${gameDay}`,body:`Will d100 (${diceOrigin}) ${d100}: ${resultName[sl]}; Aural ${details.before} → ${outcome.levels}, Aural Weakness -${delta*5}${outcome.psycheStressGained?'; PSY +1 a povinná volba traitu':''}.`,
   combatProof:{actionKind:'aural-shock-recovery',sourceEventId:eventId,
    ...cp(details),physicalDice:[{faces:100,value:d100,source:diceOrigin==='software'?'cryptographic-software-die':'GM-entered-physical-die'}]}});
+ const clock=next.campaignClock;
+ if(clock)recordAlchemyNutritionAural(next.journal,campaignKey(clock),clock.minute,[caster],
+  ()=>'nutrition-aural:'+eventId,()=>new Date().toISOString());
  const serialized=js(next);
  const verified=persistVerifiedCombatSnapshot({storage,key,baseline,serialized});
  return {...verified,document:verified.ok?next:null,serialized:verified.ok?serialized:null};

@@ -30,7 +30,7 @@ export function applyConfirmedWeaponWQ({inventory,targetInventoryId,strikeImpact
 /** Area assault needs one explicit target per result; no invented LD, Dodge or Shock d100.
  * Additional Area events involving an existing Area wound require full Compound Injury adjudication.
  */
-export function applyConfirmedAreaStrike({state,round,eventId,strikeImpact,areaAV,aspect='fire',dodgeML=null,dodgeRoll=null,shockML,shockRoll,compoundD10=null,gmConfirmed=false}={}){
+export function applyConfirmedAreaStrike({state,round,eventId,strikeImpact,areaAV,aspect='fire',dodgeML=null,dodgeRoll=null,shockML,shockRoll,compoundD10=null,gmConfirmed=false,adjustShockIndex}={}){
  const s=safeState(state,round,eventId,gmConfirmed);
  assert(valid(strikeImpact,0,999)&&valid(areaAV,0,999)&&['fire','frost'].includes(aspect),'Neplatný Fire/Frost Area Impact nebo Area AV');
  const needsShock=strikeImpact>areaAV;
@@ -42,7 +42,7 @@ export function applyConfirmedAreaStrike({state,round,eventId,strikeImpact,areaA
  const dodgeSL=dodgeRoll==null?null:successLevel(dodgeRoll,dodgeML);
  const shockSL=needsShock?successLevel(shockRoll,shockML):null;
  const previous={NONE:'none',STN:'stunned',INC:'incapacitated',UNC:'unconscious',KIA:'killed'}[s.shock];
- const r=resolveAreaHit({strikeImpact,areaAV,aspect,evadeDodgeSL:dodgeSL,currentShockState:previous,shockSL,existingInjuries:priorArea,compoundD10});
+ const r=resolveAreaHit({strikeImpact,areaAV,aspect,evadeDodgeSL:dodgeSL,currentShockState:previous,shockSL,existingInjuries:priorArea,compoundD10,adjustShockIndex});
  assert(r.injury?.complete,'Area Injury Sequence / Compound Injury vyžaduje další ověření: '+JSON.stringify(r.injury?.pending));
  if(!needsShock){
   if(dodgeSL!==null)s.posture.prone=true;

@@ -3,7 +3,7 @@
  * sleep is NOT evidence of complete 24h rest/inactivity. Plans never advance
  * the GM clock or record consumption. Legacy nutrition policies are unchanged.
  */
-import {aquaWaterNeed,sustenanceBalance} from './hmk-alchemy-remaining.js';
+import {aquaWaterNeed,sustenanceBalance,auralNutritionSuspension} from './hmk-alchemy-remaining.js';
 export const NUTRITION_PLAN='hmk-nutrition-day-conditions-v1';
 export const NUTRITION_CANCEL='hmk-nutrition-conditions-cancel-v1';
 const DAY=1440;
@@ -83,11 +83,13 @@ export function dailyNutritionNeeds({journal=[],campaignId,actorId,policyId,star
  const baseFood=settings?.completeRest?0.5:1;
  const normalWater=hot?2:settings?.inactive?0.5:1;
  const water=aquaWaterNeed(journal,campaignId,actorId,startMinute,endMinute,normalWater);
+ const suspension=auralNutritionSuspension(journal,campaignId,actorId,startMinute,endMinute);
+ const sustenancePaused=suspension.atStart||[...suspension.transitions.values()].includes(true);
  const alchemyFood=[];
  let foodNeed=baseFood,daysNeeded=settings?.completeRest||settings?.inactive?0.5:1;
  for(const row of journal){
   const use=row.calendarAlchemyImbibing;
-  if(daysNeeded<=0)break;
+  if(daysNeeded<=0||sustenancePaused)break;
   if(row.calendarCampaignId!==campaignId||row.campaignMinute>startMinute||use?.targetId!==actorId||use.elixirName!=='Sustenance')continue;
   const days=Math.min(daysNeeded,sustenanceBalance(journal,campaignId,row,startMinute));
   if(days<=0)continue;

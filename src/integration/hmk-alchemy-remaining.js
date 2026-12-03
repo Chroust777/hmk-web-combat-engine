@@ -132,7 +132,7 @@ export function validateRemainingAlchemy(journal){
 }
 export function assertRemainingAlchemyAppendOnly(before,after){
  const current=new Map(after.map(row=>[row.id,row]));
- for(const row of before)if(row.calendarAlchemyRemainingAction||row.calendarAlchemyRemainingIll||row.calendarAlchemyRemainingHealing)checkRemaining(same(row,current.get(row.id)),'historii účinků nelze přepsat.');
+ for(const row of before)if(row.calendarAlchemyRemainingAction||row.calendarAlchemyRemainingIll||row.calendarAlchemyRemainingHealing||row.calendarAlchemyNutritionAural)checkRemaining(same(row,current.get(row.id)),'historii účinků nelze přepsat.');
 }
 
 export function remainingAuralChange({state,arcane,levels,eventId,minute,useId,absorbed=0}){
@@ -154,11 +154,51 @@ export function resolveDreamwalkReturn(state,proof,eventId){
 
 /** Aqua replaces the water requirement for only the overlap of a verified
  * effect with the accounting interval. Actual carried water is separate. */
+function nutritionAuralRows(journal,campaignId,actorId){
+ return journal.filter(row=>row.calendarCampaignId===campaignId&&row.characterId===actorId&&
+  row.calendarAlchemyNutritionAural);
+}
+export function auralNutritionSuspension(journal,campaignId,actorId,start,end){
+ const rows=nutritionAuralRows(journal,campaignId,actorId);
+ const atStart=rows.findLast(row=>row.campaignMinute<=start)?.calendarAlchemyNutritionAural.paused??false;
+ const within=rows.filter(row=>row.campaignMinute>start&&row.campaignMinute<end);
+ const transitions=new Map(within.map(row=>[row.campaignMinute,row.calendarAlchemyNutritionAural.paused]));
+ return {atStart,transitions};
+}
+export function recordAlchemyNutritionAural(journal,campaignId,minute,actors,idFactory,stamp){
+ const recipients=new Set(journal.filter(row=>row.calendarCampaignId===campaignId&&row.campaignMinute<=minute&&
+  row.calendarAlchemyImbibing?.finalAS>0&&['Aqua','Sustenance'].includes(row.calendarAlchemyImbibing.elixirName))
+  .map(row=>row.calendarAlchemyImbibing.targetId));
+ for(const actor of actors){
+  if(!recipients.has(actor.id))continue;
+  const paused=actor.hmk?.arcane?.auralShockLevels>0;
+  const previous=nutritionAuralRows(journal,campaignId,actor.id).at(-1);
+  if(minute<(previous?.campaignMinute??0)||paused===(previous?.calendarAlchemyNutritionAural.paused??false))continue;
+  journal.push({id:idFactory(),calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,createdAt:stamp(),
+   title:'Alchymie · Aural Shock',body:(paused?'Pozastavení':'Obnovení')+' účinků pro denní výživu a vodu.',
+   calendarAlchemyNutritionAural:{paused,sourcePage:270}});
+ }
+}
+export function validateAlchemyNutritionAural(journal){
+ const states=new Map();
+ for(const row of journal){
+  const entry=row.calendarAlchemyNutritionAural;
+  if(!entry)continue;
+  const key=JSON.stringify([row.calendarCampaignId,row.characterId]);
+  const last=states.get(key);
+  checkRemaining(row.calendarCampaignId&&row.characterId&&whole(row.campaignMinute,0,1e9)&&
+   typeof entry.paused==='boolean'&&entry.sourcePage===270&&
+   row.campaignMinute>=(last?.minute??0)&&entry.paused!==(last?.paused??false),
+   'neplatné pořadí pozastavení účinku při Aural Shock.');
+  states.set(key,{minute:row.campaignMinute,paused:entry.paused});
+ }
+}
 export function aquaWaterNeed(journal,campaignId,actorId,start,end,normal){
  if(!journal.some(row=>row.calendarCampaignId===campaignId&&row.campaignMinute<end&&
   row.calendarAlchemyImbibing?.elixirName==='Aqua'&&row.calendarAlchemyImbibing.targetId===actorId))
   return {waterNeed:normal,aquaMinutes:0};
- const boundaries=new Set([start,end]);
+ const {atStart,transitions}=auralNutritionSuspension(journal,campaignId,actorId,start,end);
+ const boundaries=new Set([start,end,...transitions.keys()]);
  for(const row of journal){
   if(row.calendarCampaignId!==campaignId||row.campaignMinute<=start||row.campaignMinute>=end)continue;
   const use=row.calendarAlchemyImbibing,decay=row.calendarAlchemyDecay,cast=row.calendarAlchemyNeutralCast;
@@ -166,8 +206,11 @@ export function aquaWaterNeed(journal,campaignId,actorId,start,end,normal){
  }
  const times=[...boundaries].sort((a,b)=>a-b);
  let minutes=0;
- for(let i=0;i<times.length-1;i++)
-  if(remainingAlchemyCondition(journal,campaignId,actorId,times[i]).some(item=>item.name==='Aqua'&&!item.decayDue))minutes+=times[i+1]-times[i];
+ let paused=atStart;
+ for(let i=0;i<times.length-1;i++){
+  paused=transitions.get(times[i])??paused;
+  if(!paused&&remainingAlchemyCondition(journal,campaignId,actorId,times[i]).some(item=>item.name==='Aqua'&&!item.decayDue))minutes+=times[i+1]-times[i];
+ }
  return {waterNeed:normal*(1-.75*minutes/(end-start)),aquaMinutes:minutes};
 }
 
