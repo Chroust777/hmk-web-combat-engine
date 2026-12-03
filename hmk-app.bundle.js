@@ -104507,7 +104507,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.350";
+  var APP_VERSION = "94.351";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -135613,12 +135613,16 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const rows2 = sources.map((source4) => {
       const { name: name6, as, row, steps, decayDue } = source4;
       const last = steps.at(-1)?.calendarAlchemyRemainingAction;
-      const available2 = actor.hmk?.arcane?.auralShockLevels > 0 && name6 !== "Dreamwalk" ? [] : { Equipoise: ["fate"], Formfix: ["casting"], Ghostsight: steps.findLast((step) => ["astral", "physical"].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action === "astral" ? ["sensing", "physical"] : ["astral"], Might: [last?.action === "burst" ? "end-burst" : "burst"], Shout: ["shout"], Traumashield: ["shock"], Dreamwalk: ["reembody"] }[name6] ?? [];
+      const auralShock=actor.hmk?.arcane?.auralShockLevels>0;
+      const closingMight=name6==="Might"&&last?.action==="burst";
+      const available2 = closingMight ? ["end-burst"] : auralShock && name6 !== "Dreamwalk" ? [] : { Equipoise: ["fate"], Formfix: ["casting"], Ghostsight: steps.findLast((step) => ["astral", "physical"].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action === "astral" ? ["sensing", "physical"] : ["astral"], Might: ["burst"], Shout: ["shout"], Traumashield: ["shock"], Dreamwalk: ["reembody"] }[name6] ?? [];
       const state = {
         Aqua: "Pot\u0159eba vody b\u011Bhem \xFA\u010Dinku je \u010Dtvrtinov\xE1.",
         Dreamwalk: "T\u011Blo je v k\xF3matu. Astr\xE1ln\xED cesta trv\xE1 nejv\xFD\u0161e " + as + " kol.",
         Ghostsight: "Sou\u010Dasn\xFD pohled je " + (steps.findLast((step) => ["astral", "physical"].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action === "astral" ? "astr\xE1ln\xED." : "fyzick\xFD."),
-        Might: last?.action === "burst" ? "STR +4 po " + last.effect.rounds + " kol." : "P\u0159ipraveno k vyvol\xE1n\xED pos\xEDlen\xED.",
+        Might: auralShock ? "Posílení pozastaveno kvůli Aural Shock." +
+          (closingMight ? " Po uplynutí " + last.effect.rounds + " kol potvrďte jeho konec." : "") :
+          closingMight ? "STR +4 po " + last.effect.rounds + " kol." : "P\u0159ipraveno k vyvol\xE1n\xED pos\xEDlen\xED.",
         Passion: (row.calendarAlchemyRemainingUse?.trait ?? "Neur\u010Den\xFD trait") + " \xB7 Disorder",
         Soulbuffer: "Pohlt\xED a\u017E " + as + " \xFArovn\xED Aural Shock p\u0159i inhabitation t\u011Bla.",
         Sustenance: "Zb\xFDv\xE1 " + sustenanceBalance(data.journal, campaignId3, row, minute9) + " aktivn\xEDch dn\u016F v\xFD\u017Eivy. Klidov\xFD den spot\u0159ebuje polovinu.",
@@ -135700,7 +135704,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const members = calendarMemberIds(clock, data.characters), actor = members.find((person) => person.id === value2("actorId"));
       if (!actor || actor.hmk?.healthState?.shock === "KIA") throw Error("Aktivn\xED p\u0159\xEDjemce d\xE1vky chyb\xED.");
       const { alchemyRemainingAction: action } = form.dataset, campaignId3 = campaignKey4(clock), minute9 = clock.minute;
-      if (action !== "reembody" && (actor.hmk?.arcane?.auralShockLevels > 0 || ["INC", "UNC"].includes(actor.hmk?.healthState?.shock) || actor.hmk?.healthState?.alchemyDormancy?.length))
+      if (action !== "reembody" && action !== "end-burst" && (actor.hmk?.arcane?.auralShockLevels > 0 || ["INC", "UNC"].includes(actor.hmk?.healthState?.shock) || actor.hmk?.healthState?.alchemyDormancy?.length))
         throw Error("Postava te\u010F nem\u016F\u017Ee jednat ze sv\xE9ho t\u011Bla.");
       const input = {};
       if (value2("reference")) input.reference = String(value2("reference"));

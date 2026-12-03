@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.350';
+const APP_VERSION='94.351';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -26095,14 +26095,18 @@ function remainingAlchemyHTML(actor,clock){
  const rows=sources.map(source=>{
   const {name,as,row,steps,decayDue}=source;
   const last=steps.at(-1)?.calendarAlchemyRemainingAction;
-  const available=actor.hmk?.arcane?.auralShockLevels>0&&name!=='Dreamwalk'?[]:
+  const auralShock=actor.hmk?.arcane?.auralShockLevels>0;
+  const closingMight=name==='Might'&&last?.action==='burst';
+  const available=closingMight?['end-burst']:auralShock&&name!=='Dreamwalk'?[]:
    {Equipoise:['fate'],Formfix:['casting'],Ghostsight:steps.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action==='astral'?
-    ['sensing','physical']:['astral'],Might:[last?.action==='burst'?'end-burst':'burst'],Shout:['shout'],Traumashield:['shock'],Dreamwalk:['reembody']}[name]??[];
+    ['sensing','physical']:['astral'],Might:['burst'],Shout:['shout'],Traumashield:['shock'],Dreamwalk:['reembody']}[name]??[];
   const state={
    Aqua:'Potřeba vody během účinku je čtvrtinová.',
    Dreamwalk:'Tělo je v kómatu. Astrální cesta trvá nejvýše '+as+' kol.',
    Ghostsight:'Současný pohled je '+(steps.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction.action==='astral'?'astrální.':'fyzický.'),
-   Might:last?.action==='burst'?'STR +4 po '+last.effect.rounds+' kol.':'Připraveno k vyvolání posílení.',
+   Might:auralShock?'Posílení pozastaveno kvůli Aural Shock.'+
+    (closingMight?' Po uplynutí '+last.effect.rounds+' kol potvrďte jeho konec.':''):
+    closingMight?'STR +4 po '+last.effect.rounds+' kol.':'Připraveno k vyvolání posílení.',
    Passion:(row.calendarAlchemyRemainingUse?.trait??'Neurčený trait')+' · Disorder',
    Soulbuffer:'Pohltí až '+as+' úrovní Aural Shock při inhabitation těla.',
    Sustenance:'Zbývá '+sustenanceBalance(data.journal,campaignId,row,minute)+' aktivních dnů výživy. Klidový den spotřebuje polovinu.',
@@ -26153,7 +26157,8 @@ document.addEventListener('submit',event=>{
   const members=calendarMemberIds(clock,data.characters),actor=members.find(person=>person.id===value('actorId'));
   if(!actor||actor.hmk?.healthState?.shock==='KIA')throw Error('Aktivní příjemce dávky chybí.');
   const {alchemyRemainingAction:action}=form.dataset,campaignId=campaignKey(clock),minute=clock.minute;
-  if(action!=='reembody'&&(actor.hmk?.arcane?.auralShockLevels>0||
+  // Closing a burst records elapsed rounds and does not require the actor to act.
+  if(action!=='reembody'&&action!=='end-burst'&&(actor.hmk?.arcane?.auralShockLevels>0||
    ['INC','UNC'].includes(actor.hmk?.healthState?.shock)||actor.hmk?.healthState?.alchemyDormancy?.length))
    throw Error('Postava teď nemůže jednat ze svého těla.');
   const input={};
