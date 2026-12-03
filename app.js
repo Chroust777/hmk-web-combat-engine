@@ -202,7 +202,7 @@ import { BEASTS_P122, VEHICLES_TACK_P122, CONVEYANCE_RULES_P122 } from './src/ru
 import {survivalAccidentVictimPool93846} from './src/integration/hmk-survival-accident-pool-93846.js';
 import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} from './src/integration/hmk-fate-routine-93866.js';
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
-import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js';
+import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.374';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
 import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
 import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.372';
+const APP_VERSION='94.374';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -4070,7 +4070,7 @@ function timeEpisodePageHTML(clock,participants){
  </details>
  <details class="hc-episode-settings" data-episode-section="rolls"><summary>5 · Potřebné hody a případné události <span class="hc-episode-section-party" data-episode-section-party="rolls"></span></summary>
  <p class="hc-hint hc-episode-task-focus" data-episode-task-focus hidden role="status"></p>
- <label data-episode-survival-hazard>Survival Hazard (d10) · jen při kritickém neúspěchu Survival ${episodeRuleHelp('Survival Hazard','HMK 148: pokud původní Survival / Orienteering test skončil CF, družina musí vyřešit Survival Hazard bez ohledu na výsledné upravené SV. Hod d10: 1–3 Equipment (výstroj), 4–6 Accident (nehoda), 7–10 Complication (komplikace). Další hody na opravu, úraz či změnu výstroje se řeší podle vybraného následku ve stávajícím Skill Tests a Combat, nejsou automaticky považovány za vyřízené.')}<span class="hc-episode-die"><input name="survivalD10" type="number" min="1" max="10" placeholder="1–10"><button type="button" data-episode-die="survivalD10">⚄ d10</button></span></label>
+ <label data-episode-survival-hazard>Survival Hazard (d10) · jen při kritickém neúspěchu Survival ${episodeRuleHelp('Survival Hazard','HMK 148: pokud původní Survival / Orienteering test skončil CF, družina musí vyřešit Survival Hazard bez ohledu na výsledné upravené SV. Hod d10: 1–3 Equipment (výstroj), 4–6 Accident (nehoda), 7–10 Complication (komplikace). Cestování nabídne povinný krok podle výsledku. Opravářský hod otevře ve Skill Tests; zdravotní následky pokračují v Kalendáři a ve Zdraví & Expozici nebo ve Stáji.')}<span class="hc-episode-die"><input name="survivalD10" type="number" min="1" max="10" placeholder="1–10"><button type="button" data-episode-die="survivalD10">⚄ d10</button></span></label>
  <div data-episode-travel-rolls><details class="hc-episode-suboptions hc-episode-roll-group" open><summary>Pohyb a orientace</summary>
  <p class="hc-hint" data-episode-dice-guidance role="status">Kostky zatím neházejte. Aplikace nejprve vyžádá Orienteering a stanoví, zda potřebujete Progress nebo Direction Hazard. Povinné kostky pak výslovně zobrazí.</p><div class="hmk-trek-grid"><details class="hc-episode-reference" data-episode-optional-gm><summary>GM výjimka · mimořádný Move (HMK 146)</summary><label>Další Slow Modes<input name="extraSlow" type="number" min="0" max="20" value="0" title="Zadejte výhradně výslovné rozhodnutí GM. Automatické Slow nezadávejte."></label><p class="hc-hint">Další Slow přidávejte pouze po výslovném pravidlovém rozhodnutí GM; běžné Slow se počítají automaticky.</p></details>
  <p class="hc-hint hc-episode-roll-pending" role="status" aria-live="polite" data-episode-roll-pending></p>
@@ -11587,7 +11587,7 @@ function sheetSupplementTabs(c,inv,editing,auditPanel,logs){
  if(activeSheetSection==='animals'){activeSheetSection='overview';}
  if(activeSheetSection==='stable')return characterStableView(c);
 
- if(activeSheetSection==='hazards')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdraví & Expozice</h3><p>Počasí, nemoci, zdravotní následky a navazující povinnosti · ${esc(c.name)} · HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c,data.campaignClock)}${characterHealthHistory950(c,logs)}${gmWoundManagementPanel(c,{inlineBlood:true})}</div>${concurrentMedicalProceduresHTML({actorId:c.id})}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskEnvironmentalWoundCarePanel(c)}</div></section>`,`journal-book--chapter journal-book--hazards`);
+ if(activeSheetSection==='hazards')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdraví & Expozice</h3><p>Počasí, nemoci, zdravotní následky a navazující povinnosti · ${esc(c.name)} · HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c,data.campaignClock)}${characterHealthHistory950(c,logs)}${gmWoundManagementPanel(c,{inlineBlood:true})}</div>${concurrentMedicalProceduresHTML({actorId:c.id})}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hmkTemporalRecoveryPanel([c],{travelOnly:true})}${hskEnvironmentalWoundCarePanel(c)}</div></section>`,`journal-book--chapter journal-book--hazards`);
  if(activeSheetSection==='provisions')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Provisions · jídlo a pití</h3><p>${esc(c.name)} · přehled doložených zásob</p></header><div class="columns journal-tech-columns">${characterProvisionActionsHTML(c)}</div></section>`,`journal-book--chapter journal-book--provisions`);
  if(activeSheetSection==='inventory')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Arsenal & Gear</h3><p>Inventář, výbava, zatížení a speciální efekty.</p></header><div class="columns journal-tech-columns"><section class="panel wide panel--chapter"><h3>Inventář postavy</h3>${equippedHandsPanel(inv,c)}${characterInventoryOverview(c,inv)}${physicalWaterPanel(c)}</section>${foragingEvidenceInCharacterInventory(c.id)}${combatantLoadPanel(c)}${armourLoadoutPanel(inv,c)}<section class="panel wide hmk-inventory-add-panel" data-hmk-gm-only>${journalAddInventoryForm()}</section>${liveSpecialEffectsPanel(c)}${(()=>{const p=covenantClergyPath(c);return p.available?`<section class="panel wide"><h3>Kněžská dráha Covenant · HMK p.343</h3><p>${esc(p.role)} · ${esc(p.religion)} · Ritual ML ${esc(p.ml)} · Circle ${esc(p.circle)}</p><p class="muted">Status plyne z Ritual ML, nejde o smyšlené povolání Priest v tabulce Émhlè.</p></section>`:''})()}</div></section>`,`journal-book--chapter`);
  if(activeSheetSection==='status')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Combat & Conditions</h3><p>Aktuální stav, povinné procedury, zranění a návazné herní sekvence.</p></header><div class="columns journal-tech-columns">${hskPendingSkillPhysicalConsequences(c.id,{includeWeather:false})}${hskHazardSummary(c.id)}${sheetCombatActionHTML(c,data.characters)}${sheetMandatoryBridge(c)}${hmkSheet(c)}${readinessPanel(c)}<section class="panel wide"><h3>Skill Tests</h3><p class="muted">Success, Opposed, Value, Secondary a Assistance mají vlastní přehlednou obrazovku.</p><button type="button" data-nav="skills">⚄ Otevřít Skill Tests</button></section></div></section>`,`journal-book--chapter`);
@@ -15685,18 +15685,36 @@ function offerGuidedMissilePreparation(seq,states,actorId){
  * The calendar supplies authoritative game time; dice may be cryptographically
  * generated by the application or entered manually, with distinct provenance.
  */
-function hmkTemporalRecoveryPanel(chars){
+function travelPsycheSource(actorId,sourceId){
+ return data.journal.some(row=>row.characterId===actorId&&
+  row.skillTestProof?.type==='weather-injury-morale'&&row.skillTestProof.originEventId===sourceId);
+}
+function travelPsycheTrait(actor,trait){
+ return (actor.hmk?.arcane?.psycheTraumas||[]).some(entry=>entry.trait===trait&&entry.recovered!==true&&
+  entry.sourceEventIds?.some(sourceId=>travelPsycheSource(actor.id,sourceId)));
+}
+function openTravelPsycheTerm(actor,kind,sourceId,elapsed){
+ if(!actor)return false;
+ const matches=kind==='psyche-choice'?
+  travelPsycheSource(actor.id,actor.hmk?.arcane?.pendingPsycheTraitChoice?.sourceEventId):
+  ['psyche-manifestation','psyche-interval','psyche-recovery'].includes(kind)&&
+  travelPsycheTrait(actor,decodeURIComponent(String(sourceId||'').split(':')[0]));
+ if(!matches)return false;
+ openHealthPatient952(actor);
+ return focusCalendarRuleAction(actor,kind,sourceId,elapsed);
+}
+function hmkTemporalRecoveryPanel(chars,{travelOnly=false}={}){
  if(!data.campaignClock||!chars.length)return '';
  const due=campaignCalendarAgenda(data.campaignClock,data.characters,data.journal,data.inventory).due;
  const ids=new Set(chars.map(c=>c.id));
  const pending=[];
- for(const actor of chars){
+ if(!travelOnly)for(const actor of chars){
   const possession=mediumPossessionCalendarHTML(actor,data.journal,data.campaignClock.minute,campaignKey(data.campaignClock));
   if(possession)pending.push(possession);
  }
  for(const actor of chars){
   const source=calendarPsycheChoiceSource(actor);
-  if(!source)continue;
+  if(!source||(travelOnly&&!travelPsycheSource(actor.id,source.sourceEventId)))continue;
   pending.push(`<form data-hmk-calendar-psyche-choice class="hc-recovery-form" data-hmk-gm-only>
    <h4>${esc(actor.name)} · ${esc(source.label)} · Psyche Trait (HMK 188–190)</h4>
    <input type="hidden" name="characterId" value="${esc(actor.id)}">
@@ -15705,13 +15723,13 @@ function hmkTemporalRecoveryPanel(chars){
    <option value="">Vyberte…</option>${SPELL_PSYCHE_TRAITS.map(trait=>`<option>${esc(trait)}</option>`).join('')}</select></label>
    <button type="submit">Potvrdit Psyche Trait</button><output role="status" aria-live="polite"></output></form>`);
  }
- for(const entry of pendingSpellPsycheManifestations(data))if(ids.has(entry.characterId)&&due.some(x=>x.kind==='psyche-manifestation'&&x.characterId===entry.characterId&&x.trait===entry.trait)){
+ for(const entry of pendingSpellPsycheManifestations(data))if(ids.has(entry.characterId)&&(!travelOnly||travelPsycheTrait(character(entry.characterId),entry.trait))&&due.some(x=>x.kind==='psyche-manifestation'&&x.characterId===entry.characterId&&x.trait===entry.trait)){
   pending.push(`<form data-hmk-calendar-psyche-manifestation class="hc-recovery-form"><h4>${esc(entry.name)} · Psyche ${esc(entry.trait)} · HMK 188</h4><input type="hidden" name="characterId" value="${esc(entry.characterId)}"><input type="hidden" name="trait" value="${esc(entry.trait)}"><p>Uplynulo přibližně deset minut od doloženého traumatu. Nástup projevu nemá hod kostkou; přímá změna se uloží do původního Psyche State.</p><button type="submit">Zapsat nástup Psyche Traitu</button><output role="status" aria-live="polite"></output></form>`);
  }
- for(const entry of availableSpellAuralRecoveries(data))if(ids.has(entry.characterId)&&due.some(x=>x.kind==='aural-recovery'&&x.characterId===entry.characterId)){
+ if(!travelOnly)for(const entry of availableSpellAuralRecoveries(data))if(ids.has(entry.characterId)&&due.some(x=>x.kind==='aural-recovery'&&x.characterId===entry.characterId)){
   pending.push(`<form data-hmk-calendar-aural-recovery class="hc-recovery-form"><h4>${esc(entry.name)} · Aural Shock Recovery (HMK 190)</h4><input type="hidden" name="characterId" value="${esc(entry.characterId)}"><p>Will EML ${esc(entry.willEML)} · Aural ${esc(entry.levels)} · den kampaně ${Math.floor(data.campaignClock.minute/DAY_MINUTES)+1}.</p>${calendarDiceControls(100)}<button type="submit">Provést a uložit Aural Recovery</button><output role="status" aria-live="polite"></output></form>`);
  }
- for(const item of availableSpellPsycheRecoveries(data))if(ids.has(item.characterId)){
+ for(const item of availableSpellPsycheRecoveries(data))if(ids.has(item.characterId)&&(!travelOnly||travelPsycheTrait(character(item.characterId),item.trait))){
   const kind=item.schedulePending?'psyche-interval':'psyche-recovery';
   if(!due.some(x=>x.kind===kind&&x.characterId===item.characterId&&decodeURIComponent(x.sourceId.split(':')[0])===item.trait))continue;
   pending.push(`<form ${item.schedulePending?'data-hmk-calendar-psyche-schedule':'data-hmk-calendar-psyche-roll'} class="hc-recovery-form"><h4>${esc(item.name)} · Psyche Recovery · ${esc(item.trait)} (HMK 189)</h4><input type="hidden" name="characterId" value="${esc(item.characterId)}"><input type="hidden" name="trait" value="${esc(item.trait)}"><p>${item.schedulePending?'Naplánovat doložený d6-denní interval':'Nastal den Will d100 · EML '+esc(item.willEML)+' · termín '+item.plan.dueGameDay+'.'}</p>${calendarDiceControls(item.schedulePending?6:100)}<button type="submit">${item.schedulePending?'Zapsat interval d6':'Provést a uložit Psyche Recovery'}</button><output role="status" aria-live="polite"></output></form>`);
@@ -21152,12 +21170,14 @@ document.addEventListener('submit',event=>{
    result=applyConfirmedInjuryMorale({state,round,eventId,woundId,initiativeML:init,roll,aberrance:abe,timelineId:null,gmConfirmed:true});sourceWound=woundId;
   }
   const kind=form.matches('[data-weather-injury-mishap]')?'injury-mishap':'injury-morale';
+  const priorMorale=kind==='injury-morale'?{characters:[{id:actor.id,hmk:{healthState:state}}]}:null;
   if(!mutate(()=>{
    if(data.campaignClock.minute!==clock.minute)throw Error('Kalendář se mezitím změnil');
    synchronizeCombatInjuries(actor,result.state);
    data.journal.push({id:uuid(),characterId:actor.id,calendarCampaignId:campaignKey(clock),campaignMinute:clock.minute,
     title:'Cestovní Injury · '+kind+' · HMK 162,170',body:'Původní cestovní rána '+sourceWound+' · samostatný zdravotní následek; bez posunu herního času.',createdAt:stamp(),
     skillTestProof:{type:'weather-'+kind,actorId:actor.id,woundId:sourceWound,originEventId:eventId,gmConfirmed:true}});
+   if(priorMorale)journalNewMoralePsycheSources(priorMorale,data);
   }))throw Error('Weather Injury nebyl zapsán');
   hskWeatherHealthLastReceipt=null;
   if(kind==='injury-morale')openWoundMedicalStep(actor,sourceWound);
@@ -23334,9 +23354,11 @@ function calendarPsycheChoiceSource(actor){
  if(!choice)return null;
  const source=data.journal.find(row=>row.characterId===actor.id&&row.combatProof?.sourceEventId===choice.sourceEventId&&
   (row.combatProof.actionKind==='medium-possession-stress'||
+   (row.combatProof.actionKind==='injury-morale'&&row.combatProof.transition?.details?.result?.psycheStress===choice.levels)||
    (row.combatProof.actionKind==='aural-shock-recovery'&&row.combatProof.psycheStressGained===choice.levels)));
  if(!source)return null;
- return {...choice,label:source.combatProof.actionKind==='medium-possession-stress'?'Medium':'Aural Shock Recovery'};
+ const kind=source.combatProof.actionKind;
+ return {...choice,label:kind==='injury-morale'?'Injury Morale':kind==='medium-possession-stress'?'Medium':'Aural Shock Recovery'};
 }
 
 document.addEventListener('submit',event=>{
@@ -28354,7 +28376,8 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
     form.closest('.hc-calendar-linked-row')?.querySelector('[data-medical-next-kind="bleeding"]')||
     form.querySelector('button[type="submit"]:not(:disabled)')):
    kind==='psyche-choice'?form.elements.namedItem('trait'):
-   ['aural-recovery','possession-interval','possession-recovery'].includes(kind)?form.elements.namedItem('die'):
+   kind==='psyche-manifestation'?form.querySelector('button[type="submit"]'):
+   ['aural-recovery','psyche-interval','psyche-recovery','possession-interval','possession-recovery'].includes(kind)?form.elements.namedItem('die'):
    ['writing-quality','writing-retry'].includes(kind)?form.elements.namedItem('rollA'):
    kind==='shipwright-project'?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="timePct"]')||form.querySelector('button[type="submit"]')):
    ['faeriecraft-project','engineering-project'].includes(kind)?(form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name=rollA]:not([disabled])')||form.querySelector('button[type=submit]')):
@@ -28369,7 +28392,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
    form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
   // Calendar/Travel rule links must land on the REAL original input and
   // visibly mark it, not merely open a whole module without a target.
-  if(['skill-fall','swimming-aftermath','asphyxia','poison','disease','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-course','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','psyche-choice','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-quality','writing-retry','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
+  if(['skill-fall','swimming-aftermath','asphyxia','poison','disease','treatment','frost-amputation','healing','infection','grim','blood-loss','coma','extended-shock','weather-onset','weather-course','weather-skin','injury-morale','injury-mishap','weather-shock','bleeding','aural-recovery','psyche-choice','psyche-manifestation','psyche-interval','psyche-recovery','possession-interval','possession-recovery','skill-critical','skill-injury','brew-mature','script-reading','script-copy','writing-quality','writing-retry','writing-completion'].includes(kind)&&rollInput&&!rollInput.disabled){
    for(const old of document.querySelectorAll('.hmk-medical-required-target'))old.classList.remove('hmk-medical-required-target');
    if(!rollInput.matches('[data-hmk-chain-value-93918]')&&
      !(weatherOnsetTarget===rollInput&&rollInput.closest('label')?.classList.contains('hmk-simple-current-93915')))
@@ -28850,6 +28873,7 @@ document.addEventListener('click',e=>{
   const kind=t.dataset.calKind,source=t.dataset.calSource||'';
   const event=linkedMedicalAgendaEvent(target,kind,source)||{kind,sourceId:source,elapsedMinutes:t.dataset.calElapsed};
   if(openNoncombatHealthTerm(target,event))return;
+  if(openTravelPsycheTerm(target,kind,source,t.dataset.calElapsed))return;
   selected=target.id;const destination=t.dataset.calDestination||'notes';
   const skillFallInFollowups=kind==='skill-fall'&&data.journal.some(row=>row.id===source&&
    (row.skillTestProof?.activity==='jumping-sv'||row.skillTestProof?.activity==='acro-balance'&&row.skillTestProof.skill==='Agility'));
@@ -37661,7 +37685,7 @@ function episodeEndTasks(result){
   }
   if(h.requiresGMCompletion)add('Hazard · '+h.hazard,
    h.hazard==='accident'?(h.automationError||'Doložit skutečné kostky; případné následné zranění vyhodnotit odděleně v Zdraví & Expozice.'):
-   h.hazard==='equipment'?'Vybrat předmět a doložit skutečnou opravu v Inventory.':
+   h.hazard==='equipment'?'Vyberte poškozený předmět a potvrďte postup. Pro pokus o opravu vyberte opraváře a otevřete jeho Skill Test.':
    'Vyhodnotit nutný Skill Test či skutečnou změnu trasy.',
    h.hazard==='accident'?'hazardAgilityD100':h.hazard==='equipment'?'hazardItemId':
    h.hazard==='complication'?'hazardComplicationSkill':h.hazard==='misdirection'?'hazardDirectionProofId':'hazardDirectionD10');
@@ -40838,6 +40862,7 @@ document.addEventListener('click',e=>{
  const actor=character(actorId);
  const event=linkedMedicalAgendaEvent(actor,type,sourceId)||{kind:type,sourceId,elapsedMinutes:elapsed};
  if(openNoncombatHealthTerm(actor,event))return;
+ if(openTravelPsycheTerm(actor,type,sourceId,elapsed))return;
  const destination=calendarEventDestination(event);
  if(destination==='healing'||destination==='combat'){
   if(!combatInitiativeSequence)encounterSelection.add(actorId);

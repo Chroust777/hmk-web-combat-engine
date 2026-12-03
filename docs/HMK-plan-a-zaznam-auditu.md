@@ -402,3 +402,10 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - V rozehrané kampani dokončen jeden pěší interval a kontrola Kalendáře, čichový hod, obor a inventář, zranění ohněm, poznámka, hráčský a GM režim a obnova. Samostatně prošly Cookery → Charm a založení první postavy v čistém prohlížeči.
 - Doplňující kombinace Crucial Dissolution, Soulbuffer a Traumashield má živý výsledek. Zapsán Shock za stávající posloupnosti a pohlcení Aural Shock po zápisu. Tím je doložen otevřený případ z bodů 1 a 2.
 - Podrobnosti v `docs/HMK_INTEGRATED_AUDIT_PATCH_v94.372.md`. Zbývá bod 5 na cílovém nasazení.
+
+
+## Doplňující živý audit cestování · čtyři postavy a dvě zvířata · v94.374
+
+- Základ v94.372, GM zůstává v dosavadní konfiguraci. V nasazené testovací kampani byly připraveny čtyři vybavené postavy, vůl s vozem a kůň se sedlem. Živě prošly dva po sobě jdoucí pěší intervaly až k následku nehody a zahájení léčby. V provozu v94.372 se potvrdila chybná identifikace katalogové výstroje pro opravu a blokace Injury Morale CF při zápisu Psyche.
+- Opravy ověřeny v lokálním prohlížeči od skutečných hodů přes výsledek až po obnovu. Textilecraft ověřen při CS i CF, Injury Morale od CF přes volbu a nástup rysu Nervous až po plánování d6, denní Will d100, zotavení a obnovu. Foraging samostatně prošel od Survival CF přes Climbing CF k potvrzení minuty 20 a uzavření okna.
+- Nový průchod zůstává otevřený. Automatické schvalování kvůli limitu zastavilo opakovanou kontrolu Cloud a zálohy. Zbývá opakování opravených cest na nasazeném webu a zbývající matice čtyř postav a dvou zvířat podle `docs/HMK_TRAVEL_CF_AUDIT_PATCH_v94.374.md`. Tento zápis neuzavírá bod 5 ani nový cestovní audit.

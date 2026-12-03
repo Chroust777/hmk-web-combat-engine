@@ -1,3 +1,5 @@
+import {armourFilterMaterialCode93799} from './hmk-library-armour-filters-93799.js';
+
 /** Equipment Hazard skill resolution, HMK v1.2 p.148.
  * The printed hazard gives Hideworking (straps/harness/waterskin),
  * Metalcraft (horseshoe), Textilecraft (rope), Woodworking (wheel/axle).
@@ -24,7 +26,10 @@ export function equipmentHazardSkill93843(item){
  const raw=String(p.craftSkill??'').trim();
  const fromCatalog=skillCodes[raw]||(skills.has(raw)?raw:null);
  if(fromCatalog)return {skill:fromCatalog,source:'catalog',reason:'Převzato z doložené katalogové dovednosti výroby předmětu; použití na opravu je pravidlově odvozené.'};
- const material=String(p.material||'').toLowerCase();
+ const armourMaterial=category==='armor'?armourFilterMaterialCode93799(p.material):'';
+ if(['K','S','M','P'].includes(armourMaterial))
+  return {skill:null,source:'special',reason:'Materiál zbroje je doložený. HMK str. 89 uvádí Weaponcraft pro výrobu této zbroje; postup polní opravy tohoto dílu zde není doložen. Zvolte ponechání, odložení nebo jiný předmět.'};
+ const material=armourMaterial==='L'?'leather':['C','D','Q','G'].includes(armourMaterial)?'textile':String(p.material||'').toLowerCase();
  const nameMaterial=/^(cloth|padded|quilted|gambeson|linen|wool|silk|textile)\b/i.test(name)?'textile':
   /^(leather|fur|hide|rawhide)\b/i.test(name)?'leather':null;
  const mat=material||nameMaterial;
