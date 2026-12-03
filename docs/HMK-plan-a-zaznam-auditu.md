@@ -306,3 +306,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - V navazující otevřené epizodě po vypití Wakefulness zůstával původní termín Endurance. Kalendář a ruční formulář nyní sdílejí výpočet nejbližšího úplného 24hodinového období bez ochrany. Přirozený konec i zásah Physic se promítnou do termínu. Nový termín po potvrzení hodu se počítá od jeho doložené minuty.
 - Průchod v izolované kampani ověřil čtyřhodinový odpočinek při Wakefulness, snížení únavy z 10 na 5 a odmítnutí druhého zápisu ve stejný den. Z nového termínu šlo otevřít správné d10 a pokračovat v původní epizodě. Zápis a následující termín vydržely po obnovení.
 - Podrobnosti a hranice průchodu v `docs/HMK_WAKEFULNESS_CALENDAR_PATCH_v94.359.md`.
+
+## Alchymie · Wakefulness na hranici cestovního intervalu · ověření v94.359
+
+- **Uzavřeno v rozsahu cestovního předání.** Dva živé průchody v lokálním Chromiu a izolované kampani, po ukončení účinku přes Physic i po přirozeném vypršení. Z požadovaných 30 minut Cestování omezilo interval na 10 minut do skutečného termínu. Čas a zdravotní stav se nezměnily při založení ani při přípravě výsledku skupiny.
+- Po skutečném potvrzení cestovních hodů se kalendář zastavil přesně v minutě kontroly. Založení dalšího intervalu bylo blokované do původního Endurance SR ve Zdraví a Expozici. Tlačítko otevřelo správnou postavu a zaměřilo d10. Úspěch zapsal +10 Weariness, neúspěch +15. Samotný zdravotní hod neposunul čas.
+- Po obnovení stránky prošel navazující 20minutový úsek. V deníku zůstaly dva navazující cestovní doklady a jediný nový Endurance SR. Bez změny aplikace. Podrobnosti v `docs/HMK_AUDIT_WAKEFULNESS_CESTOVANI_v94.359.md`.
