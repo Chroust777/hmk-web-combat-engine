@@ -383,3 +383,10 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Živě ověřen první Acid Burn a pokračování s růstem stejného zranění. Úspěch ochrany snížil Shock o stupeň a AS z 5 na 4. Při neúspěchu zůstala AS 4. Neúspěšný kontakt bez nového Shock ochranu nespustil. Potvrzeny společné doklady a obnova kampaně.
 - Ostatní zdroje a hranice rozsahu jsou doloženy v `docs/HMK_TRAUMASHIELD_AUDIT_PATCH_v94.369.md`. Převzaty doklady z v94.346–348 a v94.363. Případ pozastavení Traumashieldu v souběhu se Soulbufferem patří do kontroly kombinací elixírů.
 - Zbývají body 2–5. Další je uzavření Alchymie.
+
+## Bod 2 · Uzávěrka Alchymie · v94.370
+
+- Nápověda u všech 35 kanonických elixírů odpovídá dostupnému použití. Opravena zastaralá hláška u dvanácti dávek. Matice uvádí aktuální pokrytí i hranice Formfix a Might.
+- Živě ověřen konec obou účinků přes Physic na obou stranách denní uzávěrky, zbytek AS 1 po částečném Physic a Profusion CF s pozastavením obou účinků. Doklady i starší uzávěrky zůstaly stejné po obnově.
+- Samostatný průchod souběhu Crucial Dissolution, Soulbuffer a Traumashield zůstává nedoložen. Před úplným uzavřením auditu je třeba jej zohlednit v integrovaném ověření, pokud stávající postup umožní takovou kombinaci.
+- Pokrytí a výsledky jsou v `docs/HMK_ALCHEMY_CLOSURE_PATCH_v94.370.md`. Další bod je tvorba postav.
