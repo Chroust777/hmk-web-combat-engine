@@ -458,3 +458,10 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Na v94.379 odkaz „Zobrazit stav (čeká)“ u žízně otevřel Combat & Conditions. Ve v94.380 čekající i splatná žízeň a hladovění otevírají konkrétní osobní kontrolu v Kalendáři → Zásoby a výživa. Před termínem je hod i zápis neaktivní, v termínu odkaz zaměří původní d100.
 - Obecné zobrazení čekající události už neotevírá Combat & Conditions. Zdravotní a inventářové odkazy vedou do příslušných kapitol. U ostatních čekajících zůstane informace o termínu v Kalendáři. Starý cíl `status` otevře Zdraví & Expozici.
 - Nápověda u omráčení z podvýživy odkazuje na Zdraví & Expozici. Živě ověřeny oba čekající panely, splatný hod žízně HR4 → HR3, uchování záznamu po obnově a pokračování k druhému Coma Course. Oprava ověřena v izolované kopii. Podrobnosti viz `docs/HMK_CALENDAR_HEALTH_LINKS_PATCH_v94.380.md`.
+
+## Ruční posun času a cíle povinných kontrol · v94.381
+
+- Na v94.380 byl v prohlížeči reprodukován chybný automatický přechod do Combat & Conditions, pokud ruční posun času zastavil Fishing CF. Stejná výchozí větev obsluhovala i fyzické následky dalších testů.
+- Původní povinný Fishing CF nyní otevře konkrétní formulář ve Skill Tests → Návazné postupy. Pád otevře Zdraví & Expozici. Splatný hlad či žízeň má společnou navigaci z Kalendáře, plánovače cestování a blokace posunu času do Zásob a výživy. Každý postup používá stávající formulář a doložený zdroj.
+- V izolované kampani prošla blokace posunu u pádu, Fishing CF a splatné žízně. Pokaždé se zpřístupnil správný formulář se zaměřeným vstupem a uložený čas i data zůstaly při navigaci totožné. Po potvrzení žízně prošel další Coma Course ve své původní minutě a oba výsledky přežily obnovu stránky.
+- Revize zdrojového kódu a produkčního balíku v94.381 nenašla další automatické přepnutí do kapitoly Combat & Conditions. Ručně dostupná kapitola obsahuje ovládání a návazné kroky původního bojového postupu. Přepracování Combatu zůstává samostatný úkol.

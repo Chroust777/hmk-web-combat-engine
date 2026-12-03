@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.380';
+const APP_VERSION='94.381';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -27580,6 +27580,19 @@ function openNextNoncombatHealthTerm(actor,{dueOnly=false}={}){
  if(dueOnly)return false;
  openHealthPatient952(actor);
 }
+function openCalendarNutritionTerm(actorId,sourceId){
+ calendarLanding=false;activeCalendarSection='provisions';provisionScope='person';
+ provisionGuideActorId=actorId;view='calendar';render();
+ const form=[...document.querySelectorAll('form[data-malnutrition-course]')].find(f=>
+  f.elements.namedItem('actorId')?.value===actorId&&
+  (!sourceId||f.elements.namedItem('episodeId')?.value===sourceId));
+ if(!form){notice='Malnutrition: původní zdravotní epizoda nebyla nalezena; zkontrolujte přepnutí kampaně.';return;}
+ for(let n=form.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+ form.scrollIntoView({block:'center',behavior:'auto'});
+ const roll=form.elements.namedItem('roll');
+ if(roll&&!roll.disabled)roll.focus({preventScroll:true});
+}
+
 function explainAndOpenBlockedCalendarTerm(err,targetMinute,{stopAtMedicalFollowup=false,medicalOnly=false}={}){
  const message=String(err?.message||err);
  if(!/povinný termín|časový závazek|přeskočit nevyřízenou/.test(message))return false;
@@ -27626,13 +27639,10 @@ function explainAndOpenBlockedCalendarTerm(err,targetMinute,{stopAtMedicalFollow
  }
  if(actor&&due.sourceId&&due.kind){
   selected=actor.id;
-  if(['skill-critical','skill-fall','skill-injury','weather-onset','weather-course','weather-skin','weather-shock'].includes(due.kind)||(['treatment','healing','infection','grim'].includes(due.kind)&&hskIsEnvironmentalWound(actor,due.sourceId))||
-    (['coma','extended-shock'].includes(due.kind)&&hskWeatherTraumaCourseKind(actor,due.kind))){
-   episodeActiveSkillRequestId=null;
-   if(due.kind==='skill-critical'){view='skills';activeSkillTab='followups';}
-   else{view='sheet';activeSheetSection=(['weather-onset','weather-course','weather-skin','weather-shock'].includes(due.kind)||(['treatment','healing','infection','grim'].includes(due.kind)&&hskIsEnvironmentalWound(actor,due.sourceId))||
-    (['coma','extended-shock'].includes(due.kind)&&hskWeatherTraumaCourseKind(actor,due.kind)))?'hazards':'status';}
-   render();
+  if(due.kind==='malnutrition-course'){openCalendarNutritionTerm(actor.id,due.sourceId);return true;}
+  if(noncombatHealthDestination(due,persistentStateOf(actor)))return openNoncombatHealthTerm(actor,due);
+  if(['skill-critical','skill-injury','swimming-aftermath'].includes(due.kind)){
+   episodeActiveSkillRequestId=null;view='skills';activeSkillTab='followups';render();
   }
   focusCalendarRuleAction(actor,due.kind,due.sourceId,due.elapsedMinutes);return true;
  }
@@ -28869,19 +28879,7 @@ document.addEventListener('click',e=>{
   return;
  }
  if(t.dataset.calLink&&t.dataset.calKind==='malnutrition-course'){
-  // Nutrition's original executor moved into the Provisions calendar tab.
-  // Opening the overview would otherwise appear to have lost the roll form.
-  calendarLanding=false;activeCalendarSection='provisions';provisionScope='person';
-  provisionGuideActorId=t.dataset.calLink;view='calendar';render();
-  const matches=[...document.querySelectorAll('[data-malnutrition-course]')];
-  const form=matches.find(f=>f.elements.namedItem('actorId')?.value===t.dataset.calLink&&
-    f.elements.namedItem('episodeId')?.value===t.dataset.calSource);
-  if(form){for(let n=form.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
-   form.scrollIntoView({block:'center',behavior:'auto'});
-   const roll=form.elements.namedItem('roll');
-   if(roll&&!roll.disabled)roll.focus({preventScroll:true});}
-  else notice='Malnutrition: původní zdravotní epizoda nebyla nalezena; zkontrolujte přepnutí kampaně.';
-  return;
+  openCalendarNutritionTerm(t.dataset.calLink,t.dataset.calSource);return;
  }
  if(t.dataset.calLink){
   pendingTrekHandoff=null;
@@ -40867,15 +40865,7 @@ document.addEventListener('click',e=>{
  if(!character(actorId))return;
  timeEpisodeDraft=episodeFormSnapshot(form);selected=actorId;
  if(type==='morale-reaction'){openCalendarMoraleReaction(character(actorId));return;}
- if(type==='malnutrition-course'){
-  calendarLanding=false;activeCalendarSection='provisions';provisionScope='person';
-  provisionGuideActorId=actorId;view='calendar';render();
-  const target=[...document.querySelectorAll('form[data-malnutrition-course]')].find(f=>f.elements.namedItem('actorId')?.value===actorId&&
-    (!sourceId||f.elements.namedItem('episodeId')?.value===sourceId));
-  if(target){for(let node=target.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
-   target.scrollIntoView({block:'center',behavior:'auto'});target.elements.namedItem('roll')?.focus({preventScroll:true});}
-  return;
- }
+ if(type==='malnutrition-course'){openCalendarNutritionTerm(actorId,sourceId);return;}
  const actor=character(actorId);
  const event=linkedMedicalAgendaEvent(actor,type,sourceId)||{kind:type,sourceId,elapsedMinutes:elapsed};
  if(openNoncombatHealthTerm(actor,event))return;

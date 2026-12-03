@@ -104612,7 +104612,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.380";
+  var APP_VERSION = "94.381";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -138237,6 +138237,25 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (dueOnly) return false;
     openHealthPatient952(actor);
   }
+  function openCalendarNutritionTerm(actorId, sourceId) {
+    calendarLanding = false;
+    activeCalendarSection = "provisions";
+    provisionScope = "person";
+    provisionGuideActorId = actorId;
+    view = "calendar";
+    render();
+    const form = [...document.querySelectorAll("form[data-malnutrition-course]")].find((f) =>
+      f.elements.namedItem("actorId")?.value === actorId &&
+      (!sourceId || f.elements.namedItem("episodeId")?.value === sourceId));
+    if (!form) {
+      notice = "Malnutrition: p\u016Fvodn\xED zdravotn\xED epizoda nebyla nalezena; zkontrolujte p\u0159epnut\xED kampan\u011B.";
+      return;
+    }
+    for (let n = form.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true;
+    form.scrollIntoView({ block: "center", behavior: "auto" });
+    const roll = form.elements.namedItem("roll");
+    if (roll && !roll.disabled) roll.focus({ preventScroll: true });
+  }
   function explainAndOpenBlockedCalendarTerm(err2, targetMinute, { stopAtMedicalFollowup = false, medicalOnly = false } = {}) {
     const message = String(err2?.message || err2);
     if (!/povinný termín|časový závazek|přeskočit nevyřízenou/.test(message)) return false;
@@ -138296,15 +138315,15 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     }
     if (actor && due2.sourceId && due2.kind) {
       selected = actor.id;
-      if (["skill-critical", "skill-fall", "skill-injury", "weather-onset", "weather-course", "weather-skin", "weather-shock"].includes(due2.kind) || ["treatment", "healing", "infection", "grim"].includes(due2.kind) && hskIsEnvironmentalWound(actor, due2.sourceId) || ["coma", "extended-shock"].includes(due2.kind) && hskWeatherTraumaCourseKind(actor, due2.kind)) {
+      if (due2.kind === "malnutrition-course") {
+        openCalendarNutritionTerm(actor.id, due2.sourceId);
+        return true;
+      }
+      if (noncombatHealthDestination(due2, persistentStateOf(actor))) return openNoncombatHealthTerm(actor, due2);
+      if (["skill-critical", "skill-injury", "swimming-aftermath"].includes(due2.kind)) {
         episodeActiveSkillRequestId = null;
-        if (due2.kind === "skill-critical") {
-          view = "skills";
-          activeSkillTab = "followups";
-        } else {
-          view = "sheet";
-          activeSheetSection = ["weather-onset", "weather-course", "weather-skin", "weather-shock"].includes(due2.kind) || ["treatment", "healing", "infection", "grim"].includes(due2.kind) && hskIsEnvironmentalWound(actor, due2.sourceId) || ["coma", "extended-shock"].includes(due2.kind) && hskWeatherTraumaCourseKind(actor, due2.kind) ? "hazards" : "status";
-        }
+        view = "skills";
+        activeSkillTab = "followups";
         render();
       }
       focusCalendarRuleAction(actor, due2.kind, due2.sourceId, due2.elapsedMinutes);
@@ -140040,20 +140059,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       return;
     }
     if (t.dataset.calLink && t.dataset.calKind === "malnutrition-course") {
-      calendarLanding = false;
-      activeCalendarSection = "provisions";
-      provisionScope = "person";
-      provisionGuideActorId = t.dataset.calLink;
-      view = "calendar";
-      render();
-      const matches2 = [...document.querySelectorAll("[data-malnutrition-course]")];
-      const form = matches2.find((f) => f.elements.namedItem("actorId")?.value === t.dataset.calLink && f.elements.namedItem("episodeId")?.value === t.dataset.calSource);
-      if (form) {
-        for (let n = form.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true;
-        form.scrollIntoView({ block: "center", behavior: "auto" });
-        const roll = form.elements.namedItem("roll");
-        if (roll && !roll.disabled) roll.focus({ preventScroll: true });
-      } else notice = "Malnutrition: p\u016Fvodn\xED zdravotn\xED epizoda nebyla nalezena; zkontrolujte p\u0159epnut\xED kampan\u011B.";
+      openCalendarNutritionTerm(t.dataset.calLink, t.dataset.calSource);
       return;
     }
     if (t.dataset.calLink) {
@@ -156257,18 +156263,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       return;
     }
     if (type === "malnutrition-course") {
-      calendarLanding = false;
-      activeCalendarSection = "provisions";
-      provisionScope = "person";
-      provisionGuideActorId = actorId;
-      view = "calendar";
-      render();
-      const target = [...document.querySelectorAll("form[data-malnutrition-course]")].find((f) => f.elements.namedItem("actorId")?.value === actorId && (!sourceId || f.elements.namedItem("episodeId")?.value === sourceId));
-      if (target) {
-        for (let node = target.parentElement; node; node = node.parentElement) if (node.tagName === "DETAILS") node.open = true;
-        target.scrollIntoView({ block: "center", behavior: "auto" });
-        target.elements.namedItem("roll")?.focus({ preventScroll: true });
-      }
+      openCalendarNutritionTerm(actorId, sourceId);
       return;
     }
     const actor = character(actorId);
