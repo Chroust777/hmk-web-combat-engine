@@ -27,6 +27,10 @@ import {faerieState,faerieNext,faerieWorkshopState} from './hmk-faeriecraft.js?v
 const DAY=1440;
 const safe=(x)=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000;
 const key=(...xs)=>xs.map(x=>encodeURIComponent(String(x))).join(':');
+export function travelPsycheSource(journal,actorId,sourceId){
+ return !!sourceId&&journal.some(row=>row.characterId===actorId&&
+  row.skillTestProof?.type==='weather-injury-morale'&&row.skillTestProof.originEventId===sourceId);
+}
 /** Immutable bridge from committed travel to existing Weather Onset.
  * All event dates and IDs derive from the confirmed episode receipt. */
 export function episodeWeatherAftercareId(episodeId,actorId,kind){
@@ -183,7 +187,8 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
    push(c,'blood-shock','pending','Povinný Blood Loss Shock (HMK 178)',clock.minute,'combat');
   if(s?.asphyxiaComaPending?.active)push(c,'asphyxia','pending','Asphyxia / Coma – dokončit doložené následky (HMK 183)',clock.minute,'hazards');
   if(c.hmk?.arcane?.pendingPsycheTraitChoice)push(c,'psyche-choice','pending',
-   'Nevyřízená volba Psyche Traitu (HMK 188–190)',clock.minute,'combat');
+   'Nevyřízená volba Psyche Traitu (HMK 188–190)',clock.minute,
+   travelPsycheSource(journal,c.id,c.hmk.arcane.pendingPsycheTraitChoice.sourceEventId)?'hazards':'combat');
   for(const h of s?.environmentalHazards??[]){
    if(!h.active)continue;
    if(h.skinPending)push(c,'weather-skin',h.sourceId,'Frostbite / Sunburn: dokončit anatomická zranění (HMK 185)',clock.minute,'skills');
@@ -251,6 +256,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   for(const t of arc?.psycheTraumas??[]){
    if(t.recovered===true)continue;
    const id=key(t.trait,...(t.sourceEventIds??[]));
+   const route=t.sourceEventIds?.some(sourceId=>travelPsycheSource(journal,c.id,sourceId))?'hazards':'combat';
    // HMK p.188: the chosen Psyche Trait manifests about ten minutes
    // after trauma, separately from its later d6-day recovery.
    if(t.manifestationPending&&!t.manifested){
@@ -263,20 +269,20 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
       journal.find(j=>j.characterId===c.id&&j.skillTestProof?.report?.sourceEventId===originId));
     if(sources.length&&sources.every(j=>safe(j?.campaignMinute))){
      push(c,'psyche-manifestation',id,`Psyche Trait ${t.trait} – nástup po přibližně 10 minutách (HMK 188)`,
-      Math.max(...sources.map(j=>j.campaignMinute))+10,'combat',{trait:t.trait});
+      Math.max(...sources.map(j=>j.campaignMinute))+10,route,{trait:t.trait});
     } else unknown.push({characterId:c.id,name:c.name,kind:'psyche-manifestation',sourceId:id,
       description:`Nástup Psyche Traitu ${t.trait}`,reason:'Chybí ověřený čas vzniku traumatu v historickém zápisu'});
     continue;
    }
    if(!t.manifested)continue;
    if(t.recoverySchedulePending)push(c,'psyche-interval',id,
-    `Psyche Recovery · ${t.trait}: nejprve d6 dní (HMK 189)`,clock.minute,'combat');
+    `Psyche Recovery · ${t.trait}: nejprve d6 dní (HMK 189)`,clock.minute,route);
    else if(Number.isSafeInteger(t.psycheRecoveryPlan?.dueGameDay)){
     const plan=t.psycheRecoveryPlan;
     const witness=journal.find(j=>j.characterId===c.id&&j.combatProof?.actionKind==='psyche-recovery-schedule'&&j.combatProof?.sourceEventId===plan.scheduleEventId);
     if(safe(witness?.campaignMinute))push(c,'psyche-recovery',id,
       `Psyche Recovery · ${t.trait}: Will d100 (HMK 189)`,
-      witness.campaignMinute+plan.intervalD6*DAY,'combat');
+      witness.campaignMinute+plan.intervalD6*DAY,route);
     else unknown.push({characterId:c.id,name:c.name,kind:'psyche-recovery',sourceId:id,description:`Psyche Recovery · ${t.trait}`,reason:'Chybí přesná minuta doloženého d6 plánu; nelze určit čas Will testu'});
    }
   }

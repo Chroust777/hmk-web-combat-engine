@@ -27189,7 +27189,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         "pending",
         "Nevy\u0159\xEDzen\xE1 volba Psyche Traitu (HMK 188\u2013190)",
         clock.minute,
-        "combat"
+        travelPsycheSource(journal, c.id, c.hmk.arcane.pendingPsycheTraitChoice.sourceEventId) ? "hazards" : "combat"
       );
       for (const h of s?.environmentalHazards ?? []) {
         if (!h.active) continue;
@@ -27290,6 +27290,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const t of arc?.psycheTraumas ?? []) {
         if (t.recovered === true) continue;
         const id4 = key3(t.trait, ...t.sourceEventIds ?? []);
+        const route = t.sourceEventIds?.some(sourceId => travelPsycheSource(journal, c.id, sourceId)) ? "hazards" : "combat";
         if (t.manifestationPending && !t.manifested) {
           const sources = (t.sourceEventIds ?? []).map((originId) => journal.find((j) => j.characterId === c.id && j.combatProof?.sourceEventId === originId && j.combatProof?.actionKind !== "spell-psyche-trait-choice") ?? journal.find((j) => j.characterId === c.id && j.skillTestProof?.report?.sourceEventId === originId));
           if (sources.length && sources.every((j) => safe(j?.campaignMinute))) {
@@ -27299,7 +27300,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               id4,
               `Psyche Trait ${t.trait} \u2013 n\xE1stup po p\u0159ibli\u017En\u011B 10 minut\xE1ch (HMK 188)`,
               Math.max(...sources.map((j) => j.campaignMinute)) + 10,
-              "combat",
+              route,
               { trait: t.trait }
             );
           } else unknown.push({
@@ -27319,7 +27320,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           id4,
           `Psyche Recovery \xB7 ${t.trait}: nejprve d6 dn\xED (HMK 189)`,
           clock.minute,
-          "combat"
+          route
         );
         else if (Number.isSafeInteger(t.psycheRecoveryPlan?.dueGameDay)) {
           const plan = t.psycheRecoveryPlan;
@@ -27330,7 +27331,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             id4,
             `Psyche Recovery \xB7 ${t.trait}: Will d100 (HMK 189)`,
             witness8.campaignMinute + plan.intervalD6 * DAY5,
-            "combat"
+            route
           );
           else unknown.push({ characterId: c.id, name: c.name, kind: "psyche-recovery", sourceId: id4, description: `Psyche Recovery \xB7 ${t.trait}`, reason: "Chyb\xED p\u0159esn\xE1 minuta dolo\u017Een\xE9ho d6 pl\xE1nu; nelze ur\u010Dit \u010Das Will testu" });
         }
@@ -104611,7 +104612,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.377";
+  var APP_VERSION = "94.378";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -121786,23 +121787,28 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     render();
     return "handled";
   }
-  function travelPsycheSource(actorId, sourceId) {
-    return data.journal.some(row => row.characterId === actorId &&
+  function travelPsycheSource(journal, actorId, sourceId) {
+    return !!sourceId && journal.some(row => row.characterId === actorId &&
       row.skillTestProof?.type === "weather-injury-morale" && row.skillTestProof.originEventId === sourceId);
   }
   function travelPsycheTrait(actor, trait) {
     return (actor.hmk?.arcane?.psycheTraumas || []).some(entry => entry.trait === trait && entry.recovered !== true &&
-      entry.sourceEventIds?.some(sourceId => travelPsycheSource(actor.id, sourceId)));
+      entry.sourceEventIds?.some(sourceId => travelPsycheSource(data.journal, actor.id, sourceId)));
   }
-  function openTravelPsycheTerm(actor, kind, sourceId, elapsed) {
+  function openTravelPsycheTerm(actor, kind, sourceId, elapsed, event) {
     if (!actor) return false;
     const matches = kind === "psyche-choice" ?
-      travelPsycheSource(actor.id, actor.hmk?.arcane?.pendingPsycheTraitChoice?.sourceEventId) :
+      travelPsycheSource(data.journal, actor.id, actor.hmk?.arcane?.pendingPsycheTraitChoice?.sourceEventId) :
       ["psyche-manifestation", "psyche-interval", "psyche-recovery"].includes(kind) &&
         travelPsycheTrait(actor, decodeURIComponent(String(sourceId || "").split(":")[0]));
     if (!matches) return false;
+    const upcoming = event ?? campaignCalendarAgenda3(data.campaignClock, data.characters, data.journal, data.inventory).future.find(
+      item => item.characterId === actor.id && item.kind === kind && item.sourceId === sourceId);
+    const future = upcoming?.minute > data.campaignClock.minute;
+    if (future) notice = upcoming.description + ' · ' + displayCampaignMinute2(upcoming.minute) + '. Hod bude dostupný po dosažení tohoto termínu.';
     openHealthPatient952(actor);
-    return focusCalendarRuleAction(actor, kind, sourceId, elapsed);
+    if (!future) focusCalendarRuleAction(actor, kind, sourceId, elapsed);
+    return true;
   }
   function hmkTemporalRecoveryPanel(chars, { travelOnly = false } = {}) {
     if (!data.campaignClock || !chars.length) return "";
@@ -121815,7 +121821,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     }
     for (const actor of chars) {
       const source4 = calendarPsycheChoiceSource(actor);
-      if (!source4 || travelOnly && !travelPsycheSource(actor.id, source4.sourceEventId)) continue;
+      if (!source4 || travelOnly && !travelPsycheSource(data.journal, actor.id, source4.sourceEventId)) continue;
       pending.push(`<form data-hmk-calendar-psyche-choice class="hc-recovery-form" data-hmk-gm-only>
    <h4>${esc3(actor.name)} \xB7 ${esc3(source4.label)} \xB7 Psyche Trait (HMK 188\u2013190)</h4>
    <input type="hidden" name="characterId" value="${esc3(actor.id)}">
@@ -132694,7 +132700,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (!result4.ok || !result4.document) throw Error("Trval\xE9 ulo\u017Een\xED nebylo potvrzeno; neopakujte hod bez kontroly historie");
       data = validate(result4.document);
       storageBaseline = result4.serialized;
-      notice = "Pravidlov\xFD hod d" + sides2 + " = " + die15 + " (" + (diceOrigin2 === "software" ? "software" : "ru\u010Dn\xED") + "); v\xFDsledek je ulo\u017Een v Combat State i den\xEDku.";
+      notice = "Pravidlov\xFD hod d" + sides2 + " = " + die15 + " (" + (diceOrigin2 === "software" ? "software" : "ru\u010Dn\xED") + "); v\xFDsledek je ulo\u017Een ve stavu postavy a v den\xEDku.";
       render();
     } catch (err2) {
       if (output?.isConnected) output.textContent = err2.message;
@@ -139950,7 +139956,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         return;
       }
       const patient = character(ev.characterId);
-      if (patient && openNoncombatHealthTerm(patient, ev)) return;
+      if (patient && (openNoncombatHealthTerm(patient, ev) ||
+        openTravelPsycheTerm(patient, ev.kind, ev.sourceId, ev.elapsedMinutes, ev))) return;
       if (!["herbal-potion", "writing-completion"].includes(ev.kind) && !isHerbalCalendarCheck(ev.kind) && ev.status !== "due" && ev.status !== "preparation") {
         const target = character(ev.characterId);
         if (!target) return;
