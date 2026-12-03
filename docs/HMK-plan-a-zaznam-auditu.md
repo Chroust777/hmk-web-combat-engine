@@ -352,3 +352,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Opraven dvojitý generátor d100 a denního d10. Rychlý posun přes denní Healing ukáže termín před potvrzením. V termínu otevře stejný formulář jako tlačítko v Kalendáři a zaměří d10.
 - Doloženo v izolované kampani s původní ranou S3. Po Imbibing CF následoval denní neúspěch s AS 8 → 7 bez dalšího d100 a dva úspěchy s AS 7 → 6 → 5. Rána se zhojila přes M1, odpadl další termín i Weakness z dávky. V samostatné větvi Physic při splatnosti vynuloval AS 8 → 0 a zrušil denní kontrolu. Rána i původní zápis zůstaly zachované.
 - Ověřeno načtení v94.365, pokračování času a obnova po zápisu. Podrobnosti v `docs/HMK_HEALING_DAILY_PATCH_v94.366.md`.
+
+## Alchymie · Mindsalve a denní zotavení z Kalendáře · v94.367
+
+- Doplněno zvýraznění chybějícího Will d100 při vypití. Rychlý posun přes kontrolu ukáže termín před potvrzením. Při splatnosti přejde Kalendář na denní d10 konkrétní dávky.
+- V izolované kampani prošel Imbibing CF a dva původní případy PSY. Ověřen denní neúspěch s AS 8 → 7, následný úspěch s AS 7 → 6, oba původní Will hody, konec stresu a Weakness i pokračování času. V samostatné větvi Physic vynuloval AS 8 a zrušil splatnou kontrolu při zachování zbývajících PSY 3.
+- Prošlo načtení uložení z v94.366 a uchování historie po obnově. Podrobnosti v `docs/HMK_MINDSALVE_DAILY_PATCH_v94.367.md`.
