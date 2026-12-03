@@ -27898,9 +27898,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function projectedCalendarJournal(clock, journal = []) {
     if (!clock?.strictJournalEvidence) return journal;
     const evidence3 = new Map((clock.journalMinuteEvidence ?? []).map((x) => [x.id, x.minute]));
+    const moraleOrigins = new Map();
+    for (const row of journal) {
+      const origin = row.skillTestProof;
+      if (origin?.type === "weather-injury-morale" && origin.originEventId && row.calendarCampaignId && Number.isSafeInteger(row.campaignMinute))
+        moraleOrigins.set(JSON.stringify([row.characterId, origin.originEventId]), row);
+    }
     return journal.map((j) => {
       const m = evidence3.get(j.id);
-      return Number.isSafeInteger(m) ? { ...j, campaignMinute: m } : j.calendarCampaignId && j.calendarCampaignId === clock.campaignId ? j : { ...j, campaignMinute: null };
+      if (Number.isSafeInteger(m)) return { ...j, campaignMinute: m };
+      if (j.calendarCampaignId && j.calendarCampaignId === clock.campaignId) return j;
+      const proof = j.combatProof, minute = j.campaignMinute;
+      if (!j.calendarCampaignId && clock.campaignId && proof?.actionKind === "psyche-recovery-schedule" &&
+          j.characterId === proof.characterId && Number.isSafeInteger(minute) && minute >= 0 && minute <= clock.minute &&
+          Math.floor(minute / 1440) + 1 === proof.startGameDay && Array.isArray(proof.sourceEventIds) && proof.sourceEventIds.length &&
+          proof.sourceEventIds.every(id => {
+            const origin = moraleOrigins.get(JSON.stringify([j.characterId, id]));
+            return origin?.calendarCampaignId === clock.campaignId && origin.campaignMinute + 10 <= minute;
+          })) return j;
+      return { ...j, campaignMinute: null };
     });
   }
   function passiveHMKCalendarMilestones(clock, characters = []) {
@@ -75330,6 +75346,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       characterId,
       createdAt: (/* @__PURE__ */ new Date()).toISOString(),
       campaignMinute: document2.campaignClock?.minute ?? null,
+      ...document2.campaignClock?.campaignId ? { calendarCampaignId: document2.campaignClock.campaignId } : {},
       title: `HMK Psyche Recovery \xB7 ${trait} \xB7 d6=${d6}`,
       body: `Hod d6 (${diceOrigin2}) = ${d6}. Interval dne ${periodStartDay} \u2192 ${dueGameDay}. PSY zat\xEDm beze zm\u011Bny.`,
       combatProof: {
@@ -75423,6 +75440,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       characterId,
       createdAt: (/* @__PURE__ */ new Date()).toISOString(),
       campaignMinute: document2.campaignClock?.minute ?? null,
+      ...document2.campaignClock?.campaignId ? { calendarCampaignId: document2.campaignClock.campaignId } : {},
       title: `HMK Psyche Recovery \xB7 ${trait} \xB7 ${slNames2[sl]}`,
       body: `Will d100 ${d1002} vs EML ${willEML}: ${slNames2[sl]}; PSY ${t.psycheLevels} \u2192 ${outcome2.psycheLevels}, Weakness \u2212${removed * 5}. ${outcome2.permanent ? "Permanentn\xED trait trv\xE1." : outcome2.recovered ? "Neur\u010Dit\xFD trait zanikl." : "Dal\u0161\xED fyzick\xFD d6 interval je povinn\xFD."}`,
       combatProof: {
@@ -104593,7 +104611,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.374";
+  var APP_VERSION = "94.375";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -138211,17 +138229,20 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (dueOnly) return false;
     openHealthPatient952(actor);
   }
-  function explainAndOpenBlockedCalendarTerm(err2, targetMinute, { stopAtMorale = false, medicalOnly = false } = {}) {
+  function explainAndOpenBlockedCalendarTerm(err2, targetMinute, { stopAtMedicalFollowup = false, medicalOnly = false } = {}) {
     const message = String(err2?.message || err2);
     if (!/povinný termín|časový závazek|přeskočit nevyřízenou/.test(message)) return false;
     const clock = data.campaignClock;
     if (!clock) return false;
     const agenda = campaignCalendarAgenda3(clock, data.characters, data.journal, data.inventory);
     const blocked2 = agenda.unknown[0] || agenda.all.find((x) => x.requiresAction !== false && x.minute < targetMinute && message.includes(x.description + " u " + x.name + ": " + displayCampaignMinute2(x.minute)));
-    if (blocked2?.kind === "morale-reaction") {
-      const patient = character(blocked2.characterId);
-      if (!patient) return false;
-      if (stopAtMorale && blocked2.minute > clock.minute) {
+    const patient = blocked2 && character(blocked2.characterId);
+    const morale = blocked2?.kind === "morale-reaction";
+    const psyche = patient && ["psyche-manifestation", "psyche-interval", "psyche-recovery"].includes(blocked2.kind) &&
+      travelPsycheTrait(patient, decodeURIComponent(String(blocked2.sourceId || "").split(":")[0]));
+    if (patient && (morale || psyche)) {
+      const label = morale ? "Morale Reaction" : blocked2.description;
+      if (stopAtMedicalFollowup && blocked2.minute > clock.minute) {
         const next = advanceCampaignCalendar(clock, {
           deltaMinutes: blocked2.minute - clock.minute,
           eventId: uuid(),
@@ -138231,13 +138252,15 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           journal: data.journal,
           inventory: data.inventory
         });
-        if (!uiConfirm("Nejd\u0159\xEDv je splatn\xE1 Morale Reaction: " + patient.name + " \xB7 " + displayCampaignMinute2(blocked2.minute) + ". Posunout \u010Das pouze k t\xE9to kontrole? O\u0161et\u0159en\xED z\u016Fstane rozpracovan\xE9.")) return true;
+        if (!uiConfirm("Nejdřív je splatná kontrola " + label + ": " + patient.name + " · " + displayCampaignMinute2(blocked2.minute) + ". Posunout čas pouze k této kontrole? Ošetření zůstane rozpracované.")) return true;
         if (!mutate(() => {
           data.campaignClock = next;
           applyDeterministicCalendarOnsets();
         }, { gmClockAdvance: true })) return true;
       }
-      return openCalendarMoraleReaction(patient);
+      if (morale) return openCalendarMoraleReaction(patient);
+      if (blocked2.minute <= data.campaignClock.minute)
+        return openTravelPsycheTerm(patient, blocked2.kind, blocked2.sourceId, blocked2.elapsedMinutes);
     }
     if (blocked2) {
       const patient = character(blocked2.characterId);
@@ -144047,7 +144070,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
       }
     } catch (error) {
       try {
-        if (explainAndOpenBlockedCalendarTerm(error, target, { stopAtMorale: !!op })) return;
+        if (explainAndOpenBlockedCalendarTerm(error, target, { stopAtMedicalFollowup: !!op })) return;
       } catch (handoffError) {
         error = handoffError;
       }

@@ -128,6 +128,7 @@ export function persistSpellPsycheRecoverySchedule({document,characterId,trait,e
  person.hmk.healthState.lastRound=Math.max(seq.round,s.lastRound);
  validateCombatState(person.hmk.healthState);
  next.journal.push({id:'psyche-recovery-schedule:'+eventId,characterId,createdAt:new Date().toISOString(),campaignMinute:document.campaignClock?.minute??null,
+  ...(document.campaignClock?.campaignId?{calendarCampaignId:document.campaignClock.campaignId}:{}),
   title:`HMK Psyche Recovery · ${trait} · d6=${d6}`,
   body:`Hod d6 (${diceOrigin}) = ${d6}. Interval dne ${periodStartDay} → ${dueGameDay}. PSY zatím beze změny.`,
   combatProof:{actionKind:'psyche-recovery-schedule',sourceEventId:eventId,...cp(d),
@@ -185,6 +186,7 @@ export function persistSpellPsycheRecoveryRoll({document,characterId,trait,event
  state.lastRound=Math.max(seq.round,s.lastRound);
  validateCombatState(state);
  next.journal.push({id:'psyche-recovery-roll:'+eventId,characterId,createdAt:new Date().toISOString(),campaignMinute:document.campaignClock?.minute??null,
+  ...(document.campaignClock?.campaignId?{calendarCampaignId:document.campaignClock.campaignId}:{}),
   title:`HMK Psyche Recovery · ${trait} · ${slNames[sl]}`,
   body:`Will d100 ${d100} vs EML ${willEML}: ${slNames[sl]}; PSY ${t.psycheLevels} → ${outcome.psycheLevels}, Weakness −${removed*5}. ${outcome.permanent?'Permanentní trait trvá.':outcome.recovered?'Neurčitý trait zanikl.':'Další fyzický d6 interval je povinný.'}`,
   combatProof:{actionKind:'psyche-recovery-roll',sourceEventId:eventId,...cp(details),

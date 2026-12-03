@@ -202,7 +202,7 @@ import { BEASTS_P122, VEHICLES_TACK_P122, CONVEYANCE_RULES_P122 } from './src/ru
 import {survivalAccidentVictimPool93846} from './src/integration/hmk-survival-accident-pool-93846.js';
 import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} from './src/integration/hmk-fate-routine-93866.js';
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
-import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.374';
+import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.375';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
 import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
 import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.374';
+const APP_VERSION='94.375';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -27577,25 +27577,30 @@ function openNextNoncombatHealthTerm(actor,{dueOnly=false}={}){
  if(dueOnly)return false;
  openHealthPatient952(actor);
 }
-function explainAndOpenBlockedCalendarTerm(err,targetMinute,{stopAtMorale=false,medicalOnly=false}={}){
+function explainAndOpenBlockedCalendarTerm(err,targetMinute,{stopAtMedicalFollowup=false,medicalOnly=false}={}){
  const message=String(err?.message||err);
  if(!/povinný termín|časový závazek|přeskočit nevyřízenou/.test(message))return false;
  const clock=data.campaignClock;if(!clock)return false;
  const agenda=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
  const blocked=agenda.unknown[0]||agenda.all.find(x=>x.requiresAction!==false&&x.minute<targetMinute&&
   message.includes(x.description+' u '+x.name+': '+displayCampaignMinute(x.minute)));
- if(blocked?.kind==='morale-reaction'){
-  const patient=character(blocked.characterId);
-  if(!patient)return false;
-  if(stopAtMorale&&blocked.minute>clock.minute){
+ const patient=blocked&&character(blocked.characterId);
+ const morale=blocked?.kind==='morale-reaction';
+ const psyche=patient&&['psyche-manifestation','psyche-interval','psyche-recovery'].includes(blocked.kind)&&
+  travelPsycheTrait(patient,decodeURIComponent(String(blocked.sourceId||'').split(':')[0]));
+ if(patient&&(morale||psyche)){
+  const label=morale?'Morale Reaction':blocked.description;
+  if(stopAtMedicalFollowup&&blocked.minute>clock.minute){
    const next=advanceCampaignCalendar(clock,{deltaMinutes:blocked.minute-clock.minute,eventId:uuid(),
-    reason:'Posun k nejbližší Morale Reaction před dokončením ošetření',gmConfirmed:true,
+    reason:'Posun k povinné kontrole před dokončením ošetření',gmConfirmed:true,
     characters:data.characters,journal:data.journal,inventory:data.inventory});
-   if(!uiConfirm('Nejdřív je splatná Morale Reaction: '+patient.name+' · '+displayCampaignMinute(blocked.minute)+
+   if(!uiConfirm('Nejdřív je splatná kontrola '+label+': '+patient.name+' · '+displayCampaignMinute(blocked.minute)+
     '. Posunout čas pouze k této kontrole? Ošetření zůstane rozpracované.'))return true;
    if(!mutate(()=>{data.campaignClock=next;applyDeterministicCalendarOnsets();},{gmClockAdvance:true}))return true;
   }
-  return openCalendarMoraleReaction(patient);
+  if(morale)return openCalendarMoraleReaction(patient);
+  if(blocked.minute<=data.campaignClock.minute)
+   return openTravelPsycheTerm(patient,blocked.kind,blocked.sourceId,blocked.elapsedMinutes);
  }
  if(blocked){
   const patient=character(blocked.characterId);
@@ -31331,7 +31336,7 @@ document.addEventListener('click',e=>{
   }
  }catch(error){
   try{
-   if(explainAndOpenBlockedCalendarTerm(error,target,{stopAtMorale:!!op}))return;
+   if(explainAndOpenBlockedCalendarTerm(error,target,{stopAtMedicalFollowup:!!op}))return;
   }catch(handoffError){error=handoffError;}
   showMedicalStepMessage(button.parentElement,error.message);
  }

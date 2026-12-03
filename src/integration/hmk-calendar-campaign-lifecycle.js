@@ -178,10 +178,27 @@ export function recoverCalendarEvidence(clock,archives=[],selectedIds=[],{identi
 export function projectedCalendarJournal(clock,journal=[]){
  if(!clock?.strictJournalEvidence)return journal;
  const evidence=new Map((clock.journalMinuteEvidence??[]).map(x=>[x.id,x.minute]));
+ // v94.374 recorded the exact minute of Psyche scheduling without a
+ // campaign ID. Its original Injury Morale proof can identify the calendar.
+ const moraleOrigins=new Map();
+ for(const row of journal){
+  const origin=row.skillTestProof;
+  if(origin?.type==='weather-injury-morale'&&origin.originEventId&&row.calendarCampaignId&&integer(row.campaignMinute))
+   moraleOrigins.set(JSON.stringify([row.characterId,origin.originEventId]),row);
+ }
  return journal.map(j=>{
   const m=evidence.get(j.id);
-  return Number.isSafeInteger(m)?{...j,campaignMinute:m}:
-   j.calendarCampaignId&&j.calendarCampaignId===clock.campaignId?j:{...j,campaignMinute:null};
+  if(integer(m))return {...j,campaignMinute:m};
+  if(j.calendarCampaignId&&j.calendarCampaignId===clock.campaignId)return j;
+  const proof=j.combatProof,minute=j.campaignMinute;
+  if(!j.calendarCampaignId&&clock.campaignId&&proof?.actionKind==='psyche-recovery-schedule'&&
+     j.characterId===proof.characterId&&integer(minute)&&minute>=0&&minute<=clock.minute&&
+     Math.floor(minute/DAY)+1===proof.startGameDay&&Array.isArray(proof.sourceEventIds)&&proof.sourceEventIds.length&&
+     proof.sourceEventIds.every(id=>{
+      const origin=moraleOrigins.get(JSON.stringify([j.characterId,id]));
+      return origin?.calendarCampaignId===clock.campaignId&&origin.campaignMinute+10<=minute;
+     }))return j;
+  return {...j,campaignMinute:null};
  });
 }
 export function assertCalendarEvidenceAppendOnly(before,after){
