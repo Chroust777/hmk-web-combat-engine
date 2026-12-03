@@ -3361,6 +3361,7 @@
     locationShock,
     shockD100,
     shockEML,
+    traumashield=null,
     gmConfirmed = false
   } = {}) {
     const s = ready(state, round7, eventId);
@@ -3378,6 +3379,8 @@
     requireCond(source4?.details?.acidFlesh?.applicationId === applicationId && source4.details.targetId === characterId, "Acid: chyb\xED p\u016Fvod stejn\xE9 pop\xE1leniny");
     const sl = successLevel(shockD100, shockEML);
     const sh = calculateShockState({ locationShock, injuryShock: newIL, shockSL: sl });
+    const shield=traumashield?.(sh.index,eventId)??null;
+    if(shield)sh.state=shockStateFromIndex(shield.after);
     const carry = REVERSE[applyShockState(SHOCK[s.shock], sh.state)];
     requireCond(carry !== void 0, "Acid: neplatn\xFD Shock Carryover");
     requireCond(
@@ -3417,6 +3420,7 @@
       locationShock,
       previousShock,
       shock: s.shock,
+      ...(shield?{traumashield:shield}:{}),
       gmConfirmed: true,
       sourcePage: 271
     });
@@ -94831,6 +94835,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     compoundD10 = null,
     compoundOrigin = null,
     eventId,
+    traumashield=null,
     continuousContactConfirmed = false,
     gmConfirmed = false
   } = {}) {
@@ -94864,7 +94869,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       const other = old.filter((w) => w.id !== root2?.id);
       const shockML = skillShock(actor), shockEML = shockML - combatFatigueTotals(s).total;
       const sl = successLevel(shockD100, shockEML);
-      let woundId = null, shockIL;
+      let woundId = null, shockIL, shield=null;
       if (prior.burnIL > 0) {
         need24(
           root2 && !root2.healed && root2.level === prior.woundIL,
@@ -94886,6 +94891,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
           locationShock: verifiedHumanLocationShock2(prior.targetLocation),
           shockD100,
           shockEML,
+          traumashield,
           gmConfirmed: true
         });
         Object.assign(s, applied.state);
@@ -94900,6 +94906,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         const comp = other.length ? compoundInjury({ existing: other, incoming, d10: compoundD10 }) : null;
         shockIL = comp?.injuryShock ?? 1;
         const calc = calculateShockState({ locationShock: verifiedHumanLocationShock2(prior.targetLocation), injuryShock: shockIL, shockSL: sl });
+        shield=traumashield?.(calc.index,eventId)??null;
+        if(shield)calc.state=shockStateFromIndex(shield.after);
         const carrying = shockName2[applyShockState(shockEnum[s.shock], calc.state)];
         need24(carrying, "neplatn\xFD p\u0159enos Shock State");
         const draft2 = {
@@ -94946,6 +94954,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         woundId = applied.wound?.id ?? null;
       }
       const event = s.events.find((e) => e.id === eventId);
+      if(shield)event.details.traumashield=shield;
       if (prior.mode === "ingested" && burnILAfter >= prior.lethalIL) {
         s.shock = "KIA";
         s.shockOriginRound = round7;
@@ -94970,6 +94979,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       };
       health = {
         woundId,
+        ...(event.details.traumashield?{traumashield:event.details.traumashield}:{}),
         shockD100,
         shockOrigin,
         shockML,
@@ -95053,7 +95063,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       const target = database.characters.find((x) => x.id === r.targetId);
       need24(target, "zdravotn\xED d\u016Fkaz odkazuje na nezn\xE1mou postavu");
       const e = target.hmk?.healthState?.events?.find((x) => x.id === r.eventId);
-      need24(r.health ? !!e && ["confirmed-hit", "acid-burn-progression"].includes(e.type) && e.details?.acidFlesh?.applicationId === r.applicationId && e.details?.acidFlesh?.contactD10 === r.d10 && e.details?.acidFlesh?.shockD100 === r.health.shockD100 && e.details?.acidFlesh?.shockEML === r.health.shockEML && e.details?.acidFlesh?.burnILAfter === r.burnILAfter && e.details?.acidFlesh?.woundIL === r.health.woundIL && !!target.hmk.healthState.wounds.find((w) => w.id === r.health.woundId && w.aspect === "fire") && (r.health.ingestionLethal ? e.details?.acidIngestionLethal?.observedIL === r.burnILAfter : true) : !e, "chyb\xED skute\u010Dn\xFD odpov\xEDdaj\xEDc\xED Combat State z\xE1pis");
+      need24(r.health ? !!e && ["confirmed-hit", "acid-burn-progression"].includes(e.type) && e.details?.acidFlesh?.applicationId === r.applicationId && e.details?.acidFlesh?.contactD10 === r.d10 && e.details?.acidFlesh?.shockD100 === r.health.shockD100 && e.details?.acidFlesh?.shockEML === r.health.shockEML && e.details?.acidFlesh?.burnILAfter === r.burnILAfter && e.details?.acidFlesh?.woundIL === r.health.woundIL && JSON.stringify(e.details.traumashield) === JSON.stringify(r.health.traumashield) && !!target.hmk.healthState.wounds.find((w) => w.id === r.health.woundId && w.aspect === "fire") && (r.health.ingestionLethal ? e.details?.acidIngestionLethal?.observedIL === r.burnILAfter : true) : !e, "chyb\xED skute\u010Dn\xFD odpov\xEDdaj\xEDc\xED Combat State z\xE1pis");
     }
     return true;
   }
@@ -104605,7 +104615,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.368";
+  var APP_VERSION = "94.369";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -109507,7 +109517,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
 <p class="hc-hint" data-craft-rule>P\u0159\xEDm\xFD kontakt mimo Initiative: \xFAsp\u011B\u0161n\xE9 d10 sn\xED\u017E\xED AV p\u016Fvodn\xEDho invent\xE1rn\xEDho kusu o 1; ne\xFAsp\u011Bch AV nem\u011Bn\xED; AS ka\u017Ed\xFDm kolem kles\xE1 o 1. Origin\xE1ln\xED p118 katalog nen\xED p\u0159episov\xE1n: bojov\xE1 ochrana pou\u017E\xEDv\xE1 skute\u010Dn\xE9 po\u0161kozen\xED konkr\xE9tn\xED vrstvy.</p>
  ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.calendarAlchemyAcidFleshApply).map((j) => {
       const a = j.calendarAlchemyAcidFleshApply, st = acidFleshState(data.journal, campaignKey4(clock), j.id, clock.minute);
-      return `<article class="hc-event"><strong>Acid \xB7 Flesh ${esc3(character(st.targetId)?.name || st.targetId)}</strong><p>Lokace ${esc3(st.targetLocation)} ${esc3(st.targetSide || "")}; AS ${st.as}, Acid \xFAsp\u011Bchy / Burn IL ${st.burnIL}; skute\u010Dn\xE9 IL r\xE1ny ${st.woundIL}; kontaktn\xED kola ${st.rounds}. ${st.spent ? "Acid skon\u010Dil." : "Dal\u0161\xED kolo mus\xED m\xEDt skute\u010Dn\xFD d10, p\u0159i ka\u017Ed\xE9m nov\xE9m Injury Level tak\xE9 Shock d100; Compound d10 jen p\u0159i prvn\xED pop\xE1lenin\u011B se star\u0161\xED Fire/Frost ranou."}</p>${!st.spent ? `<form data-alchemy-acid-flesh-round><input type="hidden" name="applicationId" value="${esc3(j.id)}"><label>Kontakt d10 (1\u201310)<input type="number" name="d10" min="1" max="10" required></label><button type="button" class="hc-small" data-alchemy-roll-acid>\u2684 d10</button><label>Skute\u010Dn\xE9 bojov\xE9 kolo (v r\xE1mci \u010Dasov\xE9 osy, bez automatick\xE9ho posunu GM minut)<input type="number" name="combatRound" min="1" max="9999" value="${Math.max(1, persistentStateOf(character(st.targetId)).lastRound, st.rounds + 1)}" required></label><label>Shock d100 p\u0159i \xFAsp\u011Bchu (jinak pr\xE1zdn\xE9)<input type="number" name="shockD100" min="1" max="100"></label><label>Compound d10 p\u0159i star\u0161\xED Fire r\xE1n\u011B (jinak pr\xE1zdn\xE9)<input type="number" name="compoundD10" min="1" max="10"></label><label class="hc-check"><input type="checkbox" name="contactConfirmed" required> GM potvrzuje pokra\u010Duj\xEDc\xED kontakt s tou\u017E k\u016F\u017E\xED v jednom dal\u0161\xEDm kole</label><label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje v\u0161echny fyzick\xE9 hody a z\xE1pis do skute\u010Dn\xE9ho Combat State</label><button type="submit">Zapsat Acid f Burn / Shock</button></form>` : ""}</article>`;
+      return `<article class="hc-event"><strong>Acid \xB7 Flesh ${esc3(character(st.targetId)?.name || st.targetId)}</strong><p>Lokace ${esc3(st.targetLocation)} ${esc3(st.targetSide || "")}; AS ${st.as}, Acid \xFAsp\u011Bchy / Burn IL ${st.burnIL}; skute\u010Dn\xE9 IL r\xE1ny ${st.woundIL}; kontaktn\xED kola ${st.rounds}. ${st.spent ? "Acid skon\u010Dil." : "Dal\u0161\xED kolo mus\xED m\xEDt skute\u010Dn\xFD d10, p\u0159i ka\u017Ed\xE9m nov\xE9m Injury Level tak\xE9 Shock d100; Compound d10 jen p\u0159i prvn\xED pop\xE1lenin\u011B se star\u0161\xED Fire/Frost ranou."}</p>${!st.spent ? `<form data-alchemy-acid-flesh-round><input type="hidden" name="applicationId" value="${esc3(j.id)}"><label>Kontakt d10 (1\u201310)<input type="number" name="d10" min="1" max="10" required></label><button type="button" class="hc-small" data-alchemy-roll-acid>\u2684 d10</button><label>Skute\u010Dn\xE9 bojov\xE9 kolo (v r\xE1mci \u010Dasov\xE9 osy, bez automatick\xE9ho posunu GM minut)<input type="number" name="combatRound" min="1" max="9999" value="${Math.max(1, persistentStateOf(character(st.targetId)).lastRound, st.rounds + 1)}" required></label><label>Shock d100 p\u0159i \xFAsp\u011Bchu (jinak pr\xE1zdn\xE9)<input type="number" name="shockD100" min="1" max="100"></label><label>Compound d10 p\u0159i star\u0161\xED Fire r\xE1n\u011B (jinak pr\xE1zdn\xE9)<input type="number" name="compoundD10" min="1" max="10"></label>${medicalTraumashieldField()}<label class="hc-check"><input type="checkbox" name="contactConfirmed" required> GM potvrzuje pokra\u010Duj\xEDc\xED kontakt s tou\u017E k\u016F\u017E\xED v jednom dal\u0161\xEDm kole</label><label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje v\u0161echny fyzick\xE9 hody a z\xE1pis do skute\u010Dn\xE9ho Combat State</label><button type="submit">Zapsat Acid f Burn / Shock</button></form>` : ""}</article>`;
     }).join("")}
  ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.calendarAlchemyAcidArmourApply).map((j) => {
       const a = j.calendarAlchemyAcidArmourApply, state = acidArmourState(data.journal, campaignKey4(clock), j.id, clock.minute);
@@ -134953,7 +134963,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         const d102 = Number(v.get("d10")), d10input = f.elements.namedItem("d10"), origin3 = d10input.dataset.alchemyGenerated === String(d102) ? "cryptographic-software-die" : "manual";
         const shockD100 = v.get("shockD100") ? Number(v.get("shockD100")) : null;
         const compoundD10 = v.get("compoundD10") ? Number(v.get("compoundD10")) : null;
+        const shieldActions=[];
         const eventId = uuid(), outcome2 = prepareAcidFleshRound({
+          traumashield:medicalTraumashield(f,target,shieldActions,clock),
           journal: data.journal,
           campaignId: campaignId3,
           minute: minute9,
@@ -134982,7 +134994,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
             title: "Alchemy \xB7 Acid \xB7 Fire Burn IL " + outcome2.proof.burnILAfter,
             body: "d10 " + d102 + "; AS " + outcome2.proof.asBefore + " \u2192 " + outcome2.proof.asAfter + (outcome2.proof.success ? "; Shock d100 " + shockD100 + "; celkov\xFD Burn IL " + outcome2.proof.burnILAfter : "; bez nov\xE9 r\xE1ny"),
             calendarAlchemyAcidFleshRound: outcome2.proof
-          });
+          },...shieldActions);
         })) notice = "Acid flesh kontaktn\xED kolo a zdravotn\xED n\xE1sledky dolo\u017Eeny.";
       } else if (f.matches("[data-alchemy-acid-armour-apply]")) {
         const actorId = String(v.get("actorId") || "");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HMK Keeper’s Ledger · v94.368</title>
+<title>HMK Keeper’s Ledger · v94.369</title>
 <link rel="stylesheet" href="./styles.css?v=94.361">
 <link rel="stylesheet" href="./skill-workbench.css?v=94.049-chronicle">
 <link rel="stylesheet" href="./library.css?v=94.049-chronicle">
@@ -44,7 +44,7 @@ label.hmk-care-pending{opacity:.9}
 </style>
 </head>
 <body>
-<div id="app"><main class="hmk-boot-note" role="status">Načítání HMK Keeper’s Ledger v94.368…</main></div>
+<div id="app"><main class="hmk-boot-note" role="status">Načítání HMK Keeper’s Ledger v94.369…</main></div>
 <script>
 (function(){
  var app=document.getElementById('app');
@@ -54,7 +54,7 @@ label.hmk-care-pending{opacity:.9}
   if(reported||document.querySelector('#app .shell'))return;
   reported=true;
   var msg=String(detail||'Neznámá chyba načítání.');
-  app.innerHTML='<main class="hmk-boot-note" role="alert"><h1>HMK Keeper’s Ledger se nenačetl</h1><p>Verze 94.368 nemohla spustit aplikaci. <strong>Vaše uložené postavy tím nebyly smazány.</strong></p><p><strong>Diagnostika:</strong> <code>'+esc(msg)+'</code></p><p>Zkontrolujte, že je v kořenové složce publikovaného GitHub Pages webu soubor <code>hmk-app.bundle.js</code> ze stejné verze jako <code>index.html</code>. Poté obnovte stránku pomocí Ctrl+F5. V případě trvající chyby pošlete URL webu a obsah konzole prohlížeče (F12).</p></main>';
+  app.innerHTML='<main class="hmk-boot-note" role="alert"><h1>HMK Keeper’s Ledger se nenačetl</h1><p>Verze 94.369 nemohla spustit aplikaci. <strong>Vaše uložené postavy tím nebyly smazány.</strong></p><p><strong>Diagnostika:</strong> <code>'+esc(msg)+'</code></p><p>Zkontrolujte, že je v kořenové složce publikovaného GitHub Pages webu soubor <code>hmk-app.bundle.js</code> ze stejné verze jako <code>index.html</code>. Poté obnovte stránku pomocí Ctrl+F5. V případě trvající chyby pošlete URL webu a obsah konzole prohlížeče (F12).</p></main>';
  };
  window.addEventListener('error',function(event){if(!document.querySelector('#app .shell'))window.__hmkBootFailure(event.message||('Nelze načíst '+(event.filename||'skript')));});
  window.addEventListener('unhandledrejection',function(event){if(!document.querySelector('#app .shell'))window.__hmkBootFailure(event.reason?.message||String(event.reason));});
@@ -62,7 +62,7 @@ label.hmk-care-pending{opacity:.9}
 })();
 </script>
 <script type="module">
-import('./hmk-app.bundle.js?v=94.368').catch(error=>window.__hmkBootFailure(error?.message||String(error)));
+import('./hmk-app.bundle.js?v=94.369').catch(error=>window.__hmkBootFailure(error?.message||String(error)));
 </script>
 
 <script>
