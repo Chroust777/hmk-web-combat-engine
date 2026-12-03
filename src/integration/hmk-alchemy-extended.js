@@ -278,11 +278,17 @@ export function settleExtendedAlchemy({actor,clock,journal,campaignId}){
  return {...out,rows};
 }
 
-export function requireExtendedAlchemyTime({actors,clock,journal,campaignId,afterMinute}){
- const pending=actors.flatMap(actor=>pendingExtendedAlchemy(actor,clock,journal,campaignId))
-  .find(item=>item.elixirName==='Poison'?livingCourse(item.course):
-   item.nextMinute<afterMinute&&item.active);
- check(!pending,'nejprve vyhodnoťte '+(pending?.elixirName==='Poison'?'zbývající kola Poison.':'denní Mindsalve.'));
+export function requireExtendedAlchemyTime({actors,clock,journal,campaignId,afterMinute,checkPoison=true}){
+ const pending=actors.flatMap(actor=>pendingExtendedAlchemy(actor,clock,journal,campaignId));
+ if(checkPoison)check(!pending.some(item=>item.elixirName==='Poison'&&livingCourse(item.course)),
+  'nejprve vyhodnoťte zbývající kola Poison.');
+ const scheduled=pending.filter(item=>item.elixirName==='Mindsalve'&&item.nextMinute<afterMinute)
+  .sort((a,b)=>a.nextMinute-b.nextMinute)[0];
+ if(scheduled){
+  const error=new Error('Alchemy: nejprve vyhodnoťte denní Mindsalve.');
+  error.mindsalveDue=scheduled;
+  throw error;
+ }
 }
 
 export function validateExtendedAlchemy(journal,actors,branches,activeCampaign){
