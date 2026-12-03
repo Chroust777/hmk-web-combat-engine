@@ -229,3 +229,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Živé průchody vycházely z izolovaných scénářů s připravenou vyvolávající situací. Samotné lahvičky vznikly výrobou v prohlížeči a jejich účinky nabyly účinnosti skutečným požitím. Ověřen úspěch a neúspěch d10, pozastavení při Aural Shock, bezpečné odmítnutí chybějícího d10 u Shout a zachování dokladů po obnovení.
 - Might ověřen v uloženém Strength SV (EML 65 → 85 → 65). Při skutečném Agility SV se zátěží se díky ENC změnil EML 60 → 70 → 60, přičemž Agility ML zůstalo 75.
 - Další kontrola Traumashieldu začne u samostatného formuláře pro zranění ohněm a dalších prvotních Shock Rollů, které počítají SHK vlastní cestou. Endurance u ponoření a samostatný Shock Reroll nemají stejný výpočet SHK. Dále pokračuje kontrola kombinací Aqua, Sustenance, Physic a Profusion s denní uzávěrkou při Aural Shock. Praktické průchody otevřených dílenských výrobků zůstávají v harmonogramu.
+
+## Běžný oheň a denní výživa při Aural Shock · v94.347
+
+- Traumashield přímo v původním formuláři běžného ohně. Živě ověřeny Location, Area, dotyk rukou, nulový účinný Impact, Aural Shock a stejný zásah bez dávky. U Location se původní SHK 7 snížil na 6, což zabránilo STN. U Area se SHK 8 snížil na 7. Původní hod, d10, AS a skutečný zdravotní stav mají společný uložený doklad.
+- Aqua počítá pouze doložené minuty mimo Aural Shock. Sustenance pracuje v dosavadní denní jednotce a neodečte dávku za účetní den, v němž byla pozastavena. Živě prošly tři uzávěrky po skutečném vypití, Erudition CF, skutečný Will Recovery v Kalendáři, zachování předchozích uzávěrek a obnova stránky.
+- Otevřeny další relevantní prvotní Shock Roll s vlastním SHK, zbývající větve Profusion a praktické návaznosti oborů a projektů. Detail v `docs/HMK_FIRE_NUTRITION_PATCH_v94.347.md`.
