@@ -283,3 +283,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - **Potvrzeno v Chromiu s emulací dotyku.** Svislý tah z hnědého okraje zachytával Atlas ve v94.343 i v94.344. Ve v94.344 při něm K5 a J6 v pozorovaném průchodu vyměnily plátna PDF i při stejné poloze mapy.
 - **Opraveno v původním ovládání.** Tah z hnědého okraje posouvá stránku. Tah přímo na mapě zůstává mapovým gestem. Vykreslování detailu je izolováno ve výřezu. Při tahu na hranici mapy se při stejné poloze nepřepočítává pohled.
 - **Živá regrese.** Všech deset detailů prošlo dotykovým posunem stránky z okraje bez změny PDF pláten a porovnáním výřezu i obou panelů po návratu stránky na původní pozici. Blikání na fyzickém telefonu zůstává neověřené. Podrobnosti v `docs/HMK_ATLAS_MOBILE_SCROLL_PATCH_v94.355.md`.
+
+## Atlas · vykreslování hlavní mapy při mobilním scrollu · v94.356
+
+- Uživatelův snímek z telefonu ukázal výpadky grafiky kolem hlavní mapy I4–L7 při 11 % a viditelném hnědém okraji. Předchozí patch v94.355 upravoval především detailní sektory. Na hlavní mapě dál blokoval Atlas dotykový scroll přes okraj a používal vlastní 3D transformaci.
+- Stejné 2D vykreslení a izolovaný výřez teď používají hlavní mapa i detaily. Na menší dotykové obrazovce se původní motiv Atlasu posouvá se stránkou bez filtru. Legenda používá běžné vykreslení obrázku.
+- V izolované mobilní emulaci prošel scroll hlavní mapy v obou směrech při 11 % s aktivní mlhou, kontrola okolních panelů, otevření K5, návrat a obnova kampaně. Prošla i regrese synchronizace mlhy, Zpět a Znovu a náhled GM a hráče. Výpadky grafiky z telefonu nebyly přímo reprodukovány. Podrobnosti v `docs/HMK_ATLAS_OVERVIEW_SCROLL_PATCH_v94.356.md`.
