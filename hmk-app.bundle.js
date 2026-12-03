@@ -104563,7 +104563,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.357";
+  var APP_VERSION = "94.358";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -110741,7 +110741,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  <label>Kl\xED\u010D epizody (stejn\xFD pro dal\u0161\xED 24h)<input name="episodeId" minlength="3" maxlength="120" value="${esc3(episode)}" placeholder="nap\u0159. nespal-na-hl\xEDdce-1" required ${t?.status === "awake" ? "readonly" : ""}></label>
  <label>Skute\u010Dn\xE9 hodiny bez sp\xE1nku<input type="number" name="hoursAwake" min="24" step="24" value="${next}" required></label>
  <label>Endurance SR \xB7 skute\u010Dn\xFD d10<input type="number" min="1" max="10" name="enduranceD10" required></label></div>
- <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje cel\xE9 obdob\xED bez sp\xE1nku, END a fyzick\xFD d10; odpo\u010Dinek/sp\xE1nek zat\xEDm nebyl zapo\u010Dten</label>
+ <p class="tiny">Potvrzením zápisu doložíte celé 24hodinové období bez spánku a zadaný výsledek d10. Započtený odpočinek nebo spánek tento postup nepoužívá.</p>
  <button type="submit" ${blocked2 ? "disabled" : ""}>Zapsat Weariness, p\u0159\xEDpadn\xE9 PSY a historii</button><output role="status" aria-live="polite"></output>
  </form></details>
  ${t?.status === "awake" ? `<details class="hsk-climb-fall"><summary>Potvrdit 4 hodiny odpo\u010Dinku \xB7 Weariness \u22125, jednou denn\u011B</summary>
@@ -129222,7 +129222,19 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (combatInitiativeSequence) throw Error("B\u011Bhem Initiative mus\xED b\xFDt \u010Das a akce vyhodnoceny v po\u0159ad\xED Encounter");
       const actor = character(selected), state = persistentStateOf(actor), f = (n) => form.elements.namedItem(n);
       const clock = data.campaignClock;
-      if (clock && remainingAlchemyCondition(data.journal, campaignKey4(clock), actor.id, Math.max(0, clock.minute - 1440)).some((source4) => source4.name === "Wakefulness" && source4.row.campaignMinute + source4.as * 1440 >= clock.minute)) throw Error("Wakefulness pr\xE1v\u011B kryje bd\u011Bn\xED. B\u011B\u017En\xFD odpo\u010Dinek a zotaven\xED Weariness jsou mo\u017En\xE9.");
+      if(clock){
+       const campaignId=campaignKey4(clock),end=clock.minute,start=Math.max(0,end-1440);
+       const wakefulnessMinutes=new Set([start]);
+       for(const row of data.journal){
+        const use=row.calendarAlchemyImbibing;
+        if(row.calendarCampaignId===campaignId&&use?.targetId===actor.id&&use.elixirName==='Wakefulness'&&
+         row.campaignMinute>start&&row.campaignMinute<end)wakefulnessMinutes.add(row.campaignMinute);
+       }
+       // Check at the start and at each new dose. Physic can only reduce an existing dose.
+       if(end>start&&[...wakefulnessMinutes].some(minute=>
+        remainingAlchemyCondition(data.journal,campaignId,actor.id,minute).some(source=>source.name==='Wakefulness')
+       ))throw Error('Wakefulness pokrývalo část posledních 24 hodin. Záznam proveďte až po celém 24hodinovém období bez ochrany. Běžný odpočinek je možný.');
+      }
       const prepared5 = prepareSleeplessDay({
         actor,
         state,
@@ -129230,7 +129242,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         hoursAwake: Number(f("hoursAwake").value),
         enduranceD10: Number(f("enduranceD10").value),
         round: Math.max(1, combatClock.round || 1, state.lastRound || 0),
-        gmConfirmed: f("gmConfirmed").checked
+        gmConfirmed: true
       });
       if (!mutate(() => {
         const latest2 = persistentStateOf(actor);
