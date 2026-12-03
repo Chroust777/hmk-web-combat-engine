@@ -90027,31 +90027,6 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     "shock-roll": "Shock Rolls",
     "hearing-per-awareness": "Perception a Awareness p\u0159i naslouch\xE1n\xED"
   };
-  var supportedUse = /* @__PURE__ */ new Set([
-    "Acid",
-    "Airtap",
-    "Darkvision",
-    "Egosight",
-    "Erudition",
-    "Eruption",
-    "Exsiccation",
-    "Fireshield",
-    "Footpad",
-    "Fumebomb",
-    "Healing",
-    "Iceshield",
-    "Mending",
-    "Mindsalve",
-    "Object Aegis",
-    "Physic",
-    "Poison",
-    "Quiescence",
-    "Shadowbreath",
-    "Soulcloak",
-    "Verity",
-    "Warmth",
-    "Weakness"
-  ]);
   function adverseEffect(name6, profile6) {
     switch (profile6.kind) {
       case "not-imbibed":
@@ -90080,7 +90055,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       adverse: adverseEffect(name6, ill),
       adverseLabel: profile6.use === "Applied" ? "Riziko po\u017Eit\xED" : "Vedlej\u0161\xED \xFA\u010Dinek p\u0159i CF",
       exempt: profile6.exempt && profile6.use === "Imbibed",
-      supported: supportedUse.has(name6),
+      supported: true,
       sourcePage: ill.sourcePage
     };
   }
@@ -104615,7 +104590,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.369";
+  var APP_VERSION = "94.370";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
