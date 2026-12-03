@@ -24573,7 +24573,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const trigger = prior.find((x) => x.id === ill.triggerId)?.calendarAlchemyImbibing;
         const plan = ill.useId === ill.triggerId ? use?.illEffect : trigger?.profusionIllEffects?.find((x) => x.sourceUseId === ill.useId)?.plan;
         checkRemaining(
-          ill.campaignId === row.calendarCampaignId && ill.minute === row.campaignMinute && trigger?.minute === ill.minute && ill.targetId === row.characterId && use?.targetId === ill.targetId && trigger?.targetId === ill.targetId && ill.name === use.elixirName && same2(ill.plan, plan) && !prior.some((x) => x.calendarAlchemyRemainingIll?.useId === ill.useId && x.calendarAlchemyRemainingIll.triggerId === ill.triggerId) && (plan.kind !== "exposure-penalty" || whole13(ill.hpD6, 1, 6) && ill.dueMinute === ill.minute + ill.hpD6 * ALCHEMY_DAY) && (plan.kind !== "psyche-impulse" || whole13(ill.d10, 1, 10) && ill.trait === PSYCHE_ALCHEMY_TRAITS[ill.d10 - 1]),
+          ill.campaignId === row.calendarCampaignId && ill.minute === row.campaignMinute && trigger?.minute === ill.minute && ill.targetId === row.characterId && use?.targetId === ill.targetId && trigger?.targetId === ill.targetId && ill.name === use.elixirName && same2(ill.plan, plan) && !prior.some((x) => x.calendarAlchemyRemainingIll?.useId === ill.useId && x.calendarAlchemyRemainingIll.triggerId === ill.triggerId) && (plan.kind !== "exposure-penalty" || whole13(ill.hpD6, 1, 6) && ill.dueMinute === ill.minute + ill.hpD6 * ALCHEMY_DAY) && (plan.kind !== "psyche-impulse" || whole13(ill.d10, 1, 10) && ill.trait === PSYCHE_ALCHEMY_TRAITS[ill.d10 - 1] && (ill.d10Origin===undefined||['manual','cryptographic-software-die'].includes(ill.d10Origin))),
           "neplatn\xFD doklad Ill Effect."
         );
       }
@@ -104587,7 +104587,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.359";
+  var APP_VERSION = "94.360";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -114052,6 +114052,14 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
    const shift=steps?.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction;
    return shift?.action==='astral'?shift:null;
   }
+  function activePassionImpulses(journal,campaignId,targetId,minute,sources){
+   const activeIds=new Set(sources.filter(source=>source.name==='Passion').map(source=>source.row.id));
+   return journal.flatMap(row=>{
+    const effect=row.calendarAlchemyRemainingIll;
+    return row.calendarCampaignId===campaignId&&row.campaignMinute<=minute&&effect?.targetId===targetId&&
+     effect.plan.kind==='psyche-impulse'&&activeIds.has(effect.useId)?[effect]:[];
+   });
+  }
   function potionEffectsForCharacter(c, minute9) {
     const campaignId3 = campaignKey4(data.campaignClock);
     if (!campaignId3 || !Number.isSafeInteger(minute9) || !calendarMemberIds(data.campaignClock, data.characters).some(actor => actor.id === c.id)) return [];
@@ -114090,6 +114098,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     if(!state.activeTemporary||state.imbibingId!==row.id)return [];
     const name=use.elixirName;
     let description=descriptions[name];
+    if(name==='Passion')description=(row.calendarAlchemyRemainingUse?.trait??'Neurčený trait')+' · Disorder';
     if(name==='Ghostsight'&&!shock){
    const shift=ghostsightAstralShift(remaining.find(source=>source.row.id===row.id)?.steps);
    description=shift?'astrální pohled · nejvýše '+shift.effect.maxRounds+' kol od přepnutí':'fyzický pohled';
@@ -114119,7 +114128,9 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     return ['Cookery · Persuasion EML '+(effect.modifier>0?'+':'')+effect.modifier+
      ' při vhodném kontextu jídla · do '+displayCampaignMinute2(row.calendarCookeryMeal.endMinute)];
    });
-   return [...herbs,...temporary,...ongoing,...meals];
+   const impulses=activePassionImpulses(journal,campaignId3,c.id,minute9,remaining)
+  .map(effect=>'Passion · '+effect.trait+' · Impulse · PSY '+effect.plan.psyche);
+ return [...herbs,...temporary,...impulses,...ongoing,...meals];
   }
   function liveSpecialEffectsPanel(c) {
     const now = data.campaignClock?.minute, live3 = activeSpecialEffects3(c, now);
@@ -135643,10 +135654,27 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       proof2.dueMinute = minute9 + hp * 1440;
     }
     if (plan.kind === "psyche-impulse") {
-      const d102 = Number(prompt("Passion \xB7 zadejte skute\u010Dn\xFD d10 pro n\xE1hodn\xFD Psyche Trait."));
-      if (!Number.isInteger(d102) || !PSYCHE_ALCHEMY_TRAITS[d102 - 1]) throw Error("Passion vy\u017Eaduje skute\u010Dn\xFD d10 pro Impulse.");
-      proof2.d10 = d102;
-      proof2.trait = PSYCHE_ALCHEMY_TRAITS[d102 - 1];
+      const fieldName=triggerId===useId?'passionImpulseD10':'passionImpulseD10_'+useId;
+      let field=form.elements.namedItem(fieldName);
+      if(!field){
+       const label=document.createElement('label');
+       label.className='hmk-medical-required-target';
+       label.textContent='Passion · Impulse d10 · vložte nebo vygenerujte hod a potvrďte vypití znovu';
+       field=document.createElement('input');
+       field.type='number';field.name=fieldName;field.min='1';field.max='10';
+       label.append(field);
+       const submit=form.querySelector('button[type="submit"]');
+       if(submit)submit.before(label);else form.append(label);
+       enhanceHMKDiceFields();
+      }
+      const d10=Number(field.value);
+      if(!Number.isInteger(d10)||!PSYCHE_ALCHEMY_TRAITS[d10-1]){
+       field.focus();
+       throw Object.assign(Error('Passion vyžaduje skutečný d10 pro Impulse.'),{name:'AlchemyImpulsePending'});
+      }
+      proof2.d10=d10;
+      proof2.d10Origin=field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual';
+      proof2.trait=PSYCHE_ALCHEMY_TRAITS[d10-1];
     }
     return {
       id: triggerId === useId ? useId + ":ill" : uuid(),
@@ -135741,11 +135769,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
    ${decayDue ? "<p>Nejprve vyhodno\u0165te splatn\xFD Decay.</p>" : available2.map((action) => remainingAlchemyActionHTML(source4, actor, clock, action)).join("")}
   </article>`;
     });
-    const impulses = data.journal.filter((row) => row.calendarCampaignId === campaignId3 && row.campaignMinute <= minute9 && row.calendarAlchemyRemainingIll?.targetId === actor.id && row.calendarAlchemyRemainingIll.plan.kind === "psyche-impulse" && sources.some((source4) => source4.row.id === row.calendarAlchemyRemainingIll.useId)).map((row) => {
-      const effect = row.calendarAlchemyRemainingIll;
-      return `<p>Passion \xB7 ${esc3(effect.trait)} \xB7 Impulse \xB7 PSY ${effect.plan.psyche}</p>`;
-    }).join("");
-    return rows2.join("") + impulses + remainingAlchemyAilmentsHTML(actor, clock);
+    const impulses=activePassionImpulses(data.journal,campaignId3,actor.id,minute9,sources)
+   .map(effect=>'<p>Passion · '+esc3(effect.trait)+' · Impulse · PSY '+effect.plan.psyche+'</p>').join('');
+  return rows2.join("") + impulses + remainingAlchemyAilmentsHTML(actor, clock);
   }
   function remainingAlchemyActionRow(proof2, id4 = uuid()) {
     const body2 = [
@@ -136137,7 +136163,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         render();
       }
     } catch (err2) {
-      alert(err2.message);
+      if(err2.name!=='AlchemyImpulsePending')alert(err2.message);
     }
   }, true);
   function prepareAlchemyConcurrentCF({

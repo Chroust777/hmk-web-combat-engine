@@ -320,7 +320,7 @@ import {REMAINING_ALCHEMY_NAMES,PSYCHE_ALCHEMY_TRAITS} from './src/integration/h
 import {nextUnprotectedSleeplessMinute,remainingAlchemyCondition,dreamwalkSources,remainingAuralChange,createRemainingAlchemyAction,resolveDreamwalkReturn,
  validateRemainingAlchemy,assertRemainingAlchemyAppendOnly,aquaWaterNeed,sustenanceBalance,
  remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime,
- recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js?v=94.359';
+ recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js?v=94.360';
 import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,alchemyDormancyUses,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
 import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits,airtapPeriodFatigue} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.359';
+const APP_VERSION='94.360';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -9200,6 +9200,14 @@ function ghostsightAstralShift(steps){
  const shift=steps?.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction;
  return shift?.action==='astral'?shift:null;
 }
+function activePassionImpulses(journal,campaignId,targetId,minute,sources){
+ const activeIds=new Set(sources.filter(source=>source.name==='Passion').map(source=>source.row.id));
+ return journal.flatMap(row=>{
+  const effect=row.calendarAlchemyRemainingIll;
+  return row.calendarCampaignId===campaignId&&row.campaignMinute<=minute&&effect?.targetId===targetId&&
+   effect.plan.kind==='psyche-impulse'&&activeIds.has(effect.useId)?[effect]:[];
+ });
+}
 function potionEffectsForCharacter(c,minute){
  const campaignId=campaignKey(data.campaignClock);
  if(!campaignId||!Number.isSafeInteger(minute)||!calendarMemberIds(data.campaignClock,data.characters).some(actor=>actor.id===c.id))return [];
@@ -9241,6 +9249,7 @@ function potionEffectsForCharacter(c,minute){
   if(!state.activeTemporary||state.imbibingId!==row.id)return [];
   const name=use.elixirName;
   let description=descriptions[name];
+  if(name==='Passion')description=(row.calendarAlchemyRemainingUse?.trait??'Neurčený trait')+' · Disorder';
   if(name==='Ghostsight'&&!shock){
    const shift=ghostsightAstralShift(remaining.find(source=>source.row.id===row.id)?.steps);
    description=shift?'astrální pohled · nejvýše '+shift.effect.maxRounds+' kol od přepnutí':'fyzický pohled';
@@ -9270,7 +9279,9 @@ function potionEffectsForCharacter(c,minute){
   return ['Cookery · Persuasion EML '+(effect.modifier>0?'+':'')+effect.modifier+
    ' při vhodném kontextu jídla · do '+displayCampaignMinute(row.calendarCookeryMeal.endMinute)];
  });
- return [...herbs,...temporary,...ongoing,...meals];
+ const impulses=activePassionImpulses(journal,campaignId,c.id,minute,remaining)
+  .map(effect=>'Passion · '+effect.trait+' · Impulse · PSY '+effect.plan.psyche);
+ return [...herbs,...temporary,...impulses,...ongoing,...meals];
 }
 function liveSpecialEffectsPanel(c){
  const now=data.campaignClock?.minute,live=activeSpecialEffects(c,now);
@@ -26054,9 +26065,27 @@ function remainingAlchemyIllRow({campaignId,minute,targetId,useId,triggerId,plan
   proof.hpD6=hp;proof.dueMinute=minute+hp*1440;
  }
  if(plan.kind==='psyche-impulse'){
-  const d10=Number(prompt('Passion · zadejte skutečný d10 pro náhodný Psyche Trait.'));
-  if(!Number.isInteger(d10)||!PSYCHE_ALCHEMY_TRAITS[d10-1])throw Error('Passion vyžaduje skutečný d10 pro Impulse.');
-  proof.d10=d10;proof.trait=PSYCHE_ALCHEMY_TRAITS[d10-1];
+  const fieldName=triggerId===useId?'passionImpulseD10':'passionImpulseD10_'+useId;
+  let field=form.elements.namedItem(fieldName);
+  if(!field){
+   const label=document.createElement('label');
+   label.className='hmk-medical-required-target';
+   label.textContent='Passion · Impulse d10 · vložte nebo vygenerujte hod a potvrďte vypití znovu';
+   field=document.createElement('input');
+   field.type='number';field.name=fieldName;field.min='1';field.max='10';
+   label.append(field);
+   const submit=form.querySelector('button[type="submit"]');
+   if(submit)submit.before(label);else form.append(label);
+   enhanceHMKDiceFields();
+  }
+  const d10=Number(field.value);
+  if(!Number.isInteger(d10)||!PSYCHE_ALCHEMY_TRAITS[d10-1]){
+   field.focus();
+   throw Object.assign(Error('Passion vyžaduje skutečný d10 pro Impulse.'),{name:'AlchemyImpulsePending'});
+  }
+  proof.d10=d10;
+  proof.d10Origin=field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual';
+  proof.trait=PSYCHE_ALCHEMY_TRAITS[d10-1];
  }
  return {id:triggerId===useId?useId+':ill':uuid(),characterId:targetId,calendarCampaignId:campaignId,campaignMinute:minute,
   createdAt:stamp(),title:'Alchemy · '+name+' Ill Effect',
@@ -26143,12 +26172,9 @@ function remainingAlchemyHTML(actor,clock){
    ${decayDue?'<p>Nejprve vyhodnoťte splatný Decay.</p>':available.map(action=>remainingAlchemyActionHTML(source,actor,clock,action)).join('')}
   </article>`;
  });
- const impulses=data.journal.filter(row=>row.calendarCampaignId===campaignId&&row.campaignMinute<=minute&&
-  row.calendarAlchemyRemainingIll?.targetId===actor.id&&row.calendarAlchemyRemainingIll.plan.kind==='psyche-impulse'&&
-  sources.some(source=>source.row.id===row.calendarAlchemyRemainingIll.useId))
-  .map(row=>{const effect=row.calendarAlchemyRemainingIll;
-   return `<p>Passion · ${esc(effect.trait)} · Impulse · PSY ${effect.plan.psyche}</p>`;}).join('');
- return rows.join('')+impulses+remainingAlchemyAilmentsHTML(actor,clock);
+ const impulses=activePassionImpulses(data.journal,campaignId,actor.id,minute,sources)
+   .map(effect=>'<p>Passion · '+esc(effect.trait)+' · Impulse · PSY '+effect.plan.psyche+'</p>').join('');
+  return rows.join('')+impulses+remainingAlchemyAilmentsHTML(actor,clock);
 }
 function remainingAlchemyActionRow(proof,id=uuid()){
  const body=[REMAINING_ALCHEMY_LABELS[proof.action]??proof.action,'AS '+proof.asBefore+' → '+proof.asAfter,
@@ -26400,7 +26426,7 @@ document.addEventListener('submit',e=>{
    if((ownAural||secondary.auralCount)&&actor.hmk?.arcane?.auralShockLevels>0)data.campaignClock=anchorCampaignOrigin(data.campaignClock,{kind:'aural',
     characterId:actor.id,episodeId:useId,eventId:uuid(),gmConfirmed:true});
   })){notice=proof.elixirName+' · '+proof.sl+' · AS '+proof.finalAS;render();}
- }catch(err){alert(err.message)}
+ }catch(err){if(err.name!=='AlchemyImpulsePending')alert(err.message)}
 },true);
 function prepareAlchemyConcurrentCF({journal,proof,useId,targetId,campaignId,minute,form,
  hpPrefix,initialResolved=null,healthState=null,arcaneState=null}={}){
