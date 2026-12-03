@@ -109,7 +109,7 @@ body #app main.content-atlas .atlas-toolbar button:hover{
    No page raster image or thousands of tile files. */
 .atlas-pdf-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;
  background:linear-gradient(115deg,#eee4ce,#e0cfac)}
-.atlas-pdf-canvas{position:absolute;display:block;max-width:none!important;max-height:none!important;
+.atlas-pdf-canvas,.atlas-pdf-preview{position:absolute;display:block;max-width:none!important;max-height:none!important;
  pointer-events:none;user-select:none}
 .atlas-pdf-loading{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
  display:block;min-width:280px;padding:18px 20px;text-align:center;
