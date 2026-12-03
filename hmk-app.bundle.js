@@ -92820,8 +92820,13 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     return { state: next, rows: rows2 };
   }
   function assertAlchemyHealingMayAdvance(characters, clock, campaignId3, targetMinute) {
-    const missed = pendingAlchemyHealing(characters, clock, campaignId3).find((source4) => source4.nextMinute < targetMinute);
-    check69(!missed, "nejprve vyhodno\u0165te denn\xED zotaven\xED u postavy " + missed?.actor.name + " v minut\u011B " + missed?.nextMinute + ".");
+    const missed=pendingAlchemyHealing(characters,clock,campaignId3)
+      .sort((a,b)=>a.nextMinute-b.nextMinute).find(source=>source.nextMinute<targetMinute);
+    if(missed){
+      const error=new Error('Alchemy: nejprve vyhodnoťte denní zotavení u postavy '+missed.actor.name+' v minutě '+missed.nextMinute+'.');
+      error.alchemyHealing=missed;
+      throw error;
+    }
   }
   function healingInteraction(previous, trigger, use, triggerId) {
     const effect = trigger.profusionIllEffects?.find((effect2) => effect2.sourceUseId === previous.useId && effect2.kind === "healing-weakness");
@@ -104593,7 +104598,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.365";
+  var APP_VERSION = "94.366";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -136763,7 +136768,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     return ALCHEMY_HEALING_CHECK_LABELS[trauma.kind] + (mode2 ? " \xB7 " + (mode2 === "healing" ? "Healing" : "Advance") : "");
   }
   var alchemyHealingField = (name6, faces, label4) => `<label class="hmk-medical-required-target">${esc3(label4)}
- <input name="${esc3(name6)}" type="number" min="1" max="${faces}" step="1" required>
+ <input name="${esc3(name6)}" type="number" min="1" max="${faces}" step="1" data-hmk-no-generator="yes" required>
  <button type="button" class="hc-small" data-alchemy-healing-generate="${esc3(name6)}">\u2684 d${faces}</button></label>`;
   function alchemyHealingUsePanel(finishId, makerId, participants) {
     return `<details><summary>Healing \xB7 vyp\xEDt nebo podat (HMK 272)</summary><form data-alchemy-healing-use>
@@ -136871,16 +136876,19 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (!button2 || view !== "calendar") return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const actor = character(button2.dataset.alchemyHealingCalendar);
-    if (!characterJournalReadiness(actor).ready) return;
+    openAlchemyHealingDaily(button2.dataset.alchemyHealingCalendar,button2.dataset.healingUseId);
+  }, true);
+  function openAlchemyHealingDaily(actorId,useId){
+    const actor=character(actorId);
+    if(!characterJournalReadiness(actor).ready)return;
     selected = actor.id;
     view = "sheet";
     activeSheetSection = "hazards";
     render();
-    const panel = document.querySelector(`[data-alchemy-healing-daily-panel="${CSS.escape(button2.dataset.healingUseId)}"]`);
+    const panel = document.querySelector(`[data-alchemy-healing-daily-panel="${CSS.escape(useId)}"]`);
     panel?.scrollIntoView({ block: "center" });
-    panel?.querySelector('input[type="number"],input[type="checkbox"]')?.focus({ preventScroll: true });
-  }, true);
+    panel?.querySelector('input[name="daily"]')?.focus({ preventScroll: true });
+  }
   document.addEventListener("click", (event) => {
     const button2 = event.target.closest?.("[data-alchemy-healing-generate]");
     if (!button2) return;
@@ -138367,6 +138375,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         const delta = n(v.deltaMinutes), next2 = advanceCampaignCalendar(data.campaignClock, { deltaMinutes: delta, eventId: uuid(), reason: v.reason, gmConfirmed: true, characters: data.characters, journal: data.journal, inventory: data.inventory });
         requireAlchemyDecayGMTimeMayAdvance({journal:gmCancellationPendingJournal(next2,projectJournal()),
           campaignId:campaignKey4(next2),beforeMinute:data.campaignClock.minute,afterMinute:next2.minute});
+        assertAlchemyHealingMayAdvance(data.characters,data.campaignClock,campaignKey4(next2),next2.minute);
         if (!uiConfirm("Potvrdit skute\u010Dn\xE9 plynut\xED \u010Dasu do " + displayCampaignMinute2(next2.minute) + "? N\xE1stup bez hodu se automaticky zap\xED\u0161e; splatn\xE9 hody se samy nevynechaj\xED.")) return;
         mutate(() => {
           data.campaignClock = next2;
@@ -138387,6 +138396,17 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         data.campaignClock = next;
       })) calendarUI.prefillMinute = null;
     } catch (err2) {
+      if(f.id==='campaign-quick-advance-form'&&err2.alchemyHealing){
+        const {actor,useId,nextMinute}=err2.alchemyHealing;
+        const label='Healing · '+actor.name+' · '+displayCampaignMinute2(nextMinute)+'. ';
+        if(nextMinute>data.campaignClock.minute){
+          uiAlert(label+'Posuňte čas nejvýše do této splatnosti.');
+          return;
+        }
+        uiAlert(label+'Nejprve vyhodnoťte denní zotavení. Čas kampaně se neposunul.');
+        openAlchemyHealingDaily(actor.id,useId);
+        return;
+      }
       if(f.id==='campaign-quick-advance-form'&&err2.alchemyDecay){
         const {elixirName,finishId,nextDueMinute}=err2.alchemyDecay;
         const label='Decay · '+elixirName+' · '+displayCampaignMinute2(nextDueMinute)+'. ';

@@ -310,7 +310,7 @@ import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExami
 import {alchemyElixirStrength,alchemyElixirStates,pendingAlchemyDecay,createAlchemyDecay,requireAlchemyDecayGMTimeMayAdvance,validateAlchemyDecayJournal,assertAlchemyDecayAppendOnly} from './src/integration/hmk-alchemy-decay.js?v=94.365';
 import {alchemyVialBinding,alchemyVialState,createAlchemyVialBinding,createAlchemyVialEmpty,projectAlchemyVialInventory,validateAlchemyVialJournal,assertAlchemyVialAppendOnly,assertActiveAlchemyVials} from './src/integration/hmk-alchemy-vial-ledger.js?v=94.327';
 import {activeEgosight,createAlchemyEgosightImbibing,applyAlchemyEgosightAural,createEgosightProfusionIll,applyEgosightProfusionAural,validateEgosightProfusionJournal,assertEgosightProfusionAppendOnly,activeErudition,createAlchemyEruditionImbibing,applyAlchemyEruditionAural,activeFootpad,createAlchemyFootpadImbibing,applyAlchemyFootpadAural,activeDarkvision,createAlchemyPhysicImbibing,applyAlchemyPhysicAural,createAlchemyDarkvisionImbibing,createDarkvisionProfusionIll,createEruditionProfusionIll,applyEruditionProfusionAural,createFootpadProfusionIll,applyFootpadProfusionAural,validateFootpadProfusionJournal,assertFootpadProfusionAppendOnly,validateEruditionProfusionJournal,assertEruditionProfusionAppendOnly,validateDarkvisionProfusionJournal,assertDarkvisionProfusionAppendOnly,validateAlchemyImbibingJournal,assertAlchemyImbibingAppendOnly,createAlchemyHealingImbibing,createAlchemyVerityImbibing,applyAlchemyVerityAural,createVerityProfusionIll,applyVerityProfusionAural,validateVerityProfusionJournal,assertVerityProfusionAppendOnly,createExtendedAlchemyImbibing} from './src/integration/hmk-alchemy-imbibing.js?v=94.174';
-import {prepareAlchemyHealingUse,advanceAlchemyHealingRecovery,alchemyHealingRollPlan,pendingAlchemyHealing,assertAlchemyHealingMayAdvance,validateAlchemyHealingRecovery,assertAlchemyHealingRecoveryAppendOnly,healingArcaneRollAlreadyUsed,prepareAlchemyHealingInteractions,closeResolvedAlchemyHealing} from './src/integration/hmk-alchemy-healing-recovery.js?v=94.174';
+import {prepareAlchemyHealingUse,advanceAlchemyHealingRecovery,alchemyHealingRollPlan,pendingAlchemyHealing,assertAlchemyHealingMayAdvance,validateAlchemyHealingRecovery,assertAlchemyHealingRecoveryAppendOnly,healingArcaneRollAlreadyUsed,prepareAlchemyHealingInteractions,closeResolvedAlchemyHealing} from './src/integration/hmk-alchemy-healing-recovery.js?v=94.366';
 import {darkvisionHealingState,pendingDarkvisionHealing,createDarkvisionHealingStart,createDarkvisionHealingRoll,requireDarkvisionHealingGMTimeMayAdvance,validateDarkvisionHealingJournal,assertDarkvisionHealingAppendOnly} from './src/integration/hmk-alchemy-darkvision-healing.js';
 import {darkvisionSkillContext} from './src/integration/hmk-alchemy-darkvision-skill.js';
 import {eruditionSkillEvidence,applyEruditionSkillResult} from './src/integration/hmk-alchemy-erudition-skill.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.365';
+const APP_VERSION='94.366';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -26706,7 +26706,7 @@ function alchemyHealingCheckLabel(trauma){
  return ALCHEMY_HEALING_CHECK_LABELS[trauma.kind]+(mode?' · '+(mode==='healing'?'Healing':'Advance'):'');
 }
 const alchemyHealingField=(name,faces,label)=>`<label class="hmk-medical-required-target">${esc(label)}
- <input name="${esc(name)}" type="number" min="1" max="${faces}" step="1" required>
+ <input name="${esc(name)}" type="number" min="1" max="${faces}" step="1" data-hmk-no-generator="yes" required>
  <button type="button" class="hc-small" data-alchemy-healing-generate="${esc(name)}">⚄ d${faces}</button></label>`;
 function alchemyHealingUsePanel(finishId,makerId,participants){
  return `<details><summary>Healing · vypít nebo podat (HMK 272)</summary><form data-alchemy-healing-use>
@@ -26792,13 +26792,16 @@ document.addEventListener('click',event=>{
  const button=event.target.closest?.('[data-alchemy-healing-calendar]');
  if(!button||view!=='calendar')return;
  event.preventDefault();event.stopImmediatePropagation();
- const actor=character(button.dataset.alchemyHealingCalendar);
+ openAlchemyHealingDaily(button.dataset.alchemyHealingCalendar,button.dataset.healingUseId);
+},true);
+function openAlchemyHealingDaily(actorId,useId){
+ const actor=character(actorId);
  if(!characterJournalReadiness(actor).ready)return;
  selected=actor.id;view='sheet';activeSheetSection='hazards';render();
- const panel=document.querySelector(`[data-alchemy-healing-daily-panel="${CSS.escape(button.dataset.healingUseId)}"]`);
+ const panel=document.querySelector(`[data-alchemy-healing-daily-panel="${CSS.escape(useId)}"]`);
  panel?.scrollIntoView({block:'center'});
- panel?.querySelector('input[type="number"],input[type="checkbox"]')?.focus({preventScroll:true});
-},true);
+ panel?.querySelector('input[name="daily"]')?.focus({preventScroll:true});
+}
 document.addEventListener('click',event=>{
  const button=event.target.closest?.('[data-alchemy-healing-generate]');
  if(!button)return;
@@ -27688,6 +27691,7 @@ document.addEventListener('submit',e=>{
    const delta=n(v.deltaMinutes),next=advanceCampaignCalendar(data.campaignClock,{deltaMinutes:delta,eventId:uuid(),reason:v.reason,gmConfirmed:true,characters:data.characters,journal:data.journal,inventory:data.inventory});
    requireAlchemyDecayGMTimeMayAdvance({journal:gmCancellationPendingJournal(next,projectJournal()),
     campaignId:campaignKey(next),beforeMinute:data.campaignClock.minute,afterMinute:next.minute});
+   assertAlchemyHealingMayAdvance(data.characters,data.campaignClock,campaignKey(next),next.minute);
    if(!uiConfirm('Potvrdit skutečné plynutí času do '+displayCampaignMinute(next.minute)+'? Nástup bez hodu se automaticky zapíše; splatné hody se samy nevynechají.'))return;
    mutate(()=>{data.campaignClock=next;applyDeterministicCalendarOnsets();},{gmClockAdvance:true});return;
   }
@@ -27702,6 +27706,17 @@ document.addEventListener('submit',e=>{
   if(!uiConfirm('Zapsat událost „'+v.title+'“ na '+displayCampaignMinute(minute)+'?'))return;
   if(mutate(()=>{data.campaignClock=next;}))calendarUI.prefillMinute=null;
  }catch(err){
+  if(f.id==='campaign-quick-advance-form'&&err.alchemyHealing){
+   const {actor,useId,nextMinute}=err.alchemyHealing;
+   const label='Healing · '+actor.name+' · '+displayCampaignMinute(nextMinute)+'. ';
+   if(nextMinute>data.campaignClock.minute){
+    uiAlert(label+'Posuňte čas nejvýše do této splatnosti.');
+    return;
+   }
+   uiAlert(label+'Nejprve vyhodnoťte denní zotavení. Čas kampaně se neposunul.');
+   openAlchemyHealingDaily(actor.id,useId);
+   return;
+  }
   if(f.id==='campaign-quick-advance-form'&&err.alchemyDecay){
    const {elixirName,finishId,nextDueMinute}=err.alchemyDecay;
    const label='Decay · '+elixirName+' · '+displayCampaignMinute(nextDueMinute)+'. ';
