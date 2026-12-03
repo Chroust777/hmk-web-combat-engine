@@ -247,3 +247,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - U Pečení chleba vede karta projektu i nově převzatý výrobek stejnou kvalitu podle Cookery jako deník. V inventáři se dříve používala stupnice Ceramics. V lokálním Chromium prošly SV 0, 2, 4 a 7 od zahájení přes termín, generování a potvrzení hodu po převzetí jedlé várky. Předání bez checkboxu vyžaduje skutečnou hmotnost. Várka i doklad přežily obnovu a druhé převzetí nebylo možné. Načtení starší uložené kampaně zachovalo její inventář a historii.
 - Živý průchod Glassworking → 4oz lahvička → inventář → Aqua → vypití. Chronicle Spread zobrazuje účinek AS 10. Dávka má záznam o vyprázdnění téže vyrobené lahvičky a ta zůstala v inventáři i po obnovení.
 - Výroba a předání obou výrobků Mineralogy mají dřívější ověření. Pravidlová aplikace směsí při útoku je mimo rozsah tohoto auditu (HMK str. 81 a 110). Závěr se týká výše uvedených průchodů. Podrobnosti v `docs/HMK_BREAD_VIAL_PATCH_v94.349.md`.
+
+## Might při zvedání těžkého předmětu · v94.350
+
+- **Uzavřeno v rozsahu Strength SV pro zvedání.** Původní postup zobrazoval hody a Endurance SR. Výsledek a deník nyní uvádějí mez hmotnosti pro zdvih nad hlavu a nízký zdvih podle HMK 1.2 str. 85 a 273. Počítají z doloženého efektivního STR a konečných hvězd konkrétního hodu.
+- **Živý průchod.** Před aktivací, po aktivaci a po skončení Might dal stejný Strength d100 41 EML 65 → 85 → 65. Limit nad hlavu 230 → 370 → 230 lb, nízký zdvih 460 → 740 → 460 lb. Ověřeny i hranice 0 a 5 hvězd, úspěch a neúspěch Endurance SR, červené pole a blokace zápisu bez potvrzeného d10. Chronicle Spread po obnově během účinku zobrazil účinné STR 17. Základní STR ani herní minuta se nezměnily. Po vypršení kleslo AS o 1.
+- Výpočet limitu neúčtuje konkrétní zvednutý předmět ani únavu. Dávka byla připraveným vstupem ze staršího výrobního průchodu, její vypití a celý nový postup proběhly v aplikaci. Podrobnosti v `docs/HMK_MIGHT_LIFT_PATCH_v94.350.md`.
