@@ -321,7 +321,7 @@ import {nextUnprotectedSleeplessMinute,remainingAlchemyCondition,dreamwalkSource
  validateRemainingAlchemy,assertRemainingAlchemyAppendOnly,aquaWaterNeed,sustenanceBalance,
  remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime,
  recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js?v=94.361';
-import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,alchemyDormancyUses,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.367';
+import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,alchemyDormancyUses,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.368';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
 import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits,airtapPeriodFatigue} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
 import {soulcloakStatus,createSoulcloakDefence,validateSoulcloakJournal,assertSoulcloakAppendOnly} from './src/integration/hmk-alchemy-soulcloak.js?v=94.174';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.367';
+const APP_VERSION='94.368';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -4984,7 +4984,7 @@ ${data.journal.filter(j=>j.calendarCampaignId===campaignKey(clock)&&j.calendarAl
        `<label>Při účinném CF · HP d6 pro aktivní Darkvision<input name="extendedHp_${esc(source.useId)}" type="number" min="1" max="6"></label>`).join(''):''}
       <label class="hc-check"><input name="confirmed" type="checkbox" required> GM potvrzuje úplné vypití nebo podání během jednoho kola.</label>
       <button type="submit">Zapsat vypití</button>
-      ${plan.length?'<output role="status"></output>':''}</form></details>`;
+      ${plan.length||a.elixirName==='Poison'?'<output role="status"></output>':''}</form></details>`;
     }).join(''):''}
     ${state?.full&&a.elixirName==='Verity'&&alchemyStates.some(z=>z.finishId===x.id&&z.currentAS>0)&&target?.characterId===state.ownerId&&target?.slot===state.slot&&['carried','none'].includes(state.slot)?participants.map(c=>{
      const candidates=availableMasteries(c).filter(m=>m.name==='Aura'||m.name==='Alchemy');
@@ -26401,7 +26401,7 @@ function extendedAlchemyHealthHTML(actors,clock){
         <label>Potvrzené Physician SV (volitelné)<input name="physicianSV" type="number" min="0" max="30" value="0"></label>`}
       <label class="hc-check"><input type="checkbox" name="confirmed" required> GM potvrzuje ${mind?'denní termín':'uplynutí dalšího pětisekundového kola'}.</label>
       <button type="submit">Zapsat ${mind?'Mindsalve':onset?'nástup Poison':'Poison Course'}</button>
-      ${mind?'<output role="status"></output>':''}`:''}
+      <output role="status"></output>`:''}
      </form>`;
    }).join('')}</section>`;
  }).join('');
@@ -26457,9 +26457,12 @@ document.addEventListener('submit',e=>{
   const mindPlan=proof.finalAS&&proof.elixirName==='Mindsalve'?mindsalveRollPlan(actor):[];
   const missingMindRoll=mindPlan.findIndex((_,index)=>!v['mind'+index]);
   if(missingMindRoll>=0&&hskHighlightRequired(form,'mind'+missingMindRoll,'Zadejte Will d100 pro tento případ PSY.'))return;
+  const symptoms=proof.finalAS&&proof.elixirName==='Poison'?values('symptom',4):[];
+  const missingSymptom=symptoms.indexOf(0);
+  if(missingSymptom>=0&&hskHighlightRequired(form,'symptom'+missingSymptom,'Doplňte skutečný d10.'))return;
   const result=startExtendedAlchemy({actor,proof,useId,journal:data.journal,
    mindRolls:values('mind',mindPlan.length),
-   symptomD10s:proof.finalAS&&proof.elixirName==='Poison'?values('symptom',4):[]});
+   symptomD10s:symptoms});
   const ownAural=proof.elixirName==='Exsiccation'&&proof.illEffect?
    applyAlchemyExsiccationAural({state:result.state,arcane:result.arcane,proof,eventId:useId}):
    REMAINING_ALCHEMY_NAMES.includes(proof.elixirName)&&proof.illEffect?.kind==='aural-shock'?
@@ -27698,7 +27701,7 @@ document.addEventListener('submit',e=>{
     campaignId:campaignKey(next),beforeMinute:data.campaignClock.minute,afterMinute:next.minute});
    assertAlchemyHealingMayAdvance(data.characters,data.campaignClock,campaignKey(next),next.minute);
    requireExtendedAlchemyTime({actors:data.characters,clock:data.campaignClock,journal:data.journal,
-    campaignId:campaignKey(next),afterMinute:next.minute,checkPoison:false});
+    campaignId:campaignKey(next),afterMinute:next.minute});
    if(!uiConfirm('Potvrdit skutečné plynutí času do '+displayCampaignMinute(next.minute)+'? Nástup bez hodu se automaticky zapíše; splatné hody se samy nevynechají.'))return;
    mutate(()=>{data.campaignClock=next;applyDeterministicCalendarOnsets();},{gmClockAdvance:true});return;
   }
@@ -27713,20 +27716,24 @@ document.addEventListener('submit',e=>{
   if(!uiConfirm('Zapsat událost „'+v.title+'“ na '+displayCampaignMinute(minute)+'?'))return;
   if(mutate(()=>{data.campaignClock=next;}))calendarUI.prefillMinute=null;
  }catch(err){
-  if(f.id==='campaign-quick-advance-form'&&err.mindsalveDue){
-   const {actorId,useId,nextMinute}=err.mindsalveDue;
-   const label='Mindsalve · '+(character(actorId)?.name??'Postava')+' · '+displayCampaignMinute(nextMinute)+'. ';
-   if(nextMinute>data.campaignClock.minute){
+  if(f.id==='campaign-quick-advance-form'&&err.extendedAlchemyDue){
+   const {actorId,useId,nextMinute,elixirName,course}=err.extendedAlchemyDue;
+   const poison=elixirName==='Poison';
+   const dueMinute=poison?data.campaignClock.minute:nextMinute;
+   const label=elixirName+' · '+(character(actorId)?.name??'Postava')+' · '+displayCampaignMinute(dueMinute)+'. ';
+   if(dueMinute>data.campaignClock.minute){
     uiAlert(label+'Posuňte čas nejvýše do této splatnosti.');
     return;
    }
-   uiAlert(label+'Nejprve vyhodnoťte denní kontrolu. Čas kampaně se neposunul.');
+   const onset=poison&&course.status==='incubating';
+   const step=poison?(onset?'nástup po 5 s':'Course po dalších 5 s'):'denní kontrolu';
+   uiAlert(label+'Nejprve vyhodnoťte '+step+'. Čas kampaně se neposunul.');
    activeCalendarSection='overview';render();
    const form=document.querySelector(`form[data-alchemy-extended-step] [name="useId"][value="${CSS.escape(useId)}"]`)?.form;
-   const die=form?.elements.namedItem('daily');
-   die?.scrollIntoView({block:'center'});
-   die?.classList.add('hmk-medical-required-target');
-   die?.focus({preventScroll:true});
+   const target=onset?form?.querySelector('button[type="submit"]'):form?.elements.namedItem(poison?'course':'daily');
+   target?.scrollIntoView({block:'center'});
+   target?.classList.add('hmk-medical-required-target');
+   target?.focus({preventScroll:true});
    return;
   }
   if(f.id==='campaign-quick-advance-form'&&err.alchemyHealing){
