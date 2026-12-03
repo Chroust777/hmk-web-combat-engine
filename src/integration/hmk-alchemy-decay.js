@@ -161,7 +161,7 @@ export function alchemyElixirStates(journal=[],campaignId){
  return journal.filter(r=>relevant(r,campaignId)&&alchemyDoseProof(r)?.result==='completed')
   .map(r=>alchemyElixirStrength(journal,campaignId,r.id));
 }
-export function createAlchemyDecay({journal=[],campaignId,minute,recordedMinute=minute,actorId,finishId,d10,origin,gmConfirmed=false,gmMissedConfirmed=false,replayLegacyQuiescence=false}={}){
+export function createAlchemyDecay({journal=[],campaignId,minute,recordedMinute=minute,actorId,finishId,d10,origin,gmConfirmed=false,gmMissedConfirmed=false,replayLegacyQuiescence}={}){
  requireTrue(typeof campaignId==='string'&&campaignId&&typeof finishId==='string'&&finishId&&
   integer(minute,0,1e9)&&integer(recordedMinute,minute,1e9)&&integer(d10,1,10)&&originOK(origin),
   'Alchemy Decay: nutná kampaň, splatný termín a doložený hod d10 s původem');
@@ -174,7 +174,11 @@ export function createAlchemyDecay({journal=[],campaignId,minute,recordedMinute=
   requireTrue(gmMissedConfirmed===true,'Alchemy Decay: zmeškaný termín musí výslovně potvrdit GM');
   requireSafeRetrospectiveDecay(journal,campaignId,finishId,minute,recordedMinute,state);
  }
- const success=d10<=state.currentAS,inverted=state.elixirName==='Quiescence'&&!replayLegacyQuiescence;
+ const success=d10<=state.currentAS;
+ // HMK 269 shows normal Decay in the vial; HMK 273 reverses the imbibed effect.
+ // Historical receipts preserve the variant they originally recorded.
+ const inverted=state.elixirName==='Quiescence'&&
+  (replayLegacyQuiescence===undefined?state.activeTemporary:!replayLegacyQuiescence);
  const after=Math.max(0,state.currentAS-decayLoss(success,inverted));
  return {format:ALCHEMY_DECAY_FORMAT,campaignId,minute,
   ...(reconstructed?{recordedMinute,reconstructed:true,gmMissedConfirmed:true}:{}),
