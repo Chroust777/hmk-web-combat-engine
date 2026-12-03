@@ -289,3 +289,8 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Uživatelův snímek z telefonu ukázal výpadky grafiky kolem hlavní mapy I4–L7 při 11 % a viditelném hnědém okraji. Předchozí patch v94.355 upravoval především detailní sektory. Na hlavní mapě dál blokoval Atlas dotykový scroll přes okraj a používal vlastní 3D transformaci.
 - Stejné 2D vykreslení a izolovaný výřez teď používají hlavní mapa i detaily. Na menší dotykové obrazovce se původní motiv Atlasu posouvá se stránkou bez filtru. Legenda používá běžné vykreslení obrázku.
 - V izolované mobilní emulaci prošel scroll hlavní mapy v obou směrech při 11 % s aktivní mlhou, kontrola okolních panelů, otevření K5, návrat a obnova kampaně. Prošla i regrese synchronizace mlhy, Zpět a Znovu a náhled GM a hráče. Výpadky grafiky z telefonu nebyly přímo reprodukovány. Podrobnosti v `docs/HMK_ATLAS_OVERVIEW_SCROLL_PATCH_v94.356.md`.
+
+## Atlas · pergamen pod legendami · v94.357
+
+- Uživatel potvrdil, že po v94.356 se grafika při mobilním scrollování už nerozpadá. Změna ve v94.357 řeší bílé pozadí legendy, které zůstalo po vypnutí prolínání.
+- Hlavní mapa a deset detailních sektorů zobrazují původní popisky a symboly s průhledným podkladem. Je pod nimi průběžná textura pergamenu příslušného panelu. Mobilní způsob vykreslování a dotykové ovládání zůstávají z v94.356. Podrobnosti v `docs/HMK_ATLAS_PARCHMENT_LEGENDS_PATCH_v94.357.md`.
