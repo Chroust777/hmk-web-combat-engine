@@ -336,3 +336,8 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Dokončena revize potvrzení ve společném formuláři aktivních účinků. Ve v94.362 už prohlížeč checkboxy skrýval. V upravených formulářích je nyní přímo nahrazuje tlačítko a potvrzení se dál propisuje do původního dokladu.
 - V izolované kampani prošla aktivace Might +4 STR, zobrazení trvání v Chronicle Spread, blokace krátkého trvání a ukončení po potvrzených deseti kolech s AS 10 → 9. Shout vyžaduje údaje jen u vybraného cíle. Chybějící vzdálenost, Shock d100 i povinný Traumashield d10 vedou na červené pole. Ověřeno odmítnutí 31 ft, úspěšný zápis obou účinků a Healing sluchu po 10 minutách.
 - Nové doklady přetrvaly po obnově a doklady v94.362 se načetly beze změny. Podrobnosti v `docs/HMK_ALCHEMY_ACTIONS_PATCH_v94.363.md`.
+
+## Alchymie · měsíční Decay a navádění z Kalendáře · v94.364
+
+- Při rychlém posunu přes Decay ukáže Kalendář dávku a termín před potvrzením posunu. V termínu otevře stejný d10 jako **Otevřít Decay** a zaměří jej. Ručně znovu zadaný výsledek má ruční původ, i když se číslo shoduje s předchozím vygenerovaným hodem.
+- Živý průchod po 30 dnech ověřil čtyři kontroly v téže minutě. Vypitý Might použil skutečnou AS 9 a při F klesl na 7. Uložené dávky při S klesly z AS 10 na 9. Shout poté použil novou AS při vypití. Opětovný posun času prošel po uzavření kontrol. Ověřena další splatnost, obnova a načtení staršího uložení v94.363. Podrobnosti v `docs/HMK_ALCHEMY_DECAY_PATCH_v94.364.md`.
