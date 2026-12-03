@@ -277,3 +277,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - **Potvrzená závada.** Všech deset detailů používalo stejné PDF vykreslování. Po delším tahu ale pomaleji vykreslované soubory dočasně odkryly okraj mapy mimo poslední ostrý výřez. V mobilní zkoušce se to projevilo u K6 a I6. Kontrolní K5 při shodném postupu dokreslil nový výřez včas.
 - **Opraveno.** Ostrý výřez má větší rezervu a při malém tahu se nemění. Pod ním zůstává vykreslená celá mapa ze stejného originálního PDF. Nový výřez lze zobrazit až po dokončení a pouze pro aktuální pohled. Kalibrace, měřítko a herní data se nepřevádějí.
 - **Ověření.** Desktopový a dotykový mobilní Chromium v izolovaných relacích prošly všech 10 sektorů. Kontrola zahrnovala posun stránky a legendy, malé i dlouhé tahy a překryv po překreslení. Podrobnosti v `docs/HMK_ATLAS_SCROLL_PATCH_v94.354.md`.
+
+## Atlas · posouvání stránky přes hnědý okraj mapy · v94.355
+
+- **Potvrzeno v Chromiu s emulací dotyku.** Svislý tah z hnědého okraje zachytával Atlas ve v94.343 i v94.344. Ve v94.344 při něm K5 a J6 v pozorovaném průchodu vyměnily plátna PDF i při stejné poloze mapy.
+- **Opraveno v původním ovládání.** Tah z hnědého okraje posouvá stránku. Tah přímo na mapě zůstává mapovým gestem. Vykreslování detailu je izolováno ve výřezu. Při tahu na hranici mapy se při stejné poloze nepřepočítává pohled.
+- **Živá regrese.** Všech deset detailů prošlo dotykovým posunem stránky z okraje bez změny PDF pláten a porovnáním výřezu i obou panelů po návratu stránky na původní pozici. Blikání na fyzickém telefonu zůstává neověřené. Podrobnosti v `docs/HMK_ATLAS_MOBILE_SCROLL_PATCH_v94.355.md`.
