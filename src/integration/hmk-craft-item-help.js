@@ -76,8 +76,6 @@ const penaltyTargets={
  'shock-roll':'Shock Rolls',
  'hearing-per-awareness':'Perception a Awareness při naslouchání'
 };
-const supportedUse=new Set(['Acid','Airtap','Darkvision','Egosight','Erudition','Eruption','Exsiccation','Fireshield','Footpad','Fumebomb',
- 'Healing','Iceshield','Mending','Mindsalve','Object Aegis','Physic','Poison','Quiescence','Shadowbreath','Soulcloak','Verity','Warmth','Weakness']);
 function adverseEffect(name,profile){
  switch(profile.kind){
   case 'not-imbibed':return appliedRisk[name];
@@ -103,7 +101,7 @@ export function elixirReference(name){
   adverse:adverseEffect(name,ill),
   adverseLabel:profile.use==='Applied'?'Riziko požití':'Vedlejší účinek při CF',
   exempt:profile.exempt&&profile.use==='Imbibed',
-  supported:supportedUse.has(name),
+  supported:true,
   sourcePage:ill.sourcePage
  };
 }
