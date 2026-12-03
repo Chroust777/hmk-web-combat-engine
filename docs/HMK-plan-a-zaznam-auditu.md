@@ -259,3 +259,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - **Opravená blokace kalendáře.** Ve v94.350 Aural Shock skryl ukončení již aktivního Might, ačkoli jeho konec byl podmínkou posunu k zotavení. Kalendář nyní dovoluje zapsat doložené ukončení při pozastaveném bonusu. Zahájení dalšího posílení zůstává při Aural Shock zamčené.
 - **Živě ověřeno.** Vypití Might, aktivace +4 STR, Erudition CF se skutečným HP d6, Aural Shock 1 a obnova. Devět z předepsaných deseti kol zápis odmítlo. Deset kol odečetlo právě 1 AS a umožnilo posun k Will Recovery. Po zotavení vzniklo nové posílení na devět kol. Starší zápis neobnovil původní posílení. Základní atribut postavy se nezměnil.
 - Regrese z rozbaleného patche potvrdila běžné ukončení Might i pokračování ze zablokovaných dat v94.350 se zachováním všech starších dokladů. Podrobnosti, průběh a rozsah v `docs/HMK_MIGHT_AURAL_PATCH_v94.351.md`. Přechod z aktivního Ghostsight při Aural Shocku nebyl součástí tohoto průchodu.
+
+## Ghostsight při Aural Shock · v94.352
+
+- **Opravená blokace kalendáře.** Návrat k fyzickému pohledu z již zahájeného astrálního pohledu zůstává dostupný i při Aural Shock. Nové přepnutí a Spirit Sensing jsou při Aural Shock pozastavené. Kalendář a Chronicle Spread ukazují perspektivu nebo pozastavený účinek.
+- **Živě ověřeno.** Výroba Ghostsight a Erudition, AS 10 v samostatných lahvičkách, vypití Ghostsight, přepnutí s limitem pěti kol a zápis Spirit Sensing. Následující Erudition CF způsobil Aural Shock 4. Návrat po šesti kolech byl odmítnut. Návrat po doloženém jednom kole odečetl AS 10 → 9 právě jednou. Will Recovery uvolnil nové přepnutí, běžný návrat snížil AS 9 → 8.
+- Ověřen upgrade z kampaně zablokované ve v94.351, obnova stránky bez ztráty starších záznamů a regrese Might při Aural Shock. Podrobnosti v `docs/HMK_GHOSTSIGHT_AURAL_PATCH_v94.352.md`.
