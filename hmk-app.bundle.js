@@ -37884,7 +37884,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // Atlas v94.343: isolated source modules
+  // Atlas v94.344: isolated source modules
   const {ATLAS_DETAIL_IDS,atlasProjectPoint,atlasSectorAt,atlasCartographyEmpty,validateAtlasCartography,normalizeAtlasCartography,atlasCartographyPanel,mountAtlasCartography} = (()=>{
 /** Hârn Atlas cartography v94.084. Independent annotations only, no rules engine linkage. */
 // Registered detail maps; keep K5's established source coordinates unchanged.
@@ -38883,9 +38883,8 @@ const detailMap=(id)=>Object.freeze({
  // Rect in the original PDF's ROTATED, landscape page coordinates (points).
  pdfCrop:Object.freeze(id==='I6'?{x:342.25+(755.5-728.5*4172/4031)/2,y:31.75,w:728.5*4172/4031,h:728.5}:id==='J6'?{x:341.6,y:27.5,w:763.5,h:763.5*4031/4172}:{x:id==='L5'?349.3:340.3,y:id==='L6'?28.4:31.1,w:750.8,h:725.4})
 });
-// PDF.js loads only when a detail is opened; no external JS is loaded on the overview.
-const PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';
-const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+// Load the bundled PDF.js and its worker only when a detail is opened.
+const PDFJS_DIRECTORY='./assets/atlas/pdfjs-4.10.38/';
 const MAPS=Object.freeze({overview:OVERVIEW,...Object.fromEntries(ATLAS_DETAIL_IDS.map(id=>[id,detailMap(id)]))});
 const detailList=[...ATLAS_DETAIL_IDS].sort().join(' a ');
 const LETTERS=Object.freeze(['I','J','K','L']);
@@ -39091,6 +39090,13 @@ function atlasView(){
        <label>Typ značky <select data-atlas-marker-type><option value="party">♟ Pozice družiny</option><option value="village">⌂ Vesnice</option><option value="camp">⚑ Tábor</option><option value="discovery">✦ Nález</option><option value="danger">! Nebezpečí</option><option value="other">● Jiné</option></select></label>
        <label data-atlas-marker-name-wrap>Název značky (volitelné) <input data-atlas-marker-name type="text" maxlength="90" autocomplete="off" placeholder="Např. Opuštěná vesnice"></label>
        <label data-atlas-marker-description-wrap>Popisek <textarea data-atlas-marker-description maxlength="1000" rows="4" placeholder="Co družina na tomto místě objevila…"></textarea></label>
+       <details data-atlas-marker-events><summary>Časové poznámky</summary>
+        <div data-atlas-marker-event-list></div>
+        <fieldset data-atlas-marker-event-new><legend>Nová časová poznámka</legend>
+         <label>Herní datum a čas <input data-atlas-marker-event-date maxlength="80" placeholder="Např. 12 Nuzyael · 07:10"></label>
+         <label>Poznámka <textarea data-atlas-marker-event-note maxlength="500" rows="2"></textarea></label>
+        </fieldset>
+       </details>
        <div class="atlas-marker-form-actions"><button type="submit">Uložit značku</button><button type="button" data-atlas-marker-cancel>Zrušit</button></div>
       </form>
      </div>
@@ -39146,6 +39152,11 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
  const markerName=workspace.querySelector('[data-atlas-marker-name]');
  const markerType=workspace.querySelector('[data-atlas-marker-type]');
  const markerDescription=workspace.querySelector('[data-atlas-marker-description]');
+ const markerEvents=workspace.querySelector('[data-atlas-marker-events]');
+ const markerEventList=workspace.querySelector('[data-atlas-marker-event-list]');
+ const markerEventNew=workspace.querySelector('[data-atlas-marker-event-new]');
+ const markerEventDate=workspace.querySelector('[data-atlas-marker-event-date]');
+ const markerEventNote=workspace.querySelector('[data-atlas-marker-event-note]');
  const markerNameWrap=workspace.querySelector('[data-atlas-marker-name-wrap]');
  const markerDescriptionWrap=workspace.querySelector('[data-atlas-marker-description-wrap]');
  let pendingMarkerEvents=[];
@@ -39155,7 +39166,7 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
  let atlasCarto=null,cartoPointer=null,restoringMarkerUndo=false;
  const frameW=map.width+map.margin,frameH=map.height+map.margin;
  const pdfLayer=workspace.querySelector('[data-atlas-pdf-layer]');
- let pdfLoading=null, pdfRenderTask=null, pdfRenderTimer=null, pdfEpoch=0, pdfDisposed=false;
+ let pdfLoading=null, pdfLoadTask=null, pdfRenderTask=null, pdfRenderTimer=null, pdfEpoch=0, pdfDisposed=false;
  const state={...rememberedByMap[map.id]};
  let fitZoom=1;
  let drag=null;
@@ -39327,11 +39338,9 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
    node.setAttribute('aria-label',`${MARKER_TYPES[item.type].label}: ${markerDisplayName(item)}${item.description?' – '+item.description:''}`);
    node.querySelector('.atlas-custom-symbol').textContent=MARKER_TYPES[item.type].symbol;
    node.querySelector('.atlas-marker-tooltip-title').textContent=markerDisplayName(item);
-   // Legacy event entries are preserved in stored JSON; only their freeform notes
-   // remain visible. The event/date editor has been removed from the Atlas UI.
-   const oldNotes=(item.events||[]).map(ev=>ev.note||'').filter(Boolean);
+   const timedNotes=(item.events||[]).map(event=>[event.date,event.note].filter(Boolean).join(' · ')).filter(Boolean);
    const pointNote=item.type==='party'?atlasCarto?.partyLastNote():'';
-   const tooltipText=[item.description,...oldNotes,pointNote].filter(Boolean).join('\n');
+   const tooltipText=[item.description,...timedNotes,pointNote].filter(Boolean).join('\n');
    node.querySelector('.atlas-marker-tooltip-description').textContent=tooltipText;
    node.querySelector('.atlas-marker-tooltip-description').hidden=!tooltipText;
    const tipShift=pos.x<125?125-pos.x:pos.x>viewport.clientWidth-125?viewport.clientWidth-125-pos.x:0;
@@ -39407,6 +39416,29 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   repaint();renderMarkerList();revealMarkerActions(selectedMarkerId);
   status.textContent=selectedMarkerId?`Značka „${markerDisplayName(item)}“ je vybrána.`:'Popisek značky byl zavřen.';
  };
+ const renderMarkerEvents=()=>{
+  markerEventList.replaceChildren();
+  pendingMarkerEvents.forEach((event,index)=>{
+   const row=document.createElement('fieldset');
+   const legend=document.createElement('legend');
+   legend.textContent=`${index+1}. ${MARKER_EVENTS[event.kind]}`;
+   row.append(legend);
+   for(const [key,caption,maxLength] of [['date','Herní datum a čas',80],['note','Poznámka',500]]){
+    const label=document.createElement('label');
+    label.textContent=caption;
+    const field=document.createElement(key==='date'?'input':'textarea');
+    field.maxLength=maxLength;
+    field.value=event[key];
+    field.addEventListener('input',()=>{event[key]=field.value;});
+    label.append(field);row.append(label);
+   }
+   const remove=document.createElement('button');
+   remove.type='button';remove.textContent='Odebrat poznámku';
+   remove.addEventListener('click',()=>{pendingMarkerEvents.splice(index,1);renderMarkerEvents();});
+   row.append(remove);markerEventList.append(row);
+  });
+  markerEventNew.hidden=pendingMarkerEvents.length>=80;
+ };
  const openMarkerEditor=(item,position)=>{
   markerPlacement=false;refreshMarkerAdd();
   editingMarkerId=item?.id||null;markerDraft=position||null;
@@ -39415,6 +39447,9 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   markerType.value=item?.type||markerPlacementType;
   markerDescription.value=item?.description||'';
   pendingMarkerEvents=structuredClone(item?.events||[]);
+  markerEvents.open=false;
+  markerEventDate.value='';markerEventNote.value='';
+  renderMarkerEvents();
   // The party shortcut now lives in the map toolbar: reveal its editor in the folded sidebar.
   markerEditor.closest('.atlas-tool-fold').open=true;
   markerEditor.hidden=false;
@@ -39474,15 +39509,27 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   }
   const position=markerDraft||existing;
   const id=existing?.id||`m-${Date.now().toString(36)}-${(++markerSequence).toString(36)}`;
-  const marker=cleanMarker({id,x:position.x,y:position.y,name,description:markerDescription.value,type,events:pendingMarkerEvents},map);
+  const events=[...pendingMarkerEvents];
+  const date=markerEventDate.value.trim(),note=markerEventNote.value.trim();
+  if(date||note){
+   if(events.length>=80){status.textContent='Atlas: nejvýše 80 časových poznámek u jedné značky.';return;}
+   events.push({id:crypto.randomUUID(),kind:'other',date,note});
+  }
+  const marker=cleanMarker({id,x:position.x,y:position.y,name,description:markerDescription.value,type,events},map);
   if(!marker)return;
   if(existing)Object.assign(existing,marker);else mapMarkers.push(marker);
+  const saved=saveAtlasMarkers();
+  if(!saved){
+   paintCustomMarkers();renderMarkerList();atlasCarto?.refreshParty();
+   status.textContent='Zápis značky do kampaně se nezdařil. Zadané hodnoty zůstaly ve formuláři.';
+   return;
+  }
   // Creating or editing never auto-opens a tooltip or leaves a yellow halo.
   selectedMarkerId=null;
   closeMarkerEditor();
   markerNodes.get(marker.id)?.remove();markerNodes.delete(marker.id);for(const btn of markerButtons.get(marker.id)||[])btn.remove();markerButtons.delete(marker.id);
-  const saved=saveAtlasMarkers();paintCustomMarkers();renderMarkerList();refreshMarkerAdd();atlasCarto?.refreshParty();
-  status.textContent=`Značka „${markerDisplayName(marker)}“ ${existing?'byla upravena':'byla přidána'}.${saved?'':' Zápis do společné kampaně se nezdařil; změna byla vrácena.'}`;
+  paintCustomMarkers();renderMarkerList();refreshMarkerAdd();atlasCarto?.refreshParty();
+  status.textContent=`Značka „${markerDisplayName(marker)}“ ${existing?'byla upravena':'byla přidána'}.`;
  });
  const removeMarker=id=>{
   const index=mapMarkers.findIndex(entry=>entry.id===id);if(index<0)return;
@@ -39593,12 +39640,13 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
  const loadPdf=()=>{
   if(!pdfLoading){
    pdfLoading=(async()=>{
-    const pdfjs=await import(PDFJS_URL);
-    pdfjs.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
-    const task=pdfjs.getDocument({url:new URL(map.pdf,document.baseURI).href, isEvalSupported:false, useSystemFonts:true});
-    const doc=await task.promise;
-    const page=await doc.getPage(1);
-    return {task,doc,page};
+    const pdfjsDirectory=new URL(PDFJS_DIRECTORY,document.baseURI);
+    const pdfjs=await import(new URL('pdf.min.mjs',pdfjsDirectory).href);
+    if(pdfDisposed)return null;
+    pdfjs.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.mjs',pdfjsDirectory).href;
+    pdfLoadTask=pdfjs.getDocument({url:new URL(map.pdf,document.baseURI).href, isEvalSupported:false, useSystemFonts:true});
+    const doc=await pdfLoadTask.promise;
+    return doc.getPage(1);
    })();
   }
   return pdfLoading;
@@ -39608,7 +39656,7 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   ++pdfEpoch;
   if(pdfRenderTimer!==null){clearTimeout(pdfRenderTimer);pdfRenderTimer=null;}
   try{pdfRenderTask?.cancel();}catch(_){}
-  if(pdfLoading)pdfLoading.then(({doc})=>doc.destroy()).catch(()=>{});
+  if(pdfLoadTask){void pdfLoadTask.destroy().catch(()=>{});pdfLoadTask=null;}
  };
  const drawPdf=async epoch=>{
   if(!pdfLayer||pdfDisposed||!pdfLayer.isConnected)return;
@@ -39622,8 +39670,8 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
    }
    return;
   }
-  if(epoch!==pdfEpoch||pdfDisposed||!pdfLayer.isConnected)return;
-  const {page}=loaded, pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  if(!loaded||epoch!==pdfEpoch||pdfDisposed||!pdfLayer.isConnected)return;
+  const page=loaded, pixelRatio=Math.min(window.devicePixelRatio||1,2);
   // Rectangle of the original map which is currently on screen.
   const overscan=100;
   const x0=clamp((-state.x-overscan)/state.zoom,0,map.width);
@@ -104370,7 +104418,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.343";
+  var APP_VERSION = "94.344";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
