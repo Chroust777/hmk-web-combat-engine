@@ -540,3 +540,14 @@ body #app .shell-atlas main.content.content-atlas{
 body #app .shell-atlas main.content.content-atlas::before,
 body #app .shell-atlas main.content.content-atlas::after{content:none!important;display:none!important}
 body #app .shell-atlas .atlas-workspace{padding:8px!important;min-height:0;box-sizing:border-box}
+
+
+/* Keep the detail map's clipped paint local. A touch on its exposed margin
+   scrolls the page; a touch starting on the map still controls the map. */
+.atlas-workspace--detail .atlas-viewport{contain:paint}
+.atlas-workspace--detail .atlas-stage{will-change:auto}
+@media(any-pointer:coarse){
+ .atlas-workspace--detail .atlas-viewport{touch-action:pan-y}
+ .atlas-workspace--detail .atlas-stage{touch-action:none}
+ .atlas-workspace--detail .atlas-legend-scroll img{mix-blend-mode:normal}
+}

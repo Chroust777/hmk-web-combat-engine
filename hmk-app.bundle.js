@@ -39815,7 +39815,9 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
  };
  const repaint=()=>{
   bounds();
-  stage.style.transform=`translate3d(${state.x}px,${state.y}px,0) scale(${state.zoom})`;
+  stage.style.transform=pdfLayer
+   ?`translate(${state.x}px,${state.y}px) scale(${state.zoom})`
+   :`translate3d(${state.x}px,${state.y}px,0) scale(${state.zoom})`;
   zoomLabel.textContent=`${Math.round(state.zoom*100)} %`;
   const pixelPerKm=map.pixelsPerKm*state.zoom;
   // Choose a real source-scaled length; never let CSS clamp the bar to a misleading length.
@@ -39874,6 +39876,7 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   const [x,y]=center();zoomAt(state.zoom*(button.dataset.atlasControl==='plus'?1.25:.8),x,y);
  }));
  viewport.addEventListener('wheel',e=>{
+  if(pdfLayer&&e.target===viewport)return;
   e.preventDefault();
   zoomAt(state.zoom*Math.exp(-clamp(e.deltaY,-350,350)*.00165),e.clientX,e.clientY);
  },{passive:false});
@@ -39904,8 +39907,10 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   for(const id of pinch.ids){try{viewport.setPointerCapture(id);}catch(_){}}
   ignoreClick=true;
  };
+ // Leave native vertical scrolling to the exposed margin around a detail map.
+ const isDetailMarginTouch=e=>pdfLayer&&e.pointerType==='touch'&&e.target===viewport;
  viewport.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch')return;
+  if(e.pointerType!=='touch'||isDetailMarginTouch(e))return;
   activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(activeTouches.size===2){startPinch();e.preventDefault();}
  },true);
@@ -39935,7 +39940,7 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
  viewport.addEventListener('pointerup',finishTouch,true);
  viewport.addEventListener('pointercancel',finishTouch,true);
  viewport.addEventListener('pointerdown',e=>{
-  if(pinch||e.button!==0)return;
+  if(pinch||e.button!==0||isDetailMarginTouch(e))return;
   let partyPan=false;
   if(atlasCarto?.active){
    if(e.pointerType==='touch'&&activeTouches.size>1)return;
@@ -39961,7 +39966,10 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
   if(Math.hypot(dx,dy)>5)drag.moved=true;
   if(!drag.moved)return;
-  state.x=drag.initialX+dx;state.y=drag.initialY+dy;repaint();
+  const {x,y}=state;
+  state.x=drag.initialX+dx;state.y=drag.initialY+dy;
+  bounds();
+  if(state.x!==x||state.y!==y)repaint();
  });
  const endDrag=e=>{
   if(pinch)return;
@@ -104552,7 +104560,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.354";
+  var APP_VERSION = "94.355";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
