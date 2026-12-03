@@ -300,3 +300,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Po návratu z Dreamwalk a dokončení oprav Atlasu ověřen ruční zápis 24 hodin bdění ve Zdraví a Expozici. Ve v94.357 dávka vypitá uvnitř sledovaného období nezabránila předčasnému připsání Weariness. Původní formulář teď kontroluje ochranu před zápisem, včetně dávek vypitých uvnitř období, a potvrzení je součástí tlačítka.
 - Izolovaný živý průchod s přípravou Wakefulness a Physic ověřil odmítnutí dílčího i celého chráněného období, skutečné vypití Physic (AS 10 → 0), následný Endurance SR za 24 hodin bez ochrany a uchování zápisů po obnovení.
 - Další ověření naváže na automatické pokračování otevřené epizody přes Kalendář a pravidelný odpočinek při Wakefulness. Podrobnosti v `docs/HMK_WAKEFULNESS_PATCH_v94.358.md`.
+
+## Alchymie · Wakefulness v Kalendáři a odpočinek · v94.359
+
+- V navazující otevřené epizodě po vypití Wakefulness zůstával původní termín Endurance. Kalendář a ruční formulář nyní sdílejí výpočet nejbližšího úplného 24hodinového období bez ochrany. Přirozený konec i zásah Physic se promítnou do termínu. Nový termín po potvrzení hodu se počítá od jeho doložené minuty.
+- Průchod v izolované kampani ověřil čtyřhodinový odpočinek při Wakefulness, snížení únavy z 10 na 5 a odmítnutí druhého zápisu ve stejný den. Z nového termínu šlo otevřít správné d10 a pokračovat v původní epizodě. Zápis a následující termín vydržely po obnovení.
+- Podrobnosti a hranice průchodu v `docs/HMK_WAKEFULNESS_CALENDAR_PATCH_v94.359.md`.
