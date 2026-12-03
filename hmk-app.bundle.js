@@ -38184,7 +38184,10 @@ function mountAtlasCartography({workspace,viewport,map,read,write,screenPoint,in
  };
  const refreshBrushCursor=(clientX,clientY)=>{
   if(!brushCursor)return;
-  if(!mode.startsWith('fog-')||!local.fog.enabled||clientX===null||!inMap(clientX,clientY)){brushCursor.hidden=true;return;}
+  if(!mode.startsWith('fog-')||!local.fog.enabled||clientX===null||!inMap(clientX,clientY)){
+   if(!brushCursor.hidden)brushCursor.hidden=true;
+   return;
+  }
   const r=getFogRadius()*map.pixelsPerKm*getCamera().zoom,rect=viewport.getBoundingClientRect();
   brushCursor.style.left=`${clientX-rect.left}px`;brushCursor.style.top=`${clientY-rect.top}px`;
   brushCursor.style.width=`${2*r}px`;brushCursor.style.height=`${2*r}px`;brushCursor.hidden=false;
@@ -39815,9 +39818,7 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
  };
  const repaint=()=>{
   bounds();
-  stage.style.transform=pdfLayer
-   ?`translate(${state.x}px,${state.y}px) scale(${state.zoom})`
-   :`translate3d(${state.x}px,${state.y}px,0) scale(${state.zoom})`;
+  stage.style.transform=`translate(${state.x}px,${state.y}px) scale(${state.zoom})`;
   zoomLabel.textContent=`${Math.round(state.zoom*100)} %`;
   const pixelPerKm=map.pixelsPerKm*state.zoom;
   // Choose a real source-scaled length; never let CSS clamp the bar to a misleading length.
@@ -39876,7 +39877,7 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   const [x,y]=center();zoomAt(state.zoom*(button.dataset.atlasControl==='plus'?1.25:.8),x,y);
  }));
  viewport.addEventListener('wheel',e=>{
-  if(pdfLayer&&e.target===viewport)return;
+  if(e.target===viewport)return;
   e.preventDefault();
   zoomAt(state.zoom*Math.exp(-clamp(e.deltaY,-350,350)*.00165),e.clientX,e.clientY);
  },{passive:false});
@@ -39907,10 +39908,10 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   for(const id of pinch.ids){try{viewport.setPointerCapture(id);}catch(_){}}
   ignoreClick=true;
  };
- // Leave native vertical scrolling to the exposed margin around a detail map.
- const isDetailMarginTouch=e=>pdfLayer&&e.pointerType==='touch'&&e.target===viewport;
+ // Leave native vertical scrolling to the exposed margin around the map.
+ const isMarginTouch=e=>e.pointerType==='touch'&&e.target===viewport;
  viewport.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch'||isDetailMarginTouch(e))return;
+  if(e.pointerType!=='touch'||isMarginTouch(e))return;
   activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(activeTouches.size===2){startPinch();e.preventDefault();}
  },true);
@@ -39940,7 +39941,7 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
  viewport.addEventListener('pointerup',finishTouch,true);
  viewport.addEventListener('pointercancel',finishTouch,true);
  viewport.addEventListener('pointerdown',e=>{
-  if(pinch||e.button!==0||isDetailMarginTouch(e))return;
+  if(pinch||e.button!==0||isMarginTouch(e))return;
   let partyPan=false;
   if(atlasCarto?.active){
    if(e.pointerType==='touch'&&activeTouches.size>1)return;
@@ -40141,8 +40142,10 @@ function mountAtlasView(root,persistence=null,partyTarget=null){
   }
  }
  if(typeof ResizeObserver==='function'){
+  let previousSize=size();
   const observer=new ResizeObserver(()=>{
-   const {w,h}=size();if(!w||!h)return;
+   const {w,h}=size();if(!w||!h||(w===previousSize.w&&h===previousSize.h&&state.initialized))return;
+   previousSize={w,h};
    fitZoom=Math.min(w/frameW,h/frameH);
    if(!state.initialized)fullFit();else repaint();
   });
@@ -104560,7 +104563,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.355";
+  var APP_VERSION = "94.356";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";

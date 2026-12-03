@@ -37,7 +37,7 @@
  box-shadow:inset 0 0 20px #3e281352;outline-offset:3px}
 .atlas-viewport.is-dragging{cursor:grabbing}
 .atlas-viewport:focus-visible{outline:3px solid #9d662b}
-.atlas-stage{position:absolute;top:0;left:0;transform-origin:top left;will-change:transform}
+.atlas-stage{position:absolute;top:0;left:0;transform-origin:top left}
 .atlas-letters{position:absolute;top:0;height:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
  background:linear-gradient(180deg,#ead7b1,#d6b787);border-bottom:2px solid #89683d}
 .atlas-letters span,.atlas-numbers span{display:grid;place-items:center;font:700 32px/1 Georgia,serif;color:#3e2b1c;text-shadow:0 1px #f6e6cb}
@@ -84,7 +84,7 @@ body #app main.content-atlas .atlas-sector::after{content:none!important;display
 #app .atlas-back:focus-visible{outline:3px solid #87532b}
 .atlas-workspace--detail .atlas-body{grid-template-columns:minmax(230px,272px) minmax(0,1fr)}
 .atlas-workspace--detail .atlas-legend-scroll{height:min(76vh,760px);max-height:760px}
-.atlas-workspace--detail .atlas-legend-scroll img{max-width:none;mix-blend-mode:multiply}
+.atlas-workspace--detail .atlas-legend-scroll img{max-width:none}
 .atlas-workspace--detail .atlas-image-layer{border-width:1px}
 @media(max-width:960px){
  .atlas-workspace--detail .atlas-body{grid-template-columns:1fr}
@@ -542,12 +542,25 @@ body #app .shell-atlas main.content.content-atlas::after{content:none!important;
 body #app .shell-atlas .atlas-workspace{padding:8px!important;min-height:0;box-sizing:border-box}
 
 
-/* Keep the detail map's clipped paint local. A touch on its exposed margin
-   scrolls the page; a touch starting on the map still controls the map. */
-.atlas-workspace--detail .atlas-viewport{contain:paint}
-.atlas-workspace--detail .atlas-stage{will-change:auto}
+/* Keep the map's paint inside its viewport. The exposed margin scrolls
+   the page; a gesture starting on the stage controls the map. */
+.atlas-viewport{contain:paint}
 @media(any-pointer:coarse){
- .atlas-workspace--detail .atlas-viewport{touch-action:pan-y}
- .atlas-workspace--detail .atlas-stage{touch-action:none}
- .atlas-workspace--detail .atlas-legend-scroll img{mix-blend-mode:normal}
+ .atlas-viewport{touch-action:pan-y}
+ .atlas-stage{touch-action:none}
+ .atlas-legend-scroll img{mix-blend-mode:normal}
+}
+
+/* Scroll the decorative art with the Atlas on touch screens. Keep its size
+   tied to the small viewport so the browser chrome cannot resize the art. */
+@media(max-width:960px) and (any-pointer:coarse){
+ .shell-atlas::before,.shell-atlas::after{position:absolute}
+ .shell-atlas::before{
+  opacity:1;filter:none;background-position:center top;
+  background-size:auto 100vh;background-size:auto max(100svh,57vw);background-repeat:repeat-y;
+ }
+ .atlas-viewport{height:clamp(400px,62svh,680px)}
+}
+@media(max-width:550px) and (any-pointer:coarse){
+ .atlas-viewport{height:430px}
 }
