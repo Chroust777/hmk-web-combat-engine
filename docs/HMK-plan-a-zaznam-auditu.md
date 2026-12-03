@@ -265,3 +265,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - **Opravená blokace kalendáře.** Návrat k fyzickému pohledu z již zahájeného astrálního pohledu zůstává dostupný i při Aural Shock. Nové přepnutí a Spirit Sensing jsou při Aural Shock pozastavené. Kalendář a Chronicle Spread ukazují perspektivu nebo pozastavený účinek.
 - **Živě ověřeno.** Výroba Ghostsight a Erudition, AS 10 v samostatných lahvičkách, vypití Ghostsight, přepnutí s limitem pěti kol a zápis Spirit Sensing. Následující Erudition CF způsobil Aural Shock 4. Návrat po šesti kolech byl odmítnut. Návrat po doloženém jednom kole odečetl AS 10 → 9 právě jednou. Will Recovery uvolnil nové přepnutí, běžný návrat snížil AS 9 → 8.
 - Ověřen upgrade z kampaně zablokované ve v94.351, obnova stránky bez ztráty starších záznamů a regrese Might při Aural Shock. Podrobnosti v `docs/HMK_GHOSTSIGHT_AURAL_PATCH_v94.352.md`.
+
+## Dreamwalk a návrat do těla · v94.353
+
+- **Nehybnost.** Ve v94.352 byla při vypití Dreamwalk v části zúčtování rozšířených účinků ztracena evidence nehybnosti. Quiescence a Dreamwalk nyní používají společné odvození stavu. Živě ověřena nehybnost po vypití a po obnově, včetně blokace vlastního podání další dávky a posunu za termín návratu.
+- **Reembodiment.** Původní postup postrádal Trance Secondary Roll. Při doloženém ML 55 zvýšil d10 1 výsledek Spirit S → CS a uchránil před 5 Weariness. Při d10 10 nebo bez SR zůstal Spirit S a přibylo 5 Weariness. Ověřen generátor a zápis hodnot.
+- **Aural Shock.** Po kritickém neúspěchu při vypití nastoupil Aural Shock 3 až po návratu. Bez Soulbuffer prošlo zotavení v Kalendáři, s aktivním Soulbuffer klesla jeho AS 10 → 7 a Aural Shock byl pohlcen. Záznamy přežily obnovu, včetně již dokončeného návratu z v94.352. Podrobnosti v `docs/HMK_DREAMWALK_RETURN_PATCH_v94.353.md`.
