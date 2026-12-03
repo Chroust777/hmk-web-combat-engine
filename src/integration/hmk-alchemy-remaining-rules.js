@@ -28,7 +28,8 @@ export function remainingActionOutcome(name,as,action,input){
  case 'Equipoise / fate':{
   checkRemaining(['CF','F','S','CS'].includes(input.level),'zadejte doložený výsledek Fate.');
   const successful=['S','CS'].includes(input.level);
-  if(!successful){checkRemaining(input.d10===null,'po neúspěšném Fate se další d10 nehází.');return done({benefit:0});}
+  if(!successful){checkRemaining(input.d10===null&&input.d10Origin===undefined,'po neúspěšném Fate se další d10 nehází.');return done({benefit:0});}
+  checkRemaining(input.d10Origin===undefined||['manual','cryptographic-software-die'].includes(input.d10Origin),'neplatný původ d10 Equipoise.');
   const good=d10();return done({benefit:Number(good)},good?2:1);
  }
  case 'Formfix / casting':{

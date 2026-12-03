@@ -3,7 +3,7 @@ import {exposureHealing} from '../rules/ailments.js';
 import {successLevel} from '../rules/tests.js';
 import {alchemyElixirStrength} from './hmk-alchemy-decay.js';
 import {initialCombatState,validateCombatState,applyConfirmedAstralReembodiment} from './persistent-combat-state.js';
-import {ALCHEMY_DAY,REMAINING_ALCHEMY_NAMES,REMAINING_ALCHEMY_INSTANT,PSYCHE_ALCHEMY_TRAITS,checkRemaining,remainingActionOutcome} from './hmk-alchemy-remaining-rules.js';
+import {ALCHEMY_DAY,REMAINING_ALCHEMY_NAMES,REMAINING_ALCHEMY_INSTANT,PSYCHE_ALCHEMY_TRAITS,checkRemaining,remainingActionOutcome} from './hmk-alchemy-remaining-rules.js?v=94.361';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
