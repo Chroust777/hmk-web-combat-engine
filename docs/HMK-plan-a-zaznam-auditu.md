@@ -465,3 +465,10 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Původní povinný Fishing CF nyní otevře konkrétní formulář ve Skill Tests → Návazné postupy. Pád otevře Zdraví & Expozici. Splatný hlad či žízeň má společnou navigaci z Kalendáře, plánovače cestování a blokace posunu času do Zásob a výživy. Každý postup používá stávající formulář a doložený zdroj.
 - V izolované kampani prošla blokace posunu u pádu, Fishing CF a splatné žízně. Pokaždé se zpřístupnil správný formulář se zaměřeným vstupem a uložený čas i data zůstaly při navigaci totožné. Po potvrzení žízně prošel další Coma Course ve své původní minutě a oba výsledky přežily obnovu stránky.
 - Revize zdrojového kódu a produkčního balíku v94.381 nenašla další automatické přepnutí do kapitoly Combat & Conditions. Ručně dostupná kapitola obsahuje ovládání a návazné kroky původního bojového postupu. Přepracování Combatu zůstává samostatný úkol.
+
+## Odstranění starého bojového rozhraní · v94.382
+
+- Z deníků postav byla odstraněna kapitola Combat & Conditions včetně jejího obsahu. Hlavní tlačítko Combat nyní otevírá prázdnou kapitolu s nadpisem Combat.
+- Z alchymistického přehledu byl odstraněn skok do starého Combatu. Nové kalendářové plány nabízejí Zdraví & Expozici jako zdravotní cíl. Starší uložené odkazy pro bojové postupy zobrazí informaci o jejich nedostupnosti. Ošetření cestovních následků a práce se stávající zdravotní evidencí pokračují ve Zdraví & Expozici.
+- Patch mění rozhraní a navigaci. Uložené postavy, rány, doklady, bojovou historii a kontrolní body Initiative ponechává v původním formátu. Stav rozehraného boje se automaticky neukončuje. Nová bojová obrazovka je samostatný budoucí úkol.
+- V izolované kopii ověřeno prázdné Combat, absence záložky v deníku i po obnově, Zpět a Znovu, nabídka kalendářového plánu, zachování uloženého kontrolního bodu ukončeného boje a regrese pádů, Fishing CF, Healing/Physic a splatné žízně s navazujícím Coma Course.

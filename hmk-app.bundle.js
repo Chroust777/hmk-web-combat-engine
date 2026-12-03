@@ -50328,10 +50328,6 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   function helpers(actors) {
     return Array.from({ length: Math.max(4, actors.length) }, (_, i) => `<label>Pomocn\xEDk ${i + 1}<select name="assist${i + 1}"><option value="">\u2014 bez pomocn\xEDka \u2014</option>${actors.map((x) => `<option value="${E(x.id)}">${E(x.name)}</option>`).join("")}</select></label>`).join("");
   }
-  function sheetCombatActionHTML(character2, roster) {
-    const rivals = roster.filter((c) => c.id !== character2.id);
-    return `<section class="panel wide hmk-sheet-combat-action"><h3>Konkr\xE9tn\xED bojov\xE1 akce \u2192 Mishap</h3><p class="muted">Napojen\xED na jedin\xFD p\u016Fvodn\xED Combat pr\u016Fvodce podle HMK str.161,163\u2013166. Akce, obrana i v\u0161echny fyzick\xE9 hody prob\u011Bhnou v\xFDhradn\u011B tam; Skill Workbench nevytvo\u0159\xED duplicitn\xED hod ani Combat stav.</p><form id="hmk-sheet-combat-action-form"><div class="hsk-form-grid"><label>Akce<select name="kind"><option value="melee">Melee Strike</option><option value="missile">Missile / Volley</option><option value="press">Press \u2013 deklarovat p\u0159ed \xFAtokem</option><option value="trip">Trip \u2013 deklarovat p\u0159ed \xFAtokem</option><option value="grab">Grab \u2013 deklarovat p\u0159ed \xFAtokem</option></select></label><label>Protivn\xEDk / c\xEDl<select name="targetId" required><option value="">Vyberte skute\u010Dn\xFD c\xEDl\u2026</option>${rivals.map((c) => `<option value="${E(c.id)}">${E(c.name)}</option>`).join("")}</select></label></div><button type="submit" ${rivals.length ? "" : "disabled"}>P\u0159ipravit v Combat \u2013 bez hodu</button></form><p class="tiny muted">P\u0159ipraven\xED vy\u017Eaduje potvrzen\xE9 st\u0159etnut\xED, aktivn\xED Initiative, vlastn\xED tah a \u017E\xE1dnou d\u0159\xEDv\u011Bj\u0161\xED splatnou ud\xE1lost. Zbra\u0148, pou\u017Eitou ruku, obranu (Block/Dodge/Counterstrike/Ignore) a dal\u0161\xED okolnosti pak ov\u011B\u0159\xED p\u016Fvodn\xED pr\u016Fvodce. P\u0159\xEDprava nic nezap\xED\u0161e.</p></section>`;
-  }
   function secondaryActivityPicker(side = "A", mode2 = "success", primary = "", actor = null) {
     const hasRoutines = skillSecondaryRoutines(primary, mode2).some((r) => skillSecondaryRoutineEligible(r, actor, availableMasteries2(actor)));
     const label4 = side === "B" ? "Obr\xE1nce \u2013 p\u0159edepsan\xE1 \u010Dinnost" : "P\u0159edepsan\xE1 \u010Dinnost se Secondary Roll";
@@ -85001,7 +84997,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     const scheduleAt = ui.prefillMinute ?? Math.max(clock.minute, (selected2 - 1) * 1440 + ui.hour * 60), planDay = dayNumber(scheduleAt), planHour = Math.floor(scheduleAt % 1440 / 60), planMinute = scheduleAt % 60;
     const charOptions = [["", "\u2014 Cel\xE1 kampa\u0148 \u2014"], ...characters.map((c) => [esc4(c.id), esc4(c.name)])];
     const create = `<section class="hc-calendar hc-planner" id="hc-planner"><h3>P\u0159idat ud\xE1lost GM</h3><p>Trv\xE1n\xED zahrnuje za\u010D\xE1tek a konec intervalu. Volbou \u201Evy\u017Eaduje vy\u0159\xEDzen\xED\u201C zabr\xE1n\xEDte p\u0159esko\u010Den\xED term\xEDnu bez potvrzen\xED GM.</p>
-  <form id="campaign-plan-form"><div class="hc-fields"><label>N\xE1zev ud\xE1losti<input name="title" maxlength="160" required placeholder="Nap\u0159\xEDklad p\u0159\xEDjezd posla"></label><label>M\xEDsto<input name="place" maxlength="160" placeholder="Pevnost, les, vesnice\u2026"></label><label>Postava<select name="characterId">${opts2(charOptions, "")}</select></label><label>Odkaz na \u010D\xE1st aplikace<select name="destination">${opts2([["notes", "Den\xEDk / pozn\xE1mky"], ["skills", "Skill Tests"], ["healing", "Healing / Combat"], ["hazards", "Nebezpe\u010D\xED / Trauma"], ["combat", "Combat"], ["inventory", "Arsenal & Gear"]], "notes")}</select></label>
+  <form id="campaign-plan-form"><div class="hc-fields"><label>N\xE1zev ud\xE1losti<input name="title" maxlength="160" required placeholder="Nap\u0159\xEDklad p\u0159\xEDjezd posla"></label><label>M\xEDsto<input name="place" maxlength="160" placeholder="Pevnost, les, vesnice\u2026"></label><label>Postava<select name="characterId">${opts2(charOptions, "")}</select></label><label>Odkaz na \u010D\xE1st aplikace<select name="destination">${opts2([["notes", "Den\xEDk / pozn\xE1mky"], ["skills", "Skill Tests"], ["hazards", "Zdrav\xED & Expozice"], ["inventory", "Arsenal & Gear"]], "notes")}</select></label>
   <label>Den kampan\u011B<input name="day" required type="number" min="1" max="694444" value="${planDay}"></label><label>Hodina<input name="hour" required type="number" min="0" max="23" value="${planHour}"></label><label>Minuta<input name="minute" required type="number" min="0" max="59" value="${planMinute}"></label><label>Trv\xE1n\xED \xB7 dny<input name="durationDays" type="number" min="0" max="10000" value="0"></label><label>Trv\xE1n\xED \xB7 hodiny<input name="durationHours" type="number" min="0" max="23" value="0"></label><label>Trv\xE1n\xED \xB7 minuty<input name="durationMinutes" type="number" min="0" max="59" value="0"></label><label>Po\u017Eadovan\xFD okam\u017Eik \u0159e\u0161en\xED<select name="trigger">${opts2([["start", "Na za\u010D\xE1tku"], ["end", "Na konci trv\xE1n\xED"]], "start")}</select></label></div>
   <label>Dovednost k p\u0159edvypln\u011Bn\xED (pouze pro Skill Tests a jednu postavu)<select name="skill"><option value="">\u2014 bez p\u0159edvolby \u2014</option></select></label>
   <label>Popis / instrukce / podm\xEDnky<textarea name="note" maxlength="2000" rows="3" placeholder="Co mus\xED GM nebo hr\xE1\u010D ud\u011Blat\u2026"></textarea></label><label class="hc-check"><input type="checkbox" name="requiresAction" value="yes"> Vy\u017Eaduje rozhodnut\xED / upozorn\u011Bn\xED: nelze p\u0159esko\u010Dit term\xEDn</label><label class="hc-check"><input type="checkbox" name="gmConfirmed" value="yes" required> GM potvrzuje pl\xE1novanou ud\xE1lost</label><button type="submit">Zapsat ud\xE1lost na \u010Dasovou osu</button></form></section>`;
@@ -104612,7 +104608,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.381";
+  var APP_VERSION = "94.382";
+  var COMBAT_SCREEN_UNAVAILABLE = "P\u016Fvodn\xED bojov\xE9 postupy jsou b\u011Bhem p\u0159epracov\xE1n\xED Combatu mimo provoz.";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -104648,7 +104645,6 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   var query = "";
   var category = "weapon";
   var notice = "";
-  var combatBestiaryExpanded = false;
   var stableOwnerFocusedId = null;
   var pendingStableAnimalcraftId = null;
   var stableEncounterExpanded = false;
@@ -104684,7 +104680,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     sheetEditingId = null;
     hazardComposer = { actorId: null, kind: null };
     lastCombatEvent = null;
-    if (view === "sheet") activeSheetSection = route.sheetSection || "overview";
+    if (view === "sheet") activeSheetSection = route.sheetSection === "status" ? "overview" : route.sheetSection || "overview";
     if (view === "calendar") {
       const changed = route.calendarKey !== null && route.calendarKey !== campaignKey4(data.campaignClock);
       calendarLanding = changed ? true : !!route.calendarLanding;
@@ -106102,7 +106098,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     if (view === "encounter") body2 = encounterView();
     const scene = activeVisualScene();
     const gmPage = gmPageAttribute(view) || (["sheet", "creation"].includes(view) && character(selected)?.kind === "NPC" ? "data-hmk-gm-page" : "");
-    const gmChapter = view === "sheet" && ["status", "hazards", "provisions"].includes(activeSheetSection) || view === "library" && ["bestiary", "rules"].includes(libraryTab);
+    const gmChapter = view === "sheet" && ["hazards", "provisions"].includes(activeSheetSection) || view === "library" && ["bestiary", "rules"].includes(libraryTab);
     const navLinks = [["characters", "\u25C8", "Postavy"], ["calendar", "\u25F7", "Kalend\xE1\u0159"], ["atlas", "\u25A7", "Atlas"], ["chat", "\u2709", "Chat"], ["library", "\u2694", "Knihovna vybaven\xED"], ["skills", "\u2684", "Skill Tests"], ["encounter", "\u265C", "Combat"], ["gmhistory", "\u25A4", "GM \xB7 Historie \u010Dinnost\xED"], ["backup", "\u2601", "Cloud a z\xE1lohy"], ["trash", "\u2667", "Archiv"]];
     const registryPeople = registryCharacters93813(data.characters);
     const characterButtons = registryPeople.map((c) => {
@@ -113479,7 +113475,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
   function journalSectionNav() {
     const c = character(selected);
     const stableCount = c ? bestiaryKnownAnimals().filter((a) => a.ownerId === c.id && !stableBurden2(data, campaignKey4(data.campaignClock), a).exit).length : 0;
-    const sections2 = [["overview", "Chronicle Spread"], ["inventory", "Arsenal & Gear"], ["status", "Combat & Conditions"], ["hazards", "Zdrav\xED & Expozice"], ["provisions", "Provisions \xB7 j\xEDdlo a pit\xED"], ...stableCount ? [["stable", "\u265E St\xE1j (" + stableCount + ")"]] : [], ["projects", "Dovednosti a projekty"], ["notes", "Notes & Logbook"]];
+    const sections2 = [["overview", "Chronicle Spread"], ["inventory", "Arsenal & Gear"], ["hazards", "Zdrav\xED & Expozice"], ["provisions", "Provisions \xB7 j\xEDdlo a pit\xED"], ...stableCount ? [["stable", "\u265E St\xE1j (" + stableCount + ")"]] : [], ["projects", "Dovednosti a projekty"], ["notes", "Notes & Logbook"]];
     return `<div class="journal-book-subnav">${sections2.map(([id4, label4]) => `<button type="button" class="${activeSheetSection === id4 ? "" : "secondary"}" data-sheet-section="${id4}" aria-current="${activeSheetSection === id4 ? "page" : "false"}">${esc3(label4)}</button>`).join("")}<span class="journal-edit-divider" aria-hidden="true"></span>${sheetEditingId === selected ? '<button type="submit" form="sheet-inline-form" class="journal-edit-save">\u2713 Ulo\u017Eit</button><button type="button" data-sheet-cancel class="journal-edit-cancel">Zru\u0161it</button>' : '<button type="button" class="journal-edit-button" data-sheet-edit title="Zapnout editaci atribut\u016F, Skills, minc\xED a Fatigue p\u0159\xEDmo v den\xEDku">\u270E Edit</button>'}<span class="journal-character-action-divider" aria-hidden="true"></span><button type="button" class="secondary journal-character-action" data-action="creation-open">\u270E Pravidlov\xE1 tvorba</button><button type="button" class="secondary journal-character-action" data-action="export-kernel-character">\u25A4 Export HMK profilu</button></div>`;
   }
   function folioHTMLNodes(html) {
@@ -114052,27 +114048,6 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     const bulk = r.bulkReady ? `Bulk podle t\u011Blesn\xFDch z\xF3n Hlava / Pa\u017Ee / Trup / Nohy: ${["head", "arms", "torso", "legs"].map((z) => fmt(r.bulkByZone[z])).join(" / ")}.` : r.prohibitedOutfit ? "Bulk nelze stanovit: sestava je podle HMK nep\u0159\xEDpustn\xE1, nepou\u017Eije se smy\u0161len\xFD n\xE1hradn\xED postih." : "Bulk nen\xED dolo\u017Een: chyb\xED skute\u010Dn\xE9 po\u0159ad\xED v\xEDce vrstev. Mo\u017En\xE9 uspo\u0159\xE1d\xE1n\xED se zobrazuje p\u0159\xEDmo u lokac\xED.";
     const readable = readableLayerIssues(r, data.inventory.filter((x) => x.characterId === c.id));
     return `<section class="panel wide"><h3>HMK \xB7 zat\xED\u017Een\xED postavy (str. 112, 117, 122)</h3><p>${info3}</p><p class="tiny">${bulk} ENC a Bulk jsou odd\u011Blen\xE9 veli\u010Diny. Postihy se do Skill Tests zapo\u010Dtou pouze p\u0159i \xFApln\xE9m pravidlov\xE9m v\xFDpo\u010Dtu. Neexistuje univerz\xE1ln\xED postih za zak\xE1zanou kovovou kombinaci.</p>${readable.length ? `<div class="armour-friendly-warnings">${readable.map((x) => `<p class="notice">${esc3(x)}</p>`).join("")}</div>` : ""}</section>`;
-  }
-  function sheetMandatoryBridge(c) {
-    if (!encounterSelection.has(c.id)) return "";
-    const roster = selectedEncounterCharacters(), first = firstGuidedMandatoryDue(roster);
-    if (!first) return "";
-    const live3 = combatInitiativeSequence ? liveInitiativeSequence() : null;
-    const actorId = live3 ? currentEncounterActor(live3) : combatClock.actorId;
-    const other = character(first.characterId);
-    const header = `<h3>HMK \xB7 povinn\xFD n\xE1sledn\xFD krok Combat</h3><p class="tiny muted">Jedna autoritativn\xED \u010Dasov\xE1 osa a Combat State. Bez druh\xE9ho hodu nebo z\xE1pisu.</p>`;
-    if (first.characterId !== c.id) return `<section class="panel wide hmk-skill-mandatory-bridge">${header}<p class="notice">D\u0159\xEDve je nutn\xE9 dokon\u010Dit n\xE1sledek postavy ${esc3(other?.name ?? first.characterId)} (${esc3(first.type)}). Po\u0159ad\xED ur\u010Duje Initiative.</p><button type="button" class="secondary" data-nav="encounter">P\u0159ej\xEDt do Combat</button></section>`;
-    const bridge = verifyMandatoryHandoff({
-      state: persistentStateOf(c),
-      characterId: c.id,
-      round: combatClock.round,
-      actorId,
-      turnEnded: first.turnEnded,
-      timelineId: combatInjuryTimelineId,
-      firstDue: first
-    });
-    if (!bridge.ready) return `<section class="panel wide hmk-skill-mandatory-bridge">${header}<p class="notice">${esc3(bridge.reason)}</p><button type="button" class="secondary" data-nav="encounter">P\u0159ej\xEDt k p\u0159\xEDslu\u0161n\xE9mu Combat kroku</button></section>`;
-    return `<section class="panel wide hmk-skill-mandatory-bridge">${header}${guidedMandatoryPanel(roster)}</section>`;
   }
   function ghostsightAstralShift(steps){
    const shift=steps?.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction;
@@ -115212,8 +115187,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       }
       if (id4 === "arcane") {
         if (node.querySelector("[data-alchemy-targetable-source]"))
-          arcaneProgress = `<details><summary>${esc3(node.dataset.label)}</summary>${node.innerHTML}
-     <button type="button" class="secondary" data-nav="encounter">P\u0159ej\xEDt do Combat</button></details>`;
+          arcaneProgress = `<details><summary>${esc3(node.dataset.label)}</summary>${node.innerHTML}</details>`;
       } else {
         const requiredML = alchemy ? alchemyPreparationML[id4] : null;
         const label4 = node.dataset.label + (requiredML ? ` \xB7 ML ${requiredML}+` : "");
@@ -116744,7 +116718,6 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       const p = covenantClergyPath(c);
       return p.available ? `<section class="panel wide"><h3>Kn\u011B\u017Esk\xE1 dr\xE1ha Covenant \xB7 HMK p.343</h3><p>${esc3(p.role)} \xB7 ${esc3(p.religion)} \xB7 Ritual ML ${esc3(p.ml)} \xB7 Circle ${esc3(p.circle)}</p><p class="muted">Status plyne z Ritual ML, nejde o smy\u0161len\xE9 povol\xE1n\xED Priest v tabulce \xC9mhl\xE8.</p></section>` : "";
     })()}</div></section>`, `journal-book--chapter`);
-    if (activeSheetSection === "status") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Combat & Conditions</h3><p>Aktu\xE1ln\xED stav, povinn\xE9 procedury, zran\u011Bn\xED a n\xE1vazn\xE9 hern\xED sekvence.</p></header><div class="columns journal-tech-columns">${sheetCombatActionHTML(c, data.characters)}${sheetMandatoryBridge(c)}<section class="panel wide"><button type="button" class="secondary" data-nav="hazards">Otevřít Zdraví &amp; Expozici</button></section>${readinessPanel(c)}<section class="panel wide"><h3>Skill Tests</h3><p class="muted">Success, Opposed, Value, Secondary a Assistance maj\xED vlastn\xED p\u0159ehlednou obrazovku.</p><button type="button" data-nav="skills">\u2684 Otev\u0159\xEDt Skill Tests</button></section></div></section>`, `journal-book--chapter`);
     if (activeSheetSection === "notes") {
       const checks = characterLogbookSkillChecks((episodeStageBaseline ?? data).journal, c.id);
       const personalNotes = logs.filter(isPersonalNote).filter((j) => !hiddenLogbookIds(data, c.id).has(j.id));
@@ -118380,10 +118353,6 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
       if (x.snapshot.category === "armor" && !Object.keys(validatedProtection(p.locationProtection)).length) issues.push("Zbroj " + x.snapshot.name + " nem\xE1 ov\u011B\u0159en\xE9 ochrany anatomick\xFDch lokac\xED.");
     }
     return issues;
-  }
-  function readinessPanel(c) {
-    const issues = readinessReport(c);
-    return `<section class="panel wide"><h3>Kontrola p\u0159ipravenosti HMK dat</h3><p class="muted">Diagnostika \xFAplnosti evidence, nikoli potvrzen\xED pravidlov\xE9 spr\xE1vnosti ani bojov\xFD v\xFDpo\u010Det.</p>${issues.length ? `<p><strong>${issues.length} polo\u017Eek k dopln\u011Bn\xED</strong></p><ul class="audit-list">${issues.map((x) => `<li>${esc3(x)}</li>`).join("")}</ul>` : '<div class="notice">Eviden\u010Dn\xED kontrola bez upozorn\u011Bn\xED. Spr\xE1vnost hodnot v\u016F\u010Di pravidl\u016Fm HMK mus\xED b\xFDt je\u0161t\u011B ov\u011B\u0159ena.</div>'}</section>`;
   }
   function diagnosticReport() {
     const entries3 = [...data.characters, ...data.trash].map((c) => ({ id: c.id, name: c.name, archived: data.trash.some((x) => x.id === c.id), issues: readinessReport(c) }));
@@ -121930,31 +121899,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
  </section>`;
   }
   function encounterView() {
-    if (combatBestiaryExpanded) return journalChapterShell(
-      "Combat \xB7 Besti\xE1\u0159",
-      "Tvorov\xE9, pravidlov\xE9 tabulky, schopnosti a gener\xE1tor do\u010Dasn\xFDch \xFA\u010Dastn\xEDk\u016F",
-      `<div class="hmk-bestiary-combat-nav"><button type="button" data-hmk-combat-bestiary-toggle aria-expanded="true">\u2039 Zp\u011Bt na Combat</button></div>${bestiaryCompleteCatalogView()}`,
-      "journal-book--combat"
-    );
-    const chars = data.characters;
-    const staged = stagedEncounterSelection || encounterSelection;
-    const selectedChars = selectedEncounterCharacters();
-    const stagedChars = chars.filter((c) => staged.has(c.id));
-    const count = staged.size;
-    const issues = stagedChars.reduce((sum, c) => sum + readinessReport(c).length + encounterEquipmentPreflight(c).issues.length + equippedCombatInputs(c).issues.length, 0);
-    return journalChapterShell("Combat", "P\u0159\xEDprava st\u0159etnut\xED, Initiative a bojov\xE9 procedury ve stejn\xE9 kni\u017En\xED grafice.", `<div class="topline hmk-combat-topline"><h2>P\u0159\xEDprava bojov\xE9ho st\u0159etnut\xED</h2><nav class="hmk-combat-quick-links" aria-label="Rychl\xE9 n\xE1stroje Combat"><button type="button" data-hmk-combat-bestiary-toggle aria-expanded="false">Besti\xE1\u0159 \xB7 gener\xE1tor</button></nav></div>
- <div class="notice">Tato obrazovka p\u0159ipravuje v\xFDb\u011Br \xFA\u010Dastn\xEDk\u016F a jejich evidovan\xE9 HMK \xFAdaje. Nov\u011B lze exportovat ov\u011B\u0159en\xFD n\xE1vrh jedn\xE9 bojov\xE9 ud\xE1losti bez zm\u011Bny postavy. Hody zad\xE1v\xE1 GM; Missile a Melee lze ov\u011B\u0159it v samostatn\xFDch formul\xE1\u0159\xEDch. Nab\xEDz\xED v\xFDpo\u010Det Impact, \xFArovn\u011B zran\u011Bn\xED a Shock State z ru\u010Dn\u011B zadan\xE9ho v\xFDsledku Shock Roll, bez zm\u011Bn stavu postavy. V\xFDb\u011Br p\u0159ed za\u010D\xE1tkem boje z\u016Fst\xE1v\xE1 pracovn\xED v t\xE9to z\xE1lo\u017Ece; p\u0159i aktivn\xED Initiative se jeho soupis ukl\xE1d\xE1 spole\u010Dn\u011B s trval\xFDm kontroln\xEDm bodem pro bezpe\u010Dn\xE9 obnoven\xED.</div>
- <section class="panel"><h3>\xDA\u010Dastn\xEDci (${count})${stagedEncounterSelection ? " \xB7 nepotvrzen\xFD v\xFDb\u011Br" : ""}</h3>
- ${chars.length ? `<div class="encounter-roster">${chars.map((c) => {
-      const warnings = [...readinessReport(c), ...encounterEquipmentPreflight(c).issues, ...equippedCombatInputs(c).issues];
-      return `<label class="encounter-entry"><input type="checkbox" data-encounter-character="${esc3(c.id)}" ${staged.has(c.id) ? "checked" : ""}><span><strong>${esc3(c.name)}</strong><small>${esc3(c.kind || "PC")} \xB7 ${warnings.length ? warnings.length + " upozorn\u011Bn\xED k \xFAdaj\u016Fm" : "bez upozorn\u011Bn\xED k \xFAplnosti \xFAdaj\u016F"}</small></span></label>`;
-    }).join("")}</div>` : '<p class="muted">Nejprve vytvo\u0159te postavy v registru.</p>'}
- <div class="equipment-summary"><div><strong>Vybr\xE1no</strong><span>${count} postav</span></div><div><strong>Chyb\u011Bj\xEDc\xED eviden\u010Dn\xED \xFAdaje</strong><span>${issues} upozorn\u011Bn\xED</span></div></div>
- <div class="actions"><button type="button" data-action="encounter-all" ${chars.length ? "" : "disabled"}>Vybrat v\u0161echny</button><button type="button" class="secondary" data-action="encounter-clear" ${count ? "" : "disabled"}>Zru\u0161it v\xFDb\u011Br</button><button type="button" data-action="encounter-confirm" ${stagedEncounterSelection ? "" : "disabled"}>Potvrdit \xFA\u010Dastn\xEDky</button><button type="button" data-action="encounter-export" ${selectedChars.length ? "" : "disabled"}>Exportovat podklady JSON</button></div></section>
- ${bestiaryEncounterPanel({ combat: true })}${selectedChars.length ? `<section class="panel"><h3>Kontrola \xFA\u010Dastn\xEDk\u016F</h3>${selectedChars.map((c) => {
-      const warnings = [...readinessReport(c), ...encounterEquipmentPreflight(c).issues.map((x) => "V\xFDbava: " + x), ...equippedCombatInputs(c).issues.map((x) => "Combat: " + x)];
-      return `<details class="encounter-details"><summary>${esc3(c.name)} \xB7 ${warnings.length} upozorn\u011Bn\xED</summary>${warnings.length ? `<ul class="audit-list">${warnings.map((x) => `<li>${esc3(x)}</li>`).join("")}</ul>` : '<p class="muted">Eviden\u010Dn\xED kontrola bez upozorn\u011Bn\xED; pravidlov\xE1 spr\xE1vnost nen\xED potvrzena.</p>'}</details>${armourCoveragePanel(c)}${combatantLoadPanel(c)}${equippedCombatInputsPanel(c)}`;
-    }).join("")}</section>` : ""}${initiativeSequencePanel(selectedChars)}${guidedAttackPanel(selectedChars)}${combatClockPanel(selectedChars)}${taLedgerPanel(selectedChars)}${inClosePanel(selectedChars)}${specialStrikePreviewPanel(selectedChars)}${hmkMissilePanel(selectedChars)}${hmkSpecialBranchesPanel(selectedChars)}${encounterImpactPreviewPanel(selectedChars)}${combatPersistentStatePanel(selectedChars)}${hmkFearPanel(selectedChars)}${hmkLongtermHealingPanel(selectedChars)}${hmkTemporalRecoveryPanel(selectedChars)}${combatDraftHistoryPanel()}${combatContinuityPanel()}${combatReplayPanel()}${combatStateProjectionPanel()}${encounterShockFollowupPanel()}${encounterD100Panel()}${encounterShockMLPanel()}${neutralCombatCastingPanel()}`, `journal-book--combat`);
+    return journalChapterShell("Combat", "", "", "journal-book--combat");
   }
   var sheetEditingId = null;
   var overlay = null;
@@ -140072,10 +140017,15 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (openTravelPsycheTerm(target, kind2, source4, t.dataset.calElapsed)) return;
       selected = target.id;
       const destination = t.dataset.calDestination || "notes";
+      if (destination === "healing" && kind2 === "gm") {
+        openHealthPatient952(target);
+        return;
+      }
       if (destination === "combat" || destination === "healing") {
-        if (!combatInitiativeSequence) encounterSelection.add(target.id);
-        view = "encounter";
-      } else if (destination === "skills") {
+        uiAlert(COMBAT_SCREEN_UNAVAILABLE);
+        return;
+      }
+      if (destination === "skills") {
         view = "skills";
         if (t.dataset.calKind === "skill-critical" || t.dataset.calKind === "skill-injury" || t.dataset.calKind === "skill-fall" || t.dataset.calKind === "swimming-aftermath") {
           activeSkillTab = "followups";
@@ -140466,14 +140416,6 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     }
   }, true);
   document.addEventListener("click", (e) => {
-    const toggle = e.target.closest?.("[data-hmk-combat-bestiary-toggle]");
-    if (toggle) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      combatBestiaryExpanded = !combatBestiaryExpanded;
-      render();
-      return;
-    }
     const pick3 = e.target.closest?.("[data-hmk-bestiary-pick]");
     if (pick3) {
       e.preventDefault();
@@ -145226,7 +145168,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
     const oldNav = document.querySelector(".journal-book-subnav");
     const oldTop = oldNav?.getBoundingClientRect().top ?? null;
     const oldScroll = window.scrollY;
-    const requested = t.dataset.sheetSection === "edit" ? "overview" : t.dataset.sheetSection || "overview";
+    const requested = ["edit", "status"].includes(t.dataset.sheetSection) ? "overview" : t.dataset.sheetSection || "overview";
     if (isCharacterSpecialtySection(requested) && !characterSpecialtyById(character(selected), requested)) return;
     if (requested === "stable" && !bestiaryKnownAnimals().some((a) => a.ownerId === selected && !stableBurden2(data, campaignKey4(data.campaignClock), a).exit)) return;
     activeSheetSection = requested;
@@ -146199,19 +146141,11 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       return;
     }
     overlay = null;
-    const stablePatient = isStableAnimalProfile93813(actor) && (inHealth || scheduled?.minute > clock?.minute);
-    if (stablePatient) {
-      openHealthPatient952(actor);
-    } else {
-      selected = actor.id;
-      if (inHealth || scheduled?.minute > clock?.minute) {
-        view = "sheet";
-        activeSheetSection = "hazards";
-      } else {
-        if (!combatInitiativeSequence) encounterSelection.add(actor.id);
-        view = "encounter";
-      }
-      render();
+    const stablePatient = isStableAnimalProfile93813(actor);
+    openHealthPatient952(actor);
+    if (!inHealth && !(scheduled?.minute > clock?.minute)) {
+      uiAlert(COMBAT_SCREEN_UNAVAILABLE);
+      return;
     }
     const rows2 = [...document.querySelectorAll("[data-gm-wound-row]")];
     const row = rows2.find((el) => el.dataset.gmWoundRow === (kind2 === "injury-mishap" ? mishap.woundId : source4)) || rows2.find((el) => el.dataset.gmWoundRow === w.id);
@@ -156272,10 +156206,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     if (openTravelPsycheTerm(actor, type, sourceId, elapsed)) return;
     const destination = calendarEventDestination(event);
     if (destination === "healing" || destination === "combat") {
-      if (!combatInitiativeSequence) encounterSelection.add(actorId);
-      view = "encounter";
-      render();
-      focusCalendarRuleAction(character(actorId), type, sourceId, elapsed2);
+      uiAlert(COMBAT_SCREEN_UNAVAILABLE);
       return;
     }
     if (destination === "hazards") {

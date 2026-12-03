@@ -68,7 +68,7 @@ import {kinshipStanding,kinshipPenalty,kinshipOutcome,conspiracyLanguageModifier
 import {sleightOfHandOutcome,discourseDebateOutcome,PERFORMANCE_SKILLS,performanceOutcome,strongestOlfactoryMastery} from './src/integration/hmk-situational-skill-checks.js?v=94.213';
 import {availableMasteries,resolveSkillTest,resolveOpposedTests,canResolveOpposedTie,resolveOptionalOpposedTie,testSecondaryRoll,adjustSkillResultForTrauma,secondaryMastery,successValueTier} from './src/integration/hmk-skill-test-engine.js?v=94.014';
 import {effectiveMasteryLevel} from './src/rules/tests.js';
-import {mediumPossessionCalendarHTML,skillWorkbenchHTML,sheetCombatActionHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.290';
+import {mediumPossessionCalendarHTML,skillWorkbenchHTML,skillSpecificNextHTML,animalTrainingNextHTML} from './src/integration/hmk-skill-workbench-ui.js?v=94.290';
 import {skillTestEvidenceHTML} from './src/integration/hmk-skill-result-evidence-529.js';
 import {personalEpisodeTests,personalEpisodeFlavor,personalEpisodeActivities,personalEpisodeRoles,personalEpisodeWeather,personalTerrainLabel,personalEpisodeEncounter,personalEpisodeHazard,personalTestConsequence,personalTestHelp,personalChronicleBeats,personalGMFollowups,personalInjuryHelp} from './src/integration/hmk-personal-logbook-93882.js?v=94.043';
 import {composeTravelChronicle,chronicleRollStories} from './src/integration/hmk-chronicle-travel-93951.js?v=94.326';
@@ -244,7 +244,7 @@ import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
 import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288';
-import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.170';
+import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.382';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
@@ -445,7 +445,8 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.381';
+const APP_VERSION='94.382';
+const COMBAT_SCREEN_UNAVAILABLE='Původní bojové postupy jsou během přepracování Combatu mimo provoz.';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -474,7 +475,6 @@ const slotSelect=(name,value)=>`<label>Umístění / slot<select name="${name}">
 let storageReadOnly=false;
 let storageBaseline=null; // exact decoded JSON last observed; prevents stale-tab overwrites
 let data=clean(),view='characters',selected=null,editItem=null,query='',category='weapon',notice='';
-let combatBestiaryExpanded=false; // only presentation state, never the stored campaign
 let stableOwnerFocusedId=null; // Presentation-only selected animal in the current character journal
 let pendingStableAnimalcraftId=null; // Only UI focus, never a recorded animal training result
 let stableEncounterExpanded=false; // presentation only; render costly combat interface on demand
@@ -502,7 +502,7 @@ function currentUiRoute(){
 function restoreUiRoute(route){
  view=route.view;selected=route.selected??selected;overlay=null;
  sheetEditingId=null;hazardComposer={actorId:null,kind:null};lastCombatEvent=null;
- if(view==='sheet')activeSheetSection=route.sheetSection||'overview';
+ if(view==='sheet')activeSheetSection=route.sheetSection==='status'?'overview':route.sheetSection||'overview';
  if(view==='calendar'){
   // Switching an actual campaign is a persisted GM action, never navigation undo.
   const changed=route.calendarKey!==null&&route.calendarKey!==campaignKey(data.campaignClock);
@@ -1525,7 +1525,7 @@ function main(){
  if(view==='encounter')body=encounterView();
  const scene=activeVisualScene();
  const gmPage=gmPageAttribute(view)||(['sheet','creation'].includes(view)&&character(selected)?.kind==='NPC'?'data-hmk-gm-page':'');
- const gmChapter=(view==='sheet'&&['status','hazards','provisions'].includes(activeSheetSection))||(view==='library'&&['bestiary','rules'].includes(libraryTab));
+ const gmChapter=(view==='sheet'&&['hazards','provisions'].includes(activeSheetSection))||(view==='library'&&['bestiary','rules'].includes(libraryTab));
  const navLinks=[['characters','◈','Postavy'],['calendar','◷','Kalendář'],['atlas','▧','Atlas'],['chat','✉','Chat'],['library','⚔','Knihovna vybavení'],['skills','⚄','Skill Tests'],['encounter','♜','Combat'],['gmhistory','▤','GM · Historie činností'],['backup','☁','Cloud a zálohy'],['trash','♧','Archiv']];
  const registryPeople=registryCharacters93813(data.characters);
  const characterButtons=registryPeople.map(c=>{const ready=characterJournalReadiness(c).ready;return `<button type="button" ${c.kind==='NPC'?'data-hmk-gm-only':''} class="castle-character ${c.id===selected?'active':''} ${ready?'':'castle-character--draft'}" ${ready?'data-open':'data-resume-creation'}="${esc(c.id)}" title="${ready?'Otevřít deník':'Pokračovat v pravidlové tvorbě'}"><span class="castle-char-portrait">${typeof c.portrait==='string'&&c.portrait?`<img src="${esc(c.portrait)}" alt="">`:esc((c.name||'?').slice(0,1).toUpperCase())}</span><span class="castle-char-name">${esc(c.name)}</span><span class="castle-char-spacer" aria-hidden="true"></span></button>`;}).join('');
@@ -8575,7 +8575,7 @@ function foragingEvidenceInCharacterInventory(actorId){
 function journalSectionNav(){
  const c=character(selected);
  const stableCount=c?bestiaryKnownAnimals().filter(a=>a.ownerId===c.id&&!stableBurden(data,campaignKey(data.campaignClock),a).exit).length:0;
- const sections=[['overview','Chronicle Spread'],['inventory','Arsenal & Gear'],['status','Combat & Conditions'],['hazards','Zdraví & Expozice'],['provisions','Provisions · jídlo a pití'],...(stableCount?[['stable','♞ Stáj ('+stableCount+')']]:[]),['projects','Dovednosti a projekty'],['notes','Notes & Logbook']];
+ const sections=[['overview','Chronicle Spread'],['inventory','Arsenal & Gear'],['hazards','Zdraví & Expozice'],['provisions','Provisions · jídlo a pití'],...(stableCount?[['stable','♞ Stáj ('+stableCount+')']]:[]),['projects','Dovednosti a projekty'],['notes','Notes & Logbook']];
  return `<div class="journal-book-subnav">${sections.map(([id,label])=>`<button type="button" class="${activeSheetSection===id?'':'secondary'}" data-sheet-section="${id}" aria-current="${activeSheetSection===id?'page':'false'}">${esc(label)}</button>`).join('')}<span class="journal-edit-divider" aria-hidden="true"></span>${sheetEditingId===selected?'<button type="submit" form="sheet-inline-form" class="journal-edit-save">✓ Uložit</button><button type="button" data-sheet-cancel class="journal-edit-cancel">Zrušit</button>':'<button type="button" class="journal-edit-button" data-sheet-edit title="Zapnout editaci atributů, Skills, mincí a Fatigue přímo v deníku">✎ Edit</button>'}<span class="journal-character-action-divider" aria-hidden="true"></span><button type="button" class="secondary journal-character-action" data-action="creation-open">✎ Pravidlová tvorba</button><button type="button" class="secondary journal-character-action" data-action="export-kernel-character">▤ Export HMK profilu</button></div>`;
 }
 /** A page contains live DOM controls; the book decoration is the same for all folios.
@@ -9184,20 +9184,6 @@ function combatantLoadPanel(c){
 /** Display the SAME active Combat mandatory form on Character Sheet, without
  * inventing a new writer or independent combat clock. Other participants'
  * obligations remain first; expired/unsupported events cannot be acted on. */
-function sheetMandatoryBridge(c){
- if(!encounterSelection.has(c.id))return '';
- const roster=selectedEncounterCharacters(),first=firstGuidedMandatoryDue(roster);
- if(!first)return '';
- const live=combatInitiativeSequence?liveInitiativeSequence():null;
- const actorId=live?currentEncounterActor(live):combatClock.actorId;
- const other=character(first.characterId);
- const header=`<h3>HMK · povinný následný krok Combat</h3><p class="tiny muted">Jedna autoritativní časová osa a Combat State. Bez druhého hodu nebo zápisu.</p>`;
- if(first.characterId!==c.id)return `<section class="panel wide hmk-skill-mandatory-bridge">${header}<p class="notice">Dříve je nutné dokončit následek postavy ${esc(other?.name??first.characterId)} (${esc(first.type)}). Pořadí určuje Initiative.</p><button type="button" class="secondary" data-nav="encounter">Přejít do Combat</button></section>`;
- const bridge=verifyMandatoryHandoff({state:persistentStateOf(c),characterId:c.id,round:combatClock.round,actorId,
-  turnEnded:first.turnEnded,timelineId:combatInjuryTimelineId,firstDue:first});
- if(!bridge.ready)return `<section class="panel wide hmk-skill-mandatory-bridge">${header}<p class="notice">${esc(bridge.reason)}</p><button type="button" class="secondary" data-nav="encounter">Přejít k příslušnému Combat kroku</button></section>`;
- return `<section class="panel wide hmk-skill-mandatory-bridge">${header}${guidedMandatoryPanel(roster)}</section>`;
-}
 function ghostsightAstralShift(steps){
  const shift=steps?.findLast(step=>['astral','physical'].includes(step.calendarAlchemyRemainingAction.action))?.calendarAlchemyRemainingAction;
  return shift?.action==='astral'?shift:null;
@@ -10214,8 +10200,7 @@ function characterCraftProcedures(clock,actor,discipline){
   }
   if(id==='arcane'){
    if(node.querySelector('[data-alchemy-targetable-source]'))
-    arcaneProgress=`<details><summary>${esc(node.dataset.label)}</summary>${node.innerHTML}
-     <button type="button" class="secondary" data-nav="encounter">Přejít do Combat</button></details>`;
+    arcaneProgress=`<details><summary>${esc(node.dataset.label)}</summary>${node.innerHTML}</details>`;
   }else{
    const requiredML=alchemy?alchemyPreparationML[id]:null;
    const label=node.dataset.label+(requiredML?` · ML ${requiredML}+`:'');
@@ -11590,7 +11575,6 @@ function sheetSupplementTabs(c,inv,editing,auditPanel,logs){
  if(activeSheetSection==='hazards')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdraví & Expozice</h3><p>Počasí, nemoci, zdravotní následky a navazující povinnosti · ${esc(c.name)} · HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c,data.campaignClock)}${characterHealthHistory950(c,logs)}${gmWoundManagementPanel(c,{inlineBlood:true})}</div>${concurrentMedicalProceduresHTML({actorId:c.id})}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${legacyInjuryNotes(c)}${hmkTemporalRecoveryPanel([c],{travelOnly:true})}${hskEnvironmentalWoundCarePanel(c)}</div></section>`,`journal-book--chapter journal-book--hazards`);
  if(activeSheetSection==='provisions')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Provisions · jídlo a pití</h3><p>${esc(c.name)} · přehled doložených zásob</p></header><div class="columns journal-tech-columns">${characterProvisionActionsHTML(c)}</div></section>`,`journal-book--chapter journal-book--provisions`);
  if(activeSheetSection==='inventory')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Arsenal & Gear</h3><p>Inventář, výbava, zatížení a speciální efekty.</p></header><div class="columns journal-tech-columns"><section class="panel wide panel--chapter"><h3>Inventář postavy</h3>${equippedHandsPanel(inv,c)}${characterInventoryOverview(c,inv)}${physicalWaterPanel(c)}</section>${foragingEvidenceInCharacterInventory(c.id)}${combatantLoadPanel(c)}${armourLoadoutPanel(inv,c)}<section class="panel wide hmk-inventory-add-panel" data-hmk-gm-only>${journalAddInventoryForm()}</section>${liveSpecialEffectsPanel(c)}${(()=>{const p=covenantClergyPath(c);return p.available?`<section class="panel wide"><h3>Kněžská dráha Covenant · HMK p.343</h3><p>${esc(p.role)} · ${esc(p.religion)} · Ritual ML ${esc(p.ml)} · Circle ${esc(p.circle)}</p><p class="muted">Status plyne z Ritual ML, nejde o smyšlené povolání Priest v tabulce Émhlè.</p></section>`:''})()}</div></section>`,`journal-book--chapter`);
- if(activeSheetSection==='status')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Combat & Conditions</h3><p>Aktuální stav, povinné procedury, zranění a návazné herní sekvence.</p></header><div class="columns journal-tech-columns">${sheetCombatActionHTML(c,data.characters)}${sheetMandatoryBridge(c)}<section class="panel wide"><button type="button" class="secondary" data-nav="hazards">Otevřít Zdraví &amp; Expozici</button></section>${readinessPanel(c)}<section class="panel wide"><h3>Skill Tests</h3><p class="muted">Success, Opposed, Value, Secondary a Assistance mají vlastní přehlednou obrazovku.</p><button type="button" data-nav="skills">⚄ Otevřít Skill Tests</button></section></div></section>`,`journal-book--chapter`);
  if(activeSheetSection==='notes'){
   const checks=characterLogbookSkillChecks((episodeStageBaseline??data).journal,c.id);
   const personalNotes=logs.filter(isPersonalNote).filter(j=>!hiddenLogbookIds(data,c.id).has(j.id));
@@ -13074,7 +13058,6 @@ function readinessReport(c){
  }
  return issues;
 }
-function readinessPanel(c){const issues=readinessReport(c);return `<section class="panel wide"><h3>Kontrola připravenosti HMK dat</h3><p class="muted">Diagnostika úplnosti evidence, nikoli potvrzení pravidlové správnosti ani bojový výpočet.</p>${issues.length?`<p><strong>${issues.length} položek k doplnění</strong></p><ul class="audit-list">${issues.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="notice">Evidenční kontrola bez upozornění. Správnost hodnot vůči pravidlům HMK musí být ještě ověřena.</div>'}</section>`}
 function diagnosticReport(){
  const entries=[...data.characters,...data.trash].map(c=>({id:c.id,name:c.name,archived:data.trash.some(x=>x.id===c.id),issues:readinessReport(c)}));
  const referenced=new Set([...data.characters,...data.trash].map(c=>c.id));
@@ -15813,23 +15796,7 @@ function neutralCombatCastingPanel(){
  </section>`;
 }
 function encounterView(){
- if(combatBestiaryExpanded)return journalChapterShell('Combat · Bestiář',
-  'Tvorové, pravidlové tabulky, schopnosti a generátor dočasných účastníků',
-  `<div class="hmk-bestiary-combat-nav"><button type="button" data-hmk-combat-bestiary-toggle aria-expanded="true">‹ Zpět na Combat</button></div>${bestiaryCompleteCatalogView()}`,
-  'journal-book--combat');
- const chars=data.characters;
- const staged=stagedEncounterSelection||encounterSelection;
- const selectedChars=selectedEncounterCharacters();
- const stagedChars=chars.filter(c=>staged.has(c.id));
- const count=staged.size;
- const issues=stagedChars.reduce((sum,c)=>sum+readinessReport(c).length+encounterEquipmentPreflight(c).issues.length+equippedCombatInputs(c).issues.length,0);
- return journalChapterShell('Combat','Příprava střetnutí, Initiative a bojové procedury ve stejné knižní grafice.',`<div class="topline hmk-combat-topline"><h2>Příprava bojového střetnutí</h2><nav class="hmk-combat-quick-links" aria-label="Rychlé nástroje Combat"><button type="button" data-hmk-combat-bestiary-toggle aria-expanded="false">Bestiář · generátor</button></nav></div>
- <div class="notice">Tato obrazovka připravuje výběr účastníků a jejich evidované HMK údaje. Nově lze exportovat ověřený návrh jedné bojové události bez změny postavy. Hody zadává GM; Missile a Melee lze ověřit v samostatných formulářích. Nabízí výpočet Impact, úrovně zranění a Shock State z ručně zadaného výsledku Shock Roll, bez změn stavu postavy. Výběr před začátkem boje zůstává pracovní v této záložce; při aktivní Initiative se jeho soupis ukládá společně s trvalým kontrolním bodem pro bezpečné obnovení.</div>
- <section class="panel"><h3>Účastníci (${count})${stagedEncounterSelection?' · nepotvrzený výběr':''}</h3>
- ${chars.length?`<div class="encounter-roster">${chars.map(c=>{const warnings=[...readinessReport(c),...encounterEquipmentPreflight(c).issues,...equippedCombatInputs(c).issues];return `<label class="encounter-entry"><input type="checkbox" data-encounter-character="${esc(c.id)}" ${staged.has(c.id)?'checked':''}><span><strong>${esc(c.name)}</strong><small>${esc(c.kind||'PC')} · ${warnings.length?warnings.length+' upozornění k údajům':'bez upozornění k úplnosti údajů'}</small></span></label>`}).join('')}</div>`:'<p class="muted">Nejprve vytvořte postavy v registru.</p>'}
- <div class="equipment-summary"><div><strong>Vybráno</strong><span>${count} postav</span></div><div><strong>Chybějící evidenční údaje</strong><span>${issues} upozornění</span></div></div>
- <div class="actions"><button type="button" data-action="encounter-all" ${chars.length?'':'disabled'}>Vybrat všechny</button><button type="button" class="secondary" data-action="encounter-clear" ${count?'':'disabled'}>Zrušit výběr</button><button type="button" data-action="encounter-confirm" ${stagedEncounterSelection?'':'disabled'}>Potvrdit účastníky</button><button type="button" data-action="encounter-export" ${selectedChars.length?'':'disabled'}>Exportovat podklady JSON</button></div></section>
- ${bestiaryEncounterPanel({combat:true})}${selectedChars.length?`<section class="panel"><h3>Kontrola účastníků</h3>${selectedChars.map(c=>{const warnings=[...readinessReport(c),...encounterEquipmentPreflight(c).issues.map(x=>'Výbava: '+x),...equippedCombatInputs(c).issues.map(x=>'Combat: '+x)];return `<details class="encounter-details"><summary>${esc(c.name)} · ${warnings.length} upozornění</summary>${warnings.length?`<ul class="audit-list">${warnings.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">Evidenční kontrola bez upozornění; pravidlová správnost není potvrzena.</p>'}</details>${armourCoveragePanel(c)}${combatantLoadPanel(c)}${equippedCombatInputsPanel(c)}`}).join('')}</section>`:''}${initiativeSequencePanel(selectedChars)}${guidedAttackPanel(selectedChars)}${combatClockPanel(selectedChars)}${taLedgerPanel(selectedChars)}${inClosePanel(selectedChars)}${specialStrikePreviewPanel(selectedChars)}${hmkMissilePanel(selectedChars)}${hmkSpecialBranchesPanel(selectedChars)}${encounterImpactPreviewPanel(selectedChars)}${combatPersistentStatePanel(selectedChars)}${hmkFearPanel(selectedChars)}${hmkLongtermHealingPanel(selectedChars)}${hmkTemporalRecoveryPanel(selectedChars)}${combatDraftHistoryPanel()}${combatContinuityPanel()}${combatReplayPanel()}${combatStateProjectionPanel()}${encounterShockFollowupPanel()}${encounterD100Panel()}${encounterShockMLPanel()}${neutralCombatCastingPanel()}`,`journal-book--combat`);
+ return journalChapterShell('Combat','','','journal-book--combat');
 }
 function editor(title,obj,kind){return `<div class="panel"><h2>${esc(title)}</h2><form id="${kind}-editor">${field('name','Název / jméno',obj.name||'')}${kind==='character'?`${field('occupation','Povolání',obj.occupation||'')}<label>Typ<select name="kind"><option>PC</option><option>NPC</option></select></label>${area('description','Popis',obj.description||'')}`:`<label>Kategorie<select name="category">${[['weapon','Zbraň'],['shield','Štít'],['armor','Zbroj'],['other','Ostatní předmět']].map(([v,l])=>`<option value="${v}" ${obj.category===v?'selected':''}>${l}</option>`).join('')}</select></label>${area('description','Popis',obj.description||'')}${field('source','Odkaz na zdroj (např. kapitola/strana)',obj.source||'')}${area('properties','Vlastní parametry JSON',JSON.stringify(obj.properties||{},null,2))}`}<div class="actions"><button type="submit">Uložit</button>${button('Zrušit','cancel-editor')}</div></form></div>`}
 let sheetEditingId=null; // only an ephemeral UI flag, never persisted
@@ -28889,8 +28856,9 @@ document.addEventListener('click',e=>{
   if(openNoncombatHealthTerm(target,event))return;
   if(openTravelPsycheTerm(target,kind,source,t.dataset.calElapsed))return;
   selected=target.id;const destination=t.dataset.calDestination||'notes';
-  if(destination==='combat'||destination==='healing'){if(!combatInitiativeSequence)encounterSelection.add(target.id);view='encounter';}
-  else if(destination==='skills'){view='skills';
+  if(destination==='healing'&&kind==='gm'){openHealthPatient952(target);return;}
+  if(destination==='combat'||destination==='healing'){uiAlert(COMBAT_SCREEN_UNAVAILABLE);return;}
+  if(destination==='skills'){view='skills';
    if(t.dataset.calKind==='skill-critical'||t.dataset.calKind==='skill-injury'||t.dataset.calKind==='skill-fall'||t.dataset.calKind==='swimming-aftermath')
     {activeSkillTab='followups';episodeActiveSkillRequestId=null;}
   }
@@ -29152,8 +29120,6 @@ document.addEventListener('submit',e=>{
  }catch(err){alert('Bestiář: '+err.message)}
 },true);
 document.addEventListener('click',e=>{
- const toggle=e.target.closest?.('[data-hmk-combat-bestiary-toggle]');
- if(toggle){e.preventDefault();e.stopImmediatePropagation();combatBestiaryExpanded=!combatBestiaryExpanded;render();return;}
  const pick=e.target.closest?.('[data-hmk-bestiary-pick]');
  if(pick){e.preventDefault();e.stopImmediatePropagation();const root=pick.closest('.journal-book')||document;
   const select=root.querySelector('.hmk-bestiary-generator [name="templateId"]')||document.querySelector('.hmk-bestiary-generator [name="templateId"]');
@@ -32032,7 +31998,7 @@ document.addEventListener('click',e=>{
  const oldNav=document.querySelector('.journal-book-subnav');
  const oldTop=oldNav?.getBoundingClientRect().top??null;
  const oldScroll=window.scrollY;
- const requested=t.dataset.sheetSection==='edit'?'overview':t.dataset.sheetSection||'overview';
+ const requested=['edit','status'].includes(t.dataset.sheetSection)?'overview':t.dataset.sheetSection||'overview';
  // Never trust an injected data-sheet-section attribute: actual entitlement
  // comes from the saved character's authoritative proof and skill projection.
  if(isCharacterSpecialtySection(requested)&&!characterSpecialtyById(character(selected),requested))return;
@@ -32692,14 +32658,10 @@ function openWoundMedicalStep(actor,woundId,{healerId}={}){
   return;
  }
  overlay=null;
- const stablePatient=isStableAnimalProfile93813(actor)&&(inHealth||scheduled?.minute>clock?.minute);
- if(stablePatient){
-  openHealthPatient952(actor);
- }else{
-  selected=actor.id;
-  if(inHealth||scheduled?.minute>clock?.minute){view='sheet';activeSheetSection='hazards';}
-  else{if(!combatInitiativeSequence)encounterSelection.add(actor.id);view='encounter';}
-  render();
+ const stablePatient=isStableAnimalProfile93813(actor);
+ openHealthPatient952(actor);
+ if(!inHealth&&!(scheduled?.minute>clock?.minute)){
+  uiAlert(COMBAT_SCREEN_UNAVAILABLE);return;
  }
  const rows=[...document.querySelectorAll('[data-gm-wound-row]')];
  const row=rows.find(el=>el.dataset.gmWoundRow===(kind==='injury-mishap'?mishap.woundId:source))||
@@ -40871,10 +40833,7 @@ document.addEventListener('click',e=>{
  if(openNoncombatHealthTerm(actor,event))return;
  if(openTravelPsycheTerm(actor,type,sourceId,elapsed))return;
  const destination=calendarEventDestination(event);
- if(destination==='healing'||destination==='combat'){
-  if(!combatInitiativeSequence)encounterSelection.add(actorId);
-  view='encounter';render();focusCalendarRuleAction(character(actorId),type,sourceId,elapsed);return;
- }
+ if(destination==='healing'||destination==='combat'){uiAlert(COMBAT_SCREEN_UNAVAILABLE);return;}
  if(destination==='hazards'){view='sheet';activeSheetSection='hazards';render();focusCalendarRuleAction(character(actorId),type,sourceId,elapsed);return;}
  if(destination==='skills'){view='skills';activeSkillTab='secondary';render();focusCalendarRuleAction(character(actorId),type,sourceId,elapsed);return;}
  calendarLanding=false;activeCalendarSection='overview';view='calendar';render();

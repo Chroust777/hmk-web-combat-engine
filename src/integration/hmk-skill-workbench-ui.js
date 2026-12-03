@@ -55,11 +55,6 @@ function svQuickGuide(character,selected){
 function actorsOptions(roster,selected){return roster.map(x=>`<option value="${E(x.id)}" ${x.id===selected?'selected':''}>${E(x.name)}</option>`).join('');}
 function helpers(actors){return Array.from({length:Math.max(4,actors.length)},(_,i)=>`<label>Pomocník ${i+1}<select name="assist${i+1}"><option value="">— bez pomocníka —</option>${actors.map(x=>`<option value="${E(x.id)}">${E(x.name)}</option>`).join('')}</select></label>`).join('');}
 
-export function sheetCombatActionHTML(character,roster){
- const rivals=roster.filter(c=>c.id!==character.id);
- return `<section class="panel wide hmk-sheet-combat-action"><h3>Konkrétní bojová akce → Mishap</h3><p class="muted">Napojení na jediný původní Combat průvodce podle HMK str.161,163–166. Akce, obrana i všechny fyzické hody proběhnou výhradně tam; Skill Workbench nevytvoří duplicitní hod ani Combat stav.</p><form id="hmk-sheet-combat-action-form"><div class="hsk-form-grid"><label>Akce<select name="kind"><option value="melee">Melee Strike</option><option value="missile">Missile / Volley</option><option value="press">Press – deklarovat před útokem</option><option value="trip">Trip – deklarovat před útokem</option><option value="grab">Grab – deklarovat před útokem</option></select></label><label>Protivník / cíl<select name="targetId" required><option value="">Vyberte skutečný cíl…</option>${rivals.map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('')}</select></label></div><button type="submit" ${rivals.length?'':'disabled'}>Připravit v Combat – bez hodu</button></form><p class="tiny muted">Připravení vyžaduje potvrzené střetnutí, aktivní Initiative, vlastní tah a žádnou dřívější splatnou událost. Zbraň, použitou ruku, obranu (Block/Dodge/Counterstrike/Ignore) a další okolnosti pak ověří původní průvodce. Příprava nic nezapíše.</p></section>`;
-}
-
 function secondaryActivityPicker(side='A',mode='success',primary='',actor=null){
  const hasRoutines=skillSecondaryRoutines(primary,mode).some(r=>skillSecondaryRoutineEligible(r,actor,availableMasteries(actor)));
  const label=side==='B'?'Obránce – předepsaná činnost':'Předepsaná činnost se Secondary Roll';

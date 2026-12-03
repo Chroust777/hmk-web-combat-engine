@@ -28,7 +28,6 @@ html:not([data-hmk-gm="true"]) :is(
  .registry-actions [data-action="open-generator-config"],
  .journal-book-subnav [data-sheet-edit],
  .journal-book-subnav [data-action="creation-open"],
- .journal-book-subnav [data-sheet-section="status"],
  .journal-book-subnav [data-sheet-section="hazards"],
  .journal-book-subnav [data-sheet-section="provisions"],
  .content-library [data-action="new-item"],
