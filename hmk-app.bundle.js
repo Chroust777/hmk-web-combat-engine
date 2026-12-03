@@ -33138,8 +33138,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Alchemy Decay: nep\u0159\xEDpustn\xFD posun kampan\u011B"
     );
     const outstanding2 = pendingAlchemyDecay(journal, campaignId3, afterMinute).sort((a, b) => a.nextDueMinute - b.nextDueMinute)[0];
-    if (outstanding2 && outstanding2.nextDueMinute < afterMinute)
-      throw Error("Alchemy Decay: GM nesm\xED p\u0159esko\u010Dit d10 proti AS elix\xEDru " + outstanding2.elixirName + " (term\xEDn " + outstanding2.nextDueMinute + "). Zastavte hodiny p\u0159esn\u011B v term\xEDnu.");
+    if (outstanding2 && outstanding2.nextDueMinute < afterMinute) {
+      const error = new Error("Alchemy Decay: GM nesm\xED p\u0159esko\u010Dit d10 proti AS elix\xEDru " + outstanding2.elixirName + " (term\xEDn " + outstanding2.nextDueMinute + "). Zastavte hodiny p\u0159esn\u011B v term\xEDnu.");
+      error.alchemyDecay = outstanding2;
+      throw error;
+    }
     return true;
   }
   function validateAlchemyDecayJournal(journal = []) {
@@ -104588,7 +104591,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.363";
+  var APP_VERSION = "94.364";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -116521,6 +116524,18 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     render();
     document.querySelector("[data-character-project-discipline]")?.focus({ preventScroll: true });
   });
+  function openAlchemyDecayProject(row){
+    const clock=data.campaignClock;
+    const vial=alchemyVialState2(data.journal,campaignKey4(clock),row.id,clock.minute);
+    const actor=character(vial?.ownerId)??character(row.characterId);
+    if(!actor||!characterJournalReadiness(actor).ready||!openCharacterCraft(actor,'special-alchemy'))return;
+    const id=CSS.escape(row.id);
+    const due=document.querySelector(`form[data-alchemy-decay] [name="finishId"][value="${id}"]`)?.form;
+    const target=due?.elements.namedItem('d10')??document.querySelector(`[data-alchemy-decay-status="${id}"]`);
+    target?.scrollIntoView({block:'center'});
+    if(due)target?.classList.add('hmk-medical-required-target');
+    target?.focus({preventScroll:true});
+  }
   document.addEventListener("click", (event) => {
     const button2 = event.target.closest?.("[data-character-project-open],[data-character-project-return],[data-character-project-item],[data-calendar-character-project]");
     if (!button2) return;
@@ -116542,19 +116557,12 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       if (view !== "calendar") return;
       const row = data.journal.find((x) => x.id === button2.dataset.calendarCharacterProject && x.calendarCampaignId === campaignKey4(data.campaignClock));
       const dose = alchemyDoseProof2(row);
-      const vial = dose?.result === "completed" ? alchemyVialState2(data.journal, campaignKey4(data.campaignClock), row.id, data.campaignClock.minute) : null;
-      const actor2 = row && (character(vial?.ownerId) ?? character(row.characterId));
-      if (!actor2 || !characterJournalReadiness(actor2).ready) return;
       if (dose?.result === "completed") {
-        if (!openCharacterCraft(actor2, "special-alchemy")) return;
-        const id4 = CSS.escape(row.id);
-        const due2 = document.querySelector(`form[data-alchemy-decay] [name="finishId"][value="${id4}"]`)?.form;
-        const target = due2?.elements.namedItem("d10") ?? document.querySelector(`[data-alchemy-decay-status="${id4}"]`);
-        target?.scrollIntoView({ block: "center" });
-        if (due2) target?.classList.add("hmk-medical-required-target");
-        target?.focus({ preventScroll: true });
+        openAlchemyDecayProject(row);
         return;
       }
+      const actor2 = row && character(row.characterId);
+      if (!actor2 || !characterJournalReadiness(actor2).ready) return;
       if (row.calendarFieldCraft?.task === "repair-plan") {
         characterProjectSelections.set(actor2.id, "work:Embalming");
         view = "sheet";
@@ -135342,6 +135350,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }
   document.addEventListener("input", (e) => {
     const field3 = e.target;
+    if(field3.matches?.('form[data-alchemy-decay] [name="d10"]')){
+      if(e.isTrusted)delete field3.dataset.alchemyGenerated;
+      return;
+    }
     if (!field3.matches?.("[data-alchemy-time-die]")) return;
     delete field3.dataset.alchemyGenerated;
     updateAlchemyDoseDuration(field3.closest("[data-alchemy-dose]"));
@@ -138350,6 +138362,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (f.id === "campaign-quick-advance-form") {
         if (combatInitiativeSequence) throw Error("P\u0159i aktivn\xEDm Initiative nelze samostatn\u011B posouvat \u010Das kampan\u011B");
         const delta = n(v.deltaMinutes), next2 = advanceCampaignCalendar(data.campaignClock, { deltaMinutes: delta, eventId: uuid(), reason: v.reason, gmConfirmed: true, characters: data.characters, journal: data.journal, inventory: data.inventory });
+        requireAlchemyDecayGMTimeMayAdvance({journal:gmCancellationPendingJournal(next2,projectJournal()),
+          campaignId:campaignKey4(next2),beforeMinute:data.campaignClock.minute,afterMinute:next2.minute});
         if (!uiConfirm("Potvrdit skute\u010Dn\xE9 plynut\xED \u010Dasu do " + displayCampaignMinute2(next2.minute) + "? N\xE1stup bez hodu se automaticky zap\xED\u0161e; splatn\xE9 hody se samy nevynechaj\xED.")) return;
         mutate(() => {
           data.campaignClock = next2;
@@ -138370,6 +138384,18 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         data.campaignClock = next;
       })) calendarUI.prefillMinute = null;
     } catch (err2) {
+      if(f.id==='campaign-quick-advance-form'&&err2.alchemyDecay){
+        const {elixirName,finishId,nextDueMinute}=err2.alchemyDecay;
+        const label='Decay · '+elixirName+' · '+displayCampaignMinute2(nextDueMinute)+'. ';
+        if(nextDueMinute>data.campaignClock.minute){
+          uiAlert(label+'Posuňte čas nejvýše do této splatnosti.');
+          return;
+        }
+        uiAlert(label+'Nejprve zapište d10. Čas kampaně se neposunul.');
+        const row=data.journal.find(entry=>entry.id===finishId);
+        if(row)openAlchemyDecayProject(row);
+        return;
+      }
       const v2 = Object.fromEntries(new FormData(f));
       const delta = Number(v2.deltaMinutes) || 0;
       if (f.id !== "campaign-quick-advance-form" || !explainAndOpenBlockedCalendarTerm(err2, data.campaignClock.minute + delta)) alert("Kalend\xE1\u0159 nebyl zm\u011Bn\u011Bn: " + err2.message);

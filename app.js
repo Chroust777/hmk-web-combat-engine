@@ -307,7 +307,7 @@ import {PERFUMERY_GOODS,AGRICULTURE_ACRES,WEATHER_SKILLS,WEATHER_DETAIL,EMBALMIN
 import {TIMBER_SPECIES,TIMBER_PHASES,startTimberWork,timberWork,planTimberRound,resolveTimberRound,cancelTimberWork,validateTimberWork,assertTimberWorkAppendOnly,timberHarvest} from './src/integration/hmk-timbercraft-work.js?v=94.041';
 import {alchemyDoseProof,startingDoseProofFromCharacter,assertAlchemyStartingDoses,assertAlchemyStartingDosesAppendOnly} from './src/integration/hmk-alchemy-starting-doses.js?v=94.039';
 import {startAlchemyIdentification,resolveAlchemyExamination,pendingAlchemyExaminations,validateAlchemyExaminations,assertAlchemyExaminationsAppendOnly} from './src/integration/hmk-alchemy-examination.js?v=94.039';
-import {alchemyElixirStrength,alchemyElixirStates,pendingAlchemyDecay,createAlchemyDecay,requireAlchemyDecayGMTimeMayAdvance,validateAlchemyDecayJournal,assertAlchemyDecayAppendOnly} from './src/integration/hmk-alchemy-decay.js?v=94.170';
+import {alchemyElixirStrength,alchemyElixirStates,pendingAlchemyDecay,createAlchemyDecay,requireAlchemyDecayGMTimeMayAdvance,validateAlchemyDecayJournal,assertAlchemyDecayAppendOnly} from './src/integration/hmk-alchemy-decay.js?v=94.364';
 import {alchemyVialBinding,alchemyVialState,createAlchemyVialBinding,createAlchemyVialEmpty,projectAlchemyVialInventory,validateAlchemyVialJournal,assertAlchemyVialAppendOnly,assertActiveAlchemyVials} from './src/integration/hmk-alchemy-vial-ledger.js?v=94.327';
 import {activeEgosight,createAlchemyEgosightImbibing,applyAlchemyEgosightAural,createEgosightProfusionIll,applyEgosightProfusionAural,validateEgosightProfusionJournal,assertEgosightProfusionAppendOnly,activeErudition,createAlchemyEruditionImbibing,applyAlchemyEruditionAural,activeFootpad,createAlchemyFootpadImbibing,applyAlchemyFootpadAural,activeDarkvision,createAlchemyPhysicImbibing,applyAlchemyPhysicAural,createAlchemyDarkvisionImbibing,createDarkvisionProfusionIll,createEruditionProfusionIll,applyEruditionProfusionAural,createFootpadProfusionIll,applyFootpadProfusionAural,validateFootpadProfusionJournal,assertFootpadProfusionAppendOnly,validateEruditionProfusionJournal,assertEruditionProfusionAppendOnly,validateDarkvisionProfusionJournal,assertDarkvisionProfusionAppendOnly,validateAlchemyImbibingJournal,assertAlchemyImbibingAppendOnly,createAlchemyHealingImbibing,createAlchemyVerityImbibing,applyAlchemyVerityAural,createVerityProfusionIll,applyVerityProfusionAural,validateVerityProfusionJournal,assertVerityProfusionAppendOnly,createExtendedAlchemyImbibing} from './src/integration/hmk-alchemy-imbibing.js?v=94.174';
 import {prepareAlchemyHealingUse,advanceAlchemyHealingRecovery,alchemyHealingRollPlan,pendingAlchemyHealing,assertAlchemyHealingMayAdvance,validateAlchemyHealingRecovery,assertAlchemyHealingRecoveryAppendOnly,healingArcaneRollAlreadyUsed,prepareAlchemyHealingInteractions,closeResolvedAlchemyHealing} from './src/integration/hmk-alchemy-healing-recovery.js?v=94.174';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.363';
+const APP_VERSION='94.364';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -11432,6 +11432,18 @@ document.addEventListener('change',event=>{
  render();
  document.querySelector('[data-character-project-discipline]')?.focus({preventScroll:true});
 });
+function openAlchemyDecayProject(row){
+ const clock=data.campaignClock;
+ const vial=alchemyVialState(data.journal,campaignKey(clock),row.id,clock.minute);
+ const actor=character(vial?.ownerId)??character(row.characterId);
+ if(!actor||!characterJournalReadiness(actor).ready||!openCharacterCraft(actor,'special-alchemy'))return;
+ const id=CSS.escape(row.id);
+ const due=document.querySelector(`form[data-alchemy-decay] [name="finishId"][value="${id}"]`)?.form;
+ const target=due?.elements.namedItem('d10')??document.querySelector(`[data-alchemy-decay-status="${id}"]`);
+ target?.scrollIntoView({block:'center'});
+ if(due)target?.classList.add('hmk-medical-required-target');
+ target?.focus({preventScroll:true});
+}
 document.addEventListener('click',event=>{
  const button=event.target.closest?.('[data-character-project-open],[data-character-project-return],[data-character-project-item],[data-calendar-character-project]');
  if(!button)return;
@@ -11447,19 +11459,9 @@ document.addEventListener('click',event=>{
   if(view!=='calendar')return;
   const row=data.journal.find(x=>x.id===button.dataset.calendarCharacterProject&&x.calendarCampaignId===campaignKey(data.campaignClock));
   const dose=alchemyDoseProof(row);
-  const vial=dose?.result==='completed'?alchemyVialState(data.journal,campaignKey(data.campaignClock),row.id,data.campaignClock.minute):null;
-  const actor=row&&(character(vial?.ownerId)??character(row.characterId));
+  if(dose?.result==='completed'){openAlchemyDecayProject(row);return;}
+  const actor=row&&character(row.characterId);
   if(!actor||!characterJournalReadiness(actor).ready)return;
-  if(dose?.result==='completed'){
-   if(!openCharacterCraft(actor,'special-alchemy'))return;
-   const id=CSS.escape(row.id);
-   const due=document.querySelector(`form[data-alchemy-decay] [name="finishId"][value="${id}"]`)?.form;
-   const target=due?.elements.namedItem('d10')??document.querySelector(`[data-alchemy-decay-status="${id}"]`);
-   target?.scrollIntoView({block:'center'});
-   if(due)target?.classList.add('hmk-medical-required-target');
-   target?.focus({preventScroll:true});
-   return;
-  }
   if(row.calendarFieldCraft?.task==='repair-plan'){
    characterProjectSelections.set(actor.id,'work:Embalming');
    view='sheet';selected=actor.id;activeSheetSection='projects';render();focusCharacterCraftRecord(row.id);return;
@@ -25866,6 +25868,10 @@ function updateAlchemyDoseDuration(dose){
 }
 document.addEventListener('input',e=>{
  const field=e.target;
+ if(field.matches?.('form[data-alchemy-decay] [name="d10"]')){
+  if(e.isTrusted)delete field.dataset.alchemyGenerated;
+  return;
+ }
  if(!field.matches?.('[data-alchemy-time-die]'))return;
  delete field.dataset.alchemyGenerated;
  updateAlchemyDoseDuration(field.closest('[data-alchemy-dose]'));
@@ -27679,6 +27685,8 @@ document.addEventListener('submit',e=>{
   if(f.id==='campaign-quick-advance-form'){
    if(combatInitiativeSequence)throw Error('Při aktivním Initiative nelze samostatně posouvat čas kampaně');
    const delta=n(v.deltaMinutes),next=advanceCampaignCalendar(data.campaignClock,{deltaMinutes:delta,eventId:uuid(),reason:v.reason,gmConfirmed:true,characters:data.characters,journal:data.journal,inventory:data.inventory});
+   requireAlchemyDecayGMTimeMayAdvance({journal:gmCancellationPendingJournal(next,projectJournal()),
+    campaignId:campaignKey(next),beforeMinute:data.campaignClock.minute,afterMinute:next.minute});
    if(!uiConfirm('Potvrdit skutečné plynutí času do '+displayCampaignMinute(next.minute)+'? Nástup bez hodu se automaticky zapíše; splatné hody se samy nevynechají.'))return;
    mutate(()=>{data.campaignClock=next;applyDeterministicCalendarOnsets();},{gmClockAdvance:true});return;
   }
@@ -27692,7 +27700,20 @@ document.addEventListener('submit',e=>{
   const next=addGMCalendarPlan(data.campaignClock,{id:uuid(),eventId:uuid(),title:v.title,note:v.note||'',place:v.place||'',characterId:v.characterId||'',skill,minute,endMinute:minute+duration,destination:v.destination,requiresAction:v.requiresAction==='yes',trigger:v.trigger,confirmed:true});
   if(!uiConfirm('Zapsat událost „'+v.title+'“ na '+displayCampaignMinute(minute)+'?'))return;
   if(mutate(()=>{data.campaignClock=next;}))calendarUI.prefillMinute=null;
- }catch(err){const v=Object.fromEntries(new FormData(f));
+ }catch(err){
+  if(f.id==='campaign-quick-advance-form'&&err.alchemyDecay){
+   const {elixirName,finishId,nextDueMinute}=err.alchemyDecay;
+   const label='Decay · '+elixirName+' · '+displayCampaignMinute(nextDueMinute)+'. ';
+   if(nextDueMinute>data.campaignClock.minute){
+    uiAlert(label+'Posuňte čas nejvýše do této splatnosti.');
+    return;
+   }
+   uiAlert(label+'Nejprve zapište d10. Čas kampaně se neposunul.');
+   const row=data.journal.find(entry=>entry.id===finishId);
+   if(row)openAlchemyDecayProject(row);
+   return;
+  }
+  const v=Object.fromEntries(new FormData(f));
   const delta=Number(v.deltaMinutes)||0;if(f.id!=='campaign-quick-advance-form'||!explainAndOpenBlockedCalendarTerm(err,data.campaignClock.minute+delta))alert('Kalendář nebyl změněn: '+err.message)}
 },true);
 /** Purely deterministic onsets: the original Poison/Disease procedures
