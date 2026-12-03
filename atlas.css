@@ -21,7 +21,7 @@
 .atlas-legend-note{font-size:11px;color:#80613e;margin:0 0 9px!important}
 .atlas-legend-scroll{height:min(70vh,710px);min-height:340px;overflow-y:auto;overflow-x:hidden;scrollbar-color:#ad8b57 #e5cc9b;
  padding:8px 5px 10px 0;border-top:1px solid #b69a6e99;border-bottom:1px solid #b69a6e99}
-.atlas-legend-scroll img{display:block;width:100%;height:auto;mix-blend-mode:multiply;user-select:none;-webkit-user-drag:none}
+.atlas-legend-scroll img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 .atlas-legend-scale{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:12px;line-height:1.35;color:#614524}
 .atlas-legend-scale strong{color:#382415;font-size:13px}
 .atlas-map-pane{padding:10px}
@@ -548,7 +548,6 @@ body #app .shell-atlas .atlas-workspace{padding:8px!important;min-height:0;box-s
 @media(any-pointer:coarse){
  .atlas-viewport{touch-action:pan-y}
  .atlas-stage{touch-action:none}
- .atlas-legend-scroll img{mix-blend-mode:normal}
 }
 
 /* Scroll the decorative art with the Atlas on touch screens. Keep its size
