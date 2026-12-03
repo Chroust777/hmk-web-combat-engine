@@ -312,3 +312,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - **Uzavřeno v rozsahu cestovního předání.** Dva živé průchody v lokálním Chromiu a izolované kampani, po ukončení účinku přes Physic i po přirozeném vypršení. Z požadovaných 30 minut Cestování omezilo interval na 10 minut do skutečného termínu. Čas a zdravotní stav se nezměnily při založení ani při přípravě výsledku skupiny.
 - Po skutečném potvrzení cestovních hodů se kalendář zastavil přesně v minutě kontroly. Založení dalšího intervalu bylo blokované do původního Endurance SR ve Zdraví a Expozici. Tlačítko otevřelo správnou postavu a zaměřilo d10. Úspěch zapsal +10 Weariness, neúspěch +15. Samotný zdravotní hod neposunul čas.
 - Po obnovení stránky prošel navazující 20minutový úsek. V deníku zůstaly dva navazující cestovní doklady a jediný nový Endurance SR. Bez změny aplikace. Podrobnosti v `docs/HMK_AUDIT_WAKEFULNESS_CESTOVANI_v94.359.md`.
+
+## Alchymie · Passion, Disorder a Impulse · v94.360
+
+- Chronicle Spread u aktivního Passion zobrazuje Disorder určený receptem a doložený vedlejší Impulse s PSY. Ve v94.359 byl v tomto přehledu vidět pouze údaj o síle dávky. Historické doklady přetrvávají po skončení účinku.
+- Původní formulář při potřebě doplnit Impulse zaměří d10 příslušné dávky. Zápis pokračuje po potvrzení skutečného hodu. Doložen je přímý CF Passion i souběh po Aqua CF. Nedokončený hod v těchto průchodech nespotřeboval lahvičku.
+- V izolované kampani ověřena výroba, fyzické lahvičky, snížení účinku prostřednictvím Physic, generovaný i ruční d10 a obnova kampaně. Rozsah v `docs/HMK_PASSION_PATCH_v94.360.md`.
