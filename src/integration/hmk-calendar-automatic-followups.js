@@ -29,7 +29,9 @@ const safe=(x)=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000;
 const key=(...xs)=>xs.map(x=>encodeURIComponent(String(x))).join(':');
 export function travelPsycheSource(journal,actorId,sourceId){
  return !!sourceId&&journal.some(row=>row.characterId===actorId&&
-  row.skillTestProof?.type==='weather-injury-morale'&&row.skillTestProof.originEventId===sourceId);
+  (row.skillTestProof?.type==='weather-injury-morale'&&row.skillTestProof.originEventId===sourceId||
+   row.combatProof?.actionKind==='hmk-sleep-deprivation-day'&&row.combatProof.sourceEventId===sourceId&&
+   row.combatProof.report?.psycheAdded===1));
 }
 /** Immutable bridge from committed travel to existing Weather Onset.
  * All event dates and IDs derive from the confirmed episode receipt. */

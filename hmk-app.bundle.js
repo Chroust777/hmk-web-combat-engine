@@ -1285,7 +1285,7 @@
   var shockKinds = /* @__PURE__ */ new Set(["weather-shock", "shock-followup", "blood-shock"]);
   function noncombatHealthDestination(event, state) {
     const kind2 = event?.kind;
-    if (kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
+    if (kind2 === "skill-fall" || kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
     const source4 = event?.sourceId || event?.woundId;
     if (kind2 === "disease") return (state?.diseaseCourses || []).some((course) => course.sourceId === source4 && ["pending-profile", "incubating", "active"].includes(course.status));
     if (kind2 === "poison") return (state?.toxinCourses || []).some((course) => course.sourceId === source4 && !course.alchemicalSource && ["incubating", "active"].includes(course.status));
@@ -83182,7 +83182,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   var shockKinds2 = /* @__PURE__ */ new Set(["weather-shock", "shock-followup", "blood-shock"]);
   function noncombatHealthDestination2(event, state) {
     const kind2 = event?.kind;
-    if (kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
+    if (kind2 === "skill-fall" || kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
     const source4 = event?.sourceId || event?.woundId;
     if (kind2 === "disease") return (state?.diseaseCourses || []).some((course) => course.sourceId === source4 && ["pending-profile", "incubating", "active"].includes(course.status));
     if (kind2 === "poison") return (state?.toxinCourses || []).some((course) => course.sourceId === source4 && !course.alchemicalSource && ["incubating", "active"].includes(course.status));
@@ -104612,7 +104612,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.378";
+  var APP_VERSION = "94.379";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -110785,7 +110785,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  <p>Po ka\u017Ed\xFDch <strong>24 hodin\xE1ch skute\u010Dn\u011B beze sp\xE1nku</strong> je t\u0159eba prov\xE9st <strong>Endurance Secondary Roll d10</strong> proti END Index (TN ${tn}). \xDAsp\u011Bch = +10 Weariness, ne\xFAsp\u011Bch = +15. To nen\xED d100 Success Test; neexistuj\xED CF/CS. P\u0159i ka\u017Ed\xFDch 30 bodech \xFAnavy poch\xE1zej\xEDc\xED z nedostatku sp\xE1nku vznik\xE1 PSY1 a mus\xED nav\xE1zat v\xFDb\u011Br Psyche Traitu, jeho n\xE1stup a pozd\u011Bj\u0161\xED zotaven\xED.</p>
  ${t?.status === "awake" ? `<p><strong>Aktivn\xED epizoda:</strong> ${esc3(episode)} \xB7 vyhodnoceno ${t.hoursAwake/24} × 24 h \xB7 Weariness ze sp\xE1nkov\xE9 deprivace ${t.totalAccrued} \xB7 PSY ze zdroje ${t.psycheLevelsAccrued}.</p>` : t?.status === "slept" ? `<p>Posledn\xED epizoda ${esc3(t.episodeId)} byla ukon\u010Dena potvrzen\xFDm osmihodinov\xFDm sp\xE1nkem; pro dal\u0161\xED pou\u017Eijte nov\xFD kl\xED\u010D.</p>` : ""}
  ${blocked2 ? '<p class="notice error">Povinn\xFD Psyche Trait z p\u0159edchoz\xEDho obdob\xED je\u0161t\u011B nebyl vybr\xE1n. Nejprve jej dokon\u010Dete v navazuj\xEDc\xED procedu\u0159e Psyche.</p>' : ""}
- ${blocked2 ? '<button type="button" class="secondary" data-nav="encounter">P\u0159ej\xEDt na volbu Psyche Traitu (Combat / n\xE1sledky)</button>' : ""}
+ ${blocked2 ? `<button type="button" class="secondary" data-cal-link="${esc3(actorId)}" data-cal-kind="psyche-choice">Přejít na volbu Psyche Traitu</button>` : ""}
  <details class="hsk-climb-fall"><summary>Zapsat potvrzen\xE9 24hodinov\xE9 obdob\xED a Endurance SR</summary>
  <form data-hmk-sleepless-day><div class="field-grid">
  <label>Kl\xED\u010D epizody (stejn\xFD pro dal\u0161\xED 24h)<input name="episodeId" minlength="3" maxlength="120" value="${esc3(episode)}" placeholder="nap\u0159. nespal-na-hl\xEDdce-1" required ${t?.status === "awake" ? "readonly" : ""}></label>
@@ -116738,13 +116738,13 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       activeSheetSection = "overview";
     }
     if (activeSheetSection === "stable") return characterStableView(c);
-    if (activeSheetSection === "hazards") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdrav\xED & Expozice</h3><p>Po\u010Das\xED, nemoci, zdravotn\xED n\xE1sledky a navazuj\xEDc\xED povinnosti \xB7 ${esc3(c.name)} \xB7 HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c, data.campaignClock)}${characterHealthHistory950(c, logs)}${gmWoundManagementPanel(c, { inlineBlood: true })}</div>${concurrentMedicalProceduresHTML({ actorId: c.id })}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hmkTemporalRecoveryPanel([c], { travelOnly: true })}${hskEnvironmentalWoundCarePanel(c)}</div></section>`, `journal-book--chapter journal-book--hazards`);
+    if (activeSheetSection === "hazards") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdrav\xED & Expozice</h3><p>Po\u010Das\xED, nemoci, zdravotn\xED n\xE1sledky a navazuj\xEDc\xED povinnosti \xB7 ${esc3(c.name)} \xB7 HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c, data.campaignClock)}${characterHealthHistory950(c, logs)}${gmWoundManagementPanel(c, { inlineBlood: true })}</div>${concurrentMedicalProceduresHTML({ actorId: c.id })}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${legacyInjuryNotes(c)}${hmkTemporalRecoveryPanel([c], { travelOnly: true })}${hskEnvironmentalWoundCarePanel(c)}</div></section>`, `journal-book--chapter journal-book--hazards`);
     if (activeSheetSection === "provisions") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Provisions \xB7 j\xEDdlo a pit\xED</h3><p>${esc3(c.name)} \xB7 p\u0159ehled dolo\u017Een\xFDch z\xE1sob</p></header><div class="columns journal-tech-columns">${characterProvisionActionsHTML(c)}</div></section>`, `journal-book--chapter journal-book--provisions`);
     if (activeSheetSection === "inventory") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Arsenal & Gear</h3><p>Invent\xE1\u0159, v\xFDbava, zat\xED\u017Een\xED a speci\xE1ln\xED efekty.</p></header><div class="columns journal-tech-columns"><section class="panel wide panel--chapter"><h3>Invent\xE1\u0159 postavy</h3>${equippedHandsPanel(inv, c)}${characterInventoryOverview(c, inv)}${physicalWaterPanel(c)}</section>${foragingEvidenceInCharacterInventory(c.id)}${combatantLoadPanel(c)}${armourLoadoutPanel(inv, c)}<section class="panel wide hmk-inventory-add-panel" data-hmk-gm-only>${journalAddInventoryForm()}</section>${liveSpecialEffectsPanel(c)}${(() => {
       const p = covenantClergyPath(c);
       return p.available ? `<section class="panel wide"><h3>Kn\u011B\u017Esk\xE1 dr\xE1ha Covenant \xB7 HMK p.343</h3><p>${esc3(p.role)} \xB7 ${esc3(p.religion)} \xB7 Ritual ML ${esc3(p.ml)} \xB7 Circle ${esc3(p.circle)}</p><p class="muted">Status plyne z Ritual ML, nejde o smy\u0161len\xE9 povol\xE1n\xED Priest v tabulce \xC9mhl\xE8.</p></section>` : "";
     })()}</div></section>`, `journal-book--chapter`);
-    if (activeSheetSection === "status") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Combat & Conditions</h3><p>Aktu\xE1ln\xED stav, povinn\xE9 procedury, zran\u011Bn\xED a n\xE1vazn\xE9 hern\xED sekvence.</p></header><div class="columns journal-tech-columns">${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${hskHazardSummary(c.id)}${sheetCombatActionHTML(c, data.characters)}${sheetMandatoryBridge(c)}${hmkSheet(c)}${readinessPanel(c)}<section class="panel wide"><h3>Skill Tests</h3><p class="muted">Success, Opposed, Value, Secondary a Assistance maj\xED vlastn\xED p\u0159ehlednou obrazovku.</p><button type="button" data-nav="skills">\u2684 Otev\u0159\xEDt Skill Tests</button></section></div></section>`, `journal-book--chapter`);
+    if (activeSheetSection === "status") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Combat & Conditions</h3><p>Aktu\xE1ln\xED stav, povinn\xE9 procedury, zran\u011Bn\xED a n\xE1vazn\xE9 hern\xED sekvence.</p></header><div class="columns journal-tech-columns">${sheetCombatActionHTML(c, data.characters)}${sheetMandatoryBridge(c)}<section class="panel wide"><button type="button" class="secondary" data-nav="hazards">Otevřít Zdraví &amp; Expozici</button></section>${readinessPanel(c)}<section class="panel wide"><h3>Skill Tests</h3><p class="muted">Success, Opposed, Value, Secondary a Assistance maj\xED vlastn\xED p\u0159ehlednou obrazovku.</p><button type="button" data-nav="skills">\u2684 Otev\u0159\xEDt Skill Tests</button></section></div></section>`, `journal-book--chapter`);
     if (activeSheetSection === "notes") {
       const checks = characterLogbookSkillChecks((episodeStageBaseline ?? data).journal, c.id);
       const personalNotes = logs.filter(isPersonalNote).filter((j) => !hiddenLogbookIds(data, c.id).has(j.id));
@@ -121789,7 +121789,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }
   function travelPsycheSource(journal, actorId, sourceId) {
     return !!sourceId && journal.some(row => row.characterId === actorId &&
-      row.skillTestProof?.type === "weather-injury-morale" && row.skillTestProof.originEventId === sourceId);
+      (row.skillTestProof?.type === "weather-injury-morale" && row.skillTestProof.originEventId === sourceId ||
+        row.combatProof?.actionKind === "hmk-sleep-deprivation-day" &&
+        row.combatProof.sourceEventId === sourceId && row.combatProof.report?.psycheAdded === 1));
   }
   function travelPsycheTrait(actor, trait) {
     return (actor.hmk?.arcane?.psycheTraumas || []).some(entry => entry.trait === trait && entry.recovered !== true &&
@@ -126439,9 +126441,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       pendingTrekHandoff = null;
       const level3 = proof2?.a?.level || proof2?.result?.level;
       if (sourceLink.hazard === "weather" || sourceLink.hazard === "survival" && level3 === "CF") {
-        view = "sheet";
-        activeSheetSection = "status";
-        render();
+        openHealthPatient952(character(selected));
         const selector = sourceLink.hazard === "weather" ? `[data-skill-weather-onset] [name="sourceId"][value="${savedId}"]` : `[data-skill-critical-form] [name="origin"][value="${savedId}"]`;
         const field3 = document.querySelector(selector), form = field3?.closest("form");
         if (sourceLink.hazard === "weather" && form) {
@@ -129351,6 +129351,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         data.journal.push({
           id: uuid(),
           characterId: actor.id,
+          ...(clock ? { calendarCampaignId: campaignKey(clock), campaignMinute: clock.minute } : {}),
           title: "Sleep Deprivation \xB7 HMK 186",
           body: `Období ${prepared5.report.hoursAwake/24} \xB7 END SR d10 ${prepared5.report.enduranceD10} proti TN ${prepared5.report.enduranceSR_TN} (${prepared5.report.enduranceSRSuccess ? "S" : "F"}) \xB7 Weariness +${prepared5.report.wearinessAdded}${prepared5.report.psycheAdded ? " \xB7 PSY +1, \u010Dek\xE1 volba Traitu" : ""}`,
           createdAt: stamp3(),
@@ -131115,10 +131116,11 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   function calendarPsycheChoiceSource(actor) {
     const choice2 = actor?.hmk?.arcane?.pendingPsycheTraitChoice;
     if (!choice2) return null;
-    const source4 = data.journal.find((row) => row.characterId === actor.id && row.combatProof?.sourceEventId === choice2.sourceEventId && (row.combatProof.actionKind === "medium-possession-stress" || row.combatProof.actionKind === "injury-morale" && row.combatProof.transition?.details?.result?.psycheStress === choice2.levels || row.combatProof.actionKind === "aural-shock-recovery" && row.combatProof.psycheStressGained === choice2.levels));
+    const source4 = data.journal.find((row) => row.characterId === actor.id && row.combatProof?.sourceEventId === choice2.sourceEventId && (row.combatProof.actionKind === "medium-possession-stress" || row.combatProof.actionKind === "injury-morale" && row.combatProof.transition?.details?.result?.psycheStress === choice2.levels || row.combatProof.actionKind === "aural-shock-recovery" && row.combatProof.psycheStressGained === choice2.levels ||
+        row.combatProof.actionKind === "hmk-sleep-deprivation-day" && row.combatProof.report?.psycheAdded === choice2.levels));
     if (!source4) return null;
     const kind = source4.combatProof.actionKind;
-    return { ...choice2, label: kind === "injury-morale" ? "Injury Morale" : kind === "medium-possession-stress" ? "Medium" : "Aural Shock Recovery" };
+    return { ...choice2, label: kind === "injury-morale" ? "Injury Morale" : kind === "medium-possession-stress" ? "Medium" : kind === "hmk-sleep-deprivation-day" ? "Sleep Deprivation" : "Aural Shock Recovery" };
   }
   document.addEventListener("submit", (event) => {
     const form = event.target;
@@ -139405,9 +139407,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (hazard === "weather") {
         const legacy = data.journal.find((j) => j.characterId === actor.id && j.calendarCampaignId === source4.calendarCampaignId && j.calendarTrekSkillSource?.sourceId === source4.id && j.calendarTrekSkillSource?.hazard === "weather" && !data.journal.some((x) => x.skillTestProof?.type === "skill-weather-onset" && x.skillTestProof.sourceId === j.id));
         if (legacy) {
-          view = "sheet";
-          activeSheetSection = "status";
-          render();
+          openHealthPatient952(actor);
           const f = [...document.querySelectorAll("form[data-skill-weather-onset]")].find((x) => x.elements.namedItem("sourceId")?.value === legacy.id);
           if (f) {
             for (let n = f.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true;
@@ -139836,10 +139836,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (!actor || !agenda.unknown.some((x) => x.kind === "skill-fall" && x.characterId === actor.id && x.sourceId === sourceId)) return;
     const original = data.journal.find((x) => x.id === sourceId);
     if (original?.skillTestProof?.type !== "critical-followup" || original.skillTestProof.actorId !== actor.id) return;
-    selected = actor.id;
-    view = "sheet";
-    activeSheetSection = "status";
-    render();
+    openHealthPatient952(actor);
     focusCalendarRuleAction(actor, "skill-fall", sourceId);
   }, true);
   document.addEventListener("click", (e) => {
@@ -139961,8 +139958,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (!["herbal-potion", "writing-completion"].includes(ev.kind) && !isHerbalCalendarCheck(ev.kind) && ev.status !== "due" && ev.status !== "preparation") {
         const target = character(ev.characterId);
         if (!target) return;
+        const destination = calendarEventDestination(ev);
         selected = target.id;
-        activeSheetSection = "status";
+        activeSheetSection = destination === "hazards" ? "hazards" : "status";
         view = "sheet";
         const message = "Ud\xE1lost " + ev.description + " pro " + target.name + " je napl\xE1novan\xE1 a\u017E na " + displayCampaignMinute2(ev.minute) + ". Nelze ji vyhodnotit p\u0159ed splatnost\xED.";
         render();
@@ -140062,11 +140060,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (openTravelPsycheTerm(target, kind2, source4, t.dataset.calElapsed)) return;
       selected = target.id;
       const destination = t.dataset.calDestination || "notes";
-      const skillFallInFollowups = kind2 === "skill-fall" && data.journal.some((row) => row.id === source4 && (row.skillTestProof?.activity === "jumping-sv" || row.skillTestProof?.activity === "acro-balance" && row.skillTestProof.skill === "Agility"));
-      if (kind2 === "skill-fall" && !skillFallInFollowups) {
-        activeSheetSection = "status";
-        view = "sheet";
-      } else if (destination === "combat" || destination === "healing") {
+      if (destination === "combat" || destination === "healing") {
         if (!combatInitiativeSequence) encounterSelection.add(target.id);
         view = "encounter";
       } else if (destination === "skills") {
@@ -145826,15 +145820,10 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
   function numericField(key7, label4, val2) {
     return `<label>${esc3(label4)}<input type="number" step="1" min="0" max="999" name="${esc3(key7)}" value="${esc3(val2 ?? "")}"></label>`;
   }
-  function hmkSheet(c) {
-    const h = c.hmk || {}, live3 = persistentStateOf(c), authoritative = new Set(live3.wounds.map((w) => w.id));
-    const gmAllowed = !combatInitiativeSequence?.order?.includes(c.id);
-    const locations = JOURNAL_ANATOMICAL_LOCATIONS.map(([code2, name6]) => `<option value="${esc3(code2)}">${esc3(name6)} (${esc3(code2)})</option>`).join("");
-    const existing = live3.wounds.filter((w) => !w.healed).map((w) => `<option value="${esc3(w.id)}">${esc3(w.location)}${w.side ? " / " + esc3(w.side) : ""} \xB7 ${esc3(w.severity + w.level)} ${esc3(w.aspect)}</option>`).join("");
-    return `<section class="panel wide"><h3>Zran\u011Bn\xED a stav postavy \xB7 Combat State</h3>
- <p class="muted">Autoritativn\xED r\xE1ny a n\xE1sledky HMK. Opravy GM jsou ozna\u010Den\xE9; p\u016Fvodn\xED ud\xE1losti a zdravotn\xED hody z\u016Fst\xE1vaj\xED zachovan\xE9.</p>
- <p><strong>Shock: ${esc3(live3.shock)}</strong> \xB7 Krv\xE1cen\xED: ${live3.wounds.filter((w) => w.bleeding && !w.healed).length} \xB7 Potvrzen\xFDch ran: ${live3.wounds.length}</p>
- ${live3.wounds.map((w) => `<div class="list-row"><div><b>${esc3(w.location.toUpperCase())}${w.side ? " / " + esc3(w.side) : ""} \xB7 ${esc3(w.severity + w.level)}</b> \xB7 ${esc3(w.aspect)} \xB7 ${w.bleeding ? "Bleeder \xB7 " : ""}${w.healed ? "ZHOJENO" : w.healing?.infected ? "INFEKCE" : w.healing?.treated ? "l\xE9\u010Deno \xB7 dal\u0161\xED den " + esc3(w.healing.nextHealingDay ?? "\u2014") : "\u010Dek\xE1 na Treatment"}${w.healing?.gmResolved ? " \xB7 <b>rozhodnut\xED GM</b>" : ""}</div></div>`).join("") || "<p>\u017D\xE1dn\xE1 potvrzen\xE1 fyzick\xE1 r\xE1na.</p>"}
+  function legacyInjuryNotes(c) {
+    const h = c.hmk || {};
+    const authoritative = new Set(persistentStateOf(c).wounds.map(wound => wound.id));
+    return `<section class="panel wide"><h3>Starší poznámky o zranění</h3>
  <details><summary>Star\u0161\xED ru\u010Dn\xED eviden\u010Dn\xED z\xE1znamy \xB7 odd\u011Blen\xE9 od Combat State</summary>
  ${(h.injuries || []).filter((x) => !authoritative.has(x.id)).map((x) => `<div class="list-row"><div><b>${esc3(x.location)}</b> \xB7 ${esc3(x.description)} <span class="muted">${esc3(x.severity)}</span></div><div class="actions"><button class="secondary" data-edit-injury="${esc3(x.id)}">Upravit</button><button class="danger" data-remove-injury="${esc3(x.id)}">Odstranit</button></div></div>`).join("") || "<p>\u017D\xE1dn\xE9.</p>"}</details>
  <details><summary>Star\u0161\xED pozn\xE1mka o zran\u011Bn\xED (nem\u011Bn\xED zdravotn\xED stav)</summary><form id="hmk-injury-form"><div class="field-grid">${field2("location", "Lokalita z\xE1sahu")}${field2("severity", "Z\xE1va\u017Enost / ozna\u010Den\xED")}${field2("description", "Popis poran\u011Bn\xED")}</div><button type="submit">Zapsat pouze pozn\xE1mku</button></form></details>

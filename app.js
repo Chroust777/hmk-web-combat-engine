@@ -202,7 +202,7 @@ import { BEASTS_P122, VEHICLES_TACK_P122, CONVEYANCE_RULES_P122 } from './src/ru
 import {survivalAccidentVictimPool93846} from './src/integration/hmk-survival-accident-pool-93846.js';
 import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} from './src/integration/hmk-fate-routine-93866.js';
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
-import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.378';
+import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.379';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
 import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
 import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.378';
+const APP_VERSION='94.379';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -6009,7 +6009,7 @@ function hskSleeplessPanel(actorId){
  <p>Po každých <strong>24 hodinách skutečně beze spánku</strong> je třeba provést <strong>Endurance Secondary Roll d10</strong> proti END Index (TN ${tn}). Úspěch = +10 Weariness, neúspěch = +15. To není d100 Success Test; neexistují CF/CS. Při každých 30 bodech únavy pocházející z nedostatku spánku vzniká PSY1 a musí navázat výběr Psyche Traitu, jeho nástup a pozdější zotavení.</p>
  ${t?.status==='awake'?`<p><strong>Aktivní epizoda:</strong> ${esc(episode)} · vyhodnoceno ${t.hoursAwake/24} × 24 h · Weariness ze spánkové deprivace ${t.totalAccrued} · PSY ze zdroje ${t.psycheLevelsAccrued}.</p>`:t?.status==='slept'?`<p>Poslední epizoda ${esc(t.episodeId)} byla ukončena potvrzeným osmihodinovým spánkem; pro další použijte nový klíč.</p>`:''}
  ${blocked?'<p class="notice error">Povinný Psyche Trait z předchozího období ještě nebyl vybrán. Nejprve jej dokončete v navazující proceduře Psyche.</p>':''}
- ${blocked?'<button type="button" class="secondary" data-nav="encounter">Přejít na volbu Psyche Traitu (Combat / následky)</button>':''}
+ ${blocked?`<button type="button" class="secondary" data-cal-link="${esc(actorId)}" data-cal-kind="psyche-choice">Přejít na volbu Psyche Traitu</button>`:''}
  <details class="hsk-climb-fall"><summary>Zapsat potvrzené 24hodinové období a Endurance SR</summary>
  <form data-hmk-sleepless-day><div class="field-grid">
  <label>Klíč epizody (stejný pro další 24h)<input name="episodeId" minlength="3" maxlength="120" value="${esc(episode)}" placeholder="např. nespal-na-hlídce-1" required ${t?.status==='awake'?'readonly':''}></label>
@@ -11587,10 +11587,10 @@ function sheetSupplementTabs(c,inv,editing,auditPanel,logs){
  if(activeSheetSection==='animals'){activeSheetSection='overview';}
  if(activeSheetSection==='stable')return characterStableView(c);
 
- if(activeSheetSection==='hazards')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdraví & Expozice</h3><p>Počasí, nemoci, zdravotní následky a navazující povinnosti · ${esc(c.name)} · HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c,data.campaignClock)}${characterHealthHistory950(c,logs)}${gmWoundManagementPanel(c,{inlineBlood:true})}</div>${concurrentMedicalProceduresHTML({actorId:c.id})}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hmkTemporalRecoveryPanel([c],{travelOnly:true})}${hskEnvironmentalWoundCarePanel(c)}</div></section>`,`journal-book--chapter journal-book--hazards`);
+ if(activeSheetSection==='hazards')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdraví & Expozice</h3><p>Počasí, nemoci, zdravotní následky a navazující povinnosti · ${esc(c.name)} · HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c,data.campaignClock)}${characterHealthHistory950(c,logs)}${gmWoundManagementPanel(c,{inlineBlood:true})}</div>${concurrentMedicalProceduresHTML({actorId:c.id})}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${legacyInjuryNotes(c)}${hmkTemporalRecoveryPanel([c],{travelOnly:true})}${hskEnvironmentalWoundCarePanel(c)}</div></section>`,`journal-book--chapter journal-book--hazards`);
  if(activeSheetSection==='provisions')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Provisions · jídlo a pití</h3><p>${esc(c.name)} · přehled doložených zásob</p></header><div class="columns journal-tech-columns">${characterProvisionActionsHTML(c)}</div></section>`,`journal-book--chapter journal-book--provisions`);
  if(activeSheetSection==='inventory')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Arsenal & Gear</h3><p>Inventář, výbava, zatížení a speciální efekty.</p></header><div class="columns journal-tech-columns"><section class="panel wide panel--chapter"><h3>Inventář postavy</h3>${equippedHandsPanel(inv,c)}${characterInventoryOverview(c,inv)}${physicalWaterPanel(c)}</section>${foragingEvidenceInCharacterInventory(c.id)}${combatantLoadPanel(c)}${armourLoadoutPanel(inv,c)}<section class="panel wide hmk-inventory-add-panel" data-hmk-gm-only>${journalAddInventoryForm()}</section>${liveSpecialEffectsPanel(c)}${(()=>{const p=covenantClergyPath(c);return p.available?`<section class="panel wide"><h3>Kněžská dráha Covenant · HMK p.343</h3><p>${esc(p.role)} · ${esc(p.religion)} · Ritual ML ${esc(p.ml)} · Circle ${esc(p.circle)}</p><p class="muted">Status plyne z Ritual ML, nejde o smyšlené povolání Priest v tabulce Émhlè.</p></section>`:''})()}</div></section>`,`journal-book--chapter`);
- if(activeSheetSection==='status')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Combat & Conditions</h3><p>Aktuální stav, povinné procedury, zranění a návazné herní sekvence.</p></header><div class="columns journal-tech-columns">${hskPendingSkillPhysicalConsequences(c.id,{includeWeather:false})}${hskHazardSummary(c.id)}${sheetCombatActionHTML(c,data.characters)}${sheetMandatoryBridge(c)}${hmkSheet(c)}${readinessPanel(c)}<section class="panel wide"><h3>Skill Tests</h3><p class="muted">Success, Opposed, Value, Secondary a Assistance mají vlastní přehlednou obrazovku.</p><button type="button" data-nav="skills">⚄ Otevřít Skill Tests</button></section></div></section>`,`journal-book--chapter`);
+ if(activeSheetSection==='status')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Combat & Conditions</h3><p>Aktuální stav, povinné procedury, zranění a návazné herní sekvence.</p></header><div class="columns journal-tech-columns">${sheetCombatActionHTML(c,data.characters)}${sheetMandatoryBridge(c)}<section class="panel wide"><button type="button" class="secondary" data-nav="hazards">Otevřít Zdraví &amp; Expozici</button></section>${readinessPanel(c)}<section class="panel wide"><h3>Skill Tests</h3><p class="muted">Success, Opposed, Value, Secondary a Assistance mají vlastní přehlednou obrazovku.</p><button type="button" data-nav="skills">⚄ Otevřít Skill Tests</button></section></div></section>`,`journal-book--chapter`);
  if(activeSheetSection==='notes'){
   const checks=characterLogbookSkillChecks((episodeStageBaseline??data).journal,c.id);
   const personalNotes=logs.filter(isPersonalNote).filter(j=>!hiddenLogbookIds(data,c.id).has(j.id));
@@ -19791,9 +19791,9 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   pendingTrekHandoff=null;
   const level=proof?.a?.level||proof?.result?.level;
   if(sourceLink.hazard==='weather'||(sourceLink.hazard==='survival'&&level==='CF')){
-   // Existing source-bound action forms are rendered in Chronicle / Status.
+   // The original medical continuation is available in Health & Exposure.
    // Automatically transfer the confirmed test; do NOT roll it again.
-   view='sheet';activeSheetSection='status';render();
+   openHealthPatient952(character(selected));
    const selector=sourceLink.hazard==='weather'?`[data-skill-weather-onset] [name="sourceId"][value="${savedId}"]`:
     `[data-skill-critical-form] [name="origin"][value="${savedId}"]`;
    const field=document.querySelector(selector),form=field?.closest('form');
@@ -21996,6 +21996,7 @@ document.addEventListener('submit',event=>{
     if(actor.hmk.arcane.pendingPsycheTraitChoice)throw Error('Existuje nevyřízený Psyche Trait');
     actor.hmk.arcane.pendingPsycheTraitChoice={sourceEventId:prepared.report.sourceEventId,levels:prepared.report.psycheAdded};}
    data.journal.push({id:uuid(),characterId:actor.id,title:'Sleep Deprivation · HMK 186',
+    ...(clock?{calendarCampaignId:campaignKey(clock),campaignMinute:clock.minute}:{}),
     body:`Období ${prepared.report.hoursAwake/24} · END SR d10 ${prepared.report.enduranceD10} proti TN ${prepared.report.enduranceSR_TN} (${prepared.report.enduranceSRSuccess?'S':'F'}) · Weariness +${prepared.report.wearinessAdded}${prepared.report.psycheAdded?' · PSY +1, čeká volba Traitu':''}`,
     createdAt:stamp(),combatProof:{actionKind:'hmk-sleep-deprivation-day',sourceEventId:prepared.report.sourceEventId,
      report:prepared.report,physicalDice:[{faces:10,value:prepared.report.enduranceD10,source:rollOrigin}]}});
@@ -23356,10 +23357,11 @@ function calendarPsycheChoiceSource(actor){
  const source=data.journal.find(row=>row.characterId===actor.id&&row.combatProof?.sourceEventId===choice.sourceEventId&&
   (row.combatProof.actionKind==='medium-possession-stress'||
    (row.combatProof.actionKind==='injury-morale'&&row.combatProof.transition?.details?.result?.psycheStress===choice.levels)||
-   (row.combatProof.actionKind==='aural-shock-recovery'&&row.combatProof.psycheStressGained===choice.levels)));
+   (row.combatProof.actionKind==='aural-shock-recovery'&&row.combatProof.psycheStressGained===choice.levels)||
+   (row.combatProof.actionKind==='hmk-sleep-deprivation-day'&&row.combatProof.report?.psycheAdded===choice.levels)));
  if(!source)return null;
  const kind=source.combatProof.actionKind;
- return {...choice,label:kind==='injury-morale'?'Injury Morale':kind==='medium-possession-stress'?'Medium':'Aural Shock Recovery'};
+ return {...choice,label:kind==='injury-morale'?'Injury Morale':kind==='medium-possession-stress'?'Medium':kind==='hmk-sleep-deprivation-day'?'Sleep Deprivation':'Aural Shock Recovery'};
 }
 
 document.addEventListener('submit',event=>{
@@ -28424,7 +28426,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
     j.calendarTrekSkillSource?.sourceId===source.id&&
     j.calendarTrekSkillSource?.hazard==='weather'&&
     !data.journal.some(x=>x.skillTestProof?.type==='skill-weather-onset'&&x.skillTestProof.sourceId===j.id));
-   if(legacy){view='sheet';activeSheetSection='status';render();
+   if(legacy){openHealthPatient952(actor);
     const f=[...document.querySelectorAll('form[data-skill-weather-onset]')].find(x=>x.elements.namedItem('sourceId')?.value===legacy.id);
     if(f){for(let n=f.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
      f.scrollIntoView({block:'center',behavior:'auto'});}
@@ -28740,7 +28742,7 @@ document.addEventListener('click',e=>{
  if(!actor||!agenda.unknown.some(x=>x.kind==='skill-fall'&&x.characterId===actor.id&&x.sourceId===sourceId))return;
  const original=data.journal.find(x=>x.id===sourceId);
  if(original?.skillTestProof?.type!=='critical-followup'||original.skillTestProof.actorId!==actor.id)return;
- selected=actor.id;view='sheet';activeSheetSection='status';render();
+ openHealthPatient952(actor);
  focusCalendarRuleAction(actor,'skill-fall',sourceId);
 },true);
 document.addEventListener('click',e=>{
@@ -28814,7 +28816,8 @@ document.addEventListener('click',e=>{
    openTravelPsycheTerm(patient,ev.kind,ev.sourceId,ev.elapsedMinutes,ev)))return;
   if(!['herbal-potion','writing-completion'].includes(ev.kind)&&!isHerbalCalendarCheck(ev.kind)&&ev.status!=='due'&&ev.status!=='preparation'){
    const target=character(ev.characterId);if(!target)return;
-   selected=target.id;activeSheetSection='status';view='sheet';
+   const destination=calendarEventDestination(ev);
+   selected=target.id;activeSheetSection=destination==='hazards'?'hazards':'status';view='sheet';
    const message='Událost '+ev.description+' pro '+target.name+' je naplánovaná až na '+displayCampaignMinute(ev.minute)+'. Nelze ji vyhodnotit před splatností.';
    render();notice=message;const area=document.querySelector('main.content');
    if(area){const warning=document.createElement('p');warning.className='notice';warning.setAttribute('role','status');warning.textContent=message;area.prepend(warning);}
@@ -28882,10 +28885,7 @@ document.addEventListener('click',e=>{
   if(openNoncombatHealthTerm(target,event))return;
   if(openTravelPsycheTerm(target,kind,source,t.dataset.calElapsed))return;
   selected=target.id;const destination=t.dataset.calDestination||'notes';
-  const skillFallInFollowups=kind==='skill-fall'&&data.journal.some(row=>row.id===source&&
-   (row.skillTestProof?.activity==='jumping-sv'||row.skillTestProof?.activity==='acro-balance'&&row.skillTestProof.skill==='Agility'));
-  if(kind==='skill-fall'&&!skillFallInFollowups){activeSheetSection='status';view='sheet';}
-  else if(destination==='combat'||destination==='healing'){if(!combatInitiativeSequence)encounterSelection.add(target.id);view='encounter';}
+  if(destination==='combat'||destination==='healing'){if(!combatInitiativeSequence)encounterSelection.add(target.id);view='encounter';}
   else if(destination==='skills'){view='skills';
    if(t.dataset.calKind==='skill-critical'||t.dataset.calKind==='skill-injury'||t.dataset.calKind==='skill-fall'||t.dataset.calKind==='swimming-aftermath')
     {activeSkillTab='followups';episodeActiveSkillRequestId=null;}
@@ -32336,15 +32336,10 @@ document.addEventListener('change',async e=>{if(e.target.matches?.('form[data-li
 const HMK_ATTRIBUTES={PHYSICAL:[['str','Strength'],['end','Endurance'],['dex','Dexterity'],['agl','Agility'],['per','Perception'],['cml','Comeliness']],MENTAL:[['aur','Aura'],['wil','Will'],['rea','Reasoning'],['cre','Creativity'],['emp','Empathy'],['elo','Eloquence']]};
 const HMK_IDENTITY=[['folk','Folk'],['ageGroup','Age group'],['birthdate','Birthdate'],['sunsign','Sunsign'],['birthplace','Birthplace'],['society','Society'],['socialClass','Social class'],['familyOccupation','Parent occupation'],['background','Background'],['estrangement','Estrangement'],['morality','Morality'],['psyche','Psyche'],['home','Home'],['standing','Standing'],['complexion','Complexion'],['hair','Hair'],['eyes','Eyes'],['height','Height'],['weight','Weight'],['handedness','Handedness']];
 function numericField(key,label,val){return `<label>${esc(label)}<input type="number" step="1" min="0" max="999" name="${esc(key)}" value="${esc(val??'')}"></label>`}
-function hmkSheet(c){
- const h=c.hmk||{},live=persistentStateOf(c),authoritative=new Set(live.wounds.map(w=>w.id));
- const gmAllowed=!combatInitiativeSequence?.order?.includes(c.id);
- const locations=JOURNAL_ANATOMICAL_LOCATIONS.map(([code,name])=>`<option value="${esc(code)}">${esc(name)} (${esc(code)})</option>`).join('');
- const existing=live.wounds.filter(w=>!w.healed).map(w=>`<option value="${esc(w.id)}">${esc(w.location)}${w.side?' / '+esc(w.side):''} · ${esc(w.severity+w.level)} ${esc(w.aspect)}</option>`).join('');
- return `<section class="panel wide"><h3>Zranění a stav postavy · Combat State</h3>
- <p class="muted">Autoritativní rány a následky HMK. Opravy GM jsou označené; původní události a zdravotní hody zůstávají zachované.</p>
- <p><strong>Shock: ${esc(live.shock)}</strong> · Krvácení: ${live.wounds.filter(w=>w.bleeding&&!w.healed).length} · Potvrzených ran: ${live.wounds.length}</p>
- ${live.wounds.map(w=>`<div class="list-row"><div><b>${esc(w.location.toUpperCase())}${w.side?' / '+esc(w.side):''} · ${esc(w.severity+w.level)}</b> · ${esc(w.aspect)} · ${w.bleeding?'Bleeder · ':''}${w.healed?'ZHOJENO':w.healing?.infected?'INFEKCE':w.healing?.treated?'léčeno · další den '+esc(w.healing.nextHealingDay??'—'):'čeká na Treatment'}${w.healing?.gmResolved?' · <b>rozhodnutí GM</b>':''}</div></div>`).join('')||'<p>Žádná potvrzená fyzická rána.</p>'}
+function legacyInjuryNotes(c) {
+    const h = c.hmk || {};
+    const authoritative = new Set(persistentStateOf(c).wounds.map(wound => wound.id));
+    return `<section class="panel wide"><h3>Starší poznámky o zranění</h3>
  <details><summary>Starší ruční evidenční záznamy · oddělené od Combat State</summary>
  ${(h.injuries||[]).filter(x=>!authoritative.has(x.id)).map(x=>`<div class="list-row"><div><b>${esc(x.location)}</b> · ${esc(x.description)} <span class="muted">${esc(x.severity)}</span></div><div class="actions"><button class="secondary" data-edit-injury="${esc(x.id)}">Upravit</button><button class="danger" data-remove-injury="${esc(x.id)}">Odstranit</button></div></div>`).join('')||'<p>Žádné.</p>'}</details>
  <details><summary>Starší poznámka o zranění (nemění zdravotní stav)</summary><form id="hmk-injury-form"><div class="field-grid">${field('location','Lokalita zásahu')}${field('severity','Závažnost / označení')}${field('description','Popis poranění')}</div><button type="submit">Zapsat pouze poznámku</button></form></details>

@@ -444,3 +444,11 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Dokončena otevřená větev z v94.377. Půlnoční kontrola Thirst proběhla v Zásobách a výživě v Den 16 · 00:00. Samotný hod nepohnul časem ani nezměnil stav Coma. Druhý Coma Course proběhl ve Zdraví & Expozici v Den 16 · 01:10 a postava se zotavila. Doklady obou kontrol zůstaly po obnově.
 - Na nasazené v94.377 prošel návrat průvodce po uložení skutečného vstání, výběr v plánovači a potvrzení 15 minut odpočinku. Příprava řádku zachovala 09:15, konečné uložení posunulo Kalendář jednou na 09:30. Cloud potvrzen a stejný interval viditelný po obnově.
 - Obě kontroly otevřené po v94.377 jsou doloženy. Opravená navigace v94.378 je ověřena na izolované kopii. Podrobnosti jsou v `docs/HMK_TRAVEL_PSYCHE_PATCH_v94.378.md`.
+
+## Zdravotní odkazy z cestování, oborů a projektů · v94.379
+
+- Na nasazené v94.378 prošel čekající i splatný odkaz Nervous u QA Cesty · Průvodce. Před splatností otevřel Zdraví & Expozici s termínem, v Den 2 · 09:10 zaměřil Will d100. Po uložení d100 = 5 a načtení z cloudu už Kalendář kontrolu nevedl jako splatnou. Zdravotní historie postavy neukázala samostatný řádek tohoto hodu.
+- Ve v94.379 otevřou starší cestovní Weather a Survival CF i doložený nebo historický pád přímo Zdraví & Expozici. Původní formuláře přesunuty z Combat & Conditions. Záložka deníku už neukazuje opakovaný přehled zdravotního stavu, ran a nebezpečí. Starší ruční poznámky k ranám se spravují ve Zdraví & Expozici.
+- Nabídka Psyche Traitu po nedostatku spánku otevírá původní volbu ve Zdraví & Expozici. Nový doklad spánkové deprivace používá aktuální minutu kampaně. U starých dokladů se nedoložená minuta nedopočítává.
+- Živá regrese zahrnula pád s časem i bez něj, uložení krátkého pádu, cestovní nehodu s Agility CF, Psyche po nedostatku spánku, Nervous po Injury Morale a elixír Healing od použití k denním hodům a obnově. Zdravotní cesta Healing z Alchymie už vedla správně. Odkaz na Combat v alchymistickém přehledu slouží magickému cílení.
+- Budoucí sjednocení formulářů bojových zranění z hlavní obrazovky Combat zůstává součástí přepracování Combatu. Podrobnosti viz `docs/HMK_HEALTH_ROUTING_PATCH_v94.379.md`.
