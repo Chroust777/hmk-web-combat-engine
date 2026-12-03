@@ -319,7 +319,8 @@ import {footpadAcousticState,createFootpadAcousticObservation,validateFootpadAco
 import {REMAINING_ALCHEMY_NAMES,PSYCHE_ALCHEMY_TRAITS} from './src/integration/hmk-alchemy-remaining-rules.js';
 import {remainingAlchemyCondition,dreamwalkSources,remainingAuralChange,createRemainingAlchemyAction,resolveDreamwalkReturn,
  validateRemainingAlchemy,assertRemainingAlchemyAppendOnly,aquaWaterNeed,sustenanceBalance,
- remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime} from './src/integration/hmk-alchemy-remaining.js';
+ remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime,
+ recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js';
 import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
 import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits,airtapPeriodFatigue} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
@@ -444,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.346';
+const APP_VERSION='94.347';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -817,7 +818,7 @@ function validate(d){
    event.details?.imbibingD100!==p.d100||event.details?.auralShock!==1||event.details?.weaknessAdded!==5)
    throw Error('Footpad CF: chybí neměnný Combat State důkaz');
  }
- validateRemainingAlchemy(d.journal);validateTraumashieldLinks(d);validateVerityRevealJournal(d.journal);validateVerityProfusionJournal(d.journal);validateDarkvisionProfusionJournal(d.journal);validateEruditionProfusionJournal(d.journal);validateFootpadProfusionJournal(d.journal);
+ validateRemainingAlchemy(d.journal);validateAlchemyNutritionAural(d.journal);validateTraumashieldLinks(d);validateVerityRevealJournal(d.journal);validateVerityProfusionJournal(d.journal);validateDarkvisionProfusionJournal(d.journal);validateEruditionProfusionJournal(d.journal);validateFootpadProfusionJournal(d.journal);
  for(const row of d.journal){
   const secondary=row.calendarAlchemyVerityProfusionIll??row.calendarAlchemyExsiccationProfusionIll,primary=row.calendarAlchemyImbibing;
   const proof=secondary??(['Verity','Exsiccation'].includes(primary?.elixirName)&&primary.illEffect?primary:null);
@@ -1239,6 +1240,12 @@ function settleResolvedAlchemyHealing({includeCombatParticipants=false}={}){
    body:'Všechna původní traumata jsou zahojená. Denní kontroly této dávky končí.'})));
  }
 }
+function recordNutritionAuralForCalendar(document){
+ const clock=document.campaignClock;
+ if(!clock)return;
+ recordAlchemyNutritionAural(document.journal,campaignKey(clock),clock.minute,
+  calendarMemberIds(clock,document.characters),uuid,stamp);
+}
 function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit=false}={}){
  // An unrelated same-minute mutation may be committed while an episode has
  // staged Skill dice.  Operate on the last VERIFIED document, never on the
@@ -1274,7 +1281,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
   if(freshNPC.length)seedNPCShelterDefaults93802(new Set(freshNPC.map(c=>c.id)));
   const priorInventory=new Map((previous.inventory||[]).map(x=>[x.id,x]));
   for(const itm of data.inventory||[]){const before=priorInventory.get(itm.id);if(before&&(itm.slot!==before.slot||itm.characterId!==before.characterId)&&itm.coldWorn)itm.coldWorn=false;}
-  closeWeatherNoEffectAftercare();closeDeterministicWeatherAftercare();assertGMOnlyCampaignTime(previous,data,{gmClockAdvance});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))assertWildDueBeforeAdvance93912(previous.journal,campaignKey(data.campaignClock),previous.campaignClock.minute,data.campaignClock.minute);if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireHallucinogenicGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireTranscendenceWillGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireEmeticGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireWeaponPoisonResistanceGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireGreatPoisonGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireParalyticGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireSoporificGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireAlchemyGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireAlchemyDecayGMTimeMayAdvance({journal:pendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireDarkvisionHealingGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock)&&data.campaignClock.minute>previous.campaignClock.minute){finishDueHMKActivities(data,{idFactory:uuid,stamp});enrollUnmonitoredNutrition(data,{fromMinute:previous.campaignClock.minute,idFactory:uuid,stamp});finishDueNutritionDays(data,{idFactory:uuid,stamp});applyDueMalnutritionOnsets(data,{idFactory:uuid,stamp});const missed=dueMalnutritionCases(data).find(t=>t.dueMinute<data.campaignClock.minute&&
+  closeWeatherNoEffectAftercare();closeDeterministicWeatherAftercare();assertGMOnlyCampaignTime(previous,data,{gmClockAdvance});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))assertWildDueBeforeAdvance93912(previous.journal,campaignKey(data.campaignClock),previous.campaignClock.minute,data.campaignClock.minute);if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireHallucinogenicGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireTranscendenceWillGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireEmeticGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireWeaponPoisonResistanceGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireGreatPoisonGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireParalyticGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireSoporificGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireAlchemyGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireAlchemyDecayGMTimeMayAdvance({journal:pendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock))requireDarkvisionHealingGMTimeMayAdvance({journal:personalPendingJournal,campaignId:campaignKey(data.campaignClock),beforeMinute:previous.campaignClock.minute,afterMinute:data.campaignClock.minute});if(gmClockAdvance&&previous.campaignClock&&data.campaignClock&&campaignKey(previous.campaignClock)===campaignKey(data.campaignClock)&&data.campaignClock.minute>previous.campaignClock.minute){finishDueHMKActivities(data,{idFactory:uuid,stamp});enrollUnmonitoredNutrition(data,{fromMinute:previous.campaignClock.minute,idFactory:uuid,stamp});recordNutritionAuralForCalendar({...previous,journal:data.journal});finishDueNutritionDays(data,{idFactory:uuid,stamp});applyDueMalnutritionOnsets(data,{idFactory:uuid,stamp});const missed=dueMalnutritionCases(data).find(t=>t.dueMinute<data.campaignClock.minute&&
  !gmCalendarCancellationMatches(data.campaignClock,{id:'automatic:malnutrition-course:'+encodeURIComponent(t.characterId)+':'+encodeURIComponent(t.episodeId||t.id||''),kind:'malnutrition-course',characterId:t.characterId,sourceId:t.episodeId||t.id,minute:t.dueMinute},data.journal)&&
  !data.campaignClock.events.some(e=>e.type==='gm-defer'&&e.kind==='malnutrition-course'&&
  e.characterId===t.characterId&&e.dueMinute===t.dueMinute&&
@@ -1301,6 +1308,7 @@ function mutate(fn,{gmClockAdvance=false,episodeSkillStaging=false,episodeCommit
    if(data.campaignClock.minute>previous.campaignClock.minute)requireExtendedAlchemyTime({actors:data.characters,
     clock:data.campaignClock,journal:data.journal,campaignId:campaignKey(data.campaignClock),afterMinute:data.campaignClock.minute});
   }
+  if(!episodeSkillStaging&&!campaignSwitched)recordNutritionAuralForCalendar(data);
   validateChestTransferJournal(data.journal);validateTrekLinkedEvidence(data.journal);assertCashLedgerAppendOnly(previous,data);assertLivestockAppendOnly(previous,data);assertStableHubAppendOnly(previous,data);assertAnimalTrainingCalendarAppendOnly590(previous,data);assertTrainingInterruptionAppendOnly93902(previous.journal,data.journal);assertAnimalTrainingWorkAppendOnly93914(previous.journal,data.journal);assertLockPickingAppendOnly(previous.journal,data.journal);assertMercantileAppendOnly(previous.journal,data.journal);assertSkillTimedAppendOnly591(previous,data);assertFaerieAppendOnly(previous.journal,data.journal);assertConstructionAppendOnly(previous.journal,data.journal);assertCookeryAppendOnly(previous.journal,data.journal);assertShipwrightAppendOnly(previous.journal,data.journal);assertScriptCopiesAppendOnly(previous.journal,data.journal);assertReadingAppendOnly(previous.journal,data.journal);assertBestiaryAppendOnly(previous,data);assertAnimalTraumaAppendOnly567(previous.journal,data.journal);// Temporary Bestiary participants never impose calendar healing obligations;
   // permanent PC/NPC health deadlines remain enforced by the original agenda.assertCreationHistoryAppendOnly(previous,data);assertSkillProofAppendOnly(previous,data);assertCampaignActorTimeIsolation(previous,data);assertCampaignPortfolioAppendOnly(previous,data);assertCalendarEvidenceAppendOnly(previous,data);assertLegacyMutationDoesNotChangeCombat(previous,data,{sequence:combatInitiativeSequence,participantIds:combatInitiativeSequence?.order??[]});
   assertGlobalActionLedgerAppendOnly(previous,data);assertChroniclePresentationAppendOnly93889(previous,data);
@@ -5865,7 +5873,8 @@ function hskMundaneFireSmokePanel(actorId){
  <label><input type="checkbox" name="grabAndHold"> Pro celé kolo je doložen skutečný Grab and hold</label>
  <label><input type="checkbox" name="contactHand"> GM potvrzuje přímý dotyk rukou; ZD/LD se nehází</label>
  <label><input type="checkbox" name="areaEvadeNotAttempted"> Pro tento zásah Area GM potvrzuje, že nedošlo k Evade</label>
- <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje velikost ohně, délku kontaktu, anatomii, skutečnou ochranu i fyzické hody</label>
+ <p class="hc-hint">Odesláním potvrzujete okolnosti, ochranu a skutečné hody.</p>
+ <label hidden data-fire-shield>Traumashield · d10 proti aktuální AS <input name="traumashieldD10" type="number" min="1" max="10" step="1" data-hmk-dice-when-enabled="true" disabled></label>
  <button type="submit">Vyhodnotit a zapsat Fire Injury / Shock</button><output role="status" aria-live="polite"></output></form></details>
  <details class="hsk-climb-fall"><summary>Kouř v uzavřeném prostoru · založit čekající Asphyxia</summary>
  <form data-hmk-smoke-start><p>Vyžaduje skutečný oheň a kouř v uzavřeném prostoru. Založení samo neodhadne dobu ani nezpůsobí zranění. Doba bez vzduchu a další hody se vyřeší až po skutečném obnovení vzduchu; otevřená procedura přežije reload.</p>
@@ -9234,11 +9243,11 @@ function potionEffectsForCharacter(c,minute){
    }else description='posílení STR +4 je připraveno k aktivaci';
   }
   const time=state.nextDueMinute<=minute?'Decay je splatný':'další Decay '+displayCampaignMinute(state.nextDueMinute);
-  const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield'].includes(name);
+  const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield','Aqua'].includes(name);
   return [[name,'AS '+state.currentAS,description,aural?'účinek pozastaven kvůli Aural Shock':'',time,'konec při AS 0'].filter(Boolean).join(' · ')];
  });
  const ongoing=remaining.flatMap(({name,row,as})=>{
-  if(name==='Sustenance')return ['Sustenance · zbývající výživa (dny) '+new Intl.NumberFormat('cs-CZ').format(as)+' · klidový den spotřebuje ½ dne'];
+  if(name==='Sustenance')return ['Sustenance · zbývající výživa (dny) '+new Intl.NumberFormat('cs-CZ').format(as)+' · klidový den spotřebuje ½ dne'+(shock?' · účinek pozastaven kvůli Aural Shock':'')];
   if(name==='Wakefulness')return ['Wakefulness · ochrana před spánkovou deprivací do '+displayCampaignMinute(row.campaignMinute+as*1440)];
   if(name==='Dreamwalk')return ['Dreamwalk · astrální cesta nejvýše '+as+' kol · do návratu Reembodiment'];
   return [];
@@ -21810,6 +21819,13 @@ document.addEventListener('submit',event=>{
   }
  }catch(error){if(out)out.textContent=error.message;}
 },true);
+document.addEventListener('change',event=>{
+ const form=event.target.closest?.('[data-hmk-mundane-fire]');
+ if(!form||event.target.name==='traumashieldD10')return;
+ const field=form.elements.namedItem('traumashieldD10');
+ hmkSyncConditionalRollField(field,false);
+ field.closest('[data-fire-shield]').hidden=true;
+},true);
 document.addEventListener('submit',event=>{
  const form=event.target;if(!form?.matches?.('[data-hmk-mundane-fire]'))return;
  event.preventDefault();event.stopImmediatePropagation();const out=form.querySelector('output');
@@ -21818,6 +21834,20 @@ document.addEventListener('submit',event=>{
   const actor=character(selected),state=persistentStateOf(actor),fld=n=>form.elements.namedItem(n),
    optional=n=>fld(n)?.value?.trim()?Number(fld(n).value.trim()):null,
    checked=n=>fld(n)?.checked===true;
+  const shieldActions=[];
+  const field=form.elements.namedItem('traumashieldD10');
+  const die=field.disabled?null:field.value?Number(field.value):null;
+  const traumashield=(index,reference)=>{
+   if(die===null&&activeTraumashields(actor).length){
+    field.closest('[data-fire-shield]').hidden=false;
+    hmkSyncConditionalRollField(field,true);
+    enhanceHMKDiceFields();
+    field.focus();
+    throw Error('Traumashield: zadejte d10 k doloženému Shock Rollu a znovu potvrďte zápis.');
+   }
+   return prepareTraumashieldShock(actor,shieldActions,reference,index,die,
+    die===null?null:field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual');
+  };
   const outcome=prepareMundaneFireStrike({actor,inventory:data.inventory,state,
    sourceId:fld('sourceId').value.trim(),round:Math.max(1,combatClock.round||1,state.lastRound||0),
    fireSize:Number(fld('fireSize').value),impactD4:optional('impactD4'),
@@ -21826,10 +21856,12 @@ document.addEventListener('submit',event=>{
    direction:fld('direction').value,areaAVMethod:fld('areaAVMethod').value,
    areaEvadeNotAttempted:checked('areaEvadeNotAttempted'),shockD100:optional('shockD100'),
    compoundD10:optional('compoundD10'),fireshieldAV:alchemyFireProtection(actor).av,
-   originMinute:data.campaignClock?.minute??null,gmConfirmed:checked('gmConfirmed')});
+   originMinute:data.campaignClock?.minute??null,gmConfirmed:true,traumashield});
+  if(die!==null&&!shieldActions.length)throw Error('Bez Shock Rollu se Traumashield nehází.');
   if(!mutate(()=>{
    if(persistentStateOf(actor).events.some(e=>e.id==='mundane-fire:'+outcome.report.sourceId))throw Error('Duplicitní Fire Incident');
    synchronizeCombatInjuries(actor,outcome.state);
+   data.journal.push(...shieldActions);
    data.journal.push({id:uuid(),characterId:actor.id,title:'Mundane Fire · HMK 121',
     body:'FS'+outcome.report.fireSize+' · d4 '+outcome.report.fireImpactD4+' · Impact '+outcome.report.impact+
      ' · '+outcome.report.fireMode+' '+outcome.report.site.location+' · AV '+outcome.report.armourValue+

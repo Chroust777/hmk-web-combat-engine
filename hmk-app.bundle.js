@@ -2495,7 +2495,8 @@
     projectile = false,
     metalArmour = false,
     shockIndexModifier = 0,
-    bleedingImpactBonus = 0
+    bleedingImpactBonus = 0,
+    adjustShockIndex = null
   } = {}) {
     if (!location2) throw new Error("Resolved injury location is required");
     if (!Number.isFinite(effectiveImpact2)) throw new Error("Effective impact is required");
@@ -2507,7 +2508,7 @@
     if (base3.glancing) {
       if (shockSL == null) return { complete: false, pending: { type: INJURY_PENDING.SHOCK, modifier: base3.shockTestModifier }, location: location2, base: base3 };
       const rawShock2 = calculateShockState({ locationShock: location2.area ? 6 : location2.locationShock, injuryShock: 1, shockSL });
-      const shock6 = { index: Math.max(0, rawShock2.index + shockIndexModifier), state: null };
+      const shock6 = { index: Math.max(0, adjustShockIndex?.(rawShock2.index + shockIndexModifier) ?? rawShock2.index + shockIndexModifier), state: null };
       shock6.state = shockStateFromIndex(shock6.index);
       const finalState2 = applyShockState(currentShockState, shock6.state);
       return { complete: true, pending: null, location: location2, base: base3, step3: null, shock: { ...shock6, state: finalState2, rawState: shock6.state, shockSL, testModifier: base3.shockTestModifier }, effect: null, mishaps: [], morale: { required: false, timing: null }, impaled: false, dead: finalState2 === SHOCK_STATE.KIA };
@@ -2552,7 +2553,7 @@
       return { complete: false, pending: { type: INJURY_PENDING.SHOCK, modifier: shockTestModifier }, location: location2, base: base3, metal, step3 };
     }
     const rawShock = calculateShockState({ locationShock: location2.area ? 6 : location2.locationShock, injuryShock: step3.injuryShock, shockSL });
-    const shock5 = { index: Math.max(0, rawShock.index + shockIndexModifier), state: null };
+    const shock5 = { index: Math.max(0, adjustShockIndex?.(rawShock.index + shockIndexModifier) ?? rawShock.index + shockIndexModifier), state: null };
     shock5.state = shockStateFromIndex(shock5.index);
     const finalState = applyShockState(currentShockState, shock5.state);
     const effect = location2.area ? { ...acuteInjuryEffect({ severity: step3.injury.severity, shockSL }), ...areaInjuryEffect({ severity: step3.injury.severity }) } : acuteInjuryEffect({ severity: step3.injury.severity, shockSL });
@@ -24579,7 +24580,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function assertRemainingAlchemyAppendOnly(before, after) {
     const current2 = new Map(after.map((row) => [row.id, row]));
-    for (const row of before) if (row.calendarAlchemyRemainingAction || row.calendarAlchemyRemainingIll || row.calendarAlchemyRemainingHealing) checkRemaining(same2(row, current2.get(row.id)), "historii \xFA\u010Dink\u016F nelze p\u0159epsat.");
+    for (const row of before) if(row.calendarAlchemyRemainingAction||row.calendarAlchemyRemainingIll||row.calendarAlchemyRemainingHealing||row.calendarAlchemyNutritionAural) checkRemaining(same2(row, current2.get(row.id)), "historii \xFA\u010Dink\u016F nelze p\u0159epsat.");
   }
   function remainingAuralChange({ state, arcane, levels: levels9, eventId, minute: minute9, useId, absorbed = 0 }) {
     const next = structuredClone(state ?? initialCombatState()), magic = structuredClone(arcane ?? {});
@@ -24613,10 +24614,50 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
     }).state;
   }
+  function nutritionAuralRows(journal,campaignId,actorId){
+   return journal.filter(row=>row.calendarCampaignId===campaignId&&row.characterId===actorId&&
+    row.calendarAlchemyNutritionAural);
+  }
+  function auralNutritionSuspension(journal,campaignId,actorId,start,end){
+   const rows=nutritionAuralRows(journal,campaignId,actorId);
+   const atStart=rows.findLast(row=>row.campaignMinute<=start)?.calendarAlchemyNutritionAural.paused??false;
+   const within=rows.filter(row=>row.campaignMinute>start&&row.campaignMinute<end);
+   const transitions=new Map(within.map(row=>[row.campaignMinute,row.calendarAlchemyNutritionAural.paused]));
+   return {atStart,transitions};
+  }
+  function recordAlchemyNutritionAural(journal,campaignId,minute,actors,idFactory,stamp){
+   const recipients=new Set(journal.filter(row=>row.calendarCampaignId===campaignId&&row.campaignMinute<=minute&&
+    row.calendarAlchemyImbibing?.finalAS>0&&['Aqua','Sustenance'].includes(row.calendarAlchemyImbibing.elixirName))
+    .map(row=>row.calendarAlchemyImbibing.targetId));
+   for(const actor of actors){
+    if(!recipients.has(actor.id))continue;
+    const paused=actor.hmk?.arcane?.auralShockLevels>0;
+    const previous=nutritionAuralRows(journal,campaignId,actor.id).at(-1);
+    if(minute<(previous?.campaignMinute??0)||paused===(previous?.calendarAlchemyNutritionAural.paused??false))continue;
+    journal.push({id:idFactory(),calendarCampaignId:campaignId,characterId:actor.id,campaignMinute:minute,createdAt:stamp(),
+     title:'Alchymie · Aural Shock',body:(paused?'Pozastavení':'Obnovení')+' účinků pro denní výživu a vodu.',
+     calendarAlchemyNutritionAural:{paused,sourcePage:270}});
+   }
+  }
+  function validateAlchemyNutritionAural(journal){
+   const states=new Map();
+   for(const row of journal){
+    const entry=row.calendarAlchemyNutritionAural;
+    if(!entry)continue;
+    const key=JSON.stringify([row.calendarCampaignId,row.characterId]);
+    const last=states.get(key);
+    checkRemaining(row.calendarCampaignId&&row.characterId&&whole13(row.campaignMinute,0,1e9)&&
+     typeof entry.paused==='boolean'&&entry.sourcePage===270&&
+     row.campaignMinute>=(last?.minute??0)&&entry.paused!==(last?.paused??false),
+     'neplatné pořadí pozastavení účinku při Aural Shock.');
+    states.set(key,{minute:row.campaignMinute,paused:entry.paused});
+   }
+  }
   function aquaWaterNeed(journal, campaignId3, actorId, start, end, normal) {
     if (!journal.some((row) => row.calendarCampaignId === campaignId3 && row.campaignMinute < end && row.calendarAlchemyImbibing?.elixirName === "Aqua" && row.calendarAlchemyImbibing.targetId === actorId))
       return { waterNeed: normal, aquaMinutes: 0 };
-    const boundaries = /* @__PURE__ */ new Set([start, end]);
+    const {atStart,transitions}=auralNutritionSuspension(journal,campaignId3,actorId,start,end);
+    const boundaries = /* @__PURE__ */ new Set([start, end,...transitions.keys()]);
     for (const row of journal) {
       if (row.calendarCampaignId !== campaignId3 || row.campaignMinute <= start || row.campaignMinute >= end) continue;
       const use = row.calendarAlchemyImbibing, decay = row.calendarAlchemyDecay, cast = row.calendarAlchemyNeutralCast;
@@ -24624,8 +24665,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     const times2 = [...boundaries].sort((a, b) => a - b);
     let minutes = 0;
-    for (let i = 0; i < times2.length - 1; i++)
-      if (remainingAlchemyCondition(journal, campaignId3, actorId, times2[i]).some((item6) => item6.name === "Aqua" && !item6.decayDue)) minutes += times2[i + 1] - times2[i];
+    let paused=atStart;
+    for (let i = 0; i < times2.length - 1; i++){
+      paused=transitions.get(times2[i])??paused;
+      if (!paused&&remainingAlchemyCondition(journal, campaignId3, actorId, times2[i]).some((item6) => item6.name === "Aqua" && !item6.decayDue)) minutes += times2[i + 1] - times2[i];
+    }
     return { waterNeed: normal * (1 - 0.75 * minutes / (end - start)), aquaMinutes: minutes };
   }
   function remainingAlchemyAilments(journal, campaignId3, actorId, minute9) {
@@ -24795,11 +24839,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const baseFood = settings?.completeRest ? 0.5 : 1;
     const normalWater = hot ? 2 : settings?.inactive ? 0.5 : 1;
     const water = aquaWaterNeed(journal, campaignId3, actorId, startMinute, endMinute, normalWater);
+    const suspension=auralNutritionSuspension(journal,campaignId3,actorId,startMinute,endMinute);
+    const sustenancePaused=suspension.atStart||[...suspension.transitions.values()].includes(true);
     const alchemyFood = [];
     let foodNeed = baseFood, daysNeeded = settings?.completeRest || settings?.inactive ? 0.5 : 1;
     for (const row of journal) {
       const use = row.calendarAlchemyImbibing;
-      if (daysNeeded <= 0) break;
+      if (daysNeeded <= 0||sustenancePaused) break;
       if (row.calendarCampaignId !== campaignId3 || row.campaignMinute > startMinute || use?.targetId !== actorId || use.elixirName !== "Sustenance") continue;
       const days = Math.min(daysNeeded, sustenanceBalance(journal, campaignId3, row, startMinute));
       if (days <= 0) continue;
@@ -57837,11 +57883,11 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   function areaEvadeShockModifier(dodgeSL) {
     return dodgeSL === SL.CS ? -2 : dodgeSL === SL.S ? -1 : 0;
   }
-  function resolveAreaHit({ strikeImpact, areaAV = 0, aspect = "fire", evadeDodgeSL = null, existingInjuries = [], compoundD10 = null, shockSL = null, currentShockState } = {}) {
+  function resolveAreaHit({ strikeImpact, areaAV = 0, aspect = "fire", evadeDodgeSL = null, existingInjuries = [], compoundD10 = null, shockSL = null, currentShockState, adjustShockIndex } = {}) {
     const eff = areaEffectiveImpact(strikeImpact, areaAV);
     const location2 = { id: "area", location: "area", zone: "area", area: true, locationShock: 6, bleedingClass: 0, triangleModifier: null };
     const shockIndexModifier = evadeDodgeSL == null ? 0 : areaEvadeShockModifier(evadeDodgeSL);
-    const injury = resolveInjurySequence({ location: location2, effectiveImpact: eff, aspect, existingInjuries, compoundD10, shockSL, currentShockState, shockIndexModifier });
+    const injury = resolveInjurySequence({ location: location2, effectiveImpact: eff, aspect, existingInjuries, compoundD10, shockSL, currentShockState, shockIndexModifier, adjustShockIndex });
     return { strikeImpact, areaAV, effectiveImpact: eff, evade: { used: evadeDodgeSL != null, dodgeSL: evadeDodgeSL, shockIndexModifier, prone: evadeDodgeSL != null }, injury };
   }
 
@@ -57884,7 +57930,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     } else if (result4.wqLoss) item6.currentWQ = Math.max(0, item6.currentWQ - result4.wqLoss);
     return { inventory: clone18, itemId: item6.id, effectiveImpact: effective, before, after: item6.currentWQ, ...result4 };
   }
-  function applyConfirmedAreaStrike({ state, round: round7, eventId, strikeImpact, areaAV, aspect = "fire", dodgeML = null, dodgeRoll = null, shockML, shockRoll, compoundD10 = null, gmConfirmed = false } = {}) {
+  function applyConfirmedAreaStrike({ state, round: round7, eventId, strikeImpact, areaAV, aspect = "fire", dodgeML = null, dodgeRoll = null, shockML, shockRoll, compoundD10 = null, gmConfirmed = false, adjustShockIndex } = {}) {
     const s = safeState(state, round7, eventId, gmConfirmed);
     assert13(valid14(strikeImpact, 0, 999) && valid14(areaAV, 0, 999) && ["fire", "frost"].includes(aspect), "Neplatn\xFD Fire/Frost Area Impact nebo Area AV");
     const needsShock = strikeImpact > areaAV;
@@ -57898,7 +57944,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     const dodgeSL = dodgeRoll == null ? null : successLevel(dodgeRoll, dodgeML);
     const shockSL = needsShock ? successLevel(shockRoll, shockML) : null;
     const previous = { NONE: "none", STN: "stunned", INC: "incapacitated", UNC: "unconscious", KIA: "killed" }[s.shock];
-    const r = resolveAreaHit({ strikeImpact, areaAV, aspect, evadeDodgeSL: dodgeSL, currentShockState: previous, shockSL, existingInjuries: priorArea, compoundD10 });
+    const r = resolveAreaHit({ strikeImpact, areaAV, aspect, evadeDodgeSL: dodgeSL, currentShockState: previous, shockSL, existingInjuries: priorArea, compoundD10, adjustShockIndex });
     assert13(r.injury?.complete, "Area Injury Sequence / Compound Injury vy\u017Eaduje dal\u0161\xED ov\u011B\u0159en\xED: " + JSON.stringify(r.injury?.pending));
     if (!needsShock) {
       if (dodgeSL !== null) s.posture.prone = true;
@@ -58017,7 +58063,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     compoundD10 = null,
     fireshieldAV = 0,
     originMinute = null,
-    gmConfirmed = false
+    gmConfirmed = false,
+    traumashield = null
   } = {}) {
     requireIt4(gmConfirmed === true && validSource2(sourceId) && Array.isArray(inventory), "Potvr\u010Fte GM, invent\xE1\u0159 a jednozna\u010Dn\xFD kl\xED\u010D ud\xE1losti");
     requireIt4(integer26(fireshieldAV, 0, 6), "Neplatn\xFD Fireshield AV.");
@@ -58034,6 +58081,11 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     const strikeImpact = impactD4 + impact.flatImpact;
     const type = mundaneFireTarget({ fireSize, contactHand });
     let updated, site, armour, injury, locationShock, injuryShock, shock5 = null;
+    let shield=null;
+    const adjustShockIndex=traumashield?index=>{
+      shield=traumashield(index,id4+":proof");
+      return shield?.after??index;
+    }:null;
     if (type.target === "Area") {
       requireIt4(
         !contactHand && isNone(zoneD10) && isNone(locationD10) && isNone(handSide),
@@ -58063,7 +58115,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         shockML: shockEML,
         shockRoll: shockD100 ?? null,
         compoundD10: compoundD10 ?? null,
-        gmConfirmed: true
+        gmConfirmed: true,
+        adjustShockIndex
       });
       updated = step.state;
       injury = updated.wounds.find((w) => w.originEventId === id4) ?? null;
@@ -58125,6 +58178,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         existingInjuries: olds,
         compoundD10,
         shockSL: sl,
+        adjustShockIndex,
         currentShockState: { NONE: "none", STN: "stunned", INC: "incapacitated", UNC: "unconscious", KIA: "killed" }[s.shock]
       });
       requireIt4(seq.complete, "Fire Injury nen\xED dokon\u010Dena: " + (seq.pending?.type || "nezn\xE1m\xE1 n\xE1vaznost"));
@@ -58212,6 +58266,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       shockD100,
       compoundD10,
       resultShock: updated.shock,
+      ...(shield?{traumashield:shield}:{}),
       sourcePage: 121
     };
     updated.events.push({ id: id4 + ":proof", type: "mundane-fire-proof", round: round7, details: detail2 });
@@ -74882,6 +74937,9 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         physicalDice: [{ faces: 100, value: d1002, source: diceOrigin2 === "software" ? "cryptographic-software-die" : "GM-entered-physical-die" }]
       }
     });
+    const clock=next.campaignClock;
+    if(clock)recordAlchemyNutritionAural(next.journal,campaignKey4(clock),clock.minute,[caster],
+      ()=>"nutrition-aural:"+eventId,()=>new Date().toISOString());
     const serialized = js12(next);
     const verified2 = persistVerifiedCombatSnapshot({ storage, key: key7, baseline, serialized });
     return { ...verified2, document: verified2.ok ? next : null, serialized: verified2.ok ? serialized : null };
@@ -85102,6 +85160,9 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
         physicalDice: [{ faces: 100, value: d1002, source: diceOrigin2 === "software" ? "cryptographic-software-die" : "GM-entered-physical-die" }]
       }
     });
+    const clock=next.campaignClock;
+    if(clock)recordAlchemyNutritionAural(next.journal,campaignKey4(clock),clock.minute,[caster],
+      ()=>"nutrition-aural:"+eventId,()=>new Date().toISOString());
     const serialized = js17(next);
     const verified2 = persistVerifiedCombatSnapshot({ storage, key: key7, baseline, serialized });
     return { ...verified2, document: verified2.ok ? next : null, serialized: verified2.ok ? serialized : null };
@@ -104437,7 +104498,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.346";
+  var APP_VERSION = "94.347";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -104935,6 +104996,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
           throw Error("Footpad CF: chyb\xED nem\u011Bnn\xFD Combat State d\u016Fkaz");
       }
       validateRemainingAlchemy(d.journal);
+      validateAlchemyNutritionAural(d.journal);
       validateTraumashieldLinks(d);
       validateVerityRevealJournal(d.journal);
       validateVerityProfusionJournal(d.journal);
@@ -105486,6 +105548,12 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       })));
     }
   }
+  function recordNutritionAuralForCalendar(document){
+   const clock=document.campaignClock;
+   if(!clock)return;
+   recordAlchemyNutritionAural(document.journal,campaignKey4(clock),clock.minute,
+    calendarMemberIds(clock,document.characters),uuid,stamp3);
+  }
   function mutate(fn, { gmClockAdvance = false, episodeSkillStaging = false, episodeCommit = false } = {}) {
     const unrelatedDuringEpisode = !!(episodeStageBaseline && !episodeSkillStaging && !episodeCommit);
     if (unrelatedDuringEpisode && gmClockAdvance) {
@@ -105543,7 +105611,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       if (gmClockAdvance && previous.campaignClock && data.campaignClock && campaignKey4(previous.campaignClock) === campaignKey4(data.campaignClock) && data.campaignClock.minute > previous.campaignClock.minute) {
         finishDueHMKActivities(data, { idFactory: uuid, stamp: stamp3 });
         enrollUnmonitoredNutrition(data, { fromMinute: previous.campaignClock.minute, idFactory: uuid, stamp: stamp3 });
-        finishDueNutritionDays(data, { idFactory: uuid, stamp: stamp3 });
+        recordNutritionAuralForCalendar({...previous,journal:data.journal});
+      finishDueNutritionDays(data, { idFactory: uuid, stamp: stamp3 });
         applyDueMalnutritionOnsets2(data, { idFactory: uuid, stamp: stamp3 });
         const missed = dueMalnutritionCases2(data).find((t) => t.dueMinute < data.campaignClock.minute && !gmCalendarCancellationMatches(data.campaignClock, { id: "automatic:malnutrition-course:" + encodeURIComponent(t.characterId) + ":" + encodeURIComponent(t.episodeId || t.id || ""), kind: "malnutrition-course", characterId: t.characterId, sourceId: t.episodeId || t.id, minute: t.dueMinute }, data.journal) && !data.campaignClock.events.some((e) => e.type === "gm-defer" && e.kind === "malnutrition-course" && e.characterId === t.characterId && e.dueMinute === t.dueMinute && e.obligationId.startsWith("automatic:malnutrition-course:")));
         if (missed) throw Error("Starvation/Thirst: nelze p\u0159esko\u010Dit povinn\xFD " + (missed.mode === "healing" ? "Healing" : missed.mode === "advance" ? "Advance" : "zdravotn\xED") + " d100 pro " + missed.kind + " splatn\xFD v " + displayCampaignMinute2(missed.dueMinute) + ". Posu\u0148te \u010Das pouze k nejbli\u017E\u0161\xEDmu l\xE9ka\u0159sk\xE9mu term\xEDnu.");
@@ -105647,6 +105716,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
           afterMinute: data.campaignClock.minute
         });
       }
+      if(!episodeSkillStaging&&!campaignSwitched)recordNutritionAuralForCalendar(data);
       validateChestTransferJournal(data.journal);
       validateTrekLinkedEvidence(data.journal);
       assertCashLedgerAppendOnly(previous, data);
@@ -110465,7 +110535,8 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  <label><input type="checkbox" name="grabAndHold"> Pro cel\xE9 kolo je dolo\u017Een skute\u010Dn\xFD Grab and hold</label>
  <label><input type="checkbox" name="contactHand"> GM potvrzuje p\u0159\xEDm\xFD dotyk rukou; ZD/LD se neh\xE1z\xED</label>
  <label><input type="checkbox" name="areaEvadeNotAttempted"> Pro tento z\xE1sah Area GM potvrzuje, \u017Ee nedo\u0161lo k Evade</label>
- <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje velikost ohn\u011B, d\xE9lku kontaktu, anatomii, skute\u010Dnou ochranu i fyzick\xE9 hody</label>
+ <p class="hc-hint">Odesláním potvrzujete okolnosti, ochranu a skutečné hody.</p>
+ <label hidden data-fire-shield>Traumashield · d10 proti aktuální AS <input name="traumashieldD10" type="number" min="1" max="10" step="1" data-hmk-dice-when-enabled="true" disabled></label>
  <button type="submit">Vyhodnotit a zapsat Fire Injury / Shock</button><output role="status" aria-live="polite"></output></form></details>
  <details class="hsk-climb-fall"><summary>Kou\u0159 v uzav\u0159en\xE9m prostoru \xB7 zalo\u017Eit \u010Dekaj\xEDc\xED Asphyxia</summary>
  <form data-hmk-smoke-start><p>Vy\u017Eaduje skute\u010Dn\xFD ohe\u0148 a kou\u0159 v uzav\u0159en\xE9m prostoru. Zalo\u017Een\xED samo neodhadne dobu ani nezp\u016Fsob\xED zran\u011Bn\xED. Doba bez vzduchu a dal\u0161\xED hody se vy\u0159e\u0161\xED a\u017E po skute\u010Dn\xE9m obnoven\xED vzduchu; otev\u0159en\xE1 procedura p\u0159e\u017Eije reload.</p>
@@ -113932,11 +114003,11 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
      }else description='posílení STR +4 je připraveno k aktivaci';
     }
     const time=state.nextDueMinute<=minute9?'Decay je splatný':'další Decay '+displayCampaignMinute2(state.nextDueMinute);
-    const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield'].includes(name);
+    const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity','Formfix','Traumashield','Aqua'].includes(name);
     return [[name,'AS '+state.currentAS,description,aural?'účinek pozastaven kvůli Aural Shock':'',time,'konec při AS 0'].filter(Boolean).join(' · ')];
    });
    const ongoing=remaining.flatMap(({name,row,as})=>{
-    if(name==='Sustenance')return ['Sustenance · zbývající výživa (dny) '+new Intl.NumberFormat('cs-CZ').format(as)+' · klidový den spotřebuje ½ dne'];
+    if(name==='Sustenance')return ['Sustenance · zbývající výživa (dny) '+new Intl.NumberFormat('cs-CZ').format(as)+' · klidový den spotřebuje ½ dne'+(shock?' · účinek pozastaven kvůli Aural Shock':'')];
     if(name==='Wakefulness')return ['Wakefulness · ochrana před spánkovou deprivací do '+displayCampaignMinute2(row.campaignMinute+as*1440)];
     if(name==='Dreamwalk')return ['Dreamwalk · astrální cesta nejvýše '+as+' kol · do návratu Reembodiment'];
     return [];
@@ -128941,6 +129012,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (out) out.textContent = error.message;
     }
   }, true);
+  document.addEventListener('change',event=>{
+   const form=event.target.closest?.('[data-hmk-mundane-fire]');
+   if(!form||event.target.name==='traumashieldD10')return;
+   const field=form.elements.namedItem('traumashieldD10');
+   hmkSyncConditionalRollField(field,false);
+   field.closest('[data-fire-shield]').hidden=true;
+  },true);
   document.addEventListener("submit", (event) => {
     const form = event.target;
     if (!form?.matches?.("[data-hmk-mundane-fire]")) return;
@@ -128950,7 +129028,21 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     try {
       if (combatActorLocked93725(selected)) throw Error("Fire Injury \xFA\u010Dastn\xEDka boje pat\u0159\xED do Combat po\u0159ad\xED");
       const actor = character(selected), state = persistentStateOf(actor), fld2 = (n) => form.elements.namedItem(n), optional2 = (n) => fld2(n)?.value?.trim() ? Number(fld2(n).value.trim()) : null, checked2 = (n) => fld2(n)?.checked === true;
-      const outcome2 = prepareMundaneFireStrike({
+      const shieldActions=[];
+  const field=form.elements.namedItem('traumashieldD10');
+  const die=field.disabled?null:field.value?Number(field.value):null;
+  const traumashield=(index,reference)=>{
+   if(die===null&&activeTraumashields(actor).length){
+    field.closest('[data-fire-shield]').hidden=false;
+    hmkSyncConditionalRollField(field,true);
+    enhanceHMKDiceFields();
+    field.focus();
+    throw Error('Traumashield: zadejte d10 k doloženému Shock Rollu a znovu potvrďte zápis.');
+   }
+   return prepareTraumashieldShock(actor,shieldActions,reference,index,die,
+    die===null?null:field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual');
+  };
+  const outcome2 = prepareMundaneFireStrike({
         actor,
         inventory: data.inventory,
         state,
@@ -128971,11 +129063,14 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         compoundD10: optional2("compoundD10"),
         fireshieldAV: alchemyFireProtection(actor).av,
         originMinute: data.campaignClock?.minute ?? null,
-        gmConfirmed: checked2("gmConfirmed")
+        gmConfirmed: true,
+        traumashield
       });
+      if(die!==null&&!shieldActions.length)throw Error("Bez Shock Rollu se Traumashield nehází.");
       if (!mutate(() => {
         if (persistentStateOf(actor).events.some((e) => e.id === "mundane-fire:" + outcome2.report.sourceId)) throw Error("Duplicitn\xED Fire Incident");
         synchronizeCombatInjuries(actor, outcome2.state);
+        data.journal.push(...shieldActions);
         data.journal.push({
           id: uuid(),
           characterId: actor.id,
