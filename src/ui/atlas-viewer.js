@@ -317,7 +317,8 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
  let atlasCarto=null,cartoPointer=null,restoringMarkerUndo=false;
  const frameW=map.width+map.margin,frameH=map.height+map.margin;
  const pdfLayer=workspace.querySelector('[data-atlas-pdf-layer]');
- let pdfLoading=null, pdfLoadTask=null, pdfRenderTask=null, pdfRenderTimer=null, pdfEpoch=0, pdfDisposed=false;
+ let pdfLoading=null, pdfLoadTask=null, pdfRenderTask=null, pdfRenderTimer=null, pdfTimerDelay=0;
+ let pdfPreview=null, pdfSurface=null, pdfBusy=false, pdfPending=false, pdfDisposed=false;
  const state={...rememberedByMap[map.id]};
  let fitZoom=1;
  let drag=null;
@@ -785,9 +786,8 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
   paintMeasurement();status.textContent=`Poslední bod byl odebrán. Nyní je na mapě ${measurement.points.length} bodů.`;
  });
 
- // Detail: draw only the visible PDF rectangle (+overscan), not a giant canvas.
- // PDF.js keeps the original vector paths and font glyphs, so new zoom levels
- // are independently rasterized at the actual screen pixel density.
+ // Keep a full-map preview beneath one sharp viewport buffer. Both are anchored
+ // to the same map coordinates, so a slow PDF render never exposes blank paper.
  const loadPdf=()=>{
   if(!pdfLoading){
    pdfLoading=(async()=>{
@@ -802,73 +802,111 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
   }
   return pdfLoading;
  };
+ const clearPdfTimer=()=>{
+  if(pdfRenderTimer!==null){clearTimeout(pdfRenderTimer);pdfRenderTimer=null;}
+ };
+ const disposePdfSurface=surface=>{
+  if(!surface)return;
+  surface.canvas.remove();
+  surface.canvas.width=surface.canvas.height=0;
+ };
  const releasePdf=()=>{
   pdfDisposed=true;
-  ++pdfEpoch;
-  if(pdfRenderTimer!==null){clearTimeout(pdfRenderTimer);pdfRenderTimer=null;}
-  try{pdfRenderTask?.cancel();}catch(_){}
+  clearPdfTimer();
+  pdfRenderTask?.cancel();
+  disposePdfSurface(pdfPreview);
+  disposePdfSurface(pdfSurface);
+  pdfPreview=pdfSurface=null;
+  pdfLoading=null;
   if(pdfLoadTask){void pdfLoadTask.destroy().catch(()=>{});pdfLoadTask=null;}
  };
- const drawPdf=async epoch=>{
-  if(!pdfLayer||pdfDisposed||!pdfLayer.isConnected)return;
-  let loaded;
-  try{loaded=await loadPdf();}
-  catch(error){
-   if(epoch===pdfEpoch&&!pdfDisposed){
-    const failure=`${map.id} PDF nelze načíst: ${error?.message||error}. Zkontrolujte soubor ${map.pdf} a přístup k PDF.js.`;
-    status.textContent=failure;
+ const pdfAlive=()=>!pdfDisposed&&pdfLayer.isConnected;
+ const pdfView=()=>{
+  const {w,h}=size(),{x,y,zoom}=state;
+  const density=Math.min(window.devicePixelRatio||1,2,Math.sqrt(8_000_000/Math.max(1,w*h)));
+  // Spend the canvas budget on screen resolution first, then on offscreen padding.
+  const area=8_000_000/(density*density);
+  const maxPadding=Math.max(0,(Math.sqrt((w-h)**2+4*area)-w-h)/4);
+  const padding=Math.min(maxPadding,clamp(Math.max(w,h)*.4,240,480));
+  return {
+   scale:zoom*density,margin:padding*density,
+   left:clamp(-x/zoom,0,map.width),top:clamp(-y/zoom,0,map.height),
+   right:clamp((w-x)/zoom,0,map.width),bottom:clamp((h-y)/zoom,0,map.height)
+  };
+ };
+ const coversPdfView=(surface,view)=>surface&&surface.scale===view.scale&&
+  surface.left<=view.left+1e-7&&surface.top<=view.top+1e-7&&
+  surface.right>=view.right-1e-7&&surface.bottom>=view.bottom-1e-7;
+ const renderPdfSurface=async(page,view,padding,className)=>{
+  const scale=view.scale;
+  // Snap the crop to the same PDF pixel grid at every pan position.
+  const x=Math.max(0,Math.floor(view.left*scale-padding));
+  const y=Math.max(0,Math.floor(view.top*scale-padding));
+  const right=Math.ceil(Math.min(map.width*scale,view.right*scale+padding));
+  const bottom=Math.ceil(Math.min(map.height*scale,view.bottom*scale+padding));
+  const canvas=document.createElement('canvas');
+  canvas.width=right-x;canvas.height=bottom-y;
+  canvas.className=className;
+  canvas.style.left=`${x/scale}px`;canvas.style.top=`${y/scale}px`;
+  canvas.style.width=`${canvas.width/scale}px`;canvas.style.height=`${canvas.height/scale}px`;
+  const context=canvas.getContext('2d',{alpha:false});
+  if(!context)throw Error('Prohlížeč nemohl vytvořit plátno mapy.');
+  const pdfScale=map.width/map.pdfCrop.w*scale;
+  const task=page.render({canvasContext:context,viewport:page.getViewport({scale:pdfScale}),
+   transform:[1,0,0,1,-map.pdfCrop.x*pdfScale-x,-map.pdfCrop.y*pdfScale-y],background:'#f2e7ca'});
+  pdfRenderTask=task;
+  try{await task.promise;}
+  catch(error){canvas.width=canvas.height=0;throw error;}
+  finally{pdfRenderTask=null;}
+  return {canvas,scale,left:x/scale,top:y/scale,right:right/scale,bottom:bottom/scale};
+ };
+ const drawPdf=async()=>{
+  if(!pdfAlive())return;
+  if(pdfBusy){pdfPending=true;return;}
+  pdfBusy=true;
+  pdfPending=false;
+  try{
+   const page=await loadPdf();
+   if(!page||!pdfAlive())return;
+   if(!pdfPreview){
+    const overview={scale:1440/map.width,left:0,top:0,right:map.width,bottom:map.height};
+    const preview=await renderPdfSurface(page,overview,0,'atlas-pdf-preview');
+    if(!pdfAlive()){disposePdfSurface(preview);return;}
+    pdfPreview=preview;
+    pdfLayer.prepend(preview.canvas);
+    pdfLayer.querySelector('[data-atlas-pdf-loading]')?.remove();
+   }
+   const view=pdfView();
+   if(coversPdfView(pdfSurface,view))return;
+   const next=await renderPdfSurface(page,view,view.margin,'atlas-pdf-canvas atlas-pdf-detail');
+   if(!pdfAlive()){disposePdfSurface(next);return;}
+   if(!coversPdfView(next,pdfView())){disposePdfSurface(next);pdfPending=true;return;}
+   pdfLayer.append(next.canvas);
+   disposePdfSurface(pdfSurface);
+   pdfSurface=next;
+  }catch(error){
+   if(pdfAlive()&&error?.name!=='RenderingCancelledException'){
+    status.textContent=`PDF ${map.id} nelze načíst nebo vykreslit: ${error?.message||error}`;
     pdfLayer.querySelector('[data-atlas-pdf-loading]')?.replaceChildren(document.createTextNode(`Nelze načíst PDF mapu ${map.id}.`));
    }
-   return;
-  }
-  if(!loaded||epoch!==pdfEpoch||pdfDisposed||!pdfLayer.isConnected)return;
-  const page=loaded, pixelRatio=Math.min(window.devicePixelRatio||1,2);
-  // Rectangle of the original map which is currently on screen.
-  const overscan=100;
-  const x0=clamp((-state.x-overscan)/state.zoom,0,map.width);
-  const y0=clamp((-state.y-overscan)/state.zoom,0,map.height);
-  const x1=clamp((viewport.clientWidth-state.x+overscan)/state.zoom,0,map.width);
-  const y1=clamp((viewport.clientHeight-state.y+overscan)/state.zoom,0,map.height);
-  if(x1<=x0||y1<=y0)return;
-  const surfaceW=Math.ceil((x1-x0)*state.zoom*pixelRatio);
-  const surfaceH=Math.ceil((y1-y0)*state.zoom*pixelRatio);
-  const canvas=document.createElement('canvas');
-  canvas.width=surfaceW;canvas.height=surfaceH;
-  canvas.className='atlas-pdf-canvas';
-  canvas.style.left=`${x0}px`;canvas.style.top=`${y0}px`;
-  canvas.style.width=`${x1-x0}px`;canvas.style.height=`${y1-y0}px`;
-  const ctx=canvas.getContext('2d',{alpha:false});
-  if(!ctx)return;
-  // Source PDF is already rotated to landscape in page.getViewport().
-  const pxPerPdfPt=map.width/map.pdfCrop.w;
-  const pdfScale=pxPerPdfPt*state.zoom*pixelRatio;
-  const pdfViewport=page.getViewport({scale:pdfScale});
-  const xOffset=map.pdfCrop.x*pdfScale+x0*state.zoom*pixelRatio;
-  const yOffset=map.pdfCrop.y*pdfScale+y0*state.zoom*pixelRatio;
-  try{
-   pdfRenderTask?.cancel();
-  }catch(_){}
-  try{
-   // Rendering into a NEW canvas avoids conflicts with a cancelled task.
-   const task=page.render({canvasContext:ctx,viewport:pdfViewport,
-    transform:[1,0,0,1,-xOffset,-yOffset],background:'#f2e7ca'});
-   pdfRenderTask=task;
-   await task.promise;
-   if(epoch!==pdfEpoch||pdfDisposed||!pdfLayer.isConnected)return;
-   pdfLayer.querySelectorAll('.atlas-pdf-canvas').forEach(old=>old.remove());
-   pdfLayer.appendChild(canvas);
-   pdfLayer.querySelector('[data-atlas-pdf-loading]')?.remove();
-  }catch(error){
-   if(error?.name!=='RenderingCancelledException'&&epoch===pdfEpoch&&!pdfDisposed){
-    status.textContent=`PDF ${map.id} nelze vykreslit: ${error?.message||error}`;
-   }
+  }finally{
+   pdfBusy=false;
+   if(pdfPending&&pdfAlive())schedulePdf(0);
   }
  };
- const schedulePdf=(delay=170)=>{
-  if(!pdfLayer||pdfDisposed)return;
-  const epoch=++pdfEpoch;
-  if(pdfRenderTimer!==null)clearTimeout(pdfRenderTimer);
-  pdfRenderTimer=setTimeout(()=>{pdfRenderTimer=null;void drawPdf(epoch);},delay);
+ const schedulePdf=(delay=100)=>{
+  if(!pdfLayer||!pdfAlive())return;
+  if(coversPdfView(pdfSurface,pdfView())){
+   clearPdfTimer();
+   pdfPending=false;
+   return;
+  }
+  if(pdfRenderTimer!==null){
+   if(delay>=pdfTimerDelay)return;
+   clearPdfTimer();
+  }
+  pdfTimerDelay=delay;
+  pdfRenderTimer=setTimeout(()=>{pdfRenderTimer=null;void drawPdf();},delay);
  };
  const repaint=()=>{
   bounds();
