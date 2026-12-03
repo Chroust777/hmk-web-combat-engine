@@ -5,7 +5,7 @@ import {validateParallelColdShocks} from './hmk-parallel-cold-shock.js';
  * Pure, deliberately conservative persistent transitions. No inferred dice,
  * missing special-injury rulings, elapsed turns or unattended blood-loss rolls.
  */
-import {SHOCK_STATE,applyShockState,resolveStunnedRecovery,resolveShockReroll,calculateShockState} from '../rules/shock.js';
+import {SHOCK_STATE,applyShockState,resolveStunnedRecovery,resolveShockReroll,calculateShockState,shockStateFromIndex} from '../rules/shock.js';
 import {PARALYSIS_LOCATIONS} from './hmk-paralysis-sequela.js';
 import {concurrentShockSources,projectConcurrentShock} from './hmk-concurrent-shock-projection.js';
 import {projectFearSources} from './hmk-concurrent-fear.js';
@@ -620,7 +620,7 @@ export function applyConfirmedHit({state,characterId,draft,round,eventId,adjudic
  * Imported here so the canonical Combat State remains the ONLY wound writer.
  */
 export function applyConfirmedAcidBurnAdvance({state,characterId,applicationId,woundId,
- round,eventId,newIL,locationShock,shockD100,shockEML,gmConfirmed=false}={}){
+ round,eventId,newIL,locationShock,shockD100,shockEML,traumashield=null,gmConfirmed=false}={}){
  const s=ready(state,round,eventId);
  requireCond(gmConfirmed===true&&typeof applicationId==='string'&&applicationId&&
   typeof characterId==='string'&&characterId&&typeof woundId==='string'&&woundId&&
@@ -635,6 +635,8 @@ export function applyConfirmedAcidBurnAdvance({state,characterId,applicationId,w
   source.details.targetId===characterId,'Acid: chybí původ stejné popáleniny');
  const sl=successLevel(shockD100,shockEML);
  const sh=calculateShockState({locationShock,injuryShock:newIL,shockSL:sl});
+ const shield=traumashield?.(sh.index,eventId)??null;
+ if(shield)sh.state=shockStateFromIndex(shield.after);
  const carry=REVERSE[applyShockState(SHOCK[s.shock],sh.state)];
  requireCond(carry!==undefined,'Acid: neplatný Shock Carryover');
  requireCond(!s.extendedShock||carry===s.shock||carry==='KIA',
@@ -653,7 +655,8 @@ export function applyConfirmedAcidBurnAdvance({state,characterId,applicationId,w
  else if(s.shock!==previousShock)installShockFollowup(s,{round,timelineId:'alchemy-acid:'+applicationId});
  record(s,eventId,'acid-burn-progression',round,{applicationId,characterId,woundId,
   previousIL:newIL-1,newIL,shockD100,shockEML,shockSL:Object.keys(SL).find(k=>SL[k]===sl),
-  injuryShock:newIL,locationShock,previousShock,shock:s.shock,gmConfirmed:true,sourcePage:271});
+  injuryShock:newIL,locationShock,previousShock,shock:s.shock,
+  ...(shield?{traumashield:shield}:{}),gmConfirmed:true,sourcePage:271});
  validateCombatState(s);return {state:s,woundId,shockSL:Object.keys(SL).find(k=>SL[k]===sl),shockIL:newIL};
 }
 export function dueBloodLoss(state,round){validateCombatState(state);if(state.shock==='KIA')return [];return state.wounds.filter(w=>w.bleeding&&w.nextAdvanceRound!==null&&w.nextAdvanceRound<=round).map(w=>({woundId:w.id,location:w.location,dueRound:w.nextAdvanceRound,overdue:round>w.nextAdvanceRound})).sort((a,b)=>a.dueRound-b.dueRound);}

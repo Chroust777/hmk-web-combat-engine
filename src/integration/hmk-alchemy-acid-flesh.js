@@ -11,7 +11,7 @@ import {verifiedHumanLocationShock} from './hmk-weather-trauma-completion.js';
 import {validateCombatState,applyConfirmedHit,applyConfirmedAcidBurnAdvance,combatFatigueTotals} from './persistent-combat-state.js';
 import {compoundCompatible,compoundInjury} from '../rules/injury.js';
 import {successLevel,SL} from '../rules/tests.js';
-import {calculateShockState,applyShockState,SHOCK_STATE} from '../rules/shock.js';
+import {calculateShockState,shockStateFromIndex,applyShockState,SHOCK_STATE} from '../rules/shock.js';
 
 export const ACID_FLESH_APPLY='hmk-acid-flesh-application-v1';
 export const ACID_FLESH_ROUND='hmk-acid-flesh-burn-round-v1';
@@ -91,7 +91,7 @@ export function acidFleshState(journal=[],campaignId,applicationId,minute=1e9){
  */
 export function prepareAcidFleshRound({journal=[],campaignId,minute,applicationId,d10,origin,
  actor,state,round,shockD100=null,shockOrigin=null,compoundD10=null,compoundOrigin=null,
- eventId,continuousContactConfirmed=false,gmConfirmed=false}={}){
+ eventId,traumashield=null,continuousContactConfirmed=false,gmConfirmed=false}={}){
  need(whole(minute,0,1e9)&&whole(d10,1,10)&&isOrigin(origin)&&
    whole(round,1,9999)&&typeof eventId==='string'&&eventId.length>=3,
   'potřebný skutečný d10, čas, kolo, eventId a původ hodu');
@@ -129,7 +129,7 @@ export function prepareAcidFleshRound({journal=[],campaignId,minute,applicationI
   const other=old.filter(w=>w.id!==root?.id);
   const shockML=skillShock(actor),shockEML=shockML-combatFatigueTotals(s).total;
   const sl=successLevel(shockD100,shockEML);
-  let woundId=null,shockIL;
+  let woundId=null,shockIL,shield=null;
   if(prior.burnIL>0){
    // Same continuous splash worsens one existing f Burn, not a fresh M1 wound.
    need(root&&!root.healed&&root.level===prior.woundIL,
@@ -139,7 +139,7 @@ export function prepareAcidFleshRound({journal=[],campaignId,minute,applicationI
    const actualNewIL=root.level+1;
    const applied=applyConfirmedAcidBurnAdvance({state:s,characterId:actor.id,applicationId,
     woundId:root.id,round,eventId,newIL:actualNewIL,
-    locationShock:verifiedHumanLocationShock(prior.targetLocation),shockD100,shockEML,gmConfirmed:true});
+    locationShock:verifiedHumanLocationShock(prior.targetLocation),shockD100,shockEML,traumashield,gmConfirmed:true});
    Object.assign(s,applied.state);woundId=root.id;shockIL=actualNewIL;
   }else{
    need(other.length?whole(compoundD10,1,10)&&isOrigin(compoundOrigin):compoundD10===null&&compoundOrigin===null,
@@ -148,6 +148,8 @@ export function prepareAcidFleshRound({journal=[],campaignId,minute,applicationI
    const comp=other.length?compoundInjury({existing:other,incoming,d10:compoundD10}):null;
    shockIL=comp?.injuryShock??1;
    const calc=calculateShockState({locationShock:verifiedHumanLocationShock(prior.targetLocation),injuryShock:shockIL,shockSL:sl});
+   shield=traumashield?.(calc.index,eventId)??null;
+   if(shield)calc.state=shockStateFromIndex(shield.after);
    const carrying=shockName[applyShockState(shockEnum[s.shock],calc.state)];
    need(carrying,'neplatný přenos Shock State');
    const draft={ok:true,format:'hmk-combat-event-draft-v1',status:'preview-only',mutatesCharacter:false,
@@ -164,6 +166,7 @@ export function prepareAcidFleshRound({journal=[],campaignId,minute,applicationI
    Object.assign(s,applied.state);woundId=applied.wound?.id??null;
   }
   const event=s.events.find(e=>e.id===eventId);
+  if(shield)event.details.traumashield=shield;
   if(prior.mode==='ingested'&&burnILAfter>=prior.lethalIL){
    // HMK p271: fatal once ingested IL equals one fifth of body zones.
    // Human p166 ZD has ten zones: 10/5 = 2 IL. Retain the real burn wound.
@@ -174,6 +177,7 @@ export function prepareAcidFleshRound({journal=[],campaignId,minute,applicationI
   event.details.acidFlesh={applicationId,shockD100,shockOrigin,shockML,shockEML,
    compoundD10,compoundOrigin,contactD10:d10,contactOrigin:origin,burnILAfter,woundIL:s.wounds.find(w=>w.id===woundId)?.level};
   health={woundId,shockD100,shockOrigin,shockML,shockEML,
+   ...(event.details.traumashield?{traumashield:event.details.traumashield}:{}),
    shockSL:slName(sl),shockState:s.shock,compoundD10,compoundOrigin,shockIL,
   ingestionLethal:prior.mode==='ingested'&&burnILAfter>=prior.lethalIL,
    woundIL:s.wounds.find(w=>w.id===woundId)?.level};
@@ -230,6 +234,7 @@ export function validateAcidFleshCombatLinks(database){
     e.details?.acidFlesh?.shockEML===r.health.shockEML&&
     e.details?.acidFlesh?.burnILAfter===r.burnILAfter&&
     e.details?.acidFlesh?.woundIL===r.health.woundIL&&
+    JSON.stringify(e.details.traumashield)===JSON.stringify(r.health.traumashield)&&
     !!target.hmk.healthState.wounds.find(w=>w.id===r.health.woundId&&w.aspect==='fire')&&
     (r.health.ingestionLethal?e.details?.acidIngestionLethal?.observedIL===r.burnILAfter:true):
     !e,'chybí skutečný odpovídající Combat State zápis');
