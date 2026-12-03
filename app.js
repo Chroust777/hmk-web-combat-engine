@@ -444,7 +444,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.344';
+const APP_VERSION='94.345';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -4521,12 +4521,13 @@ function replaceProjectConfirmations(root){
  const selector='.hmk-project-page form'+(characterProjectReturn?
   ',form[data-hmk-animal-training],form[data-hmk-fishing-catch],form[data-hmk-fishing-work-93910],'+
   'form[data-hmk-trapping-result],form[data-hmk-trapping-work-93909],form[data-hmk-engineering-design]':'');
- for(const form of root.querySelectorAll(selector)){
+ for(const form of root.querySelectorAll('form')){
+  if(!form.matches(selector)&&!form.getAttributeNames().some(name=>name.startsWith('data-alchemy-')||name.startsWith('data-herb-')))continue;
   const confirmations=[];
   for(const field of form.querySelectorAll('input[type="checkbox"]')){
    const label=field.closest('label');
    const wording=label?.textContent.trim();
-   const match=wording?.match(/^GM\s+(?:potvrzuje|potvrdil|ověřil|dokládá|schvaluje),?\s+(.+)/isu);
+   const match=wording?.match(/^GM\s+(?:již\s+)?(?:potvrzuje|potvrdil|ověřil|ověří|ověřuje|dokládá|schvaluje),?\s+(.+)/isu);
    if(!match)continue;
    const mandatory=field.required;
    const value=field.value;
@@ -8426,9 +8427,12 @@ function journalChronicleStatusHTML(c,state){
   </div>`).join('')}
   ${health.issues.length?`<div class="journal-health-course__warning">Neověřené zdravotní termíny: ${esc(health.issues.slice(0,3).join('; '))}</div>`:''}
  </details>`:'';
+ const potionEffects=status==='KIA'?[]:potionEffectsForCharacter(c,now);
+ const potionHTML=potionEffects.length?`<div data-chronicle-potion-effects><h4>Účinky elixírů, bylinných přípravků a jídla</h4>
+ <ul>${potionEffects.map(effect=>`<li>${esc(effect)}</li>`).join('')}</ul></div>`:'';
  return `<section class="journal-book-section journal-current-state" aria-live="polite" data-chronicle-character-status>
  <div class="journal-book-title">Aktuální stav postavy</div>
- <div class="journal-current-state__text">${lines.map(t=>`<p>${t==='__HMK_WOUND_SUMMARY__'?journalReadableWounds(wounds):esc(t)}</p>`).join('')}</div>${healthHTML}
+ <div class="journal-current-state__text">${lines.map(t=>`<p>${t==='__HMK_WOUND_SUMMARY__'?journalReadableWounds(wounds):esc(t)}</p>`).join('')}</div>${potionHTML}${healthHTML}
  <p class="journal-current-state__timestamp">${now===null?'Bez potvrzené časové osy v aktivní kampani':'Stav k '+esc(displayCampaignMinute(now))} · pouze doložené údaje</p>
  </section>`;
 }
@@ -9181,7 +9185,7 @@ function sheetMandatoryBridge(c){
 }
 function potionEffectsForCharacter(c,minute){
  const campaignId=campaignKey(data.campaignClock);
- if(!campaignId||!Number.isSafeInteger(minute))return [];
+ if(!campaignId||!Number.isSafeInteger(minute)||!calendarMemberIds(data.campaignClock,data.characters).some(actor=>actor.id===c.id))return [];
  const journal=projectJournal();
  const herbs=journal.filter(row=>row.calendarCampaignId===campaignId&&row.campaignMinute<=minute&&
   row.calendarHerbPotionAdminister?.targetId===c.id&&row.calendarHerbPotionAdminister.schedule)
@@ -9190,12 +9194,61 @@ function potionEffectsForCharacter(c,minute){
    return effect.status==='active'?[dose.herbType+' · '+potencyLabel(effect.stage)+' · aktuální bonus '+effect.bonus+
     ' · další pokles '+displayCampaignMinute(effect.until)+' · konec '+displayCampaignMinute(dose.schedule.lastStageEndsAt)]:[];
   });
- const shock=c.hmk?.arcane?.auralShockLevels??0;
- const elixirs=[activeDarkvision,activeFootpad,activeErudition,activeEgosight].flatMap(active=>
-  active(journal,campaignId,c.id,minute).map(({state})=>state.elixirName+' · AS '+state.currentAS+
-   (shock>0?' · účinek pozastaven kvůli Aural Shock':'')+
-   ' · příští Decay '+displayCampaignMinute(state.nextDueMinute)+' · konec při AS 0'));
- return [...herbs,...elixirs];
+ const shock=c.hmk?.arcane?.auralShockLevels>0;
+ const remaining=remainingAlchemyCondition(journal,campaignId,c.id,minute);
+ const mightBonus=!shock&&!c.hmk?.healthState?.alchemyDormancy?.length&&c.hmk?.healthState?.shock!=='KIA'?
+  mightStrengthBonus(journal,campaignId,c.id,minute):0;
+ const descriptions={
+  Aqua:'potřeba vody ×¼',
+  Airtap:'dvojnásobná výdrž dechu a poloviční únava z pochodu',
+  Darkvision:'vidění ve tmě',
+  Egosight:'vnímání aury',
+  Erudition:'Lore, Reasoning a Creativity mohou zlepšit S na CS',
+  Exsiccation:'možnost vydechnout kouř',
+  Fireshield:'zvýšená Fire AV a změny odolnosti vůči horku',
+  Footpad:'ztišení pohybu',
+  Iceshield:'zvýšená Frost AV a odolnost vůči chladu',
+  Quiescence:'nehybné tělo a klid duše',
+  Shadowbreath:'možnost vydechnout tmu',
+  Soulbuffer:'tlumí Aural Shock při pobytu v těle',
+  Soulcloak:'ochrana před odhalením aury',
+  Traumashield:'možnost snížit SHK',
+  Verity:'odhalování iluzí',
+  Warmth:'ochrana před chladem podle vzdálenosti'
+ };
+ const temporary=journal.flatMap(row=>{
+  const use=row.calendarAlchemyImbibing;
+  if(row.calendarCampaignId!==campaignId||row.campaignMinute>minute||use?.targetId!==c.id||!use.temporary)return [];
+  const state=alchemyElixirStrength(journal,campaignId,use.finishId,minute);
+  if(!state.activeTemporary||state.imbibingId!==row.id)return [];
+  const name=use.elixirName;
+  let description=descriptions[name];
+  if(name==='Might'){
+   const burst=remaining.find(source=>source.row.id===row.id)?.steps.at(-1)?.calendarAlchemyRemainingAction;
+   if(burst?.action==='burst'){
+    const str=c.hmk?.attributes?.str;
+    description=mightBonus?('STR '+(Number.isFinite(str)?str+' → '+(str+mightBonus):' +'+mightBonus)+
+     ' (+'+mightBonus+') · trvání od aktivace '+burst.effect.rounds+' kol ('+burst.effect.rounds*5+' s) · konec po potvrzení kol'):
+     'posílení STR právě nepůsobí';
+   }else description='posílení STR +4 je připraveno k aktivaci';
+  }
+  const time=state.nextDueMinute<=minute?'Decay je splatný':'další Decay '+displayCampaignMinute(state.nextDueMinute);
+  const aural=shock&&['Might','Erudition','Fireshield','Iceshield','Soulcloak','Verity'].includes(name);
+  return [[name,'AS '+state.currentAS,description,aural?'účinek pozastaven kvůli Aural Shock':'',time,'konec při AS 0'].filter(Boolean).join(' · ')];
+ });
+ const ongoing=remaining.flatMap(({name,row,as})=>{
+  if(name==='Sustenance')return ['Sustenance · zbývající výživa (dny) '+new Intl.NumberFormat('cs-CZ').format(as)+' · klidový den spotřebuje ½ dne'];
+  if(name==='Wakefulness')return ['Wakefulness · ochrana před spánkovou deprivací do '+displayCampaignMinute(row.campaignMinute+as*1440)];
+  if(name==='Dreamwalk')return ['Dreamwalk · astrální cesta nejvýše '+as+' kol · do návratu Reembodiment'];
+  return [];
+ });
+ const meals=journal.flatMap(row=>{
+  const effect=cookeryPersuasionContext(row,campaignId,minute,c.id);
+  if(!effect?.modifier)return [];
+  return ['Cookery · Persuasion EML '+(effect.modifier>0?'+':'')+effect.modifier+
+   ' při vhodném kontextu jídla · do '+displayCampaignMinute(row.calendarCookeryMeal.endMinute)];
+ });
+ return [...herbs,...temporary,...ongoing,...meals];
 }
 function liveSpecialEffectsPanel(c){
  const now=data.campaignClock?.minute,live=activeSpecialEffects(c,now);
