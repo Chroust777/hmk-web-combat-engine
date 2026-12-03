@@ -639,9 +639,10 @@
         checkRemaining(["CF", "F", "S", "CS"].includes(input.level), "zadejte dolo\u017Een\xFD v\xFDsledek Fate.");
         const successful = ["S", "CS"].includes(input.level);
         if (!successful) {
-          checkRemaining(input.d10 === null, "po ne\xFAsp\u011B\u0161n\xE9m Fate se dal\u0161\xED d10 neh\xE1z\xED.");
+          checkRemaining(input.d10 === null && input.d10Origin === undefined, "po ne\xFAsp\u011B\u0161n\xE9m Fate se dal\u0161\xED d10 neh\xE1z\xED.");
           return done({ benefit: 0 });
         }
+        checkRemaining(input.d10Origin===undefined||['manual','cryptographic-software-die'].includes(input.d10Origin),'neplatný původ d10 Equipoise.');
         const good3 = d102();
         return done({ benefit: Number(good3) }, good3 ? 2 : 1);
       }
@@ -104587,7 +104588,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.360";
+  var APP_VERSION = "94.361";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -131802,7 +131803,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
  <label>D\u016Fkaz bonusu (jen pokud nen\xED 0) <input type="text" name="bonusReason" maxlength="240" placeholder="Schopnost nebo dolo\u017Een\xFD efekt"></label>
  <label class="hmk-fate-cs-choice hmk-fate-cs-inactive">Pokud Fate padne CS <select name="csChoice" disabled><option value="1">+1 SL bez ztr\xE1ty FP</option><option value="2">+2 SL za 1 FP</option></select></label>
  ${equipoise ? `<label data-fate-equipoise hidden>Equipoise \xB7 skute\u010Dn\xFD d10 proti AS ${equipoise.as}
-  <input type="number" name="equipoiseD10" min="1" max="10" inputmode="numeric"></label>` : ""}
+  <input type="number" name="equipoiseD10" min="1" max="10" inputmode="numeric" disabled>
+  <button type="button" class="hc-small" data-hmk-general-auto-die="true" data-hmk-die-faces="10" disabled aria-label="Vygenerovat Equipoise d10">⚄ d10</button></label>` : ""}
  <button type="button" data-fate-use>Vlo\u017Eit Fate d100 a potvrdit v\xFDsledek</button>
  <p class="hmk-fate-feedback" role="alert"></p></div></div>`;
     document.body.appendChild(dlg);
@@ -131841,7 +131843,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           const extra = dlg.querySelector("[data-fate-equipoise]");
           if (extra) {
             extra.hidden = !["S", "CS"].includes(level3);
-            if (extra.hidden) extra.querySelector("input").value = "";
+            const die=extra.querySelector('input');
+            hmkSyncConditionalRollField(die,!extra.hidden);
+            if(extra.hidden){
+              extra.classList.remove('hmk-medical-required-target');
+              die.removeAttribute('aria-invalid');
+              die.nextElementSibling.textContent='⚄ d10';
+            }
           }
           const select = dlg.querySelector("[name=csChoice]");
           select.disabled = !cs;
@@ -131856,6 +131864,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           input.dataset.hmkAutoDice = input.value;
           updateCS();
         });
+        dlg.querySelector('[name=equipoiseD10]')?.addEventListener('input',event=>{
+          event.target.removeAttribute('aria-invalid');
+          event.target.closest('label').classList.remove('hmk-medical-required-target');
+        });
         dlg.querySelector("[data-fate-use]").addEventListener("click", () => {
           try {
             const field3 = dlg.querySelector("[name=fateRoll]"), roll3 = Number(field3.value);
@@ -131868,6 +131880,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
             const fate = fateRoll93866({ originalLevel: original.level, eml: emlProof.eml, roll: roll3, csChoice: Number(dlg.querySelector("[name=csChoice]").value) });
             if (fate.cost > actor.hmk.fatePoints) throw Error("Nedostatek Fate Points.");
             const extraDie = dlg.querySelector("[name=equipoiseD10]");
+            const extraNeeded=!!equipoise&&['S','CS'].includes(fate.level);
+            if(extraNeeded&&!/^(?:[1-9]|10)$/.test(extraDie.value.trim())){
+             extraDie.setAttribute('aria-invalid','true');
+             extraDie.closest('label').classList.add('hmk-medical-required-target');
+             extraDie.focus();
+             throw Error('Equipoise: vložte nebo vygenerujte d10 v rozsahu 1–10.');
+            }
             const extra = equipoise ? createRemainingAlchemyAction({
               journal: data.journal,
               campaignId: campaignKey4(fateClock),
@@ -131875,7 +131894,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
               minute: fateClock.minute,
               useId: equipoise.row.id,
               action: "fate",
-              input: { level: fate.level, d10: ["S", "CS"].includes(fate.level) ? Number(extraDie.value) : null, reference: "Fate " + uuid() },
+              input: { level: fate.level, d10:extraNeeded?Number(extraDie.value):null,
+             ...(extraNeeded?{d10Origin:extraDie.dataset.hmkAutoDice===extraDie.value?'cryptographic-software-die':'manual'}:{}), reference: "Fate " + uuid() },
               gmConfirmed: true
             }) : null;
             const increase = fate.increase + (extra?.effect.benefit ?? 0);

@@ -316,11 +316,11 @@ import {darkvisionSkillContext} from './src/integration/hmk-alchemy-darkvision-s
 import {eruditionSkillEvidence,applyEruditionSkillResult} from './src/integration/hmk-alchemy-erudition-skill.js';
 import {footpadSkillEvidence,footpadMastery} from './src/integration/hmk-alchemy-footpad-skill.js';
 import {footpadAcousticState,createFootpadAcousticObservation,validateFootpadAcousticJournal,assertFootpadAcousticAppendOnly} from './src/integration/hmk-alchemy-footpad-acoustics.js';
-import {REMAINING_ALCHEMY_NAMES,PSYCHE_ALCHEMY_TRAITS} from './src/integration/hmk-alchemy-remaining-rules.js';
+import {REMAINING_ALCHEMY_NAMES,PSYCHE_ALCHEMY_TRAITS} from './src/integration/hmk-alchemy-remaining-rules.js?v=94.361';
 import {nextUnprotectedSleeplessMinute,remainingAlchemyCondition,dreamwalkSources,remainingAuralChange,createRemainingAlchemyAction,resolveDreamwalkReturn,
  validateRemainingAlchemy,assertRemainingAlchemyAppendOnly,aquaWaterNeed,sustenanceBalance,
  remainingAlchemyAilments,createRemainingAlchemyHealing,remainingAlchemyShockPenalty,mightStrengthBonus,requireRemainingAlchemyTime,
- recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js?v=94.360';
+ recordAlchemyNutritionAural,validateAlchemyNutritionAural} from './src/integration/hmk-alchemy-remaining.js?v=94.361';
 import {fireshieldProtection,iceshieldProtection,quiescenceUses,mindsalveRollPlan,startExtendedAlchemy,pendingExtendedAlchemy,advanceExtendedAlchemy,applyExtendedAlchemyInteractions,settleExtendedAlchemy,requireExtendedAlchemyTime,validateExtendedAlchemy,assertExtendedAlchemyAppendOnly,alchemyDormancyUses,projectAlchemyDormancy} from './src/integration/hmk-alchemy-extended.js?v=94.174';
 import {activeWarmth,createWarmthProximity,latestWarmthProximity,warmthProtection,validateWarmthProximityJournal,assertWarmthProximityAppendOnly} from './src/integration/hmk-alchemy-warmth.js?v=94.174';
 import {airtapEvidence,campaignAirtapEvidence,airtapTravelUnits,airtapPeriodFatigue} from './src/integration/hmk-alchemy-airtap.js?v=94.179';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.360';
+const APP_VERSION='94.361';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -23909,7 +23909,8 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
  <label>Důkaz bonusu (jen pokud není 0) <input type="text" name="bonusReason" maxlength="240" placeholder="Schopnost nebo doložený efekt"></label>
  <label class="hmk-fate-cs-choice hmk-fate-cs-inactive">Pokud Fate padne CS <select name="csChoice" disabled><option value="1">+1 SL bez ztráty FP</option><option value="2">+2 SL za 1 FP</option></select></label>
  ${equipoise?`<label data-fate-equipoise hidden>Equipoise · skutečný d10 proti AS ${equipoise.as}
-  <input type="number" name="equipoiseD10" min="1" max="10" inputmode="numeric"></label>`:''}
+  <input type="number" name="equipoiseD10" min="1" max="10" inputmode="numeric" disabled>
+  <button type="button" class="hc-small" data-hmk-general-auto-die="true" data-hmk-die-faces="10" disabled aria-label="Vygenerovat Equipoise d10">⚄ d10</button></label>`:''}
  <button type="button" data-fate-use>Vložit Fate d100 a potvrdit výsledek</button>
  <p class="hmk-fate-feedback" role="alert"></p></div></div>`;
  document.body.appendChild(dlg);
@@ -23930,7 +23931,16 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
     level=fateRoll93866({originalLevel:original.level,eml,roll,csChoice:1}).level;cs=level==='CS';
    }}catch{}
    const extra=dlg.querySelector('[data-fate-equipoise]');
-   if(extra){extra.hidden=!['S','CS'].includes(level);if(extra.hidden)extra.querySelector('input').value='';}
+   if(extra){
+    const die=extra.querySelector('input');
+    extra.hidden=!['S','CS'].includes(level);
+    hmkSyncConditionalRollField(die,!extra.hidden);
+    if(extra.hidden){
+     extra.classList.remove('hmk-medical-required-target');
+     die.removeAttribute('aria-invalid');
+     die.nextElementSibling.textContent='⚄ d10';
+    }
+   }
    const select=dlg.querySelector('[name=csChoice]');select.disabled=!cs;
    select.closest('label')?.classList.toggle('hmk-fate-cs-inactive',!cs);
    if(!cs)select.value='1';
@@ -23939,6 +23949,10 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
   dlg.querySelector('[name=fateBonus]').addEventListener('input',updateCS);
   dlg.querySelector('[data-fate-generate]').addEventListener('click',()=>{
    const input=dlg.querySelector('[name=fateRoll]');input.value=String(secureHMKDie(100));input.dataset.hmkAutoDice=input.value;updateCS();
+  });
+  dlg.querySelector('[name=equipoiseD10]')?.addEventListener('input',event=>{
+   event.target.removeAttribute('aria-invalid');
+   event.target.closest('label').classList.remove('hmk-medical-required-target');
   });
   dlg.querySelector('[data-fate-use]').addEventListener('click',()=>{
    try{
@@ -23952,9 +23966,17 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
     const fate=fateRoll93866({originalLevel:original.level,eml:emlProof.eml,roll,csChoice:Number(dlg.querySelector('[name=csChoice]').value)});
     if(fate.cost>actor.hmk.fatePoints)throw Error('Nedostatek Fate Points.');
     const extraDie=dlg.querySelector('[name=equipoiseD10]');
+    const extraNeeded=!!equipoise&&['S','CS'].includes(fate.level);
+    if(extraNeeded&&!/^(?:[1-9]|10)$/.test(extraDie.value.trim())){
+     extraDie.setAttribute('aria-invalid','true');
+     extraDie.closest('label').classList.add('hmk-medical-required-target');
+     extraDie.focus();
+     throw Error('Equipoise: vložte nebo vygenerujte d10 v rozsahu 1–10.');
+    }
     const extra=equipoise?createRemainingAlchemyAction({journal:data.journal,campaignId:campaignKey(fateClock),
      actorId:actor.id,minute:fateClock.minute,useId:equipoise.row.id,action:'fate',
-     input:{level:fate.level,d10:['S','CS'].includes(fate.level)?Number(extraDie.value):null,reference:'Fate '+uuid()},gmConfirmed:true}):null;
+     input:{level:fate.level,d10:extraNeeded?Number(extraDie.value):null,
+     ...(extraNeeded?{d10Origin:extraDie.dataset.hmkAutoDice===extraDie.value?'cryptographic-software-die':'manual'}:{}),reference:'Fate '+uuid()},gmConfirmed:true}):null;
     const increase=fate.increase+(extra?.effect.benefit??0);
     const levels=['CF','F','S','CS'],index=levels.indexOf(fate.originalLevel)+increase;
     finish({...fate,increase,afterLevel:levels[Math.min(3,index)],bonusStars:Math.max(0,index-3),

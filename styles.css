@@ -967,6 +967,7 @@ body{font-family:var(--hmk-font-body);line-height:var(--hmk-line-body)}
 .hmk-fate-dialog-93866 h3{margin:.15rem 0 .5rem}
 .hmk-fate-dialog-93866 .hmk-fate-options{display:grid;gap:.7rem}
 .hmk-fate-dialog-93866 label{display:grid;gap:.25rem;font-weight:600}
+.hmk-fate-dialog-93866 [data-fate-equipoise][hidden]{display:none}
 .hmk-fate-dialog-93866 input,.hmk-fate-dialog-93866 select{max-width:100%;min-height:38px;background:#fffaf0;color:#2d251d;border:1px solid #947858;border-radius:6px;padding:.4rem .55rem}
 .hmk-fate-dialog-93866 button{min-height:42px;white-space:normal;cursor:pointer}
 .hmk-fate-dialog-93866 [data-fate-cancel]{background:#ddd8ce;color:#34312c;border:1px solid #827a70}
