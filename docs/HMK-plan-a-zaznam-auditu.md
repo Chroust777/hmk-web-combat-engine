@@ -358,3 +358,22 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - Doplněno zvýraznění chybějícího Will d100 při vypití. Rychlý posun přes kontrolu ukáže termín před potvrzením. Při splatnosti přejde Kalendář na denní d10 konkrétní dávky.
 - V izolované kampani prošel Imbibing CF a dva původní případy PSY. Ověřen denní neúspěch s AS 8 → 7, následný úspěch s AS 7 → 6, oba původní Will hody, konec stresu a Weakness i pokračování času. V samostatné větvi Physic vynuloval AS 8 a zrušil splatnou kontrolu při zachování zbývajících PSY 3.
 - Prošlo načtení uložení z v94.366 a uchování historie po obnově. Podrobnosti v `docs/HMK_MINDSALVE_DAILY_PATCH_v94.367.md`.
+
+## Alchymie · nástup a Course elixíru Poison · v94.368
+
+- Při vypití míří zvýraznění na chybějící Symptom d10. Rychlý posun času otevře odpovídající krok Poison a zaměří nástup nebo Course d100.
+- Živě ověřen Imbibing F s AS 6 → 7 a HR 3, nástup po 5 s a Course po 10 a 15 s s HR 3 → 5 → 6. V samostatné větvi Physic ukončil inkubaci při AS 7 → 0. Po obou koncích prošel další posun a obnova kampaně. Podrobnosti v `docs/HMK_POISON_COURSE_PATCH_v94.368.md`.
+
+## Zbývající práce k uzavření dohodnutého auditu
+
+Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Počet označuje uzavíratelné body harmonogramu. Každý obsahuje vlastní scénáře a případná oprava vyžaduje regresi.
+
+| Bod | Co musí projít |
+| --- | --- |
+| 1 · Traumashield | Sepsat nezakryté původní Shock Rolly mimo střetnutí, u kterých se skutečně počítá SHK. Doplňující živé průchody ověří úspěch a neúspěch, AS, společný doklad výsledku a pokračování. Doložené větve z v94.346–348 a v94.363 se převezmou. |
+| 2 · Alchymie | Uzavřít přehled všech 35 elixírů podle použití. Prověřit zbývající odlišné souběhy Aqua, Sustenance, Physic a Profusion na hranici denní uzávěrky. U Formfix a Might evidovat hranice použití v dohodnutém rozsahu. Pokrýt mezery mezi přípravou, spotřebovanou dávkou, účinkem a jeho koncem. |
+| 3 · Tvorba postav | Regrese aktuální verze pro 14 kroků PC, čistě generované NPC a NPC dle rysů. Prověřit ukládání a návrat, validaci údajů a promítnutí výsledku do deníku a navazujících oborů. |
+| 4 · Závěrečný audit aplikace | Rozbalit výsledný ZIP na rozehranou izolovanou kampaň a provést živý průchod cestou, zdravotním následkem, Kalendářem, zápisníkem, projektem a situačním hodem. Ověřit i oddělený čistý start, hráčský a GM režim, verzi a shodu uložených dokladů po obnově. |
+| 5 · Závěrečný audit nasazení | Ověřit stejný sestavený balík na cílovém webu a skutečný vzdálený zápis a načtení izolované kampaně v testovacím repozitáři. Zkontrolovat finální GM režim a Atlas na cílovém mobilním zobrazení. Pro vzdálený zápis je potřeba přístup ke schválenému testovacímu repozitáři. |
+
+„Hotovo“ označuje průchod všemi pěti body, doložené výsledky a odstranění potvrzených chyb v dohodnutém rozsahu. Cestovní a veterinární audit v94.321, situační hody v94.325 a dílenské předání v94.332 mají vlastní uzavřené výsledky. Jejich doložené matice se neopakují od začátku. Potvrzený mobilní výsledek po v94.356 a pergamenové legendy po v94.357 vstupují do závěrečné regrese.
