@@ -188,9 +188,12 @@ export function requireAlchemyDecayGMTimeMayAdvance({journal=[],campaignId,befor
   'Alchemy Decay: nepřípustný posun kampaně');
  const outstanding=pendingAlchemyDecay(journal,campaignId,afterMinute)
   .sort((a,b)=>a.nextDueMinute-b.nextDueMinute)[0];
- if(outstanding&&outstanding.nextDueMinute<afterMinute)
-  throw Error('Alchemy Decay: GM nesmí přeskočit d10 proti AS elixíru '+outstanding.elixirName+
+ if(outstanding&&outstanding.nextDueMinute<afterMinute){
+  const error=new Error('Alchemy Decay: GM nesmí přeskočit d10 proti AS elixíru '+outstanding.elixirName+
    ' (termín '+outstanding.nextDueMinute+'). Zastavte hodiny přesně v termínu.');
+  error.alchemyDecay=outstanding;
+  throw error;
+ }
  return true;
 }
 export function validateAlchemyDecayJournal(journal=[]){
