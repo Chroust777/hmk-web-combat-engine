@@ -202,7 +202,7 @@ import { BEASTS_P122, VEHICLES_TACK_P122, CONVEYANCE_RULES_P122 } from './src/ru
 import {survivalAccidentVictimPool93846} from './src/integration/hmk-survival-accident-pool-93846.js';
 import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} from './src/integration/hmk-fate-routine-93866.js';
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
-import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.379';
+import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.380';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
 import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
 import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.379';
+const APP_VERSION='94.380';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -2561,7 +2561,7 @@ const MALNUTRITION_HELP_611=Object.freeze({
  'S':'Success (S): úspěch, hod rovný nebo nižší než EML a nekončící 5 nebo 0.',
  'CS':'Critical Success (CS): kritický úspěch, hod rovný nebo nižší než EML a končící 5 nebo 0.',
  'Weakness':'Weakness: oslabení vyvolané zdravotním stavem; u Malnutrition HR5 znamená Weakness 5 a HR4 Weakness 10. HMK str. 184.',
- 'Stunned':'Stunned (HR3): omráčení postavy, použijí se příslušná omezení Combat & Conditions. HMK str. 184.',
+ 'Stunned':'Stunned (HR3): omráčení postavy, omezení postavy jsou uvedena ve Zdraví & Expozici. HMK str. 184.',
  'Incapacitated':'Incapacitated (HR2): postava není schopna běžné činnosti. HMK str. 184.',
  'Unconscious':'Unconscious (HR1): bezvědomí, postava se nemůže sama stravovat. HMK str. 184–186.',
  'Healing':'Healing Roll: při skutečně přijatých plných dávkách se vyhodnocuje zotavování (HB × 5); příděl sám neléčí. HMK str. 185–186.',
@@ -2604,7 +2604,7 @@ function malnutritionPrognosisHTML(t,actor,clock){
   t.mode==='healing'?'Doložená plná dávka: Healing.':'Doložený nedostatek: Advance.';
  const special=t.hr===1?'Postava je v bezvědomí. Podání jídla a vody řeší GM mimo aplikaci; žádné potvrzení asistovaného příjmu se nevyžaduje. Zdravotní testy hladu a žízně se dále řídí zvoleným režimem zásobování.':
   t.hr===2?'Postava je neschopná činnosti; případnou pomoc s podáním dávek řeší GM mimo aplikaci. Zdravotní testy se řídí zvoleným režimem zásobování.':
-  t.hr===3?'Postava je omráčená (Stunned); vyhodnoťte omezení v Combat & Conditions. Plné přijaté dávky umožní Healing.':
+  t.hr===3?'Postava je omráčená (Stunned); aktuální stav ověřte ve Zdraví & Expozici. Plné přijaté dávky umožní Healing.':
   t.hr<=0?'Smrt při HR0: běžný Healing Roll již neprobíhá.':
   'Jestliže nedostatek pokračuje, Advance může stav zhoršit. Obnovené plné dávky umožní Healing, ale neodstraní následky automaticky.';
  const branches=expected.branches.map(b=>`<div class="hc-malnutrition-branch"><strong>${b.mode==='healing'?'Healing (plné dávky)':'Advance (nedostatek)'} · ${b.eml===null?'EML čeká na END/WIL':'EML '+b.eml}</strong>
@@ -28814,10 +28814,15 @@ document.addEventListener('click',e=>{
   const patient=character(ev.characterId);
   if(patient&&(openNoncombatHealthTerm(patient,ev)||
    openTravelPsycheTerm(patient,ev.kind,ev.sourceId,ev.elapsedMinutes,ev)))return;
-  if(!['herbal-potion','writing-completion'].includes(ev.kind)&&!isHerbalCalendarCheck(ev.kind)&&ev.status!=='due'&&ev.status!=='preparation'){
+  if(!['herbal-potion','writing-completion','malnutrition-course'].includes(ev.kind)&&!isHerbalCalendarCheck(ev.kind)&&ev.status!=='due'&&ev.status!=='preparation'){
    const target=character(ev.characterId);if(!target)return;
    const destination=calendarEventDestination(ev);
-   selected=target.id;activeSheetSection=destination==='hazards'?'hazards':'status';view='sheet';
+   selected=target.id;
+   if(destination==='hazards'||destination==='inventory'){
+    activeSheetSection=destination;view='sheet';
+   }else{
+    calendarLanding=false;view='calendar';
+   }
    const message='Událost '+ev.description+' pro '+target.name+' je naplánovaná až na '+displayCampaignMinute(ev.minute)+'. Nelze ji vyhodnotit před splatností.';
    render();notice=message;const area=document.querySelector('main.content');
    if(area){const warning=document.createElement('p');warning.className='notice';warning.setAttribute('role','status');warning.textContent=message;area.prepend(warning);}
@@ -28873,7 +28878,8 @@ document.addEventListener('click',e=>{
     f.elements.namedItem('episodeId')?.value===t.dataset.calSource);
   if(form){for(let n=form.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
    form.scrollIntoView({block:'center',behavior:'auto'});
-   form.elements.namedItem('roll')?.focus({preventScroll:true});}
+   const roll=form.elements.namedItem('roll');
+   if(roll&&!roll.disabled)roll.focus({preventScroll:true});}
   else notice='Malnutrition: původní zdravotní epizoda nebyla nalezena; zkontrolujte přepnutí kampaně.';
   return;
  }
@@ -28890,7 +28896,7 @@ document.addEventListener('click',e=>{
    if(t.dataset.calKind==='skill-critical'||t.dataset.calKind==='skill-injury'||t.dataset.calKind==='skill-fall'||t.dataset.calKind==='swimming-aftermath')
     {activeSkillTab='followups';episodeActiveSkillRequestId=null;}
   }
-  else{activeSheetSection=destination==='inventory'?'inventory':destination==='hazards'?'hazards':destination==='status'?'status':'notes';view='sheet';}
+  else{activeSheetSection=destination==='inventory'?'inventory':['hazards','status'].includes(destination)?'hazards':'notes';view='sheet';}
   render();
   if(t.dataset.calKind==='gm'&&t.dataset.calSkill){
    const plan=data.campaignClock?.plans?.find(p=>p.id===t.dataset.calPlan);

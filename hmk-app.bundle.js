@@ -104612,7 +104612,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.379";
+  var APP_VERSION = "94.380";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -107124,7 +107124,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     "S": "Success (S): \xFAsp\u011Bch, hod rovn\xFD nebo ni\u017E\u0161\xED ne\u017E EML a nekon\u010D\xEDc\xED 5 nebo 0.",
     "CS": "Critical Success (CS): kritick\xFD \xFAsp\u011Bch, hod rovn\xFD nebo ni\u017E\u0161\xED ne\u017E EML a kon\u010D\xEDc\xED 5 nebo 0.",
     "Weakness": "Weakness: oslaben\xED vyvolan\xE9 zdravotn\xEDm stavem; u Malnutrition HR5 znamen\xE1 Weakness 5 a HR4 Weakness 10. HMK str. 184.",
-    "Stunned": "Stunned (HR3): omr\xE1\u010Den\xED postavy, pou\u017Eij\xED se p\u0159\xEDslu\u0161n\xE1 omezen\xED Combat & Conditions. HMK str. 184.",
+    "Stunned": "Stunned (HR3): omr\xE1\u010Den\xED postavy, omezen\xED postavy jsou uvedena ve Zdrav\xED & Expozici. HMK str. 184.",
     "Incapacitated": "Incapacitated (HR2): postava nen\xED schopna b\u011B\u017En\xE9 \u010Dinnosti. HMK str. 184.",
     "Unconscious": "Unconscious (HR1): bezv\u011Bdom\xED, postava se nem\u016F\u017Ee sama stravovat. HMK str. 184\u2013186.",
     "Healing": "Healing Roll: p\u0159i skute\u010Dn\u011B p\u0159ijat\xFDch pln\xFDch d\xE1vk\xE1ch se vyhodnocuje zotavov\xE1n\xED (HB \xD7 5); p\u0159\xEDd\u011Bl s\xE1m nel\xE9\u010D\xED. HMK str. 185\u2013186.",
@@ -107169,7 +107169,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     });
     const status2 = t.hr >= 6 ? "Vyl\xE9\u010Den" : t.hr === 0 ? "Zem\u0159el" : malnutritionStateLabel(t.hr);
     const horizon = t.mode === "pending" ? "P\u0159i dolo\u017Een\xE9 pln\xE9 d\xE1vce Healing; p\u0159i nedostatku Advance." : t.mode === "healing" ? "Dolo\u017Een\xE1 pln\xE1 d\xE1vka: Healing." : "Dolo\u017Een\xFD nedostatek: Advance.";
-    const special2 = t.hr === 1 ? "Postava je v bezv\u011Bdom\xED. Pod\xE1n\xED j\xEDdla a vody \u0159e\u0161\xED GM mimo aplikaci; \u017E\xE1dn\xE9 potvrzen\xED asistovan\xE9ho p\u0159\xEDjmu se nevy\u017Eaduje. Zdravotn\xED testy hladu a \u017E\xEDzn\u011B se d\xE1le \u0159\xEDd\xED zvolen\xFDm re\u017Eimem z\xE1sobov\xE1n\xED." : t.hr === 2 ? "Postava je neschopn\xE1 \u010Dinnosti; p\u0159\xEDpadnou pomoc s pod\xE1n\xEDm d\xE1vek \u0159e\u0161\xED GM mimo aplikaci. Zdravotn\xED testy se \u0159\xEDd\xED zvolen\xFDm re\u017Eimem z\xE1sobov\xE1n\xED." : t.hr === 3 ? "Postava je omr\xE1\u010Den\xE1 (Stunned); vyhodno\u0165te omezen\xED v Combat & Conditions. Pln\xE9 p\u0159ijat\xE9 d\xE1vky umo\u017En\xED Healing." : t.hr <= 0 ? "Smrt p\u0159i HR0: b\u011B\u017En\xFD Healing Roll ji\u017E neprob\xEDh\xE1." : "Jestli\u017Ee nedostatek pokra\u010Duje, Advance m\u016F\u017Ee stav zhor\u0161it. Obnoven\xE9 pln\xE9 d\xE1vky umo\u017En\xED Healing, ale neodstran\xED n\xE1sledky automaticky.";
+    const special2 = t.hr === 1 ? "Postava je v bezv\u011Bdom\xED. Pod\xE1n\xED j\xEDdla a vody \u0159e\u0161\xED GM mimo aplikaci; \u017E\xE1dn\xE9 potvrzen\xED asistovan\xE9ho p\u0159\xEDjmu se nevy\u017Eaduje. Zdravotn\xED testy hladu a \u017E\xEDzn\u011B se d\xE1le \u0159\xEDd\xED zvolen\xFDm re\u017Eimem z\xE1sobov\xE1n\xED." : t.hr === 2 ? "Postava je neschopn\xE1 \u010Dinnosti; p\u0159\xEDpadnou pomoc s pod\xE1n\xEDm d\xE1vek \u0159e\u0161\xED GM mimo aplikaci. Zdravotn\xED testy se \u0159\xEDd\xED zvolen\xFDm re\u017Eimem z\xE1sobov\xE1n\xED." : t.hr === 3 ? "Postava je omr\xE1\u010Den\xE1 (Stunned); aktu\xE1ln\xED stav ov\u011B\u0159te ve Zdrav\xED & Expozici. Pln\xE9 p\u0159ijat\xE9 d\xE1vky umo\u017En\xED Healing." : t.hr <= 0 ? "Smrt p\u0159i HR0: b\u011B\u017En\xFD Healing Roll ji\u017E neprob\xEDh\xE1." : "Jestli\u017Ee nedostatek pokra\u010Duje, Advance m\u016F\u017Ee stav zhor\u0161it. Obnoven\xE9 pln\xE9 d\xE1vky umo\u017En\xED Healing, ale neodstran\xED n\xE1sledky automaticky.";
     const branches = expected.branches.map((b) => `<div class="hc-malnutrition-branch"><strong>${b.mode === "healing" ? "Healing (pln\xE9 d\xE1vky)" : "Advance (nedostatek)"} \xB7 ${b.eml === null ? "EML \u010Dek\xE1 na END/WIL" : "EML " + b.eml}</strong>
  <table class="hc-malnutrition-results"><thead><tr><th>Mo\u017En\xFD ${medicalHint("d100")} ${medicalHint("SL")}</th><th>${medicalHint("HR")} po hodu</th><th>Stav postavy</th><th>Dal\u0161\xED test</th></tr></thead><tbody>
  ${b.results.map((r) => `<tr><td>${medicalAnnotated(r.label)}</td><td>${t.hr} \u2192 <strong>${r.nextHR}</strong></td><td>${medicalAnnotated(r.state)}</td><td>${r.nextDueMinute === null ? "\u017D\xE1dn\xFD (kone\u010Dn\xFD stav)" : esc3(medicalFullMoment(r.nextDueMinute))}${r.skipNext ? " \xB7 p\u0159esko\u010Den jeden term\xEDn" : ""}</td></tr>`).join("")}
@@ -139955,13 +139955,18 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const patient = character(ev.characterId);
       if (patient && (openNoncombatHealthTerm(patient, ev) ||
         openTravelPsycheTerm(patient, ev.kind, ev.sourceId, ev.elapsedMinutes, ev))) return;
-      if (!["herbal-potion", "writing-completion"].includes(ev.kind) && !isHerbalCalendarCheck(ev.kind) && ev.status !== "due" && ev.status !== "preparation") {
+      if (!["herbal-potion", "writing-completion", "malnutrition-course"].includes(ev.kind) && !isHerbalCalendarCheck(ev.kind) && ev.status !== "due" && ev.status !== "preparation") {
         const target = character(ev.characterId);
         if (!target) return;
         const destination = calendarEventDestination(ev);
         selected = target.id;
-        activeSheetSection = destination === "hazards" ? "hazards" : "status";
-        view = "sheet";
+        if (destination === "hazards" || destination === "inventory") {
+          activeSheetSection = destination;
+          view = "sheet";
+        } else {
+          calendarLanding = false;
+          view = "calendar";
+        }
         const message = "Ud\xE1lost " + ev.description + " pro " + target.name + " je napl\xE1novan\xE1 a\u017E na " + displayCampaignMinute2(ev.minute) + ". Nelze ji vyhodnotit p\u0159ed splatnost\xED.";
         render();
         notice = message;
@@ -140046,7 +140051,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (form) {
         for (let n = form.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true;
         form.scrollIntoView({ block: "center", behavior: "auto" });
-        form.elements.namedItem("roll")?.focus({ preventScroll: true });
+        const roll = form.elements.namedItem("roll");
+        if (roll && !roll.disabled) roll.focus({ preventScroll: true });
       } else notice = "Malnutrition: p\u016Fvodn\xED zdravotn\xED epizoda nebyla nalezena; zkontrolujte p\u0159epnut\xED kampan\u011B.";
       return;
     }
@@ -140070,7 +140076,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           episodeActiveSkillRequestId = null;
         }
       } else {
-        activeSheetSection = destination === "inventory" ? "inventory" : destination === "hazards" ? "hazards" : destination === "status" ? "status" : "notes";
+        activeSheetSection = destination === "inventory" ? "inventory" : ["hazards", "status"].includes(destination) ? "hazards" : "notes";
         view = "sheet";
       }
       render();

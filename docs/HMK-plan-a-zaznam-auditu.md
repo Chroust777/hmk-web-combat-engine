@@ -452,3 +452,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Nabídka Psyche Traitu po nedostatku spánku otevírá původní volbu ve Zdraví & Expozici. Nový doklad spánkové deprivace používá aktuální minutu kampaně. U starých dokladů se nedoložená minuta nedopočítává.
 - Živá regrese zahrnula pád s časem i bez něj, uložení krátkého pádu, cestovní nehodu s Agility CF, Psyche po nedostatku spánku, Nervous po Injury Morale a elixír Healing od použití k denním hodům a obnově. Zdravotní cesta Healing z Alchymie už vedla správně. Odkaz na Combat v alchymistickém přehledu slouží magickému cílení.
 - Budoucí sjednocení formulářů bojových zranění z hlavní obrazovky Combat zůstává součástí přepracování Combatu. Podrobnosti viz `docs/HMK_HEALTH_ROUTING_PATCH_v94.379.md`.
+
+## Čekající termíny a odkazy u podvýživy · v94.380
+
+- Na v94.379 odkaz „Zobrazit stav (čeká)“ u žízně otevřel Combat & Conditions. Ve v94.380 čekající i splatná žízeň a hladovění otevírají konkrétní osobní kontrolu v Kalendáři → Zásoby a výživa. Před termínem je hod i zápis neaktivní, v termínu odkaz zaměří původní d100.
+- Obecné zobrazení čekající události už neotevírá Combat & Conditions. Zdravotní a inventářové odkazy vedou do příslušných kapitol. U ostatních čekajících zůstane informace o termínu v Kalendáři. Starý cíl `status` otevře Zdraví & Expozici.
+- Nápověda u omráčení z podvýživy odkazuje na Zdraví & Expozici. Živě ověřeny oba čekající panely, splatný hod žízně HR4 → HR3, uchování záznamu po obnově a pokračování k druhému Coma Course. Oprava ověřena v izolované kopii. Podrobnosti viz `docs/HMK_CALENDAR_HEALTH_LINKS_PATCH_v94.380.md`.
