@@ -5,7 +5,7 @@ import {isWorkshopCraft,workshopCraftItem,WORKSHOP_CRAFT_PROJECTS,fletchingPlan,
  * Existing unscheduled historical skill tests are unchanged.
  */
 import {ENGINEERING_DESIGN_DAYS,recomputeEngineeringDesign,engineeringDesignWorkMinutes} from './hmk-engineering-design-548.js?v=94.007';
-import {batchCraftQuantity,ceramicsQuality,CRAFT_WORK_600,projectTiming600,confirmCraftStart600,brewingPrice995} from './hmk-skill-crafts-600.js?v=94.044';
+import {batchCraftQuantity,ceramicsQuality,cookeryEffect994,CRAFT_WORK_600,projectTiming600,confirmCraftStart600,brewingPrice995} from './hmk-skill-crafts-600.js?v=94.044';
 import {validWritingPlan,writingFixedSubject,writingRollSkills,rewriteBaseline,rewriteAllowed,writingPlannedMinutes,writingIsText,resolveAuthoredScribing} from './hmk-scribing-work.js?v=94.006';
 import {jewelcraftWork994} from './hmk-jewelcraft-work.js?v=93.994';
 const assert=(condition,message)=>{if(!condition)throw Error(message)};
@@ -166,7 +166,7 @@ export function projectProductSpecification(start,quality,completion,allocation)
  if(roll.sv<=0&&kind!=='milling')return null;
  const physicalResult=kind==='milling'||kind==='breadBaking'||kind==='drawing';
  if(physicalResult)return {kind,name:project.projectName,qualityId:quality.id,maturityId:null,weightLb:null,pricePence:null,
-  sv:roll.sv,level:roll.level,quality:kind==='milling'?'Skutečná výtěžnost ověřená GM':ceramicsQuality(roll.sv).quality};
+  sv:roll.sv,level:roll.level,quality:kind==='milling'?'Skutečná výtěžnost ověřená GM':kind==='breadBaking'?cookeryEffect994(roll.sv).quality:ceramicsQuality(roll.sv).quality};
  const printed=TIMED_CRAFT_ITEMS_599[kind]?.[scope];
  const craft=Object.hasOwn(CRAFT_WORK_600,kind)&&['hideworking','textilecraft','metalcraft'].includes(kind)?CRAFT_WORK_600[kind][scope]:null;
  const jewel=kind==='jewelcraft'?project.jewelcraft994:null;
