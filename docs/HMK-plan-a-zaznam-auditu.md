@@ -390,3 +390,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Živě ověřen konec obou účinků přes Physic na obou stranách denní uzávěrky, zbytek AS 1 po částečném Physic a Profusion CF s pozastavením obou účinků. Doklady i starší uzávěrky zůstaly stejné po obnově.
 - Samostatný průchod souběhu Crucial Dissolution, Soulbuffer a Traumashield zůstává nedoložen. Před úplným uzavřením auditu je třeba jej zohlednit v integrovaném ověření, pokud stávající postup umožní takovou kombinaci.
 - Pokrytí a výsledky jsou v `docs/HMK_ALCHEMY_CLOSURE_PATCH_v94.370.md`. Další bod je tvorba postav.
+
+## Bod 3 uzavřen · Tvorba postav · v94.371
+
+- Živá regrese všech 14 kroků PC u Human a Ænarin včetně ukládání a návratu. Po revizi se odemkl deník a Obory a projekty.
+- Náhodné NPC i NPC podle rysů skončily jako hotové postavy. U druhého byla ověřena profese Cook a zachování zadaného textu a rysu v dokladu. Oba deníky prošly obnovením stránky.
+- Podrobnosti v `docs/HMK_CHARACTER_CREATION_AUDIT_PATCH_v94.371.md`. Zbývá integrovaná regrese aplikace a kontrola nasazení.
