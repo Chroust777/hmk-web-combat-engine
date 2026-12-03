@@ -37,7 +37,7 @@ export function projectChronicleConditions(state,{campaignId=null,auralShockLeve
   ['Bleeding',(s.wounds||[]).some(w=>!w.healed&&w.bleeding)?'Ano':'Ne','Aktivní krvácení nezhojené rány; změnu musí potvrdit Blood Stoppage.'],
   ['Infection',(s.wounds||[]).some(w=>!w.healed&&w.healing?.infected)?'Ano':'Ne','Infekce rány pozastavuje běžné Injury Healing Rolls všech ran.'],
   ['Coma',s.coma?.active?'Ano · HR'+(s.coma.hr??'?'):'Ne','Aktivní Coma Course, HMK str.179; další termín musí vycházet z herního kalendáře.'],
-  ['Sleep Deprivation',s.sleepDeprivation?.status==='awake'?'Ano · '+(s.sleepDeprivation.hoursAwake??'?')+' h':'Ne','Nedostatek spánku, HMK str.186; má samostatnou evidenci Weariness a PSY.'],
+  ['Sleep Deprivation',s.sleepDeprivation?.status==='awake'?'Vyhodnoceno '+s.sleepDeprivation.hoursAwake/24+' × 24 h':'Ne','Nedostatek spánku, HMK str.186; má samostatnou evidenci Weariness a PSY.'],
   ['Sequelae',(s.ailmentSequelae||[]).some(x=>x.active)?'Ano':'Ne','Trvalé následky neletálního Disease HR0, například paralýza.'],
   ['Psyche Stress',Number.isFinite(s.morale?.psycheStress)?s.morale.psycheStress:'—','Aktuálně evidované úrovně Psyche Stress; účinek může zvyšovat Weakness.'],
   ['Aural Shock',Number.isFinite(auralShockLevels)?auralShockLevels:'—','Aural Shock z původního Arcane záznamu; zobrazuje se přímo z postavy.']

@@ -33,6 +33,29 @@ export function remainingAlchemyCondition(journal,campaignId,actorId,minute){
   return [{row,use,steps,name,as:state.currentAS,decayDue:state.nextDueMinute<=minute}];
  });
 }
+export // Find the first complete 24-hour window without Wakefulness. A Physic
+// reduction can end protection at its own minute, never retroactively.
+function nextUnprotectedSleeplessMinute(journal,campaignId,actorId,earliestEnd){
+ const records=journal.filter(row=>row.calendarCampaignId===campaignId&&Number.isSafeInteger(row.campaignMinute))
+  .sort((a,b)=>a.campaignMinute-b.campaignMinute);
+ let due=earliestEnd;
+ for(const row of records){
+  const start=row.campaignMinute,use=row.calendarAlchemyImbibing;
+  if(start>=due)break;
+  if(use?.elixirName!=='Wakefulness'||use.targetId!==actorId||!(use.finalAS>0))continue;
+  let as=use.finalAS,end=start+as*ALCHEMY_DAY;
+  for(const entry of records){
+   if(entry.campaignMinute<start)continue;
+   if(entry.campaignMinute>=end)break;
+   const reduction=entry.calendarAlchemyImbibing?.physicEffects?.find(effect=>effect.sourceUseId===row.id);
+   if(!reduction)continue;
+   as=Math.max(0,as-reduction.asBefore+reduction.asAfter);
+   end=Math.min(end,Math.max(entry.campaignMinute,start+as*ALCHEMY_DAY));
+  }
+  if(end>start&&end>due-ALCHEMY_DAY)due=end+ALCHEMY_DAY;
+ }
+ return due;
+}
 export function sustenanceBalance(journal,campaignId,source,minute){
  const use=source.calendarAlchemyImbibing;
  let balance=use.finalAS;

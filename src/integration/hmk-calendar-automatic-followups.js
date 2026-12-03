@@ -1,3 +1,4 @@
+import {nextUnprotectedSleeplessMinute} from './hmk-alchemy-remaining.js?v=94.359';
 import {concurrentTreatmentBlockers} from './hmk-concurrent-procedures.js';
 import {weatherAnimalCandidates} from './hmk-trekking-animal-weather.js?v=94.297';
 import {isSevereThermalAreaWound} from '../rules/healing.js?v=94.273';
@@ -204,10 +205,17 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   const sleep=s?.sleepDeprivation;
   if(sleep?.status==='awake'){
    const origin=episodeAnchor(clock,'sleep',c.id,sleep.episodeId);
-   if(origin&&safe(sleep.hoursAwake))push(c,'sleep-deprivation',sleep.episodeId,
+   if(origin&&safe(sleep.hoursAwake)){
+    const campaignId=clock.campaignId||`legacy:${clock.events?.[0]?.id||''}`;
+    const lastEventId=sleep.id+':day:'+sleep.hoursAwake;
+    const lastRoll=journal.find(row=>row.calendarCampaignId===campaignId&&row.characterId===c.id&&safe(row.campaignMinute)&&
+     (row.combatProof?.sourceEventId===lastEventId||row.calendarEpisodeTimedMedical?.combatStateEventId===lastEventId));
+    const earliest=Math.max(origin.minute+sleep.hoursAwake*60,lastRoll?.campaignMinute??0)+DAY;
+    const due=nextUnprotectedSleeplessMinute(journal,campaignId,c.id,earliest);
+    push(c,'sleep-deprivation',sleep.episodeId,
      'Sleep Deprivation – další END SR d10 po 24 h bdění (HMK 176,186)',
-     origin.minute+(sleep.hoursAwake+24)*60,'hazards',{hoursAwake:sleep.hoursAwake+24});
-   else unknown.push({characterId:c.id,name:c.name,kind:'sleep-deprivation',
+     due,'hazards',{hoursAwake:sleep.hoursAwake+24});
+   }else unknown.push({characterId:c.id,name:c.name,kind:'sleep-deprivation',
     description:'Sleep Deprivation – otevřené bdění',reason:'Chybí potvrzený začátek 24h období'});
   }
   const arc=c.hmk?.arcane;

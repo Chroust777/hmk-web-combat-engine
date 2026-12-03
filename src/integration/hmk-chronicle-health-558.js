@@ -162,7 +162,7 @@ export function projectChronicleHealth_558({actorId,state,now=null,campaignId=nu
   'Samostatná Will Recovery podle HMK str.190.',false));
  if(s.sleepDeprivation?.status==='awake')rows.push(item('sleep','Nedostatek spánku',
   (s.sleepDeprivation.activeWeariness??'—')+' Weariness',
-  (s.sleepDeprivation.hoursAwake??'—')+' h beze spánku',
+  'Vyhodnoceno '+s.sleepDeprivation.hoursAwake/24+' × 24 h',
   dueDescriptor(agenda,'sleep-deprivation',actorId,gmTime,displayMinute),
   'Další účinky jsou vázané na doložený čas a END SR; samotné množství zásob spánek nepotvrzuje.',false));
  for(const seq of s.ailmentSequelae||[])if(seq.active)rows.push(item(seq.id,'Trvalý následek',
