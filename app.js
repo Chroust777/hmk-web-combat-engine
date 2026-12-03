@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.347';
+const APP_VERSION='94.348';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -14371,6 +14371,7 @@ function concurrentMedicalProceduresHTML({actorId=null}={}){
    <p>${esc(displayCampaignMinute(p.startMinute))} → ${esc(displayCampaignMinute(p.endMinute))} · ${elapsed} z ${p.endMinute-p.startMinute} min${remaining?' · zbývá '+remaining+' min':''}</p>
    <p>${blocker?'Zákrok blokuje '+esc(blocker)+'. Po vyřešení začněte nové ošetření. Historie původního hodu se zachová.':
     'Termín dalšího Healing Roll se určí podle výsledku dokončeného ošetření.'}</p>
+   ${!blocker&&clock.minute===p.endMinute&&p.formId==='hmk-frost-amputation-form'&&patient&&activeTraumashields(patient).length?medicalTraumashieldField(true):''}
    <div class="hc-actions">${primary}${blocker?'':`<button type="button" class="secondary" data-concurrent-medical-cancel="${esc(p.startId)}">Přerušit (GM)</button>`}</div>
   </article>`;
  }).join(''):'<p>Nyní neprobíhá žádné časované ošetření.</p>'}</section>`;
@@ -14437,7 +14438,7 @@ function hmkLongtermHealingPanel(chars,{origin='combat'}={}){
  const treatmentFormRaw=`<form id="hmk-treatment-form" data-weather-care-form="treatment"><h4>Treatment Roll</h4>${weatherCare?`<label class="hmk-care-no-treatment"><input type="checkbox" name="untreated" value="yes">${helpTerm('Pokračovat bez ošetření','Jen pokud opravdu neproběhlo žádné Treatment. Nejde o neúspěšný hod. HMK str. 180 použije vlastnosti CF bez fiktivního d100 a bez času zákroku.')}</label>`:''}${weatherCare&&!treatmentWoundOptions?'<p class="hc-hint" role="status">Všechny aktuální rány již mají potvrzené ošetření nebo probíhající zákrok; žádný další Treatment nyní nezahajujte.</p>':''}<p class="tiny">Zobrazen je pouze aktuální léčebný krok. Ostatní zdravotní akce jsou skryté, aby se GM soustředil jen na tento zápis.</p>${weatherCare?'<p class="hc-hint hmk-treatment-plan" data-weather-treatment-timing role="status">Čas Treatment vypočítá Kalendář podle typu a závažnosti rány; nelze jej ručně přepsat.</p><p class="hc-hint" data-weather-busy-healers role="status">Přehled probíhajících ošetření se načte z Kalendáře.</p>':''}${commonWoundFields(treatmentWoundOptions)}<p class="tiny" data-weather-healer-status role="status"></p><div class="field-grid hmk-weather-care-grid">${weatherCare?`<label class="hmk-guided-field">${helpTerm('Léčitel · skutečně přítomná postava','Vyberte způsobilého člena aktuální kampaně. Seznam automaticky vylučuje mrtvé, osoby v kómatu, v bezvědomí nebo v nepřerušeném Shocku. Pacient s M/S ránou může sám sebe ošetřit, pokud mu v tom situace nebrání. Samotný výběr potvrzuje, že je léčitel u pacienta.') }<select name="healerId" data-guide-order="3" required><option value="">Vyberte léčitele…</option></select></label><label>${helpTerm('Physician ML · automaticky','Skutečný Mastery Level z Physician dovednosti vybraného léčitele. Hodnotu nelze měnit ručně.')}<input type="number" name="physicianML" readonly min="0" max="200"></label><label>${helpTerm('Physician Index · automaticky','Physician Index = celá část Physician ML / 10. Při opakovaném Treatment musí být vyšší než u všech předchozích léčitelů této rány.')}<input type="number" name="physicianIndex" readonly min="0" max="20"></label>`:`<label class="hmk-guided-field">Léčitel · vlastník spotřebovaných obvazů<select name="healerId" required><option value="">Vyberte léčitele…</option>${chars.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('')}</select></label><label class="hmk-guided-field">${helpTerm('Physician ML','Skutečný Physician ML léčitele.')}<input type="number" name="physicianML" min="0" max="200" data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('Physician Index','Physician Index z ML léčitele.')}<input type="number" name="physicianIndex" min="0" max="20" data-guide-order="4"></label>`}<label class="hmk-guided-field">${helpTerm('Skutečný d100','Sem patří skutečně hozený Treatment Roll. Lze jej zadat ručně nebo použít tlačítko d100 přímo u pole.')}<input type="number" name="physicianRoll" min="1" max="100" data-guide-order="5"></label></div>${treatmentEquipmentHTML()}<details class="hmk-care-advanced"><summary>Rozšířené údaje pouze když jsou potřeba</summary><div class="field-grid hmk-weather-care-grid">${weatherCare?'':'<label><input type="checkbox" name="untreated" value="yes"> Bez skutečného ošetření (CF; žádný vymyšlený d100)</label>'}<label>${helpTerm('DEX Secondary Modifier','Použije se jen u Surgery, Extraction a Amputation. V Weather Care se odvodí z DEX vybraného léčitele; u ostatních zákroků je 0.')}<input type="number" name="dexSecondaryModifier" value="0" step="1" ${weatherCare?'readonly':''}></label>${weatherCare?'':'<label><input type="checkbox" name="broadhead" value="yes"> Projectile Broadhead</label>'}${weatherCare?'':`<label>${helpTerm('Začátek zákroku · minuta kampaně','Doložený skutečný začátek Treatment.')}<input type="number" name="procedureStartMinute" min="0" step="1"></label><label>${helpTerm('Konec zákroku · minuta kampaně','Skutečný konec Treatment.')}<input type="number" name="procedureEndMinute" min="0" step="1"></label><label>${helpTerm('Odlišná skutečná doba','Pouze s doloženou výjimkou GM.')}<input name="procedureVarianceReason" maxlength="500"></label>`}</div></details><p class="hc-hint" data-bandage-needed role="status">Obvazy: počet se určí podle zranění; fyzicky se odečte z inventáře vybraného léčitele.</p><button type="submit" ${(weatherCare?treatmentWoundOptions:woundOptions)?'':'disabled'}>Potvrdit Treatment</button></form>`;
  const treatmentForm=weatherCare&&!treatmentWoundOptions?`<p class="hc-hint" role="status">Žádná rána nyní nečeká na zahájení Treatment. Dokončete již probíhající zákrok v časovém přehledu nebo pokračujte jinou splatnou povinností v Kalendáři.</p>`:treatmentFormRaw;
  const healingForm=`<form id="hmk-healing-roll-form" data-weather-care-form="healing"><h4>Injury Healing Roll · každých 5 dní</h4><p class="tiny">Aplikace ukazuje jen povinné minimum. Další volby pro historický zmeškaný hod jsou schované níže.</p>${commonWoundFields(woundOptions)}<div class="field-grid hmk-weather-care-grid"><label class="hmk-guided-field">${helpTerm('Endurance','Aktuální END postavy pro tento Healing Roll. Nezadávejte odhad; má jít o skutečnou ověřenou hodnotu v době hodu.')}<input type="number" name="endurance" min="1" max="40" required data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('Will','Aktuální WIL postavy pro tento Healing Roll.')}<input type="number" name="will" min="1" max="40" required data-guide-order="4"></label><label class="hmk-guided-field">${helpTerm('Skutečný d100','Sem patří skutečný Healing Roll. Po vyplnění aplikace zvýrazní další povinné potvrzení tlačítkem zápisu.')}<input type="number" name="roll" min="1" max="100" required data-guide-order="5"></label></div><details class="hmk-care-advanced"><summary>Historický zmeškaný hod · jen pokud už opravdu existuje</summary><div class="field-grid hmk-weather-care-grid"><label><input type="checkbox" name="historicalRoll" value="yes"> Doložený historický d100 ze zmeškaného přesného termínu</label><label>${helpTerm('Původ historického výsledku','Uveďte existující doklad, z něhož historický d100 skutečně pochází. Nesmí jít o nový hod vymyšlený zpětně.')}<input name="historicalSource" maxlength="500" placeholder="Např. den 5: fyzický hod z herních poznámek"></label><label><input type="checkbox" name="historicalConfirmed" value="yes"> GM potvrzuje, že tento d100 skutečně padl v původním termínu</label><label><input type="checkbox" name="historicalNoBonus" value="yes"> GM potvrzuje, že k původnímu hodu nepatřil nedoložený bylinný nebo arkánní bonus</label></div><p class="tiny">Historický hod se zapisuje jako auditní oprava s původním dnem. Pokud takový hod nikdy neexistoval, nesmí se zde vytvářet.</p></details><p class="hc-hint" data-weather-care-due role="status"></p><button type="submit" ${woundOptions?'':'disabled'}>Trvale zapsat Healing Roll</button></form>`;
- const frostForm=`<form id="hmk-frost-amputation-form" data-weather-care-form="frost"><h4>Amputation Treatment (HMK 178, 180–181)</h4><p class="tiny">Těžká omrzlina nebo aktivně infikovaná lidská končetina. Zákrok vytvoří novou Edge ránu a vyžaduje Shock. Při amputaci kvůli infekci skončí Infection Course odebrané rány.</p><p class="hc-hint" data-frost-compound-status role="status"></p>${weatherCare?'<button type="button" class="secondary" data-infection-amputation-back hidden>Zpět k Infection Course</button>':''}${weatherCare?'<button type="button" class="secondary" data-frost-defer hidden>Pokračovat bez amputace</button>':''}${weatherCare?'<p class="hc-hint hmk-treatment-plan" data-weather-treatment-timing role="status">Kalendář určí jednu minutu pro Amputation Treatment.</p><p class="hc-hint" data-weather-busy-healers role="status">Přehled probíhajících ošetření se načte z Kalendáře.</p>':''}${commonWoundFields(frostOptions,'Rána k amputaci')}<p class="tiny" data-weather-healer-status role="status"></p><div class="field-grid hmk-weather-care-grid">${weatherCare?`<label class="hmk-guided-field">${helpTerm('Léčitel amputace','Jen způsobilá postava s ověřenou Physician dovedností. Pacient si sám Grievous ránu podle pravidel neošetří.')}<select name="healerId" data-guide-order="3" required><option value="">Vyberte léčitele…</option></select></label><label>${helpTerm('Physician ML · automaticky','Skutečný Physician ML vybrané postavy.')}<input name="physicianML" type="number" min="0" max="200" readonly></label><label>${helpTerm('Physician Index · automaticky','Index je celá část Physician ML / 10.')}<input name="physicianIndex" type="number" min="0" max="20" readonly></label>`:`<label class="hmk-guided-field">${helpTerm('Physician ML','ML skutečného léčitele pro amputaci.')}<input name="physicianML" type="number" min="0" max="200" required data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('Physician Index','Index skutečného léčitele.')}<input name="physicianIndex" type="number" min="0" max="20" required data-guide-order="4"></label>`}<label class="hmk-guided-field">${helpTerm('Skutečný Treatment d100','Skutečně hozený Treatment Roll pro amputační zákrok.')}<input name="physicianRoll" type="number" min="1" max="100" required data-guide-order="5"></label><label class="hmk-guided-field">${helpTerm('Location Shock','Hodnota Location Shock z tabulky pro stejnou anatomickou lokaci. Aplikace ji sama nevynalézá.')}<input name="locationShock" type="number" min="0" max="10" required data-guide-order="6"></label><label class="hmk-guided-field">${helpTerm('Původní Shock ML','Shock ML po zohlednění pravidlových modifikátorů pro tento povinný Shock.')}<input name="shockML" type="number" min="0" max="200" required data-guide-order="7"></label><label class="hmk-guided-field">${helpTerm('Skutečný Shock d100','Skutečný Shock Roll navazující na amputační Treatment.')}<input name="shockRoll" type="number" min="1" max="100" required data-guide-order="8"></label><label>Compound Injury d10<input type="number" name="compoundD10" min="1" max="10"></label></div><details class="hmk-care-advanced"><summary>Rozšířené údaje jen pro speciální případ G5 Edge s trojúhelníkem</summary><div class="field-grid hmk-weather-care-grid"><label>${helpTerm('DEX Secondary Modifier','Amputation používá skutečný DEX Secondary Modifier z profilu vybraného léčitele.')}<input name="dexSecondaryModifier" type="number" value="0" step="1" required ${weatherCare?'readonly':''}></label><label>${helpTerm('Strength ML','Vyplňte pouze pokud vznikne G5 Edge s trojúhelníkem a pravidla vyžadují další Strength test.')}<input name="amputationStrengthML" type="number" min="0" max="200"></label><label>${helpTerm('Skutečný Strength d100','Skutečný hod pro výše uvedený Strength test, jen pokud je skutečně vyžadován.')}<input name="amputationRoll" type="number" min="1" max="100"></label></div></details><button type="submit" ${frostOptions?'':'disabled'}>Potvrdit amputaci, novou Edge ránu a Shock</button></form>`;
+ const frostForm=`<form id="hmk-frost-amputation-form" data-weather-care-form="frost"><h4>Amputation Treatment (HMK 178, 180–181)</h4><p class="tiny">Těžká omrzlina nebo aktivně infikovaná lidská končetina. Zákrok vytvoří novou Edge ránu a vyžaduje Shock. Při amputaci kvůli infekci skončí Infection Course odebrané rány.</p><p class="hc-hint" data-frost-compound-status role="status"></p>${weatherCare?'<button type="button" class="secondary" data-infection-amputation-back hidden>Zpět k Infection Course</button>':''}${weatherCare?'<button type="button" class="secondary" data-frost-defer hidden>Pokračovat bez amputace</button>':''}${weatherCare?'<p class="hc-hint hmk-treatment-plan" data-weather-treatment-timing role="status">Kalendář určí jednu minutu pro Amputation Treatment.</p><p class="hc-hint" data-weather-busy-healers role="status">Přehled probíhajících ošetření se načte z Kalendáře.</p>':''}${commonWoundFields(frostOptions,'Rána k amputaci')}<p class="tiny" data-weather-healer-status role="status"></p><div class="field-grid hmk-weather-care-grid">${weatherCare?`<label class="hmk-guided-field">${helpTerm('Léčitel amputace','Jen způsobilá postava s ověřenou Physician dovedností. Pacient si sám Grievous ránu podle pravidel neošetří.')}<select name="healerId" data-guide-order="3" required><option value="">Vyberte léčitele…</option></select></label><label>${helpTerm('Physician ML · automaticky','Skutečný Physician ML vybrané postavy.')}<input name="physicianML" type="number" min="0" max="200" readonly></label><label>${helpTerm('Physician Index · automaticky','Index je celá část Physician ML / 10.')}<input name="physicianIndex" type="number" min="0" max="20" readonly></label>`:`<label class="hmk-guided-field">${helpTerm('Physician ML','ML skutečného léčitele pro amputaci.')}<input name="physicianML" type="number" min="0" max="200" required data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('Physician Index','Index skutečného léčitele.')}<input name="physicianIndex" type="number" min="0" max="20" required data-guide-order="4"></label>`}<label class="hmk-guided-field">${helpTerm('Skutečný Treatment d100','Skutečně hozený Treatment Roll pro amputační zákrok.')}<input name="physicianRoll" type="number" min="1" max="100" required data-guide-order="5"></label><label class="hmk-guided-field">${helpTerm('Location Shock','Hodnota Location Shock z tabulky pro stejnou anatomickou lokaci. Aplikace ji sama nevynalézá.')}<input name="locationShock" type="number" min="0" max="10" required data-guide-order="6"></label><label class="hmk-guided-field">${helpTerm('Původní Shock ML','Shock ML po zohlednění pravidlových modifikátorů pro tento povinný Shock.')}<input name="shockML" type="number" min="0" max="200" required data-guide-order="7"></label><label class="hmk-guided-field">${helpTerm('Skutečný Shock d100','Skutečný Shock Roll navazující na amputační Treatment.')}<input name="shockRoll" type="number" min="1" max="100" required data-guide-order="8"></label><label>Compound Injury d10<input type="number" name="compoundD10" min="1" max="10"></label></div><details class="hmk-care-advanced"><summary>Rozšířené údaje jen pro speciální případ G5 Edge s trojúhelníkem</summary><div class="field-grid hmk-weather-care-grid"><label>${helpTerm('DEX Secondary Modifier','Amputation používá skutečný DEX Secondary Modifier z profilu vybraného léčitele.')}<input name="dexSecondaryModifier" type="number" value="0" step="1" required ${weatherCare?'readonly':''}></label><label>${helpTerm('Strength ML','Vyplňte pouze pokud vznikne G5 Edge s trojúhelníkem a pravidla vyžadují další Strength test.')}<input name="amputationStrengthML" type="number" min="0" max="200"></label><label>${helpTerm('Skutečný Strength d100','Skutečný hod pro výše uvedený Strength test, jen pokud je skutečně vyžadován.')}<input name="amputationRoll" type="number" min="1" max="100"></label></div></details>${weatherCare?medicalTraumashieldField():''}<button type="submit" ${frostOptions?'':'disabled'}>Potvrdit amputaci, novou Edge ránu a Shock</button></form>`;
  const historicalCourse=(blood=false)=>weatherCare?`<div data-historical-course hidden>
   <label><input type="checkbox" name="historicalCourse" value="yes" disabled> GM potvrzuje původní hod a jeho tehdejší podmínky</label>
   <label hidden>Zdroj původního výsledku<input name="historicalCourseSource" minlength="6" maxlength="500" required data-course-evidence disabled></label>
@@ -14445,7 +14446,7 @@ function hmkLongtermHealingPanel(chars,{origin='combat'}={}){
    '<p>Použijte původní END, WIL a Physician SV. Tímto zápisem se nepřevádí současný bylinný ani arkánní bonus.</p>'}</div>`:'';
  const infectionForm=`<form id="hmk-infection-course-form" data-weather-care-form="infection"><h4>Infection Course · každý den</h4><p class="tiny">Denní Course infekce zastavuje běžné Healing Rolls ostatních ran, dokud infekce neskončí.</p>${commonWoundFields(infectionOptions,'Infikovaná rána')}${historicalCourse()}${weatherCare?'<button type="button" class="secondary" data-infection-amputation hidden>Amputovat infikovanou končetinu</button>':''}${infectionResumptionFields}<div class="field-grid hmk-weather-care-grid"><label class="hmk-guided-field">${helpTerm('Endurance','Aktuální END postižené postavy.')}<input type="number" name="endurance" min="1" max="40" required data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('Will','Aktuální WIL postižené postavy.')}<input type="number" name="will" min="1" max="40" required data-guide-order="4"></label><label class="hmk-guided-field">${helpTerm('Skutečný d100','Skutečně hozený Infection Course Roll pro dnešní splatný termín.')}<input type="number" name="roll" min="1" max="100" required data-guide-order="5"></label></div><details class="hmk-care-advanced"><summary>Doplňkové pravidlové údaje</summary><div class="field-grid hmk-weather-care-grid"><label>${helpTerm('Physician SV bonus','Pouze doložený Physician Success Value bonus. Pokud žádný neexistuje, ponechte 0.')}<input type="number" name="physicianSV" value="0" step="1"></label></div></details><p class="hc-hint" data-weather-care-due role="status"></p><button type="submit" ${infectionOptions?'':'disabled'}>Trvale zapsat Infection Course</button></form>`;
  const bloodForm=`<form id="hmk-blood-regeneration-form" data-weather-care-form="blood"><h4>Blood Loss Regeneration · každých 10 dní</h4><p class="tiny">Tato část je ponechaná samostatně, ale ostatní velké panely zůstávají skryté. Vyplňujte jen aktuální krevní obnovu.</p><div class="field-grid hmk-weather-care-grid"><label class="hmk-guided-field">${helpTerm('Postava','Vyberte postavu, které se právě týká obnova Blood Loss.')}<select name="targetId" data-guide-order="1">${chars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><label class="hmk-guided-field">${helpTerm('Dny od skutečné ztráty BP','Skutečný počet dní od první doložené ztráty Blood Points. Při aktivním Kalendáři se má údaj ověřit proti němu.')}<input name="daySinceBloodLoss" type="number" min="0" step="1" ${weatherCare?'required':''} data-guide-order="2"></label><label class="hmk-guided-field">${helpTerm('END','Aktuální Endurance postavy pro tento Blood Loss Healing test.')}<input name="endurance" type="number" min="1" max="40" ${weatherCare?'required':''} data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('Skutečný d100','Skutečně hozený Blood Loss Regeneration Roll.')}<input name="roll" type="number" min="1" max="100" ${weatherCare?'required':''} data-guide-order="4"></label></div>${historicalCourse(true)}${weatherCare?'<p data-weather-care-due role="status"></p>':''}<button type="submit">Zapsat obnovu BP</button></form>`;
- const grimForm=`<form id="hmk-grim-shock-form" data-weather-care-form="grim"><h4>Grim Wound · denní Location Shock</h4><p class="tiny">U každé Grim Wound se hází jednou denně. Výsledek může otevřít navazující Shock Reroll.</p>${commonWoundFields(grimOptions)}${weatherCare?'<div data-historical-grim hidden><label><input type="checkbox" name="historicalGrim" value="yes" data-guide-order="2" disabled> GM potvrzuje, že pro tento termín existuje původní hod a jeho následky dosud nebyly zapsány</label><label hidden>Zdroj původního výsledku<input name="historicalGrimSource" minlength="6" maxlength="500" data-guide-order="3" disabled></label></div>':''}<div class="field-grid hmk-weather-care-grid"><label class="hmk-guided-field">${helpTerm('Ověřený Location Shock','Přesná Location Shock hodnota pro tuto lokaci podle HMK.')}<input name="locationShock" type="number" min="0" max="10" required data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('<span data-grim-eml-label>Shock EML po Fatigue</span>','Konečný Shock EML v okamžiku hodu včetně příslušných modifikátorů.')}<input name="shockML" type="number" min="0" max="200" required data-guide-order="4"></label><label class="hmk-guided-field">${helpTerm('Skutečný d100','Skutečně hozený denní Shock Roll pro Grim Wound.')}<input name="roll" type="number" min="1" max="100" ${weatherCare?'data-hmk-dice-when-enabled="yes" disabled':''} data-guide-order="5"></label></div>${weatherCare?'<p class="hc-hint" data-weather-care-due role="status"></p>':''}<button type="submit" ${grimOptions&&!weatherCare?'':'disabled'}>Trvale zapsat Grim Shock</button></form>`;
+ const grimForm=`<form id="hmk-grim-shock-form" data-weather-care-form="grim"><h4>Grim Wound · denní Location Shock</h4><p class="tiny">U každé Grim Wound se hází jednou denně. Výsledek může otevřít navazující Shock Reroll.</p>${commonWoundFields(grimOptions)}${weatherCare?'<div data-historical-grim hidden><label><input type="checkbox" name="historicalGrim" value="yes" data-guide-order="2" disabled> GM potvrzuje, že pro tento termín existuje původní hod a jeho následky dosud nebyly zapsány</label><label hidden>Zdroj původního výsledku<input name="historicalGrimSource" minlength="6" maxlength="500" data-guide-order="3" disabled></label></div>':''}<div class="field-grid hmk-weather-care-grid"><label class="hmk-guided-field">${helpTerm('Ověřený Location Shock','Přesná Location Shock hodnota pro tuto lokaci podle HMK.')}<input name="locationShock" type="number" min="0" max="10" required data-guide-order="3"></label><label class="hmk-guided-field">${helpTerm('<span data-grim-eml-label>Shock EML po Fatigue</span>','Konečný Shock EML v okamžiku hodu včetně příslušných modifikátorů.')}<input name="shockML" type="number" min="0" max="200" required data-guide-order="4"></label><label class="hmk-guided-field">${helpTerm('Skutečný d100','Skutečně hozený denní Shock Roll pro Grim Wound.')}<input name="roll" type="number" min="1" max="100" ${weatherCare?'data-hmk-dice-when-enabled="yes" disabled':''} data-guide-order="5"></label></div>${weatherCare?'<p class="hc-hint" data-weather-care-due role="status"></p>':''}${weatherCare?medicalTraumashieldField():''}<button type="submit" ${grimOptions&&!weatherCare?'':'disabled'}>Trvale zapsat Grim Shock</button></form>`;
  pushSection('treatment',!!woundOptions,treatmentForm);
  pushSection('healing',!!woundOptions,healingForm);
  pushSection('infection',!!infectionOptions,infectionForm);
@@ -18370,22 +18371,52 @@ function validateTraumashieldLinks(document){
   checked.add(key);
  }
 }
-function activeTraumashields(actor,journal=data.journal){
- const clock=data.campaignClock;
+function medicalTraumashieldField(visible=false){
+ return `<label ${visible?'':'hidden style="display:none"'} data-medical-traumashield>Traumashield · d10 proti aktuální AS <input type="number" name="traumashieldD10" min="1" max="10" step="1" ${visible?'required':'disabled'} data-hmk-dice-when-enabled="true"></label>`;
+}
+function medicalTraumashield(panel,actor,staged,clock=data.campaignClock){
+ return (index,reference)=>{
+  const field=panel?.querySelector('[name=traumashieldD10]');
+  const die=field?.value&&!field.disabled?Number(field.value):null;
+  if(die===null&&activeTraumashields(actor,data.journal,clock).length){
+   if(field){
+    const label=field.closest('[data-medical-traumashield]');
+    label.hidden=false;
+    label.style.display='';
+    hmkSyncConditionalRollField(field,true);
+    enhanceHMKDiceFields();
+    field.focus();
+   }
+   throw Error('Traumashield: zadejte d10 k doloženému Shock Rollu a znovu potvrďte zápis.');
+  }
+  return prepareTraumashieldShock(actor,staged,reference,index,die,
+   die===null?null:field.dataset.hmkAutoDice===field.value?'cryptographic-software-die':'manual',clock);
+ };
+}
+document.addEventListener('change',event=>{
+ const form=event.target.closest?.('#hmk-frost-amputation-form,#hmk-grim-shock-form');
+ if(!form||event.target.name==='traumashieldD10')return;
+ const field=form.elements.namedItem('traumashieldD10');
+ if(!field)return;
+ hmkSyncConditionalRollField(field,false);
+ const label=field.closest('[data-medical-traumashield]');
+  label.hidden=true;
+  label.style.display='none';
+},true);
+function activeTraumashields(actor,journal=data.journal,clock=data.campaignClock){
  if(!clock||actor.hmk?.arcane?.auralShockLevels>0||actor.hmk?.healthState?.shock==='KIA'||
   !calendarMemberIds(clock,data.characters).some(member=>member.id===actor.id))return [];
  return remainingAlchemyCondition(journal,campaignKey(clock),actor.id,clock.minute)
   .filter(source=>source.name==='Traumashield'&&!source.decayDue)
   .sort((a,b)=>b.as-a.as);
 }
-function prepareTraumashieldShock(actor,staged,reference,index,d10,origin){
- const journal=[...data.journal,...staged],source=activeTraumashields(actor,journal)[0];
+function prepareTraumashieldShock(actor,staged,reference,index,d10,origin,clock=data.campaignClock){
+ const journal=[...data.journal,...staged],source=activeTraumashields(actor,journal,clock)[0];
  if(!source){
   if(d10!==null)throw Error('Traumashield: pro tento Shock již není aktivní dávka.');
   return null;
  }
  if(!['manual','cryptographic-software-die'].includes(origin))throw Error('Traumashield: potvrďte d10 v původním formuláři.');
- const clock=data.campaignClock;
  const proof=createRemainingAlchemyAction({journal,campaignId:campaignKey(clock),actorId:actor.id,
   minute:clock.minute,useId:source.row.id,action:'shock',input:{reference,shock:index,d10,origin,linkedShock:true},gmConfirmed:true});
  const row=remainingAlchemyActionRow(proof);
@@ -30927,6 +30958,7 @@ document.addEventListener('submit',e=>{
  const v=Object.fromEntries(new FormData(f));
  try{
   let c,args,r,environmentalCare;
+  const shieldActions=[];
   if(f.id==='hmk-grim-shock-form'){
    const parts=String(v.wound??'').split('::');c=character(parts[0]);
    environmentalCare=view==='sheet'&&currentMedicalPatient952(f)?.id===c?.id&&
@@ -30959,7 +30991,8 @@ document.addEventListener('submit',e=>{
     args.locationShock=animal.locationShock;
     if(!historicalEvidence)args.shockML=animal.eml;
    }
-   r=applyConfirmedGrimWoundShock({...args,originMinute,historicalEvidence});
+   r=applyConfirmedGrimWoundShock({...args,originMinute,historicalEvidence,
+    traumashield:environmentalCare&&!animal&&!historicalEvidence?medicalTraumashield(f,c,shieldActions):null});
   }else{
    c=character(v.targetId);
    environmentalCare=view==='sheet'&&currentMedicalPatient952(f)?.id===c?.id&&
@@ -30986,7 +31019,7 @@ document.addEventListener('submit',e=>{
    r=applyConfirmedBloodLossHealing(args);
   }
   if(!uiConfirm('Uložit doložené dlouhodobé léčení postavy '+c.name+'?'))return;
-  if(mutate(()=>{synchronizeCombatInjuries(c,r.state);logCalendarCombatResolution(c,r.state,f.id);})&&environmentalCare)openNextNoncombatHealthTerm(c);
+  if(mutate(()=>{synchronizeCombatInjuries(c,r.state);data.journal.push(...shieldActions);logCalendarCombatResolution(c,r.state,f.id);})&&environmentalCare)openNextNoncombatHealthTerm(c);
  }catch(err){alert('Léčba nebyla uložena: '+err.message);}
 },true);
 document.addEventListener('click',e=>{
@@ -31117,12 +31150,14 @@ document.addEventListener('click',e=>{
    physicianIndex:op.args.physicianIndex,physicianRoll:op.args.physicianRoll,
    dexSecondaryModifier:op.args.dexSecondaryModifier,procedureTime:op.args.procedureTime,gmConfirmed:true};
   let done;
+  const shieldActions=[];
   if(op.formId==='hmk-treatment-form')done=applyConfirmedTreatment({...core,untreated:false,healerId:op.healerId,
    available:op.args.available,broadhead:false,veterinaryModifier:op.args.veterinaryModifier??null});
   else{
    done=applyConfirmedFrostAmputation({...core,locationShock:op.args.locationShock,
     shockML:op.args.shockML,shockRoll:op.args.shockRoll,compoundD10:op.args.compoundD10??null,
-    amputationStrengthML:op.args.amputationStrengthML,amputationRoll:op.args.amputationRoll});
+    amputationStrengthML:op.args.amputationStrengthML,amputationRoll:op.args.amputationRoll,
+    traumashield:medicalTraumashield(button.closest("[data-medical-procedure]"),patient,shieldActions,clock)});
    if(done.state.shockFollowup){done.state.shockFollowup.domain=MEDICAL_ORIGIN.WEATHER;
     done.state.shockFollowup.sourceId=done.edgeWound.id;
     done.state.shockFollowup.originMinute=clock.minute;}
@@ -31130,6 +31165,7 @@ document.addEventListener('click',e=>{
   if(mutate(()=>{
    data.campaignClock=finishConcurrentProcedure(data.campaignClock,{id:uuid(),startId:op.startId,resultEventId:op.eventId});
    synchronizeCombatInjuries(patient,done.state);
+   data.journal.push(...shieldActions);
    logCalendarCombatResolution(patient,done.state,op.formId);
   })){
    notice='Ošetření dokončeno z původního hodu: '+patient.name+'. Další krok je uveden u rány.';
@@ -31219,6 +31255,7 @@ document.addEventListener('submit',e=>{
    endMinute:directTreatmentFinish?treatmentFinish:clock.minute,
    gmConfirmed:true,varianceReason:weatherPlan?'':String(v.procedureVarianceReason??'').trim()}:null;
   let t;
+  const shieldActions=[];
   const treatmentWound=persistentStateOf(c).wounds.find(w=>w.id===woundId);
   const infectionAmputation=environmentalCare&&f.id==='hmk-frost-amputation-form'&&canAmputateInfectedLimb(treatmentWound);
   const equipment=f.id==='hmk-treatment-form'?treatmentEquipmentEvidence(f,treatmentWound,form):null;
@@ -31261,7 +31298,9 @@ document.addEventListener('submit',e=>{
     shockML:Number(v.shockML),shockRoll:Number(v.shockRoll),compoundD10:v.compoundD10?Number(v.compoundD10):null,
     amputationStrengthML:v.amputationStrengthML===''?null:Number(v.amputationStrengthML),
     amputationRoll:v.amputationRoll===''?null:Number(v.amputationRoll),
-    procedureTime,gmConfirmed:true});
+    procedureTime,traumashield:environmentalCare&&(infectionAmputation||!directTreatmentFinish)?
+     medicalTraumashield(f,c,shieldActions,procedureTime?{...clock,minute:procedureTime.endMinute}:clock):null,
+    gmConfirmed:true});
    if(environmentalCare&&t.state.shockFollowup){
     t.state.shockFollowup.domain=medicalOriginOfWound(t.edgeWound,t.state.events);
     t.state.shockFollowup.sourceId=t.edgeWound.id;
@@ -31391,7 +31430,7 @@ document.addEventListener('submit',e=>{
   weatherCareActiveSection='auto';
   if(mutate(()=>{if(advancedTreatmentClock)data.campaignClock=advancedTreatmentClock;
    if(bandagePlan)commitBandageConsumption(data,bandagePlan,{eventId:args.eventId,patientId:c.id,woundId,kind:'Treatment',minute:data.campaignClock?.minute??null,campaignId:data.campaignClock?campaignKey(data.campaignClock):null,createdAt:stamp()});
-   synchronizeCombatInjuries(c,t.state);logCalendarCombatResolution(c,t.state,f.id);
+   synchronizeCombatInjuries(c,t.state);data.journal.push(...shieldActions);logCalendarCombatResolution(c,t.state,f.id);
   },{gmClockAdvance:!!advancedTreatmentClock})&&environmentalCare)openNextNoncombatHealthTerm(c);
  }catch(err){alert('Léčení nebylo zapsáno: '+err.message);}
 },true);
