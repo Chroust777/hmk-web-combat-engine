@@ -253,3 +253,9 @@ Po v94.333 má všech 35 kanonických elixírů použití nebo podání evidovan
 - **Uzavřeno v rozsahu Strength SV pro zvedání.** Původní postup zobrazoval hody a Endurance SR. Výsledek a deník nyní uvádějí mez hmotnosti pro zdvih nad hlavu a nízký zdvih podle HMK 1.2 str. 85 a 273. Počítají z doloženého efektivního STR a konečných hvězd konkrétního hodu.
 - **Živý průchod.** Před aktivací, po aktivaci a po skončení Might dal stejný Strength d100 41 EML 65 → 85 → 65. Limit nad hlavu 230 → 370 → 230 lb, nízký zdvih 460 → 740 → 460 lb. Ověřeny i hranice 0 a 5 hvězd, úspěch a neúspěch Endurance SR, červené pole a blokace zápisu bez potvrzeného d10. Chronicle Spread po obnově během účinku zobrazil účinné STR 17. Základní STR ani herní minuta se nezměnily. Po vypršení kleslo AS o 1.
 - Výpočet limitu neúčtuje konkrétní zvednutý předmět ani únavu. Dávka byla připraveným vstupem ze staršího výrobního průchodu, její vypití a celý nový postup proběhly v aplikaci. Podrobnosti v `docs/HMK_MIGHT_LIFT_PATCH_v94.350.md`.
+
+## Might při Aural Shock · v94.351
+
+- **Opravená blokace kalendáře.** Ve v94.350 Aural Shock skryl ukončení již aktivního Might, ačkoli jeho konec byl podmínkou posunu k zotavení. Kalendář nyní dovoluje zapsat doložené ukončení při pozastaveném bonusu. Zahájení dalšího posílení zůstává při Aural Shock zamčené.
+- **Živě ověřeno.** Vypití Might, aktivace +4 STR, Erudition CF se skutečným HP d6, Aural Shock 1 a obnova. Devět z předepsaných deseti kol zápis odmítlo. Deset kol odečetlo právě 1 AS a umožnilo posun k Will Recovery. Po zotavení vzniklo nové posílení na devět kol. Starší zápis neobnovil původní posílení. Základní atribut postavy se nezměnil.
+- Regrese z rozbaleného patche potvrdila běžné ukončení Might i pokračování ze zablokovaných dat v94.350 se zachováním všech starších dokladů. Podrobnosti, průběh a rozsah v `docs/HMK_MIGHT_AURAL_PATCH_v94.351.md`. Přechod z aktivního Ghostsight při Aural Shocku nebyl součástí tohoto průchodu.
