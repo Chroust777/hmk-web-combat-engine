@@ -13,15 +13,8 @@ for(const name of names){
  }
  assert.equal(entry.adverseLabel,canonicalProfusionProfile(name).use==='Applied'?'Riziko požití':'Vedlejší účinek při CF');
  assert.ok(entry.sourcePage>=271&&entry.sourcePage<=274);
- assert.equal(typeof entry.supported,'boolean');
+ assert.equal(entry.supported,true,name);
 }
-assert.equal(elixirReference('Aqua').supported,false);
-assert.equal(elixirReference('Iceshield').supported,true);
-assert.equal(elixirReference('Warmth').supported,true);
-assert.equal(elixirReference('Soulcloak').supported,true);
-assert.equal(elixirReference('Exsiccation').supported,true);
-assert.equal(elixirReference('Shadowbreath').supported,true);
-assert.equal(elixirReference('Airtap').supported,true);
 assert.match(elixirReference('Mindsalve').adverse,/5 Weakness/);
 assert.match(elixirReference('Eruption').effect,/d4 \+ AS/);
 assert.match(elixirReference('Quiescence').duration,/úspěch ubere 2 AS/);
