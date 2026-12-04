@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.384';
+const APP_VERSION='94.385';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -18868,17 +18868,29 @@ function openHealthPatient952(actor){
 }
 function catatonicReactionPanel(actor){
  const clock=data.campaignClock,state=persistentStateOf(actor);
- if(!clock||state.morale?.state!=='catatonic'||state.shock==='KIA'||
-    !calendarMemberIds(clock,[actor]).length||combatInitiativeSequence)return '';
+ if(!clock||!calendarMemberIds(clock,[actor]).length)return '';
+ const receipt=data.journal.findLast(row=>row.characterId===actor.id&&
+  row.calendarCampaignId===campaignKey(clock)&&row.calendarMoraleReaction?.priorState==='catatonic');
+ const saved=receipt?.calendarMoraleReaction;
+ const test=receipt?.combatProof?.transition?.details;
+ const result=saved&&test?`<p class="notice" role="status" tabindex="-1" data-catatonic-result="${esc(actor.id)}">
+  <strong>Poslední uložená Catatonic Reaction · ${esc(displayCampaignMinute(saved.actualMinute))}</strong><br>
+  Initiative d100 ${esc(test.roll)} proti EML ${esc(Math.min(95,Math.max(5,test.rawEML)))} → ${esc(test.sl)}.
+  ${saved.resultState==='routed'?'Výsledek: Routed. Další Morale Reaction je v Kalendáři po pěti skutečných minutách v bezpečí.':
+   'Výsledek: Catatonic trvá. Další hod je možný po dalším doloženém odstupu nejméně pěti sekund.'}
+  </p>`:'';
+ if(state.morale?.state!=='catatonic'||state.shock==='KIA'||combatInitiativeSequence)return result;
  const ml=hskVerifiedNoncombatInitiativeML93874(actor);
  const source=state.events.at(-1);
  const since=source?.type==='morale-reaction'?'posledního neúspěšného Reaction Rollu':'vzniku stavu Catatonic';
  return `<section class="panel wide"><h3>Catatonic Reaction · ${esc(actor.name)}</h3>
-  <p>Postava se nemůže pohybovat ani jednat. Po doloženém uplynutí nejméně 5 sekund od ${since} zadejte jeden Initiative d100. Při úspěchu přejde do Routed. Při neúspěchu zůstává další pokus po dalším skutečném intervalu (HMK 159, 162).</p>
-  <form data-calendar-catatonic="${esc(actor.id)}" data-calendar-morale-due="${clock.minute}" data-catatonic-source="${esc(source?.id||'legacy')}">
+  ${result}
+  <p>Potvrďte alespoň 5 skutečně uplynulých herních sekund od ${since} a zadejte jeden Initiative d100. Při úspěchu postava přejde do Routed (HMK 159, 162).</p>
+  <form data-calendar-catatonic="${esc(actor.id)}" data-calendar-morale-due="${clock.minute}" data-catatonic-source="${esc(source?.id||'legacy')}" novalidate>
    <p>Initiative ML ${ml??'nedoloženo'} ${Number.isSafeInteger(ml)?'· EML před omezením '+(ml-combatFatigueTotals(state).total):''}</p>
-   <label class="hmk-medical-required-target">Skutečný počet uplynulých sekund (nejméně 5)<input name="catatonicSeconds" type="number" min="5" required></label>
-   <label>Initiative d100<input name="roll" type="number" min="1" max="100" required></label>
+   <label class="hmk-medical-required-target">Uplynulé herní sekundy (nejméně 5)<input name="catatonicSeconds" type="number" min="5" step="1" required></label>
+   <label>Initiative d100<input name="roll" type="number" min="1" max="100" step="1" required></label>
+   <p class="notice error" role="alert" data-catatonic-error hidden></p>
    <button type="submit" ${Number.isSafeInteger(ml)?'':'disabled'}>Vyhodnotit Catatonic Reaction</button>
   </form></section>`;
 }
@@ -28950,11 +28962,23 @@ document.addEventListener('submit',e=>{
  const f=e.target;
  if(!f.matches?.('form[data-calendar-morale-reaction],form[data-calendar-morale-origin],form[data-calendar-catatonic]'))return;
  e.preventDefault();e.stopImmediatePropagation();
+ const catatonic=f.hasAttribute('data-calendar-catatonic');
+ const feedback=f.querySelector('[data-catatonic-error]');
  const v=Object.fromEntries(new FormData(f));
  try{
+  if(catatonic){
+   feedback.hidden=true;
+   const invalid=[f.elements.namedItem('catatonicSeconds'),f.elements.namedItem('roll')]
+    .find(field=>!field.validity.valid);
+   if(invalid){
+    markTravelBloodInput93787(f,invalid);
+    throw Error(invalid.name==='catatonicSeconds'?
+     'Nejdřív zadejte alespoň 5 skutečně uplynulých herních sekund. Hod zatím nebyl uložen.':
+     'Zadejte výsledek Initiative d100 jako celé číslo od 1 do 100. Hod zatím nebyl uložen.');
+   }
+  }
   const clock=data.campaignClock;if(!clock)throw Error('Chybí aktivní kalendář');
   if(combatInitiativeSequence)throw Error('Dokončete bojovou osu; mimo-bojové minuty nelze míchat s právě probíhajícími tahy.');
-  const catatonic=f.hasAttribute('data-calendar-catatonic');
   const id=f.dataset.calendarCatatonic||f.dataset.calendarMoraleReaction||f.dataset.calendarMoraleOrigin,patient=character(id);
   if(!patient||!calendarMemberIds(clock,data.characters).some(c=>c.id===id))throw Error('Postava není v kampani');
   const morale=persistentStateOf(patient).morale?.state;
@@ -29018,11 +29042,17 @@ document.addEventListener('submit',e=>{
      ' · '+morale+' trvá, další pokus po bezpečném intervalu.');
    if(catatonic){
     openHealthPatient952(patient);
-    if(!result.success)focusCalendarRuleAction(patient,'catatonic-reaction',eventId);
+    const savedResult=[...document.querySelectorAll('[data-catatonic-result]')]
+     .find(node=>node.dataset.catatonicResult===patient.id);
+    savedResult?.scrollIntoView({block:'center'});
+    savedResult?.focus({preventScroll:true});
    }else if(result.success)render();
    else openCalendarMoraleReaction(patient);
   }
- }catch(err){alert('Morale Reaction nebyla uložena: '+err.message)}
+ }catch(err){
+  if(feedback?.isConnected){feedback.textContent=err.message;feedback.hidden=false;}
+  else alert('Morale Reaction nebyla uložena: '+err.message);
+ }
 },true);
 document.addEventListener('submit',e=>{
  const f=e.target;

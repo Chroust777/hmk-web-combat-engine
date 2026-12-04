@@ -487,3 +487,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Obnova starého bojového průvodce automaticky neotevírá prázdný Combat. Uložené pořadí tahů lze vědomě uzavřít ze Zdraví & Expozice původním ověřeným postupem. Zdravotní kroky ze zachovaného střetnutí používají původní pravidlovou posloupnost. Nedoložené tahy se nevytvářejí.
 - Ověření v izolovaném Chromium zahrnulo Aural Shock s úspěchem i CF a volbou Psyche, včetně zachování uložených dat po obnově. Prošel taky uložený Catatonic, historický Extended Shock s doloženým časem, obnovení a ukončení starší Initiative a cestovní Coma. Possession Recovery bylo kontrolováno v kódu pomocí původního formuláře, který je nově ve Zdraví & Expozici.
 - Seznam souborů z prověřeného sestavení a jejich závislosti je v `docs/HMK_COMBAT_FILE_AUDIT_v94.384.md`.
+
+## Zpětná vazba Catatonic Reaction · v94.385
+
+- Při zadání pouze Initiative d100 zastavila ve v94.384 nativní validace odeslání kvůli prázdnému počtu sekund. V samotném formuláři chybělo vysvětlení i zobrazení výsledku uloženého hodu.
+- Formulář označí a zaměří první neplatné pole a u tlačítka vysvětlí, co je třeba doplnit. Zadané hodnoty zůstávají. Po platném zápisu Zdraví & Expozice zaměří výsledek odvozený z uloženého dokladu stejné postavy a kampaně. Je vidět d100, použité EML, výsledek a další krok i po přechodu do Routed či po obnovení.
+- Ověřeno v izolovaném Chromium nad dříve uloženým Catatonic. Prázdné nebo krátké trvání a nepřípustný d100 neuloží žádná data. Prošel neúspěch a opakování, přechod do Routed, obnova i následné zotavení. Soukromá kampaň nebyla z aktuálního připojení GitHub dostupná.

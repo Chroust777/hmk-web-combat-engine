@@ -106170,7 +106170,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.384";
+  var APP_VERSION = "94.385";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -126653,16 +126653,27 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }
   function catatonicReactionPanel(actor) {
     const clock = data.campaignClock, state = persistentStateOf(actor);
-    if (!clock || state.morale?.state !== "catatonic" || state.shock === "KIA" || !calendarMemberIds(clock, [actor]).length || combatInitiativeSequence) return "";
+    if (!clock || !calendarMemberIds(clock, [actor]).length) return "";
+    const receipt = data.journal.findLast((row) => row.characterId === actor.id && row.calendarCampaignId === campaignKey4(clock) && row.calendarMoraleReaction?.priorState === "catatonic");
+    const saved = receipt?.calendarMoraleReaction;
+    const test5 = receipt?.combatProof?.transition?.details;
+    const result4 = saved && test5 ? `<p class="notice" role="status" tabindex="-1" data-catatonic-result="${esc3(actor.id)}">
+  <strong>Posledn\xED ulo\u017Een\xE1 Catatonic Reaction \xB7 ${esc3(displayCampaignMinute2(saved.actualMinute))}</strong><br>
+  Initiative d100 ${esc3(test5.roll)} proti EML ${esc3(Math.min(95, Math.max(5, test5.rawEML)))} \u2192 ${esc3(test5.sl)}.
+  ${saved.resultState === "routed" ? "V\xFDsledek: Routed. Dal\u0161\xED Morale Reaction je v Kalend\xE1\u0159i po p\u011Bti skute\u010Dn\xFDch minut\xE1ch v bezpe\u010D\xED." : "V\xFDsledek: Catatonic trv\xE1. Dal\u0161\xED hod je mo\u017En\xFD po dal\u0161\xEDm dolo\u017Een\xE9m odstupu nejm\xE9n\u011B p\u011Bti sekund."}
+  </p>` : "";
+    if (state.morale?.state !== "catatonic" || state.shock === "KIA" || combatInitiativeSequence) return result4;
     const ml2 = hskVerifiedNoncombatInitiativeML93874(actor);
     const source4 = state.events.at(-1);
     const since = source4?.type === "morale-reaction" ? "posledn\xEDho ne\xFAsp\u011B\u0161n\xE9ho Reaction Rollu" : "vzniku stavu Catatonic";
     return `<section class="panel wide"><h3>Catatonic Reaction \xB7 ${esc3(actor.name)}</h3>
-  <p>Postava se nem\u016F\u017Ee pohybovat ani jednat. Po dolo\u017Een\xE9m uplynut\xED nejm\xE9n\u011B 5 sekund od ${since} zadejte jeden Initiative d100. P\u0159i \xFAsp\u011Bchu p\u0159ejde do Routed. P\u0159i ne\xFAsp\u011Bchu z\u016Fst\xE1v\xE1 dal\u0161\xED pokus po dal\u0161\xEDm skute\u010Dn\xE9m intervalu (HMK 159, 162).</p>
-  <form data-calendar-catatonic="${esc3(actor.id)}" data-calendar-morale-due="${clock.minute}" data-catatonic-source="${esc3(source4?.id || "legacy")}">
+  ${result4}
+  <p>Potvr\u010Fte alespo\u0148 5 skute\u010Dn\u011B uplynul\xFDch hern\xEDch sekund od ${since} a zadejte jeden Initiative d100. P\u0159i \xFAsp\u011Bchu postava p\u0159ejde do Routed (HMK 159, 162).</p>
+  <form data-calendar-catatonic="${esc3(actor.id)}" data-calendar-morale-due="${clock.minute}" data-catatonic-source="${esc3(source4?.id || "legacy")}" novalidate>
    <p>Initiative ML ${ml2 ?? "nedolo\u017Eeno"} ${Number.isSafeInteger(ml2) ? "\xB7 EML p\u0159ed omezen\xEDm " + (ml2 - combatFatigueTotals3(state).total) : ""}</p>
-   <label class="hmk-medical-required-target">Skute\u010Dn\xFD po\u010Det uplynul\xFDch sekund (nejm\xE9n\u011B 5)<input name="catatonicSeconds" type="number" min="5" required></label>
-   <label>Initiative d100<input name="roll" type="number" min="1" max="100" required></label>
+   <label class="hmk-medical-required-target">Uplynul\xE9 hern\xED sekundy (nejm\xE9n\u011B 5)<input name="catatonicSeconds" type="number" min="5" step="1" required></label>
+   <label>Initiative d100<input name="roll" type="number" min="1" max="100" step="1" required></label>
+   <p class="notice error" role="alert" data-catatonic-error hidden></p>
    <button type="submit" ${Number.isSafeInteger(ml2) ? "" : "disabled"}>Vyhodnotit Catatonic Reaction</button>
   </form></section>`;
   }
@@ -141397,12 +141408,21 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (!f.matches?.("form[data-calendar-morale-reaction],form[data-calendar-morale-origin],form[data-calendar-catatonic]")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    const catatonic = f.hasAttribute("data-calendar-catatonic");
+    const feedback = f.querySelector("[data-catatonic-error]");
     const v = Object.fromEntries(new FormData(f));
     try {
+      if (catatonic) {
+        feedback.hidden = true;
+        const invalid = [f.elements.namedItem("catatonicSeconds"), f.elements.namedItem("roll")].find((field3) => !field3.validity.valid);
+        if (invalid) {
+          markTravelBloodInput93787(f, invalid);
+          throw Error(invalid.name === "catatonicSeconds" ? "Nejd\u0159\xEDv zadejte alespo\u0148 5 skute\u010Dn\u011B uplynul\xFDch hern\xEDch sekund. Hod zat\xEDm nebyl ulo\u017Een." : "Zadejte v\xFDsledek Initiative d100 jako cel\xE9 \u010D\xEDslo od 1 do 100. Hod zat\xEDm nebyl ulo\u017Een.");
+        }
+      }
       const clock = data.campaignClock;
       if (!clock) throw Error("Chyb\xED aktivn\xED kalend\xE1\u0159");
       if (combatInitiativeSequence) throw Error("Dokon\u010Dete bojovou osu; mimo-bojov\xE9 minuty nelze m\xEDchat s pr\xE1v\u011B prob\xEDhaj\xEDc\xEDmi tahy.");
-      const catatonic = f.hasAttribute("data-calendar-catatonic");
       const id4 = f.dataset.calendarCatatonic || f.dataset.calendarMoraleReaction || f.dataset.calendarMoraleOrigin, patient = character(id4);
       if (!patient || !calendarMemberIds(clock, data.characters).some((c) => c.id === id4)) throw Error("Postava nen\xED v kampani");
       const morale = persistentStateOf(patient).morale?.state;
@@ -141507,12 +141527,17 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         notice = patient.name + " \xB7 d100 " + roll3 + " proti Initiative EML " + rawEML + " \u2192 " + sl + (catatonic ? result4.success ? " \xB7 Routed, dal\u0161\xED kontrola po p\u011Bti minut\xE1ch v bezpe\u010D\xED." : " \xB7 Catatonic trv\xE1, dal\u0161\xED hod po dolo\u017Een\xE9m intervalu." : result4.success ? " \xB7 Steady, dal\u0161\xED Morale Reaction u\u017E nen\xED pot\u0159eba." : " \xB7 " + morale + " trv\xE1, dal\u0161\xED pokus po bezpe\u010Dn\xE9m intervalu.");
         if (catatonic) {
           openHealthPatient952(patient);
-          if (!result4.success) focusCalendarRuleAction(patient, "catatonic-reaction", eventId);
+          const savedResult = [...document.querySelectorAll("[data-catatonic-result]")].find((node) => node.dataset.catatonicResult === patient.id);
+          savedResult?.scrollIntoView({ block: "center" });
+          savedResult?.focus({ preventScroll: true });
         } else if (result4.success) render();
         else openCalendarMoraleReaction(patient);
       }
     } catch (err2) {
-      alert("Morale Reaction nebyla ulo\u017Eena: " + err2.message);
+      if (feedback?.isConnected) {
+        feedback.textContent = err2.message;
+        feedback.hidden = false;
+      } else alert("Morale Reaction nebyla ulo\u017Eena: " + err2.message);
     }
   }, true);
   document.addEventListener("submit", (e) => {
