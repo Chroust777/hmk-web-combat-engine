@@ -1047,13 +1047,16 @@ export function applyConfirmedSpecialAftermath({state,round,eventId,kind,gmConfi
 /** HMK pp.159,162: Reaction is an actual Initiative test, not a free
  * state toggle. Catatonic tests at own end-turn; Routed after five minutes
  * safe/out of LOS; Withdrawing after one minute unthreatened. */
-export function applyConfirmedMoraleReaction({state,round,eventId,characterId=null,actorId=null,turnEnded=false,initiativeML,roll,elapsedSafeMinutes=null,safeOutOfLOS=false,unthreatened=false,timelineId=null,gmConfirmed=false}={}){
+export function applyConfirmedMoraleReaction({state,round,eventId,characterId=null,actorId=null,turnEnded=false,catatonicSeconds=null,initiativeML,roll,elapsedSafeMinutes=null,safeOutOfLOS=false,unthreatened=false,timelineId=null,gmConfirmed=false}={}){
  const s=ready(state,round,eventId);requireCond(s.shock!=='KIA','KIA: postavě nelze přidat další bojovou akci');requireCond(gmConfirmed===true,'GM musí potvrdit skutečný okamžik Reaction Roll');
  s.morale??={state:'steady',psycheStress:0,braveSince:null,braveTimelineId:null};
  const before=s.morale.state;
  requireCond(['catatonic','routed','withdrawing'].includes(before),'Postava nemá Morale Reaction Roll');
- if(before==='catatonic')requireCond(!!characterId&&actorId===characterId&&turnEnded===true,'Catatonic Reaction je na konci vlastního tahu');
- if(s.morale.lastReactionRound!=null&&timelineId&&s.morale.lastReactionTimelineId===timelineId){
+ const timedCatatonic=before==='catatonic'&&catatonicSeconds!==null;
+    if(timedCatatonic)requireCond(actorId===null&&!turnEnded&&whole(catatonicSeconds,5,Number.MAX_SAFE_INTEGER),
+     'Catatonic Reaction mimo střet vyžaduje doložených nejméně 5 sekund od předchozího kroku');
+    else if(before==='catatonic')requireCond(!!characterId&&actorId===characterId&&turnEnded===true,'Catatonic Reaction je na konci vlastního tahu');
+ if(!timedCatatonic&&s.morale.lastReactionRound!=null&&timelineId&&s.morale.lastReactionTimelineId===timelineId){
   const needed=before==='routed'?60:before==='withdrawing'?12:1;
   requireCond(round>=s.morale.lastReactionRound+needed,'Další Morale Reaction ještě není časově splatný');
  }
@@ -1064,7 +1067,7 @@ export function applyConfirmedMoraleReaction({state,round,eventId,characterId=nu
  const sl=successLevel(roll,rawEML),success=sl>=SL.S;
  if(success)s.morale.state=before==='catatonic'?'routed':'steady';
  s.morale.lastReactionRound=round;s.morale.lastReactionTimelineId=timelineId??null;
- record(s,eventId,'morale-reaction',round,{before,after:s.morale.state,initiativeML,fatigue,rawEML,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),elapsedSafeMinutes,safeOutOfLOS,unthreatened,actorId,turnEnded});
+ record(s,eventId,'morale-reaction',round,{before,after:s.morale.state,initiativeML,fatigue,rawEML,roll,sl:Object.keys(SL).find(k=>SL[k]===sl),elapsedSafeMinutes,safeOutOfLOS,unthreatened,actorId,turnEnded,...(timedCatatonic?{catatonicSeconds}:{})});
  return {state:s,success};
 }
 /** The Brave +20 lasts five minutes (p162). Do not infer elapsed time when

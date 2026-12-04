@@ -37,9 +37,11 @@ export function trekPersonHealthSnapshot({id,name,healthState}={}){
  const immobile=!!bilateralLegAmputation||seriousWounds.some(w=>w.severity==='G'&&mobilityZone(w.zone));
  // A non-grievous wound alone cannot prove that a patient is conscious.
  // The patient can accompany a cart/wagon only after an explicit GM transport declaration.
- const cannotSelfMove=immobile||fatigue>=40||shock!=='NONE'||comaActive||extendedShockActive||
+ const catatonic=healthState.morale?.state==='catatonic';
+ const cannotSelfMove=catatonic||immobile||fatigue>=40||shock!=='NONE'||comaActive||extendedShockActive||
   healthState.asphyxiaComaPending?.active===true;
  return {id,name,fatigue,seriousWounds,shock,comaActive,extendedShockActive,cannotSelfMove,
+  ...(catatonic?{catatonic:true}:{}),
   ...(bilateralLegAmputation?{bilateralLegAmputation}:{}),
   injured:seriousWounds.some(w=>mobilityZone(w.zone)),immobile};
 }
@@ -51,6 +53,7 @@ export function trekPersonHealthSnapshot({id,name,healthState}={}){
 export function trekTravelOperatorEligibility({id,name,healthState}={}){
  const health=trekPersonHealthSnapshot({id,name,healthState});
  const reasons=[];
+ if(health.catatonic)reasons.push('Catatonic brání samostatnému pohybu');
  if(health.shock==='KIA')reasons.push('postava je mrtvá (KIA)');
  else if(health.shock!=='NONE')reasons.push('Shock '+health.shock);
  if(health.comaActive||health.extendedShockActive||healthState?.asphyxiaComaPending?.active===true)
@@ -103,7 +106,7 @@ export function trekPartyModes({memberIds,guideId,characters=[],inventory=[],con
  check(!members.some(x=>x.shock==='KIA'),'Zemřelá postava není aktivním členem cestovní epizody.');
  check(!members.some(x=>x.id===guideId&&(x.shock!=='NONE'||x.comaActive||x.extendedShockActive)),
   'Průvodce ve Shock nebo Coma nemůže vykonávat Orienteering. Zvolte aktivního průvodce.');
- check(!members.some(x=>x.id===guideId&&x.immobile),
+ check(!members.some(x=>x.id===guideId&&(x.immobile||x.catatonic)),
   'Průvodce bez schopnosti samostatného pohybu vyžaduje převoz. Zvolte aktivního průvodce.');
  check(!needTransport.length||['cart','wagon','mount'].includes(conveyance),
   needTransport.map(x=>x.name).join(', ')+': nemůže se pohybovat vlastní silou; zvolte doložený převoz na zajištěném koni či vozidle.');
@@ -191,7 +194,7 @@ export function validateTrekPartySnapshot(p){
    (m.comaActive===undefined||typeof m.comaActive==='boolean')&&
    (m.extendedShockActive===undefined||typeof m.extendedShockActive==='boolean')&&
    (m.shock===undefined||m.cannotSelfMove===
-    (m.immobile||m.fatigue>=40||m.shock!=='NONE'||m.comaActive===true||m.extendedShockActive===true)))))&&
+    (m.catatonic===true||m.immobile||m.fatigue>=40||m.shock!=='NONE'||m.comaActive===true||m.extendedShockActive===true)))))&&
   JSON.stringify(p.loadUnresolved)===JSON.stringify(p.members.filter(m=>m.loadUnresolved).map(m=>m.id)),
   'Změněné doložené postihy skupiny.');
  return true;

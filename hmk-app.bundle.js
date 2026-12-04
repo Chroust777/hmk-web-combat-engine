@@ -1285,7 +1285,7 @@
   var shockKinds = /* @__PURE__ */ new Set(["weather-shock", "shock-followup", "blood-shock"]);
   function noncombatHealthDestination(event, state) {
     const kind2 = event?.kind;
-    if (kind2 === "skill-fall" || kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
+    if (kind2 === "catatonic-reaction" || kind2 === "skill-fall" || kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
     const source4 = event?.sourceId || event?.woundId;
     if (kind2 === "disease") return (state?.diseaseCourses || []).some((course) => course.sourceId === source4 && ["pending-profile", "incubating", "active"].includes(course.status));
     if (kind2 === "poison") return (state?.toxinCourses || []).some((course) => course.sourceId === source4 && !course.alchemicalSource && ["incubating", "active"].includes(course.status));
@@ -3865,15 +3865,18 @@
     record(s, eventId, "special-aftermath", round7, { kind: kind2, actualEndOfTurn, threatened, meleeML: threatened ? meleeML : null, meleeRoll: threatened ? meleeRoll : null, retrieved: kind2 === "retrieve-item" ? !s.posture.dropPending : null });
     return { state: s };
   }
-  function applyConfirmedMoraleReaction({ state, round: round7, eventId, characterId = null, actorId = null, turnEnded = false, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
+  function applyConfirmedMoraleReaction({ state, round: round7, eventId, characterId = null, actorId = null, turnEnded = false, catatonicSeconds = null, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
     const s = ready(state, round7, eventId);
     requireCond(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD okam\u017Eik Reaction Roll");
     s.morale ??= { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null };
     const before = s.morale.state;
     requireCond(["catatonic", "routed", "withdrawing"].includes(before), "Postava nem\xE1 Morale Reaction Roll");
-    if (before === "catatonic") requireCond(!!characterId && actorId === characterId && turnEnded === true, "Catatonic Reaction je na konci vlastn\xEDho tahu");
-    if (s.morale.lastReactionRound != null && timelineId && s.morale.lastReactionTimelineId === timelineId) {
+    const timedCatatonic=before==='catatonic'&&catatonicSeconds!==null;
+    if(timedCatatonic)requireCond(actorId===null&&!turnEnded&&whole(catatonicSeconds,5,Number.MAX_SAFE_INTEGER),
+     'Catatonic Reaction mimo střet vyžaduje doložených nejméně 5 sekund od předchozího kroku');
+    else if (before === "catatonic") requireCond(!!characterId && actorId === characterId && turnEnded === true, "Catatonic Reaction je na konci vlastn\xEDho tahu");
+    if (!timedCatatonic && s.morale.lastReactionRound != null && timelineId && s.morale.lastReactionTimelineId === timelineId) {
       const needed = before === "routed" ? 60 : before === "withdrawing" ? 12 : 1;
       requireCond(round7 >= s.morale.lastReactionRound + needed, "Dal\u0161\xED Morale Reaction je\u0161t\u011B nen\xED \u010Dasov\u011B splatn\xFD");
     }
@@ -3885,7 +3888,7 @@
     if (success) s.morale.state = before === "catatonic" ? "routed" : "steady";
     s.morale.lastReactionRound = round7;
     s.morale.lastReactionTimelineId = timelineId ?? null;
-    record(s, eventId, "morale-reaction", round7, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded });
+    record(s, eventId, "morale-reaction", round7, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded, ...(timedCatatonic ? {catatonicSeconds} : {}) });
     return { state: s, success };
   }
 
@@ -19159,7 +19162,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     check6(
       p.wearied === (p.members.some((m) => m.fatigue >= 20) || animals.some((a) => a.health?.fatigue >= 20)) && p.injured === (p.members.some((m) => m.injured) || animals.some((a) => a.health?.injured)) && // Missing bovineSlow belongs to pre-v93.562 immutable snapshots: preserve
       // their recorded travel evidence without silently retroactive penalties.
-      (p.bovineSlow === void 0 || typeof p.bovineSlow === "boolean" && p.bovineSlow === (["cart", "wagon"].includes(p.conveyance) && animals.some((a) => (a.encCalculation?.breed ?? a.health?.breed) === "bovine"))) && p.forcedSlow === Number(p.wearied) + Number(p.injured) + Number(p.bovineSlow === true) && p.members.every((m) => m.injured === m.seriousWounds.some((w) => mobilityZone(w.zone)) && (m.bilateralLegAmputation === void 0 || Array.isArray(m.bilateralLegAmputation) && m.bilateralLegAmputation.length === 2 && m.bilateralLegAmputation.every((w, i) => w && typeof w.id === "string" && w.id && w.side === ["left", "right"][i] && hmkHumanLocationSymbols(w.location)?.zone === "legs") && m.bilateralLegAmputation[0].id !== m.bilateralLegAmputation[1].id) && m.immobile === (!!m.bilateralLegAmputation || m.seriousWounds.some((w) => w.severity === "G" && mobilityZone(w.zone))) && m.loaded === (p.conveyance === "foot" && (m.modifiedENC !== null ? m.modifiedENC >= 10 : m.minimumENC !== null && m.minimumENC >= 10)) && m.loadUnresolved === (p.conveyance === "foot" && m.modifiedENC === null && !m.loaded)) && typeof p.manualLoaded === "boolean" && p.loaded === (p.manualLoaded || p.members.some((m) => m.loaded) || animals.some((a) => a.loaded)) && !(p.conveyance !== "foot" && p.members.some((m) => m.loaded)) && !(p.conveyance === "foot" && p.manualLoaded && !p.loadUnresolved.length && !p.members.some((m) => m.loaded) && !animals.some((a) => a.loaded)) && !(p.members.some((m) => m.immobile || m.fatigue >= 40 || m.cannotSelfMove) && !["cart", "wagon"].includes(p.conveyance)) && (p.transportedMemberIds === void 0 || Array.isArray(p.transportedMemberIds) && new Set(p.transportedMemberIds).size === p.transportedMemberIds.length && p.transportedMemberIds.every((id4) => p.memberIds.includes(id4)) && JSON.stringify(p.transportedMemberIds) === JSON.stringify([...p.transportedMemberIds].sort()) && p.members.every((m) => m.cannotSelfMove === void 0 || m.cannotSelfMove === p.transportedMemberIds.includes(m.id) && (m.shock === void 0 || ["NONE", "STN", "INC", "UNC", "KIA"].includes(m.shock)) && (m.comaActive === void 0 || typeof m.comaActive === "boolean") && (m.extendedShockActive === void 0 || typeof m.extendedShockActive === "boolean") && (m.shock === void 0 || m.cannotSelfMove === (m.immobile || m.fatigue >= 40 || m.shock !== "NONE" || m.comaActive === true || m.extendedShockActive === true)))) && JSON.stringify(p.loadUnresolved) === JSON.stringify(p.members.filter((m) => m.loadUnresolved).map((m) => m.id)),
+      (p.bovineSlow === void 0 || typeof p.bovineSlow === "boolean" && p.bovineSlow === (["cart", "wagon"].includes(p.conveyance) && animals.some((a) => (a.encCalculation?.breed ?? a.health?.breed) === "bovine"))) && p.forcedSlow === Number(p.wearied) + Number(p.injured) + Number(p.bovineSlow === true) && p.members.every((m) => m.injured === m.seriousWounds.some((w) => mobilityZone(w.zone)) && (m.bilateralLegAmputation === void 0 || Array.isArray(m.bilateralLegAmputation) && m.bilateralLegAmputation.length === 2 && m.bilateralLegAmputation.every((w, i) => w && typeof w.id === "string" && w.id && w.side === ["left", "right"][i] && hmkHumanLocationSymbols(w.location)?.zone === "legs") && m.bilateralLegAmputation[0].id !== m.bilateralLegAmputation[1].id) && m.immobile === (!!m.bilateralLegAmputation || m.seriousWounds.some((w) => w.severity === "G" && mobilityZone(w.zone))) && m.loaded === (p.conveyance === "foot" && (m.modifiedENC !== null ? m.modifiedENC >= 10 : m.minimumENC !== null && m.minimumENC >= 10)) && m.loadUnresolved === (p.conveyance === "foot" && m.modifiedENC === null && !m.loaded)) && typeof p.manualLoaded === "boolean" && p.loaded === (p.manualLoaded || p.members.some((m) => m.loaded) || animals.some((a) => a.loaded)) && !(p.conveyance !== "foot" && p.members.some((m) => m.loaded)) && !(p.conveyance === "foot" && p.manualLoaded && !p.loadUnresolved.length && !p.members.some((m) => m.loaded) && !animals.some((a) => a.loaded)) && !(p.members.some((m) => m.immobile || m.fatigue >= 40 || m.cannotSelfMove) && !["cart", "wagon"].includes(p.conveyance)) && (p.transportedMemberIds === void 0 || Array.isArray(p.transportedMemberIds) && new Set(p.transportedMemberIds).size === p.transportedMemberIds.length && p.transportedMemberIds.every((id4) => p.memberIds.includes(id4)) && JSON.stringify(p.transportedMemberIds) === JSON.stringify([...p.transportedMemberIds].sort()) && p.members.every((m) => m.cannotSelfMove === void 0 || m.cannotSelfMove === p.transportedMemberIds.includes(m.id) && (m.shock === void 0 || ["NONE", "STN", "INC", "UNC", "KIA"].includes(m.shock)) && (m.comaActive === void 0 || typeof m.comaActive === "boolean") && (m.extendedShockActive === void 0 || typeof m.extendedShockActive === "boolean") && (m.shock === void 0 || m.cannotSelfMove === (m.catatonic === true || m.immobile || m.fatigue >= 40 || m.shock !== "NONE" || m.comaActive === true || m.extendedShockActive === true)))) && JSON.stringify(p.loadUnresolved) === JSON.stringify(p.members.filter((m) => m.loadUnresolved).map((m) => m.id)),
       "Zm\u011Bn\u011Bn\xE9 dolo\u017Een\xE9 postihy skupiny."
     );
     return true;
@@ -27627,10 +27630,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const all = [], unknown = [], warnings = [];
     for (const c of characters) {
       const state = c?.hmk?.healthState, morale = state?.morale?.state;
-      if (!known.has(morale) || state?.shock === "KIA") continue;
+  if(state?.shock==='KIA')continue;
+  if(morale==='catatonic'){
+   all.push({id:'catatonic-reaction:'+c.id,characterId:c.id,name:c.name,
+    kind:'catatonic-reaction',sourceId:state.events.at(-1)?.id||'legacy',
+    description:'Catatonic Reaction · Initiative d100 (HMK 159, 162)',
+    minute:clock.minute,status:'due',route:'hazards'});
+   continue;
+  }
+  if(!known.has(morale))continue;
       const duration2 = morale === "routed" ? 5 : 1;
       const evidence3 = journal.filter((j) => belongs(j, clock, c.id) && (reactionOf(j) || originOf(j)));
-      const origin3 = evidence3.filter(originOf).at(-1);
+  const origin3=evidence3.filter(j=>originOf(j)||(
+   morale==='routed'&&j.calendarMoraleReaction?.priorState==='catatonic'&&
+   j.calendarMoraleReaction.resultState==='routed')).at(-1);
       const reaction = evidence3.filter(reactionOf).at(-1);
       const attested = [...clock.events || []].filter((e) => e.type === "morale-origin" && e.characterId === c.id && e.moraleState === morale).at(-1);
       const lastSafety = [...clock.events || []].filter((e) => e.type === "morale-safety" && e.characterId === c.id && e.moraleState === morale).at(-1);
@@ -83178,7 +83191,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   var shockKinds2 = /* @__PURE__ */ new Set(["weather-shock", "shock-followup", "blood-shock"]);
   function noncombatHealthDestination2(event, state) {
     const kind2 = event?.kind;
-    if (kind2 === "skill-fall" || kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
+    if (kind2 === "catatonic-reaction" || kind2 === "skill-fall" || kind2 === "asphyxia" && state?.asphyxiaComaPending?.active) return true;
     const source4 = event?.sourceId || event?.woundId;
     if (kind2 === "disease") return (state?.diseaseCourses || []).some((course) => course.sourceId === source4 && ["pending-profile", "incubating", "active"].includes(course.status));
     if (kind2 === "poison") return (state?.toxinCourses || []).some((course) => course.sourceId === source4 && !course.alchemicalSource && ["incubating", "active"].includes(course.status));
@@ -85589,7 +85602,8 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     const severedLegs = ["left", "right"].map((side) => (healthState.wounds || []).find((w) => w.amputation?.severed === true && w.side === side && hmkHumanLocationSymbols(w.location)?.zone === "legs"));
     const bilateralLegAmputation = severedLegs.every(Boolean) ? severedLegs.map(({ id: id5, location: location2, side }) => ({ id: id5, location: location2, side })) : null;
     const immobile = !!bilateralLegAmputation || seriousWounds.some((w) => w.severity === "G" && mobilityZone2(w.zone));
-    const cannotSelfMove = immobile || fatigue2 >= 40 || shock5 !== "NONE" || comaActive || extendedShockActive || healthState.asphyxiaComaPending?.active === true;
+    const catatonic = healthState.morale?.state === "catatonic";
+    const cannotSelfMove = catatonic || immobile || fatigue2 >= 40 || shock5 !== "NONE" || comaActive || extendedShockActive || healthState.asphyxiaComaPending?.active === true;
     return {
       id: id4,
       name: name6,
@@ -85599,6 +85613,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
       comaActive,
       extendedShockActive,
       cannotSelfMove,
+      ...(catatonic ? {catatonic: true} : {}),
       ...bilateralLegAmputation ? { bilateralLegAmputation } : {},
       injured: seriousWounds.some((w) => mobilityZone2(w.zone)),
       immobile
@@ -85607,6 +85622,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   function trekTravelOperatorEligibility({ id: id4, name: name6, healthState } = {}) {
     const health = trekPersonHealthSnapshot({ id: id4, name: name6, healthState });
     const reasons = [];
+    if (health.catatonic) reasons.push("Catatonic brání samostatnému pohybu");
     if (health.shock === "KIA") reasons.push("postava je mrtv\xE1 (KIA)");
     else if (health.shock !== "NONE") reasons.push("Shock " + health.shock);
     if (health.comaActive || health.extendedShockActive || healthState?.asphyxiaComaPending?.active === true)
@@ -101561,15 +101577,18 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     record6(s, eventId, "special-aftermath", round7, { kind: kind2, actualEndOfTurn, threatened, meleeML: threatened ? meleeML : null, meleeRoll: threatened ? meleeRoll : null, retrieved: kind2 === "retrieve-item" ? !s.posture.dropPending : null });
     return { state: s };
   }
-  function applyConfirmedMoraleReaction2({ state, round: round7, eventId, characterId = null, actorId = null, turnEnded = false, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
+  function applyConfirmedMoraleReaction2({ state, round: round7, eventId, characterId = null, actorId = null, turnEnded = false, catatonicSeconds = null, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
     const s = ready5(state, round7, eventId);
     requireCond5(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond5(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD okam\u017Eik Reaction Roll");
     s.morale ??= { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null };
     const before = s.morale.state;
     requireCond5(["catatonic", "routed", "withdrawing"].includes(before), "Postava nem\xE1 Morale Reaction Roll");
-    if (before === "catatonic") requireCond5(!!characterId && actorId === characterId && turnEnded === true, "Catatonic Reaction je na konci vlastn\xEDho tahu");
-    if (s.morale.lastReactionRound != null && timelineId && s.morale.lastReactionTimelineId === timelineId) {
+    const timedCatatonic=before==='catatonic'&&catatonicSeconds!==null;
+    if(timedCatatonic)requireCond(actorId===null&&!turnEnded&&whole(catatonicSeconds,5,Number.MAX_SAFE_INTEGER),
+     'Catatonic Reaction mimo střet vyžaduje doložených nejméně 5 sekund od předchozího kroku');
+    else if (before === "catatonic") requireCond5(!!characterId && actorId === characterId && turnEnded === true, "Catatonic Reaction je na konci vlastn\xEDho tahu");
+    if (!timedCatatonic && s.morale.lastReactionRound != null && timelineId && s.morale.lastReactionTimelineId === timelineId) {
       const needed = before === "routed" ? 60 : before === "withdrawing" ? 12 : 1;
       requireCond5(round7 >= s.morale.lastReactionRound + needed, "Dal\u0161\xED Morale Reaction je\u0161t\u011B nen\xED \u010Dasov\u011B splatn\xFD");
     }
@@ -101581,7 +101600,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
     if (success) s.morale.state = before === "catatonic" ? "routed" : "steady";
     s.morale.lastReactionRound = round7;
     s.morale.lastReactionTimelineId = timelineId ?? null;
-    record6(s, eventId, "morale-reaction", round7, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded });
+    record6(s, eventId, "morale-reaction", round7, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded, ...(timedCatatonic ? {catatonicSeconds} : {}) });
     return { state: s, success };
   }
   function applyConfirmedBraveExpiry({ state, round: round7, eventId, gmConfirmed = false, elapsedMinutes = null, timelineId = null } = {}) {
@@ -104608,7 +104627,7 @@ return {ATLAS_SECTORS,validateAtlasMarkers,atlasDistanceKm,atlasRouteDistancesKm
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.382";
+  var APP_VERSION = "94.383";
   var COMBAT_SCREEN_UNAVAILABLE = "P\u016Fvodn\xED bojov\xE9 postupy jsou b\u011Bhem p\u0159epracov\xE1n\xED Combatu mimo provoz.";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
@@ -116712,7 +116731,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       activeSheetSection = "overview";
     }
     if (activeSheetSection === "stable") return characterStableView(c);
-    if (activeSheetSection === "hazards") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdrav\xED & Expozice</h3><p>Po\u010Das\xED, nemoci, zdravotn\xED n\xE1sledky a navazuj\xEDc\xED povinnosti \xB7 ${esc3(c.name)} \xB7 HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c, data.campaignClock)}${characterHealthHistory950(c, logs)}${gmWoundManagementPanel(c, { inlineBlood: true })}</div>${concurrentMedicalProceduresHTML({ actorId: c.id })}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${legacyInjuryNotes(c)}${hmkTemporalRecoveryPanel([c], { travelOnly: true })}${hskEnvironmentalWoundCarePanel(c)}</div></section>`, `journal-book--chapter journal-book--hazards`);
+    if (activeSheetSection === "hazards") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdrav\xED & Expozice</h3><p>Po\u010Das\xED, nemoci, zdravotn\xED n\xE1sledky a navazuj\xEDc\xED povinnosti \xB7 ${esc3(c.name)} \xB7 HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${catatonicReactionPanel(c)}${alchemyHealingDailyPanel(c, data.campaignClock)}${characterHealthHistory950(c, logs)}${gmWoundManagementPanel(c, { inlineBlood: true })}</div>${concurrentMedicalProceduresHTML({ actorId: c.id })}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${legacyInjuryNotes(c)}${hmkTemporalRecoveryPanel([c], { travelOnly: true })}${hskEnvironmentalWoundCarePanel(c)}</div></section>`, `journal-book--chapter journal-book--hazards`);
     if (activeSheetSection === "provisions") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Provisions \xB7 j\xEDdlo a pit\xED</h3><p>${esc3(c.name)} \xB7 p\u0159ehled dolo\u017Een\xFDch z\xE1sob</p></header><div class="columns journal-tech-columns">${characterProvisionActionsHTML(c)}</div></section>`, `journal-book--chapter journal-book--provisions`);
     if (activeSheetSection === "inventory") return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Arsenal & Gear</h3><p>Invent\xE1\u0159, v\xFDbava, zat\xED\u017Een\xED a speci\xE1ln\xED efekty.</p></header><div class="columns journal-tech-columns"><section class="panel wide panel--chapter"><h3>Invent\xE1\u0159 postavy</h3>${equippedHandsPanel(inv, c)}${characterInventoryOverview(c, inv)}${physicalWaterPanel(c)}</section>${foragingEvidenceInCharacterInventory(c.id)}${combatantLoadPanel(c)}${armourLoadoutPanel(inv, c)}<section class="panel wide hmk-inventory-add-panel" data-hmk-gm-only>${journalAddInventoryForm()}</section>${liveSpecialEffectsPanel(c)}${(() => {
       const p = covenantClergyPath(c);
@@ -118059,6 +118078,7 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
       }
     }
     const stableCare = canonicalAnimal ? `<div data-stable-health-patient="${esc3(canonicalAnimal.id)}" data-weather-blood-patient-id="${esc3(canonicalAnimal.id)}">
+  ${catatonicReactionPanel(canonicalAnimal)}
   ${concurrentMedicalProceduresHTML({ actorId: canonicalAnimal.id })}
   ${hskWeatherHealthConsequences(canonicalAnimal.id, { stable: true })}
   ${hskEnvironmentalWoundCarePanel(canonicalAnimal)}</div>` : "";
@@ -125457,6 +125477,22 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     activeSheetSection = "hazards";
     render();
   }
+  function catatonicReactionPanel(actor){
+ const clock=data.campaignClock,state=persistentStateOf(actor);
+ if(!clock||state.morale?.state!=='catatonic'||state.shock==='KIA'||
+    !calendarMemberIds(clock,[actor]).length||combatInitiativeSequence)return '';
+ const ml=hskVerifiedNoncombatInitiativeML93874(actor);
+ const source=state.events.at(-1);
+ const since=source?.type==='morale-reaction'?'posledního neúspěšného Reaction Rollu':'vzniku stavu Catatonic';
+ return `<section class="panel wide"><h3>Catatonic Reaction · ${esc3(actor.name)}</h3>
+  <p>Postava se nemůže pohybovat ani jednat. Po doloženém uplynutí nejméně 5 sekund od ${since} zadejte jeden Initiative d100. Při úspěchu přejde do Routed. Při neúspěchu zůstává další pokus po dalším skutečném intervalu (HMK 159, 162).</p>
+  <form data-calendar-catatonic="${esc3(actor.id)}" data-calendar-morale-due="${clock.minute}" data-catatonic-source="${esc3(source?.id||'legacy')}">
+   <p>Initiative ML ${ml??'nedoloženo'} ${Number.isSafeInteger(ml)?'· EML před omezením '+(ml-combatFatigueTotals3(state).total):''}</p>
+   <label class="hmk-medical-required-target">Skutečný počet uplynulých sekund (nejméně 5)<input name="catatonicSeconds" type="number" min="5" required></label>
+   <label>Initiative d100<input name="roll" type="number" min="1" max="100" required></label>
+   <button type="submit" ${Number.isSafeInteger(ml)?'':'disabled'}>Vyhodnotit Catatonic Reaction</button>
+  </form></section>`;
+}
   var injuryMoraleAberranceHelp = "Aberrance (ABE) je pravidlov\xE1 hodnota d\u011Bsivosti zdroje, nap\u0159\xEDklad tvora nebo ducha. Zadejte cel\xE9 \u010D\xEDslo podle Besti\xE1\u0159e, popisu zdroje nebo dolo\u017Een\xE9ho rozhodnut\xED GM. Obvykl\xFD rozsah je 1\u20136, pravidla pevn\xE9 maximum neur\u010Duj\xED a toto pole p\u0159ij\xEDm\xE1 0\u2013200. U nehody bez relevantn\xEDho d\u011Bsiv\xE9ho zdroje GM potvrd\xED 0. U Injury Morale se od Initiative EML ode\u010D\xEDt\xE1 5 \xD7 ABE, nap\u0159\xEDklad ABE 2 d\xE1v\xE1 postih \u221210. HMK str. 162 a 187.";
   document.addEventListener("click", (event) => {
     if (event.target.closest?.("[data-injury-morale-abe-help]")) uiAlert(injuryMoraleAberranceHelp);
@@ -128193,7 +128229,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         if (priorMorale) journalNewMoralePsycheSources(priorMorale, data);
       })) throw Error("Weather Injury nebyl zaps\xE1n");
       hskWeatherHealthLastReceipt = null;
-      if (kind2 === "injury-morale") openWoundMedicalStep(actor, sourceWound2);
+      if (kind2 === "injury-morale" && result4.state.morale.state === "catatonic") {
+        openHealthPatient952(actor);
+        focusCalendarRuleAction(actor, "catatonic-reaction", eventId);
+      } else if (kind2 === "injury-morale") openWoundMedicalStep(actor, sourceWound2);
       else openHealthPatient952(actor);
     } catch (error) {
       if (out) out.textContent = "Cestovn\xED zran\u011Bn\xED nebylo vy\u0159e\u0161eno: " + error.message;
@@ -128358,6 +128397,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     "form[data-skill-weather-onset]",
     "form[data-skill-weather-skin]",
     "form[data-weather-injury-mishap]",
+    "form[data-calendar-catatonic]",
     ".hmk-weather-care form[data-weather-care-form]"
   ].join(",");
   function focusTravelHealthConditionalError93788(form, message) {
@@ -138210,6 +138250,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const blocked2 = agenda.unknown[0] || agenda.all.find((x) => x.requiresAction !== false && x.minute < targetMinute && message.includes(x.description + " u " + x.name + ": " + displayCampaignMinute2(x.minute)));
     const patient = blocked2 && character(blocked2.characterId);
     const morale = blocked2?.kind === "morale-reaction";
+    if (patient && blocked2.kind === "psyche-choice" && openTravelPsycheTerm(patient, blocked2.kind, blocked2.sourceId)) return true;
     const psyche = patient && ["psyche-manifestation", "psyche-interval", "psyche-recovery"].includes(blocked2.kind) &&
       travelPsycheTrait(patient, decodeURIComponent(String(blocked2.sourceId || "").split(":")[0]));
     if (patient && (morale || psyche)) {
@@ -138260,6 +138301,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     }
     if (actor && due2.sourceId && due2.kind) {
       selected = actor.id;
+      if (due2.kind === "psyche-choice" && openTravelPsycheTerm(actor, due2.kind, due2.sourceId)) return true;
       if (due2.kind === "malnutrition-course") {
         openCalendarNutritionTerm(actor.id, due2.sourceId);
         return true;
@@ -139015,6 +139057,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     let form = null;
     const s = actor.hmk?.healthState, attrs = actor.hmk?.attributes || {};
     switch (kind2) {
+      case "catatonic-reaction":
+        form = q("form[data-calendar-catatonic]").find((f) => f.dataset.calendarCatatonic === actor.id);
+        break;
       case "asphyxia":
         form = document.querySelector("form[data-hmk-asphyxia-coma-ruling]");
         break;
@@ -139351,7 +139396,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const historicalHealing = kind2 === "healing" ? form.querySelector('details:not([hidden]) [name="historicalRoll"]') : null;
       if (historicalHealing) historicalHealing.closest("details").open = true;
       const historicalCourse = form.querySelector("[data-historical-course]:not([hidden]) [name=historicalCourse]");
-      const rollInput = historicalGrim || historicalHealing || historicalCourse || swimmingTarget || (kind2 === "asphyxia" ? form.elements.namedItem("initialHR") : null) || weatherOnsetTarget || (writingCritical ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") : null) || (careTarget?.type !== "hidden" ? careTarget : null) || (kind2 === "skill-critical" || kind2 === "skill-injury" ? form.querySelector('select:is([name="activity"],[name="itemId"],[name="targetId"]):not([disabled]),input[name="impactDie"]:not([disabled]),[data-skill-fishing-gear] input[name="reason"]') : null) || (["frost-amputation", "coma", "extended-shock", "weather-shock"].includes(kind2) ? form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),[name="immersionComaHR"]:not([disabled])') : null) || (kind2 === "weather-skin" ? skinTarget : kind2 === "injury-morale" ? form.querySelector('input[name="abe"]:not([type="hidden"]):not([readonly]),input[name="aberrance"]:not([type="hidden"]):not([readonly])') || form.querySelector('input[name="roll"]:not([type="hidden"])') || form.querySelector('button[type="submit"]') : kind2 === "injury-mishap" ? form.querySelector('input[name="roll"]:not([type="hidden"])') || form.querySelector('button[type="submit"]') : ["poison", "disease"].includes(kind2) ? form.querySelector('[name="courseD100"],[name="onsetD6"],[name="gmConfirmed"]') : kind2 === "bleeding" ? form.querySelector('[name="confirmOverdue"]:not(:checked),[name="confirmInterrupted"]:not(:checked)') || form.querySelector('[data-hmk-chain-value-93918]:not(:disabled),input[name="physicianRoll"]:not([type="hidden"]):not(:disabled),select[name="healerId"]:has(option[value]:not([value=""]):not(:disabled)),input[name="strengthRoll"]:not([type="hidden"]):not(:disabled)') || form.closest(".hc-calendar-linked-row")?.querySelector('[data-medical-next-kind="bleeding"]') || form.querySelector('button[type="submit"]:not(:disabled)') : kind2 === "psyche-choice" ? form.elements.namedItem("trait") : kind2 === "psyche-manifestation" ? form.querySelector('button[type="submit"]') : ["aural-recovery", "psyche-interval", "psyche-recovery", "possession-interval", "possession-recovery"].includes(kind2) ? form.elements.namedItem("die") : ["writing-quality", "writing-retry"].includes(kind2) ? form.elements.namedItem("rollA") : kind2 === "shipwright-project" ? form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="timePct"]') || form.querySelector('button[type="submit"]') : ["faeriecraft-project", "engineering-project"].includes(kind2) ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled]),input[name=rollA]:not([disabled])") || form.querySelector("button[type=submit]") : kind2 === "construction-project" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.querySelector('button[type="submit"]') : ["fletching-project", "printed-craft-project"].includes(kind2) ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("timeStars") || form.querySelector("input[name=roll10A]:not(:disabled):not([readonly]), input[name=rollA]:not(:disabled):not([readonly])") || form.querySelector("button[type=submit]") : kind2 === "brew-mature" ? form.elements.namedItem("workshopTN") || form.querySelector('button[type="submit"]') : kind2 === "script-reading" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("timeStars") || form.querySelector('button[type="submit"]') : kind2 === "script-copy" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("timeStars") : kind2 === "writing-completion" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("subjectSkill") || form.elements.namedItem("timeStars") : kind2 === "skill-fall" ? (form.matches("[data-climbing-fall-form]") ? hskClimbingFallGuide(form).active : form.elements.namedItem("heightFt")) || form.querySelector('[data-climb-fall-add]:not([disabled]),button[type="submit"]:not([disabled])') : form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
+      const rollInput = (kind2 === "catatonic-reaction" ? form.elements.namedItem("catatonicSeconds") : null) || historicalGrim || historicalHealing || historicalCourse || swimmingTarget || (kind2 === "asphyxia" ? form.elements.namedItem("initialHR") : null) || weatherOnsetTarget || (writingCritical ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") : null) || (careTarget?.type !== "hidden" ? careTarget : null) || (kind2 === "skill-critical" || kind2 === "skill-injury" ? form.querySelector('select:is([name="activity"],[name="itemId"],[name="targetId"]):not([disabled]),input[name="impactDie"]:not([disabled]),[data-skill-fishing-gear] input[name="reason"]') : null) || (["frost-amputation", "coma", "extended-shock", "weather-shock"].includes(kind2) ? form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),[name="immersionComaHR"]:not([disabled])') : null) || (kind2 === "weather-skin" ? skinTarget : kind2 === "injury-morale" ? form.querySelector('input[name="abe"]:not([type="hidden"]):not([readonly]),input[name="aberrance"]:not([type="hidden"]):not([readonly])') || form.querySelector('input[name="roll"]:not([type="hidden"])') || form.querySelector('button[type="submit"]') : kind2 === "injury-mishap" ? form.querySelector('input[name="roll"]:not([type="hidden"])') || form.querySelector('button[type="submit"]') : ["poison", "disease"].includes(kind2) ? form.querySelector('[name="courseD100"],[name="onsetD6"],[name="gmConfirmed"]') : kind2 === "bleeding" ? form.querySelector('[name="confirmOverdue"]:not(:checked),[name="confirmInterrupted"]:not(:checked)') || form.querySelector('[data-hmk-chain-value-93918]:not(:disabled),input[name="physicianRoll"]:not([type="hidden"]):not(:disabled),select[name="healerId"]:has(option[value]:not([value=""]):not(:disabled)),input[name="strengthRoll"]:not([type="hidden"]):not(:disabled)') || form.closest(".hc-calendar-linked-row")?.querySelector('[data-medical-next-kind="bleeding"]') || form.querySelector('button[type="submit"]:not(:disabled)') : kind2 === "psyche-choice" ? form.elements.namedItem("trait") : kind2 === "psyche-manifestation" ? form.querySelector('button[type="submit"]') : ["aural-recovery", "psyche-interval", "psyche-recovery", "possession-interval", "possession-recovery"].includes(kind2) ? form.elements.namedItem("die") : ["writing-quality", "writing-retry"].includes(kind2) ? form.elements.namedItem("rollA") : kind2 === "shipwright-project" ? form.querySelector('[data-hmk-chain-value-93918]:not([disabled]),input[name="timePct"]') || form.querySelector('button[type="submit"]') : ["faeriecraft-project", "engineering-project"].includes(kind2) ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled]),input[name=rollA]:not([disabled])") || form.querySelector("button[type=submit]") : kind2 === "construction-project" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.querySelector('button[type="submit"]') : ["fletching-project", "printed-craft-project"].includes(kind2) ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("timeStars") || form.querySelector("input[name=roll10A]:not(:disabled):not([readonly]), input[name=rollA]:not(:disabled):not([readonly])") || form.querySelector("button[type=submit]") : kind2 === "brew-mature" ? form.elements.namedItem("workshopTN") || form.querySelector('button[type="submit"]') : kind2 === "script-reading" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("timeStars") || form.querySelector('button[type="submit"]') : kind2 === "script-copy" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("timeStars") : kind2 === "writing-completion" ? form.querySelector("[data-hmk-chain-value-93918]:not([disabled])") || form.elements.namedItem("subjectSkill") || form.elements.namedItem("timeStars") : kind2 === "skill-fall" ? (form.matches("[data-climbing-fall-form]") ? hskClimbingFallGuide(form).active : form.elements.namedItem("heightFt")) || form.querySelector('[data-climb-fall-add]:not([disabled]),button[type="submit"]:not([disabled])') : form.querySelector('input:not([type="hidden"]):is([name="roll"],[name="courseD100"],[name="followRoll"],[name="enduranceD10"],[name="physicianRoll"])'));
       if (["skill-fall", "swimming-aftermath", "asphyxia", "poison", "disease", "treatment", "frost-amputation", "healing", "infection", "grim", "blood-loss", "coma", "extended-shock", "weather-onset", "weather-course", "weather-skin", "injury-morale", "injury-mishap", "weather-shock", "bleeding", "aural-recovery", "psyche-choice", "psyche-manifestation", "psyche-interval", "psyche-recovery", "possession-interval", "possession-recovery", "skill-critical", "skill-injury", "brew-mature", "script-reading", "script-copy", "writing-quality", "writing-retry", "writing-completion"].includes(kind2) && rollInput && !rollInput.disabled) {
         for (const old of document.querySelectorAll(".hmk-medical-required-target")) old.classList.remove("hmk-medical-required-target");
         if (!rollInput.matches("[data-hmk-chain-value-93918]") && !(weatherOnsetTarget === rollInput && rollInput.closest("label")?.classList.contains("hmk-simple-current-93915")))
@@ -140131,7 +140176,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }, true);
   document.addEventListener("submit", (e) => {
     const f = e.target;
-    if (!f.matches?.("form[data-calendar-morale-reaction],form[data-calendar-morale-origin]")) return;
+    if (!f.matches?.("form[data-calendar-morale-reaction],form[data-calendar-morale-origin],form[data-calendar-catatonic]")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     const v = Object.fromEntries(new FormData(f));
@@ -140139,10 +140184,11 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const clock = data.campaignClock;
       if (!clock) throw Error("Chyb\xED aktivn\xED kalend\xE1\u0159");
       if (combatInitiativeSequence) throw Error("Dokon\u010Dete bojovou osu; mimo-bojov\xE9 minuty nelze m\xEDchat s pr\xE1v\u011B prob\xEDhaj\xEDc\xEDmi tahy.");
-      const id4 = f.dataset.calendarMoraleReaction || f.dataset.calendarMoraleOrigin, patient = character(id4);
+      const catatonic = f.hasAttribute("data-calendar-catatonic");
+      const id4 = f.dataset.calendarCatatonic || f.dataset.calendarMoraleReaction || f.dataset.calendarMoraleOrigin, patient = character(id4);
       if (!patient || !calendarMemberIds(clock, data.characters).some((c) => c.id === id4)) throw Error("Postava nen\xED v kampani");
       const morale = persistentStateOf(patient).morale?.state;
-      if (!["withdrawing", "routed"].includes(morale)) throw Error("Morale stav se zm\u011Bnil; na\u010Dt\u011Bte kalend\xE1\u0159 znovu");
+      if (catatonic ? morale !== "catatonic" : !["withdrawing", "routed"].includes(morale)) throw Error("Morale stav se zm\u011Bnil; na\u010Dt\u011Bte kalend\xE1\u0159 znovu");
       if (f.hasAttribute("data-calendar-morale-origin")) {
         const elapsed2 = Number(v.elapsed), next = registerMoraleOrigin(clock, {
           eventId: uuid(),
@@ -140158,10 +140204,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         return;
       }
       const agenda = campaignCalendarAgenda3(clock, data.characters, data.journal, data.inventory);
-      const due2 = agenda.due.find((x) => x.kind === "morale-reaction" && x.characterId === id4);
-      if (!due2 || due2.minute !== Number(f.dataset.calendarMoraleDue) || due2.moraleState !== morale)
+      const due2 = agenda.due.find((x) => x.kind === (catatonic ? "catatonic-reaction" : "morale-reaction") && x.characterId === id4);
+      if (!due2 || due2.minute !== Number(f.dataset.calendarMoraleDue) || (catatonic ? due2.sourceId !== f.dataset.catatonicSource : due2.moraleState !== morale))
         throw Error("Morale term\xEDn se zm\u011Bnil; znovu otev\u0159ete kalend\xE1\u0159");
-      if (v.condition === "unsafe") {
+      if (!catatonic && v.condition === "unsafe") {
         const next = registerMoraleUnsafe(clock, {
           eventId: uuid(),
           characterId: id4,
@@ -140175,12 +140221,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         })) openCalendarMoraleReaction(patient);
         return;
       }
-      if (v.condition !== "safe") throw Error("Zvolte skute\u010Dnou bezpe\u010Dnostn\xED podm\xEDnku");
+      if (!catatonic && v.condition !== "safe") throw Error("Zvolte skute\u010Dnou bezpe\u010Dnostn\xED podm\xEDnku");
+      const catatonicSeconds = catatonic ? Number(v.catatonicSeconds) : null;
       const roll3 = Number(v.roll), software = f.elements.namedItem("roll")?.dataset.hmkAutoDice === String(v.roll);
       if (!Number.isSafeInteger(roll3) || roll3 < 1 || roll3 > 100) throw Error("Zadejte jeden skute\u010Dn\xFD d100 1\u2013100");
-      const state = persistentStateOf(patient), baseRound = Math.max(1, state.lastRound || 0), timelineId = "calendar-morale:" + campaignKey4(clock), lastSame = state.morale?.lastReactionTimelineId === timelineId, round7 = Math.max(baseRound + 1, lastSame ? state.morale.lastReactionRound + due2.duration * 12 : 1);
+      const state = persistentStateOf(patient), baseRound = Math.max(1, state.lastRound || 0), timelineId = "calendar-morale:" + campaignKey4(clock), lastSame = state.morale?.lastReactionTimelineId === timelineId, round7 = catatonic ? baseRound : Math.max(baseRound + 1, lastSame ? state.morale.lastReactionRound + due2.duration * 12 : 1);
       if (round7 > 9999) throw Error("Morale dos\xE1hlo limitu bojov\xFDch kol: nep\u0159ev\xE1d\u011Bt minuty na fiktivn\xED kola; vy\u017Eaduje GM nov\xFD \u010Dasov\xFD kontext");
-      const ml2 = (patient.hmk.skills || []).find((x) => String(x.name || x.key || "").trim().toLowerCase() === "initiative")?.ml;
+      const ml2 = catatonic || isStableAnimalProfile93813(patient) ? hskVerifiedNoncombatInitiativeML93874(patient) : (patient.hmk.skills || []).find((x) => String(x.name || x.key || "").trim().toLowerCase() === "initiative")?.ml;
       if (!Number.isSafeInteger(ml2) || ml2 < 0 || ml2 > 200) throw Error("Chyb\xED dolo\u017Een\xFD Initiative ML");
       const eventId = uuid(), result4 = applyConfirmedMoraleReaction2({
         state,
@@ -140189,6 +140236,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         characterId: id4,
         initiativeML: ml2,
         roll: roll3,
+        catatonicSeconds,
         elapsedSafeMinutes: due2.duration,
         unthreatened: morale === "withdrawing",
         safeOutOfLOS: morale === "routed",
@@ -140213,7 +140261,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           calendarCampaignId: campaignKey4(clock),
           campaignMinute: clock.minute,
           ...campaignTRDate(clock, clock.minute) ? { campaignTRDate: campaignTRDate(clock, clock.minute) } : {},
-          title: "Morale Reaction \xB7 Kalend\xE1\u0159 \xB7 HMK 162",
+          title: catatonic ? "Catatonic Reaction · Zdraví & Expozice · HMK 162" : "Morale Reaction \xB7 Kalend\xE1\u0159 \xB7 HMK 162",
           body: patient.name + ": " + morale + " \u2192 " + result4.state.morale.state + " \xB7 Initiative EML " + (ml2 - combatFatigueTotals3(state).total) + " \xB7 d100 (" + roll3 + ").",
           calendarMoraleReaction: {
             format: "hmk-calendar-morale-reaction-v1",
@@ -140223,7 +140271,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
             unsafeGapMinutes: Math.max(0, clock.minute - due2.minute),
             priorState: morale,
             resultState: result4.state.morale.state,
-            duration: due2.duration,
+            ...(catatonic ? {catatonicSeconds, priorEventId: due2.sourceId} : {duration: due2.duration}),
             gmConfirmed: true
           },
           combatProof: {
@@ -140238,8 +140286,11 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         });
       })) {
         const { sl, rawEML } = result4.state.events.at(-1).details;
-        notice = patient.name + " \xB7 d100 " + roll3 + " proti Initiative EML " + rawEML + " \u2192 " + sl + (result4.success ? " \xB7 Steady, dal\u0161\xED Morale Reaction u\u017E nen\xED pot\u0159eba." : " \xB7 " + morale + " trv\xE1, dal\u0161\xED pokus po bezpe\u010Dn\xE9m intervalu.");
-        if (result4.success) render();
+        notice = patient.name + " \xB7 d100 " + roll3 + " proti Initiative EML " + rawEML + " \u2192 " + sl + (catatonic ? (result4.success ? " · Routed, další kontrola po pěti minutách v bezpečí." : " · Catatonic trvá, další hod po doloženém intervalu.") : result4.success ? " \xB7 Steady, dal\u0161\xED Morale Reaction u\u017E nen\xED pot\u0159eba." : " \xB7 " + morale + " trv\xE1, dal\u0161\xED pokus po bezpe\u010Dn\xE9m intervalu.");
+        if (catatonic) {
+          openHealthPatient952(patient);
+          if (!result4.success) focusCalendarRuleAction(patient, "catatonic-reaction", eventId);
+        } else if (result4.success) render();
         else openCalendarMoraleReaction(patient);
       }
     } catch (err2) {

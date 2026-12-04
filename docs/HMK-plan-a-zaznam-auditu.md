@@ -472,3 +472,10 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Z alchymistického přehledu byl odstraněn skok do starého Combatu. Nové kalendářové plány nabízejí Zdraví & Expozici jako zdravotní cíl. Starší uložené odkazy pro bojové postupy zobrazí informaci o jejich nedostupnosti. Ošetření cestovních následků a práce se stávající zdravotní evidencí pokračují ve Zdraví & Expozici.
 - Patch mění rozhraní a navigaci. Uložené postavy, rány, doklady, bojovou historii a kontrolní body Initiative ponechává v původním formátu. Stav rozehraného boje se automaticky neukončuje. Nová bojová obrazovka je samostatný budoucí úkol.
 - V izolované kopii ověřeno prázdné Combat, absence záložky v deníku i po obnově, Zpět a Znovu, nabídka kalendářového plánu, zachování uloženého kontrolního bodu ukončeného boje a regrese pádů, Fishing CF, Healing/Physic a splatné žízně s navazujícím Coma Course.
+
+## Cestovní Catatonic Reaction a navedení na Psyche · v94.383
+
+- Výsledek CF0 cestovního Injury Morale otevře další Initiative d100 přímo ve Zdraví & Expozici. Povinný termín v Kalendáři vede na stejný formulář. Zápis potvrzuje skutečně uplynulý interval mezi reakcemi. Úspěch převádí stav na Routed a následující kontrola se řídí stávajícím pětiminutovým intervalem v Kalendáři. Neúspěch vyžaduje nový doložený interval a nový hod.
+- HMK 1.2 na str. 159 a 162 váže Reaction na konec příštího tahu. Mimo střet používá rozhraní ověřený odstup nejméně pěti herních sekund jako délku jednoho kola. Doklad uchovává počet sekund i předchozí zdravotní událost. Minutové hodiny aplikace se samotným hodem neposouvají a Initiative se nezahajuje.
+- Stav Catatonic blokuje samostatný pohyb a aktivní roli průvodce nebo obsluhy převozu. Při blokaci posunu času nevyřízenou volbou cestovního Psyche Traitu se otevře původní volba ve Zdraví & Expozici.
+- Lokální test v prohlížeči zahrnul CF0, zamítnutí předčasného hodu, neúspěch, načtení uložených dat, nové potvrzení, Routed a Steady. Prošly též samostatné časované Routed a Withdrawing a obnovení stavu Catatonic vytvořeného v předchozí verzi.

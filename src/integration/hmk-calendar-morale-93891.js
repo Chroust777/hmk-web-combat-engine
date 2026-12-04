@@ -19,10 +19,20 @@ export function calendarMoraleProjection(clock,characters=[],journal=[]){
  const all=[],unknown=[],warnings=[];
  for(const c of characters){
   const state=c?.hmk?.healthState,morale=state?.morale?.state;
-  if(!known.has(morale)||state?.shock==='KIA')continue;
+  if(state?.shock==='KIA')continue;
+  if(morale==='catatonic'){
+   all.push({id:'catatonic-reaction:'+c.id,characterId:c.id,name:c.name,
+    kind:'catatonic-reaction',sourceId:state.events.at(-1)?.id||'legacy',
+    description:'Catatonic Reaction · Initiative d100 (HMK 159, 162)',
+    minute:clock.minute,status:'due',route:'hazards'});
+   continue;
+  }
+  if(!known.has(morale))continue;
   const duration=morale==='routed'?5:1;
   const evidence=journal.filter(j=>belongs(j,clock,c.id)&&(reactionOf(j)||originOf(j)));
-  const origin=evidence.filter(originOf).at(-1);
+  const origin=evidence.filter(j=>originOf(j)||(
+   morale==='routed'&&j.calendarMoraleReaction?.priorState==='catatonic'&&
+   j.calendarMoraleReaction.resultState==='routed')).at(-1);
   const reaction=evidence.filter(reactionOf).at(-1);
   const attested=[...(clock.events||[])].filter(e=>e.type==='morale-origin'&&e.characterId===c.id&&e.moraleState===morale).at(-1);
   const lastSafety=[...(clock.events||[])].filter(e=>e.type==='morale-safety'&&e.characterId===c.id&&e.moraleState===morale).at(-1);

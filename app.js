@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.382';
+const APP_VERSION='94.383';
 const COMBAT_SCREEN_UNAVAILABLE='Původní bojové postupy jsou během přepracování Combatu mimo provoz.';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
@@ -11572,7 +11572,7 @@ function sheetSupplementTabs(c,inv,editing,auditPanel,logs){
  if(activeSheetSection==='animals'){activeSheetSection='overview';}
  if(activeSheetSection==='stable')return characterStableView(c);
 
- if(activeSheetSection==='hazards')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdraví & Expozice</h3><p>Počasí, nemoci, zdravotní následky a navazující povinnosti · ${esc(c.name)} · HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${alchemyHealingDailyPanel(c,data.campaignClock)}${characterHealthHistory950(c,logs)}${gmWoundManagementPanel(c,{inlineBlood:true})}</div>${concurrentMedicalProceduresHTML({actorId:c.id})}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${legacyInjuryNotes(c)}${hmkTemporalRecoveryPanel([c],{travelOnly:true})}${hskEnvironmentalWoundCarePanel(c)}</div></section>`,`journal-book--chapter journal-book--hazards`);
+ if(activeSheetSection==='hazards')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Zdraví & Expozice</h3><p>Počasí, nemoci, zdravotní následky a navazující povinnosti · ${esc(c.name)} · HMK</p></header><div class="columns journal-tech-columns"><div>${gmShockStatePanel(c)}${catatonicReactionPanel(c)}${alchemyHealingDailyPanel(c,data.campaignClock)}${characterHealthHistory950(c,logs)}${gmWoundManagementPanel(c,{inlineBlood:true})}</div>${concurrentMedicalProceduresHTML({actorId:c.id})}${hazardsView(c.id)}${hskWeatherHealthConsequences(c.id)}${hskPendingSkillPhysicalConsequences(c.id, { includeWeather: false })}${legacyInjuryNotes(c)}${hmkTemporalRecoveryPanel([c],{travelOnly:true})}${hskEnvironmentalWoundCarePanel(c)}</div></section>`,`journal-book--chapter journal-book--hazards`);
  if(activeSheetSection==='provisions')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Provisions · jídlo a pití</h3><p>${esc(c.name)} · přehled doložených zásob</p></header><div class="columns journal-tech-columns">${characterProvisionActionsHTML(c)}</div></section>`,`journal-book--chapter journal-book--provisions`);
  if(activeSheetSection==='inventory')return journalShell(`<section class="journal-technical-shell"><header class="journal-alt-header"><h3>Arsenal & Gear</h3><p>Inventář, výbava, zatížení a speciální efekty.</p></header><div class="columns journal-tech-columns"><section class="panel wide panel--chapter"><h3>Inventář postavy</h3>${equippedHandsPanel(inv,c)}${characterInventoryOverview(c,inv)}${physicalWaterPanel(c)}</section>${foragingEvidenceInCharacterInventory(c.id)}${combatantLoadPanel(c)}${armourLoadoutPanel(inv,c)}<section class="panel wide hmk-inventory-add-panel" data-hmk-gm-only>${journalAddInventoryForm()}</section>${liveSpecialEffectsPanel(c)}${(()=>{const p=covenantClergyPath(c);return p.available?`<section class="panel wide"><h3>Kněžská dráha Covenant · HMK p.343</h3><p>${esc(p.role)} · ${esc(p.religion)} · Ritual ML ${esc(p.ml)} · Circle ${esc(p.circle)}</p><p class="muted">Status plyne z Ritual ML, nejde o smyšlené povolání Priest v tabulce Émhlè.</p></section>`:''})()}</div></section>`,`journal-book--chapter`);
  if(activeSheetSection==='notes'){
@@ -12771,6 +12771,7 @@ function characterStableView(owner){
   }catch(err){canonicalText='Autoritativní zdravotní profil nelze ověřit: '+esc(err.message);}
  }
  const stableCare=canonicalAnimal?`<div data-stable-health-patient="${esc(canonicalAnimal.id)}" data-weather-blood-patient-id="${esc(canonicalAnimal.id)}">
+  ${catatonicReactionPanel(canonicalAnimal)}
   ${concurrentMedicalProceduresHTML({actorId:canonicalAnimal.id})}
   ${hskWeatherHealthConsequences(canonicalAnimal.id,{stable:true})}
   ${hskEnvironmentalWoundCarePanel(canonicalAnimal)}</div>`:'';
@@ -18890,6 +18891,22 @@ function openHealthPatient952(actor){
  }
  selected=actor.id;view='sheet';activeSheetSection='hazards';render();
 }
+function catatonicReactionPanel(actor){
+ const clock=data.campaignClock,state=persistentStateOf(actor);
+ if(!clock||state.morale?.state!=='catatonic'||state.shock==='KIA'||
+    !calendarMemberIds(clock,[actor]).length||combatInitiativeSequence)return '';
+ const ml=hskVerifiedNoncombatInitiativeML93874(actor);
+ const source=state.events.at(-1);
+ const since=source?.type==='morale-reaction'?'posledního neúspěšného Reaction Rollu':'vzniku stavu Catatonic';
+ return `<section class="panel wide"><h3>Catatonic Reaction · ${esc(actor.name)}</h3>
+  <p>Postava se nemůže pohybovat ani jednat. Po doloženém uplynutí nejméně 5 sekund od ${since} zadejte jeden Initiative d100. Při úspěchu přejde do Routed. Při neúspěchu zůstává další pokus po dalším skutečném intervalu (HMK 159, 162).</p>
+  <form data-calendar-catatonic="${esc(actor.id)}" data-calendar-morale-due="${clock.minute}" data-catatonic-source="${esc(source?.id||'legacy')}">
+   <p>Initiative ML ${ml??'nedoloženo'} ${Number.isSafeInteger(ml)?'· EML před omezením '+(ml-combatFatigueTotals(state).total):''}</p>
+   <label class="hmk-medical-required-target">Skutečný počet uplynulých sekund (nejméně 5)<input name="catatonicSeconds" type="number" min="5" required></label>
+   <label>Initiative d100<input name="roll" type="number" min="1" max="100" required></label>
+   <button type="submit" ${Number.isSafeInteger(ml)?'':'disabled'}>Vyhodnotit Catatonic Reaction</button>
+  </form></section>`;
+}
 const injuryMoraleAberranceHelp='Aberrance (ABE) je pravidlová hodnota děsivosti zdroje, například tvora nebo ducha. '+
  'Zadejte celé číslo podle Bestiáře, popisu zdroje nebo doloženého rozhodnutí GM. Obvyklý rozsah je 1–6, pravidla pevné maximum neurčují a toto pole přijímá 0–200. '+
  'U nehody bez relevantního děsivého zdroje GM potvrdí 0. U Injury Morale se od Initiative EML odečítá 5 × ABE, například ABE 2 dává postih −10. HMK str. 162 a 187.';
@@ -21148,7 +21165,10 @@ document.addEventListener('submit',event=>{
    if(priorMorale)journalNewMoralePsycheSources(priorMorale,data);
   }))throw Error('Weather Injury nebyl zapsán');
   hskWeatherHealthLastReceipt=null;
-  if(kind==='injury-morale')openWoundMedicalStep(actor,sourceWound);
+  if(kind==='injury-morale'&&result.state.morale.state==='catatonic'){
+   openHealthPatient952(actor);
+   focusCalendarRuleAction(actor,'catatonic-reaction',eventId);
+  }else if(kind==='injury-morale')openWoundMedicalStep(actor,sourceWound);
   else openHealthPatient952(actor);
  }catch(error){if(out)out.textContent='Cestovní zranění nebylo vyřešeno: '+error.message;}
 },true);
@@ -21270,6 +21290,7 @@ const TRAVEL_HEALTH_VALIDATION_FORMS_93788=[
  'form[data-hmk-sleepless-rest]','form[data-hmk-sleepless-sleep]',
  'form[data-skill-weather-course]','form[data-skill-weather-onset]',
  'form[data-skill-weather-skin]','form[data-weather-injury-mishap]',
+ 'form[data-calendar-catatonic]',
  '.hmk-weather-care form[data-weather-care-form]'
 ].join(',');
 function focusTravelHealthConditionalError93788(form,message){
@@ -27569,6 +27590,7 @@ function explainAndOpenBlockedCalendarTerm(err,targetMinute,{stopAtMedicalFollow
   message.includes(x.description+' u '+x.name+': '+displayCampaignMinute(x.minute)));
  const patient=blocked&&character(blocked.characterId);
  const morale=blocked?.kind==='morale-reaction';
+ if(patient&&blocked.kind==='psyche-choice'&&openTravelPsycheTerm(patient,blocked.kind,blocked.sourceId))return true;
  const psyche=patient&&['psyche-manifestation','psyche-interval','psyche-recovery'].includes(blocked.kind)&&
   travelPsycheTrait(patient,decodeURIComponent(String(blocked.sourceId||'').split(':')[0]));
  if(patient&&(morale||psyche)){
@@ -27606,6 +27628,7 @@ function explainAndOpenBlockedCalendarTerm(err,targetMinute,{stopAtMedicalFollow
  }
  if(actor&&due.sourceId&&due.kind){
   selected=actor.id;
+  if(due.kind==='psyche-choice'&&openTravelPsycheTerm(actor,due.kind,due.sourceId))return true;
   if(due.kind==='malnutrition-course'){openCalendarNutritionTerm(actor.id,due.sourceId);return true;}
   if(noncombatHealthDestination(due,persistentStateOf(actor)))return openNoncombatHealthTerm(actor,due);
   if(['skill-critical','skill-injury','swimming-aftermath'].includes(due.kind)){
@@ -28095,6 +28118,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
  let form=null;
  const s=actor.hmk?.healthState,attrs=actor.hmk?.attributes||{};
  switch(kind){
+ case 'catatonic-reaction':form=q('form[data-calendar-catatonic]').find(f=>f.dataset.calendarCatatonic===actor.id);break;
  case 'asphyxia':form=document.querySelector('form[data-hmk-asphyxia-coma-ruling]');break;
  case 'injury-morale':{
   if(hskIsEnvironmentalWound(actor,sourceId)){form=q('form[data-weather-injury-morale]').find(f=>f.elements.namedItem('woundId')?.value===sourceId)||null;break;}
@@ -28344,7 +28368,7 @@ function focusCalendarRuleAction(actor,kind,sourceId,elapsedText,{healerId,defer
   const historicalHealing=kind==='healing'?form.querySelector('details:not([hidden]) [name="historicalRoll"]'):null;
  if(historicalHealing)historicalHealing.closest('details').open=true;
  const historicalCourse=form.querySelector('[data-historical-course]:not([hidden]) [name=historicalCourse]');
-  const rollInput=historicalGrim||historicalHealing||historicalCourse||swimmingTarget||(kind==='asphyxia'?form.elements.namedItem('initialHR'):null)||weatherOnsetTarget||(writingCritical?form.querySelector('[data-hmk-chain-value-93918]:not([disabled])'):null)||
+  const rollInput=(kind==='catatonic-reaction'?form.elements.namedItem('catatonicSeconds'):null)||historicalGrim||historicalHealing||historicalCourse||swimmingTarget||(kind==='asphyxia'?form.elements.namedItem('initialHR'):null)||weatherOnsetTarget||(writingCritical?form.querySelector('[data-hmk-chain-value-93918]:not([disabled])'):null)||
    (careTarget?.type!=='hidden'?careTarget:null)||
    ((kind==='skill-critical'||kind==='skill-injury')?
     form.querySelector('select:is([name="activity"],[name="itemId"],[name="targetId"]):not([disabled]),input[name="impactDie"]:not([disabled]),[data-skill-fishing-gear] input[name="reason"]'):null)||
@@ -28942,16 +28966,17 @@ document.addEventListener('change',e=>{
 },true);
 document.addEventListener('submit',e=>{
  const f=e.target;
- if(!f.matches?.('form[data-calendar-morale-reaction],form[data-calendar-morale-origin]'))return;
+ if(!f.matches?.('form[data-calendar-morale-reaction],form[data-calendar-morale-origin],form[data-calendar-catatonic]'))return;
  e.preventDefault();e.stopImmediatePropagation();
  const v=Object.fromEntries(new FormData(f));
  try{
   const clock=data.campaignClock;if(!clock)throw Error('Chybí aktivní kalendář');
   if(combatInitiativeSequence)throw Error('Dokončete bojovou osu; mimo-bojové minuty nelze míchat s právě probíhajícími tahy.');
-  const id=f.dataset.calendarMoraleReaction||f.dataset.calendarMoraleOrigin,patient=character(id);
+  const catatonic=f.hasAttribute('data-calendar-catatonic');
+  const id=f.dataset.calendarCatatonic||f.dataset.calendarMoraleReaction||f.dataset.calendarMoraleOrigin,patient=character(id);
   if(!patient||!calendarMemberIds(clock,data.characters).some(c=>c.id===id))throw Error('Postava není v kampani');
   const morale=persistentStateOf(patient).morale?.state;
-  if(!['withdrawing','routed'].includes(morale))throw Error('Morale stav se změnil; načtěte kalendář znovu');
+  if(catatonic?morale!=='catatonic':!['withdrawing','routed'].includes(morale))throw Error('Morale stav se změnil; načtěte kalendář znovu');
   if(f.hasAttribute('data-calendar-morale-origin')){
    const elapsed=Number(v.elapsed),next=registerMoraleOrigin(clock,{eventId:uuid(),characterId:id,
     moraleState:morale,elapsedMinutes:elapsed,reason:v.reason,gmConfirmed:true});
@@ -28959,28 +28984,31 @@ document.addEventListener('submit',e=>{
    return;
   }
   const agenda=campaignCalendarAgenda(clock,data.characters,data.journal,data.inventory);
-  const due=agenda.due.find(x=>x.kind==='morale-reaction'&&x.characterId===id);
-  if(!due||due.minute!==Number(f.dataset.calendarMoraleDue)||due.moraleState!==morale)
+  const due=agenda.due.find(x=>x.kind===(catatonic?'catatonic-reaction':'morale-reaction')&&x.characterId===id);
+  if(!due||due.minute!==Number(f.dataset.calendarMoraleDue)||
+    (catatonic?due.sourceId!==f.dataset.catatonicSource:due.moraleState!==morale))
    throw Error('Morale termín se změnil; znovu otevřete kalendář');
-  if(v.condition==='unsafe'){
+  if(!catatonic&&v.condition==='unsafe'){
    const next=registerMoraleUnsafe(clock,{eventId:uuid(),characterId:id,
     moraleState:morale,reason:v.reason,gmConfirmed:true});
    validateCampaignCalendar(next);
    if(mutate(()=>{data.campaignClock=next;}))openCalendarMoraleReaction(patient);
    return;
   }
-  if(v.condition!=='safe')throw Error('Zvolte skutečnou bezpečnostní podmínku');
+  if(!catatonic&&v.condition!=='safe')throw Error('Zvolte skutečnou bezpečnostní podmínku');
+  const catatonicSeconds=catatonic?Number(v.catatonicSeconds):null;
   const roll=Number(v.roll),software=f.elements.namedItem('roll')?.dataset.hmkAutoDice===String(v.roll);
   if(!Number.isSafeInteger(roll)||roll<1||roll>100)throw Error('Zadejte jeden skutečný d100 1–100');
   const state=persistentStateOf(patient),baseRound=Math.max(1,state.lastRound||0),
    timelineId='calendar-morale:'+campaignKey(clock),
    lastSame=state.morale?.lastReactionTimelineId===timelineId,
-   round=Math.max(baseRound+1,lastSame?state.morale.lastReactionRound+due.duration*12:1);
+   round=catatonic?baseRound:Math.max(baseRound+1,lastSame?state.morale.lastReactionRound+due.duration*12:1);
   if(round>9999)throw Error('Morale dosáhlo limitu bojových kol: nepřevádět minuty na fiktivní kola; vyžaduje GM nový časový kontext');
-  const ml=(patient.hmk.skills||[]).find(x=>String(x.name||x.key||'').trim().toLowerCase()==='initiative')?.ml;
+  const ml=catatonic||isStableAnimalProfile93813(patient)?hskVerifiedNoncombatInitiativeML93874(patient):
+   (patient.hmk.skills||[]).find(x=>String(x.name||x.key||'').trim().toLowerCase()==='initiative')?.ml;
   if(!Number.isSafeInteger(ml)||ml<0||ml>200)throw Error('Chybí doložený Initiative ML');
   const eventId=uuid(),result=applyConfirmedMoraleReaction({state,round,eventId,
-   characterId:id,initiativeML:ml,roll,elapsedSafeMinutes:due.duration,
+   characterId:id,initiativeML:ml,roll,catatonicSeconds,elapsedSafeMinutes:due.duration,
    unthreatened:morale==='withdrawing',safeOutOfLOS:morale==='routed',
    timelineId,gmConfirmed:true});
   const dieSource=software?'cryptographic-software-die':'GM-entered-manual-value';
@@ -28992,20 +29020,24 @@ document.addEventListener('submit',e=>{
    synchronizeCombatInjuries(character(id),result.state);data.campaignClock=nextClock;
    data.journal.push({id:uuid(),characterId:id,createdAt:stamp(),calendarCampaignId:campaignKey(clock),
     campaignMinute:clock.minute,...(campaignTRDate(clock,clock.minute)?{campaignTRDate:campaignTRDate(clock,clock.minute)}:{}),
-    title:'Morale Reaction · Kalendář · HMK 162',
+    title:catatonic?'Catatonic Reaction · Zdraví & Expozice · HMK 162':'Morale Reaction · Kalendář · HMK 162',
     body:patient.name+': '+morale+' → '+result.state.morale.state+' · Initiative EML '+(ml-combatFatigueTotals(state).total)+' · d100 ('+roll+').',
     calendarMoraleReaction:{format:'hmk-calendar-morale-reaction-v1',sourceEventId:eventId,
      dueMinute:due.minute,actualMinute:clock.minute,unsafeGapMinutes:Math.max(0,clock.minute-due.minute),
-     priorState:morale,resultState:result.state.morale.state,duration:due.duration,gmConfirmed:true},
+     priorState:morale,resultState:result.state.morale.state,...(catatonic?{catatonicSeconds,priorEventId:due.sourceId}:{duration:due.duration}),gmConfirmed:true},
     combatProof:{sourceEventId:eventId,timelineId,round,actorId:id,actionKind:'calendar-morale-reaction',
      physicalDice:structuredClone(result.state.events.at(-1).details.physicalDice),
      transition:structuredClone(result.state.events.at(-1))}});
   })){
    const {sl,rawEML}=result.state.events.at(-1).details;
    notice=patient.name+' · d100 '+roll+' proti Initiative EML '+rawEML+' → '+sl+
-    (result.success?' · Steady, další Morale Reaction už není potřeba.':
+    (catatonic?(result.success?' · Routed, další kontrola po pěti minutách v bezpečí.':' · Catatonic trvá, další hod po doloženém intervalu.'):
+    result.success?' · Steady, další Morale Reaction už není potřeba.':
      ' · '+morale+' trvá, další pokus po bezpečném intervalu.');
-   if(result.success)render();
+   if(catatonic){
+    openHealthPatient952(patient);
+    if(!result.success)focusCalendarRuleAction(patient,'catatonic-reaction',eventId);
+   }else if(result.success)render();
    else openCalendarMoraleReaction(patient);
   }
  }catch(err){alert('Morale Reaction nebyla uložena: '+err.message)}

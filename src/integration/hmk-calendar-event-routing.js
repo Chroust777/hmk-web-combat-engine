@@ -5,7 +5,7 @@ const shockKinds=new Set(['weather-shock','shock-followup','blood-shock']);
 
 export function noncombatHealthDestination(event,state){
  const kind=event?.kind;
- if(kind==='skill-fall'||kind==='asphyxia'&&state?.asphyxiaComaPending?.active)return true;
+ if(kind==='catatonic-reaction'||kind==='skill-fall'||kind==='asphyxia'&&state?.asphyxiaComaPending?.active)return true;
  const source=event?.sourceId||event?.woundId;
  if(kind==='disease')return (state?.diseaseCourses||[]).some(course=>course.sourceId===source&&
   ['pending-profile','incubating','active'].includes(course.status));
