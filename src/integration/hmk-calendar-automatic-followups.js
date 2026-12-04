@@ -41,7 +41,7 @@ export function episodeWeatherAftercareId(episodeId,actorId,kind){
 export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnchor=()=>null,inventory=[]){
  const all=[],unknown=[],suspended=[];
  if(!clock)return {all,unknown,suspended};
- const push=(person,kind,sourceId,description,minute,route='combat',extra={})=>{
+ const push=(person,kind,sourceId,description,minute,route='calendar',extra={})=>{
   if(!safe(minute))return unknown.push({characterId:person.id,name:person.name,kind,sourceId,route,description,reason:kind==='skill-fall'?'Původní Skill Test nemá doloženou minutu. Falling Routine je třeba vyřešit podle skutečné výšky; původní test zůstává zachován.':'Chybí doložený okamžik či lhůta'});
   const id=key('automatic',kind,person.id,sourceId);
   if(all.some(x=>x.id===id))return;
@@ -126,7 +126,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
     }catch(error){unknown.push({characterId:c.id,name:c.name,kind:'bleeding',sourceId:w.id,
      description:'Cestovní Bleeder – povinná zdravotní kontrola (HMK 178)',reason:error.message});}
    }else push(c,'bleeding',w.id,'Aktivní Bleeder – Blood Stoppage / Blood Loss Advance (HMK 177–178)',
-    clock.minute,'combat',{woundId:w.id});
+    clock.minute,'hazards',{woundId:w.id});
   }
   // Skill-generated Serious/Grievous injuries use the SAME mandatory
   // Injury Morale and Mishap queue as a weapon hit (HMK pp.161–162,170).
@@ -134,9 +134,9 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   // hidden even though Treatment/Healing were already displayed.
   if(s?.format==='hmk-character-health-v1'){
    for(const m of unresolvedInjuryMishaps(s)){const wound=s.wounds.find(w=>w.id===m.woundId),weather=isNoncombatMedicalOrigin(medicalOriginOfWound(wound,s.events));
-    push(c,'injury-mishap',m.id,weather?(medicalOriginOfWound(wound,s.events)==='skill-fall'?'Injury Mishap po pádu (HMK 170)':'Cestovní Injury Mishap – povinná zdravotní následnost (HMK 170)'):'Nevyřízený Injury Mishap – původní Combat průvodce (HMK 161,170)',clock.minute,weather?'hazards':'combat',{woundId:m.woundId});}
+    push(c,'injury-mishap',m.id,weather?(medicalOriginOfWound(wound,s.events)==='skill-fall'?'Injury Mishap po pádu (HMK 170)':'Cestovní Injury Mishap – povinná zdravotní následnost (HMK 170)'):'Nevyřízený Injury Mishap – původní Combat průvodce (HMK 161,170)',clock.minute,'hazards',{woundId:m.woundId});}
    for(const m of dueInjuryMorale(s)){const wound=s.wounds.find(w=>w.id===m.woundId),weather=isNoncombatMedicalOrigin(medicalOriginOfWound(wound,s.events));
-    push(c,'injury-morale',m.woundId,weather?(medicalOriginOfWound(wound,s.events)==='skill-fall'?'Injury Morale po pádu – až po zotavení ze Shock (HMK 162)':'Cestovní Injury Morale – až po zotavení ze Shock (HMK 162)'):'Povinný Morale po Serious/Grievous zranění (HMK 162)',clock.minute,weather?'hazards':'combat',{woundId:m.woundId});}
+    push(c,'injury-morale',m.woundId,weather?(medicalOriginOfWound(wound,s.events)==='skill-fall'?'Injury Morale po pádu – až po zotavení ze Shock (HMK 162)':'Cestovní Injury Morale – až po zotavení ze Shock (HMK 162)'):'Povinný Morale po Serious/Grievous zranění (HMK 162)',clock.minute,'hazards',{woundId:m.woundId});}
   }
   // Every committed injury without a resolved initial treatment decision
   // needs routing into the existing Treatment/Untreated workflow. No roll is
@@ -161,7 +161,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
     continue;
    }
    push(c,'treatment',w.id,'Nová rána – Treatment nebo doložené bez ošetření (HMK 178–179)',clock.minute,
-    isNoncombatMedicalOrigin(medicalOriginOfWound(w,s.events))?'hazards':'combat',{woundId:w.id});
+    'hazards',{woundId:w.id});
   }
   if(s?.shockFollowup&&!s.coma?.active&&!isNoncombatMedicalOrigin(s.shockFollowup.domain)){
    const pending=s.shockFollowup;
@@ -175,22 +175,22 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
       a.characterId===c.id&&a.woundId===w.id));
     const unique=[...new Set(matches.map(a=>a.minute))];
     if(unique.length===1)push(c,'shock-followup',pending.originRound,
-      'UNC Shock Reroll po 10 minutách od potvrzeného zranění (HMK 169)',unique[0]+10,'combat');
+      'UNC Shock Reroll po 10 minutách od potvrzeného zranění (HMK 169)',unique[0]+10,'hazards');
     else unknown.push({characterId:c.id,name:c.name,kind:'shock-followup',
       description:'UNC Shock Reroll po 10 minutách (HMK 169)',
       reason:'Chybí jednoznačná časová kotva původního zranění; GM musí potvrdit okamžik vzniku Shock'});
    }else push(c,'shock-followup',pending.originRound??'shock',
-    'Povinný Shock Follow-up – dokončit v bojovém průvodci (HMK 169)',clock.minute,'combat');
+    'Povinný Shock Follow-up po bojovém zranění (HMK 169)',clock.minute,'hazards');
   }
   // A Weather blood Shock remains latent while ANY Bleeder is still open.
   // The mandatory reroll arises after all wounds stop, not once per BP.
   if(s?.bloodShockPending&&!s.shockFollowup&&!s.extendedShock&&!s.coma?.active&&
    !(s.wounds||[]).some(w=>w.bleeding&&!w.healed)&&!isNoncombatMedicalOrigin(bloodLossMedicalOrigin(s)))
-   push(c,'blood-shock','pending','Povinný Blood Loss Shock (HMK 178)',clock.minute,'combat');
+   push(c,'blood-shock','pending','Povinný Blood Loss Shock (HMK 178)',clock.minute,'hazards');
   if(s?.asphyxiaComaPending?.active)push(c,'asphyxia','pending','Asphyxia / Coma – dokončit doložené následky (HMK 183)',clock.minute,'hazards');
   if(c.hmk?.arcane?.pendingPsycheTraitChoice)push(c,'psyche-choice','pending',
    'Nevyřízená volba Psyche Traitu (HMK 188–190)',clock.minute,
-   travelPsycheSource(journal,c.id,c.hmk.arcane.pendingPsycheTraitChoice.sourceEventId)?'hazards':'combat');
+   'hazards');
   for(const h of s?.environmentalHazards??[]){
    if(!h.active)continue;
    if(h.skinPending)push(c,'weather-skin',h.sourceId,'Frostbite / Sunburn: dokončit anatomická zranění (HMK 185)',clock.minute,'skills');
@@ -238,7 +238,7 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
       description:'Aural Shock Recovery – další den',reason:'Starší úspěšný hod nemá doloženou minutu kampaně'});
     }else{
      const next=(Number.isSafeInteger(last)?Math.max(origin.minute,prior.campaignMinute):origin.minute)+DAY;
-     push(c,'aural-recovery','aural',`Aural Shock Recovery – Will d100 (HMK 190)`,next,'combat');
+     push(c,'aural-recovery','aural',`Aural Shock Recovery – Will d100 (HMK 190)`,next,'hazards');
     }
    }else unknown.push({characterId:c.id,name:c.name,kind:'aural-recovery',
     description:'Aural Shock Recovery',reason:'Chybí doložený okamžik vzniku Aural Shock'});
@@ -248,17 +248,17 @@ export function automaticHMKFollowups(clock,characters=[],journal=[],episodeAnch
   if(possession&&!arc.auralShockLevels&&!arc.pendingPsycheTraitChoice){
    const rows=mediumConflictTurns(journal,possession),step=mediumConflictStep(possession,rows);
    const last=rows.at(-1);
-   if(step.step==='waiting')push(c,'possession-recovery',last.id,'Possession Recovery · Will d100 (HMK 190)',step.dueMinute,'combat');
+   if(step.step==='waiting')push(c,'possession-recovery',last.id,'Possession Recovery · Will d100 (HMK 190)',step.dueMinute,'hazards');
    if(step.step==='possessed'){
     const origin=last.mediumConflictProof.input.action==='recover'?last:journal.findLast(row=>row.characterId===c.id&&
      row.combatProof?.actionKind==='aural-shock-recovery'&&row.combatProof.after===0&&row.campaignMinute>=step.minute);
-    if(origin)push(c,'possession-interval',last.id,'Possession Recovery · interval d6 (HMK 190)',origin.campaignMinute,'combat');
+    if(origin)push(c,'possession-interval',last.id,'Possession Recovery · interval d6 (HMK 190)',origin.campaignMinute,'hazards');
    }
   }
   for(const t of arc?.psycheTraumas??[]){
    if(t.recovered===true)continue;
    const id=key(t.trait,...(t.sourceEventIds??[]));
-   const route=t.sourceEventIds?.some(sourceId=>travelPsycheSource(journal,c.id,sourceId))?'hazards':'combat';
+   const route='hazards';
    // HMK p.188: the chosen Psyche Trait manifests about ten minutes
    // after trauma, separately from its later d6-day recovery.
    if(t.manifestationPending&&!t.manifested){

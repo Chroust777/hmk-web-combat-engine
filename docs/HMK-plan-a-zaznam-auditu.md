@@ -479,3 +479,11 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - HMK 1.2 na str. 159 a 162 váže Reaction na konec příštího tahu. Mimo střet používá rozhraní ověřený odstup nejméně pěti herních sekund jako délku jednoho kola. Doklad uchovává počet sekund i předchozí zdravotní událost. Minutové hodiny aplikace se samotným hodem neposouvají a Initiative se nezahajuje.
 - Stav Catatonic blokuje samostatný pohyb a aktivní roli průvodce nebo obsluhy převozu. Při blokaci posunu času nevyřízenou volbou cestovního Psyche Traitu se otevře původní volba ve Zdraví & Expozici.
 - Lokální test v prohlížeči zahrnul CF0, zamítnutí předčasného hodu, neúspěch, načtení uložených dat, nové potvrzení, Routed a Steady. Prošly též samostatné časované Routed a Withdrawing a obnovení stavu Catatonic vytvořeného v předchozí verzi.
+
+## Zdravotní odkazy po odstranění starého bojového rozhraní · v94.384
+
+- Kalendář a plánovač používají společné přesměrování do Zdraví & Expozice pro Aural Shock Recovery, volbu, nástup a zotavení Psyche a Possession Recovery z doložených zdrojů. Tytéž formuláře otevře i blokace posunu času. Již uložený obecný odkaz Combat v plánované události zůstává u události v Kalendáři.
+- Rány mají společný panel Treatment, Healing, Infection Course, Grim Wound a Blood Loss Regeneration ve Zdraví & Expozici. Původ rány zůstává v evidenci. Doložený Extended Shock nebo Coma po boji používá stejný formulář a původní kalendářovou kotvu. Hody závislé přímo na starém tahu se zpřístupní jen při odpovídajícím zachovaném stavu a časové evidenci.
+- Obnova starého bojového průvodce automaticky neotevírá prázdný Combat. Uložené pořadí tahů lze vědomě uzavřít ze Zdraví & Expozice původním ověřeným postupem. Zdravotní kroky ze zachovaného střetnutí používají původní pravidlovou posloupnost. Nedoložené tahy se nevytvářejí.
+- Ověření v izolovaném Chromium zahrnulo Aural Shock s úspěchem i CF a volbou Psyche, včetně zachování uložených dat po obnově. Prošel taky uložený Catatonic, historický Extended Shock s doloženým časem, obnovení a ukončení starší Initiative a cestovní Coma. Possession Recovery bylo kontrolováno v kódu pomocí původního formuláře, který je nově ve Zdraví & Expozici.
+- Seznam souborů z prověřeného sestavení a jejich závislosti je v `docs/HMK_COMBAT_FILE_AUDIT_v94.384.md`.

@@ -1,10 +1,13 @@
 import {bloodLossMedicalOrigin,isNoncombatMedicalOrigin,medicalOriginOfWound} from './hmk-medical-origin.js?v=94.262';
 
 const woundCareKinds=new Set(['treatment','frost-amputation','healing','infection','grim','bleeding','injury-morale','injury-mishap']);
+const mentalHealthKinds=new Set(['aural-recovery','psyche-choice','psyche-manifestation',
+ 'psyche-interval','psyche-recovery','possession-interval','possession-recovery']);
 const shockKinds=new Set(['weather-shock','shock-followup','blood-shock']);
 
 export function noncombatHealthDestination(event,state){
  const kind=event?.kind;
+ if(mentalHealthKinds.has(kind))return true;
  if(kind==='catatonic-reaction'||kind==='skill-fall'||kind==='asphyxia'&&state?.asphyxiaComaPending?.active)return true;
  const source=event?.sourceId||event?.woundId;
  if(kind==='disease')return (state?.diseaseCourses||[]).some(course=>course.sourceId===source&&
@@ -39,17 +42,17 @@ export function calendarEventDestination(event){
  if(event?.kind==='trek-encounter')return 'calendar';
  if(event?.kind==='morale-reaction')return 'calendar';
  if(noncombatHealthDestination(event))return 'hazards';
- if(event?.route&&['combat','healing','hazards','skills','inventory','calendar'].includes(event.route))return event.route;
+ if(woundCareKinds.has(event?.kind)||shockKinds.has(event?.kind))return 'hazards';
+ if(event?.route&&['hazards','skills','inventory','calendar'].includes(event.route))return event.route;
  switch(event?.kind){
   case 'herbal-paralytic':case 'herbal-soporific-end':case 'herbal-soporific-onset':
   case 'herbal-potion':case 'malnutrition-course':return 'calendar';
   case 'poison':case 'disease':case 'asphyxia':case 'sleep-deprivation':
   case 'weather-course':case 'weather-skin':case 'weather-onset':case 'weather-shock':return 'hazards';
   case 'healing':case 'infection':case 'grim':case 'treatment':case 'blood-loss':
-  case 'coma':case 'extended-shock':case 'aural-recovery':case 'psyche-manifestation':
-  case 'psyche-interval':case 'psyche-recovery':return 'healing';
+  case 'coma':case 'extended-shock':return 'hazards';
   case 'trek-survival':case 'trek-drover-test':case 'trek-direction-hazard':case 'trek-weather-hazard':
   case 'swimming-aftermath':case 'skill-critical':case 'skill-fall':case 'skill-injury':case 'talisman-period':return 'skills';
-  default:return 'combat';
+  default:return 'calendar';
  }
 }

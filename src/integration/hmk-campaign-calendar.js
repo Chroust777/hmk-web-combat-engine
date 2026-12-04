@@ -223,7 +223,7 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
   if(s.wounds?.some(w=>w.bleeding&&!isNoncombatMedicalOrigin(medicalOriginOfWound(w,s.events))))
    unknown.push({characterId:c.id,name:c.name,kind:'bleeding',
     description:'Bojový Bleeder – Blood Loss / Stoppage vyžaduje ověřenou bojovou osu',
-    reason:'Combat má svou původní časovou osu; 60 kol se nesmí odhadnout z Kalendáře'});
+    reason:'Zdraví & Expozice zachovává původní čas krvácení. Bez doložených údajů nelze odvodit uplynulá kola.'});
   // Coma Course owns recovery, including legacy saves with a stale reroll.
   const pendingReroll=s.coma?.active?null:s.shockFollowup;
   if(isNoncombatMedicalOrigin(pendingReroll?.domain)){
@@ -246,7 +246,7 @@ export function campaignCalendarAgenda(clock,characters=[],journal=[],inventory=
      minute:dueMinute,anchorMinute:q.originMinute,status:dueMinute<=clock.minute?'due':'future'});
    }
   }else if(pendingReroll)unknown.push({characterId:c.id,name:c.name,kind:'shock-followup',
-   description:'Povinný Shock Reroll v bojové časové ose',reason:'Před posunem času dokončete Shock Follow-up'});
+   description:'Povinný Shock Reroll v bojové časové ose',reason:'Otevřete Zdraví & Expozici a zkontrolujte původní čas a stav Shock'});
   if(s.extendedShock&&!s.asphyxiaComaPending){add(c,'extended-shock','Extended Shock Course (4 h)',s.extendedShock.elapsedHours+4,null,'hours',isNoncombatMedicalOrigin(s.extendedShock.domain)?{route:'hazards',originDomain:s.extendedShock.domain}:{});}
   if(s.coma?.active&&s.coma.nextCourseDays!=null){add(c,'coma','Coma Course (d10 dní)',s.coma.elapsedDays+s.coma.nextCourseDays,null,'days',isNoncombatMedicalOrigin(s.coma.domain)?{route:'hazards',originDomain:s.coma.domain}:{});}
   // Each independent immersion retains its own witnessed due time. Neither

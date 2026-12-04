@@ -133,7 +133,7 @@ export function projectChronicleHealth_558({actorId,state,now=null,campaignId=nu
   const bleedingTime=check?nextTime(check.minute,gmTime,displayMinute):null;
   rows.push({...item('blood-shock-pending','Blood Shock','Povinný',
    bleeding.length?'čeká na zastavení všech krvácení':
-    outsideCombat?'řeší se ve Zdraví & Expozici':bloodOrigin===MEDICAL_ORIGIN.COMBAT?'vyřešit v Combat':'čeká na ověření zdroje',
+    outsideCombat?'řeší se ve Zdraví & Expozici':bloodOrigin===MEDICAL_ORIGIN.COMBAT?'kontrola původního stavu ve Zdraví & Expozici':'čeká na ověření zdroje',
    bleeding.length?(bleedingTime||'Další krok: zastavení krvácení'):dueDescriptor(agenda,'blood-shock',actorId,gmTime,displayMinute),
    'Shock se přehodí až po zastavení všech krvácení, pokud to výsledný stav vyžaduje.',false),
    calendarCheck:check});

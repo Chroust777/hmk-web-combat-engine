@@ -1,0 +1,176 @@
+# Soubory související s Combatem · v94.384
+
+Kontrola vychází z aplikace v94.383 a závislostí nově sestaveného v94.384. Samostatný soubor pro obrazovku Combat ani záložku Combat & Conditions v projektu není. Jejich původní vykreslení bylo uvnitř `app.js` a jeho sestavení `hmk-app.bundle.js`.
+
+## Kandidát k odstranění z repozitáře
+
+- `src/integration/armour-combat-gate.js` – modul se neúčastní produkčního sestavení a ostatní zdrojové soubory ani testovací nástroje v prověřené kopii jej neimportují. Název je uveden už jen ve starých historických kontrolních soupisech. Před odstraněním na GitHubu přiložte patch a ověřte, že zvolená větev odpovídá kontrolované kopii.
+
+## Soubory použité aplikací
+
+Společný vstup, grafika a styly:
+
+- `index.html`
+- `app.js`
+- `hmk-app.bundle.js`
+- `gm-mode.css`
+- `styles.css`
+- `book-templates.css`
+- `assets/ui/background-armory.png`
+
+
+Následující soubory pocházejí z kontroly původního vykreslení obou obrazovek ve v94.381 nebo souvisejí názvem či funkcí s původním bojovým kódem, jeho pravidly, Health nebo okolním rozhraním. Všechny položky tohoto seznamu jsou v grafu závislostí produkčního sestavení. Jejich odebrání by vyžadovalo změnu navazujících modulů a nové sestavení. Namátkou `persistent-combat-state.js` drží i zdravotní stav a jeho validaci, `combatant-load.js` slouží evidenci výbavy a zatížení a `hmk-chronicle-conditions-557.js` se používá pro stav v Chronicle Spread. `assets/ui/background-armory.png` je odkazovaná i ze společného stylu scény.
+
+- `src/integration/active-combat-write-boundary.js`
+- `src/integration/armour-article-catalog.js`
+- `src/integration/armour-coverage-readiness.js`
+- `src/integration/armour-custom-combat.js`
+- `src/integration/armour-layer-evaluation.js`
+- `src/integration/armour-layer-zone-map.js`
+- `src/integration/armour-library-consistency.js`
+- `src/integration/armour-loadout-audit.js`
+- `src/integration/armour-printed-suit-policy.js`
+- `src/integration/armour-suit-article-crosswalk.js`
+- `src/integration/armour-suit-layer-audit.js`
+- `src/integration/armour-suit-library-mode.js`
+- `src/integration/combat-state-projection.js`
+- `src/integration/combatant-load.js`
+- `src/integration/encounter-turn-sequence.js`
+- `src/integration/hmk-alchemy-acid-armour.js`
+- `src/integration/hmk-alchemy-arcane-targets.js`
+- `src/integration/hmk-alchemy-darkvision-healing.js`
+- `src/integration/hmk-alchemy-healing-recovery.js`
+- `src/integration/hmk-armour-display.js`
+- `src/integration/hmk-armour-feasibility.js`
+- `src/integration/hmk-bestiary-563.js`
+- `src/integration/hmk-bestiary-combat-565.js`
+- `src/integration/hmk-bestiary-departure-93760.js`
+- `src/integration/hmk-bestiary-intro-569.js`
+- `src/integration/hmk-bestiary-native-ui-565.js`
+- `src/integration/hmk-bestiary-runtime-564.js`
+- `src/integration/hmk-calendar-automatic-followups.js`
+- `src/integration/hmk-calendar-morale-93891.js`
+- `src/integration/hmk-calendar-multi-campaign.js`
+- `src/integration/hmk-campaign-calendar.js`
+- `src/integration/hmk-character-health-store.js`
+- `src/integration/hmk-chronicle-conditions-557.js`
+- `src/integration/hmk-chronicle-health-558.js`
+- `src/integration/hmk-combat-action-link.js`
+- `src/integration/hmk-combat-aftereffects.js`
+- `src/integration/hmk-concurrent-fear.js`
+- `src/integration/hmk-concurrent-procedures.js`
+- `src/integration/hmk-concurrent-shock-projection.js`
+- `src/integration/hmk-confirmed-noncombat-chains-93918.js`
+- `src/integration/hmk-dalmorvrin-repair.js`
+- `src/integration/hmk-episode-encounter-gm-93902.js`
+- `src/integration/hmk-episode-encounter-ui-93949.js`
+- `src/integration/hmk-equipment-serviceability.js`
+- `src/integration/hmk-extended-shock-aid-93965.js`
+- `src/integration/hmk-g04-guided-actions-ui.js`
+- `src/integration/hmk-gm-health-override.js`
+- `src/integration/hmk-gm-shock-state-93826.js`
+- `src/integration/hmk-guided-attack-journey.js`
+- `src/integration/hmk-guided-block-weapon-damage.js`
+- `src/integration/hmk-guided-blood-cohort.js`
+- `src/integration/hmk-guided-blood-stoppage.js`
+- `src/integration/hmk-guided-combat-mishap.js`
+- `src/integration/hmk-guided-declared-maneuver.js`
+- `src/integration/hmk-guided-doom-flame.js`
+- `src/integration/hmk-guided-free-actions.js`
+- `src/integration/hmk-guided-free-press-followup.js`
+- `src/integration/hmk-guided-full-hit.js`
+- `src/integration/hmk-guided-group-cohesion.js`
+- `src/integration/hmk-guided-intimidation.js`
+- `src/integration/hmk-guided-item-grope.js`
+- `src/integration/hmk-guided-live-attack-inputs.js`
+- `src/integration/hmk-guided-mandatory.js`
+- `src/integration/hmk-guided-melee-mishap-followup.js`
+- `src/integration/hmk-guided-melee-sequence.js`
+- `src/integration/hmk-guided-mishap-recovery.js`
+- `src/integration/hmk-guided-missile-preparation.js`
+- `src/integration/hmk-guided-morale-reaction.js`
+- `src/integration/hmk-guided-mounted-control.js`
+- `src/integration/hmk-guided-pyre.js`
+- `src/integration/hmk-guided-rally.js`
+- `src/integration/hmk-guided-readied-followup.js`
+- `src/integration/hmk-guided-spatial-actions.js`
+- `src/integration/hmk-guided-spatial-barriers.js`
+- `src/integration/hmk-guided-special-morale.js`
+- `src/integration/hmk-guided-trauma-course.js`
+- `src/integration/hmk-guided-turn-action.js`
+- `src/integration/hmk-guided-turn-choices.js`
+- `src/integration/hmk-healing-persistence.js`
+- `src/integration/hmk-herbal-bleeding-bridge.js`
+- `src/integration/hmk-herbal-emetic-shock.js`
+- `src/integration/hmk-herbal-healing-bridge.js`
+- `src/integration/hmk-herbal-stimulant.js`
+- `src/integration/hmk-ivashu-hailing.js`
+- `src/integration/hmk-library-armour-filters-93799.js`
+- `src/integration/hmk-library-ranged-filters-93805.js`
+- `src/integration/hmk-livestock-562.js`
+- `src/integration/hmk-making-armour.js`
+- `src/integration/hmk-mandatory-handoff.js`
+- `src/integration/hmk-medical-origin.js`
+- `src/integration/hmk-missile-combat.js`
+- `src/integration/hmk-morale-psyche-bridge.js`
+- `src/integration/hmk-mounted-fall-injury-join.js`
+- `src/integration/hmk-neutral-vortex-suppression-lifecycle.js`
+- `src/integration/hmk-neutral-ward-lifecycle.js`
+- `src/integration/hmk-noncombat-coma-cause-93753.js`
+- `src/integration/hmk-noncombat-roll-queue-93913.js`
+- `src/integration/hmk-parallel-cold-shock.js`
+- `src/integration/hmk-pelahn-live-initiative.js`
+- `src/integration/hmk-psyche-impulse-expression.js`
+- `src/integration/hmk-skill-test-engine.js`
+- `src/integration/hmk-skill-workbench-ui.js`
+- `src/integration/hmk-spell-aural-recovery.js`
+- `src/integration/hmk-spell-psyche-manifestation.js`
+- `src/integration/hmk-spell-psyche-recovery.js`
+- `src/integration/hmk-spell-psyche-trait-choice.js`
+- `src/integration/hmk-stable-auto-health-93861.js`
+- `src/integration/hmk-stable-hub-574.js`
+- `src/integration/hmk-starting-armour-layout.js`
+- `src/integration/hmk-travel-blood-stoppage-93714.js`
+- `src/integration/hmk-travel-encounter-context-93750.js`
+- `src/integration/hmk-trekking-animal-health.js`
+- `src/integration/hmk-trekking-encounter-gm.js`
+- `src/integration/injury-special-hmk.js`
+- `src/integration/live-combat-armour.js`
+- `src/integration/live-injury-impairment.js`
+- `src/integration/melee-attack-gate.js`
+- `src/integration/melee-auto-reach.js`
+- `src/integration/melee-eml.js`
+- `src/integration/melee-fatigue.js`
+- `src/integration/melee-outnumbered.js`
+- `src/integration/melee-position-modifiers.js`
+- `src/integration/melee-reach-consistency.js`
+- `src/integration/melee-reach.js`
+- `src/integration/melee-ta-awards.js`
+- `src/integration/melee-verified-modifiers.js`
+- `src/integration/persistent-combat-state.js`
+- `src/integration/printed-suit-combat.js`
+- `src/integration/special-strike-preview.js`
+- `src/integration/verified-combat-storage.js`
+- `src/integration/weapon-strike-impact.js`
+- `src/rules/armour-all-suits-fixed.js`
+- `src/rules/armour-articles-printed.js`
+- `src/rules/armour-layer-reference.js`
+- `src/rules/armour-layer-validator.js`
+- `src/rules/armour-options.js`
+- `src/rules/armour-suit-printed.js`
+- `src/rules/armour-suit-reference.js`
+- `src/rules/armour-suit-rigid-printed.js`
+- `src/rules/armour-suit-rigid-verified.js`
+- `src/rules/bleeding.js`
+- `src/rules/healing.js`
+- `src/rules/injury-effects.js`
+- `src/rules/injury.js`
+- `src/rules/melee.js`
+- `src/rules/mishaps.js`
+- `src/rules/missile-weapons-printed-p109-110.js`
+- `src/rules/missile.js`
+- `src/rules/morale.js`
+- `src/rules/shock.js`
+- `src/rules/tests.js`
+
+Historické dokumenty, testovací nástroje a kontrolní soupisy nejsou součástí výše uvedeného doporučení k odstranění. Seznam neodstraňuje existující soubory na GitHubu.
