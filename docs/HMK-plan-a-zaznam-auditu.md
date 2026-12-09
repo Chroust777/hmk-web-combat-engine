@@ -501,3 +501,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Živá regrese v Chromium s izolovanými kopiemi kampaně a jedním otevřeným intervalem. Pěší vedení Hatatitly a kára vedly u Pepy k výzvě na Animalcraft ML 39. Michalovo Animalcraft ML 0 bylo viditelné a neaktivní. Volby pro vůz byly ověřeny ve fázi nastavení. Po odpojení káry vedla Pepova jízda k výzvě na Riding ML 12. U testovací postavy s Riding ML 0 nebylo možné přidělit roli jezdce a po stisku Vyhodnotit zůstal způsob dopravy editovatelný.
 - Se druhým koněm bylo ověřeno, že Michal může být jeho jezdcem s Riding ML 12, zatímco jeho pěší vedení je neaktivní s Animalcraft ML 0. Po přidělení tohoto jezdce ukazuje hlavní Drover u káry obě ML. Při převozu pacienta bylo ověřeno přepnutí ML z Animalcraft na Riding a neaktivita pacienta v obou polohách.
 - Regrese tohoto patche pokrývá nastavení dopravy a navedení na první dopravní test. Plný průjezd vozem s dvojspřežím a dokončení testovacích intervalů jsou mimo rozsah zde zaznamenaných průchodů.
+
+## Viditelnost nezpůsobilých postav ve výběru dopravy · v94.387
+
+- V prohlížeči reprodukováno na v94.386. Postava z kampaně bez Animalcraft zmizela z nabídky vozky, když nebyla členem aktuální cestovní skupiny.
+- Výběr jezdce, hlavního Drovera, doprovodné role u dalšího zvířete a obsluhy koně s pacientem zahrnuje postavy z aktuální kampaně. Postavy mimo skupinu mají uveden tento důvod a zůstávají neaktivní. Volby s chybějící dovedností mají ML 0, jsou neaktivní a zobrazují se také pod příslušnou nabídkou.
+- Ověřeno v Chromium v izolovaných kopiích s jedním intervalem. Kára (včetně mobilní šířky 390 px), vůz, pěší vedení, jezdec, doprovodný kůň a převoz pacienta. U káry ověřena postava s ML 0 ve skupině i mimo skupinu a výběr klávesnicí, který neaktivní položku přeskočí. U koně s pacientem ověřeno přepnutí z Animalcraft na Riding. Test pokrývá zobrazení a výběr rolí před vyhodnocením.

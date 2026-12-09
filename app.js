@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.386';
+const APP_VERSION='94.387';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -39008,9 +39008,10 @@ function updateSharedTimeWindowControls(form){
  * This function only updates presentation; no journal or Stable mutation. */
 function episodeGroupRoleChoices93856(form,v){
  if(v.kind!=='travel')return;
- const roster=[...new Set(v.memberIds||[])].filter(id=>!!character(id));
- const roleHealth=new Map(roster.map(id=>[id,episodeTravelRoleEligibility93865(id)]));
- const able=id=>roleHealth.get(id)?.eligible===true;
+ const members=new Set(v.memberIds||[]);
+ const people=registryCharacters93813(data.characters);
+ const roster=calendarMemberIds(data.campaignClock,people).map(person=>person.id);
+ const roleHealth=new Map(roster.filter(id=>members.has(id)).map(id=>[id,episodeTravelRoleEligibility93865(id)]));
  const reservations=episodeAnimalReservations93848();
  const animalField=form.elements.namedItem('travelRideAnimalId');
  if(animalField){
@@ -39034,11 +39035,14 @@ function episodeGroupRoleChoices93856(form,v){
  }
  const candidate=(id,value,skills,reason='',prefix='')=>{
   const mastery=skills.map(skill=>[skill,episodeTransportSkillML(id,skill)]);
-  const healthReason=!able(id)?roleHealth.get(id)?.reason||'nezpůsobilý':reason;
-  const text=[prefix,character(id)?.name||id,...mastery.map(([skill,ml])=>skill+' ML '+ml),healthReason].filter(Boolean).join(' · ');
-  return {value,text,disabled:!!healthReason||mastery.some(([,ml])=>ml===0)};
+  const health=roleHealth.get(id);
+  const inactiveReason=!members.has(id)?'mimo tuto skupinu':
+   !health?.eligible?health?.reason||'nezpůsobilý':reason;
+  const missingSkill=mastery.some(([,ml])=>ml===0);
+  const text=[prefix,character(id)?.name||id,...mastery.map(([skill,ml])=>skill+' ML '+ml),inactiveReason].filter(Boolean).join(' · ');
+  return {value,text,disabled:!!inactiveReason||missingSkill,missingSkill};
  };
- const setChoices=(field,placeholder,enabled,choices)=>{
+ const setChoices=(field,placeholder,enabled,choices,showMissingSkill=enabled)=>{
   if(!field)return;
   const prior=field.value;
   const options=[{value:'',text:placeholder},...choices];
@@ -39057,6 +39061,18 @@ function episodeGroupRoleChoices93856(form,v){
   field.value=prior&&(episodeEvaluationRequested||choices.some(choice=>choice.value===prior&&!choice.disabled))?prior:'';
   field.disabled=!enabled||!choices.length||!!(episodeEvaluationRequested&&episodeEvaluatedIdentity);
   field.closest('label')?.classList.toggle('hc-episode-inactive',!enabled);
+  const unavailable=choices.filter(choice=>choice.missingSkill);
+  let note=field.nextElementSibling;
+  if(!note?.hasAttribute('data-episode-transport-missing-skill'))note=null;
+  if(showMissingSkill&&unavailable.length){
+   if(!note){
+    note=document.createElement('small');note.className='hc-hint';
+    note.dataset.episodeTransportMissingSkill='';
+    field.after(note);
+   }
+   const text='Neaktivní volby: '+unavailable.map(choice=>choice.text).join(' / ');
+   if(note.textContent!==text)note.textContent=text;
+  }else note?.remove();
   return field;
  };
  const patients=new Set(v.transportedMemberIds||[]);
@@ -39078,10 +39094,11 @@ function episodeGroupRoleChoices93856(form,v){
  const rosterAnimals=travellingLivestock(data,campaignKey(data.campaignClock));
  const mountId=healthyRide?resolveTravelMount93837(rosterAnimals,selectedCompanions,v.travelRideAnimalId||'').animal?.id:null;
  const mixedRide=healthyRide&&selectedCompanions.some(id=>id!==mountId);
+ const riderSkills=healthyRide&&!mixedRide&&members.has(v.guideId)?
+  episodeDroverRequirement93851({...v,travelRideRiderId:members.has(v.travelRideRiderId)?v.travelRideRiderId:''}).skills:['Riding'];
  const rider=setChoices(form.elements.namedItem('travelRideRiderId'),
   mountReady?'— Vyberte konkrétního jezdce —':'— Nejdříve zvolte vybavené dostupné zvíře —',mountReady,
-  roster.map(id=>candidate(id,id,healthyRide&&!mixedRide?
-   episodeDroverRequirement93851({...v,travelRideRiderId:id}).skills:['Riding'])));
+  roster.map(id=>candidate(id,id,riderSkills)),healthyRide);
  if(rider)v.travelRideRiderId=rider.value;
  // Each led animal has a real, named walker; no automatic assignment from
  // selecting a checkbox, no member from another concurrent travel group.
