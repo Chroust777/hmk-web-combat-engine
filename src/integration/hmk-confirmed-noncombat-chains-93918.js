@@ -4,7 +4,7 @@
  * Scope deliberately excludes Combat and every autonomous Skill Workbench queue.
  */
 import {writingPageSpread} from './hmk-scribing-work.js?v=94.006';
-import {successLevel} from '../rules/tests.js';
+import {effectiveMasteryLevel,successLevel} from '../rules/tests.js';
 import {projectAmputationEdge} from './hmk-healing-persistence.js?v=94.272';
 import {groupConfirmedDieControls93928} from './hmk-confirmed-dice-ui-93928.js?v=94.118';
 const SELECTOR='form[data-cookery-meal=nausea],form[data-medium-turn-kind=attack],form[data-hmk-medium-shade],form[data-hmk-medium-invocation],form[data-hmk-view-cast],form[data-hmk-view-round],form[data-hmk-ambient-energy],form[data-hmk-ivashu-attempt],form[data-hmk-ivashu-arrival],form[data-hmk-ivashu-control],form[data-hmk-energy-rite],form[data-hmk-energy-oracle],form[data-skill-critical-form],form[data-hmk-fishing-catch],form[data-herb-assess],form[data-herb-complete],form[data-weather-blood-start],'+
@@ -86,6 +86,23 @@ function needsGMComaHR(form){
  const eml=shockRerollFormEML(form);
  return ['immersion','alchemy'].includes(form.dataset.shockComaMode)&&form.dataset.shockComaReady==='yes'&&
   die(value(form,'roll'),100)&&Number.isFinite(eml)&&successLevel(Number(value(form,'roll')),eml)===0;
+}
+function traumaCourseMastery(form){
+ const historical=form.hasAttribute('data-historical-trauma');
+ const coma=value(form,'kind')==='coma';
+ const read=name=>value(form,name);
+ const hr=Number(form.dataset.hmkTraumaHr);
+ const hbText=historical?read('historicalTraumaHB'):form.dataset.hmkTraumaHb;
+ const fatigueText=historical?read('historicalTraumaFatigue'):form.dataset.hmkTraumaFatigue;
+ const arcaneText=read('arcaneBonus');
+ const physicianText=coma?'0':read('physicianStars');
+ const shelter=read('restfulShelter');
+ if(!hbText||!fatigueText||!arcaneText||!physicianText||coma&&!['yes','no'].includes(shelter))return null;
+ const hb=Number(hbText),fatigue=Number(fatigueText),arcane=Number(arcaneText),physician=Number(physicianText);
+ if(![hr,hb,fatigue,arcane,physician].every(Number.isSafeInteger)||
+    hr<1||hr>20||hb<1||fatigue<0||arcane<0||arcane>100||physician<0||physician>10)return null;
+ const ml=hb*hr;
+ return {hb,hr,ml,rawEML:ml-fatigue+arcane+(coma?(shelter==='yes'?0:-20):5*physician)};
 }
 function stepsFor(form,kind,previewRite){
  const result=[];
@@ -273,17 +290,10 @@ function stepsFor(form,kind,previewRite){
   if(form.elements.namedItem('roll')?.disabled)return result;
   add('roll',100,(value(form,'kind')==='coma'?'Coma':'Extended Shock')+' Course d100');
   if(value(form,'kind')==='coma'&&die(value(form,'roll'),100)){
-   const historical=form.hasAttribute('data-historical-trauma');
-   const hr=Number(form.dataset.hmkTraumaHr);
-   const hb=Number(historical?value(form,'historicalTraumaHB'):form.dataset.hmkTraumaHb);
-   const fatigueText=historical?value(form,'historicalTraumaFatigue'):form.dataset.hmkTraumaFatigue;
-   const fatigue=Number(fatigueText),arcaneText=value(form,'arcaneBonus'),arcane=Number(arcaneText);
-   if(historical&&(!fatigueText||!arcaneText||!value(form,'restfulShelter')))return result;
-   if(Number.isSafeInteger(hr)&&hr>=1&&hr<=20&&Number.isSafeInteger(hb)&&hb>=1&&
-    Number.isSafeInteger(fatigue)&&Number.isSafeInteger(arcane)&&arcane>=0&&arcane<=100){
-    const eml=hb*hr-fatigue+(value(form,'restfulShelter')==='yes'?0:-20)+arcane;
-    const sl=successLevel(Number(value(form,'roll')),eml);
-    const nextHR=hr+[-2,-1,1,2][sl];
+   const mastery=traumaCourseMastery(form);
+   if(mastery){
+    const sl=successLevel(Number(value(form,'roll')),mastery.rawEML);
+    const nextHR=mastery.hr+[-2,-1,1,2][sl];
     if(nextHR>0&&nextHR<6)add('periodD10',10,'Coma pokračuje · nový d10 do dalšího Course');
    }
   }
@@ -502,7 +512,19 @@ export function decorateConfirmedNoncombatChains93918(root,rollDie,previewRite){
   }
   function pending(){return stepsFor(form,kind,previewRite).find(step=>!accepted.has(step.key)||
    !die(accepted.get(step.key).value,step.faces));}
+  const traumaMastery=form.querySelector('[data-health-course-mastery]');
+  function paintTraumaMastery(){
+   if(!traumaMastery)return;
+   const mastery=traumaCourseMastery(form);
+   traumaMastery.textContent=mastery?
+    'Healing Base '+mastery.hb+' × HR '+mastery.hr+' · základ hodu '+mastery.ml+' · EML '+effectiveMasteryLevel(mastery.rawEML):
+    'EML se zobrazí po zadání doložených podmínek hodu.';
+  }
+  if(traumaMastery)form.addEventListener('input',event=>{
+   if(SELECTIONS.trauma.includes(event.target?.name))paintTraumaMastery();
+  });
   function repaint(){
+   paintTraumaMastery();
    if(kind==='ambientEnergy')refreshAmbientFields(form,previewRite?.ambientLevel(form));
    const steps=stepsFor(form,kind,previewRite),next=pending();
    const showHR=!!comaHR&&needsGMComaHR(form),waitHR=showHR&&!die(comaHR.value,20);
