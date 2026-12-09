@@ -244,7 +244,7 @@ import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
 import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288';
-import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.382';
+import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.390';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
 import {registerMoraleUnsafe,registerMoraleOrigin} from './src/integration/hmk-calendar-morale-93891.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.389';
+const APP_VERSION='94.390';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5373,7 +5373,8 @@ function campaignCalendarView(){
  }).join('');
  if(!calendarUI)calendarUI=calendarInitialUI(clock);
  const selectedCalendarPeople=calendarMemberIds(clock,data.characters);
- const board=campaignCalendarBoardHTML({clock,characters:selectedCalendarPeople,journal:data.journal,ui:calendarUI,escapeHTML:esc,additionalEvents:stableHealingCalendarEvents(clock),describeWound:calendarWoundLabel});
+ const board=campaignCalendarBoardHTML({clock,characters:selectedCalendarPeople,journal:data.journal,ui:calendarUI,escapeHTML:esc,
+  additionalEvents:[...stableHealingCalendarEvents(clock),...characterProjectCalendarEvents(clock,selectedCalendarPeople,agenda)],describeWound:calendarWoundLabel});
  const forageRows=data.journal.filter(j=>j.calendarTrekProof&&j.calendarCampaignId===campaignKey(clock)&&
   participants.some(c=>c.id===j.characterId)&&!data.journal.some(x=>x.calendarTrekWildernessProof?.sourceId===j.id)).flatMap(j=>{
   let req;try{req=requiredWildernessWatch({source:j,journal:data.journal,campaignId:campaignKey(clock),minute:j.campaignMinute})}catch{return []}
@@ -5507,78 +5508,6 @@ function campaignCalendarView(){
  const unknownFallNotice=fallUnknown.length?`<section class="panel hc-calendar-unresolved"><h3>Vyžaduje vyřešení · Falling Routine</h3>${fallUnknown.map(x=>`<div class="hc-unknown-rule-link"><strong>${esc(x.name)}</strong> · ${esc(x.description)}<p class="muted">GM doplní skutečnou výšku (0–5 ft bez Injury Sequence; nad 5 ft pokračuje Impact a Jumping/Acrobatics test). Původní Skill CF se neopakuje.</p><button type="button" class="hc-small" data-cal-unknown-fall="${esc(x.characterId)}" data-cal-unknown-source="${esc(x.sourceId)}">Otevřít správné hody a výšku ↗</button></div>`).join('')}</section>`:'';
  const preparedTrekHTML=agenda.prepared?.length?`<section class="panel hc-calendar" data-calendar-prepared-trek><details><summary>Připravené, dosud nespouštěné cestovní podklady · ${agenda.prepared.length} (neblokují čas)</summary><p class="hc-hint">Příprava Trekking Routine ještě není skutečná naplánovaná cesta. Tyto kontroly můžete otevřít a doložit, ale bez zahájení příslušné činnosti nebrání posunu kalendáře. Před zahájením cesty musí být povinné testy skutečně vyřešené.</p>${agenda.prepared.map(renderItem).join('')}</details></section>`:'';
  const suspendedHealingHTML=agenda.suspended?.length?`<section class="panel hc-calendar" data-suspended-healing><h3>Pozastavené zdravotní povinnosti · ${agenda.suspended.length}</h3><p class="hc-hint">Infekce pozastavuje Injury Healing Rolls všech ran (HMK 181); ošetření může čekat na vyřešení akutního krvácení či Shock a některé rány nelze léčit běžně (HMK 354). Žádný d100 ani datum se nedoplňuje bez skutečného dokladu.</p>${agenda.suspended.map(x=>`<p class="hc-hint"><strong>${esc(x.name)}</strong> · rána ${esc(x.woundId)} · ${esc(x.description)} · ${esc(x.reason||'')}</p>`).join('')}</section>`:'';
- const timedSkillPending590=(()=>{
-  const cid=campaignKey(clock),completedAnimal=new Set(projectJournal().filter(j=>j.calendarAnimalTraining590).map(j=>j.calendarAnimalTraining590.startId));
-  const completedFishing=new Set(projectJournal().flatMap(j=>[
-   j.calendarFishingSVStart590?.startId,j.calendarFishingCancel93910?.startId].filter(Boolean)));
-  const starts=projectJournal().filter(j=>j.calendarCampaignId===cid).flatMap(j=>{
-   if(j.calendarAnimalTrainingStart590&&!completedAnimal.has(j.id)){
-    const a=j.calendarAnimalTrainingStart590,owner=data.characters.find(c=>c.id===a.ownerId),animal=owner?.hmk?.livestock?.find(x=>x.id===a.animalId);
-    return [{id:j.id,name:'Animal Training · '+(animal?.name||'zvíře'),actor:owner?.name||'Postava',start:a.startMinute,due:trainingCalendarDue93914(projectJournal(),j,6).due??Math.max(clock.minute+1440,a.startMinute+180*1440),details:'6 měsíců, asi hodina denně; nové projekty vyžadují skutečný minutový deník (HMK 65)'}];
-   }
-   if(j.calendarFishingStart590&&!completedFishing.has(j.id)){
-    const f=j.calendarFishingStart590,actor=data.characters.find(c=>c.id===f.actorId);
-    const progress=f.format===FISH_START_V2?fishingProgress93910(projectJournal(),j.id):null;
-    return [{id:j.id,name:'Fishing · čtyřhodinová činnost',actor:actor?.name||'Postava',start:f.startMinute,
-     due:progress?(progress.completedAtMinute??clock.minute):f.dueMinute,
-     details:progress?`Odpracováno ${progress.workedMinutes}/240 minut, zbývá ${progress.remainingMinutes}. SV až po doložené práci (HMK 71).`:
-      'Historický Fishing Success Value po čtyřech hodinách (HMK 71)'}];
-   }
-   return [];
-  }).sort((a,b)=>a.due-b.due);
-  for(const j of projectJournal()){
-   const p=j.calendarSkillProjectStart591;
-   if(!p||j.calendarCampaignId!==cid||projectJournal().some(x=>x.calendarSkillProjectComplete591?.startId===j.id)||
-    CRAFT_TIMED_LIST_600.includes(p.kind)&&p.kind!=='brewing'&&!isWorkshopCraft(p.kind)&&projectJournal().some(x=>x.calendarSkillProjectSV591?.startId===j.id) ||
-    isWorkshopCraft(p.kind)&&projectJournal().some(x=>x.calendarSkillFletching996?.startId===j.id) ||
-    p.kind==='brewing'&&!projectIsOpen(j,projectJournal()))continue;
-   const actor=data.characters.find(c=>c.id===p.actorId),linked=projectJournal().some(x=>x.calendarSkillProjectSV591?.startId===j.id);
-   const writing=writingProjectState(projectJournal(),j);
-   if(writing?.phase==='retry'||writing?.phase==='finish'||writing?.phase==='will'){
-    const details=writing.phase==='retry'?'Další Language (Creativity SR) po uplynutí doby na nový pokus.':
-     writing.phase==='finish'?'Dokončení práce. Zbývající hvězdy mohou ještě upravit termín.':'Před dalším posunem vyhodnoť Will.';
-    starts.push({id:j.id,name:'Writing · '+p.projectName,actor:actor?.name||'Postava',start:p.startMinute,
-     due:writing.readyMinute??writing.dueMinute??writing.attempt.campaignMinute,details});
-    continue;
-   }
-   starts.push({id:j.id,name:(TIMED_SKILL_LABELS_600[p.kind]||p.kind)+' · '+p.projectName,actor:actor?.name||'Postava',start:p.startMinute,due:p.kind==='brewing'&&linked?p.craftReadyMinute:isWorkshopCraft(p.kind)?(projectJournal().find(x=>x.calendarSkillFletchingAllocation996?.startId===j.id)?.calendarSkillFletchingAllocation996.outcome.dueMinute??p.earliestMinute):p.earliestMinute,
-    details:(p.craftDayResolution==='day'?'Splatnost od začátku herního dne. ':'')+(p.kind==='brewing'?('Práce do '+displayCampaignMinute(p.earliestMinute)+', zrání do '+displayCampaignMinute(p.craftReadyMinute)+'. '+(linked?'SV kvality uložen, čeká na potvrzení zrání.':'Čeká na původní Brewing SV.')):'Nejčasnější možný SV; základní termín '+displayCampaignMinute(p.baseDueMinute)+'. '+(linked?'Původní SV uložen, čeká na případné uzavření.':'Vyžaduje původní Skill Test navázaný na tento projekt.'))});
-  }
-  for(const row of pendingAlchemyPreparations(livingPersonalCalendarSources(projectJournal(),cid,deceasedCalendarActors(data.characters)),cid)){
-   const prep=row.calendarAlchemyStart;
-   starts.push({id:row.id,name:'Alchemy · '+prep.elixirName,actor:character(prep.actorId)?.name||'Postava',
-    start:prep.minute,due:prep.dueMinute,details:'Preparation Roll v termínu. Pokračujte v deníku postavy.'});
-  }
-  for(const dose of alchemyElixirStates(data.journal,cid)){
-   if(dose.expires)continue;
-   const vial=alchemyVialState(data.journal,cid,dose.finishId,clock.minute);
-   const actor=character(vial?.ownerId)??character(dose.actorId);
-   if(!actor||!characterJournalReadiness(actor).ready)continue;
-   starts.push({id:dose.finishId,name:'Alchemy · Decay · '+dose.elixirName,actor:actor.name,
-    start:dose.completedMinute,due:dose.nextDueMinute,decay:true,
-    details:'AS '+dose.currentAS+' · d10 proti aktuální AS v termínu (HMK 268).'});
-  }
-  for(const member of calendarMemberIds(clock,data.characters)){
-   for(const row of pendingAlchemyExaminations(data.journal,cid,member.id)){
-    const check=row.calendarAlchemyExaminationStart;
-    starts.push({id:row.id,name:'Alchemy · Identify',actor:member.name,start:check.minute,due:check.dueMinute,
-     details:'Po hodině v dílně zadejte d100 u rozpracovaného Identify.'});
-   }
-  }
-  for(const row of data.journal){
-   if(row.calendarCampaignId!==cid||row.calendarTimbercraft?.stage!=='start')continue;
-   const current=timberWork(data.journal,cid,row.id),work=current?.pending;
-   if(work)starts.push({id:row.id,name:'Timbercraft · '+current.start.label,actor:character(row.characterId)?.name||'Postava',
-    start:work.minute,due:work.dueMinute,details:TIMBER_PHASES[work.phase]+' · samostatný výsledek každého pracovníka.'});
-  }
-  for(const entry of openDalmorvrinRepairs(cid)){
-   const plan=entry.calendarFieldCraft.result;
-   starts.push({id:entry.id,name:'Oprava Dalmôrvrin · '+plan.subject,actor:character(entry.characterId)?.name||'Postava',
-    start:entry.campaignMinute,due:plan.dueMinute,details:'V termínu proveďte Embalming SV.'});
-  }
-  starts.sort((a,b)=>a.due-b.due);
-  return starts.length?`<section class="panel hc-calendar hsk-calendar-timed-skills"><h3>Časované Skill Tests · ${starts.length}</h3><p class="hc-hint">Skutečně zahájené činnosti; zobrazované termíny jsou odvozené z neměnných zápisů. Hod lze provést až po splnění pravidlové doby.</p>${starts.map(a=>`<p class="hsk-calendar-timed-row"><strong>${esc(a.name)}</strong> · ${esc(a.actor)} · ${esc(displayCampaignMinute(a.start))} → <strong>${esc(displayCampaignMinute(a.due))}</strong> · ${a.due>clock.minute?'zbývá '+esc(chronicleRemainingTime(a.due-clock.minute)):'základní termín dosažen'}<small>${esc(a.details)}</small><button type="button" class="secondary hc-small" data-calendar-character-project="${esc(a.id)}">${a.decay?'Otevřít Decay':'Otevřít projekt postavy'}</button></p>`).join('')}</section>`:'';
- })();
  const independentCriticalDue=agenda.due.filter(x=>x.kind==='skill-critical'&&
   data.journal.some(j=>j.id===x.originId&&j.calendarIndependentSkillTest?.campaignId===campaignKey(clock)
    &&j.calendarIndependentSkillTest?.actorId===x.characterId));
@@ -5604,7 +5533,7 @@ function campaignCalendarView(){
    <button type="button" class="secondary hc-small" data-alchemy-healing-calendar="${esc(source.actor.id)}" data-healing-use-id="${esc(source.useId)}">
     ${source.nextMinute===clock.minute?'Otevřít splatné denní zotavení':'Zobrazit stav'} ↗</button></p>`).join('')}</section>`:'';
  const extendedAlchemyAgenda=extendedAlchemyHealthHTML(calendarMemberIds(clock,data.characters),clock);
- const overviewHTML=`${extendedAlchemyAgenda}${healingAgenda}${deferredHealthHTML}${moraleCalendarHTML}${independentCriticalHTML}${concurrentMedicalProceduresHTML()}${board}${timedSkillPending590}${forecastHTML}${unknownFallNotice}${preparedTrekHTML}<section class="panel hc-calendar"><h3>Posun času GM</h3><p class="hc-hint">Čas mění výhradně GM. Spotřeba potravy a vody se uzavře teprve s ověřeným uplynutím 24 hodin.</p><form id="campaign-advance-form"><div class="field-grid">${field('days','Uplynulé celé dny',0,'number')}${field('hours','Další hodiny',0,'number')}${field('minutes','Další minuty',0,'number')}${field('reason','Důvod posunu času (GM)','odpočinek')}</div><button type="submit">Posunout čas (bez hodů)</button></form></section>`;
+ const overviewHTML=`${extendedAlchemyAgenda}${healingAgenda}${deferredHealthHTML}${moraleCalendarHTML}${independentCriticalHTML}${concurrentMedicalProceduresHTML()}${board}${forecastHTML}${unknownFallNotice}${preparedTrekHTML}<section class="panel hc-calendar"><h3>Posun času GM</h3><p class="hc-hint">Čas mění výhradně GM. Spotřeba potravy a vody se uzavře teprve s ověřeným uplynutím 24 hodin.</p><form id="campaign-advance-form"><div class="field-grid">${field('days','Uplynulé celé dny',0,'number')}${field('hours','Další hodiny',0,'number')}${field('minutes','Další minuty',0,'number')}${field('reason','Důvod posunu času (GM)','odpočinek')}</div><button type="submit">Posunout čas (bez hodů)</button></form></section>`;
  const calendarPage=activeCalendarSection==='overview'?`${trekDailyWeatherFormHTML(clock)}${overviewHTML}`:
   activeCalendarSection==='travel'?`${timeEpisodePageHTML(clock,provisionParticipants)}${wildernessHTML}${activeHMKActivities(data.journal,clock).length?interruptionsHTML:''}`:
   activeCalendarSection==='provisions'?`${provisionScopeTabsHTML()}${provisionScope==='party'?`${partyProvisionWizardHTML(provisionParticipants,clock,{supplyHTML,nutritionHTML,activityNeedsHTML})}`:`${provisionGuideHTML(provisionParticipants)}${personalProvisionRulebookHTML(provisionParticipants.find(c=>c.id===provisionGuideActorId)||provisionParticipants[0],dailyPolicyMap,upcomingConditions,dayPlans,clock)}`}`:
@@ -8537,7 +8466,7 @@ function journalHistoryCategory(entry){
  return 'other';
 }
 /** Present actual structured results; keep internal event IDs in the document model only. */
-function journalTimedMedicalResultHTML(entry){
+function journalTimedMedicalResultHTML(entry,{historyDice=false}={}){
  const proof=(typeof entry?.calendarEpisodeTimedMedical?.type==='string'&&entry.calendarEpisodeTimedMedical?.key?entry.calendarEpisodeTimedMedical:null)||entry?.calendarMalnutritionMedical;
  if(!proof||proof.cancelled)return '';
  const report=proof.report;
@@ -8551,10 +8480,11 @@ function journalTimedMedicalResultHTML(entry){
    const effect=outcome.passed?'Shock SR úspěch':outcome.oldHR===null?
     'Shock SR neúspěch · přenos snížení HR do budoucí léčby (−'+outcome.carriedReduction+')':
     'Shock SR neúspěch · HR '+outcome.oldHR+' → '+outcome.newHR;
-   return '<span>'+esc(name+' · Shock d10 '+outcome.d10+' / TN '+outcome.tn+' · '+effect)+'</span>';
+   return '<span>'+esc(name+' · Shock '+(historyDice?'d10 ('+outcome.d10+')':'d10 '+outcome.d10)+' / TN '+outcome.tn+' · '+effect)+'</span>';
   };
   return '<div class="journal-medical-receipt-result" aria-label="Doložená pohybová Aggravation">'+
-   '<span>Agility: <strong>'+esc(report.level||'—')+'</strong> · d100 '+esc(proof.inputs?.roll??'—')+
+   '<span>Agility: <strong>'+esc(report.level||'—')+'</strong> · '+
+   (historyDice?'d100 ('+esc(proof.inputs?.roll??'—')+')':'d100 '+esc(proof.inputs?.roll??'—'))+
    ' / EML '+esc(proof.inputs?.eml??'—')+'</span>'+ (report.woundDescriptions||[]).map(renderWound).join(' · ')+ '</div>';
  }
  const labels=[['phase','Fáze'],['hr','HR'],['beforeHR','HR před'],['afterHR','HR po'],
@@ -8567,7 +8497,8 @@ function journalTimedMedicalResultHTML(entry){
   ['shockML','Shock ML'],['delta','Změna'],['dead','Úmrtí']];
  const parts=labels.filter(([key])=>Object.prototype.hasOwnProperty.call(report,key)&&
   report[key]!==null&&['string','number','boolean'].includes(typeof report[key]))
-  .map(([key,label])=>`<span>${esc(label)}: <strong>${esc(report[key]===true?'ano':report[key]===false?'ne':report[key])}</strong></span>`);
+  .map(([key,label])=>historyDice&&key==='courseD100'?`<span>d100 (${esc(report[key])})</span>`:
+   `<span>${esc(label)}: <strong>${esc(report[key]===true?'ano':report[key]===false?'ne':report[key])}</strong></span>`);
  return parts.length?`<div class="journal-medical-receipt-result" aria-label="Výsledek časované zdravotní procedury">${parts.join(' · ')}</div>`:'';
 }
 function journalCategorySections(entries,renderer,{limit=25,detailsClass='journal-history-category'}={}){
@@ -9422,6 +9353,7 @@ function soulbufferAbsorptionText(proof){
  return `AS ${proof.asBefore} → ${proof.asAfter} · Aural Shock ${proof.input.levels} → ${remaining} · pohlceno ${absorbed} · Weakness −${absorbed*5}`;
 }
 function characterHealthHistory950(c,logs){
+ const formatRolls=text=>text.replace(/\b(d(?:100|20|10|6|4|3))\s*[:=]?\s+(\d+)\b/gi,'$1 ($2)');
  const relevant=entry=>soulbufferAbsorptionText(entry.calendarAlchemyRemainingAction)||entry.calendarAlchemyHealingRecovery||entry.calendarAlchemyHealingInteraction||entry.calendarEpisodeTimedMedical||entry.calendarMalnutritionMedical||entry.calendarGMHealthOverride||
   BALM_RECOVERY_PROOF_TYPES.has(entry.skillTestProof?.type)||
   /^(?:skill-weather-|skill-cold-water-|weather-|parallel-cold-|skill-physical-consequence|skill-swimming-aftermath|skill-aggravation-aftermath|mundane-fire-|mundane-smoke-|poison-|disease-)/.test(entry.skillTestProof?.type||'')||
@@ -9452,7 +9384,7 @@ function characterHealthHistory950(c,logs){
   const timed=entry.calendarEpisodeTimedMedical??entry.calendarMalnutritionMedical;
   const details=recorded||proof?.report||timed?.report;
   const result=resultText(details);
-  return {id:entry.id,title:entry.title,time:personalNoteGameMoment(entry),html:journalTimedMedicalResultHTML(entry),
+  return {id:entry.id,title:entry.title,time:personalNoteGameMoment(entry),html:journalTimedMedicalResultHTML(entry,{historyDice:true}),
    eml:mastery(details)??mastery(timed?.inputs)??mastery(proof)??mastery(entry.combatProof),
    text:[soulbufferAbsorptionText(entry.calendarAlchemyRemainingAction)||entry.body,result].filter(Boolean).join(' · '),
    minute:entry.campaignMinute??-1};
@@ -9469,8 +9401,8 @@ function characterHealthHistory950(c,logs){
  const table=(items,restore=false)=>`<div class="catalog-scroll"><table class="catalog-spec">
   <thead><tr><th>Datum a čas</th><th>Test</th><th>EML / TN</th><th>Výsledek</th><th data-hmk-gm-only>Akce</th></tr></thead>
   <tbody>${items.map(row=>`<tr><td><time>${esc(row.time)}</time></td><td>${esc(row.title)}</td><td>${esc(row.eml??'—')}</td>
-   <td>${row.html||esc(row.text||'—')}</td><td data-hmk-gm-only>
-   ${row.id.length<=300?`<button type="button" class="secondary hc-small" data-${restore?'restore':'hide'}-log="${esc(row.id)}">${restore?'Obnovit':'Smazat'}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+   <td>${row.html||esc(formatRolls(row.text||'—'))}</td><td data-hmk-gm-only>
+   ${row.id.length<=300?`<button type="button" class="secondary hc-small hmk-health-history-action" data-${restore?'restore':'hide'}-log="${esc(row.id)}">${restore?'Obnovit':'Smazat'}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
  const latest=10;
  return `<section class="panel panel--chapter" data-personal-health-history><details class="hc-personal-archive">
  <summary>Historie zdravotních hodů, léčení a následků</summary>
@@ -9611,6 +9543,72 @@ function characterProjectDisciplines(actor){
 }
 function projectJournal(){
  return operationalProjectJournal(data.journal);
+}
+function characterProjectCalendarEvents(clock,participants,agenda){
+ const cid=campaignKey(clock),journal=projectJournal();
+ const people=new Map(participants.map(actor=>[actor.id,actor]));
+ const personalSources=livingPersonalCalendarSources(journal,cid,deceasedCalendarActors(participants));
+ const scheduled=new Set(agenda.all.filter(term=>term.kind!=='skill-critical').map(term=>term.sourceId));
+ const events=[];
+ const add=(row,title,dueMinute,actorId=row.characterId)=>{
+  const actor=people.get(actorId);
+  if(!actor||readCharacterHealth(actor).shock==='KIA'||!Number.isSafeInteger(dueMinute)||
+   dueMinute<0||dueMinute>1000000000||scheduled.has(row.id))return;
+  events.push({id:'project-deadline:'+row.id,sourceId:row.id,characterId:actor.id,name:actor.name,
+   title,dueMinute,origin:'project',status:dueMinute<=clock.minute?'due':'future'});
+  scheduled.add(row.id);
+ };
+ for(const row of pendingAlchemyPreparations(personalSources,cid)){
+  const prep=row.calendarAlchemyStart;
+  add(row,'Alchemy · příprava · '+prep.elixirName,prep.dueMinute,prep.actorId);
+ }
+ for(const actor of participants){
+  for(const row of pendingAlchemyExaminations(journal,cid,actor.id))
+   add(row,'Alchemy · Identify',row.calendarAlchemyExaminationStart.dueMinute);
+ }
+ for(const dose of alchemyElixirStates(journal,cid)){
+  if(dose.expires)continue;
+  const vial=alchemyVialState(journal,cid,dose.finishId,clock.minute);
+  const owner=people.has(vial?.ownerId)?vial.ownerId:dose.actorId;
+  add({id:dose.finishId},'Alchemy · Decay · '+dose.elixirName,dose.nextDueMinute,owner);
+ }
+ for(const row of journal){
+  if(row.calendarCampaignId!==cid||!people.has(row.characterId)||scheduled.has(row.id))continue;
+  if(row.calendarTimbercraft?.stage==='start'){
+   const work=timberWork(journal,cid,row.id);
+   if(work?.pending)add(row,'Timbercraft · '+work.start.label+' · '+TIMBER_PHASES[work.pending.phase],work.pending.dueMinute);
+   continue;
+  }
+  if(!projectIsOpen(row,journal))continue;
+  const project=row.calendarSkillProjectStart591;
+  if(project){
+   const linked=journal.find(entry=>entry.calendarSkillProjectSV591?.startId===row.id);
+   const writing=writingProjectState(journal,row);
+   if(writing?.phase==='finish'&&scheduled.has(writing.attempt.id))continue;
+   const due=writing?.readyMinute??writing?.dueMinute??linked?.campaignMinute??project.earliestMinute;
+   add(row,(TIMED_SKILL_LABELS_600[project.kind]||project.kind)+' · '+project.projectName,due);
+   continue;
+  }
+  const fishing=row.calendarFishingStart590,trapping=row.calendarTrappingStart93908;
+  if(fishing||trapping){
+   const progress=fishing?.format===FISH_START_V2?fishingProgress93910(journal,row.id):
+    trapping?.format==='hmk-trapping-start-93909-v2'?trappingProgress93909(journal,row.id):null;
+   const due=progress?progress.completedAtMinute:(fishing||trapping).dueMinute;
+   add(row,fishing?'Fishing · vyhodnotit úlovek':'Trapping · vyhodnotit pasti',due);
+   continue;
+  }
+  const training=row.calendarAnimalTrainingStart590;
+  if(training){
+   const status=trainingCalendarDue93914(journal,row,6);
+   const animal=people.get(training.ownerId)?.hmk?.livestock?.find(item=>item.id===training.animalId);
+   if(!status.paused)add(row,'Animal Training · '+(animal?.name||'výcvik'),status.due,training.ownerId);
+  }
+ }
+ for(const row of openDalmorvrinRepairs(cid)){
+  const plan=row.calendarFieldCraft.result;
+  add(row,'Oprava Dalmôrvrin · '+plan.subject,plan.dueMinute);
+ }
+ return events;
 }
 function projectIsOpen(row,journal,{historicalCancellation=false}={}){
  if(projectEnded(row,journal))return false;
@@ -11515,7 +11513,7 @@ document.addEventListener('click',event=>{
    view='sheet';selected=actor.id;activeSheetSection='projects';render();focusCharacterCraftRecord(row.id);return;
   }
   if(row.calendarAlchemyStart||row.calendarAlchemyExaminationStart){openCharacterCraft(actor,'special-alchemy',row.id);return;}
-  const kind=row.calendarSkillProjectStart591?.kind||(row.calendarFishingStart590?'fishing':row.calendarAnimalTrainingStart590?'animal':null);
+  const kind=projectKind(row);
   const section=characterProjectDisciplines(actor).find(item=>item.projects?.some(p=>p.kind===kind));
   if(!section)return;
   characterProjectReturn=null;selected=actor.id;characterProjectSelections.set(selected,section.id);

@@ -521,3 +521,11 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Záznamy ve Zdraví & Expozici používají stejný styl tabulky jako Historie Skill Checků a stejné sloupce Datum a čas, Test, EML / TN, Výsledek a Akce. Tabulku používá také příloha se staršími záznamy a přehled záznamů, které GM může obnovit.
 - EML nebo TN se zobrazuje z uloženého pravidlového dokladu, pokud je k dispozici. Podrobnosti výsledku a akce Smazat a Obnovit používají stávající evidenci.
 - V Chromium ověřeny uložené Psyche Recovery a Extended Shock s doloženým EML, rozložení při šířce 390 i 1500 px, smazání z historie a obnovení bez změny uloženého zdravotního stavu.
+
+## Termíny oborů v Kalendáři a zápis zdravotních hodů · v94.390
+
+- K vyřízení zobrazuje splatné kroky a samostatný přehled termínů oborů a projektů v příštích sedmi dnech. Stejný termín je na měsíční a minutové ose a odkazuje na původní projekt nebo test. Pokud je přiděleno datum TR, termín projektu se zobrazuje v datu TR s příslušnou hodinou a minutou.
+- Kalendář doplněn o přípravu alchymie, Identify, Decay, další časované dílenské projekty, časované kroky Timbercraftu a opravy Dalmôrvrin a doložené termíny výcviku, Fishing a Trapping. Přehled přebírá také již evidované termíny Herblore, Writing, Reading, opisu, Brewing, dílny, Engineering, Faeriecraft, Construction a Shipwright. Vychází z aktivních dokladů příslušné kampaně. U práce počítané podle skutečně odpracovaných úseků, jejíž konec zatím není doložený, se kalendářní datum nevymýšlí.
+- Termíny se přepočítávají z existujících dokladů o zahájení, dalším kroku, dokončení nebo zrušení. Po zrušení činnosti její otevřený termín zmizí i po obnovení stránky. Dosavadní pravidla posunu času a zápisy o zrušení se používají dál.
+- Živě ověřena příprava elixíru splatná 25. Núzyæl TR 720 při aktuálním 22. Núzyæl. V Chromium ověřena evidence v sedmidenním přehledu, přesná minuta, odkaz na správný záznam a odebrání po zrušení i obnovení stránky. Stejné odebrání ověřeno pro Cookery a Glassworking jako příklady nového zdroje termínů a již existujícího zdroje.
+- Historie zdravotních hodů používá tvar d100 (25), včetně dříve uložených textových dokladů. Kompaktní Smazat a Obnovit se nezalamují. V prohlížeči ověřen vzhled na mobilní šířce, formát výsledku a smazání i obnovení záznamu Psyche Recovery.

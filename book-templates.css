@@ -8496,3 +8496,12 @@ form[data-skill-weather-skin] [hidden]{display:none!important}
   margin-top: .4rem;
   border-radius: 0;
 }
+
+
+#app .journal-book [data-personal-health-history] .hmk-health-history-action {
+  min-height: 24px;
+  padding: 3px 6px;
+  font-size: .75rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}

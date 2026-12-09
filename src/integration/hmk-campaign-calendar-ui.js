@@ -47,6 +47,7 @@ function shortEventName(p){
  return p.title||p.description||'Událost světa';
 }
 function issueAction(p,esc){
+ if(p.origin==='project')return `<button type="button" class="hc-small hc-event-link" data-calendar-character-project="${esc(p.sourceId)}">Otevřít projekt ↗</button>`;
  const id=esc(p.id),control=calendarEventControlKind(p);
  const marks=p.cancellable===false?'':p.origin==='gm'&&!p.resolution?
   `<button type="button" class="hc-small hc-event-mark" title="Potvrdit událost GM" aria-label="Potvrdit událost GM" data-cal-resolve="${id}">✓</button><button type="button" class="hc-small hc-event-mark" title="Zrušit událost GM" aria-label="Zrušit událost GM" data-cal-cancel="${id}">×</button>`:
@@ -58,7 +59,9 @@ function issueAction(p,esc){
 }
 
 function renderAgendaEntry(p,esc,clock,events=[],journal=[]){
- const who=p.name||p.place||'Svět',due=esc(displayCampaignMinute(p.dueMinute));
+ const who=p.name||p.place||'Svět';
+ const date=isProjectDeadline(p)?campaignTRDate(clock,p.dueMinute):null;
+ const due=esc(date?dayLabel(clock,dayNumber(p.dueMinute))+' · '+shortTime(p.dueMinute):displayCampaignMinute(p.dueMinute));
  const note=p.origin==='gm'?(p.note||p.resolution?.note||''):'',label=shortEventName(p);
  const details=[note].filter(Boolean).join(' · ');
  const overlaps=calendarEventOverlaps(events,p);
@@ -137,6 +140,10 @@ export function calendarBoardEvents({clock,characters=[],journal=[],additionalEv
  visible.sort((a,b)=>a.dueMinute-b.dueMinute||a.id.localeCompare(b.id));
  return visible;
 }
+const PROJECT_DEADLINE_KINDS=new Set(['herbal-potion','writing-quality','writing-retry','writing-completion',
+ 'script-copy','script-reading','brew-mature','fletching-project','printed-craft-project','engineering-project',
+ 'faeriecraft-project','construction-project','shipwright-project']);
+const isProjectDeadline=event=>event.origin==='project'||event.origin==='hml'&&PROJECT_DEADLINE_KINDS.has(event.kind);
 export function campaignCalendarBoardHTML({clock,characters=[],journal=[],ui,escapeHTML,additionalEvents=[],describeWound}={}){
  const esc=escapeHTML,agenda=campaignCalendarAgenda(clock,characters,journal);
  const all=calendarBoardEvents({clock,characters,journal,additionalEvents}).map(event=>{
@@ -155,15 +162,17 @@ export function campaignCalendarBoardHTML({clock,characters=[],journal=[],ui,esc
  // seven rolling days. Historical completed events remain on their dates.
  const inWeek=p=>(p.dueMinute>=clock.minute&&p.dueMinute<=weekEnd)||
    (['gm','activity'].includes(p.origin)&&!p.resolution&&p.endMinute>clock.minute&&p.minute<=weekEnd);
- const actionable=all.filter(p=>(p.origin==='hml'||(p.origin==='gm'&&p.requiresAction))&&p.dueMinute<=clock.minute&&p.status==='due');
+ const actionable=all.filter(p=>(p.origin==='hml'||p.origin==='project'||(p.origin==='gm'&&p.requiresAction))&&p.dueMinute<=clock.minute&&p.status==='due');
  const upcoming=all.filter(p=>inWeek(p)&&!actionable.includes(p)&&p.origin!=='history'&&p.origin!=='passive'&&
   !['resolved','cancelled'].includes(p.status));
+ const upcomingProjects=upcoming.filter(isProjectDeadline);
+ const otherUpcoming=upcoming.filter(event=>!isProjectDeadline(event));
  const weeklyUnknown=agenda.unknown;
  const compactWeek=(rows,label)=>`<div class="hc-week-list">${rows.map(p=>renderAgendaEntry(p,esc,clock,all,journal)).join('')||`<p>Žádné ${label}.</p>`}</div>`;
  const activeRest=all.filter(p=>p.origin==='activity'&&p.status==='active'&&p.endMinute>clock.minute);
  const restOverview=activeRest.length?`<section class="hc-calendar hc-active-actors"><h3>Právě probíhající činnosti · ${activeRest.length}</h3><p class="hc-hint">✓ znamená pouze kontrolu záznamu GM. × skutečně přeruší probíhající činnost podle jejího původního pravidlového mechanismu; nedokončené účinky se nepřiznají.</p><div class="hc-event-list">${activeRest.map(p=>renderAgendaEntry(p,esc,clock,all,journal)).join('')}</div></section>`:'';
  const badges=`<section class="hc-calendar hc-weekly"><h3>Přehled na 7 dní</h3><p class="hc-hint">${esc(displayCampaignMinute(clock.minute))} – ${esc(displayCampaignMinute(weekEnd))} · jen rozhodnutí GM, události světa a otevřené povinnosti</p>
- <div class="hc-week-tabs"><details><summary>K vyřízení · ${actionable.length}</summary>${compactWeek(actionable,'splatné povinnosti')}</details><details><summary>Plánované události a činnosti · ${upcoming.length}</summary>${compactWeek(upcoming,'další termíny')}</details>${weeklyUnknown.length?`<details><summary>Vyžaduje upřesnění · ${weeklyUnknown.length}</summary>${weeklyUnknown.map(x=>`<p class="hc-warning">${esc(x.name)} · ${esc(x.description)} — ${esc(x.reason)}</p>`).join('')}</details>`:''}</div></section>`;
+ <div class="hc-week-tabs"><details><summary>K vyřízení · ${actionable.length+upcomingProjects.length}</summary>${compactWeek(actionable,'splatné povinnosti')}${upcomingProjects.length?`<h4>Termíny projektů v příštích 7 dnech</h4>${compactWeek(upcomingProjects,'termíny')}`:''}</details><details><summary>Plánované události a činnosti · ${otherUpcoming.length}</summary>${compactWeek(otherUpcoming,'další termíny')}</details>${weeklyUnknown.length?`<details><summary>Vyžaduje upřesnění · ${weeklyUnknown.length}</summary>${weeklyUnknown.map(x=>`<p class="hc-warning">${esc(x.name)} · ${esc(x.description)} — ${esc(x.reason)}</p>`).join('')}</details>`:''}</div></section>`;
  const quickAdvance=`<form id="campaign-quick-advance-form" class="hc-inline"><label>Posun o<select name="deltaMinutes">${opts([[1,'1 minutu'],[5,'5 minut'],[10,'10 minut'],[30,'30 minut'],[60,'1 hodinu'],[240,'4 hodiny'],[1440,'1 den'],[7200,'5 dní']],1)}</select></label><label>Důvod<input name="reason" maxlength="400" required value="Plynutí času ve hře"></label><button type="submit">Nastavit čas ›</button></form>`;
  let visualization='';
  if(ui.mode==='month'){
