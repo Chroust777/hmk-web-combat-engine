@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.385';
+const APP_VERSION='94.386';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -3240,9 +3240,45 @@ function episodeOpenActorRequest(actorId){
 /** v93.867: a requested Drover must possess the exact HMK skill.
  * A missing Animalcraft never silently switches to Acrobatics nor
  * creates an unrelated skill-critical Balance/Gymnastics chain. */
+function episodeTransportSkillML(actorId,skill){
+ return availableMasteries(character(actorId)).find(m=>m.name===skill)?.ml??0;
+}
 function episodeLearnedSkill93867(actorId,skill){
- const c=character(actorId);
- return !!c&&availableMasteries(c).some(m=>m.name===skill&&Number(m.ml)>0);
+ return episodeTransportSkillML(actorId,skill)>0;
+}
+function episodePatientHandlerSkill(position){
+ return position==='mounted'?'Riding':'Animalcraft';
+}
+function episodeTransportSkillIssue(v){
+ const requirement=episodeDroverRequirement93851(v);
+ if(!requirement.present)return null;
+ const check=(field,id,skills,role)=>{
+  const missing=skills.filter(skill=>!episodeLearnedSkill93867(id,skill));
+  if(!id)return {field,message:'Vyberte způsobilou postavu pro roli '+role+' ('+skills.join(' a ')+' ML > 0).'};
+  if(missing.length)return {field,message:role+' · '+(character(id)?.name||'postava')+
+   ' · '+missing.map(skill=>skill+' ML 0').join(', ')+'. Vyberte jinou postavu nebo změňte způsob dopravy.'};
+  return null;
+ };
+ const patient=(v.transportedMemberIds||[]).length>0;
+ if(v.conveyance==='mount'){
+  const issue=patient?
+   check('transportMountHandlerId',v.transportMountHandlerId,requirement.skills,'Vodič nebo jezdec u převozu pacienta'):
+   check('travelRideRiderId',v.travelRideRiderId,['Riding'],'Jezdec');
+  if(issue)return issue;
+ }
+ const accompany=['mount','cart','wagon'].includes(v.conveyance)&&!(v.conveyance==='mount'&&patient);
+ if(accompany)for(const id of v.stableAnimalIds||[]){
+  if(v.conveyance==='mount'?id===v.travelRideAnimalId:(v.transportTeamIds||[]).includes(id))continue;
+  const field='packHandler_'+id;
+  const {personId,position}=travelCompanionAssignment93956(v[field]||'');
+  if(!personId)continue; // Existing occupancy validation identifies the unassigned animal.
+  const issue=check(field,personId,[position==='mounted'?'Riding':'Animalcraft'],
+   position==='mounted'?'Jezdec doprovodného zvířete':'Pěší vodič doprovodného zvířete');
+  if(issue)return issue;
+ }
+ if(v.conveyance==='mount'&&patient)return null;
+ const field=v.conveyance==='mount'&&(v.stableAnimalIds||[]).length<=1?'travelRideRiderId':'droverActorId';
+ return check(field,requirement.actorId,requirement.skills,'Hlavní Drover');
 }
 function episodeSkillAuthorized(actorId,skill){
  const r=episodePendingSkillRequest;
@@ -3408,7 +3444,9 @@ function episodeLoadPatients93821(form){
   const mountField=form.elements.namedItem('transportMountAnimalId');
   if(mountField&&!mountField.value&&horses.length===1)mountField.value=horses[0].id;
   const guideField=form.elements.namedItem('transportMountHandlerId');
-  const firstHandler=v.memberIds.find(id=>!patients.some(p=>p.id===id)&&episodeTravelRoleEligibility93865(id).eligible);
+  const handlerSkill=episodePatientHandlerSkill(form.elements.namedItem('transportMountHandlerPosition')?.value);
+  const firstHandler=v.memberIds.find(id=>!patients.some(p=>p.id===id)&&
+   episodeTravelRoleEligibility93865(id).eligible&&episodeLearnedSkill93867(id,handlerSkill));
   if(guideField&&!guideField.value&&firstHandler)guideField.value=firstHandler;
   if(mountField?.value){const cb=form.querySelector('[name="stableAnimalIds"][value="'+CSS.escape(mountField.value)+'"]');if(cb)cb.checked=true;}
  }
@@ -3501,6 +3539,8 @@ function episodeSetupIssue(form){
    if(!(v.stableAnimalIds||[]).includes(v.travelRideAnimalId))return {field:'stableAnimalIds',message:'Jízda na zvířeti: zvolené jízdní zvíře musí být zaškrtnuto v seznamu Stáje. Před zahájením testů zůstává seznam aktivní.'};
    if(!v.travelRideRiderId||!(v.memberIds||[]).includes(v.travelRideRiderId))return {field:'travelRideRiderId',message:'Jízda na zvířeti: vyberte konkrétního jezdce z této skupiny.'};
   }
+  const roleIssue=episodeTransportSkillIssue(v);
+  if(roleIssue)return roleIssue;
   try{
    const clock=data.campaignClock,cid=campaignKey(clock);
    const occupancy=episodeOccupancy93956(v,clock);
@@ -36632,24 +36672,23 @@ function episodeDroverRequirement93851(v){
  const mountedPatients=(v.transportedMemberIds||[]).length>0;
  const accompanying=stable.filter(id=>wheeled?!(v.transportTeamIds||[]).includes(id):id!==v.travelRideAnimalId).map(id=>travelCompanionAssignment93956(v['packHandler_'+id]||''));
  const additionalRiderIds=new Set(accompanying.filter(a=>a.position==='mounted').map(a=>a.personId));
+ if(v.conveyance==='mount'&&mountedPatients){
+  const skill=episodePatientHandlerSkill(v.transportMountHandlerPosition);
+  return {present,actorId:v.transportMountHandlerId||'',skill,skills:[skill],mixed:false,animals};
+ }
  const mixed=wheeled?additionalRiderIds.size>0:
   v.conveyance==='mount'&&!mountedPatients&&((v.memberIds||[]).some(id=>id!==(v.travelRideRiderId||v.guideId)&&!additionalRiderIds.has(id))||
    accompanying.some(a=>a.position==='leading'&&a.personId));
  const actorId=v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length?
   (stable.length>1?(v.droverActorId||v.travelRideRiderId||v.guideId):
    episodeTravelAnimalRoles({conveyance:v.conveyance,memberIds:v.memberIds,guideId:v.guideId,
-    riderId:v.travelRideRiderId||'',droverId:v.droverActorId||''}).droverId):
+    riderId:v.travelRideRiderId||''}).droverId):
   (v.memberIds||[]).includes(v.droverActorId)?v.droverActorId:v.guideId;
  let skill=null;
- if(present){
-  if(mixed){
-   const masteries=availableMasteries(character(actorId));
-   const riding=masteries.find(m=>m.name==='Riding'),craft=masteries.find(m=>m.name==='Animalcraft');
-   // No invented ML: if one skill is unavailable, it is still the lower one.
-   skill=(Number(riding?.ml||0)<=Number(craft?.ml||0))?'Riding':'Animalcraft';
-  }else skill=v.conveyance==='mount'?'Riding':'Animalcraft';
- }
- return {present,actorId,skill,mixed,animals};
+ if(present)skill=mixed?
+  (episodeTransportSkillML(actorId,'Riding')<=episodeTransportSkillML(actorId,'Animalcraft')?'Riding':'Animalcraft'):
+  v.conveyance==='mount'?'Riding':'Animalcraft';
+ return {present,actorId,skill,skills:mixed?['Riding','Animalcraft']:skill?[skill]:[],mixed,animals};
 }
 /** Authoritative animal cargo for the active campaign. No name-based matching with Combat State. */
 function episodeStableAnimals(stableIds,clock){
@@ -38061,7 +38100,7 @@ function renderEpisodeEndError(form,error){
  else delete form.dataset.episodeEndExpectedRolls;
  const noDroverSkill=issue.field==='droverProofId'&&issue.skill&&issue.actorId&&
   !episodeLearnedSkill93867(issue.actorId,issue.skill);
- const droverUnavailableText=noDroverSkill?'Drover '+(character(issue.actorId)?.name||'')+' nemá osvojenou dovednost '+issue.skill+' (ML 0). Tato cesta pěšky se zvířetem vyžaduje Animalcraft; Riding ani Acrobatics není náhradou. Doklad nelze vytvořit a opakované samostatné hody nikdy tento požadavek nesplní. Zachovejte historii, zrušte pouze nedokončený návrh intervalu a založte skutečně možnou kombinaci Droveře a dopravy.':'';
+ const droverUnavailableText=noDroverSkill?'Drover '+(character(issue.actorId)?.name||'')+' nemá osvojenou dovednost '+issue.skill+' (ML 0). Zvolený způsob dopravy vyžaduje tuto dovednost. Samostatný náhradní hod tento požadavek nesplní. Zachovejte historii, zrušte pouze nedokončený návrh intervalu a založte skutečně možnou kombinaci Droveře a dopravy.':'';
  // Invalid pre-existing proof from the screenshot must not occupy the only
  // current Skill-Test slot. Discard ONLY the unlinked form selection, never
  // the archived original d100/journal record or a pinned valid proof.
@@ -38972,7 +39011,6 @@ function episodeGroupRoleChoices93856(form,v){
  const roster=[...new Set(v.memberIds||[])].filter(id=>!!character(id));
  const roleHealth=new Map(roster.map(id=>[id,episodeTravelRoleEligibility93865(id)]));
  const able=id=>roleHealth.get(id)?.eligible===true;
- const ableRoster=roster.filter(able);
  const reservations=episodeAnimalReservations93848();
  const animalField=form.elements.namedItem('travelRideAnimalId');
  if(animalField){
@@ -38994,55 +39032,56 @@ function episodeGroupRoleChoices93856(form,v){
    mountReady=!!riderMount.animal&&!gear.checks.some(c=>c.status==='missing');
   }catch{mountReady=false;}
  }
- const setChoices=(name,placeholder,enabled,allowed=able)=>{
-  const field=form.elements.namedItem(name);if(!field)return;
+ const candidate=(id,value,skills,reason='',prefix='')=>{
+  const mastery=skills.map(skill=>[skill,episodeTransportSkillML(id,skill)]);
+  const healthReason=!able(id)?roleHealth.get(id)?.reason||'nezpůsobilý':reason;
+  const text=[prefix,character(id)?.name||id,...mastery.map(([skill,ml])=>skill+' ML '+ml),healthReason].filter(Boolean).join(' · ');
+  return {value,text,disabled:!!healthReason||mastery.some(([,ml])=>ml===0)};
+ };
+ const setChoices=(field,placeholder,enabled,choices)=>{
+  if(!field)return;
   const prior=field.value;
-  const options=[['',placeholder],...roster.map(id=>[id,(character(id).name||id)+(name==='travelRideRiderId'?' · Riding ML '+(availableMasteries(character(id)).find(x=>x.name==='Riding'&&x.ml>0)?.ml??'neosvojeno'):'')])];
-  const signature=JSON.stringify([options,enabled,roster.map(id=>[id,allowed(id),roleHealth.get(id)?.reason]),episodeEvaluationRequested&&prior&&!roster.includes(prior)?prior:null]);
+  const options=[{value:'',text:placeholder},...choices];
+  if(episodeEvaluationRequested&&prior&&!choices.some(choice=>choice.value===prior))
+   options.push({value:prior,text:'Nepřípustná původní volba mimo tuto skupinu',disabled:true});
+  const signature=JSON.stringify(options);
   if(field.dataset.episodeGroupSignature!==signature){
    const fragment=document.createDocumentFragment();
-   for(const [value,title] of options){const opt=document.createElement('option');opt.value=value;opt.textContent=title;
-    opt.disabled=!!value&&(!enabled||!allowed(value));
-    if(value&&!able(value)){opt.textContent=title+' · NEZPŮSOBILÝ: '+roleHealth.get(value)?.reason;opt.title=roleHealth.get(value)?.reason||'';}
-    if(value&&able(value)&&!allowed(value))opt.textContent=title+' · mimo vůz';
-   fragment.appendChild(opt);}
-   if(episodeEvaluationRequested&&prior&&!roster.includes(prior)){
-    const invalid=document.createElement('option');invalid.value=prior;invalid.disabled=true;
-    invalid.textContent='Nepřípustná původní volba mimo tuto skupinu';fragment.appendChild(invalid);
+   for(const {value,text,disabled} of options){
+    const option=document.createElement('option');
+    option.value=value;option.textContent=text;option.disabled=!!disabled;
+    fragment.appendChild(option);
    }
    field.replaceChildren(fragment);field.dataset.episodeGroupSignature=signature;
   }
-  if(prior&&(allowed(prior)||episodeEvaluationRequested))field.value=prior;
-  else if(prior)field.value='';
-  field.disabled=!enabled||!ableRoster.length||!!(episodeEvaluationRequested&&episodeEvaluatedIdentity);
+  field.value=prior&&(episodeEvaluationRequested||choices.some(choice=>choice.value===prior&&!choice.disabled))?prior:'';
+  field.disabled=!enabled||!choices.length||!!(episodeEvaluationRequested&&episodeEvaluatedIdentity);
   field.closest('label')?.classList.toggle('hc-episode-inactive',!enabled);
   return field;
  };
- // The passive patient remains selectable for transport, NEVER as an operator.
- // Rebuild this selection whenever the active scheduled group or live health
- // changes.  A manually forged old draft is still rejected by the preflight.
- const hasPatient=v.conveyance==='mount'&&(v.transportedMemberIds||[]).length>0;
- const mountHandler=setChoices('transportMountHandlerId',
-  hasPatient?'— Vyberte schopného vodiče / jezdce —':'— Jen při převozu pacienta —',hasPatient);
+ const patients=new Set(v.transportedMemberIds||[]);
+ const hasPatient=v.conveyance==='mount'&&patients.size>0;
+ const patientSkill=episodePatientHandlerSkill(v.transportMountHandlerPosition);
+ const patientChoices=roster.map(id=>candidate(id,id,[patientSkill],patients.has(id)?'pacient nemůže koně ovládat':''));
+ const mountHandler=setChoices(form.elements.namedItem('transportMountHandlerId'),
+  hasPatient?'— Vyberte vodiče nebo jezdce —':'— Jen při převozu pacienta —',hasPatient,patientChoices);
  if(mountHandler){
   v.transportMountHandlerId=mountHandler.value;
   const hint=form.querySelector('[data-episode-mount-handler-status]');
-  if(hint)hint.textContent=!hasPatient?'Vodič se určuje až po naložení pacienta.':
-   !ableRoster.filter(id=>!v.transportedMemberIds.includes(id)).length?
-    'Žádný schopný vodič ve skupině. Mrtvá, prone nebo jinak neschopná postava nesmí vést koně; nejprve zajistěte dalšího člena.':
-    'Vyberte pouze postavu schopnou samostatné činnosti. Pacient nemůže být vlastním vodičem.';
-  // A passenger is not an active handler even when their health is normal.
-  for(const opt of mountHandler.options)if(opt.value&&(v.transportedMemberIds||[]).includes(opt.value)){
-   opt.disabled=true;opt.textContent=(character(opt.value)?.name||opt.value)+' · pacient se nemůže vést sám';
-  }
-  if(!episodeEvaluationRequested&&mountHandler.value&&mountHandler.selectedOptions[0]?.disabled){mountHandler.value='';v.transportMountHandlerId='';}
+  if(hint)hint.textContent=hasPatient?'Způsob přepravy vyžaduje '+patientSkill+' ML > 0. '+
+   (patientChoices.some(option=>!option.disabled)?'Vyberte postavu ze skupiny.':'Ve skupině chybí způsobilá postava. Změňte složení skupiny nebo způsob dopravy.'):
+   'Vodič se určuje až po naložení pacienta.';
  }
  const healthyRide=v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length;
  const wheeled=['cart','wagon'].includes(v.conveyance);
  const selectedCompanions=(v.stableAnimalIds||[]).filter(id=>!reservations.has(id));
- const mountId=healthyRide?resolveTravelMount93837(travellingLivestock(data,campaignKey(data.campaignClock)),selectedCompanions,v.travelRideAnimalId||'').animal?.id:null;
+ const rosterAnimals=travellingLivestock(data,campaignKey(data.campaignClock));
+ const mountId=healthyRide?resolveTravelMount93837(rosterAnimals,selectedCompanions,v.travelRideAnimalId||'').animal?.id:null;
  const mixedRide=healthyRide&&selectedCompanions.some(id=>id!==mountId);
- const rider=setChoices('travelRideRiderId',mountReady?'— Vyberte konkrétního jezdce —':'— Nejdříve zvolte vybavené dostupné zvíře —',mountReady);
+ const rider=setChoices(form.elements.namedItem('travelRideRiderId'),
+  mountReady?'— Vyberte konkrétního jezdce —':'— Nejdříve zvolte vybavené dostupné zvíře —',mountReady,
+  roster.map(id=>candidate(id,id,healthyRide&&!mixedRide?
+   episodeDroverRequirement93851({...v,travelRideRiderId:id}).skills:['Riding'])));
  if(rider)v.travelRideRiderId=rider.value;
  // Each led animal has a real, named walker; no automatic assignment from
  // selecting a checkbox, no member from another concurrent travel group.
@@ -39058,13 +39097,13 @@ function episodeGroupRoleChoices93856(form,v){
   label.hidden=!show;
   const select=label.querySelector('select');if(!select)continue;
   if(show){
-   for(const opt of select.options)if(opt.value){
-    const {personId}=travelCompanionAssignment93956(opt.value);
-    opt.disabled=!able(personId)||personId===currentRider||(v.transportedMemberIds||[]).includes(personId);
-    opt.title=!able(personId)?roleHealth.get(personId)?.reason||'nezpůsobilý':'Jeden cestující může mít jen jednu polohu.';
-    opt.hidden=opt.disabled;
-   }
-   if(!episodeEvaluationRequested&&select.value&&select.selectedOptions[0]?.disabled)select.value='';
+   const canRide=isRidingAnimal93837(rosterAnimals.find(animal=>animal.id===animalId));
+   const choices=roster.flatMap(id=>{
+    const reason=patients.has(id)?'pacient':id===currentRider?'už jede na hlavním zvířeti':'';
+    const leading=candidate(id,id,['Animalcraft'],reason,'Pěší vodič');
+    return canRide?[candidate(id,'ride:'+id,['Riding'],reason,'Jezdec'),leading]:[leading];
+   });
+   setChoices(select,'— Vyberte jezdce nebo vodiče —',true,choices);
    if(!select.value)unassigned++;
   }else if(!episodeEvaluationRequested)select.value='';
   select.disabled=!show||episodeEvaluationRequested;
@@ -39074,19 +39113,23 @@ function episodeGroupRoleChoices93856(form,v){
  if(packStatus)packStatus.textContent=unassigned?'Zbývá určit roli pro '+unassigned+' zvířat.':
   'Doprava skupiny se řídí jejím nejpomalejším způsobem přesunu.';
  const vehicleOccupants=wheeled?new Set(travelWheeledOccupants93956(v)):null;
- const canDrive=id=>able(id)&&(!vehicleOccupants||vehicleOccupants.has(id)&&!(v.transportedMemberIds||[]).includes(id));
- const actor=setChoices('droverActorId',healthyRide&&!mixedRide?'— Totožný s jezdcem —':'— Hlavní Drover skupiny —',
-  !healthyRide||mixedRide,canDrive);
- if(actor){
-  if(healthyRide&&!mixedRide&&!episodeEvaluationRequested){
-   actor.value=able(rider?.value)?rider.value:able(v.guideId)?v.guideId:ableRoster[0]||'';
+ const requirement=episodeDroverRequirement93851(v);
+ const fixed=hasPatient||healthyRide&&!mixedRide;
+ const assignedOperators=mixedRide?new Set([currentRider,...selectedCompanions.filter(id=>id!==mountId)
+  .map(id=>travelCompanionAssignment93956(v['packHandler_'+id]||'').personId)]):null;
+ const choices=roster.map(id=>candidate(id,id,requirement.skills,
+  patients.has(id)?'pacient':vehicleOccupants&&!vehicleOccupants.has(id)?'mimo vůz':
+   assignedOperators&&!assignedOperators.has(id)?'bez role u zvířete':''));
+ const actor=setChoices(form.elements.namedItem('droverActorId'),
+  fixed?'— Podle zvolené role u koně —':'— Hlavní Drover skupiny —',requirement.present&&!fixed,choices);
+ if(actor&&!episodeEvaluationRequested){
+  if(fixed)actor.value=requirement.actorId;
+  else if(requirement.present&&!actor.value){
+   const qualified=id=>choices.some(choice=>choice.value===id&&!choice.disabled);
+   actor.value=qualified(v.guideId)?v.guideId:choices.find(choice=>!choice.disabled)?.value||'';
   }
   v.droverActorId=actor.value;
  }
- const droverHint=form.querySelector('[data-episode-drover-requirement]');
- if(droverHint&&healthyRide&&!mixedRide)droverHint.textContent='Jediné jezdecké zvíře: Drover je skutečný jezdec. Jeho Riding test potvrzuje GM.';
- else if(droverHint&&mixedRide)droverHint.textContent='Smíšená doprava: hlavní Drover může být jezdec nebo některý konkrétní pěší vodič. HMK 141: použije se nižší ML z Riding a Animalcraft tohoto Droveře; jde o JEDEN skutečný Drover test, ostatní mohou asistovat.';
- else if(droverHint)droverHint.textContent='Při pěším vedení zvířat a při jízdě s vozem lze určit jiného skutečného člena skupiny. Test Animalcraft potvrzuje GM.';
  const status=form.querySelector('[data-episode-rider-availability]');
  if(status)status.textContent=mountReady?
   'K dispozici je jezdecké zvíře s povinnou výstrojí. Jezdce lze zvolit pouze z této skupiny.':
@@ -39237,27 +39280,6 @@ function updateEpisodePreview(form){
   }catch{} // The explicit calculation below reports invalid combinations.
  }
 
- // Drover is a separate role. Prefer a party member with a relevant, learned
- // mastery only while the episode is still a draft. Do not change a selected
- // actor or replace their witnessed Skill Test after Evaluate.
- if(travel&&!episodeEvaluationRequested){
-  const droverField=form.elements.namedItem('droverActorId');
-  if(droverField){
-   const current=episodeFormSnapshot(form);const need=episodeDroverRequirement93851(current);
-   if(need.present&&current.conveyance==='mount'&&!(current.transportedMemberIds||[]).length){
-    droverField.value=need.actorId;
-   }else if(need.present&&(!droverField.value||droverField.selectedOptions[0]?.disabled||!episodeTravelRoleEligibility93865(droverField.value).eligible)){
-    const passengers=new Set(current.transportedMemberIds||[]);
-    const occupants=['cart','wagon'].includes(current.conveyance)?travelWheeledOccupants93956(current):current.memberIds;
-    const eligible=occupants.filter(id=>!passengers.has(id)&&episodeTravelRoleEligibility93865(id).eligible);
-    const possible=eligible.find(id=>{
-     const skill=episodeDroverRequirement93851({...current,droverActorId:id}).skill;
-     return availableMasteries(character(id)).some(row=>row.name===skill&&row.ml>0);
-    });
-    droverField.value=possible||(eligible.includes(current.guideId)?current.guideId:eligible.length===1?eligible[0]:'');
-   }
-  }
- }
  // HMK 146/147 shared source: show actual rate, Bearing symbol and
  // Foraging Conditions without asking for data already proved by the terrain.
  if(travel){
