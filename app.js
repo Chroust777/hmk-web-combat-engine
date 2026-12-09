@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.388';
+const APP_VERSION='94.389';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -9437,19 +9437,23 @@ function characterHealthHistory950(c,logs){
    calendarMoments.set(event.sourceEventId,{campaignMinute:event.minute,calendarCampaignId:campaignKey(clock)});
  const events=(state.events||[]).filter(e=>HEALTH_EVENT_LABELS_950[e.type]&&!represented.has(e.id));
  const resultText=d=>{
-  const parts=[['eml','EML'],['roll','d100'],['sl','Výsledek'],['level','Výsledek'],['outcome','Následek'],
+  const parts=[['roll','d100'],['sl','Výsledek'],['level','Výsledek'],['outcome','Následek'],
    ['shock','Shock'],['newShock','Shock'],['physicianRoll','Physician d100'],['strengthRoll','Strength d100'],['bloodSL','Blood Loss'],
    ['healingRate','HR'],['fromHR','HR před'],['toHR','HR po'],['oldHR','HR před'],['nextHR','HR po'],
    ['injuryLevel','IL'],['location','Lokace'],['after','Stav rány'],['afterHR','HR po'],['infected','Infekce'],['defeated','Ukončeno']];
   return parts.flatMap(([key,label])=>['string','number','boolean'].includes(typeof d?.[key])?[label+' '+(typeof d[key]==='boolean'?(d[key]?'ano':'ne'):d[key])]:[]).join(' · ');
  };
+ const mastery=details=>details?.eml??details?.finalEML??details?.willEML??details?.tn??
+  (Number.isFinite(details?.rawEML)?effectiveMasteryLevel(details.rawEML):null);
  const eventsById=new Map(state.events.map(event=>[event.id,event.details]));
  const rows=[...receipts.map(entry=>{
   const proof=entry.skillTestProof;
   const recorded=eventsById.get(proof?.originalEventId||proof?.originEventId||entry.calendarTravelBloodProof?.sourceEventId)||entry.combatProof?.transition?.details;
-  const details=recorded||proof?.report;
-  const result=resultText(details&&{...details,eml:details.eml??(Number.isFinite(details.rawEML)?effectiveMasteryLevel(details.rawEML):undefined)});
+  const timed=entry.calendarEpisodeTimedMedical??entry.calendarMalnutritionMedical;
+  const details=recorded||proof?.report||timed?.report;
+  const result=resultText(details);
   return {id:entry.id,title:entry.title,time:personalNoteGameMoment(entry),html:journalTimedMedicalResultHTML(entry),
+   eml:mastery(details)??mastery(timed?.inputs)??mastery(proof)??mastery(entry.combatProof),
    text:[soulbufferAbsorptionText(entry.calendarAlchemyRemainingAction)||entry.body,result].filter(Boolean).join(' · '),
    minute:entry.campaignMinute??-1};
  }),...events.reverse().map(e=>{
@@ -9458,16 +9462,21 @@ function characterHealthHistory950(c,logs){
    const minute=moment?.campaignMinute??d.campaignMinute??procedure?.endMinute??d.originMinute;
    const time=Number.isSafeInteger(minute)?personalNoteGameMoment(moment??{campaignMinute:minute}):
     Number.isSafeInteger(d.daySinceInjury)?'Den '+d.daySinceInjury+' od zranění · přesná minuta nedoložena':'Herní čas nedoložen';
-   return {id:'health-event:'+e.id,title:HEALTH_EVENT_LABELS_950[e.type],time,text:resultText({...d,eml:d.eml??(Number.isFinite(d.rawEML)?effectiveMasteryLevel(d.rawEML):undefined)}),minute:minute??-1};
+   return {id:'health-event:'+e.id,title:HEALTH_EVENT_LABELS_950[e.type],time,eml:mastery(d),text:resultText(d),minute:minute??-1};
   })].sort((a,b)=>b.minute-a.minute);
  const hidden=hiddenLogbookIds(data,c.id);
  const visible=rows.filter(row=>!hidden.has(row.id)),removed=rows.filter(row=>hidden.has(row.id));
- const list=(items,restore=false)=>items.map(row=>`<article class="journal-personal-note"><b>${esc(row.title)}</b> · <time>${esc(row.time)}</time>${row.html||`<p>${esc(row.text)}</p>`}
-  ${row.id.length<=300?`<button type="button" class="secondary hc-small" data-hmk-gm-only data-${restore?'restore':'hide'}-log="${esc(row.id)}">${restore?'Obnovit':'Smazat z historie'}</button>`:''}</article>`).join('');
- return `<section class="panel panel--chapter" data-personal-health-history><details><summary>Historie zdravotních hodů, léčení a následků</summary>
- ${list(visible.slice(0,10))||'<p>Žádné doložené zdravotní události.</p>'}
- ${visible.length>10?`<details><summary>Archiv starších zdravotních záznamů</summary>${list(visible.slice(10))}</details>`:''}
- ${removed.length?`<details data-hmk-gm-only><summary>Smazané z historie · obnovit</summary>${list(removed,true)}</details>`:''}
+ const table=(items,restore=false)=>`<div class="catalog-scroll"><table class="catalog-spec">
+  <thead><tr><th>Datum a čas</th><th>Test</th><th>EML / TN</th><th>Výsledek</th><th data-hmk-gm-only>Akce</th></tr></thead>
+  <tbody>${items.map(row=>`<tr><td><time>${esc(row.time)}</time></td><td>${esc(row.title)}</td><td>${esc(row.eml??'—')}</td>
+   <td>${row.html||esc(row.text||'—')}</td><td data-hmk-gm-only>
+   ${row.id.length<=300?`<button type="button" class="secondary hc-small" data-${restore?'restore':'hide'}-log="${esc(row.id)}">${restore?'Obnovit':'Smazat'}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+ const latest=10;
+ return `<section class="panel panel--chapter" data-personal-health-history><details class="hc-personal-archive">
+ <summary>Historie zdravotních hodů, léčení a následků</summary>
+ ${visible.length?table(visible.slice(0,latest)):'<p>Žádné doložené zdravotní události.</p>'}
+ ${visible.length>latest?`<details><summary>Příloha · starší zdravotní záznamy</summary>${table(visible.slice(latest))}</details>`:''}
+ ${removed.length?`<details data-hmk-gm-only><summary>Smazané z historie · obnovit</summary>${table(removed,true)}</details>`:''}
  </details></section>`;
 }
 const characterProjectSelections=new Map();

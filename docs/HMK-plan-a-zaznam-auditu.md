@@ -515,3 +515,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Před hodem je vidět Initiative ML a EML u časované Morale Reaction a Catatonic Reaction, Initiative ML a Fatigue u Injury Morale, Will ML a EML u Psyche a Aural Recovery. Shock Reroll zobrazuje Shock ML a EML. Extended Shock a Coma zobrazují základ hodu Healing Base × HR a EML přepočítaný při změně doložených podmínek.
 - Živá regrese Chromium v izolovaných kampaních. Ověřen odkaz na čekající Psyche včetně mobilní šířky 390 px, ochrana dřívější splatné Aural Recovery, přechod na správný Will d100, uložení, skrytí a obnovení záznamu. Ověřeno Injury Morale, Withdrawing, Routed a Catatonic včetně validačních chyb, F/CS a opakování. Aural Recovery ověřeno včetně CF a navazující volby traitu. Extended Shock ověřen s přepočtem EML a výsledkem v historii.
 - Další živé průchody zahrnuly cestovní zranění, Injury Mishap, Blood Loss a Blood Stoppage, Shock Reroll, souběžné Extended Shock a Coma ve dvou pořadích, Treatment, Healing Roll, dvě souběžné infekce, Grim Wound, omrzliny a amputaci, převoz pacientů a zranění i léčbu koně ve Stáji. Uvedené průchody dokládají konkrétní větve a jejich navedení. Nejde o nový úplný audit všech kombinací pravidlových výsledků ani o ověření cloudové synchronizace.
+
+## Tabulková historie zdravotních hodů · v94.389
+
+- Záznamy ve Zdraví & Expozici používají stejný styl tabulky jako Historie Skill Checků a stejné sloupce Datum a čas, Test, EML / TN, Výsledek a Akce. Tabulku používá také příloha se staršími záznamy a přehled záznamů, které GM může obnovit.
+- EML nebo TN se zobrazuje z uloženého pravidlového dokladu, pokud je k dispozici. Podrobnosti výsledku a akce Smazat a Obnovit používají stávající evidenci.
+- V Chromium ověřeny uložené Psyche Recovery a Extended Shock s doloženým EML, rozložení při šířce 390 i 1500 px, smazání z historie a obnovení bez změny uloženého zdravotního stavu.
