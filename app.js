@@ -23,7 +23,7 @@ import {JEWELLERY_D_PER_OZ,GEM_D,jewelcraftWork994} from './src/integration/hmk-
 import {READING_CONDITION_RULES,readingCondition,readingSource,externalReadingSource,resolveReading,readingStars,readingComprehension,settleReading,settleReflection,readingRows,readingStages,readingCanStart,previousReadingAttempt,knownReadingInsights,validateReadingJournal,assertReadingAppendOnly} from './src/integration/hmk-script-reading.js?v=94.225';
 import {copySource,resolveScriptCopy,copyStars,copySettlement,copyRecords,findCopyStages,copyRetryAllowed,validateScriptCopies,assertScriptCopiesAppendOnly} from './src/integration/hmk-script-copy.js?v=94.006';
 import {WRITING_LANGUAGES,writingScripts,WRITING_PAGES,writingPageSpread,writingVariation,writingPlannedMinutes,writingIsText,validWritingPlan,writingFixedSubject,writingRollSkills,rewriteBaseline,rewriteAllowed,resolveAuthoredScribing} from './src/integration/hmk-scribing-work.js?v=94.006';
-import {healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay,woundCourseMinute} from './src/rules/healing.js?v=94.299';
+import {TREATMENTS,healingBase,treatmentContract,treatmentRequirements,treatmentRollEMLFromInjury,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay,woundCourseMinute} from './src/rules/healing.js?v=94.299';
 import {decorateTalismanDice93919} from './src/integration/hmk-talisman-roll-confirm-93919.js?v=94.256';
 import {decorateSkillWorkbenchRolls93916,decorateSpecialSecondaryRolls93917} from './src/integration/hmk-skill-roll-queue-93916.js?v=94.214';
 import {groupConfirmedDieControls93928} from './src/integration/hmk-confirmed-dice-ui-93928.js?v=94.118';
@@ -239,11 +239,11 @@ import {startGuidedCrossbowSpan,startGuidedMissileLoad,startGuidedMissileAim,per
 import {parseSpatialBarrierSegments,effectiveSpatialBarriers} from './src/integration/hmk-guided-spatial-barriers.js';
 import {recordEncounterFreeAction,encounterFreeActionAvailable,createEncounterSequence,validateEncounterSequence,startEncounterTurn,finishEncounterTurn,finalizeStagedEncounterTurn,nextEncounterRound,dueEncounterEvents,dueEndTurnEvents,currentEncounterActor,assertScheduledMeleeActor,resolveReadiedEncounterAction,cancelReadiedEncounterAction,completeReadiedEncounterAction,confirmAlertnessReaction,confirmConcentrationCompletion,abandonEncounterConcentration,ongoingEncounterConcentration,requireConcentrationCompatibleDefence,assertScheduledHitCanCommit,recordScheduledHitCommit,setEncounterTieOrder,configureInitialCrossbowPriority,requireInitialCrossbowShot} from './src/integration/encounter-turn-sequence.js?v=94.158';
 import {applyConfirmedTreatment,applyConfirmedFrostAmputation,applyConfirmedInfectionAmputation,canAmputateFrostWound,canStartFrostAmputation,canAmputateInfectedLimb,amputationCompoundContext,applyConfirmedInjuryHealing,applyConfirmedInfectionCourse,applyConfirmedBloodLossHealing,applyConfirmedGrimWoundShock,injuryArcaneHealingRate} from './src/integration/hmk-healing-persistence.js?v=94.305';
-import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.113';
+import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-timing.js?v=94.391';
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.288';
+import {travelBleedingTerm,travelBloodStoppageEML,travelStaunchBonus,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.391';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.390';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.390';
+const APP_VERSION='94.391';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -1677,6 +1677,7 @@ function syncCalendarMedicalDerivedRolls(form,patient,wound){
   }
  }
 }
+const treatmentModifierLabel=modifier=>`(${modifier>=0?'+':'−'}${Math.abs(modifier)} EML)`;
 const treatmentEquipmentLabels={water:'Voda',bandages:'Obvazy','needle-thread':'Jehla a nit','surgery-tools':'Chirurgické nástroje'};
 function treatmentEquipmentEvidence(form,wound,dataForm=new FormData(form)){
  if(!wound||dataForm.get('untreated')==='yes')return {required:[],verified:[],available:[],missing:[]};
@@ -1749,8 +1750,8 @@ function refreshTreatmentEquipment(form,{focus=false}={}){
 }
 const treatmentEquipmentHTML=()=>`<fieldset class="hmk-treatment-equipment" data-treatment-equipment tabindex="-1" hidden>
  <legend>Dostupné pomůcky k ošetření</legend>
- <p class="hc-hint">Vodu v naplněné nádobě a použitelné chirurgické nástroje aplikace ověří u vybraného léčitele. Pokud potřebnou pomůcku máte přímo na místě, označte ji zde.</p>
- <div class="field-grid">${Object.entries(treatmentEquipmentLabels).map(([key,label])=>`<label data-treatment-resource="${key}">${key==='bandages'?'':`<input type="checkbox" name="available" value="${key}"> `}${label}<small></small></label>`).join('')}</div>
+ <p class="hc-hint">Vodu v naplněné nádobě a použitelné chirurgické nástroje aplikace ověří u vybraného léčitele. Pokud potřebnou pomůcku máte přímo na místě, označte ji zde. Pomůcky s +0 EML jsou podmínkou zákroku. Modifikátor samotného zákroku je uveden u jeho názvu.</p>
+ <div class="field-grid">${Object.entries(treatmentEquipmentLabels).map(([key,label])=>`<label data-treatment-resource="${key}">${key==='bandages'?'':`<input type="checkbox" name="available" value="${key}"> `}${label} ${treatmentModifierLabel(0)}<small></small></label>`).join('')}</div>
  <p class="hc-hint" data-treatment-equipment-status role="status"></p>
  <button type="button" class="secondary hc-small" data-treatment-select-untreated hidden>Pokračovat bez ošetření</button>
 </fieldset>`;
@@ -1932,7 +1933,7 @@ function refreshCalendarHealingFields(form){
       (form.dataset.frostNoTreatment==='yes'?
        'Těžká omrzlina bez amputace je Grim Wound. Zápis naplánuje denní Shock bez hodu na ošetření (HMK 178, 180).':
        'Bez ošetření: čas se neposune; rána získá následky neošetřeného Treatment podle HMK.'):
-      'Kalendář automaticky: '+plan.method.toUpperCase()+' · '+plan.durationMinutes+' '+(plan.durationMinutes===1?'minuta':plan.durationMinutes<5?'minuty':'minut')+' · '+
+      'Kalendář automaticky: '+plan.method.toUpperCase()+' '+treatmentModifierLabel(plan.modifier)+' · '+plan.durationMinutes+' '+(plan.durationMinutes===1?'minuta':plan.durationMinutes<5?'minuty':'minut')+' · '+
       displayCampaignMinute(plan.startMinute)+' → '+displayCampaignMinute(plan.endMinute)+
       (plan.crossesCalendarDay?' · dokončení až následující den':'')+'. Následující splatné termíny se před zápisem ověří.';
       summary.dataset.ready='yes';summary.dataset.duration=String(plan.durationMinutes);}
@@ -2069,9 +2070,10 @@ function weatherHealerOptions(patient,wound,party,{requireHigherTreatmentIndex=t
   .map(h=>excluded.has(h.id)&&!h.unavailable?{...h,unavailable:excluded.get(h.id)}:h);
 }
 function weatherHealerOptionHTML(h){
+ const {staunchBonus}=h;
  const label=h.name+(h.ml===null?'':' · Physician ML '+h.ml+' · Index '+h.index)+
   (h.self?' · vlastní ošetření M/S':'')+(h.unavailable?' · '+h.unavailable:'');
- return `<option value="${esc(h.id)}"${h.unavailable?' disabled':''}>${esc(label)}</option>`;
+ return `<option value="${esc(h.id)}"${Number.isInteger(staunchBonus)?` data-staunch-bonus="${staunchBonus}"`: ''}${h.unavailable?' disabled':''}>${esc(label)}</option>`;
 }
 function previousWoundTreatmentHealers(patient,wound,clock){
  const known=new Set((wound?.healing?.treatments??[]).map(attempt=>attempt.healerId).filter(Boolean));
@@ -19038,15 +19040,15 @@ function hskWeatherBleedingCarePanel(actorId,woundId=null){
   if(start){return `<article class="hc-calendar-linked-row">${head}
    <form data-weather-blood-start data-hmk-blood-bp="${state.bloodLoss.bp}" class="hc-fields"><input type="hidden" name="woundId" value="${esc(w.id)}">
    <div class="field-grid"><label>${helpTerm('Skutečný léčitel','Vyberte živého, schopného Physician z aktuální kampaně. Tato volba zaznamená začátek skutečného pětiminutového úkonu, ne provedený hod.')}
-   <select name="healerId" required><option value="">Vyberte léčitele…</option>${healerOptions.map(weatherHealerOptionHTML).join('')}</select></label>
+   <select name="healerId" required><option value="">Vyberte léčitele…</option>${healerOptions.map(h=>weatherHealerOptionHTML({...h,staunchBonus:travelStaunchBonus(state,w.id,h.id,term)})).join('')}</select></label>
    <label>${helpTerm('Treatment','Staunch (sta) se provádí tlakem s obvazem a vodou; Cauterisation (cau) vyžaduje rozžhavený kov a dává +30 EML, ale ovlivňuje následné hojení.')}
-   <select name="method"><option value="sta">Staunch · 5 minut</option><option value="cau">Cauterisation · 5 minut (+30)</option></select></label>
+   <select name="method"><option value="sta">Staunch ${treatmentModifierLabel(0)} · 5 minut</option><option value="cau">Cauterisation ${treatmentModifierLabel(TREATMENTS.cau.bloodStoppageBonus)} · 5 minut</option></select></label>
    </div><p class="hc-hint">Počet souběžných ran ošetřených stejným léčitelem se ověří z potvrzených začátků v celé kampani (−10 za každou další ránu).</p>
-   <div class="field-grid"><label>Staunch · skutečné d6 na každý Bloodloss Point (${state.bloodLoss.bp} BP; ${state.bloodLoss.bp===0?'automaticky 1 obvaz':state.bloodLoss.bp+' hodnot oddělených čárkou'})<input name="bandageD6Rolls" placeholder="${state.bloodLoss.bp===0?'BP 0 → 1 obvaz':'např. 2,4'}" ${state.bloodLoss.bp>0?'':''}></label>
-   <label><input type="checkbox" name="hasWater"> Voda pro Clean & Dress</label>
-   <label><input type="checkbox" name="hasNeedleThread"> Jehla a nit pro Serious Edge/Point</label>
-   <label><input type="checkbox" name="hasHeatedTool"> Rozžhavený kovový nástroj pro Cauterisation</label>
-   <label><input type="checkbox" name="tourniquet"> Turniket (pouze končetina, Staunch +20)</label></div>
+   <div class="field-grid"><label>Obvazy ${treatmentModifierLabel(0)} · Staunch · skutečné d6 na každý Bloodloss Point (${state.bloodLoss.bp} BP; ${state.bloodLoss.bp===0?'automaticky 1 obvaz':state.bloodLoss.bp+' hodnot oddělených čárkou'})<input name="bandageD6Rolls" placeholder="${state.bloodLoss.bp===0?'BP 0 → 1 obvaz':'např. 2,4'}" ${state.bloodLoss.bp>0?'':''}></label>
+   <label><input type="checkbox" name="hasWater"> Voda ${treatmentModifierLabel(0)} pro Clean & Dress</label>
+   <label><input type="checkbox" name="hasNeedleThread"> Jehla a nit ${treatmentModifierLabel(0)} pro Serious Edge/Point</label>
+   <label><input type="checkbox" name="hasHeatedTool"> Rozžhavený kovový nástroj ${treatmentModifierLabel(0)} pro Cauterisation</label>
+   <label><input type="checkbox" name="tourniquet"> Turniket ${treatmentModifierLabel(TREATMENTS.sta.tourniquetBonus)} · pouze Staunch na končetině</label></div>
    <button type="submit"${canStartCare?'':' disabled'}>Zahájit 5minutové ošetření</button>
    ${canStartCare?'':'<p role="status">Teď není dostupný způsobilý léčitel.</p>'}
    <p class="tiny">D100 se zatím nehází. Kalendář se sám neposune; GM jej posune na vyznačený konec ošetření.</p>
@@ -19071,6 +19073,7 @@ function hskWeatherBleedingCarePanel(actorId,woundId=null){
     <label><input type="checkbox" name="confirmInterrupted" required> Potvrzuji, že ošetření nebylo dokončeno. Vyhodnotit Blood Loss.</label>`:''}
    ${activePlan?`<p>Potvrzený léčitel: <strong>${esc(who?.name||plan.healerId)}</strong> · ${esc(plan.method)}
     · 5 minut skutečně uplynulo.${eml!==''?' · Physician EML '+esc(eml):''}
+    ${plan.method==='sta'&&travelStaunchBonus(state,w.id,plan.healerId,term)?' · +10 EML za předchozí F':''}
     ${Number.isSafeInteger(plannedHealer?.veterinaryModifier)?' · veterinární modifikátor '+plannedHealer.veterinaryModifier:''}</p>
     <label>${helpTerm('Physician d100','Skutečný hod léčitele, EML vypočítá systém z Physician ML, Fatigue, metody, veterinárního modifikátoru, případného předchozího bonusu a počtu současně ošetřených ran.')}
     <input type="number" name="physicianRoll" min="1" max="100" required></label>`:
@@ -21390,6 +21393,11 @@ for(const eventName of ['input','change'])document.addEventListener(eventName,e=
 },true);
 document.addEventListener('change',event=>{
  const field=event.target;
+ if(field.matches?.('form[data-weather-blood-start] select[name="healerId"]')){
+  const bonus=Number(field.selectedOptions[0]?.dataset.staunchBonus||0);
+  field.form.querySelector('option[value="sta"]').textContent=
+   `Staunch ${treatmentModifierLabel(bonus)} · 5 minut${bonus?' · po předchozím F':''}`;
+ }
  if(!field.matches?.('form[data-weather-blood-complete] :is([name="confirmOverdue"],[name="confirmInterrupted"])'))return;
  const actor=currentMedicalPatient952(field.form);
  if(actor)focusCalendarRuleAction(actor,'bleeding',field.form.elements.namedItem('woundId').value);
