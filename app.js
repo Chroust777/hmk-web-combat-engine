@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.393';
+const APP_VERSION='94.394';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -12550,6 +12550,105 @@ function stableVehicleTravelLoad950(animal,campaignId){
   ${mass?.people?.map(person=>`<p>${esc(character(person.id)?.name||'Cestující')} · tělo ${esc(lb(person.bodyLb))} + nesená výbava ${esc(lb(person.gearLb))} = ${esc(lb(person.totalLb))}</p>`).join('')||''}
   ${mass?.additionalLb?`<p>Další náklad mimo evidenci ${esc(lb(mass.additionalLb))}</p>`:''}</div>`;
 }
+function stableVehicleLoadPreviewHTML(animal,campaignId,burden,vehicles){
+ if(!vehicles.length)return '';
+ const people=registryCharacters93813(calendarMemberIds(data.campaignClock,data.characters))
+  .map(person=>({person,weight:stableRiderWeight584(person)}));
+ const teamChoices=travellingLivestock(data,campaignId).filter(other=>other.id!==animal.id);
+ return `<section data-stable-load-preview data-owner-animal="${esc(animal.id)}">
+ <h5>Náhled naložení před Pochodem</h5>
+ <p class="hc-hint">Vyberte cestující pro tento výpočet. Skutečné obsazení vozu se nastavuje v Pochodu.</p>
+ <label>Vozidlo pro náhled<select data-stable-preview-vehicle>${vehicles.map((entry,i)=>{
+  const name=VEHICLES_TACK_P122.find(item=>item.id===entry.itemId)?.name;
+  return `<option value="${esc(entry.entryId)}">${esc(name)} · vozidlo ${i+1}</option>`;
+ }).join('')}</select></label>
+ ${vehicles.map((entry,i)=>{
+  const name=VEHICLES_TACK_P122.find(item=>item.id===entry.itemId)?.name;
+  const cargoLb=burden.vehicleCargo.filter(item=>item.vehicleId===entry.entryId).reduce((sum,item)=>sum+item.weightLb,0);
+  const allowSecond=name==='Wagon, 4-wheel'||name==='Sled';
+  const matching=allowSecond?teamChoices.filter(other=>stableHauling575({vehicleName:name,team:[animal,other]}).capacityLb!==null):[];
+  return `<div data-stable-preview-board="${esc(entry.entryId)}" data-vehicle-name="${esc(name)}" data-cargo-lb="${cargoLb}" ${i?'hidden':''}>
+   ${allowSecond?`<label>Druhý tahoun<select data-stable-preview-team>
+    <option value="">${name==='Sled'?'Bez druhého tahouna':'Vyberte druhého tahouna…'}</option>
+    ${matching.map(other=>`<option value="${esc(other.id)}">${esc(other.name)}</option>`).join('')}
+   </select></label>`:''}
+   <label>Postava a nesená výbava<select data-stable-preview-person>
+    <option value="">Vyberte postavu…</option>
+    ${people.map(({person,weight})=>`<option value="${esc(person.id)}" ${weight.ready?'':'disabled'}>${esc(person.name)} ·
+     ${esc(weight.ready?weight.totalLb+' lb':weight.reason)}</option>`).join('')}
+   </select></label>
+   <button type="button" class="secondary hc-small" data-stable-preview-add disabled>Přidat postavu do náhledu</button>
+   <ul data-stable-preview-passengers hidden></ul>
+   <p role="status" data-stable-preview-mass>${stableVehiclePreviewMassHTML(animal,name,cargoLb,0)}</p>
+  </div>`;
+ }).join('')}</section>`;
+}
+function stableVehiclePreviewMassHTML(animal,vehicleName,cargoLb,peopleLb,secondAnimal=null){
+ const {capacityLb}=stableHauling575({vehicleName,team:secondAnimal?[animal,secondAnimal]:[animal]});
+ const total=cargoLb+peopleLb;
+ const lb=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:3})+' lb';
+ const capacity=capacityLb===null?'Nosnost podle spřežení zatím nelze určit':
+  'Nosnost podle spřežení '+lb(capacityLb)+(total>capacityLb?' · Přetížení '+lb(total-capacityLb):' · Zbývá '+lb(capacityLb-total));
+ return `Náklad ve voze ${lb(cargoLb)} + cestující s výbavou ${lb(peopleLb)} = <strong>${lb(total)}</strong> · ${capacity}.`;
+}
+function updateStableVehiclePreview(board){
+ const clock=data.campaignClock;
+ const cid=campaignKey(clock);
+ const preview=board.closest('[data-stable-load-preview]');
+ const animals=verifiedLivestock(data,cid);
+ const animal=animals.find(entry=>entry.id===preview.dataset.ownerAnimal);
+ const second=animals.find(entry=>entry.id===board.querySelector('[data-stable-preview-team]')?.value);
+ const list=board.querySelector('[data-stable-preview-passengers]');
+ const ids=[...list.querySelectorAll('[data-stable-preview-remove]')].map(button=>button.dataset.stablePreviewRemove);
+ const out=board.querySelector('[data-stable-preview-mass]');
+ try{
+  const peopleLb=ids.length?certifiedTransportMass93816({memberIds:ids,
+   readWeight:id=>stableRiderWeight584(character(id))}).totalPeopleLb:0;
+  out.innerHTML=stableVehiclePreviewMassHTML(animal,board.dataset.vehicleName,Number(board.dataset.cargoLb),peopleLb,second);
+ }catch(error){out.textContent=error.message;}
+ list.hidden=!ids.length;
+}
+document.addEventListener('change',event=>{
+ const field=event.target;
+ if(field.matches?.('[data-stable-preview-vehicle]')){
+  for(const board of field.closest('[data-stable-load-preview]').querySelectorAll('[data-stable-preview-board]'))
+   board.hidden=board.dataset.stablePreviewBoard!==field.value;
+ }else if(field.matches?.('[data-stable-preview-team]')){
+  updateStableVehiclePreview(field.closest('[data-stable-preview-board]'));
+ }else if(field.matches?.('[data-stable-preview-person]')){
+  field.closest('[data-stable-preview-board]').querySelector('[data-stable-preview-add]').disabled=!field.value;
+ }
+});
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-stable-preview-add],[data-stable-preview-remove]');
+ if(!button)return;
+ const board=button.closest('[data-stable-preview-board]');
+ const select=board.querySelector('[data-stable-preview-person]');
+ const add=board.querySelector('[data-stable-preview-add]');
+ if(button.matches('[data-stable-preview-add]')){
+  const option=select.selectedOptions[0];
+  const person=character(option?.value);
+  if(!person||option.disabled)return;
+  const weight=stableRiderWeight584(person);
+  if(!weight.ready){
+   board.querySelector('[data-stable-preview-mass]').textContent=weight.reason;
+   return;
+  }
+  board.querySelector('[data-stable-preview-passengers]').insertAdjacentHTML('beforeend',
+   `<li>${esc(person.name)} · tělo ${weight.bodyLb} lb + nesená výbava ${weight.gearLb} lb = ${weight.totalLb} lb
+   <button type="button" class="secondary hc-small" data-stable-preview-remove="${esc(person.id)}" aria-label="Vyložit z náhledu: ${esc(person.name)}">Vyložit</button></li>`);
+  option.disabled=true;
+  select.value='';
+  add.disabled=true;
+  select.focus();
+ }else{
+  const option=[...select.options].find(item=>item.value===button.dataset.stablePreviewRemove);
+  if(option)option.disabled=false;
+  button.closest('li').remove();
+  select.focus();
+ }
+ updateStableVehiclePreview(board);
+});
 function stableTravelRiderCard93823(animal,campaignId,burden){
  let draft=null;
  const v=typeof timeEpisodeDraft==='object'?timeEpisodeDraft:null;
@@ -12703,7 +12802,9 @@ function stableHubAnimalHTML(a,campaignId){
  const foodLots=availableRationLots(data.journal,campaignId,a.ownerId,data.campaignClock?.minute??0);
  const family=verifiedLivestock(data,campaignId).filter(b=>b.id!==a.id&&b.spec?.breed);
  const activeVehicles=p.vehicles.filter(v=>['Cart, 2-wheel','Wagon, 4-wheel','Sled'].includes(VEHICLES_TACK_P122.find(x=>x.id===v.itemId)?.name));
- const riderChoices=registryCharacters93813(data.characters).filter(c=>!c.archived);
+ const backCargoFreeLb=p.capacity===null?null:Math.max(0,p.capacity-p.cargoLb);
+ const canAddBackCargo=backCargoFreeLb>=1;
+ const backCargoLb=lb=>Number(lb).toLocaleString('cs-CZ',{maximumFractionDigits:3})+' lb';
 
  const statNames={str:'STR',end:'END',agl:'AGL',per:'PER',aur:'AUR',wil:'WIL',rea:'REA',cre:'CRE',aware:'Awareness',scent:'Scent',stealth:'Stealth',spirit:'Spirit',initiative:'Initiative'};
  const statHelp={str:'Strength (STR): tělesná síla; upravuje zatížení.',end:'Endurance (END): odolnost a výdrž.',agl:'Agility (AGL): pohyblivost a reflexy.',per:'Perception (PER): vnímání a smysly.',aur:'Aura (AUR): duchovní a magické nadání.',wil:'Will (WIL): vůle a odhodlání.',rea:'Reasoning (REA): úsudek a paměť.',cre:'Creativity (CRE): představivost.',aware:'Awareness: všímavost a rozpoznání nebezpečí.',scent:'Scent: stopování a vnímání pachů.',stealth:'Stealth: skrytý pohyb.',spirit:'Spirit: odolnost a práce s duchovní silou.',initiative:'Initiative: reakce v boji.'};
@@ -12735,7 +12836,7 @@ function stableHubAnimalHTML(a,campaignId){
   <p>Starší otevřený doklad nasednutí · ${esc(character(p.legacyStableRider.characterId)?.name||p.legacyStableRider.characterId)}.</p>
   <button type="submit" class="secondary hc-small">Potvrdit sesednutí</button></form>`:''}
  </section>
- <section class="hmk-stable-block hmk-stable-logistics-93840"><h4>Výstroj, náklad a vozidla · HMK 122</h4><div class="hmk-stable-load-stats" aria-label="Zatížení, kapacita a rychlost"><div><small>Výstroj</small><strong>${p.tackLb} lb</strong></div><div><small>Náklad</small><strong>${p.cargoLb} lb</strong></div><div><small>Volná kapacita</small><strong>${p.capacity===null?'—':Math.max(0,p.capacity-p.cargoLb)+' lb'}</strong></div><div><small>ENC / Move</small><strong>${p.adjustedENC??'—'} / ${Number.isFinite(a.spec.move)&&Number.isFinite(p.adjustedENC)?Math.max(0,a.spec.move-p.adjustedENC):'—'}</strong></div></div><details class="hmk-stable-load-explain"><summary>Výpočet zatížení, PF a nosnosti · podrobnosti</summary>
+ <section class="hmk-stable-block hmk-stable-logistics-93840"><h4>Výstroj, náklad a vozidla · HMK 122</h4><div class="hmk-stable-load-stats" aria-label="Zatížení, kapacita a rychlost"><div><small>Výstroj</small><strong>${p.tackLb} lb</strong></div><div><small>Náklad na hřbetě</small><strong>${p.cargoLb} lb</strong></div><div><small>Volná kapacita hřbetu</small><strong>${p.capacity===null?'—':Math.max(0,p.capacity-p.cargoLb)+' lb'}</strong></div><div><small>ENC / Move</small><strong>${p.adjustedENC??'—'} / ${Number.isFinite(a.spec.move)&&Number.isFinite(p.adjustedENC)?Math.max(0,a.spec.move-p.adjustedENC):'—'}</strong></div></div><details class="hmk-stable-load-explain"><summary>Výpočet zatížení, PF a nosnosti · podrobnosti</summary>
  <p><b>Na zvířeti:</b> postroje a výstroj ${p.tackLb} lb + náklad ${p.cargoLb} lb${p.riderWeightLb>0?` + osoby skutečně jedoucí při posledním Pochodu ${p.riderWeightLb} lb`:''} = <strong>${p.minimumLb} lb</strong>${p.riderWeightLb>0?' včetně doložených cestujících':' bez cestujících'}.  ${p.capacity===null?'Kapacita nákladního postroje není doložena.':`Prostor vyhrazený pro náklad ${p.capacity} lb; v nákladním prostoru zbývá ${Math.max(0,p.capacity-p.cargoLb)} lb.`} <em>Limit brašen nebo pack harness není celkovou nosností koně; hmotnost jezdce a výstroje se přitom vždy započítává do ENC/PF.</em></p>
  <p>ENC pro evidované minimum: ${p.baseENC??'—'} před STR · ${p.adjustedENC??'—'} po STR${a.spec.breed==='mule'?' a −20 pro mezka':''}; PF ${p.pf??'—'}. <strong>Move po ENC: ${Number.isFinite(a.spec.move)&&Number.isFinite(p.adjustedENC)?Math.max(0,a.spec.move-p.adjustedENC):'—'}</strong> (HMK str. 160; před skutečně vzniklou Fatigue a zraněními). <em>Aktuálně zvolený jezdec se přepočítává v Pochodu. Zde je poslední uložená cestovní poloha; rozpracovaná změna je zobrazena výše.</em></p>
 </details>
@@ -12748,12 +12849,25 @@ function stableHubAnimalHTML(a,campaignId){
  ${!dead&&looseGear.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="inventory-gear-attach"><input type="hidden" name="reason" value="Přímé nasazení vlastněné výstroje na zvíře"><label>Skutečně vlastněný předmět<select name="inventoryId" data-hmk-stable-gear-select>${looseGear.map(i=>{const item=VEHICLES_TACK_P122.find(t=>t.id===i.snapshot.properties.stableTackId);return `<option value="${esc(i.id)}" title="${esc(stableGearDescription580(item))}">${esc(item.name)} · ${item.weightLb} lb</option>`}).join('')}</select></label><button type="submit" data-hmk-help="Přesune jeden skutečně zakoupený nebo nalezený předmět z inventáře postavy na zvíře. Další peníze se neodečtou.">Nasadit vlastněnou výstroj</button></form>`:'<p class="hmk-stable-ref-small">Výstroj lze získat i bez zvířete v Knihovně → Ostatní vybavení. Po pořízení se zde nabídne k nasazení.</p>'}
  <h4>Propojení s inventářem postavy · fyzické přesuny</h4><p>Přesun skutečné inventární položky, nikoli její kopie. Naložené věci nejsou na postavě dostupné, dokud je nevyložíte. Fyzické potraviny a nádoby s vodou zůstávají spojeny se svými původními skladovými doklady.</p>
  <div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Inventární předmět</th><th>lb</th><th>Akce</th></tr></thead><tbody>${p.inventoryItems.map(q=>`<tr><td>${esc(q.name)}</td><td>${q.weightLb}</td><td>${dead?'—':`<form data-hmk-stable-event><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="inventory-unload"><input type="hidden" name="inventoryId" value="${esc(q.inventoryId)}"><input type="hidden" name="reason" value="Skutečné předání původního inventárního předmětu zpět majiteli"><button class="secondary hc-small">Vrátit postavě</button></form>`}</td></tr>`).join('')||'<tr><td colspan="3">Žádný přenesený inventář</td></tr>'}</tbody></table></div>
- ${!dead&&userItems.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="inventory-load"><label>Skutečný předmět vlastníka<select name="inventoryId">${userItems.map(i=>`<option value="${esc(i.id)}">${esc(i.snapshot.name)} · ${physicalInventoryWeightLb(i)} lb</option>`).join('')}</select></label><input type="hidden" name="reason" value="Přímé naložení existujícího předmětu vlastníkem zvířete"><button type="submit">Přenést inventární předmět na zvíře</button></form>`:''}
+ ${!dead&&userItems.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="inventory-load"><label>Skutečný předmět vlastníka<select name="inventoryId" ${backCargoFreeLb>0?'':'disabled'}>${userItems.map(i=>`<option value="${esc(i.id)}">${esc(i.snapshot.name)} · ${physicalInventoryWeightLb(i)} lb</option>`).join('')}</select></label><input type="hidden" name="reason" value="Přímé naložení existujícího předmětu vlastníkem zvířete"><button type="submit" ${backCargoFreeLb>0?'':'disabled'}>Přenést inventární předmět na zvíře</button></form>`:''}
+ <h4>Náklad na hřbetě zvířete</h4>
+ <div class="hmk-stable-load-stats" role="group" aria-label="Kapacita nákladu na hřbetě">
+  <div><small>Nosnost brašen nebo nákladního postroje</small><strong>${p.capacity===null?'Neznámá':backCargoLb(p.capacity)}</strong></div>
+  <div><small>Naloženo</small><strong>${backCargoLb(p.cargoLb)}</strong></div>
+  <div><small>Zbývá</small><strong>${backCargoFreeLb===null?'—':backCargoLb(backCargoFreeLb)}</strong></div>
+ </div>
+ ${p.capacity===0?'<p class="hc-hint">Pro náklad na hřbetě nejprve nasaďte vhodné brašny nebo nákladní postroj.</p>':
+ p.capacity===null?'<p class="hc-hint">Kapacitu postroje nelze určit bez doložené hmotnosti zvířete.</p>':''}
+ ${!dead?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="cargo-add">
+ <label>Název nákladu<input name="name" required minlength="2" maxlength="90" placeholder="Např. pytel zrní" ${canAddBackCargo?'':'disabled'}></label>
+ <label>Skutečná hmotnost položky (lb)<input name="weightLb" type="number" min="1" max="${canAddBackCargo?Math.min(1000000,Math.floor(backCargoFreeLb)):1000000}" step="1" required ${canAddBackCargo?'':'disabled'}></label>
+ <button type="submit" ${canAddBackCargo?'':'disabled'}>Naložit na hřbet</button></form>`:''}
  <h4>Tažený náklad vozidla (oddělený od hřbetu zvířete)</h4>
+ ${!dead?stableVehicleLoadPreviewHTML(a,campaignId,p,activeVehicles):''}
  ${stableVehicleTravelLoad950(a,campaignId)}
  <div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Náklad / vozidlo</th><th>Váha</th><th>Akce</th></tr></thead><tbody>${p.vehicleCargo.map(q=>`<tr><td>${esc(q.name)} · položka ${p.vehicleCargo.indexOf(q)+1}</td><td>${q.weightLb} lb</td><td>${dead?'—':`<form data-hmk-stable-event><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="vehicle-cargo-remove"><input type="hidden" name="entryId" value="${esc(q.entryId)}"><input type="hidden" name="reason" value="Skutečně vyloženo z taženého vozidla"><button class="secondary hc-small">Vyložit z vozu</button></form>`}</td></tr>`).join('')||'<tr><td colspan="3">Vozidlo nemá zaevidovaný náklad</td></tr>'}</tbody></table></div>
  ${!dead&&activeVehicles.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="vehicle-cargo-add"><label>Vozidlo<select name="vehicleId">${activeVehicles.map(q=>`<option value="${esc(q.entryId)}">${esc(VEHICLES_TACK_P122.find(t=>t.id===q.itemId)?.name)}</option>`).join('')}</select></label><label>Náklad ve voze<input name="name" minlength="2" maxlength="90" required></label><label>Skutečná hmotnost (lb)<input name="weightLb" type="number" min="1" max="1000000" step="1" required></label><label>Potvrzení GM<input name="reason" minlength="3" maxlength="240" required></label><button type="submit">Zapsat náklad vozidla</button></form>`:''}
- ${!dead?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="cargo-add"><label>Náklad na hřbetě zvířete (nová položka mimo inventář postavy)<input name="name" required minlength="2" maxlength="90" placeholder="Např. pytel zrní"></label><label>Skutečná hmotnost položky (lb)<input name="weightLb" type="number" min="1" max="1000000" step="1" required></label><label>Původ / potvrzení GM<input name="reason" required minlength="3" maxlength="240" placeholder="Kde a jak bylo skutečně naloženo"></label><button type="submit">Naložit do evidovaného prostoru</button></form>`:''}</section>
+</section>
  <section class="hmk-stable-block"><h4>Krmení, voda a péče</h4><p>HMK zde neuvádí pevnou univerzální denní dávku podle druhu. Protokol zaznamenává skutečně provedenou péči a hmotnost vydané potravy či vody. Bez potvrzení zdroje se zásoby nevytvářejí, čas se neposouvá.</p>
  ${!dead?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="care"><label>Úkon<select name="kind"><option value="food">Nakrmilo se</option><option value="water">Napojilo se</option><option value="grooming">Ošetření srsti / kopyt</option><option value="shelter">Ustájení / přístřeší</option><option value="veterinary">Veterinární úkon GM (bez automatického léčení)</option><option value="other">Jiná péče</option></select></label><label>Skutečné množství (lb; povinné pro jídlo/vodu)<input name="amount" type="number" min="0" step="0.1" placeholder="Např. 8"></label><label>Odkud pochází krmivo/voda a co se stalo<input name="reason" required minlength="3" maxlength="240" placeholder="Např. napájelo se u doloženého potoka"></label><button type="submit">Zapsat skutečnou péči</button></form>`:''}
  ${!dead&&foodLots.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="care"><input type="hidden" name="kind" value="food"><input type="hidden" name="sourceKind" value="ration"><label>Vydat ze skutečných zásob jídla<select name="sourceId">${foodLots.map(q=>`<option value="${esc(q.sourceId)}">${esc(q.name)} · zbývá ${q.remaining*3} lb · expirace ${q.expiresAt}</option>`).join('')}</select></label><label>Množství v lb (kroky po 1,5 lb)<input name="amount" type="number" step="1.5" min="1.5" required></label><label>Skutečné nakrmení GM<input name="reason" minlength="3" maxlength="240" required></label><button type="submit">Nakrmít a odečíst původní sklad</button></form>`:''}
@@ -29845,7 +29959,7 @@ document.addEventListener('submit',e=>{
   const raw=Object.fromEntries(new FormData(form)),campaignId=campaignKey(data.campaignClock),minute=data.campaignClock.minute;
   const animal=verifiedLivestock(data,campaignId).find(a=>a.id===raw.animalId);
   if(!animal)throw Error('Zvíře není aktivní ve stáji této kampaně.');
-  const owner=character(animal.ownerId),type=String(raw.type),reason=String(raw.reason||'').trim(),p=stableBurden(data,campaignId,animal);
+  const owner=character(animal.ownerId),type=String(raw.type),reason=type==='cargo-add'?'Naloženo na hřbet zvířete':String(raw.reason||'').trim(),p=stableBurden(data,campaignId,animal);
   if(type==='stable-gear-move'){stableGearMove93838(raw,animal,owner,campaignId,minute,p);return;}
   if(type==='rider-mount')throw Error('Jezdce pro aktuální interval vybíráte v Pochodu.');
   if(!owner||activeCampaignCashKey(owner)===undefined||reason.length<3||reason.length>240)throw Error('Chybí aktivní vlastník nebo potvrzený skutečný původ / důvod úkonu.');
