@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.397';
+const APP_VERSION='94.398';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -12586,7 +12586,7 @@ function stableLogisticsOverview(burden,vehicle){
  const items=vehicle.peopleGearLb===null?null:vehicle.cargoLb+vehicle.peopleGearLb+burden.gearAndCargoLb;
  const capacityText=(prefix,lb)=>prefix+' '+stableLb(lb);
  const remaining=(prefix,lb)=>lb<0?prefix+' přesah '+stableLb(-lb):capacityText(prefix,lb);
- return `<div class="hmk-stable-summary">
+ return `<div class="hmk-stable-load-stats hmk-stable-summary" role="group" aria-label="Přehled celkového zatížení">
  <div><small>Celková zátěž</small><strong>${stableLb(total)}</strong></div>
  <div><small>Předměty a výstroj celkem</small><strong>${stableLb(items)}</strong></div>
  <div><small>Nosnost</small><strong>${capacityText('Vozidlo',vehicle.capacityLb)}</strong><strong>${capacityText('Hřbet',burden.capacity)}</strong></div>
@@ -32679,7 +32679,7 @@ function gmShockStatePanel(c){
  const labels={NONE:'NONE · bez Shock',STN:'STN · omráčený',INC:'INC · neschopný samostatných akcí',
   UNC:'UNC · v bezvědomí',KIA:'KIA · mrtvý'};
  const options=Object.entries(labels).map(([value,label])=>
-  `<option value="${value}" ${h.shock===value?'selected':''}>${label}</option>`).join('');
+  `<option value="${value}" ${h.shock===value?'selected':''}>${label}${value==='NONE'&&h.posture?.prone?' · postava zůstává ležet':''}</option>`).join('');
  return `<section class="panel wide hmk-gm-shock-status" data-gm-shock-status="${esc(c.id)}">
  <h3>Stav postavy · Shock (HMK 169) · GM</h3>
  <p>Aktuální trvalý stav: <strong data-gm-shock-current>${esc(h.shock)}</strong> · Poloha: <strong data-gm-posture-current>${h.posture?.prone?'PRONE · na zemi':'stojí / není prone'}</strong> · Aktivní anatomická zranění: ${h.wounds.filter(w=>!w.healed).length}.
@@ -32688,13 +32688,9 @@ function gmShockStatePanel(c){
  ${activeSources?`<p class="notice">Upozornění: ${activeSources} aktivních nezávislých zdravotních zdrojů vytváří Shock. Přímé GM nastavení je rozhodnutí o současném stavu, <b>neuzavírá</b> jejich vlastní HR/Course; při další pravidlové události mohou stav znovu změnit.</p>`:''}
  <details class="hmk-gm-shock-editor"><summary>▸ Ručně nastavit Shock stav postavy (GM)</summary>
  <form data-gm-shock-set><input type="hidden" name="actorId" value="${esc(c.id)}">
- <label>Cílový stav<select name="shock" required>${options}</select></label>
- <label>Důvod rozhodnutí GM (10–500 znaků)<textarea name="reason" required minlength="10" maxlength="500" rows="2" placeholder="Např. nalezen v bezvědomí po kolapsu, bez zjevné anatomické rány"></textarea></label>
- <label data-gm-shock-standing-row ${h.shock!=='NONE'?'hidden':''}><input type="checkbox" name="standingConfirmed" value="yes" ${h.shock==='NONE'&&canSuggestStanding?'checked':''}> GM zároveň potvrzuje, že postava <b>skutečně stojí</b> (ukončí staré prone). Nejde o automatické vstání jen proto, že Shock = NONE. Při změně INC/UNC → NONE se tato volba nabídne automaticky; lze ji odškrtnout, pokud postava zůstává ležet.</label>
- ${h.posture?.prone&&!standingEligibility.allowed?`<p class="notice">Vstání nyní nelze předvybrat: ${esc(standingEligibility.reason)}. Přesto lze změnit Shock a ponechat prone.</p>`:''}
- <p class="tiny muted">Poloha PRONE se ukládá nezávisle na Shock. Pokud už má postava NONE, ale stále leží, ponech NONE, potvrď vstání a ulož toto GM rozhodnutí zde. V běžící Initiative se vstávání řeší akcí Move (HMK 171).</p>
- <p class="hc-hint">Nový Shock se uloží do zdravotního stavu a neměnné historie v aktuální minutě Kalendáře. Staré rány, krevní ztráta, únava a jednotlivé průběhy nemocí zůstanou zachovány. Přepsaný Shock Reroll/Extended Shock/Coma se administrativně uzavře s výslovným dokladem; nevymýšlí se žádné kostky ani místo zásahu.</p>
- <label><input type="checkbox" name="gmConfirmed" value="yes" required> GM vědomě nastavuje stav bez dalšího pravidlového hodu; nejde o výsledek Shock Roll.</label>
+ <label>Cílový stav a poloha<select name="shock" required>${options}
+ ${canSuggestStanding?'<option value="NONE-standing">NONE · postava stojí</option>':''}</select></label>
+ ${h.posture?.prone&&!standingEligibility.allowed?`<p class="notice">${esc(standingEligibility.reason)}</p>`:''}
  <button type="submit" ${!locked?'':'disabled'}>GM: potvrdit Shock / polohu</button>
  ${!inCalendar?'<p class="notice">Postava zatím není v aktivním Kalendáři: zdravotní stav se uloží, ale jeho čas a termín Shock Reroll zůstanou NEDOLOŽENÉ. Po zařazení do Kalendáře stejný stav znovu potvrď a ukotvi jeho skutečnou počáteční minutu.</p>':''}
  ${locked?'<p class="notice">Během aktivní Initiative nelze přepsat stav účastníka.</p>':''}
@@ -33784,16 +33780,6 @@ document.addEventListener('click',e=>{
 // schedule entries, and any open concurrent Treatment. The historic receipts
 // stay immutable and no other wound's treatment is cancelled.
 // GM-created shock/collapse is a real administrative change, not a wound or die.
-document.addEventListener('change',event=>{
- const select=event.target;if(!select?.matches?.('form[data-gm-shock-set] select[name="shock"]'))return;
- const form=select.closest('form'),row=form?.querySelector('[data-gm-shock-standing-row]'),checkbox=form?.elements.namedItem('standingConfirmed');
- if(!row||!checkbox)return;
- const possible=select.value==='NONE';row.hidden=!possible;
- // A selected NONE is an explicit GM decision; preserve manual opt-out until
- // the select changes again. Never change the saved posture from a UI preview.
- const state=persistentStateOf(character(form.elements.namedItem('actorId').value));
- checkbox.checked=possible&&state.posture?.prone===true&&gmStandingEligibility(state,data.campaignClock?.minute??null).allowed;
-},true);
 document.addEventListener('submit',event=>{
  const form=event.target;if(!form?.matches?.('form[data-gm-shock-set]'))return;
  event.preventDefault();event.stopImmediatePropagation();const out=form.querySelector('output');
@@ -33804,17 +33790,10 @@ document.addEventListener('submit',event=>{
    throw Error('Během Initiative změnu Shock řídí Combat');
   const before=persistentStateOf(actor),eventId='gm-shock:'+uuid(),inCalendar=!!clock&&
    calendarMemberIds(clock,data.characters).some(x=>x.id===actor.id),minute=inCalendar?clock.minute:null;
-  const result=prepareGMShockStateChange({state:before,eventId,shock:v.shock,
-   reason:String(v.reason||''),minute,gmConfirmed:v.gmConfirmed==='yes',standingConfirmed:v.standingConfirmed==='yes'});
-  // Report the actual computed posture transition, never claim that
-  // PRONE is unchanged when a GM-confirmed INC/UNC status makes it true.
-  const proneBefore=before.posture?.prone===true,proneAfter=result.state.posture?.prone===true;
-  const postureSummary=proneBefore&&!proneAfter?'GM potvrzuje, že postava stojí; ruší se staré PRONE. ':
-   !proneBefore&&proneAfter?'Poloha se tímto rozhodnutím mění na PRONE. ':
-   proneAfter?'Poloha PRONE zůstává zachována. ':'Poloha bez PRONE zůstává zachována. ';
-  if(!uiConfirm('GM '+(before.shock===v.shock?'potvrzuje polohu postavy při Shock '+v.shock:
-   'mění zdravotní Shock '+before.shock+' → '+v.shock)+'. '+postureSummary+
-   'Původní zdravotní průběhy a rány se nemění; dosavadní Shock Reroll/Coma/Extended Shock se administrativně ukončí. Pokračovat?'))return;
+  const standingConfirmed=v.shock==='NONE-standing';
+  const shock=standingConfirmed?'NONE':v.shock;
+  const reason=standingConfirmed?'Ruční potvrzení Shocku a vstání postavy.':'Ruční potvrzení zdravotního stavu GM.';
+  const result=prepareGMShockStateChange({state:before,eventId,shock,reason,minute,gmConfirmed:true,standingConfirmed});
   if(!mutate(()=>{
    const current=character(actor.id);
    if(!current||(inCalendar&&(!data.campaignClock||data.campaignClock.minute!==minute||
@@ -33824,12 +33803,12 @@ document.addEventListener('submit',event=>{
    synchronizeCombatInjuries(current,result.state);
    data.journal.push({id:uuid(),characterId:current.id,createdAt:stamp(),
     ...(inCalendar?{calendarCampaignId:campaignKey(clock),campaignMinute:minute}:{}),
-    title:result.postureCleared&&before.shock===v.shock?'HMK · GM potvrzení: postava stojí':
-     'HMK · GM změna zdravotního stavu '+before.shock+' → '+v.shock,
-    body:'Rozhodnutí GM bez hodu d100, bez vytvoření rány · '+(result.postureCleared?'Postava stojí, prone ukončeno · ':'')+String(v.reason).trim(),
-    calendarGMShockState:{format:'hmk-gm-shock-state-v1',eventId,from:before.shock,to:v.shock,
-     reason:String(v.reason).trim(),originalRoll:null,cancelled:result.cancelled,
-     independentWithoutWound:true,standingConfirmed:v.standingConfirmed==='yes'&&v.shock==='NONE',
+    title:result.postureCleared&&before.shock===shock?'HMK · GM potvrzení: postava stojí':
+     'HMK · GM změna zdravotního stavu '+before.shock+' → '+shock,
+    body:'Rozhodnutí GM bez hodu d100, bez vytvoření rány · '+(result.postureCleared?'Postava stojí, prone ukončeno · ':'')+reason,
+    calendarGMShockState:{format:'hmk-gm-shock-state-v1',eventId,from:before.shock,to:shock,
+     reason:reason,originalRoll:null,cancelled:result.cancelled,
+     independentWithoutWound:true,standingConfirmed,
      proneBefore:before.posture?.prone===true,proneAfter:result.state.posture?.prone===true}});
   }))throw Error('Uložení zdravotního stavu se nepodařilo');
   selected=actor.id;activeSheetSection='hazards';view='sheet';render();

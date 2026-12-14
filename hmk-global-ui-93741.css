@@ -241,7 +241,7 @@ body #app #hmk-wound-management > h3{
  display:block!important;margin:0 0 10px!important;padding:0 0 8px!important;
  border-bottom:2px double rgba(137,101,59,.65)!important;
  background:transparent!important;box-shadow:none!important;
- color:#243952!important;
+ color:#000!important;
  font:700 var(--hmk-ui-panel-heading)/1.3 var(--hmk-ui-heading-font)!important;
  letter-spacing:.02em!important;text-shadow:none!important;
 }
