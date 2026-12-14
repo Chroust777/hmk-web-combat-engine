@@ -618,3 +618,8 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Pokud GitHub v metadatech vynechá Base64 obsah velkého souboru, aplikace načte surový blob podle stejného SHA, které používá při zápisu. Menší soubory nadále lze načíst z jedné odpovědi. Chybějící blob po nalezení metadat se hlásí jako chyba čtení. Kontroly soukromého repozitáře a konfliktů zůstávají v platnosti.
 - Limit na jednu zprávu a komprese fotek zůstávají. Pro soubory nadále platí limity GitHubu a pro místní kopii kampaně kapacita úložiště prohlížeče.
 - V Chromium se simulovaným GitHub API ověřen starší formát, první a další zápis kampaně se souborem přes 1 MB, odeslání dalších pěti fotek do existujícího chatu přes 1 MB, chyba při chybějícím blobu, obnovení stránky a načtení ve druhém profilu. Prošly také testy konfliktu dvou zařízení, obnovy po výpadku, importu staršího chatového JSONu, denní kroniky a místního úložiště. Soukromý nasazený repozitář nebyl použit.
+
+## Chat · odstranění stropu 150 KB na jednotlivou fotku · v94.405
+
+- Odstraněn limit 150 000 znaků zakódované fotky z přípravy přílohy i z validace uloženého chatu. Fotky se převádějí do WebP s kvalitou 0,88 v původních rozměrech. Zdrojový soubor může mít až 25 MiB a 24 Mpx. Stávající WebP přílohy lze dál načíst.
+- V Chromium se simulovaným soukromým GitHub API prošel testovací PNG o velikosti přibližně 2,8 MB. Výsledná příloha překročila dřívější strop. Ověřen zápis do existujícího chatu přes 1 MB, plné zobrazení v rozměrech 1000 × 940, načtení po obnově i ve druhém profilu a zachování starších zpráv s přílohami. Prošly také testy staršího formátu chatu a denní kroniky. Nasazený soukromý repozitář nebyl použit.
