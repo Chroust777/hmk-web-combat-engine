@@ -1,14 +1,84 @@
-import {CHAT_PALETTE,GM_COLOR,PC_COLOR,chatId,emptyChat,chatPages,chatGameDay,chronicleDays,LEGACY_CHRONICLE_DAY,createChatRepository} from '../integration/hmk-chat-store.js?v=94.106';
+import {CHAT_PALETTE,GM_COLOR,PC_COLOR,chatId,emptyChat,chatPages,chatGameDay,chronicleDays,LEGACY_CHRONICLE_DAY,createChatRepository,CHAT_PHOTO_LIMIT,CHAT_PHOTO_DATA_LIMIT,CHAT_PHOTO_MAX_PIXELS} from '../integration/hmk-chat-store.js?v=94.403';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gm=()=>document.documentElement.dataset.hmkGm==='true';
 const gmAuthor={kind:'gm',id:'gm',name:'GameMaster',color:GM_COLOR};
 const when=s=>{try{return new Intl.DateTimeFormat('cs-CZ',{dateStyle:'short',timeStyle:'short'}).format(new Date(s));}catch{return '';}};
 const DRAFT='hmk-chat-draft-v1:';
+const PHOTO_TYPES='image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp';
+const photoInput=target=>`<input type="file" accept="${PHOTO_TYPES}" multiple hidden data-chat-photo-input="${target}">`;
+async function preparePhoto(file){
+ if(file.size>25*1024*1024)throw Error('Zdrojová fotka může mít nejvýše 25 MB.');
+ if(file.type&&!PHOTO_TYPES.split(',').includes(file.type))throw Error('Vyberte fotku JPG, PNG, WebP, GIF, AVIF nebo BMP.');
+ const bitmap=await createImageBitmap(file).catch(()=>{throw Error('Fotku se nepodařilo načíst.');});
+ try{
+  const {width,height}=bitmap,name=(file.name.trim()||'Fotka').slice(0,180);
+  if(width*height>CHAT_PHOTO_MAX_PIXELS)throw Error(`Fotka „${name}“ je příliš velká. Vyberte obrázek do 24 Mpx.`);
+  const canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const context=canvas.getContext('2d');
+  if(!context)throw Error('Fotku se nepodařilo připravit.');
+  context.drawImage(bitmap,0,0);
+  for(const quality of [.88,.76,.62,.48,.34,.22,.12]){
+   const src=canvas.toDataURL('image/webp',quality);
+   if(src.startsWith('data:image/webp;base64,')&&src.length<=CHAT_PHOTO_DATA_LIMIT)return {id:chatId(),name,width,height,src};
+  }
+  throw Error(`Fotka „${name}“ se v původním rozlišení nevejde do chatového JSONu. Vyberte menší obrázek.`);
+ }finally{bitmap.close();}
+}
+function photoList(photos=[],mode=''){
+ if(!photos.length)return '';
+ return `<div class="hmk-chat-photos">${photos.map(p=>`<div class="hmk-chat-photo">
+  <button type="button" class="hmk-chat-photo-thumb" data-chat-action="view-photo" data-photo-id="${escape(p.id)}" data-photo-mode="${mode}" aria-label="Otevřít fotku ${escape(p.name)}"><img src="${escape(p.src)}" alt="" loading="lazy" decoding="async"></button>
+  ${mode?`<button type="button" class="hmk-chat-photo-remove" data-chat-action="remove-photo" data-photo-id="${escape(p.id)}" data-photo-mode="${mode}" aria-label="Odebrat fotku ${escape(p.name)}">×</button>`:''}</div>`).join('')}</div>`;
+}
 export function installChat({gameDate=()=>null,bookShell,connection,storage=localStorage,draftStorage=sessionStorage,pollMs=15000}){
  const repository=createChatRepository({storage,connection,stale:()=>!!window.__hmkOutdatedBuild});
  let dlg=null,doc=emptyChat(),scope=null,loaded=false,busy=false,reading=false,archivePage=null,editing=null,speakerEdit=null,sendId=null,sendOp=null,interval=null,requestEpoch=0,role=null,rendered='',draftAuthor='',chronicleEdit=null,chroniclePage=0,chronicleLayout=null,chronicleDay=null;
  let active=false,previousMain=null,previousShell=null,previousScene=null,previousScroll=0,previousNav=null,previousRole=null;
  const $=sel=>dlg.querySelector(sel);
+ const photoDrafts=new Map();
+ let photoLoading=null;
+ const composePhotos=()=>gm()?(photoDrafts.get(scope)||[]):[];
+ const editorPhotos=mode=>mode==='edit'?(editing?.photos||[]):composePhotos();
+ const cloudPhotos=()=>scope!=='local'&&scope===currentScope()&&connection()?.ready;
+ function setComposePhotos(photos){
+  if(photos.length)photoDrafts.set(scope,photos);
+  else photoDrafts.delete(scope);
+ }
+ function renderComposePhotos(){$('[data-chat-draft-photos]').innerHTML=photoList(composePhotos(),'compose');}
+ function closePhoto(){
+  const viewer=$('[data-chat-photo-viewer]');
+  if(viewer.open)viewer.close();
+ }
+ function viewPhoto(button){
+  const mode=button.dataset.photoMode;
+  const message=doc.messages.find(m=>m.id===button.closest('[data-chat-message]')?.dataset.chatMessage);
+  const photo=(mode?editorPhotos(mode):message?.photos)?.find(p=>p.id===button.dataset.photoId);
+  if(!photo)return;
+  const viewer=$('[data-chat-photo-viewer]'),img=$('[data-chat-photo-full]');
+  $('[data-chat-photo-name]').textContent=photo.name;
+  img.alt=photo.name;img.width=photo.width;img.height=photo.height;img.src=photo.src;
+  viewer.showModal();
+  $('[data-chat-photo-scroll]').scrollTo(0,0);
+ }
+ async function uploadPhotos(input){
+  const mode=input.dataset.chatPhotoInput,files=Array.from(input.files||[]);
+  input.value='';
+  if(!gm()||!loaded||!cloudPhotos()||busy||photoLoading||!files.length||mode==='edit'&&!editing?.photos)return;
+  const existing=editorPhotos(mode);
+  if(files.length>CHAT_PHOTO_LIMIT-existing.length){feedback('Ke zprávě lze přiložit nejvýše 5 fotek.',true);return;}
+  const target=mode==='edit'?editing:null,startedScope=scope,request={};
+  photoLoading=request;controls();feedback('Připravuji fotky…');
+  try{
+   const photos=[...existing];
+   for(const file of files)photos.push(await preparePhoto(file));
+   if(photoLoading!==request||!active||!gm()||scope!==startedScope||scope!==currentScope()||mode==='edit'&&editing!==target)return;
+   if(target){target.photos=photos;renderMessages();}
+   else{setComposePhotos(photos);sendId=sendOp=null;saveDraft();renderComposePhotos();}
+   feedback();
+  }catch(error){if(photoLoading===request)feedback(error.message,true);}
+  finally{if(photoLoading===request){photoLoading=null;controls();}}
+ }
  const currentScope=()=>{const c=connection();return c?.configured?c.scope:'local';};
  const draftKey=()=>DRAFT+currentScope()+':'+(gm()?'gm':'player');
  function saveDraft(){if(!dlg)return;try{draftStorage.setItem(draftKey(),JSON.stringify({text:$('[data-chat-text]').value,author:draftAuthor,id:sendId,opId:sendOp}));}catch{/* draft remains in DOM */}}
@@ -22,7 +92,7 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
   if(all.some(a=>key(a)===old))select.value=old;
   const selected=all.find(a=>key(a)===select.value);$('[data-chat-text]').style.background=gm()?GM_COLOR:(selected?.color||PC_COLOR);
  }
- function renderRole(){const active=gm();if(role!==active){role=active;$('details.hmk-chat-profile-panel').open=false;editing=null;speakerEdit=null;chronicleEdit=null;resetSpeaker();restoreDraft();}
+ function renderRole(){const active=gm();if(role!==active){role=active;$('details.hmk-chat-profile-panel').open=false;editing=null;speakerEdit=null;chronicleEdit=null;photoLoading=null;resetSpeaker();restoreDraft();renderComposePhotos();}
   for(const el of dlg.querySelectorAll('[data-chat-gm]'))el.hidden=!active;
   for(const el of dlg.querySelectorAll('[data-chat-player]'))el.hidden=active;
  }
@@ -34,7 +104,7 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
   $('[data-chat-archive]').textContent=archivePage===null?`Archiv (${archiveCount})`:'Zpět na posledních 50';
   const pager=$('[data-chat-pager]');pager.hidden=archivePage===null;$('[data-chat-page]').textContent=archivePage===null?'':`Strana ${archivePage+1} / ${totalPages}`;$('[data-chat-action="archive-older"]').disabled=archivePage===null||archivePage===0;$('[data-chat-action="archive-newer"]').disabled=archivePage===null||archivePage===totalPages-1;
   const list=$('[data-chat-messages]'),oldScroll=list.scrollTop,atTop=oldScroll<12,top=list.getBoundingClientRect().top,anchor=[...list.querySelectorAll('[data-chat-message]')].find(el=>el.getBoundingClientRect().bottom>top),anchorId=anchor?.dataset.chatMessage,anchorOffset=anchor?anchor.getBoundingClientRect().top-top:0;
-  list.innerHTML=items.length?items.map(m=>{const editable=gm()||m.author.kind!=='gm';return `<article class="hmk-chat-message" data-chat-message="${escape(m.id)}" style="background:${m.author.kind==='gm'?GM_COLOR:m.author.color}"><header><strong>${escape(m.author.name)} <span class="hmk-chat-game-date">(${escape(m.gameDate||'Herní datum nedoloženo')})</span></strong><time datetime="${escape(m.createdAt)}">${escape(when(m.createdAt))}${m.revision>1?' · upraveno':''}</time></header>${editing?.id===m.id&&editable?`<textarea data-chat-edit-text maxlength="12000" rows="1" aria-label="Upravit zprávu">${escape(editing.text)}</textarea><div class="hmk-chat-actions"><button type="button" data-chat-action="save-message">Uložit</button><button type="button" data-chat-action="cancel-message">Zrušit</button></div>`:`<p>${escape(m.text)}</p>${editable?`<div class="hmk-chat-actions"><button type="button" data-chat-action="edit-message" data-id="${escape(m.id)}">Editovat</button><button type="button" data-chat-action="delete-message" data-id="${escape(m.id)}">Odstranit</button></div>`:''}`}</article>`;}).join(''):'<p class="hmk-chat-empty">Zatím zde nejsou žádné zprávy.</p>';
+  list.innerHTML=items.length?items.map(m=>{const editable=gm()||m.author.kind!=='gm';return `<article class="hmk-chat-message" data-chat-message="${escape(m.id)}" style="background:${m.author.kind==='gm'?GM_COLOR:m.author.color}"><header><strong>${escape(m.author.name)} <span class="hmk-chat-game-date">(${escape(m.gameDate||'Herní datum nedoloženo')})</span></strong><time datetime="${escape(m.createdAt)}">${escape(when(m.createdAt))}${m.revision>1?' · upraveno':''}</time></header>${editing?.id===m.id&&editable?`<textarea data-chat-edit-text maxlength="12000" rows="1" aria-label="Upravit zprávu">${escape(editing.text)}</textarea>${editing.photos?photoList(editing.photos,'edit')+photoInput('edit'):''}<div class="hmk-chat-actions">${editing.photos?'<button type="button" data-chat-action="pick-photo" data-photo-mode="edit">Nahrát fotky</button>':''}<button type="button" data-chat-action="save-message">Uložit</button><button type="button" data-chat-action="cancel-message">Zrušit</button></div>`:`${m.text?`<p>${escape(m.text)}</p>`:''}${photoList(m.photos)}${editable?`<div class="hmk-chat-actions"><button type="button" data-chat-action="edit-message" data-id="${escape(m.id)}">Editovat</button><button type="button" data-chat-action="delete-message" data-id="${escape(m.id)}">Odstranit</button></div>`:''}`}</article>`;}).join(''):'<p class="hmk-chat-empty">Zatím zde nejsou žádné zprávy.</p>';
   limitMessages();
   const kept=[...list.querySelectorAll('[data-chat-message]')].find(el=>el.dataset.chatMessage===anchorId);
   if(scrollEnd||atTop&&!editing)list.scrollTop=0;else if(kept)list.scrollTop+=kept.getBoundingClientRect().top-list.getBoundingClientRect().top-anchorOffset;else list.scrollTop=oldScroll;
@@ -54,16 +124,24 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
   }
   const count=chronicleLayout.pages.length;chroniclePage=Math.max(0,Math.min(chroniclePage,count-1));p.textContent=chronicleLayout.pages[chroniclePage];$('[data-chat-chronicle-page]').textContent=`Strana ${chroniclePage+1} / ${count}`;$('[data-chat-action="chronicle-prev"]').disabled=chroniclePage===0;$('[data-chat-action="chronicle-next"]').disabled=chroniclePage===count-1;
  }
- function renderChronicle(){const entries=doc.chronicle.entries,existing=new Map(entries.map(e=>[e.sourceId,e.revision])),live=new Set(doc.messages.map(m=>m.id)),pending=doc.messages.filter(m=>existing.get(m.id)!==m.revision).length+entries.filter(e=>!live.has(e.sourceId)).length;
+ function renderChronicle(){const entries=doc.chronicle.entries,existing=new Map(entries.map(e=>[e.sourceId,e.revision])),live=new Set(doc.messages.map(m=>m.id)),pending=doc.messages.filter(m=>m.text.trim()&&existing.get(m.id)!==m.revision).length+entries.filter(e=>!live.has(e.sourceId)).length;
   $('[data-chat-chronicle-info]').textContent=(doc.chronicle.generatedAt?'Naposledy vytvořeno: '+when(doc.chronicle.generatedAt)+' · ':'')+entries.length+' zpracovaných zpráv'+(pending?' · Čeká na zpracování: '+pending:'');
   const body=$('[data-chat-chronicle]'),scroll=body.scrollTop,content=selectedChronicle()?.text??'';$('[data-chat-chronicle-pager]').hidden=!!(chronicleEdit&&gm())||!content;body.innerHTML=chronicleEdit&&gm()?`<textarea data-chat-chronicle-edit rows="1" aria-label="Upravit kroniku" maxlength="400000">${escape(chronicleEdit.text)}</textarea><div class="hmk-chat-actions"><button type="button" data-chat-action="save-chronicle">Uložit změny</button><button type="button" data-chat-action="cancel-chronicle">Zrušit</button></div>`:content?'<p data-chat-prose></p>':'<p class="hmk-chat-empty">Kronika zatím nebyla vytvořena.</p>';body.scrollTop=scroll;fitTextareas();layoutChronicle();
  }
 
  function controls(){for(const b of dlg.querySelectorAll('button[data-chat-action]')){if(['close','refresh','archive','archive-older','archive-newer','cancel-message','cancel-speaker','cancel-chronicle','chronicle-prev','chronicle-next'].includes(b.dataset.chatAction))continue;b.disabled=busy||!loaded;}
+  $('[data-chat-action="send"]').disabled=busy||!loaded||!!photoLoading;
+  for(const b of dlg.querySelectorAll('[data-chat-action="pick-photo"]')){
+   const count=editorPhotos(b.dataset.photoMode).length;
+   b.textContent=count?`Nahrát fotky (${count}/${CHAT_PHOTO_LIMIT})`:'Nahrát fotky';
+   b.disabled=busy||!loaded||!!photoLoading||count>=CHAT_PHOTO_LIMIT;
+  }
+  for(const b of dlg.querySelectorAll('[data-chat-action="remove-photo"],[data-chat-action="save-message"]'))b.disabled=busy||!loaded||!!photoLoading;
+  for(const b of dlg.querySelectorAll('[data-chat-action="view-photo"],[data-chat-action="close-photo"]'))b.disabled=false;
   $('[data-chat-chronicle-day]').disabled=busy||!loaded||!!chronicleEdit||!chronicleDay;$('[data-chat-text]').readOnly=busy;$('[data-chat-author]').disabled=busy;$('[data-chat-speaker-name]').readOnly=busy;$('[data-chat-speaker-color]').disabled=busy;const e=$('[data-chat-edit-text]');if(e)e.readOnly=busy;const ce=$('[data-chat-chronicle-edit]');if(ce)ce.readOnly=busy;for(const a of ['chronicle','edit-chronicle','clear-chronicle'])$(`[data-chat-action="${a}"]`).disabled=busy||!loaded||!!chronicleEdit||(a==='edit-chronicle'&&!chronicleDay);
  }
  function paint(force=false,scrollEnd=false){renderRole();const snapshot=JSON.stringify(doc);if(force||snapshot!==rendered){rendered=snapshot;renderAuthors();renderMessages(scrollEnd);renderSpeakers();renderChronicle();}controls();fitTextareas();}
- async function sync({manual=false}={}){if(!active||busy||reading)return;const epoch=++requestEpoch;reading=true;const nextScope=currentScope();if(scope!==nextScope){scope=nextScope;doc=emptyChat();loaded=false;editing=null;speakerEdit=null;chronicleEdit=null;chronicleDay=null;chroniclePage=0;chronicleLayout=null;archivePage=null;restoreDraft();paint(true);}
+ async function sync({manual=false}={}){if(!active||busy||reading)return;const epoch=++requestEpoch;reading=true;const nextScope=currentScope();if(scope!==nextScope){scope=nextScope;doc=emptyChat();loaded=false;editing=null;speakerEdit=null;chronicleEdit=null;chronicleDay=null;chroniclePage=0;chronicleLayout=null;archivePage=null;photoLoading=null;closePhoto();restoreDraft();renderComposePhotos();paint(true);}
   if(manual||!loaded)status('Načítám chat…');
   try{const r=await repository.read();if(epoch!==requestEpoch)return;if(r.scope!==currentScope())throw Error('Připojení se změnilo, obnovte chat.');scope=r.scope;doc=r.doc;loaded=true;status(scope==='local'?'Pouze toto zařízení · lokální chat':'');paint(false);if(manual)feedback('Chat obnoven.');}
   catch(e){if(epoch!==requestEpoch)return;loaded=false;status('Chat není připojen.');feedback(e.message,true);controls();}finally{if(epoch===requestEpoch)reading=false;}
@@ -76,6 +154,8 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
  }
  function resetSpeaker(){speakerEdit=null;$('[data-chat-speaker-color] option[data-legacy-color]')?.remove();$('[data-chat-speaker-name]').value='';$('[data-chat-speaker-color]').value=CHAT_PALETTE[0][0];renderSpeakers();}
  function action(b){const a=b.dataset.chatAction,id=b.dataset.id;switch(a){
+  case 'view-photo':viewPhoto(b);return;
+  case 'close-photo':closePhoto();return;
   case 'close':if(!busy)close();else feedback('Počkejte na potvrzení zápisu.',true);return;
   case 'refresh':void sync({manual:true});return;
   case 'archive':archivePage=archivePage===null?Math.max(0,Math.ceil(chatPages(doc).archive.length/50)-1):null;editing=null;renderMessages(true);controls();return;
@@ -89,15 +169,40 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
  }
  if(busy||!loaded)return;
  if(a==='send'){
-  const author=gm()?gmAuthor:authors().find(x=>key(x)===$('[data-chat-author]').value),text=$('[data-chat-text]').value.trim();if(!author){feedback('Nejdříve vyberte jméno vytvořené GameMasterem.',true);return;}if(!text){feedback('Nejdříve napište zprávu.',true);return;}
-  sendId=sendId||chatId();sendOp=sendOp||chatId();saveDraft();void commit(op('send',{id:sendId,opId:sendOp,author,text,gameDate:gameDate()}),()=>{$('[data-chat-text]').value='';sendId=sendOp=null;saveDraft();archivePage=null;feedback('Zpráva odeslána.');});return;
+  const author=gm()?gmAuthor:authors().find(x=>key(x)===$('[data-chat-author]').value),text=$('[data-chat-text]').value.trim(),photos=composePhotos();
+  if(!author){feedback('Nejdříve vyberte jméno vytvořené GameMasterem.',true);return;}
+  if(!text&&!photos.length){feedback(gm()?'Napište zprávu nebo přiložte fotku.':'Nejdříve napište zprávu.',true);return;}
+  sendId=sendId||chatId();sendOp=sendOp||chatId();saveDraft();
+  void commit(op('send',{id:sendId,opId:sendOp,author,text,gameDate:gameDate(),...(photos.length?{photos}:{})}),()=>{
+   $('[data-chat-text]').value='';setComposePhotos([]);renderComposePhotos();sendId=sendOp=null;saveDraft();archivePage=null;feedback('Zpráva odeslána.');
+  });return;
  }
  if(a==='edit-message'||a==='delete-message'){const m=doc.messages.find(x=>x.id===id);if(!m||(!gm()&&m.author.kind==='gm'))return;
-  if(a==='edit-message'){editing={id:m.id,revision:m.revision,text:m.text};renderMessages();fitTextareas();$('[data-chat-edit-text]')?.focus();}
+  if(a==='edit-message'){editing={id:m.id,revision:m.revision,text:m.text,...(gm()&&m.author.kind==='gm'?{photos:m.photos||[]}:{})};renderMessages();fitTextareas();$('[data-chat-edit-text]')?.focus();}
   else if(confirm('Odstranit tuto zprávu?'))void commit(op('delete-message',{id:m.id,revision:m.revision}),()=>{if(editing?.id===m.id)editing=null;feedback('Zpráva odstraněna.');});return;
  }
- if(a==='save-message'){if(!editing)return;const m=doc.messages.find(x=>x.id===editing.id);if(!m||(!gm()&&m.author.kind==='gm'))return;void commit(op('edit-message',{...editing}),()=>{editing=null;feedback('Zpráva upravena.');});return;}
+ if(a==='save-message'){
+  if(!editing)return;
+  const m=doc.messages.find(x=>x.id===editing.id);
+  if(!m||(!gm()&&m.author.kind==='gm'))return;
+  if(m.photos?.length&&editing.photos?.length===0&&!editing.text.trim()){
+   if(confirm('Po odebrání fotek zůstane zpráva prázdná. Smazat ji?'))
+    void commit(op('delete-message',{id:editing.id,revision:editing.revision}),()=>{editing=null;feedback('Zpráva odstraněna.');});
+   return;
+  }
+  void commit(op('edit-message',{...editing}),()=>{editing=null;feedback('Zpráva upravena.');});return;
+ }
  if(!gm())return;
+ if(a==='pick-photo'){
+  if(!cloudPhotos()){feedback('Pro nahrání fotek připojte soukromý GitHub Cloud.',true);return;}
+  $(`[data-chat-photo-input="${b.dataset.photoMode}"]`)?.click();return;
+ }
+ if(a==='remove-photo'){
+  const mode=b.dataset.photoMode,photos=editorPhotos(mode).filter(p=>p.id!==b.dataset.photoId);
+  if(mode==='edit'&&editing){editing.photos=photos;renderMessages();fitTextareas();}
+  else{setComposePhotos(photos);sendId=sendOp=null;saveDraft();renderComposePhotos();}
+  controls();$(`[data-chat-action="pick-photo"][data-photo-mode="${mode}"]`)?.focus();return;
+ }
  if(a==='edit-speaker'){const s=doc.speakers.find(x=>x.id===id);if(!s)return;speakerEdit={id:s.id,revision:s.revision};$('[data-chat-speaker-name]').value=s.name;const palette=$('[data-chat-speaker-color]');palette.querySelector('[data-legacy-color]')?.remove();if(!CHAT_PALETTE.some(([c])=>c===s.color)){const opt=new Option('Původní barva',s.color);opt.dataset.legacyColor='';opt.style.background=s.color;palette.append(opt);}palette.value=s.color;renderSpeakers();controls();return;}
  if(a==='save-speaker'){const name=$('[data-chat-speaker-name]').value.trim(),color=$('[data-chat-speaker-color]').value;if(!name){feedback('Zadejte jméno.',true);return;}void commit(op('save-speaker',{id:chatId(),...speakerEdit,name,color}),()=>{resetSpeaker();feedback('Jméno uloženo.');});return;}
  if(a==='delete-speaker'){const s=doc.speakers.find(x=>x.id===id);if(s&&confirm('Odstranit jméno ze seznamu? Staré zprávy zůstanou zachovány.'))void commit(op('delete-speaker',{id:s.id,revision:s.revision}),()=>{if(speakerEdit?.id===s.id)resetSpeaker();feedback('Jméno odstraněno.');});return;}
@@ -106,11 +211,18 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
  if(a==='clear-chronicle'){if(confirm('Smazat celou kroniku? Zprávy v chatu zůstanou. Příští vytvoření kroniky je zpracuje znovu.'))void commit(op('clear-chronicle',{revision:doc.chronicle.revision||0}),()=>{chronicleEdit=null;chronicleDay=null;chroniclePage=0;chronicleLayout=null;feedback('Kronika smazána.');});return;}
  if(a==='chronicle')void commit(op('chronicle'),r=>feedback(r.changed||r.removed?`Kronika aktualizována: ${r.changed} nových nebo změněných zápisů, ${r.removed} odstraněných.`:'Kronika je aktuální.'));
  }
- function createView(){dlg=document.createElement('main');dlg.className='content content-chat content-sheet hmk-chat-view';dlg.setAttribute('aria-labelledby','hmk-chat-title');dlg.innerHTML=`<div class="ledger-topline hmk-chat-toolbar"><h2 id="hmk-chat-title">Chat a kronika družiny</h2><span data-chat-status role="status"></span></div>`+bookShell(`<div class="hmk-chat-book journal-book-spread folio-chapter-spread"><section class="hmk-chat-page hmk-chat-left journal-book-page journal-book-page--left folio-chapter-page folio-chapter-page--left"><div class="hmk-chat-heading"><h3>Chat</h3><button type="button" data-chat-action="refresh">Obnovit</button><button type="button" data-chat-action="close">Zavřít chat</button></div><p data-chat-feedback role="status" aria-live="polite"></p><div class="hmk-chat-compose"><strong data-chat-gm class="hmk-chat-gm-label">GameMaster</strong><label data-chat-player>Jméno<select data-chat-author></select></label><textarea data-chat-text rows="1" maxlength="12000" placeholder="Napište zprávu…" aria-label="Text zprávy"></textarea><div class="hmk-chat-actions"><button type="button" data-chat-action="send">Odeslat</button></div></div><details data-chat-gm class="hmk-chat-profile-panel"><summary>Správa jmen a barev</summary><div class="hmk-chat-profile-form"><label>Jméno<input data-chat-speaker-name maxlength="120"></label><label>Barva z palety <select data-chat-speaker-color>${CHAT_PALETTE.map(([c,n])=>`<option value="${c}" style="background:${c};color:#30251c">${escape(n)}</option>`).join('')}</select></label><div class="hmk-chat-actions"><button type="button" data-chat-action="save-speaker">Přidat jméno</button><button type="button" data-chat-action="cancel-speaker" hidden>Zrušit</button></div></div><div data-chat-speakers></div></details><div class="hmk-chat-list-head"><strong>Zprávy</strong><button type="button" data-chat-action="archive" data-chat-archive>Archiv (0)</button></div><div data-chat-pager hidden class="hmk-chat-actions"><button type="button" data-chat-action="archive-older">Starší</button><span data-chat-page></span><button type="button" data-chat-action="archive-newer">Novější</button></div><div data-chat-messages class="hmk-chat-messages" aria-label="Zprávy chatu"></div></section><section class="hmk-chat-page hmk-chat-right journal-book-page journal-book-page--right folio-chapter-page folio-chapter-page--right"><h3>Kronika</h3><div class="hmk-chat-actions hmk-chat-chronicle-actions"><select data-chat-chronicle-day aria-label="Herní den kroniky"></select><button type="button" data-chat-action="chronicle" data-chat-gm>Vytvořit kroniku</button><button type="button" data-chat-action="edit-chronicle" data-chat-gm>Editovat</button><button type="button" data-chat-action="clear-chronicle" data-chat-gm>Smazat vše</button></div><p data-chat-chronicle-info class="hmk-chat-meta"></p><div data-chat-chronicle class="hmk-chat-chronicle" aria-label="Kronika družiny"></div><div data-chat-chronicle-pager class="hmk-chat-chronicle-pager" hidden><button type="button" data-chat-action="chronicle-prev" aria-label="Předchozí strana">←</button><span data-chat-chronicle-page></span><button type="button" data-chat-action="chronicle-next" aria-label="Další strana">→</button></div></section></div>`);
+ function createView(){dlg=document.createElement('main');dlg.className='content content-chat content-sheet hmk-chat-view';dlg.setAttribute('aria-labelledby','hmk-chat-title');dlg.innerHTML=`<div class="ledger-topline hmk-chat-toolbar"><h2 id="hmk-chat-title">Chat a kronika družiny</h2><span data-chat-status role="status"></span></div>`+bookShell(`<div class="hmk-chat-book journal-book-spread folio-chapter-spread"><section class="hmk-chat-page hmk-chat-left journal-book-page journal-book-page--left folio-chapter-page folio-chapter-page--left"><div class="hmk-chat-heading"><h3>Chat</h3><button type="button" data-chat-action="refresh">Obnovit</button><button type="button" data-chat-action="close">Zavřít chat</button></div><p data-chat-feedback role="status" aria-live="polite"></p><div class="hmk-chat-compose"><strong data-chat-gm class="hmk-chat-gm-label">GameMaster</strong><label data-chat-player>Jméno<select data-chat-author></select></label><textarea data-chat-text rows="1" maxlength="12000" placeholder="Napište zprávu…" aria-label="Text zprávy"></textarea><div data-chat-draft-photos data-chat-gm></div>${photoInput('compose')}<div class="hmk-chat-actions"><button type="button" data-chat-action="pick-photo" data-photo-mode="compose" data-chat-gm>Nahrát fotky</button><button type="button" data-chat-action="send">Odeslat</button></div></div><details data-chat-gm class="hmk-chat-profile-panel"><summary>Správa jmen a barev</summary><div class="hmk-chat-profile-form"><label>Jméno<input data-chat-speaker-name maxlength="120"></label><label>Barva z palety <select data-chat-speaker-color>${CHAT_PALETTE.map(([c,n])=>`<option value="${c}" style="background:${c};color:#30251c">${escape(n)}</option>`).join('')}</select></label><div class="hmk-chat-actions"><button type="button" data-chat-action="save-speaker">Přidat jméno</button><button type="button" data-chat-action="cancel-speaker" hidden>Zrušit</button></div></div><div data-chat-speakers></div></details><div class="hmk-chat-list-head"><strong>Zprávy</strong><button type="button" data-chat-action="archive" data-chat-archive>Archiv (0)</button></div><div data-chat-pager hidden class="hmk-chat-actions"><button type="button" data-chat-action="archive-older">Starší</button><span data-chat-page></span><button type="button" data-chat-action="archive-newer">Novější</button></div><div data-chat-messages class="hmk-chat-messages" aria-label="Zprávy chatu"></div></section><section class="hmk-chat-page hmk-chat-right journal-book-page journal-book-page--right folio-chapter-page folio-chapter-page--right"><h3>Kronika</h3><div class="hmk-chat-actions hmk-chat-chronicle-actions"><select data-chat-chronicle-day aria-label="Herní den kroniky"></select><button type="button" data-chat-action="chronicle" data-chat-gm>Vytvořit kroniku</button><button type="button" data-chat-action="edit-chronicle" data-chat-gm>Editovat</button><button type="button" data-chat-action="clear-chronicle" data-chat-gm>Smazat vše</button></div><p data-chat-chronicle-info class="hmk-chat-meta"></p><div data-chat-chronicle class="hmk-chat-chronicle" aria-label="Kronika družiny"></div><div data-chat-chronicle-pager class="hmk-chat-chronicle-pager" hidden><button type="button" data-chat-action="chronicle-prev" aria-label="Předchozí strana">←</button><span data-chat-chronicle-page></span><button type="button" data-chat-action="chronicle-next" aria-label="Další strana">→</button></div></section></div>`);
+  dlg.insertAdjacentHTML('beforeend',`<dialog data-chat-photo-viewer class="hmk-chat-photo-viewer" aria-labelledby="hmk-chat-photo-name">
+   <div class="hmk-chat-photo-bar"><span id="hmk-chat-photo-name" data-chat-photo-name></span><button type="button" data-chat-action="close-photo" autofocus>Zavřít</button></div>
+   <div class="hmk-chat-photo-scroll" data-chat-photo-scroll tabindex="0" aria-label="Fotka v plné velikosti"><img data-chat-photo-full alt=""></div>
+  </dialog>`);
+  const viewer=$('[data-chat-photo-viewer]');
+  viewer.addEventListener('close',()=>{if(!viewer.open)$('[data-chat-photo-full]').removeAttribute('src');});
+  viewer.addEventListener('click',event=>{if(event.target===viewer)closePhoto();});
   const observer=new ResizeObserver(()=>{if(active&&dlg.isConnected){limitMessages();layoutChronicle();}});observer.observe($('[data-chat-chronicle]'));observer.observe($('[data-chat-messages]'));
   dlg.addEventListener('click',e=>{const b=e.target.closest('[data-chat-action]');if(!b)return;e.preventDefault();e.stopPropagation();action(b);});
   dlg.addEventListener('input',e=>{if(e.target.matches('[data-chat-text],[data-chat-author]')){if(e.target.matches('[data-chat-author]')){draftAuthor=e.target.value;renderAuthors();}sendId=sendOp=null;saveDraft();}if(e.target.matches('[data-chat-edit-text]')&&editing)editing.text=e.target.value;if(e.target.matches('[data-chat-chronicle-edit]')&&chronicleEdit)chronicleEdit.text=e.target.value;if(e.target.matches('textarea'))fitTextareas();});
-  dlg.addEventListener('change',e=>{if(e.target.matches('[data-chat-chronicle-day]')&&!chronicleEdit){chronicleDay=e.target.value;chroniclePage=0;chronicleLayout=null;renderChronicle();controls();}if(e.target.matches('[data-chat-author]')){draftAuthor=e.target.value;renderAuthors();sendId=sendOp=null;saveDraft();}});
+  dlg.addEventListener('change',e=>{if(e.target.matches('[data-chat-photo-input]')){void uploadPhotos(e.target);return;}if(e.target.matches('[data-chat-chronicle-day]')&&!chronicleEdit){chronicleDay=e.target.value;chroniclePage=0;chronicleLayout=null;renderChronicle();controls();}if(e.target.matches('[data-chat-author]')){draftAuthor=e.target.value;renderAuthors();sendId=sendOp=null;saveDraft();}});
  }
  // Use the actual application content slot, never a dialog or a second overlay book.
  // Keep the original DOM intact for an ordinary chat visit, including draft fields.
@@ -118,7 +230,7 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
   previousMain=main;previousRole=gm();previousShell=shell;previousScene=shell.dataset.scene;previousNav=[...shell.querySelectorAll('.castle-nav-link.active')];
   previousNav.forEach(x=>x.classList.remove('active'));shell.querySelector('[data-hmk-chat-open]')?.classList.add('active');shell.classList.add('hmk-chat-active');shell.dataset.scene='study';main.replaceWith(dlg);fitTextareas();layoutChronicle();
  }
- function close({focus=true}={}){if(!active)return;saveDraft();active=false;++requestEpoch;reading=false;clearInterval(interval);interval=null;
+ function close({focus=true}={}){if(!active)return;saveDraft();closePhoto();photoLoading=null;active=false;++requestEpoch;reading=false;clearInterval(interval);interval=null;
   if(dlg.isConnected&&previousMain){dlg.replaceWith(previousMain);previousShell.classList.remove('hmk-chat-active');previousShell.dataset.scene=previousScene;previousShell.querySelector('[data-hmk-chat-open]')?.classList.remove('active');previousNav.forEach(x=>x.classList.add('active'));if(previousRole!==gm())for(const atlas of previousMain.querySelectorAll('.atlas-workspace'))atlas.dispatchEvent(new CustomEvent('hmk-gm-mode-change',{detail:{active:gm()}}));window.scrollTo(0,previousScroll);}
   previousMain=previousShell=previousNav=null;if(focus)document.querySelector('[data-hmk-chat-open]')?.focus({preventScroll:true});
  }
@@ -129,7 +241,7 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
   if(busy){e.preventDefault();e.stopImmediatePropagation();feedback('Počkejte na potvrzení zápisu.',true);return;}close({focus:false});
  },true);
  // Escape belongs to the chat, not to the preserved underlying form or GM login.
- window.addEventListener('keydown',e=>{if(!active||e.key!=='Escape'||document.querySelector('[data-hmk-gm-dialog][open]'))return;e.preventDefault();e.stopImmediatePropagation();if(!busy)close();else feedback('Počkejte na potvrzení zápisu.',true);},true);
+ window.addEventListener('keydown',e=>{if(!active||e.key!=='Escape'||$('[data-chat-photo-viewer]').open||document.querySelector('[data-hmk-gm-dialog][open]'))return;e.preventDefault();e.stopImmediatePropagation();if(!busy)close();else feedback('Počkejte na potvrzení zápisu.',true);},true);
  new MutationObserver(()=>{if(active){paint(true);}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-hmk-gm']});
  window.addEventListener('storage',e=>{if(active)void sync();});
  return {open,remount};
