@@ -243,7 +243,7 @@ import {weatherTreatmentTiming} from './src/integration/hmk-weather-treatment-ti
 import {calculateWeatherAreaAV} from './src/integration/hmk-weather-area-av.js';
 import {coldCatalogRule,coldLibrarySummary,clothingColdText,coldInventoryChoices,resolveColdHazardEquipment} from './src/integration/hmk-cold-gear-93740.js';
 import {resolveBestiaryFrostAV93725,parseBestiaryFrostSites93725} from './src/integration/hmk-bestiary-frost-auto-av-93725.js';
-import {travelBleedingTerm,travelBloodStoppageEML,travelStaunchBonus,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.391';
+import {travelBleedingTerm,travelBloodStoppageEML,travelStaunchBonus,beginTravelBloodStoppage,completeTravelBleedingInterval,completeTravelBloodShockReroll} from './src/integration/hmk-travel-blood-stoppage-93714.js?v=94.392';
 import {calendarInitialUI,campaignCalendarBoardHTML,calendarBoardEvents} from './src/integration/hmk-campaign-calendar-ui.js?v=94.390';
 import {makeCalendarUIReceipt,calendarEventControlKind} from './src/integration/hmk-calendar-event-controls.js';
 import {calendarEventDestination,noncombatHealthDestination} from './src/integration/hmk-calendar-event-routing.js?v=94.262';
@@ -380,7 +380,7 @@ import {guidedMandatoryEvents,createGuidedMandatory,guidedMandatoryRequirement,s
 import {verifyMandatoryHandoff,mandatoryFormWitness} from './src/integration/hmk-mandatory-handoff.js';
 import {confirmSheetCombatAction,combatMishapClosure} from './src/integration/hmk-combat-action-link.js';
 import {guidedTraumaCourseReadiness,createGuidedTraumaCourse,guidedTraumaCourseRequirement,submitGuidedTraumaCourseDie,commitGuidedTraumaCourse} from './src/integration/hmk-guided-trauma-course.js';
-import {createGuidedBloodStoppage,guidedBloodStoppageRequirement,submitGuidedBloodStoppageDie,commitGuidedBloodStoppage} from './src/integration/hmk-guided-blood-stoppage.js';
+import {createGuidedBloodStoppage,guidedBloodStoppageRequirement,submitGuidedBloodStoppageDie,commitGuidedBloodStoppage} from './src/integration/hmk-guided-blood-stoppage.js?v=94.392';
 import {coagulantBleedingEvidence} from './src/integration/hmk-herbal-bleeding-bridge.js';
 import {bloodCohortRef,validateGuidedBloodCohort} from './src/integration/hmk-guided-blood-cohort.js';
 import {guidedMoraleReactionReadiness,resolveGuidedMoraleReaction} from './src/integration/hmk-guided-morale-reaction.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.391';
+const APP_VERSION='94.392';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -14134,7 +14134,7 @@ function guidedMandatoryPanel(chars){
  <label><input type="checkbox" name="hasWater" value="yes"> Voda pro clean &amp; dress skutečně dostupná</label>
  <label><input type="checkbox" name="hasNeedleThread" value="yes"> Jehla a nit (pro Serious Edge/Point)</label>
  <label><input type="checkbox" name="hasHeatedTool" value="yes"> Rozžhavený kov pro Cauterisation skutečně dostupný</label>
- <label><input type="checkbox" name="tourniquet" value="yes"> Turniket na krvácející končetině</label>
+ <label><input type="checkbox" name="tourniquet" value="yes"> Škrtidlo na krvácející končetině</label>
  <label><input type="checkbox" name="treatmentComplete" value="yes" required> Ošetření tohoto Bleederu po skutečných pěti minutách bylo dokončeno</label></div>
  <button type="submit">Zahájit řízený Blood Stoppage</button></form>`:''}`;
 }
@@ -19048,7 +19048,7 @@ function hskWeatherBleedingCarePanel(actorId,woundId=null){
    <label><input type="checkbox" name="hasWater"> Voda ${treatmentModifierLabel(0)} pro Clean & Dress</label>
    <label><input type="checkbox" name="hasNeedleThread"> Jehla a nit ${treatmentModifierLabel(0)} pro Serious Edge/Point</label>
    <label><input type="checkbox" name="hasHeatedTool"> Rozžhavený kovový nástroj ${treatmentModifierLabel(0)} pro Cauterisation</label>
-   <label><input type="checkbox" name="tourniquet"> Turniket ${treatmentModifierLabel(TREATMENTS.sta.tourniquetBonus)} · pouze Staunch na končetině</label></div>
+   <label><input type="checkbox" name="tourniquet"> Škrtidlo ${treatmentModifierLabel(TREATMENTS.sta.tourniquetBonus)} · pouze Staunch na končetině</label></div>
    <button type="submit"${canStartCare?'':' disabled'}>Zahájit 5minutové ošetření</button>
    ${canStartCare?'':'<p role="status">Teď není dostupný způsobilý léčitel.</p>'}
    <p class="tiny">D100 se zatím nehází. Kalendář se sám neposune; GM jej posune na vyznačený konec ošetření.</p>
@@ -21333,7 +21333,7 @@ function focusTravelBloodError93787(form,message){
   /voda|Clean & Dress/i.test(t)?'hasWater':
   /jehl|nit/i.test(t)?'hasNeedleThread':
   /léčitel|Physician ML/i.test(t)?'healerId':
-  /turniket/i.test(t)?'tourniquet':null;
+  /škrtidl/i.test(t)?'tourniquet':null;
  let target=field&&form.elements.namedItem(field);
  if(target instanceof RadioNodeList)target=target[0];
  if(!target||target.disabled||!target.isConnected){
