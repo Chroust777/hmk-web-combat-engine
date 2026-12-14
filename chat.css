@@ -41,3 +41,10 @@
 .hmk-chat-photo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;overflow-wrap:anywhere}
 .hmk-chat-photo-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;background:#241913}
 .hmk-chat-photo-scroll img{display:block;max-width:none;max-height:none}
+
+@media (max-width:800px), (pointer:coarse){
+ .hmk-chat-photo-viewer{width:calc(100vw - 24px);height:calc(100dvh - 24px)}
+ .hmk-chat-photo-bar{flex:none}
+ .hmk-chat-photo-scroll{position:relative;display:flex;flex:1;touch-action:none;overflow-anchor:none}
+ .hmk-chat-photo-scroll img{flex:none;margin:auto;user-select:none;-webkit-touch-callout:none}
+}
