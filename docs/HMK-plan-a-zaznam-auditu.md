@@ -573,3 +573,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Sedící pasažér káry nemá END za pohyb ani pohybovou únavu, včetně Double Time. Předchozí zbytek poměrné únavy a účinky počasí se dál zpracují. Vozka, pěší, jezdci na zvířeti a cestující ve voze používají dosavadní pravidla. Staré uložené hody se při načtení nepřepisují.
 - Součet Stáje je informativní. Hmotnost posádky a nákladu vozidla se kontroluje proti nosnosti soupravy. V povoleném rozsahu samotná hmotnost ve vozidle nemění ujetou vzdálenost. Zátěž nesená zvířetem vytváří při jeho ENC ≥ 20 režim Loaded, který při stejných ostatních podmínkách půlí vzdálenost. Pochod zohledňuje i vlastní režimy tempa, terén a dobu pohybu.
 - V izolovaném Chromium ověřeny barvy, odstraněné vstupy, záznam nákladu, krmení a vyřazení zvířete a neaktivní END pasažéra proti aktivnímu END vozky. Výpočtově ověřeny role pasažéra, vozky a pěšího, Double Time, půlení vzdálenosti při Loaded a ověření uloženého dokladu o vynechání hodu.
+
+## Oddělené buňky zatížení a potvrzení Shocku · v94.398
+
+- Souhrnné údaje Stáje používají stejné samostatné buňky s mezerami, orámováním a pozadím jako náklad ve vozidle.
+- Nadpis Zranění · společná zdravotní evidence GM je černý. Ruční Shock má jeden výběr cílového stavu a polohy a jedno potvrzovací tlačítko. Pole důvodu, checkboxy a doprovodné potvrzovací texty byly odstraněny. Varianta NONE · postava stojí se nabízí, pokud je vstání doložitelné. Stávající pravidla a zápis změny do zdravotní historie se zachovávají.
+- V izolovaném Chromium ověřeny stejné mezery, okraje a pozadí buněk, mobilní rozložení, černý nadpis, přechod do INC a přes NONE vleže do NONE vestoje i zachování zdravotních záznamů po obnovení stránky.
