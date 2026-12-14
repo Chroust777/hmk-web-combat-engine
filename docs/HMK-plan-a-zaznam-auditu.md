@@ -536,3 +536,8 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Blood Stoppage v nabídce zobrazuje Cauterisation (+30 EML), turniket (+20 EML, pouze Staunch na končetině) a modifikátor Staunch pro právě vybraného léčitele. Po F se +10 převezme z doloženého hodu v aktuální epizodě krvácení. Uplatní se jednou, při příštím Staunch téhož léčitele na stejné ráně (HMK 178). Mezitím ho nepřevezme jiný léčitel a nevyčerpá ho samotný Blood Loss. Po novém vzniku krvácení se starý bonus nepřenáší.
 - Živě ověřeno v izolovaném Chromium v plné aplikaci. První léčitel hodil F při EML 72. Po obnově stránky měl v nabídce +10, jiný léčitel měl +0 a skutečně házel s EML 72. Původní léčitel s turniketem házel s EML 102, po spotřebování bonusu s EML 72. Ověřeno zastavení při CS, popisky pomůcek a Treatment Difficulty +0 u Surgery a +30 u Compress. Prošla i regrese Cauterisation u souběžných bleederů, Blood Shock a navazujícího Treatment.
 - Otevřeno k samostatné opravě. HMK 178 přidává +10 za zmrazený obklad u Compress. Hodnota je v pravidlových datech, v časovaném Treatment zatím chybí volba a započtení.
+
+## Přejmenování škrtidla · v94.392
+
+- Ve formulářích Blood Stoppage a jejich kontrolních hláškách je český název Škrtidlo. Pravidlová hodnota je +20 EML při Staunch na končetině.
+- V izolovaném Chromium ověřen popisek Škrtidlo (+20 EML), započtení při skutečném hodu a zaměření a označení pole při chybném použití na ránu na hrudníku.
