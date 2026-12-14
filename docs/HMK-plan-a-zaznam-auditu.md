@@ -547,3 +547,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Ze Stáje odstraněn formulář Přeprava nepohyblivého zvířete i akce pro založení nového dokladu. Stará naložení zůstávají čitelná a lze je vyložit běžnou akcí Vyložit z vozu. Opuštění zvířete v Pochodu používá dosavadní vyřazení z aktivní družiny.
 - Náklad ve voze patří vybranému vozidlu a započítává se do jeho nosnosti. Ruční zápis nákladu neseného zvířetem má označení Náklad na hřbetě zvířete a vstupuje do jeho nosnosti postroje nebo brašen a do ENC. Přesun skutečného předmětu z inventáře postavy zůstává samostatnou akcí.
 - V izolovaném Chromium ověřeno pořízení vozu a postroje, souběžná evidence 120 lb ve voze a 15 lb na zvířeti, obnovení a vyložení dříve evidovaného nepohyblivého zvířete a opuštění nezpůsobilého zvířete v Pochodu.
+
+## Stáj · kapacita hřbetu a náhled obsazení vozu · v94.394
+
+- Ruční naložení na hřbet vyžaduje název a hmotnost. Původ již není vstupním polem. Vedle formuláře je nosnost nasazených brašen či nákladního postroje, naložená hmotnost a zbývající kapacita. Bez kapacity jsou pole a tlačítka naložení na hřbet neaktivní, včetně přesunu z inventáře.
+- V náhledu konkrétního vozidla lze přidávat a vykládat postavy z aktuální kampaně. Tělesná hmotnost a nesená výbava používají stejný výpočet jako Pochod. Náhled připočítává evidovaný náklad vozidla, ukazuje nosnost podle zvoleného spřežení a zbývající kapacitu nebo přetížení. Volby v náhledu jsou dočasné. Skutečné obsazení se nadále eviduje v Pochodu.
+- V izolovaném Chromium ověřena neaktivní pole bez nákladní výstroje, naložení po nasazení postroje, volba druhého tahouna, přidání a vyložení postavy s výbavou, ochrana před dvojím započtením a oddělené součty pro vůz a káru.
