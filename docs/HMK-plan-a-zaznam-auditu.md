@@ -598,3 +598,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - V Encumbrance je Bulk z ověřeného součtu tělesných zón nasazené zbroje. V Combat Skills je Evasion (Effective Dodge Index × 5), odvozená ze stejného Dodge EML jako prostorový postup Evade po ENC, Fatigue a zranění. Nedoložené hodnoty mají pomlčku. Z Conditions je odstraněna úvodní věta.
 - V editaci Chronicle Spread tlačítko Bez portrétu otevře výběr obrázku. Po výběru se zobrazuje náhled a k dispozici jsou Změnit portrét a Odstranit. Obrázek se přiměřeně zmenší a zobrazí celý v rámečku. Ve chvíli, kdy je portrét zvolen, šablona zástupného obrázku se nevykresluje. Změny portrétu se uloží s běžnou editací. Odstranění obnoví původní zástupný obrázek.
 - V izolovaném Chromium ověřeny hodnoty Bulk a Evasion včetně přepočtu po změně Fatigue, výběr širokého obrázku, jeho zmenšení a zobrazení na šířce 390 px, zrušení nepotvrzené editace, uložení i odstranění s následným načtením stránky.
+
+## Chronicle Spread · cloudová synchronizace portrétu · v94.402
+
+- Portrét se ukládá do stejných dat postavy jako ostatní údaje Chronicle Spread. Při výběru se automaticky zmenší podle velikosti souboru a u připojeného cloudu se ověří velikost celé kampaně. Pokud se obrázek nevejde ani po kompresi, aplikace zobrazí hlášku u výběru a zachová dosavadní portrét.
+- Čekající zápis si pamatuje revizi dat a identifikátor resetu. Po obnovení stránky se změna při shodné cloudové revizi znovu odešle, i když historie kampaně obsahuje starší reset. Novější skutečný reset a konflikt dvou zařízení se dál vyhodnocují podle stavu v cloudu.
+- Prohlížeč Chromium, izolovaná kampaň a simulované GitHub API. Ověřen výběr velké fotografie, výpadek při odesílání, zachování portrétu po obnovení stránky, opakovaný přenos a načtení téhož portrétu v druhém profilu prohlížeče. Regresní test současného zápisu dvou zařízení prošel. Nasazená soukromá kampaň v tomto scénáři nebyla testována.
