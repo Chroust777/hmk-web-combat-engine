@@ -585,3 +585,10 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Odebrání poslední postavy zruší plán konkrétního vozidla a skryje tlačítko Zrušit plán posádky. Starší prázdné plány se rovněž považují za chybějící plán. Nový Pochod s tímto vozidlem používá běžné obsazení podle cestovní skupiny.
 - Výsledek ve zdravotní historii zobrazuje až tři krátké údaje, například hod d100 (25), označení rány a ztrátu krve. Další zápis je dostupný pod Podrobnostmi. Označení ran, aspekty, stupně úspěchu a pravidlové zkratky používají stávající nápovědu deníku při najetí nebo zaměření klávesnicí.
 - V izolovaném Chromium ověřeno odebrání poslední postavy, skrytí tlačítka a prázdný přenos plánu, krátký výsledek, rozbalení delšího zápisu, nápověda pro G4 Blunt a B/P, zobrazení na šířce 390 px a smazání i obnovení výsledku v historii.
+
+## Chronicle Spread · rysy, úprava mincí a Fatigue · v94.400
+
+- V Traits & Character se jednotlivé záznamy zobrazují vedle sebe, oddělené čárkami, a zalamují se podle šířky přehledu. Každý rys má stále vlastní pravidlovou nápovědu.
+- Z editačního deníku jsou odstraněna textová pole pro zdůvodnění změn mincí a Fatigue. Příslušné účetní a zdravotní doklady používají pevný popis ruční úpravy. Rozsahy hodnot a kontrola účetní či zdravotní historie se zachovávají.
+- Pravidlová kontrola podle HMK 1.2 str. 56. Papírový deník uvádí Bulk a Evasion. Aktuální řádky Chronicle Spread tyto dvě hodnoty nevykreslují. Bulk se počítá z doložených vrstev a ukazuje v Arsenal & Gear podle tělesných zón. Evasion = Effective Dodge Index × 5. Efektivní index se využívá při pravidlové akci Evade, kde snižuje EML střelce (str. 166).
+- V izolovaném Chromium ověřeno oddělení rysů čárkou, zalomení na šířce 390 px, uložení změny mincí a únavy bez pole důvodu a zachování obou záznamů po obnovení stránky.
