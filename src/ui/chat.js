@@ -1,4 +1,4 @@
-import {CHAT_PALETTE,GM_COLOR,PC_COLOR,chatId,emptyChat,chatPages,chatGameDay,chronicleDays,LEGACY_CHRONICLE_DAY,createChatRepository,CHAT_PHOTO_LIMIT,CHAT_PHOTO_DATA_LIMIT,CHAT_PHOTO_MAX_PIXELS} from '../integration/hmk-chat-store.js?v=94.404';
+import {CHAT_PALETTE,GM_COLOR,PC_COLOR,chatId,emptyChat,chatPages,chatGameDay,chronicleDays,LEGACY_CHRONICLE_DAY,createChatRepository,CHAT_PHOTO_LIMIT,CHAT_PHOTO_MAX_PIXELS} from '../integration/hmk-chat-store.js?v=94.405';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gm=()=>document.documentElement.dataset.hmkGm==='true';
 const gmAuthor={kind:'gm',id:'gm',name:'GameMaster',color:GM_COLOR};
@@ -18,11 +18,9 @@ async function preparePhoto(file){
   const context=canvas.getContext('2d');
   if(!context)throw Error('Fotku se nepodařilo připravit.');
   context.drawImage(bitmap,0,0);
-  for(const quality of [.88,.76,.62,.48,.34,.22,.12]){
-   const src=canvas.toDataURL('image/webp',quality);
-   if(src.startsWith('data:image/webp;base64,')&&src.length<=CHAT_PHOTO_DATA_LIMIT)return {id:chatId(),name,width,height,src};
-  }
-  throw Error(`Fotka „${name}“ se v původním rozlišení nevejde do chatového JSONu. Vyberte menší obrázek.`);
+  const src=canvas.toDataURL('image/webp',.88);
+  if(!src.startsWith('data:image/webp;base64,'))throw Error(`Fotku „${name}“ se nepodařilo převést do WebP.`);
+  return {id:chatId(),name,width,height,src};
  }finally{bitmap.close();}
 }
 function photoList(photos=[],mode=''){
