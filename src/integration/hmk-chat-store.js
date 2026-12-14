@@ -1,6 +1,9 @@
 /** Independent shared chat document. Never writes the campaign or its pending queue. */
 export const CHAT_PATH='campaigns/hmk-ledger-chat.json';
 export const CHAT_LOCAL_KEY='hmk-ledger-chat-v1';
+export const CHAT_PHOTO_LIMIT=5;
+export const CHAT_PHOTO_DATA_LIMIT=150000;
+export const CHAT_PHOTO_MAX_PIXELS=24000000;
 export const CHAT_PALETTE=[['#ffffff','Bílá'],['#f6b9b9','Světle červená'],['#f4c1dc','Růžová'],['#ffd0a1','Oranžová'],['#fff39a','Žlutá'],['#cce8a1','Jarní zelená'],['#a8e0b8','Mátová'],['#a6e4df','Tyrkysová'],['#b4d8fa','Nebeská modrá'],['#c6c6f7','Levandulová'],['#e3c4f5','Fialová'],['#d4dce5','Stříbrná']];
 // Read existing snapshots without changing their colors; the old sand is no longer offered.
 const LEGACY_COLORS=['#e7cfa9','#f7d9d6','#dbe9cf','#d8e9f7','#e7ddf5','#fff0ba','#f6ddc7','#d7e9e5','#e5e5e5'];
@@ -15,10 +18,27 @@ const id=v=>str(v,180)&&!!v;
 const rev=v=>Number.isSafeInteger(v)&&v>=1;
 const date=v=>str(v,40)&&Number.isFinite(Date.parse(v));
 const unique=arr=>new Set(arr).size===arr.length;
+const validPhoto=p=>p&&id(p.id)&&str(p.name,180)&&p.name.trim()&&
+ Number.isInteger(p.width)&&p.width>0&&Number.isInteger(p.height)&&p.height>0&&
+ p.width*p.height<=CHAT_PHOTO_MAX_PIXELS&&str(p.src,CHAT_PHOTO_DATA_LIMIT)&&
+ /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(p.src);
+const validPhotos=p=>Array.isArray(p)&&p.length<=CHAT_PHOTO_LIMIT&&
+ p.every(validPhoto)&&unique(p.map(x=>x.id));
+function messagePhotos(op){
+ if(op.photos===undefined)return undefined;
+ if(!op.gm)throw Error('Fotky může spravovat pouze GameMaster.');
+ if(!validPhotos(op.photos))throw Error('Zpráva může obsahovat nejvýše pět platných fotek.');
+ return copy(op.photos);
+}
+function messageText(text,photos){
+ if(photos?.length&&typeof text==='string'&&!text.trim())return '';
+ return textValue(text,12000);
+}
 const validAuthor=a=>a&&['gm','pc','custom'].includes(a.kind)&&id(a.id)&&str(a.name,120)&&a.name.trim()&&colors.has(a.color)&&(a.kind!=='gm'||(a.id==='gm'&&a.name==='GameMaster'&&[GM_COLOR,...GM_LEGACY_COLORS].includes(a.color)))&&(a.kind!=='pc'||a.color===PC_COLOR);
 export function validateChat(d){
  if(!d||d.format!==FORMAT||!rev(d.nextSequence)||!Array.isArray(d.messages)||!Array.isArray(d.speakers)||!Array.isArray(d.chronicle?.entries))throw Error('Neplatný formát chatového JSONu. Nic nebylo přepsáno.');
- if(!d.messages.every(m=>m&&id(m.id)&&rev(m.sequence)&&m.sequence<d.nextSequence&&rev(m.revision)&&validAuthor(m.author)&&str(m.text,12000)&&m.text.trim()&&date(m.createdAt)&&date(m.updatedAt)&&id(m.lastOp)&&(m.gameDate===undefined||m.gameDate===null||str(m.gameDate,120)))||!unique(d.messages.map(m=>m.id))||!unique(d.messages.map(m=>m.sequence)))throw Error('Neplatné zprávy v chatovém JSONu.');
+ if(!d.messages.every(m=>m&&id(m.id)&&rev(m.sequence)&&m.sequence<d.nextSequence&&rev(m.revision)&&validAuthor(m.author)&&str(m.text,12000)&&(m.text.trim()||m.photos?.length)&&
+  (m.photos===undefined||m.author.kind==='gm'&&validPhotos(m.photos))&&date(m.createdAt)&&date(m.updatedAt)&&id(m.lastOp)&&(m.gameDate===undefined||m.gameDate===null||str(m.gameDate,120)))||!unique(d.messages.map(m=>m.id))||!unique(d.messages.map(m=>m.sequence)))throw Error('Neplatné zprávy v chatovém JSONu.');
  if(!d.speakers.every(s=>s&&id(s.id)&&rev(s.revision)&&str(s.name,120)&&s.name.trim()&&colors.has(s.color)&&id(s.lastOp))||!unique(d.speakers.map(s=>s.id)))throw Error('Neplatná jména v chatovém JSONu.');
  if(!d.chronicle.entries.every(e=>e&&id(e.sourceId)&&rev(e.revision)&&rev(e.sequence)&&str(e.text,16000))||!unique(d.chronicle.entries.map(e=>e.sourceId))||(d.chronicle.generatedAt!==null&&!date(d.chronicle.generatedAt)))throw Error('Neplatná kronika v chatovém JSONu.');
  const c=d.chronicle;
@@ -83,7 +103,7 @@ export function chronicleDays(d){const c=d.chronicle,entries=datedEntries(d),gro
  return [...groups].map(([day,items])=>{const manual=edits.get(day),tail=items.filter(e=>!manual||e.sequence>manual.throughSequence).map(e=>e.text.replace(/\s+/gu,' ').trim()).filter(Boolean).join(' ');return {day,text:manual?manual.text+(manual.text&&tail&&!/\s$/u.test(manual.text)?' ':'')+tail:tail,count:items.length,throughSequence:Math.max(manual?.throughSequence||0,...items.map(e=>e.sequence),0)};});
 }
 export function buildChatChronicle(d,at){
- hydrateChronicle(d);const c=d.chronicle,previous=new Map(c.entries.map(e=>[e.sourceId,e])),all=orderedMessages(d),contexts=new Map(),pending=[];
+ hydrateChronicle(d);const c=d.chronicle,previous=new Map(c.entries.map(e=>[e.sourceId,e])),all=orderedMessages(d).filter(m=>m.text.trim()),contexts=new Map(),pending=[];
  for(let i=0;i<all.length;i++){const m=all[i];if(m.author.kind==='gm'){const p=promptRoll(m.text);if(p)pending.push({m,p,i});else {const prior=all[i-1],ctx=prior&&contexts.get(prior.id);if(ctx?.roll)contexts.set(m.id,{outcomeName:prior.author.name,key:`${prior.id}:${prior.revision}:${ctx.key}`});}continue;}
   const r=rollValue(m.text);if(!r||Number(r[1])>100)continue;
   const idx=pending.findLastIndex(x=>i-x.i<=12&&targetMatches(x.p[1],m.author.name));if(idx<0)continue;const {m:request,p}=pending.splice(idx,1)[0];contexts.set(request.id,{skipPrompt:true,key:`${m.id}:${m.revision}`});contexts.set(m.id,{roll:p,key:`${request.id}:${request.revision}`});}
@@ -102,9 +122,14 @@ export function applyChatOperation(doc,op){
   const existing=d.messages.find(m=>m.id===op.id);if(existing){if(existing.lastOp===op.opId)return {doc:d,result,changed:false};throw Error('Duplicitní identifikátor zprávy.');}
   // A removed custom identity cannot be used to send a new message.
   if(op.author.kind==='custom'){const s=d.speakers.find(s=>s.id===op.author.id);if(!s)throw Error('Toto jméno již není dostupné. Vyberte jiné.');op={...op,author:{kind:'custom',id:s.id,name:s.name,color:s.color}};}
-  d.messages.push({id:op.id,sequence:d.nextSequence++,revision:1,author:copy(op.author),text:textValue(op.text,12000),createdAt:op.at,updatedAt:op.at,gameDate:str(op.gameDate,120)?op.gameDate:null,lastOp:op.opId});break;}
+  const photos=messagePhotos(op);
+  d.messages.push({id:op.id,sequence:d.nextSequence++,revision:1,author:copy(op.author),text:messageText(op.text,photos),...(photos?.length?{photos}:{}),createdAt:op.at,updatedAt:op.at,gameDate:str(op.gameDate,120)?op.gameDate:null,lastOp:op.opId});break;}
  case 'edit-message':{
-  const m=d.messages.find(m=>m.id===op.id);if(m?.lastOp===op.opId)return {doc:d,result,changed:false};check(m);if(!op.gm&&m.author.kind==='gm')throw Error('Zprávu GameMastera může upravit jen GameMaster.');m.text=textValue(op.text,12000);m.revision++;m.updatedAt=op.at;m.lastOp=op.opId;break;}
+  const m=d.messages.find(m=>m.id===op.id);if(m?.lastOp===op.opId)return {doc:d,result,changed:false};check(m);if(!op.gm&&m.author.kind==='gm')throw Error('Zprávu GameMastera může upravit jen GameMaster.');const photos=messagePhotos(op);
+  m.text=messageText(op.text,photos??m.photos);
+  if(photos?.length)m.photos=photos;
+  else if(photos)delete m.photos;
+  m.revision++;m.updatedAt=op.at;m.lastOp=op.opId;break;}
  case 'delete-message':{
   const m=d.messages.find(m=>m.id===op.id);if(!m)return {doc:d,result,changed:false};check(m);if(!op.gm&&m.author.kind==='gm')throw Error('Zprávu GameMastera může odstranit jen GameMaster.');d.messages=d.messages.filter(x=>x.id!==op.id);break;}
  case 'save-speaker':{
@@ -127,11 +152,12 @@ export function applyChatOperation(doc,op){
 export function createChatRepository({storage,connection,stale=()=>false}){
  const local=()=>{const raw=storage.getItem(CHAT_LOCAL_KEY);return raw===null?emptyChat():validateChat(JSON.parse(raw));};
  function current(){const c=connection();if(c?.configured&&!c.ready)throw Error('Chat: připojení soukromého GitHub Cloud není připravené.');return c?.configured?c:null;}
- const checkSize=d=>{const raw=JSON.stringify(d);if(new TextEncoder().encode(raw).length>900000)throw Error('Chatový JSON dosáhl limitu 900 KB. Žádná zpráva nebyla přepsána.');return raw;};
+ const checkSize=d=>{const raw=JSON.stringify(d);if(new TextEncoder().encode(raw).length>900000)throw Error('Chatový JSON dosáhl limitu 900 KB. Odeberte některé fotky nebo starší zprávy a zkuste zápis znovu.');return raw;};
  async function read(){const c=current();if(!c)return {doc:local(),scope:'local'};const r=await c.read();return {doc:r?validateChat(JSON.parse(r.raw)):emptyChat(),scope:c.scope};}
  async function commit(op,expectedScope){
   if(stale())throw Error('Nejdříve obnovte novou verzi aplikace.');
   const c=current(),scope=c?.scope||'local';if(expectedScope!==scope)throw Error('Připojení chatu se změnilo. Obnovte chat před zápisem.');
+  if(!c&&op.photos?.length)throw Error('Fotky lze ukládat pouze do připojeného soukromého chatu na GitHubu.');
   if(!c){const r=applyChatOperation(local(),op);if(r.changed)storage.setItem(CHAT_LOCAL_KEY,checkSize(r.doc));return {...r,scope};}
   // Read latest and CAS. Concurrent sends merge; conflicting edits do not overwrite.
   for(let attempt=0;attempt<4;attempt++){
