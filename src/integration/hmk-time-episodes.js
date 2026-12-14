@@ -86,6 +86,7 @@ export function episodeEnduranceRoles({memberIds,conveyance,droverId,animalIds=[
   riders.has(id)?'rider':leading.has(id)?'drover':wheeled&&id===droverId?'driver':
   (conveyance==='foot'||walkingHandlerIds.includes(id)?'walker':'passenger')]));
 }
+export const cartPassengerSkipsEnd=(conveyance,role)=>conveyance==='cart'&&role==='passenger';
 const usesRidingTN=(role,onFoot,conveyance)=>role?['rider','driver'].includes(role):
  !onFoot&&['mount','cart','wagon'].includes(conveyance);
 
@@ -162,6 +163,13 @@ export function calculateTimeEpisode({minute,minutes,kind='travel',topography='f
    const end=enduranceByActor[id],inactive=inactiveByActor[id];
    const carryIn=previousCarry[id]??0;
    must(validFatigueCarry(carryIn),'Neplatný zbytek poměrné únavy.');
+   const enc=encByActor[id]??0;
+   must(whole(enc,0,100),'Nenastavená nebo neplatná ENC postavy.');
+   if(cartPassengerSkipsEnd(conveyance,enduranceRoles?.[id])){
+    return {id,endurance:end??null,roll:null,sr:null,rate:0,delta:0,carryIn,carryOut:carryIn,
+     enc,extraFatigue:0,duneFatigue:0,movementFatigueUnits:0,
+     endNotRequired:{reason:'cart-passenger',minute,sourceKey:'cart-passenger-no-end'}};
+   }
    let activeMinutes=movementMinutes,earlyIncapacity=null;
    if(inactive){
     must(Number.isSafeInteger(inactive.minute)&&inactive.minute>=minute&&inactive.minute<=minute+minutes&&
@@ -171,8 +179,6 @@ export function calculateTimeEpisode({minute,minutes,kind='travel',topography='f
     earlyIncapacity={minute:inactive.minute,shock:inactive.shock,sourceKey:inactive.sourceKey,
      activeMovementMinutes:activeMinutes};
    }
-   const enc=encByActor[id]??0;
-   must(whole(enc,0,100),'Nenastavená nebo neplatná ENC postavy.');
    if(transportedMemberIds.includes(id)){
     must(!inactive,'Přepravovaný pacient nemůže současně získat nový aktivní END během cesty.');
     must(endRollByActor[id]===undefined||endRollByActor[id]===''||endRollByActor[id]===0||
@@ -1467,6 +1473,17 @@ export function validateTimeEpisodes(journal=[]){
     'Částečná únava postavy před zdravotní neschopností nemá pravidlový doklad.');
   }
   if(e.kind==='travel')for(const a of e.actors||[])if(a.endNotRequired){
+   if(a.endNotRequired.reason==='cart-passenger'){
+    must(cartPassengerSkipsEnd(e.conveyance,e.enduranceRoles?.[a.id])&&
+     e.transportProof?.vehicle?.format==='hmk-confirmed-passenger-vehicle-93756'&&
+     e.transportProof?.mass?.people?.some(person=>person.id===a.id)&&
+     a.endNotRequired.minute===e.startMinute&&a.endNotRequired.sourceKey==='cart-passenger-no-end'&&
+     a.roll===null&&a.sr===null&&a.rate===0&&a.movementFatigueUnits===0&&
+     a.delta===Math.floor((a.carryIn+(a.weatherFatigueUnits||0))/240)&&
+     a.carryOut===(a.carryIn+(a.weatherFatigueUnits||0))%240,
+     'Sedící cestující na káře potřebuje doklad posádky a jeho END i únava z pohybu musí být vynechány.');
+    continue;
+   }
    if(a.endNotRequired.reason==='equipment-delay'){
     must(e.movementMinutes===0&&e.travelDelay?.applied===e.minutes&&
      a.roll===null&&a.sr===null&&a.movementFatigueUnits===0&&a.rate===0&&
