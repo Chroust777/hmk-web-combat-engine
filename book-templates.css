@@ -8505,3 +8505,11 @@ form[data-skill-weather-skin] [hidden]{display:none!important}
   line-height: 1.15;
   white-space: nowrap;
 }
+
+#app .journal-book [data-personal-health-history] .hmk-health-history-result-cell{min-width:9.5rem;overflow-wrap:anywhere}
+.hmk-health-history-highlights{display:flex;flex-wrap:wrap;gap:.24rem .35rem;align-items:baseline}
+.hmk-health-history-highlights>span{padding:.12rem .32rem;background:rgba(143,111,63,.12);border-radius:3px;line-height:1.35}
+.hmk-health-history-result [data-hmk-help]{text-decoration:underline dotted;text-underline-offset:.14em;cursor:help}
+.hmk-health-history-details{margin:.26rem 0 0}
+.hmk-health-history-details>summary{cursor:pointer;font-size:.8rem}
+.hmk-health-history-details>ul{margin:.32rem 0 0;padding-inline-start:1rem}
