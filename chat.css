@@ -28,3 +28,16 @@
 .hmk-chat-view .hmk-chat-chronicle p[data-chat-prose]{white-space:pre-wrap;overflow-wrap:anywhere}
 .hmk-chat-chronicle-actions{flex-wrap:wrap;align-items:center}
 .hmk-chat-chronicle-actions select[data-chat-chronicle-day]{width:auto;max-width:100%;min-width:0;font-size:12px;padding:3px 6px}
+
+/* Attached photos share the message's parchment card. The modal scrolls at native image size. */
+.hmk-chat-photos{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:6px 0}
+.hmk-chat-photo{position:relative;flex:none}
+.hmk-chat-view .hmk-chat-photo-thumb{display:block;width:74px;height:60px;padding:2px;overflow:hidden}
+.hmk-chat-photo-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.hmk-chat-view .hmk-chat-photo-remove{position:absolute;top:2px;right:2px;display:grid;place-items:center;min-height:26px;width:26px;padding:0;color:#902e23;font-size:19px;line-height:1}
+.hmk-chat-photo-viewer{box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:0;overflow:hidden;background:#f4e3bf;color:#47301f;border:1px solid #9d7b4d;border-radius:6px}
+.hmk-chat-photo-viewer[open]{display:flex;flex-direction:column}
+.hmk-chat-photo-viewer::backdrop{background:#1d120ad9}
+.hmk-chat-photo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;overflow-wrap:anywhere}
+.hmk-chat-photo-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;background:#241913}
+.hmk-chat-photo-scroll img{display:block;max-width:none;max-height:none}
