@@ -1,4 +1,4 @@
-import {CHAT_PALETTE,GM_COLOR,PC_COLOR,chatId,emptyChat,chatPages,chatGameDay,chronicleDays,LEGACY_CHRONICLE_DAY,createChatRepository,CHAT_PHOTO_LIMIT,CHAT_PHOTO_DATA_LIMIT,CHAT_PHOTO_MAX_PIXELS} from '../integration/hmk-chat-store.js?v=94.403';
+import {CHAT_PALETTE,GM_COLOR,PC_COLOR,chatId,emptyChat,chatPages,chatGameDay,chronicleDays,LEGACY_CHRONICLE_DAY,createChatRepository,CHAT_PHOTO_LIMIT,CHAT_PHOTO_DATA_LIMIT,CHAT_PHOTO_MAX_PIXELS} from '../integration/hmk-chat-store.js?v=94.404';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gm=()=>document.documentElement.dataset.hmkGm==='true';
 const gmAuthor={kind:'gm',id:'gm',name:'GameMaster',color:GM_COLOR};
