@@ -44,7 +44,7 @@ import {randomEpisodeMinute93868,deferredEpisodeEvent93868,validateDeferredEpiso
 import {UNIVERSAL_STOP_REASONS_93869,confirmUniversalStop93869,validateUniversalStop93869,effectiveActivityMinutes93869,UNIVERSAL_STOP_RESOLUTION_FORMAT_93869} from './src/integration/hmk-universal-window-interruption-93869.js';
 import {captureSharedActivityDelta93769,replaySharedActivityDelta93769} from './src/integration/hmk-shared-serial-receipts-93769.js';
 import {episodeTimedMedicalPreview,episodeTimedMedicalKey,episodeActorCanAct} from './src/integration/hmk-episode-timed-medical.js?v=94.287';
-import {createGitHubCloudSync,CLOUD_CONFIG_KEY,CLOUD_PENDING_KEY,CLOUD_SESSION_KEY} from './src/integration/hmk-github-cloud-sync.js?v=94.099';
+import {createGitHubCloudSync,encodeCloudSnapshot,CLOUD_CONFIG_KEY,CLOUD_PENDING_KEY,CLOUD_SESSION_KEY} from './src/integration/hmk-github-cloud-sync.js?v=94.402';
 import {heftPenalty,strengthImpactModifier,twoHandedImpactBonus} from './src/rules/weapon-modes.js';
 import {resolveCrossbowArcheryChoice} from './src/integration/hmk-crossbow-archery-choice.js';
 import {prepareSleeplessDay,prepareSleeplessNight,prepareSleeplessFourHourRest} from './src/integration/hmk-sleep-deprivation.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.401';
+const APP_VERSION='94.402';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -7553,7 +7553,7 @@ function updateChroniclePortrait(editor,c,portrait){
  editor.querySelector('[data-chronicle-portrait-preview]').innerHTML=sheetPortraitHTML({...c,portrait},true);
  editor.querySelector('[data-chronicle-portrait-actions]').hidden=!portrait;
 }
-async function resizeChroniclePortrait(file){
+async function resizeChroniclePortrait(file,actorId){
  if(file.size>25*1024*1024)throw Error('Vyberte obrázek do 25 MB.');
  if(file.type&&!/^image\/(?:png|jpeg|webp|gif|avif|bmp)$/i.test(file.type))
   throw Error('Vyberte obrázek PNG, JPG, WebP, GIF, AVIF nebo BMP.');
@@ -7561,12 +7561,22 @@ async function resizeChroniclePortrait(file){
  try{
   const scale=Math.min(1,720/bitmap.width,900/bitmap.height);
   const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  const context=canvas.getContext('2d');
-  if(!context)throw Error('Obrázek nelze zmenšit.');
-  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  return canvas.toDataURL('image/webp',.84);
+  for(const [size,quality] of [[1,.84],[1,.68],[.75,.65],[.55,.60],[.4,.55],[.28,.5]]){
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale*size));
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale*size));
+   const context=canvas.getContext('2d');
+   if(!context)throw Error('Obrázek nelze zmenšit.');
+   context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   const portrait=canvas.toDataURL('image/webp',quality);
+   if(portrait.length>96000)continue;
+   if(cloudSync?.enabled){
+    const characters=data.characters.map(c=>c.id===actorId?{...c,portrait}:c);
+    try{await encodeCloudSnapshot(JSON.stringify({...data,characters}),{reserveBytes:2048});}
+    catch(error){if(error.code==='cloud-snapshot-too-large')continue;throw error;}
+   }
+   return portrait;
+  }
+  throw Error('Portrét se nevejde do volného místa pro synchronizaci kampaně. Vyzkoušejte menší obrázek.');
  }finally{bitmap.close();}
 }
 document.addEventListener('click',event=>{
@@ -7595,7 +7605,7 @@ document.addEventListener('change',async event=>{
  input.value='';
  status.textContent='Načítám obrázek…';
  try{
-  const portrait=await resizeChroniclePortrait(file);
+  const portrait=await resizeChroniclePortrait(file,c.id);
   if(!form.isConnected||chroniclePortraitDrafts.get(form)!==draft)return;
   draft.portrait=portrait;
   updateChroniclePortrait(editor,c,portrait);
