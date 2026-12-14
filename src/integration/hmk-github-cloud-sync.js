@@ -71,12 +71,16 @@ async function decompressBytes(envelope){if(envelope.encoding==='utf8-base64')re
  if(envelope.encoding!=='gzip-base64'||typeof DecompressionStream!=='function')throw Error('Nepodporovaný komprimovaný cloudový formát');
  const stream=new Blob([fromBase64(envelope.payload)]).stream().pipeThrough(new DecompressionStream('gzip'));
  return new Uint8Array(await new Response(stream).arrayBuffer());}
-export async function encodeCloudSnapshot(serialized,{resetId=null}={}){
+export async function encodeCloudSnapshot(serialized,{resetId=null,reserveBytes=0}={}){
  const bytes=new TextEncoder().encode(serialized);
  const compressed=await compressBytes(bytes);
  const envelope=JSON.stringify({format:'hmk-ledger-github-cloud-v1',encoding:compressed.encoding,payload:compressed.value,...(resetId?{resetId}:{})});
  const file=new TextEncoder().encode(envelope);
- if(file.byteLength>MAX_FILE_SIZE)throw Error('Kampaň je pro tento režim GitHub Contents příliš velká (limit 900 KB komprimovaného souboru). Zápis neproběhl.');
+ if(file.byteLength+reserveBytes>MAX_FILE_SIZE){
+  const error=new Error('Kampaň je pro tento režim GitHub Contents příliš velká (limit 900 KB komprimovaného souboru). Zápis neproběhl.');
+  error.code='cloud-snapshot-too-large';
+  throw error;
+ }
  return toBase64(file);
 }
 export async function decodeCloudEnvelope(githubContent){
@@ -125,7 +129,7 @@ export function createGitHubCloudSync({localStorage,sessionStorage,storageKey,va
    const {raw,resetId}=await decodeCloudEnvelope(r.content);validate(JSON.parse(raw));return {sha:r.sha,raw,resetId};
   }catch(err){if(err.httpStatus===404)return null;throw err}
  }
- function flagPending(serialized){localStorage.setItem(CLOUD_PENDING_KEY,JSON.stringify({repository:pendingKey(),sha,at:clock()}));pending=true;dirty=serialized;}
+ function flagPending(serialized){localStorage.setItem(CLOUD_PENDING_KEY,JSON.stringify({repository:pendingKey(),sha,resetId:cloudResetId,at:clock()}));pending=true;dirty=serialized;}
  function clearPending(){localStorage.removeItem(CLOUD_PENDING_KEY);pending=false;dirty=null;}
  function canWrite(){return (!config||['ready','syncing','pending','error-pending'].includes(status))&&!liveStorageWasCleared();}
  function onLocalWrite(serialized){if(!config)return;
@@ -156,12 +160,13 @@ export function createGitHubCloudSync({localStorage,sessionStorage,storageKey,va
     sha=remote.sha;cloudResetId=remote.resetId;
     const local=readLocal(),hasPending=isPending();
     if(hasPending&&local!==remote.raw){
-     if(remote.resetId){
-      // A deliberate shared reset has priority over an obsolete offline edit.
+     const saved=savedPending();
+     if(remote.resetId&&saved.resetId!==undefined&&saved.resetId!==remote.resetId){
+      // Discard pending edits only when the marker proves a later shared reset.
       applyRemote(remote.raw);clearPending();
      }else{
-      if(savedPending().sha!==sha){setStatus('conflict','Cloud má novější změny než neodeslaný místní zápis. Zvolte, kterou verzi zachovat.');return {conflict:true};}
-      dirty=local;pending=true;
+      if(saved.sha!==sha){setStatus('conflict','Cloud má novější změny než neodeslaný místní zápis. Zvolte, kterou verzi zachovat.');return {conflict:true};}
+      flagPending(local);
      }
     }else if(local!==remote.raw){
      // All incoming snapshots are validated before replacing any local bytes.
@@ -195,12 +200,18 @@ export function createGitHubCloudSync({localStorage,sessionStorage,storageKey,va
     if(remote?.resetId&&remote.resetId!==cloudResetId){
      applyRemote(remote.raw);sha=remote.sha;cloudResetId=remote.resetId;clearPending();break;
     }
-    if(remote&&remote.raw===snapshot){sha=remote.sha;if(dirty===snapshot)clearPending();else continue;break;}
+    if(remote&&remote.raw===snapshot){
+     sha=remote.sha;
+     if(dirty===snapshot){clearPending();break;}
+     flagPending(dirty);
+     continue;
+    }
     if((remote?.sha||null)!==sha){setStatus('conflict','Jiné zařízení změnilo data. Místní neodeslané změny byly zachovány.');return;}
     const result=await request('PUT',api('/contents/'+CLOUD_PATH),{message:'HMK: saved campaign '+clock(),content:await encodeCloudSnapshot(snapshot,{resetId:cloudResetId}),...(sha?{sha}:{})});
     if(!result.content?.sha)throw Error('GitHub nevrátil SHA potvrzeného zápisu.');
     sha=result.content.sha;
     if(dirty===snapshot)clearPending();
+    else flagPending(dirty);
    }
    setStatus('ready');
   }catch(e){if(e.httpStatus===409||e.httpStatus===422)setStatus('conflict','Konflikt verzí na GitHubu – místní změny jsou zachované.');
