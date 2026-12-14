@@ -276,7 +276,7 @@ import {isTravelEpisodeReceipt} from './src/integration/hmk-episode-calendar-sco
 import {passiveWeatherResistance,verifyPassiveWeatherResistance} from './src/integration/hmk-weather-passive-93820.js';
 import {validateEquipmentTimeInventory93844} from './src/integration/hmk-equipment-time-work-93844.js';
 import {applyEquipmentDamage93845} from './src/integration/hmk-equipment-gm-93845.js';
-import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,episodeAllowsMisdirectionAwareness,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.305';
+import {EPISODE_FORMAT,DEFAULT_EPISODE_MAP_SCALE,EPISODE_TRACKING_BEARING_POLICY_93904,calculateTimeEpisode,episodeEnduranceRoles,cartPassengerSkipsEnd,lastTimeEpisodeCarry,episodeTimeline,assertTimeEpisodeAppendOnly,validateTimeEpisodes,calculateEpisodeForaging,lastForagingCarry,episodeSkillProof,episodeWeatherContextKey,episodeMovementContext,lastEpisodeBefore,participantNavigationEvidence,episodeAllowsMisdirectionAwareness,lostRecoveryBearingTarget,slowestEpisodeConveyance,EPISODE_MIXED_PACE_93945,EPISODE_PARTICIPANT_NAVIGATION_93945,mayReuseEpisodeSkill,computeEpisodeOrientation,computeEpisodeTracking,episodeTrackingAwareness,episodeTrackingConditionsFromContext,episodeNavigationState,episodeEncounterByMinutes,calculateEpisodeMinuteRecovery,lastTimeEpisodeDistanceFraction,pendingTrackingCFBearing,episodeMinuteDelay,lastEquipmentSlowCarry,lastEpisodeTravelDelayCarry,participantTravelDelayCarry,TREK_PARTICIPANT_DELAY_944,TREK_PARTICIPANT_INCIDENT_944,foragingShortNextWatch93876} from './src/integration/hmk-time-episodes.js?v=94.397';
 import {episodeEncounterSurprise,episodeEncounterDistance,episodeHazardFollowup,episodeTrackingFollowup,episodeAnimalScentTracking93936,episodeWeatherExposure,episodeWeatherFatigueUnits,episodeLightIntervals,EPISODE_DAYLIGHT_HOURS,DEVIATION_COMPASS_LABELS} from './src/integration/hmk-episode-travel-detail.js?v=94.160';
 import {truncateEpisodeBeforeEncounter} from './src/integration/hmk-episode-event-pause.js';
 import {TREK_ENCOUNTER_GM_FORMAT,encounterGMResolution,validateEncounterGMJournal,assertEncounterGMAppendOnly} from './src/integration/hmk-trekking-encounter-gm.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.396';
+const APP_VERSION='94.397';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -12665,7 +12665,6 @@ function stableVehicleLoadPreviewHTML(animal,campaignId,burden,vehicles){
      <input type="hidden" name="vehicleId" value="${esc(entry.entryId)}">
      <label>Náklad ve voze<input name="name" minlength="2" maxlength="90" required></label>
      <label>Skutečná hmotnost (lb)<input name="weightLb" type="number" min="1" max="1000000" step="1" required></label>
-     <label>Potvrzení GM<input name="reason" minlength="3" maxlength="240" required></label>
      <button type="submit">Zapsat náklad vozidla</button></form>`}
    </section>
   </div>`;
@@ -12723,33 +12722,6 @@ document.addEventListener('click',event=>{
  });
  document.querySelector('[data-stable-preview-board]:not([hidden]) [data-stable-preview-person]')?.focus();
 });
-function stableTravelRiderCard93823(animal,campaignId,burden){
- let draft=null;
- const v=typeof timeEpisodeDraft==='object'?timeEpisodeDraft:null;
- if(sharedTimeWindowDraft&&v?.kind==='travel'&&(v.stableAnimalIds||[]).includes(animal.id)){
-  if(v.conveyance==='mount'&&(v.transportedMemberIds||[]).length&&v.transportMountAnimalId===animal.id){
-   const ids=[v.transportedMemberIds[0],...(v.transportMountHandlerPosition==='mounted'?[v.transportMountHandlerId||v.guideId]:[])].filter(Boolean);
-   draft={ids,handler:v.transportMountHandlerId||v.guideId,position:v.transportMountHandlerPosition||'leading'};
-  }else if(v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length){
-   const chosen=resolveTravelMount93837(travellingLivestock(data,campaignKey(data.campaignClock)),v.stableAnimalIds||[],v.travelRideAnimalId||'').animal;
-   if(chosen?.id===animal.id)draft={ids:[v.travelRideRiderId||v.guideId].filter(Boolean),position:'mounted'};
-  }
-  const extra=travelCompanionAssignment93956(v['packHandler_'+animal.id]||'');
-  if(extra.position==='mounted'&&extra.personId)draft={ids:[extra.personId],position:'mounted'};
-  if(!draft)draft={ids:[],position:'none'};
- }
- if(!draft)return '';
- const names=ids=>ids.map(id=>character(id)?.name||'postava').join(' + ');
- const status=draft;
- const current='<strong>Rozpracovaný Pochod:</strong> ';
- const description=status.ids.length?`Na zvířeti ${esc(names(status.ids))}. ${status.position==='leading'?`Průvodce ${esc(character(status.handler)?.name||'postava')} jde pěšky a vede zvíře.`:''}`:
-  'Nikdo není nasedlý.';
- const mass=draft&&status.ids.length?(()=>{try{
-  const total=status.ids.reduce((sum,id)=>{const w=stableRiderWeight584(character(id));if(!w.ready)throw Error(w.reason);return sum+w.totalLb;},0);
-  return ` · aktuální váha na zvířeti ${total+burden.gearAndCargoLb} lb (osoby ${total} lb + výstroj a náklad ${burden.gearAndCargoLb} lb)`;
- }catch(err){return ' · hmotnost čeká na doložení v Pochodu: '+esc(err.message);}})():'';
- return `<p class="hmk-stable-ref-small">${current}${description}${mass}</p>`;
-}
 // v93.574 · Stable is the single animal-management workspace; the journal
 // keeps immutable proofs, not a second editable animal overview.
 // v93.839 · One catalogue/finance/physical-inventory purchase path, shared
@@ -12900,17 +12872,6 @@ function stableHubAnimalHTML(a,campaignId){
  <p>Výcvik: ${training.length} identitou propojených dokladů · encountery: ${encounters.length} · ${health?`aktivní rány ${activeWoundCount} · Shock ${esc(health.shock)} · Blood loss ${health.bloodLoss.bp} BP`:'žádný doložený zdravotní stav (nikoli automaticky zdravé zvíře)'}</p>
  ${last?`<p>Poslední encounter: ${esc(last.name)}. Zdravotní historie pokračuje pod trvalou identitou.</p>`:''}
  <div class="actions"><button type="button" class="secondary hc-small" data-hmk-stable-go-travel>Otevřít cestovní interval</button></div></section>
- <section class="hmk-stable-block"><h4>Jezdec · stav z Pochodu</h4>
- ${stableTravelRiderCard93823(a,campaignId,p)}
- <p class="hmk-stable-ref-small">Polohu jezdce pro aktuální interval nastavíte v Pochodu.</p>
- ${!dead&&p.legacyStableRider?`<form data-hmk-stable-event>
-  <input type="hidden" name="animalId" value="${esc(a.id)}">
-  <input type="hidden" name="type" value="rider-dismount">
-  <input type="hidden" name="riderId" value="${esc(p.legacyStableRider.characterId)}">
-  <input type="hidden" name="reason" value="GM potvrdil sesednutí jezdce ze staršího stájového dokladu.">
-  <p>Starší otevřený doklad nasednutí · ${esc(character(p.legacyStableRider.characterId)?.name||p.legacyStableRider.characterId)}.</p>
-  <button type="submit" class="secondary hc-small">Potvrdit sesednutí</button></form>`:''}
- </section>
  <section class="hmk-stable-block hmk-stable-logistics-93840">
  <h4>Přehled zatížení</h4>
  ${stableVehicleLoadPreviewHTML(a,campaignId,p,activeVehicles)}
@@ -12944,13 +12905,21 @@ function stableHubAnimalHTML(a,campaignId){
 
  <details>
   <summary>Správa vozidel</summary>
+ ${!dead&&p.legacyStableRider?`<form data-hmk-stable-event>
+  <input type="hidden" name="animalId" value="${esc(a.id)}">
+  <input type="hidden" name="type" value="rider-dismount">
+  <input type="hidden" name="riderId" value="${esc(p.legacyStableRider.characterId)}">
+  <input type="hidden" name="reason" value="GM potvrdil sesednutí jezdce ze staršího stájového dokladu.">
+  <p>Starší otevřený doklad nasednutí · ${esc(character(p.legacyStableRider.characterId)?.name||p.legacyStableRider.characterId)}.</p>
+  <button type="submit" class="secondary hc-small">Potvrdit sesednutí</button></form>`:''}
+ 
  <div class="hmk-stable-logistics-card"><h5>Vozy a saně <small>${p.vehicles.length} ks</small></h5><div class="catalog-scroll"><table class="catalog-spec hmk-stable-compact-table"><thead><tr><th>Vozidlo · HMK 122</th><th>Hmotnost</th><th>Zdroj</th><th>Akce</th></tr></thead><tbody>${rows(p.vehicles,'vehicle')||'<tr><td colspan="4">Zatím žádný vůz ani saně</td></tr>'}</tbody></table></div></div>
 
  </details>
  </section>
  </section>
  <section class="hmk-stable-block"><h4>Krmení, voda a péče</h4><p>HMK zde neuvádí pevnou univerzální denní dávku podle druhu. Protokol zaznamenává skutečně provedenou péči a hmotnost vydané potravy či vody. Bez potvrzení zdroje se zásoby nevytvářejí, čas se neposouvá.</p>
- ${!dead?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="care"><label>Úkon<select name="kind"><option value="food">Nakrmilo se</option><option value="water">Napojilo se</option><option value="grooming">Ošetření srsti / kopyt</option><option value="shelter">Ustájení / přístřeší</option><option value="veterinary">Veterinární úkon GM (bez automatického léčení)</option><option value="other">Jiná péče</option></select></label><label>Skutečné množství (lb; povinné pro jídlo/vodu)<input name="amount" type="number" min="0" step="0.1" placeholder="Např. 8"></label><label>Odkud pochází krmivo/voda a co se stalo<input name="reason" required minlength="3" maxlength="240" placeholder="Např. napájelo se u doloženého potoka"></label><button type="submit">Zapsat skutečnou péči</button></form>`:''}
+ ${!dead?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="care"><label>Úkon<select name="kind"><option value="food">Nakrmilo se</option><option value="water">Napojilo se</option><option value="grooming">Ošetření srsti / kopyt</option><option value="shelter">Ustájení / přístřeší</option><option value="veterinary">Veterinární úkon GM (bez automatického léčení)</option><option value="other">Jiná péče</option></select></label><label>Skutečné množství (lb; povinné pro jídlo/vodu)<input name="amount" type="number" min="0" step="0.1" placeholder="Např. 8"></label><button type="submit">Zapsat skutečnou péči</button></form>`:''}
  ${!dead&&foodLots.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="care"><input type="hidden" name="kind" value="food"><input type="hidden" name="sourceKind" value="ration"><label>Vydat ze skutečných zásob jídla<select name="sourceId">${foodLots.map(q=>`<option value="${esc(q.sourceId)}">${esc(q.name)} · zbývá ${q.remaining*3} lb · expirace ${q.expiresAt}</option>`).join('')}</select></label><label>Množství v lb (kroky po 1,5 lb)<input name="amount" type="number" step="1.5" min="1.5" required></label><label>Skutečné nakrmení GM<input name="reason" minlength="3" maxlength="240" required></label><button type="submit">Nakrmít a odečíst původní sklad</button></form>`:''}
  ${!dead&&vesselLots.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="care"><input type="hidden" name="kind" value="water"><input type="hidden" name="sourceKind" value="water"><input type="hidden" name="amount" value="5"><label>Odečíst 0,5 gal (5 lb) ze skutečné vody<select name="sourceId">${vesselLots.map((q,i)=>`<option value="${esc(q.fillId)}">Nádoba ${i+1} · zbývá ${q.remaining} gal</option>`).join('')}</select></label><label>Skutečné napojení / potvrzení GM<input name="reason" minlength="3" maxlength="240" required></label><button type="submit">Napojit a odečíst vodu</button></form>`:''}
  <p class="hc-hint">Použití ze skladu vyžaduje dostupný fyzický lot původního majitele. Externí krmení/pití (pastva, potok) zůstává samostatným GM potvrzením bez odpisu skladu.</p>
@@ -12961,7 +12930,7 @@ function stableHubAnimalHTML(a,campaignId){
  <p><strong>Skutečně aktivovaný výcvik:</strong> ${trainingState.boosts} MB · ${trainingState.sourceId?'ověřený kalendářní doklad':'žádný úplný kalendářní doklad'}. Zvlášť se ověřuje uplynutí alespoň ${training.length?'příslušného počtu':'šesti'} měsíců; až pak se MB používají v bojových náhledech.</p>
  ${!dead&&training.length?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><input type="hidden" name="type" value="training-activate"><label>Dokončený výcvik<select name="trainingProofId">${training.map((t,i)=>`<option value="${esc(t.id)}">Výcvik ${i+1} · ${t.skillTestProof?.finalBoosts??0} MB · ${t.skillTestProof?.months??6} měs.</option>`).join('')}</select></label><p class="hc-hint">Čas se převezme ze skutečného začátku a dokončení výcviku v kalendáři; nelze jej ručně změnit.</p><label>Doložený kalendářní podklad<input name="reason" minlength="3" maxlength="240" required></label><button type="submit">Aktivovat již dokončený výcvik v boji</button></form>`:''}
  <p>Veterinární rány, Shock, léčení, Frostbite a amputace se nezdvojují: jsou propojené s originálními doklady v Combat · Bestiář.</p>
- ${!dead?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><label>Vyřadit ze stáje<select name="type"><option value="sale">Prodat</option><option value="release">Opustit / darovat (bez hotovosti)</option></select></label><label>Skutečně sjednaná prodejní cena (d; nulová možná)<input name="priceD" type="number" min="0" max="1000000" value="0" step="1"></label><label>Komu / kde / jak (GM potvrdí skutečnou událost)<input name="reason" required minlength="3" maxlength="240"></label><button type="submit" class="secondary">Potvrdit trvalé vyřazení z vlastnictví</button></form>`:`<p>Vyřazeno v čase ${p.exit.minute} · ${esc(p.exit.reason)}. Stará identita a všechny zdravotní a finanční doklady zůstávají čitelné.</p>`}
+ ${!dead?`<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc(a.id)}"><label>Vyřadit ze stáje<select name="type"><option value="sale">Prodat</option><option value="release">Opustit / darovat (bez hotovosti)</option></select></label><label>Skutečně sjednaná prodejní cena (d; nulová možná)<input name="priceD" type="number" min="0" max="1000000" value="0" step="1"></label><button type="submit" class="secondary">Potvrdit trvalé vyřazení z vlastnictví</button></form>`:`<p>Vyřazeno v čase ${p.exit.minute} · ${esc(p.exit.reason)}. Stará identita a všechny zdravotní a finanční doklady zůstávají čitelné.</p>`}
  </section></div></details>`;
 }
 
@@ -12998,10 +12967,10 @@ function characterStableView(owner){
  try{
   const card=folioHTMLNodes(stableHubAnimalHTML(selectedAnimal,cid))[0];
   const sections=[...(card?.querySelector(':scope > .hc-fields')?.children||[])];
-  if(sections.length!==5)throw Error('Karta zvířete nemá všech pět částí');
+  if(sections.length!==4)throw Error('Karta zvířete nemá všechny čtyři části');
   folioLeft=sections[0].outerHTML;
-  const headings=['Výstroj, náklad a vozidla','Jezdec · stav z Pochodu','Krmení, voda a péče','Výcvik, kalendář a vlastnictví'];
-  folioRight=[sections[2],sections[1],...sections.slice(3)].map((sec,i)=>`<details class="hmk-stable-accordion" ${i<2||i===3&&stableTrainingJump597?'open':''}><summary>${headings[i]}</summary>${sec.outerHTML}</details>`).join('');
+  const headings=['Výstroj, náklad a vozidla','Krmení, voda a péče','Výcvik, kalendář a vlastnictví'];
+  folioRight=sections.slice(1).map((sec,i)=>`<details class="hmk-stable-accordion" ${i===0||i===2&&stableTrainingJump597?'open':''}><summary>${headings[i]}</summary>${sec.outerHTML}</details>`).join('');
  }catch(error){console.error('HMK stable owner:',error);folioLeft=`<p role="alert" class="notice error">Kartu zvířete nelze bezpečně otevřít: ${esc(error?.message||String(error))}</p>`;}
  const lastVisit=encounterBeastHistory(data,cid).filter(x=>x.ownerAnimalId===selectedAnimal.id&&x.ownerId===owner.id).at(-1);
  const healthDetails=lastVisit?animalHealthProjection567(data.journal,cid,lastVisit.id):null;
@@ -30040,7 +30009,10 @@ document.addEventListener('submit',e=>{
   const raw=Object.fromEntries(new FormData(form)),campaignId=campaignKey(data.campaignClock),minute=data.campaignClock.minute;
   const animal=verifiedLivestock(data,campaignId).find(a=>a.id===raw.animalId);
   if(!animal)throw Error('Zvíře není aktivní ve stáji této kampaně.');
-  const owner=character(animal.ownerId),type=String(raw.type),reason=type==='cargo-add'?'Naloženo na hřbet zvířete':String(raw.reason||'').trim(),p=stableBurden(data,campaignId,animal);
+  const owner=character(animal.ownerId),type=String(raw.type),p=stableBurden(data,campaignId,animal);
+  const presetReason={'cargo-add':'Naloženo na hřbet zvířete','vehicle-cargo-add':'Naloženo do vozidla',
+   care:'Péče zapsaná ve Stáji',sale:'Prodej zvířete ze Stáje',release:'Vyřazení zvířete ze Stáje'};
+  const reason=String(raw.reason||'').trim()||presetReason[type]||'';
   if(type==='stable-gear-move'){stableGearMove93838(raw,animal,owner,campaignId,minute,p);return;}
   if(type==='rider-mount')throw Error('Jezdce pro aktuální interval vybíráte v Pochodu.');
   if(!owner||activeCampaignCashKey(owner)===undefined||reason.length<3||reason.length>240)throw Error('Chybí aktivní vlastník nebo potvrzený skutečný původ / důvod úkonu.');
@@ -36442,8 +36414,8 @@ function episodeIssue(message,form){
   return {field:missing(['temperatureD10','precipitationD10'])||'temperatureD10',skill:null,actorId:null};
  }
  if(/Některá postava nemá doložené END|Každá cestující postava potřebuje skutečný END|END.*d10/i.test(message)){
-  const passengers=new Set([...(form?.querySelectorAll('[name="transportedMemberIds"]:checked')||[])].map(x=>x.value));
-  const ids=[...(form?.querySelectorAll('[name="memberIds"]:checked')||[])].map(x=>x.value).filter(id=>!passengers.has(id));
+  const draft=form?episodeFormSnapshot(form):{};
+  const ids=(draft.memberIds||[]).filter(id=>!episodeSkipsEnd(draft,id));
   return {field:missing(ids.map(id=>'end_'+id))||(ids.length?'end_'+ids[0]:null),skill:null,actorId:null};
  }
  const forage=message.match(/Foraging Mode\s+(\d+)/i);
@@ -36882,6 +36854,12 @@ function episodeOccupancy93956(v,clock){
  return travelOccupancy93956({v,roster:travellingLivestock(data,cid),droverId:episodeDroverRequirement93851(v).actorId,
   canOperate:id=>episodeTravelRoleEligibility93865(id).eligible,
   hasVehicle:animal=>stableBurden(data,cid,animal).vehicles.length>0});
+}
+function episodeSkipsEnd(v,id){
+ if((v.transportedMemberIds||[]).includes(id))return true;
+ if(v.conveyance!=='cart'||!travelWheeledOccupants93956(v).includes(id))return false;
+ const driver=episodeDroverRequirement93851(v).actorId;
+ return !!driver&&cartPassengerSkipsEnd(v.conveyance,id===driver?'driver':'passenger');
 }
 function episodeMountLoad93956({animalId,riderId},roster,cid){
  const animal=roster.find(a=>a.id===animalId);
@@ -37368,6 +37346,7 @@ function episodePreviewFromForm(form,clock){
   incomingDelay:equipmentDelayIn,atMinute:incidentStopForEnd93868}):minutes;
  const unusedEndDice93868={};
  const rolls=Object.fromEntries(members.map(id=>{
+  if(cartPassengerSkipsEnd(v.conveyance,enduranceRoles?.[id]))return [id,[]];
   const raw=String(v['end_'+id]??'').trim();
   // One END SR per watch normally; Double Time requires an independent
   // roll every actual hour (HMK 150), never extrapolate one die four times.
@@ -37379,7 +37358,7 @@ function episodePreviewFromForm(form,clock){
  }));
  const end=Object.fromEntries(people.map(c=>[c.id,c.hmk?.attributes?.end]));
  const carry=Object.fromEntries(members.map(id=>[id,lastTimeEpisodeCarry(data.journal,campaignKey(clock),id)]));
- if(kind==='travel'&&members.some(id=>!(v.transportedMemberIds||[]).includes(id)&&!Number.isSafeInteger(end[id])))throw Error('Některá aktivně cestující postava nemá doložené END.');
+ if(kind==='travel'&&members.some(id=>enduranceRoles[id]!=='transported'&&!cartPassengerSkipsEnd(v.conveyance,enduranceRoles[id])&&!Number.isSafeInteger(end[id])))throw Error('Některá aktivně cestující postava nemá doložené END.');
  if(!v.checkEncounter&&!String(v.encounterWaiver||'').trim())throw Error('Encounter nelze vynechat bez výslovného odůvodnění GM.');
  const encounterEnabled=!!v.checkEncounter;
  if(encounterEnabled&&v.environOverride&&v.environOverride!=='auto'&&String(v.environReason||'').trim().length<8)
@@ -38299,7 +38278,7 @@ function episodePlannedTasks(form){
  // A genuine Complication can consume travel minutes; equipment repair cannot.
  const orientationReady=v.orientationUse==='reuse'||!!v.orientationProofId;
  if(v.kind==='travel'&&orientationReady&&hasTravelMovement)
-  for(const id of v.memberIds||[])if(!(v.transportedMemberIds||[]).includes(id)&&
+  for(const id of v.memberIds||[])if(!episodeSkipsEnd(v,id)&&
    (!incap.has(id)||incap.get(id).minute>data.campaignClock?.minute))
    add('Únava · END d10 · '+(character(id)?.name||id),
     incap.has(id)?'END pro skutečně ušlé minuty PŘED zdravotní neschopností; po ní se žádný další aktivní test neprovádí.':
@@ -38626,9 +38605,10 @@ function updateEpisodeTaskFocus(form){
  // A multi-character obligation must expose only the currently requested
  // actor. Never hide or erase previously pinned receipts in the draft.
  const endActor=active==='fatigue'&&field.startsWith('end_')?field.slice(4):null;
+ const endDraft=episodeFormSnapshot(form);
  for(const node of form.querySelectorAll('[data-episode-end-person]'))
-  node.hidden=(!!endActor&&node.dataset.episodeEndPerson!==endActor)||
-   [...form.querySelectorAll('[name="transportedMemberIds"]:checked')].some(x=>x.value===node.dataset.episodeEndPerson);
+  node.hidden=endDraft.kind!=='travel'||!(endDraft.memberIds||[]).includes(node.dataset.episodeEndPerson)||
+   (!!endActor&&node.dataset.episodeEndPerson!==endActor)||episodeSkipsEnd(endDraft,node.dataset.episodeEndPerson);
  const compActor=field.startsWith('hazardCompProof_')?field.slice('hazardCompProof_'.length):null;
  for(const node of form.querySelectorAll('[data-episode-complication-actor]'))
   node.hidden=!!compActor&&node.dataset.episodeComplicationActor!==compActor;
@@ -39907,12 +39887,12 @@ function updateEpisodePreview(form){
   else if(checkbox)checkbox.disabled=false;
  }
  for(const node of form.querySelectorAll('[data-episode-end-person]')){
-  const transported=possibleTransport&&(v.transportedMemberIds||[]).includes(node.dataset.episodeEndPerson);
-  node.hidden=!travel||!(v.memberIds||[]).includes(node.dataset.episodeEndPerson)||transported;
+  const skip=episodeSkipsEnd(v,node.dataset.episodeEndPerson);
+  node.hidden=!travel||!(v.memberIds||[]).includes(node.dataset.episodeEndPerson)||skip;
   // Never silently delete a witnessed END die when GM changes the passenger
   // declaration. A pre-existing roll is rejected by calculateTimeEpisode and
   // GM can uncheck transport, inspect/correct the input, then re-evaluate.
-  for(const input of node.querySelectorAll('input,button'))input.disabled=transported;
+  for(const input of node.querySelectorAll('input,button'))input.disabled=skip;
  }
  if(possibleTransport){
   const summary=form.querySelector('[data-episode-transport-mass-summary]');
@@ -40298,7 +40278,7 @@ function updateEpisodePreview(form){
     <p><strong>Čas pohybu:</strong> ${result.movementMinutes??result.minutes} z ${result.minutes} minut${result.travelDelay?.applied?', zdržení '+result.travelDelay.applied+' minut':''}.</p>
     <p><strong>Uraženo:</strong> ${result.distanceMeters} m (${(result.distanceMeters/1000).toLocaleString('cs-CZ',{maximumFractionDigits:3})} km)</p>
     <p><strong>Na mapě:</strong> ${result.mapCentimetres} cm.</p>
-    ${result.actors.map(a=>`<p>${esc(character(a.id)?.name||a.id)}: ${a.endNotRequired?(a.endNotRequired.reason==='equipment-delay'?'Bez chůze: doložená překážka · END se neprovádí':a.endNotRequired.reason==='transported'?'GM potvrdil převoz ve voze/káře · END a aktivní cestovní únava se neprovádí':'END se neprovádí · zdravotní neschopnost od '+esc(displayCampaignMinute(a.endNotRequired.minute))):
+    ${result.actors.map(a=>`<p>${esc(character(a.id)?.name||a.id)}: ${a.endNotRequired?(a.endNotRequired.reason==='equipment-delay'?'Bez chůze: doložená překážka · END se neprovádí':a.endNotRequired.reason==='transported'?'GM potvrdil převoz · bez END a únavy z pohybu':a.endNotRequired.reason==='cart-passenger'?'Sedí na káře · bez END a únavy z pohybu':'END se neprovádí · zdravotní neschopnost od '+esc(displayCampaignMinute(a.endNotRequired.minute))):
     'END '+(a.hourlyEndSR?'(hodinové d10: '+a.hourlyEndSR.map(x=>x.roll+' '+(x.success?'S':'F')).join(', ')+')':'(d10: '+a.roll+'), TN '+a.sr.tn+' · '+(a.sr.success?'úspěch':'neúspěch'))}; Weariness +${a.delta}${a.weatherFatigueUnits?' (včetně počasí '+(a.weatherFatigueUnits/240).toFixed(2)+' bodu)':''}${a.carryOut?' (přenáší se nevyčerpaný zlomek)':''}.</p>`).join('')}${result.stableAnimalLoad?.length?result.stableAnimalLoad.map(a=>`<p>Stáj: ${esc(a.name)} · ENC ${a.enc}${a.loaded?(result.animalLoadBypass?' · Loaded nahrazen příplatkem vodiče':' · Loaded'):' · bez Loaded'} (skutečná výstroj a náklad).</p>`).join(''):''}${result.animals?.length?result.animals.map(a=>`<p>Zvíře ${esc(character(a.id)?.name||a.id)}: Weariness +${a.delta} · GM analogie.</p>`).join(''):''}`:
    `${result.recoveryPreview?.length?result.recoveryPreview.map(p=>{const w=result.weatherRestFatigue?.find(x=>x.id===p.id);return `<p>${esc(character(p.id)?.name||p.id)} · zotavení ${p.recovered} bodů, klimatická únava +${w?.delta||0} bodů${w?.addedUnits?' (minutově '+w.addedUnits+' jednotek; převod zbytku '+w.carryOut+')':''}. ${p.next.carry?'Nevyčerpaná část zotavení přenesena.':''}</p>`;}).join(''):'<p>Bez přesunu. Příslušné testy se řeší v původních Skill Tests.</p>'}`;
   out.innerHTML=`<p><b>${esc(displayCampaignMinute(result.startMinute))}–${esc(displayCampaignMinute(result.endMinute))}</b> · ${result.minutes} minut</p>
@@ -41957,8 +41937,8 @@ document.addEventListener('submit',e=>{
     const origin=input?.dataset.episodeGenerated===input?.value?'cryptographic-software-die':'manual';
     const evidence=commitExpeditionFatigue(c,{kind:'travel',accrual:a.delta,durationMinutes:result.minutes,
      rolls:a.endNotRequired?[]:(a.hourlyEndSR||[{roll:a.roll,tn:a.sr.tn,success:a.sr.success}]),sourcePages:[62,145,146,150],mode:v.doubleTime?(result.enduranceRoles?.[a.id]==='walker'?'double-walk':'double-drover'):(result.enduranceRoles?.[a.id]==='rider'?'ride':result.enduranceRoles?.[a.id]==='driver'?'drive':'walk')},result.endMinute,
-     a.endNotRequired?(a.endNotRequired.reason==='equipment-delay'?'gm-complication-no-travel':a.endNotRequired.reason==='transported'?'gm-confirmed-transport-no-end':'gm-inactive-no-end-roll'):origin,sourceId+':'+a.id);
-    return {...a,origin:a.endNotRequired?'not-performed-medical':origin,before,after:evidence.finalFatigue};
+     a.endNotRequired?(a.endNotRequired.reason==='equipment-delay'?'gm-complication-no-travel':a.endNotRequired.reason==='transported'?'gm-confirmed-transport-no-end':a.endNotRequired.reason==='cart-passenger'?'cart-passenger-no-end':'gm-inactive-no-end-roll'):origin,sourceId+':'+a.id);
+    return {...a,origin:a.endNotRequired?.reason==='cart-passenger'?'cart-passenger-no-end':a.endNotRequired?'not-performed-medical':origin,before,after:evidence.finalFatigue};
    });
    // No automatic animal trekking fatigue is specified by HMK 145–150.
    // Older generic execution code could have written speculative animal

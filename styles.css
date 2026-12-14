@@ -799,8 +799,8 @@ body{font-family:var(--hmk-font-body);line-height:var(--hmk-line-body)}
 .hmk-transport-compact .hc-episode-stable-animal label{display:flex;align-items:flex-start;gap:5px;font-size:.78rem;line-height:1.3}
 .hmk-transport-compact .hc-episode-stable-animal .hc-episode-animal-health{margin:3px 0 0 24px;font-size:.73rem;line-height:1.28}
 .hmk-stable-logistics-93840{container-type:inline-size}
-.hmk-stable-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #aa8959;border-radius:6px;overflow:hidden;background:#e8d4a9}
-.hmk-stable-summary>div{min-width:0;padding:9px 10px;border-inline-end:1px solid #ba9b69}
+.hmk-stable-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #aa8959;border-radius:6px;overflow:hidden}
+.hmk-stable-summary>div{min-width:0;padding:9px 10px;border-inline-end:1px solid #ba9b69;background:rgba(190,145,78,.07)}
 .hmk-stable-summary>div:last-child{border-inline-end:0}
 .hmk-stable-summary small,.hmk-stable-summary strong{display:block;line-height:1.28}
 .hmk-stable-summary small{color:#694d31;font-size:.73rem;margin-bottom:3px}
