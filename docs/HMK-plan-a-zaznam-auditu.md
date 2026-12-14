@@ -623,3 +623,8 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 
 - Odstraněn limit 150 000 znaků zakódované fotky z přípravy přílohy i z validace uloženého chatu. Fotky se převádějí do WebP s kvalitou 0,88 v původních rozměrech. Zdrojový soubor může mít až 25 MiB a 24 Mpx. Stávající WebP přílohy lze dál načíst.
 - V Chromium se simulovaným soukromým GitHub API prošel testovací PNG o velikosti přibližně 2,8 MB. Výsledná příloha překročila dřívější strop. Ověřen zápis do existujícího chatu přes 1 MB, plné zobrazení v rozměrech 1000 × 940, načtení po obnově i ve druhém profilu a zachování starších zpráv s přílohami. Prošly také testy staršího formátu chatu a denní kroniky. Nasazený soukromý repozitář nebyl použit.
+
+## Chat · celá fotka a přiblížení na mobilu · v94.406
+
+- Mobilní prohlížeč po otevření náhledu zobrazí celou fotku v rozměrech dostupného okna. Dva prsty plynule mění přiblížení kolem středu gesta. Jedním prstem lze posunout přiblíženou fotku. Opětovné otevření obnoví zobrazení celé fotky.
+- Ověřeno v desktopovém a mobilním režimu Chromium se simulovaným soukromým GitHub API. V mobilním režimu prošly dotykové vstupy dvou prstů oběma směry, posun jedním prstem, opětovné otevření a přizpůsobení náhledu na šířku. Na desktopu zůstalo ověřené zobrazení v nativních rozměrech.
