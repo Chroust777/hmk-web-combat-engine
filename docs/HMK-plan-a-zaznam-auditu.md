@@ -541,3 +541,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 
 - Ve formulářích Blood Stoppage a jejich kontrolních hláškách je český název Škrtidlo. Pravidlová hodnota je +20 EML při Staunch na končetině.
 - V izolovaném Chromium ověřen popisek Škrtidlo (+20 EML), započtení při skutečném hodu a zaměření a označení pole při chybném použití na ránu na hrudníku.
+
+## Stáj · nepohyblivé zvíře a místo uložení nákladu · v94.393
+
+- Ze Stáje odstraněn formulář Přeprava nepohyblivého zvířete i akce pro založení nového dokladu. Stará naložení zůstávají čitelná a lze je vyložit běžnou akcí Vyložit z vozu. Opuštění zvířete v Pochodu používá dosavadní vyřazení z aktivní družiny.
+- Náklad ve voze patří vybranému vozidlu a započítává se do jeho nosnosti. Ruční zápis nákladu neseného zvířetem má označení Náklad na hřbetě zvířete a vstupuje do jeho nosnosti postroje nebo brašen a do ENC. Přesun skutečného předmětu z inventáře postavy zůstává samostatnou akcí.
+- V izolovaném Chromium ověřeno pořízení vozu a postroje, souběžná evidence 120 lb ve voze a 15 lb na zvířeti, obnovení a vyložení dříve evidovaného nepohyblivého zvířete a opuštění nezpůsobilého zvířete v Pochodu.
