@@ -400,7 +400,7 @@ import {prepareGuidedIntimidation,resolveGuidedIntimidationOpposition} from './s
 import {createGuidedDeclaredManeuver,guidedDeclaredRequirement,chooseGuidedDeclared,submitGuidedDeclaredDie,submitGuidedDeclaredDisplacement,submitGuidedDeclaredFact,advanceGuidedDeclared,advanceGuidedDeclaredForcedConsequence,completeGuidedDeclaredManeuver} from './src/integration/hmk-guided-declared-maneuver.js';
 import {projectGuidedSpatialPath,commitGuidedSpatialTurn,verifySpatialStumbleStop,isPermanentlyBlind} from './src/integration/hmk-guided-spatial-actions.js?v=94.175';
 import {liveSpatialEvade} from './src/integration/hmk-spatial-evasion.js';
-import {baseMove} from './src/rules/movement.js';
+import {baseMove,evasionFromDodgeEML} from './src/rules/movement.js';
 import {projectChronicleMovement} from './src/integration/hmk-chronicle-movement-556.js';
 import {projectChronicleConditions,CHRONICLE_FATIGUE_HELP} from './src/integration/hmk-chronicle-conditions-557.js?v=94.359';
 import {projectChronicleHealth_558,HR_HELP_558} from './src/integration/hmk-chronicle-health-558.js?v=94.359';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.400';
+const APP_VERSION='94.401';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -7537,7 +7537,74 @@ function charactersView(){
 }
 function firstPresent(...values){for(const value of values){if(value===0)return '0';if(value!==undefined&&value!==null&&String(value).trim()!=='')return String(value);}return '—';}
 function listPresent(value){return Array.isArray(value)&&value.length?value.join(', '):'—';}
-function sheetPortraitHTML(c){const label=(c.name||'?').trim().slice(0,2).toUpperCase();return typeof c.portrait==='string'&&c.portrait.trim()?`<img class="sheet-portrait-image" src="${esc(c.portrait)}" alt="Portrét ${esc(c.name)}">`:`<div class="sheet-portrait-placeholder" aria-label="Portrét není vložen"><span class="portrait-not-set">Bez portrétu</span></div>`;}
+function sheetPortraitHTML(c,editing=false){return typeof c.portrait==='string'&&c.portrait.trim()?`<img class="sheet-portrait-image" src="${esc(c.portrait)}" alt="Portrét ${esc(c.name)}">`:`<div class="sheet-portrait-placeholder" aria-label="Portrét není vložen">${editing?'<button type="button" class="secondary hc-small portrait-not-set" data-chronicle-portrait-choose aria-label="Bez portrétu – vybrat obrázek">Bez portrétu</button>':'<span class="portrait-not-set">Bez portrétu</span>'}</div>`;}
+function chroniclePortraitHTML(c,editing){
+ return `<div class="journal-portrait-panel${editing?' journal-portrait-panel--editing':''}" ${editing?'data-chronicle-portrait-editor':''}>
+  <div class="sheet-portrait sheet-portrait--book" data-chronicle-portrait-preview>${sheetPortraitHTML(c,editing)}</div>
+  ${editing?`<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" data-chronicle-portrait-file hidden>
+   <div class="journal-portrait-actions" data-chronicle-portrait-actions ${typeof c.portrait==='string'&&c.portrait.trim()?'':'hidden'}>
+    <button type="button" class="secondary hc-small" data-chronicle-portrait-choose>Změnit portrét</button>
+    <button type="button" class="secondary hc-small" data-chronicle-portrait-remove>Odstranit</button>
+   </div><output role="status" data-chronicle-portrait-status></output>`:''}
+ </div>`;
+}
+const chroniclePortraitDrafts=new WeakMap();
+function updateChroniclePortrait(editor,c,portrait){
+ editor.querySelector('[data-chronicle-portrait-preview]').innerHTML=sheetPortraitHTML({...c,portrait},true);
+ editor.querySelector('[data-chronicle-portrait-actions]').hidden=!portrait;
+}
+async function resizeChroniclePortrait(file){
+ if(file.size>25*1024*1024)throw Error('Vyberte obrázek do 25 MB.');
+ if(file.type&&!/^image\/(?:png|jpeg|webp|gif|avif|bmp)$/i.test(file.type))
+  throw Error('Vyberte obrázek PNG, JPG, WebP, GIF, AVIF nebo BMP.');
+ const bitmap=await createImageBitmap(file).catch(()=>{throw Error('Obrázek se nepodařilo načíst.');});
+ try{
+  const scale=Math.min(1,720/bitmap.width,900/bitmap.height);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext('2d');
+  if(!context)throw Error('Obrázek nelze zmenšit.');
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/webp',.84);
+ }finally{bitmap.close();}
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-chronicle-portrait-choose],[data-chronicle-portrait-remove]');
+ if(!button)return;
+ const editor=button.closest('[data-chronicle-portrait-editor]');
+ const form=editor.closest('#sheet-inline-form'),c=character(selected);
+ if(!form||!c||sheetEditingId!==c.id)return;
+ const input=editor.querySelector('[data-chronicle-portrait-file]');
+ if(button.matches('[data-chronicle-portrait-choose]')){input.click();return;}
+ chroniclePortraitDrafts.set(form,{portrait:''});
+ input.value='';
+ editor.querySelector('[data-chronicle-portrait-status]').textContent='';
+ updateChroniclePortrait(editor,c,'');
+ editor.querySelector('[data-chronicle-portrait-choose]').focus();
+});
+document.addEventListener('change',async event=>{
+ const input=event.target;
+ if(!input.matches?.('[data-chronicle-portrait-file]'))return;
+ const file=input.files?.[0],form=input.closest('#sheet-inline-form'),c=character(selected);
+ if(!file||!form||!c||sheetEditingId!==c.id)return;
+ const editor=input.closest('[data-chronicle-portrait-editor]');
+ const status=editor.querySelector('[data-chronicle-portrait-status]');
+ const draft={portrait:chroniclePortraitDrafts.get(form)?.portrait,loading:true};
+ chroniclePortraitDrafts.set(form,draft);
+ input.value='';
+ status.textContent='Načítám obrázek…';
+ try{
+  const portrait=await resizeChroniclePortrait(file);
+  if(!form.isConnected||chroniclePortraitDrafts.get(form)!==draft)return;
+  draft.portrait=portrait;
+  updateChroniclePortrait(editor,c,portrait);
+  status.textContent='';
+ }catch(error){
+  if(form.isConnected&&chroniclePortraitDrafts.get(form)===draft)status.textContent=error.message;
+ }finally{draft.loading=false;}
+});
+
 function groupedSheetSkills(c){
  const grouped=new Map(),projection=calculateSheetSkills(c);
  const legacy=c.hmk?.skills??[];
@@ -7567,6 +7634,8 @@ const JOURNAL_HELP=Object.freeze({
  'Physical Attributes':'Fyzické atributy vyhodnocují sílu, zdraví, pohyb a vzhled. Test atributu má vlastní pravidla (HMK str. 38, 61).',
  'Mental Attributes':'Mentální atributy popisují schopnosti mysli a ducha (HMK str. 38).',
  'Grace & Piety':'Náboženské hodnoty; Fate, Grace, Piety a Morality jsou samostatné charakteristiky s různým použitím.',
+ 'Evasion':'Effective Dodge Index × 5. Odvozeno z Dodge po ENC, Fatigue a postihu za zranění (HMK str. 56, 166).',
+ 'Bulk':'Součet doložených postihů Bulk podle zón nasazené zbroje. Po jednotlivých zónách je uveden v Arsenal & Gear (HMK str. 117).',
  'Combat Skills':'Bojově důležité hodnoty vybrané z dovedností postavy; testy se provádějí podle bojových pravidel (HMK str. 157–170).',
  'Encumbrance':'Zatížení postavy z výbavy a zbroje; může ovlivnit pohyb a fyzické činnosti (HMK str. 112, 117, 122).',
  'Movement':'Pohyb postavy v boji, odvozený ze základního Move a aktuálních postihů (HMK str. 56, 159–160).',
@@ -8541,7 +8610,7 @@ function journalConditionDetailsHTML(c,state,load,editing=false){
  const block=(title,items,cl='')=>`<section class="journal-book-section ${cl}">${journalRuleTitle(title)}<div class="journal-mini-stats">${items.map(([a,b])=>{const hint=title==='Shock State'?shockDetails[a]:(CHRONICLE_FATIGUE_HELP[a]||null);return `<div><span>${journalTerm(a,hint)}</span><strong${journalHelp(a,hint)}>${esc(b)}</strong></div>`;}).join('')}</div></section>`;
  return `<div class="journal-condition-detail-grid">${block('Impact',[['Poslední Impact',impactValue],['Recorded Hits',(state.events||[]).filter(x=>x.type==='confirmed-hit').length]])}${block('Shock State',[['Current',shock],['Extended HR',state.extendedShock?.hr??'—'],['Coma HR',state.coma?.hr??'—']],'journal-shock-state')}${block('Stress',[['Psyche',stress],['Aural Shock',auraShock],['Shadow',shadow]])}${editing?`<section class="journal-book-section journal-fatigue-state journal-fatigue-inline-edit">${journalRuleTitle('Fatigue · Edit')}<div class="journal-mini-stats">${[['Winded','windedness'],['Weary','weariness'],['Other Weakness','otherWeakness']].map(([label,key])=>`<div><label for="sheet-fatigue-${key}">${journalTerm(label)}</label><input id="sheet-fatigue-${key}" name="sheet_fatigue_${key}" aria-label="${esc(label)}" type="number" min="0" max="99999" step="1" required value="${state.fatigue[key]}"></div>`).join('')}<div><span>Blood Loss Weakness · pouze automaticky</span><strong>${state.bloodLoss.weaknessFatigue}</strong></div><div><span>Total</span><strong>${fat.total}</strong></div><div><span>PF</span><strong>${esc(pf)}</strong></div><div><span>END SR (TN)</span><strong>${esc(endSR)}</strong></div></div><p class="journal-condition-hint">Editace mění jen Windedness, Weariness a Other Weakness. Blood Loss a zdravotní Conditions se počítají automaticky. Uloží se jedním tlačítkem Edit → Uložit.</p></section>`:block('Fatigue',[['Winded',fat.windedness],['Weary',fat.weariness],['Weak',fat.weakness],['Total',fat.total],['PF',pf],['END SR (TN)',endSR]],'journal-fatigue-state')}</div>`;
 }
-function journalSimpleChecklist(title,rows){return `<section class="journal-book-section">${journalRuleTitle(title)}<p class="journal-condition-hint">Aktuální stav z doložených účinků; není to formulář pro ruční zaškrtnutí.</p><div class="journal-condition-statuses">${rows.map(([label,value,explanation])=>`<div class="journal-condition-status"${journalHelp(label,explanation)}><span>${journalTerm(label,explanation)}</span><strong>${esc(firstPresent(value,'—'))}</strong></div>`).join('')}</div></section>`;}
+function journalSimpleChecklist(title,rows){return `<section class="journal-book-section">${journalRuleTitle(title)}<div class="journal-condition-statuses">${rows.map(([label,value,explanation])=>`<div class="journal-condition-status"${journalHelp(label,explanation)}><span>${journalTerm(label,explanation)}</span><strong>${esc(firstPresent(value,'—'))}</strong></div>`).join('')}</div></section>`;}
 function foragingEvidenceInCharacterInventory(actorId){
  const clock=data.campaignClock;if(!clock||!calendarMemberIds(clock,data.characters).some(c=>c.id===actorId))return '';
  const campaignId=campaignKey(clock),balance=supplyBalances(data.journal,campaignId);
@@ -8907,8 +8976,10 @@ function characterJournalHero(c,inv,editing=false){
  ].filter(t=>t.value&&String(t.value).trim()&&t.value!=='—');
  const move=Number.isFinite(attrs.agl)&&Number.isFinite(attrs.str)?baseMove({agility:attrs.agl,strength:attrs.str,folk:String(h.folk||'').toLowerCase().includes('kuzhai')?'kuzhai':'human-sized'}):null;
  const load=resolveCombatantLoad({character:c,inventory:activeRationInventory()});
- const combatSkills=[['Initiative',skillValueForJournal(c,['Initiative'])],['Awareness',skillValueForJournal(c,['Awareness'])],['Dodge',skillValueForJournal(c,['Dodge'])],['Shield',skillValueForJournal(c,['Shield'])],['Melee',skillValueForJournal(c,['Sword','Melee','Axe','Spear'])],['Missile',skillValueForJournal(c,['Archery','Missile','Bow'])],['Mounted',skillValueForJournal(c,['Riding'])],['Unarmed',skillValueForJournal(c,['Unarmed'])]];
- const encumbrance=[['Armour',load.armourENC??'—'],['Gear',load.gearENC??'—'],['Str Mod',load.strengthModifier??'—'],['Enc',load.modifiedENC??'—'],['Shock',state.shock??0]];
+ const dodge=skillValueForJournal(c,['Dodge']);
+ const dodgeEML=effectiveSpatialDodgeEML({dodgeML:dodge,load,state,fatigue:combatFatigueTotals(state).total});
+ const combatSkills=[['Initiative',skillValueForJournal(c,['Initiative'])],['Awareness',skillValueForJournal(c,['Awareness'])],['Dodge',dodge],['Evasion',dodgeEML===null?'—':evasionFromDodgeEML(dodgeEML)],['Shield',skillValueForJournal(c,['Shield'])],['Melee',skillValueForJournal(c,['Sword','Melee','Axe','Spear'])],['Missile',skillValueForJournal(c,['Archery','Missile','Bow'])],['Mounted',skillValueForJournal(c,['Riding'])],['Unarmed',skillValueForJournal(c,['Unarmed'])]];
+ const encumbrance=[['Armour',load.armourENC??'—'],['Gear',load.gearENC??'—'],['Str Mod',load.strengthModifier??'—'],['Enc',load.modifiedENC??'—'],['Bulk',load.meleeBulkPenalty??'—'],['Shock',state.shock??0]];
  const movementProof=(()=>{
   try{
    if(!move)return {ready:false,reason:'Chybí ověřené AGL nebo STR / Move'};
@@ -8949,7 +9020,7 @@ function characterJournalHero(c,inv,editing=false){
  const conditionRows=projectChronicleConditions(state,{campaignId:data.campaignClock?campaignKey(data.campaignClock):null,auralShockLevels:h.arcane?.auralShockLevels});
  const generalTraits=traitEntries.filter(entry=>!entry.selectedTrait);
  const notes=[c.description,generalTraits[0]?.value,generalTraits[1]?.value].filter(Boolean).join(' · ')||'No personal notes entered.';
- return journalShell(`${editing?'<form id="sheet-inline-form" class="sheet-inline-form journal-edit-spread">':''}<div class="journal-book-spread"><section class="journal-book-page journal-book-page--left"><header class="journal-nameplate"><div class="journal-crest">⚜</div><div class="journal-nameplate-copy"><h3>${editing?`<label class="journal-name-edit-label">Jméno postavy<input class="journal-name-edit-input" name="sheet_character_name" type="text" maxlength="120" required value="${esc(c.name)}" aria-label="Jméno postavy"></label>`:esc(c.name)}</h3><p>${esc((c.occupation||bio('standing')||'Wayfarer')).toUpperCase()}</p><div class="journal-nameplate-minor">${esc(bio('folk'))} &nbsp; ✦ &nbsp; ${esc(bio('society'))} &nbsp; ✦ &nbsp; ${esc(bio('background'))}</div></div></header><div class="journal-left-top">${journalSectionTable('Birth & Origins',lineageRows)}<div class="journal-portrait-panel"><div class="sheet-portrait sheet-portrait--book">${sheetPortraitHTML(c)}</div></div>${journalSectionTable('Appearance',appearanceRows,'journal-appearance')}</div><div class="journal-left-mid">${journalSectionTable('Family & Links',familyRows,'',editing)}<div class="journal-traits-status-column"><section class="journal-book-section">${journalRuleTitle('Traits & Character')}${traitEntries.length?`<ul class="journal-trait-list" role="list">${traitEntries.map((t,i)=>`<li ${t.selectedTrait?'data-generator-character-trait':''} data-hmk-help="${esc(t.help+' Aktuální záznam: '+t.value)}" tabindex="0" aria-label="${esc(t.help+' Aktuální záznam: '+t.value)}">${esc(t.value)}${i<traitEntries.length-1?',':''}</li>`).join(' ')}</ul>`:'<p class="muted">Bez zaznamenaných rysů.</p>'}</section>${journalChronicleStatusHTML(c,state)}${hmkTravelEncounterHintHTML(c)}</div></div><div class="journal-attributes-row">${journalStatBoxes('Physical Attributes',physical,editing)}${journalStatBoxes('Mental Attributes',mental,editing)}${journalGracePietyBoxes(gracePiety,fateRoll,fateFP)}</div>${editing?`<section class="journal-book-section journal-book-section--skills journal-inline-skills"><div class="journal-book-title">Skills · Edit <span class="journal-book-hint">DP, SB, SM a ML</span></div>${characterCalculationHTML(c,{editing:true,embedded:true})}</section>`:journalSkillColumnsHTML(c)}${journalConvocationsHTML(c)}</section><section class="journal-book-page journal-book-page--right"><div class="journal-right-top-grid">${journalSectionTable('Combat Skills',combatSkills,'journal-book-section--tight')}${journalSectionTable('Encumbrance',encumbrance,'journal-book-section--tight')}${journalSectionTable('Movement',movement,'journal-book-section--tight').replace(/<\/section>$/,movementCaption+'</section>')}${journalSectionTable('Trauma & Conditions',trauma,'journal-book-section--tight')}</div>${journalInventoryTable('Melee Weapons',['Weapon','WQ','HFT','RCH','ATK','DEF','ZD','IMP','TA'],meleeRows,'journal-weapon-table')}${journalInventoryTable('Missile Weapons',['Weapon','WQ','DRW','BR','ATK','PRJ','ZD','IMP','TA'],missileRows,'journal-weapon-table')}<div class="journal-right-mid-grid">${journalInventoryTable('Armour & Clothing',['Item','ENC','WQ','Notes'],armourRows,'journal-right-card')}${journalBodyLocationsHTML(c)}${editing?'<div class="journal-wound-gm-action"><button type="button" class="secondary" data-open-gm-wounds>✚ / − Správa skutečných ran · GM</button><p class="tiny muted">Výběr anatomické lokality, vytvoření a vyřešení rány přes společnou zdravotní evidenci. Nejde o volnou editaci Combat důkazů.</p></div>':''}</div><div class="journal-right-low-grid">${journalInventoryTable('Possessions',['Item','Qty','lb','Notes'],possessionRows,'journal-right-card')}${journalInventoryTable('Spells & Abilities',['Name','Notes'],abilityRows,'journal-right-card')}</div><div class="journal-right-bottom-grid">${journalSectionTable('Shock & Injury',injuryStateRows,'journal-right-card')}${journalSimpleChecklist('Conditions',conditionRows)}<section class="journal-book-section journal-notes-card">${journalRuleTitle('Notes')}<p>${esc(notes)}</p></section></div>${journalConditionDetailsHTML(c,state,load,editing)}</section></div>${editing?'</form>':''}`,`journal-book--overview`)
+ return journalShell(`${editing?'<form id="sheet-inline-form" class="sheet-inline-form journal-edit-spread">':''}<div class="journal-book-spread"><section class="journal-book-page journal-book-page--left"><header class="journal-nameplate"><div class="journal-crest">⚜</div><div class="journal-nameplate-copy"><h3>${editing?`<label class="journal-name-edit-label">Jméno postavy<input class="journal-name-edit-input" name="sheet_character_name" type="text" maxlength="120" required value="${esc(c.name)}" aria-label="Jméno postavy"></label>`:esc(c.name)}</h3><p>${esc((c.occupation||bio('standing')||'Wayfarer')).toUpperCase()}</p><div class="journal-nameplate-minor">${esc(bio('folk'))} &nbsp; ✦ &nbsp; ${esc(bio('society'))} &nbsp; ✦ &nbsp; ${esc(bio('background'))}</div></div></header><div class="journal-left-top">${journalSectionTable('Birth & Origins',lineageRows)}${chroniclePortraitHTML(c,editing)}${journalSectionTable('Appearance',appearanceRows,'journal-appearance')}</div><div class="journal-left-mid">${journalSectionTable('Family & Links',familyRows,'',editing)}<div class="journal-traits-status-column"><section class="journal-book-section">${journalRuleTitle('Traits & Character')}${traitEntries.length?`<ul class="journal-trait-list" role="list">${traitEntries.map((t,i)=>`<li ${t.selectedTrait?'data-generator-character-trait':''} data-hmk-help="${esc(t.help+' Aktuální záznam: '+t.value)}" tabindex="0" aria-label="${esc(t.help+' Aktuální záznam: '+t.value)}">${esc(t.value)}${i<traitEntries.length-1?',':''}</li>`).join(' ')}</ul>`:'<p class="muted">Bez zaznamenaných rysů.</p>'}</section>${journalChronicleStatusHTML(c,state)}${hmkTravelEncounterHintHTML(c)}</div></div><div class="journal-attributes-row">${journalStatBoxes('Physical Attributes',physical,editing)}${journalStatBoxes('Mental Attributes',mental,editing)}${journalGracePietyBoxes(gracePiety,fateRoll,fateFP)}</div>${editing?`<section class="journal-book-section journal-book-section--skills journal-inline-skills"><div class="journal-book-title">Skills · Edit <span class="journal-book-hint">DP, SB, SM a ML</span></div>${characterCalculationHTML(c,{editing:true,embedded:true})}</section>`:journalSkillColumnsHTML(c)}${journalConvocationsHTML(c)}</section><section class="journal-book-page journal-book-page--right"><div class="journal-right-top-grid">${journalSectionTable('Combat Skills',combatSkills,'journal-book-section--tight')}${journalSectionTable('Encumbrance',encumbrance,'journal-book-section--tight')}${journalSectionTable('Movement',movement,'journal-book-section--tight').replace(/<\/section>$/,movementCaption+'</section>')}${journalSectionTable('Trauma & Conditions',trauma,'journal-book-section--tight')}</div>${journalInventoryTable('Melee Weapons',['Weapon','WQ','HFT','RCH','ATK','DEF','ZD','IMP','TA'],meleeRows,'journal-weapon-table')}${journalInventoryTable('Missile Weapons',['Weapon','WQ','DRW','BR','ATK','PRJ','ZD','IMP','TA'],missileRows,'journal-weapon-table')}<div class="journal-right-mid-grid">${journalInventoryTable('Armour & Clothing',['Item','ENC','WQ','Notes'],armourRows,'journal-right-card')}${journalBodyLocationsHTML(c)}${editing?'<div class="journal-wound-gm-action"><button type="button" class="secondary" data-open-gm-wounds>✚ / − Správa skutečných ran · GM</button><p class="tiny muted">Výběr anatomické lokality, vytvoření a vyřešení rány přes společnou zdravotní evidenci. Nejde o volnou editaci Combat důkazů.</p></div>':''}</div><div class="journal-right-low-grid">${journalInventoryTable('Possessions',['Item','Qty','lb','Notes'],possessionRows,'journal-right-card')}${journalInventoryTable('Spells & Abilities',['Name','Notes'],abilityRows,'journal-right-card')}</div><div class="journal-right-bottom-grid">${journalSectionTable('Shock & Injury',injuryStateRows,'journal-right-card')}${journalSimpleChecklist('Conditions',conditionRows)}<section class="journal-book-section journal-notes-card">${journalRuleTitle('Notes')}<p>${esc(notes)}</p></section></div>${journalConditionDetailsHTML(c,state,load,editing)}</section></div>${editing?'</form>':''}`,`journal-book--overview`)
 }
 function equippedHandsPanel(inv,character){
  const handedness=character?.hmk?.handedness;
@@ -15107,6 +15178,11 @@ function observedSpatialBattlefield(v,actorId){
  });
  return {units,barriers:effectiveSpatialBarriers(seq)};
 }
+function effectiveSpatialDodgeEML({dodgeML,load,state,fatigue}){
+ if(!Number.isSafeInteger(dodgeML)||!load.encReady)return null;
+ const injury=projectLiveInjuries({state,round:combatClock.round,test:'dodge',usedArms:[],timelineId:combatInjuryTimelineId});
+ return injury.ready&&!injury.unusable?effectiveMasteryLevel(dodgeML-load.modifiedENC-fatigue+injury.modifier):null;
+}
 function liveSpatialProfile(c){
  const a=c.hmk?.attributes||{},folk=String(c.hmk?.folk||'').trim().toLowerCase();
  if(!Number.isSafeInteger(a.agl)||!Number.isSafeInteger(a.str))
@@ -15127,9 +15203,8 @@ function liveSpatialProfile(c){
  const effectiveMove=medicated.effectiveMove;
  // Dodge is a separate skill. Do not pretend that it equals Initiative or AGL.
  const dodge=(c.hmk?.skills||[]).filter(s=>String(s.name||'').trim().toLowerCase()==='dodge');
- const dodgeTrauma=projectLiveInjuries({state,round:combatClock.round,test:'dodge',usedArms:[],timelineId:combatInjuryTimelineId});
- const dodgeIndex=dodge.length===1&&Number.isSafeInteger(dodge[0].ml)&&dodgeTrauma.ready&&!dodgeTrauma.unusable?
-  Math.floor(Math.min(95,Math.max(5,dodge[0].ml-load.modifiedENC-fatigue+dodgeTrauma.modifier))/10):null;
+ const dodgeEML=effectiveSpatialDodgeEML({dodgeML:dodge.length===1?dodge[0].ml:null,load,state,fatigue});
+ const dodgeIndex=dodgeEML===null?null:Math.floor(dodgeEML/10);
  return {effectiveMove:Math.max(0,effectiveMove),dodgeIndex,baseMove:original.move,
   fatigue,encumbrance:load.modifiedENC,impairment:injury.impairment,narcotic};
 }
@@ -32397,6 +32472,8 @@ document.addEventListener('submit',e=>{
  e.preventDefault();e.stopImmediatePropagation();
  const c=character(selected);if(!c||sheetEditingId!==c.id)return;
  if(combatActorLocked93725(selected))return alert('Účastníka boje upravujte přes Combat.');
+ const portraitDraft=chroniclePortraitDrafts.get(form);
+ if(portraitDraft?.loading)return;
  const v=Object.fromEntries(new FormData(form));
  const revisedName=String(v.sheet_character_name??c.name).trim();
  if(!revisedName||revisedName.length>120){return alert('Jméno postavy: zadejte 1–120 znaků.');}
@@ -32464,6 +32541,7 @@ document.addEventListener('submit',e=>{
   // Rename is a presentation/identity edit, never a change of the 14-step
   // creation proofs, dice or the completed status.
   live.name=revisedName;
+  if(portraitDraft?.portrait!==undefined)live.portrait=portraitDraft.portrait;
   const h=live.hmk??(live.hmk={});h.attributes??={};
   if(isCreationOwned(live)){
    h.advancement??={};h.advancement.attributes??={};h.advancement.skillDP??={};

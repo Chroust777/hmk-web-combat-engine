@@ -87,7 +87,12 @@
 .journal-right-bottom-grid>.journal-notes-card{grid-column:1/-1}
 .journal-portrait-panel{margin:0;min-height:252px;border:0!important;background:transparent!important;padding:0;overflow:hidden;display:flex;align-items:stretch}
 .sheet-portrait--book{position:relative;width:100%;height:100%;min-height:252px;overflow:hidden;background:transparent!important;border:0!important}
-.sheet-portrait--book .sheet-portrait-image{display:block;width:100%;height:100%;min-height:252px;object-fit:cover;box-shadow:none;border:0!important}
+.sheet-portrait--book .sheet-portrait-image{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;object-fit:contain;box-shadow:none;background:none;border:0!important;border-radius:0}
+.journal-portrait-panel--editing{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;min-width:0}
+.journal-portrait-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.journal-portrait-actions[hidden],.journal-portrait-panel [data-chronicle-portrait-file][hidden],.journal-portrait-panel output:empty{display:none!important}
+.journal-portrait-panel output{font-size:.77rem;overflow-wrap:anywhere}
+.journal-portrait-panel button.portrait-not-set{cursor:pointer}
 .sheet-portrait--book .sheet-portrait-placeholder{display:grid;width:100%;height:100%;min-height:252px;background:none center/cover no-repeat!important;color:#edd2a3;text-align:center;box-shadow:none!important;border:0!important}
 .portrait-not-set{font:italic 10px Georgia,serif;color:#f0d5a7;align-self:end;justify-self:center;margin-bottom:8px;text-shadow:0 1px 4px #100c0b}
 .journal-trait-list li{font:11px/1.22 Georgia,serif}
