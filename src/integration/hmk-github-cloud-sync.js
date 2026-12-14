@@ -59,7 +59,6 @@ export function createGitHubDeviceTokenVault({localStorage,indexedDBImpl=globalT
  return {has,save,restore,clear};
 }
 export const CLOUD_PATH='campaigns/hmk-ledger-cloud.json';
-const MAX_FILE_SIZE=900000;
 function parse(raw){try{return JSON.parse(raw)}catch{return null}}
 function validRepo(owner,repo){return /^[A-Za-z0-9-]{1,39}$/.test(owner)&&/^[A-Za-z0-9_.-]{1,100}$/.test(repo)&&repo!=='.'&&repo!=='..'}
 function toBase64(u8){let parts=[];for(let i=0;i<u8.length;i+=16384)parts.push(String.fromCharCode(...u8.slice(i,i+16384)));return btoa(parts.join(''))}
@@ -71,25 +70,21 @@ async function decompressBytes(envelope){if(envelope.encoding==='utf8-base64')re
  if(envelope.encoding!=='gzip-base64'||typeof DecompressionStream!=='function')throw Error('Nepodporovaný komprimovaný cloudový formát');
  const stream=new Blob([fromBase64(envelope.payload)]).stream().pipeThrough(new DecompressionStream('gzip'));
  return new Uint8Array(await new Response(stream).arrayBuffer());}
-export async function encodeCloudSnapshot(serialized,{resetId=null,reserveBytes=0}={}){
+export async function encodeCloudSnapshot(serialized,{resetId=null}={}){
  const bytes=new TextEncoder().encode(serialized);
  const compressed=await compressBytes(bytes);
  const envelope=JSON.stringify({format:'hmk-ledger-github-cloud-v1',encoding:compressed.encoding,payload:compressed.value,...(resetId?{resetId}:{})});
- const file=new TextEncoder().encode(envelope);
- if(file.byteLength+reserveBytes>MAX_FILE_SIZE){
-  const error=new Error('Kampaň je pro tento režim GitHub Contents příliš velká (limit 900 KB komprimovaného souboru). Zápis neproběhl.');
-  error.code='cloud-snapshot-too-large';
-  throw error;
- }
- return toBase64(file);
+ return toBase64(new TextEncoder().encode(envelope));
 }
-export async function decodeCloudEnvelope(githubContent){
- const envelope=parse(new TextDecoder().decode(fromBase64(githubContent)));
+export async function decodeCloudFile(file){
+ const envelope=parse(file);
  if(envelope?.format!=='hmk-ledger-github-cloud-v1'||typeof envelope.payload!=='string'||
     (envelope.resetId!==undefined&&(typeof envelope.resetId!=='string'||envelope.resetId.length>128)))throw Error('Soubor na GitHubu není databáze HMK.');
  return {raw:new TextDecoder().decode(await decompressBytes(envelope)),resetId:envelope.resetId||null};
 }
-export async function decodeCloudSnapshot(githubContent){return (await decodeCloudEnvelope(githubContent)).raw}
+export async function decodeCloudSnapshot(githubContent){
+ return (await decodeCloudFile(new TextDecoder().decode(fromBase64(githubContent)))).raw;
+}
 export function createGitHubCloudSync({localStorage,sessionStorage,storageKey,validate,applyRemote,readLocal,fetchImpl=fetch,onStatus=()=>{},approveReplace=()=>false,clock=()=>new Date().toISOString(),deviceVault=null}){
  const vault=deviceVault||createGitHubDeviceTokenVault({localStorage});
  let config=parse(localStorage.getItem(CLOUD_CONFIG_KEY));
@@ -107,27 +102,42 @@ export function createGitHubCloudSync({localStorage,sessionStorage,storageKey,va
  function notify(){onStatus({status,error,configured:!!config,owner:config?.owner||'',repo:config?.repo||'',pending:pending||isPending()});}
  function setStatus(s,e=''){status=s;error=e;notify();}
  function api(path){return 'https://api.github.com/repos/'+encodeURIComponent(config.owner)+'/'+encodeURIComponent(config.repo)+path;}
- async function request(method,url,body){
-  const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'};
+ async function request(method,url,body,{accept='application/vnd.github+json',raw=false}={}){
+  const headers={Accept:accept,Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'};
   if(body!==undefined)headers['Content-Type']='application/json';
   let response;
   try{response=await fetchImpl(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});}catch(err){throw Error('GitHub není dostupný: '+err.message)}
+  if(raw&&response.ok)return response.text();
   let result;try{result=await response.json()}catch{result={}};
   if(!response.ok){const e=new Error('GitHub HTTP '+response.status+(result.message?': '+String(result.message).slice(0,160):''));e.httpStatus=response.status;throw e;}
   return result;
  }
  async function verifyPrivateRepository(){const r=await request('GET',api(''));if(r.private!==true)throw Error('Pro ukládání kampaní musí být vybraný GitHub repozitář SOUKROMÝ.');}
- async function getCloudReference(){
-  try{const r=await request('GET',api('/contents/'+CLOUD_PATH));
-   if(typeof r.sha!=='string'||!r.sha)throw Error('GitHub nevrátil platné SHA cloudového souboru.');
-   return {sha:r.sha};
+ async function getFileMetadata(path){
+  try{
+   const file=await request('GET',api(path),undefined,{accept:'application/vnd.github.object+json'});
+   if(typeof file.sha!=='string'||!file.sha)throw Error('GitHub nevrátil platné SHA cloudového souboru.');
+   return file;
   }catch(err){if(err.httpStatus===404)return null;throw err}
  }
+ async function getFile(path,guard=()=>{}){
+  const file=await getFileMetadata(path);
+  guard();
+  if(!file)return null;
+  if(file.encoding==='base64'&&typeof file.content==='string'&&file.content)
+   return {sha:file.sha,raw:new TextDecoder().decode(fromBase64(file.content))};
+  if(file.type!=='file'||file.encoding!=='none'||!/^[a-f0-9]{40}$/i.test(file.sha))
+   throw Error('GitHub nevrátil obsah platného cloudového souboru.');
+  // Read the immutable blob identified by the metadata. The branch can change
+  // between requests; the bytes and the SHA used for the next write must match.
+  const raw=await request('GET',api('/git/blobs/'+file.sha),undefined,{accept:'application/vnd.github.raw+json',raw:true});
+  return {sha:file.sha,raw};
+ }
  async function getCloud(){
-  try{const r=await request('GET',api('/contents/'+CLOUD_PATH));
-   if(typeof r.sha!=='string'||typeof r.content!=='string'||r.encoding!=='base64')throw Error('Nepodporovaný cloudový soubor nebo překročený limit GitHub Contents.');
-   const {raw,resetId}=await decodeCloudEnvelope(r.content);validate(JSON.parse(raw));return {sha:r.sha,raw,resetId};
-  }catch(err){if(err.httpStatus===404)return null;throw err}
+  const file=await getFile('/contents/'+CLOUD_PATH);
+  if(!file)return null;
+  const {raw,resetId}=await decodeCloudFile(file.raw);
+  validate(JSON.parse(raw));return {sha:file.sha,raw,resetId};
  }
  function flagPending(serialized){localStorage.setItem(CLOUD_PENDING_KEY,JSON.stringify({repository:pendingKey(),sha,resetId:cloudResetId,at:clock()}));pending=true;dirty=serialized;}
  function clearPending(){localStorage.removeItem(CLOUD_PENDING_KEY);pending=false;dirty=null;}
@@ -262,7 +272,7 @@ export function createGitHubCloudSync({localStorage,sessionStorage,storageKey,va
   let uploaded=false;
   try{
    await verifyPrivateRepository();
-   const current=await getCloudReference();
+   const current=await getFileMetadata('/contents/'+CLOUD_PATH);
    // If the current device already tracks a cloud revision, do not erase someone
    // else's more recent revision without reconnecting and reviewing it first.
    if(!developerMode&&usingConnection&&(current?.sha||null)!==sha)throw Error('Repozitář se změnil na jiném zařízení. Nejprve načtěte aktuální stav a reset znovu potvrďte.');
@@ -341,11 +351,10 @@ export function createGitHubCloudSync({localStorage,sessionStorage,storageKey,va
   const path='/contents/campaigns/hmk-ledger-chat.json';
   return {configured,scope,ready:allowed(),async read(){
    guard();await verifyPrivateRepository();guard();
-   try{const r=await request('GET',api(path));guard();if(!r.sha||typeof r.content!=='string'||r.encoding!=='base64')throw Error('Neplatný nebo příliš velký chatový soubor.');return {sha:r.sha,raw:new TextDecoder().decode(fromBase64(r.content))};}
-   catch(e){guard();if(e.httpStatus===404)return null;throw e;}
+   const file=await getFile(path,guard);guard();return file;
   },async write(raw,reference){
    guard();if(globalThis.window?.__hmkOutdatedBuild)throw Error('Obnovte novou verzi aplikace.');
-   const bytes=new TextEncoder().encode(raw);if(bytes.length>MAX_FILE_SIZE)throw Error('Chatový soubor je příliš velký.');
+   const bytes=new TextEncoder().encode(raw);
    const r=await request('PUT',api(path),{message:'HMK: shared chat update',content:toBase64(bytes),...(reference?{sha:reference}:{})});guard();if(!r.content?.sha)throw Error('GitHub nepotvrdil zápis chatu.');return r.content.sha;
   }};
  }

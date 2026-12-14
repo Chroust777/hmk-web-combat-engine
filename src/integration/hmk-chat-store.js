@@ -152,19 +152,18 @@ export function applyChatOperation(doc,op){
 export function createChatRepository({storage,connection,stale=()=>false}){
  const local=()=>{const raw=storage.getItem(CHAT_LOCAL_KEY);return raw===null?emptyChat():validateChat(JSON.parse(raw));};
  function current(){const c=connection();if(c?.configured&&!c.ready)throw Error('Chat: připojení soukromého GitHub Cloud není připravené.');return c?.configured?c:null;}
- const checkSize=d=>{const raw=JSON.stringify(d);if(new TextEncoder().encode(raw).length>900000)throw Error('Chatový JSON dosáhl limitu 900 KB. Odeberte některé fotky nebo starší zprávy a zkuste zápis znovu.');return raw;};
  async function read(){const c=current();if(!c)return {doc:local(),scope:'local'};const r=await c.read();return {doc:r?validateChat(JSON.parse(r.raw)):emptyChat(),scope:c.scope};}
  async function commit(op,expectedScope){
   if(stale())throw Error('Nejdříve obnovte novou verzi aplikace.');
   const c=current(),scope=c?.scope||'local';if(expectedScope!==scope)throw Error('Připojení chatu se změnilo. Obnovte chat před zápisem.');
   if(!c&&op.photos?.length)throw Error('Fotky lze ukládat pouze do připojeného soukromého chatu na GitHubu.');
-  if(!c){const r=applyChatOperation(local(),op);if(r.changed)storage.setItem(CHAT_LOCAL_KEY,checkSize(r.doc));return {...r,scope};}
+  if(!c){const r=applyChatOperation(local(),op);if(r.changed)storage.setItem(CHAT_LOCAL_KEY,JSON.stringify(r.doc));return {...r,scope};}
   // Read latest and CAS. Concurrent sends merge; conflicting edits do not overwrite.
   for(let attempt=0;attempt<4;attempt++){
    if(stale())throw Error('Nejdříve obnovte novou verzi aplikace.');
    const remote=await c.read();const d=remote?validateChat(JSON.parse(remote.raw)):emptyChat();const r=applyChatOperation(d,op);
    if(!r.changed)return {...r,scope};
-   try{await c.write(checkSize(r.doc),remote?.sha||null);return {...r,scope};}catch(e){if(![409,422].includes(e.httpStatus)||attempt===3)throw e;}
+   try{await c.write(JSON.stringify(r.doc),remote?.sha||null);return {...r,scope};}catch(e){if(![409,422].includes(e.httpStatus)||attempt===3)throw e;}
   }
  }
  return {read,commit};
