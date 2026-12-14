@@ -2,7 +2,6 @@
 export const CHAT_PATH='campaigns/hmk-ledger-chat.json';
 export const CHAT_LOCAL_KEY='hmk-ledger-chat-v1';
 export const CHAT_PHOTO_LIMIT=5;
-export const CHAT_PHOTO_DATA_LIMIT=150000;
 export const CHAT_PHOTO_MAX_PIXELS=24000000;
 export const CHAT_PALETTE=[['#ffffff','Bílá'],['#f6b9b9','Světle červená'],['#f4c1dc','Růžová'],['#ffd0a1','Oranžová'],['#fff39a','Žlutá'],['#cce8a1','Jarní zelená'],['#a8e0b8','Mátová'],['#a6e4df','Tyrkysová'],['#b4d8fa','Nebeská modrá'],['#c6c6f7','Levandulová'],['#e3c4f5','Fialová'],['#d4dce5','Stříbrná']];
 // Read existing snapshots without changing their colors; the old sand is no longer offered.
@@ -20,7 +19,7 @@ const date=v=>str(v,40)&&Number.isFinite(Date.parse(v));
 const unique=arr=>new Set(arr).size===arr.length;
 const validPhoto=p=>p&&id(p.id)&&str(p.name,180)&&p.name.trim()&&
  Number.isInteger(p.width)&&p.width>0&&Number.isInteger(p.height)&&p.height>0&&
- p.width*p.height<=CHAT_PHOTO_MAX_PIXELS&&str(p.src,CHAT_PHOTO_DATA_LIMIT)&&
+ p.width*p.height<=CHAT_PHOTO_MAX_PIXELS&&typeof p.src==='string'&&
  /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(p.src);
 const validPhotos=p=>Array.isArray(p)&&p.length<=CHAT_PHOTO_LIMIT&&
  p.every(validPhoto)&&unique(p.map(x=>x.id));
