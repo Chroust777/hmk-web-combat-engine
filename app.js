@@ -34,7 +34,7 @@ import {ANIMAL_WORK_POLICY93914,createAnimalTrainingWork93914,trainingLedgerDue9
 import {assertFiniteState93897} from './src/integration/hmk-finite-state-93897.js';
 import {TRAVEL_RIDING_FORMAT_93823,recordedTravelRide93823} from './src/integration/hmk-travel-riding-93823.js';
 import {episodeTravelAnimalRoles} from './src/integration/hmk-episode-travel-detail.js?v=94.160';
-import {travelOccupancy93956,travelOccupancyContext93956,travelCompanionAssignment93956,travelWheeledOccupants93956} from './src/integration/hmk-mixed-transport-93859.js?v=93.956';
+import {travelOccupancy93956,travelOccupancyContext93956,travelCompanionAssignment93956,travelWheeledOccupants93956} from './src/integration/hmk-mixed-transport-93859.js?v=94.395';
 import {startSharedTimeWindow93767,addSharedTimeGroup93767,confirmSharedTimeWindow93767} from './src/integration/hmk-shared-time-window-93767.js';
 import {planSharedWindow93771,sharedDailyWindowLimit93771} from './src/integration/hmk-shared-planner-93771.js';
 import {planEpisodeRows93772,rowMaximum93772} from './src/integration/hmk-episode-rows-93772.js';
@@ -205,7 +205,7 @@ import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAut
 import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.380';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
 import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
-import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.136';
+import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.395';
 import {stableAnimalZones575,stableTraining575,effectiveStableBeast575,stableHauling575,validateStableTravel575} from './src/integration/hmk-stable-operations-575.js';
 import {availableTransportVehicles93756,transportVehicleReceipt93756,validateTransportVehicleHistory93756} from './src/integration/hmk-travel-vehicle-93756.js?v=94.300';
 import {loadedStableAnimalIds93879} from './src/integration/hmk-transport-animal-cargo-93879.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.394';
+const APP_VERSION='94.395';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -2906,7 +2906,7 @@ let episodeCurrentGuidedStep=null;
 // not a change of the immutable activity or the identity of its members.
 // Otherwise an initially missing checkbox becomes impossible to complete
 // after Evaluate locks the actual episode (and can deadlock the calendar).
-const EPISODE_IMMUTABLE_FIELDS=['kind','guideId','conveyance','travelRideAnimalId','travelRideRiderId','droverActorId','packHandlers93859','memberIds','animalIds','stableAnimalIds',
+const EPISODE_IMMUTABLE_FIELDS=['kind','guideId','conveyance','travelRideAnimalId','travelRideRiderId','droverActorId','packHandlers93859','memberIds','animalIds','stableAnimalIds','vehicleMembersExplicit','vehicleMemberIds',
  'trackingUse','trackingActorId','trackingTrail','trackingRoad','trackingPartyTracked',
  'trackingAlpine','trackingScentAnimalId'];
 let skillCompletion93928=null; // UI only: a saved Skill Test must never silently start another d100.
@@ -3470,9 +3470,13 @@ function episodeLoadPatients93821(form){
    }
   }
  }
+ episodeSyncVehiclePassengerPlan(form);
  // Explicit GM click confirms the patient is physically on board.
  for(const c of patients){const box=form.querySelector('[name="transportedMemberIds"][value="'+CSS.escape(c.id)+'"]');
-  if(box){box.disabled=false;box.checked=true;}}
+  if(box){box.disabled=false;box.checked=true;}
+  const seat=form.querySelector(`[name="vehicleMemberIds"][value="${CSS.escape(c.id)}"]`);
+  if(seat)seat.checked=true;
+ }
  const coloc=form.elements.namedItem('transportCoLocated');
  if(coloc&&['cart','wagon'].includes(desired)&&eligible.some(x=>x.key===selected?.value)&&
     [...form.querySelectorAll('[name="transportTeamIds"]:checked')].length>=1)coloc.checked=true;
@@ -4001,6 +4005,12 @@ function timeEpisodePageHTML(clock,participants){
  <p class="hmk-transport-mini">Zapřažení: kára 1, vůz 2 tažná zvířata stejného druhu; postroje ověří Stáj.</p>
  <div class="hc-episode-members">${stableTravelRoster.map(a=>`<label class="hc-check" data-episode-transport-team-animal="${esc(a.id)}"><input name="transportTeamIds" type="checkbox" value="${esc(a.id)}"> Tažné zvíře · ${esc(a.name)} (${esc(a.spec.name)})</label>`).join('')}</div>
  ${participants.map(c=>`<div data-episode-transport-weight="${esc(c.id)}" hidden><strong>${esc(c.name)} · automatická hmotnost (lb)</strong><p data-episode-transport-person-weight="${esc(c.id)}" class="hc-hint"></p><input name="transportPatientLb_${esc(c.id)}" type="hidden"></div>`).join('')}
+ <fieldset data-episode-vehicle-passengers><legend>Posádka vozidla</legend>
+ <input type="hidden" name="vehiclePlanAppliedKey">
+ <input type="checkbox" name="vehicleMembersExplicit" hidden aria-hidden="true" tabindex="-1">
+ <p class="hc-hint" data-episode-vehicle-plan-status role="status"></p>
+ ${participants.map(c=>`<label class="hc-check" data-episode-vehicle-passenger-row><input type="checkbox" name="vehicleMemberIds" value="${esc(c.id)}"> Ve voze · ${esc(c.name)}</label>`).join('')}
+ </fieldset>
  <p class="hc-hint" data-episode-transport-mass-summary role="status">Aplikace automaticky načte váhu těla a neseného inventáře všech cestujících včetně průvodce a pacientů. Chybějící váhu opravte v kartě postavy.</p>
  <input name="transportOtherLb" type="hidden" value="0">
  <label>Další fyzický náklad, který <strong>není</strong> v inventáři cestujících ani ve Stáji (lb) · volitelné<input name="transportExtraLb" type="number" min="0" max="1000000" step="0.001" value="0" placeholder="0"></label>
@@ -12539,8 +12549,8 @@ function stableVehicleTravelLoad950(animal,campaignId){
  if(!vehicle)return '';
  const lb=n=>Number(n).toLocaleString('cs-CZ',{maximumFractionDigits:3})+' lb';
  const freeCapacityLb=Math.max(0,vehicle.capacityLb-vehicle.totalLb);
- return `<div data-stable-travel-load><p><strong>${validDraft?'Rozpracovaný Pochod':'Poslední uložený Pochod s tímto zvířetem'}</strong> · ${esc(vehicle.vehicleName)}
-  </p>
+ return `<details data-stable-travel-load ${validDraft?'open':''}><summary><strong>${validDraft?'Rozpracovaný Pochod':'Poslední uložený Pochod s tímto zvířetem'}</strong> · ${esc(vehicle.vehicleName)}
+  </summary>
   <div class="hmk-stable-load-stats" role="group" aria-label="Zátěž a nosnost vozidla">
    <div><small>Celková zátěž</small><strong>${esc(lb(vehicle.totalLb))}</strong></div>
    <div><small>Nosnost vozidla</small><strong>${esc(lb(vehicle.capacityLb))}</strong></div>
@@ -12548,106 +12558,124 @@ function stableVehicleTravelLoad950(animal,campaignId){
    <div><small>Předměty ve vozidle</small><strong>${esc(lb(vehicle.cargoLb))}</strong></div>
   </div>
   ${mass?.people?.map(person=>`<p>${esc(character(person.id)?.name||'Cestující')} · tělo ${esc(lb(person.bodyLb))} + nesená výbava ${esc(lb(person.gearLb))} = ${esc(lb(person.totalLb))}</p>`).join('')||''}
-  ${mass?.additionalLb?`<p>Další náklad mimo evidenci ${esc(lb(mass.additionalLb))}</p>`:''}</div>`;
+  ${mass?.additionalLb?`<p>Další náklad mimo evidenci ${esc(lb(mass.additionalLb))}</p>`:''}</details>`;
+}
+const stablePassengerVehicleByAnimal=new Map();
+function stableVehiclePlanStatus(person){
+ if(persistentStateOf(person).shock==='KIA')return {ready:false,reason:'Zesnulá postava'};
+ return stableRiderWeight584(person);
+}
+function snapshotStableVehiclePlans(){
+ if(!data.campaignClock)return [];
+ const cid=campaignKey(data.campaignClock);
+ return availableTransportVehicles93756(data,cid).flatMap(vehicle=>{
+  const ids=stableHubProjection(data,cid,vehicle.ownerAnimalId).vehiclePassengerPlans.get(vehicle.entryId);
+  return ids===undefined||ids===null?[]:[{key:vehicle.key,ids:[...ids]}];
+ });
 }
 function stableVehicleLoadPreviewHTML(animal,campaignId,burden,vehicles){
  if(!vehicles.length)return '';
  const people=registryCharacters93813(calendarMemberIds(data.campaignClock,data.characters))
-  .map(person=>({person,weight:stableRiderWeight584(person)}));
+  .map(person=>({person,weight:stableVehiclePlanStatus(person)}));
  const teamChoices=travellingLivestock(data,campaignId).filter(other=>other.id!==animal.id);
+ const chosen=vehicles.find(v=>v.entryId===stablePassengerVehicleByAnimal.get(animal.id))??vehicles[0];
  return `<section data-stable-load-preview data-owner-animal="${esc(animal.id)}">
- <h5>Náhled naložení před Pochodem</h5>
- <p class="hc-hint">Vyberte cestující pro tento výpočet. Skutečné obsazení vozu se nastavuje v Pochodu.</p>
- <label>Vozidlo pro náhled<select data-stable-preview-vehicle>${vehicles.map((entry,i)=>{
+ <h5>Plán posádky před Pochodem</h5>
+ <p class="hc-hint">Plán káry nebo vozu se nabídne v novém Pochodu po výběru vozidla.</p>
+ <label>Vozidlo pro plán<select data-stable-preview-vehicle>${vehicles.map((entry,i)=>{
   const name=VEHICLES_TACK_P122.find(item=>item.id===entry.itemId)?.name;
-  return `<option value="${esc(entry.entryId)}">${esc(name)} · vozidlo ${i+1}</option>`;
+  return `<option value="${esc(entry.entryId)}" ${entry===chosen?'selected':''}>${esc(name)} · vozidlo ${i+1}</option>`;
  }).join('')}</select></label>
- ${vehicles.map((entry,i)=>{
+ ${vehicles.map(entry=>{
   const name=VEHICLES_TACK_P122.find(item=>item.id===entry.itemId)?.name;
   const cargoLb=burden.vehicleCargo.filter(item=>item.vehicleId===entry.entryId).reduce((sum,item)=>sum+item.weightLb,0);
   const allowSecond=name==='Wagon, 4-wheel'||name==='Sled';
   const matching=allowSecond?teamChoices.filter(other=>stableHauling575({vehicleName:name,team:[animal,other]}).capacityLb!==null):[];
-  return `<div data-stable-preview-board="${esc(entry.entryId)}" data-vehicle-name="${esc(name)}" data-cargo-lb="${cargoLb}" ${i?'hidden':''}>
+  const planned=burden.vehiclePassengerPlans.get(entry.entryId);
+  const ids=planned??[];
+  const editable=name!=='Sled';
+  return `<div data-stable-preview-board="${esc(entry.entryId)}" data-vehicle-name="${esc(name)}" data-cargo-lb="${cargoLb}" ${entry!==chosen?'hidden':''}>
    ${allowSecond?`<label>Druhý tahoun<select data-stable-preview-team>
     <option value="">${name==='Sled'?'Bez druhého tahouna':'Vyberte druhého tahouna…'}</option>
     ${matching.map(other=>`<option value="${esc(other.id)}">${esc(other.name)}</option>`).join('')}
    </select></label>`:''}
-   <label>Postava a nesená výbava<select data-stable-preview-person>
+   ${editable?`<label>Postava a nesená výbava<select data-stable-preview-person>
     <option value="">Vyberte postavu…</option>
-    ${people.map(({person,weight})=>`<option value="${esc(person.id)}" ${weight.ready?'':'disabled'}>${esc(person.name)} ·
+    ${people.map(({person,weight})=>`<option value="${esc(person.id)}" ${weight.ready&&!ids.includes(person.id)?'':'disabled'}>${esc(person.name)} ·
      ${esc(weight.ready?weight.totalLb+' lb':weight.reason)}</option>`).join('')}
    </select></label>
-   <button type="button" class="secondary hc-small" data-stable-preview-add disabled>Přidat postavu do náhledu</button>
-   <ul data-stable-preview-passengers hidden></ul>
-   <p role="status" data-stable-preview-mass>${stableVehiclePreviewMassHTML(animal,name,cargoLb,0)}</p>
+   <button type="button" class="secondary hc-small" data-stable-preview-add disabled>Přidat postavu do plánu</button>
+   <ul data-stable-preview-passengers ${ids.length?'':'hidden'}>${ids.map(id=>{
+    const person=people.find(row=>row.person.id===id);
+    const weight=person?.weight;
+    const label=person?.person.name||character(id)?.name||'Postava mimo kampaň';
+    return `<li>${esc(label)} · ${esc(weight?.ready?`tělo ${weight.bodyLb} lb + nesená výbava ${weight.gearLb} lb = ${weight.totalLb} lb`:weight?.reason||'mimo kampaň')}
+     <button type="button" class="secondary hc-small" data-stable-preview-remove="${esc(id)}" aria-label="Vyložit z plánu: ${esc(label)}">Vyložit</button></li>`;
+   }).join('')}</ul>
+   ${planned?`<button type="button" class="secondary hc-small" data-stable-preview-reset>Zrušit plán posádky</button>`:''}`:
+   '<p class="hc-hint">Předvyplnění posádky v Pochodu je dostupné pro káru a vůz.</p>'}
+   <p role="status" data-stable-preview-mass>${stableVehiclePlanMassHTML(animal,name,cargoLb,ids)}</p>
   </div>`;
  }).join('')}</section>`;
 }
-function stableVehiclePreviewMassHTML(animal,vehicleName,cargoLb,peopleLb,secondAnimal=null){
- const {capacityLb}=stableHauling575({vehicleName,team:secondAnimal?[animal,secondAnimal]:[animal]});
+function stableVehiclePlanMassHTML(animal,name,cargoLb,ids,second=null){
+ let peopleLb;
+ try{
+  peopleLb=ids.length?certifiedTransportMass93816({memberIds:ids,
+   readWeight:id=>character(id)?stableVehiclePlanStatus(character(id)):null}).totalPeopleLb:0;
+ }catch(error){return esc(error.message);}
+ const {capacityLb}=stableHauling575({vehicleName:name,team:second?[animal,second]:[animal]});
  const total=cargoLb+peopleLb;
  const lb=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:3})+' lb';
  const capacity=capacityLb===null?'Nosnost podle spřežení zatím nelze určit':
   'Nosnost podle spřežení '+lb(capacityLb)+(total>capacityLb?' · Přetížení '+lb(total-capacityLb):' · Zbývá '+lb(capacityLb-total));
  return `Náklad ve voze ${lb(cargoLb)} + cestující s výbavou ${lb(peopleLb)} = <strong>${lb(total)}</strong> · ${capacity}.`;
 }
-function updateStableVehiclePreview(board){
- const clock=data.campaignClock;
- const cid=campaignKey(clock);
- const preview=board.closest('[data-stable-load-preview]');
- const animals=verifiedLivestock(data,cid);
- const animal=animals.find(entry=>entry.id===preview.dataset.ownerAnimal);
- const second=animals.find(entry=>entry.id===board.querySelector('[data-stable-preview-team]')?.value);
- const list=board.querySelector('[data-stable-preview-passengers]');
- const ids=[...list.querySelectorAll('[data-stable-preview-remove]')].map(button=>button.dataset.stablePreviewRemove);
- const out=board.querySelector('[data-stable-preview-mass]');
- try{
-  const peopleLb=ids.length?certifiedTransportMass93816({memberIds:ids,
-   readWeight:id=>stableRiderWeight584(character(id))}).totalPeopleLb:0;
-  out.innerHTML=stableVehiclePreviewMassHTML(animal,board.dataset.vehicleName,Number(board.dataset.cargoLb),peopleLb,second);
- }catch(error){out.textContent=error.message;}
- list.hidden=!ids.length;
-}
 document.addEventListener('change',event=>{
  const field=event.target;
  if(field.matches?.('[data-stable-preview-vehicle]')){
-  for(const board of field.closest('[data-stable-load-preview]').querySelectorAll('[data-stable-preview-board]'))
+  const preview=field.closest('[data-stable-load-preview]');
+  stablePassengerVehicleByAnimal.set(preview.dataset.ownerAnimal,field.value);
+  for(const board of preview.querySelectorAll('[data-stable-preview-board]'))
    board.hidden=board.dataset.stablePreviewBoard!==field.value;
  }else if(field.matches?.('[data-stable-preview-team]')){
-  updateStableVehiclePreview(field.closest('[data-stable-preview-board]'));
+  const board=field.closest('[data-stable-preview-board]');
+  const animals=verifiedLivestock(data,campaignKey(data.campaignClock));
+  const animal=animals.find(entry=>entry.id===board.closest('[data-stable-load-preview]').dataset.ownerAnimal);
+  const second=animals.find(entry=>entry.id===field.value);
+  if(animal)board.querySelector('[data-stable-preview-mass]').innerHTML=stableVehiclePlanMassHTML(animal,
+   board.dataset.vehicleName,Number(board.dataset.cargoLb),
+   [...board.querySelectorAll('[data-stable-preview-remove]')].map(button=>button.dataset.stablePreviewRemove),second);
  }else if(field.matches?.('[data-stable-preview-person]')){
   field.closest('[data-stable-preview-board]').querySelector('[data-stable-preview-add]').disabled=!field.value;
  }
 });
 document.addEventListener('click',event=>{
- const button=event.target.closest?.('[data-stable-preview-add],[data-stable-preview-remove]');
- if(!button)return;
+ const button=event.target.closest?.('[data-stable-preview-add],[data-stable-preview-remove],[data-stable-preview-reset]');
+ if(!button||button.disabled)return;
  const board=button.closest('[data-stable-preview-board]');
- const select=board.querySelector('[data-stable-preview-person]');
- const add=board.querySelector('[data-stable-preview-add]');
- if(button.matches('[data-stable-preview-add]')){
-  const option=select.selectedOptions[0];
-  const person=character(option?.value);
-  if(!person||option.disabled)return;
-  const weight=stableRiderWeight584(person);
-  if(!weight.ready){
-   board.querySelector('[data-stable-preview-mass]').textContent=weight.reason;
-   return;
+ const animalId=board.closest('[data-stable-load-preview]').dataset.ownerAnimal;
+ const vehicleId=board.dataset.stablePreviewBoard;
+ const addId=button.matches('[data-stable-preview-add]')?board.querySelector('[data-stable-preview-person]').value:null;
+ const removeId=button.dataset.stablePreviewRemove;
+ stablePassengerVehicleByAnimal.set(animalId,vehicleId);
+ mutate(()=>{
+  const clock=data.campaignClock,cid=campaignKey(clock);
+  const animal=verifiedLivestock(data,cid).find(entry=>entry.id===animalId);
+  const vehicle=availableTransportVehicles93756(data,cid).find(entry=>entry.ownerAnimalId===animalId&&entry.entryId===vehicleId);
+  if(!animal||!vehicle)throw Error('Kára nebo vůz už není ve Stáji dostupný.');
+  const planned=stableHubProjection(data,cid,animalId).vehiclePassengerPlans.get(vehicleId)??[];
+  if(addId){
+   const person=registryCharacters93813(calendarMemberIds(clock,data.characters)).find(c=>c.id===addId);
+   if(!person||planned.includes(addId)||!stableVehiclePlanStatus(person).ready)throw Error('Postavu nelze přidat do plánu.');
   }
-  board.querySelector('[data-stable-preview-passengers]').insertAdjacentHTML('beforeend',
-   `<li>${esc(person.name)} · tělo ${weight.bodyLb} lb + nesená výbava ${weight.gearLb} lb = ${weight.totalLb} lb
-   <button type="button" class="secondary hc-small" data-stable-preview-remove="${esc(person.id)}" aria-label="Vyložit z náhledu: ${esc(person.name)}">Vyložit</button></li>`);
-  option.disabled=true;
-  select.value='';
-  add.disabled=true;
-  select.focus();
- }else{
-  const option=[...select.options].find(item=>item.value===button.dataset.stablePreviewRemove);
-  if(option)option.disabled=false;
-  button.closest('li').remove();
-  select.focus();
- }
- updateStableVehiclePreview(board);
+  const passengerIds=addId?[...planned,addId]:removeId?planned.filter(id=>id!==removeId):null;
+  const reason='Úprava plánu posádky pro příští Pochod';
+  data.journal.push({id:uuid(),createdAt:stamp(),characterId:animal.ownerId,calendarCampaignId:cid,campaignMinute:clock.minute,
+   title:'Stáj · plán posádky',body:reason,stableHub574:{format:STABLE_HUB_FORMAT_574,type:'vehicle-passenger-plan',
+    animalId,ownerId:animal.ownerId,vehicleId,passengerIds,reason}});
+ });
+ document.querySelector('[data-stable-preview-board]:not([hidden]) [data-stable-preview-person]')?.focus();
 });
 function stableTravelRiderCard93823(animal,campaignId,burden){
  let draft=null;
@@ -36071,9 +36099,9 @@ function episodeDicePending93849(form,input){
 function episodeFormSnapshot(form){
  episodeRefreshHazardInventory93790(form);
  refreshWeatherAreaAVFields(form);
- const o={};for(const node of [...form.elements]){
+ const o={stableVehiclePlanSnapshot:timeEpisodeDraft.stableVehiclePlanSnapshot};for(const node of [...form.elements]){
   if(!node.name)continue;
-  if(['memberIds','animalIds','stableAnimalIds','transportedMemberIds','transportTeamIds','skillProofIds'].includes(node.name)){o[node.name]??=[];if(node.checked)o[node.name].push(node.value);continue;}
+  if(['memberIds','animalIds','stableAnimalIds','vehicleMemberIds','transportedMemberIds','transportTeamIds','skillProofIds'].includes(node.name)){o[node.name]??=[];if(node.checked)o[node.name].push(node.value);continue;}
   if(node.name==='confirmed'){o.confirmed=true;continue;}
   if(node.name==='transportCoLocated'){o.transportCoLocated=['cart','wagon'].includes(form.elements.namedItem('conveyance')?.value);continue;}
   o[node.name]=node.dataset.episodeRollField==='true'?
@@ -36132,7 +36160,8 @@ document.addEventListener('input',event=>{
 // programmatic field changes and old persisted drafts must not bypass it.
 function episodeIdentityOf(v){
  return Object.fromEntries(EPISODE_IMMUTABLE_FIELDS.map(name=>[name,
-  ['memberIds','animalIds','stableAnimalIds','transportedMemberIds'].includes(name)?[...(v[name]||[])].sort():
+  name==='vehicleMemberIds'&&!v.vehicleMembersExplicit?[]:
+  ['memberIds','animalIds','stableAnimalIds','vehicleMemberIds','transportedMemberIds'].includes(name)?[...(v[name]||[])].sort():
   typeof v[name]==='boolean'?v[name]:String(v[name]??'')]));
 }
 /** A trail first discovered after Orienteering stays editable until GM
@@ -36180,6 +36209,9 @@ function episodeIdentityMismatch(form){
  // into already evaluated or committed Tracking evidence.
  if(!Object.prototype.hasOwnProperty.call(lockedIdentity,'trackingScentAnimalId'))
   lockedIdentity.trackingScentAnimalId='';
+ // Older already evaluated drafts have no separate editable vehicle seating.
+ lockedIdentity.vehicleMembersExplicit??=false;
+ lockedIdentity.vehicleMemberIds??=[];
  // Compatibility with v93.933's real saved Tracking -> Awareness state:
  // Evaluate froze the default road='none' BEFORE the existing auto-derivation
  // correctly applied a paved-road penalty (-4 SV). The already completed
@@ -36695,7 +36727,7 @@ function episodeFormRestore(form,draft){
  if(!form||!draft)return;
  for(const node of [...form.elements]){
   if(!node.name||!(node.name in draft))continue;
-  if(['memberIds','animalIds','stableAnimalIds','transportedMemberIds','transportTeamIds','skillProofIds'].includes(node.name)){
+  if(['memberIds','animalIds','stableAnimalIds','vehicleMemberIds','transportedMemberIds','transportTeamIds','skillProofIds'].includes(node.name)){
    const selected=Array.isArray(draft[node.name])&&draft[node.name].includes(node.value);
    // Migration is limited to the *open draft*, never historical journal rows.
    node.checked=selected||(node.name==='stableAnimalIds'&&Array.isArray(draft.animalIds)&&draft.animalIds.includes(node.value));
@@ -36792,7 +36824,7 @@ function episodeOccupancy93956(v,clock){
  if(v.kind!=='travel')return null;
  const wheeled=['cart','wagon'].includes(v.conveyance),team=v.transportTeamIds||[];
  const selected=v.stableAnimalIds||[];
- if(!(v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length||wheeled&&selected.some(id=>!team.includes(id))))return null;
+ if(!(v.conveyance==='mount'&&!(v.transportedMemberIds||[]).length||wheeled&&(v.vehicleMembersExplicit||selected.some(id=>!team.includes(id)))))return null;
  const cid=campaignKey(clock);
  return travelOccupancy93956({v,roster:travellingLivestock(data,cid),droverId:episodeDroverRequirement93851(v).actorId,
   canOperate:id=>episodeTravelRoleEligibility93865(id).eligible,
@@ -39303,6 +39335,54 @@ function episodeGroupRoleChoices93856(form,v){
   'K dispozici je jezdecké zvíře s povinnou výstrojí. Jezdce lze zvolit pouze z této skupiny.':
   'Výběr jezdce je uzamčen: nejdříve v této skupině zaškrtněte dostupné jezdecké zvíře a doložte uzdu, deku a sedlo. Zvíře přidělené jiné souběžné skupině nelze použít.';
 }
+function episodeSyncVehiclePassengerPlan(form){
+ const field=name=>form.elements.namedItem(name);
+ const panel=form.querySelector('[data-episode-vehicle-passengers]');
+ if(!panel)return;
+ const wheeled=field('kind')?.value==='travel'&&['cart','wagon'].includes(field('conveyance')?.value);
+ const key=wheeled?field('transportVehicleKey').value:'';
+ const applied=field('vehiclePlanAppliedKey'),explicit=field('vehicleMembersExplicit');
+ const people=[...panel.querySelectorAll('input[name="vehicleMemberIds"]')];
+ const members=new Set([...form.querySelectorAll('input[name="memberIds"]:checked')].map(box=>box.value));
+ const plan=timeEpisodeDraft.stableVehiclePlanSnapshot?.find(row=>row.key===key);
+ const patients=episodeTransportPatients93821({kind:'travel',memberIds:[...members]});
+ const patientBoxes=[...form.querySelectorAll('input[name="transportedMemberIds"]')];
+ const current=person=>members.has(person.value)&&persistentStateOf(character(person.value)).shock!=='KIA';
+ if(!episodeEvaluationRequested&&applied.value!==key){
+  const wasWheeled=!!applied.value;
+  applied.value=key;
+  explicit.checked=!!plan;
+  if(plan||key&&wasWheeled)for(const box of patientBoxes)
+   box.checked=!!plan?.ids.includes(box.value)&&patients.some(patient=>patient.id===box.value)&&current(box);
+  for(const person of people)person.checked=!!key&&current(person)&&(!plan||plan.ids.includes(person.value));
+ }
+ panel.hidden=!key;
+ for(const person of people){
+  const allowed=!!key&&current(person);
+  person.closest('[data-episode-vehicle-passenger-row]').hidden=!allowed;
+  person.disabled=!allowed||episodeEvaluationRequested;
+  if(!episodeEvaluationRequested){
+   if(!allowed)person.checked=false;
+   else if(!explicit.checked)person.checked=true;
+  }
+ }
+ if(!key)return;
+ const chosen=people.filter(box=>box.checked).map(box=>box.value);
+ const state={memberIds:[...members],vehicleMembersExplicit:explicit.checked,vehicleMemberIds:chosen,
+  stableAnimalIds:[...form.querySelectorAll('[name="stableAnimalIds"]:checked')].map(box=>box.value),
+  transportTeamIds:[...form.querySelectorAll('[name="transportTeamIds"]:checked')].map(box=>box.value)};
+ for(const id of state.stableAnimalIds)state['packHandler_'+id]=field('packHandler_'+id)?.value||'';
+ const aboard=travelWheeledOccupants93956(state);
+ const conflicts=chosen.filter(id=>!aboard.includes(id));
+ const omitted=plan?.ids.filter(id=>!people.some(box=>box.value===id&&current(box)))??[];
+ const names=ids=>ids.map(id=>character(id)?.name||'postava mimo kampaň').join(', ');
+ panel.querySelector('[data-episode-vehicle-plan-status]').textContent=[
+  plan?'Předvyplněno z plánu Stáje pro tento Pochod.':explicit.checked?'Posádka byla upravena pro tento Pochod.':
+   'Bez plánu Stáje jede celá skupina kromě postav s jinou dopravní rolí.',
+  omitted.length?'Ze Stáje nepřevzato (mimo skupinu nebo zemřelé): '+names(omitted)+'.':'',
+  conflicts.length?'Mimo vůz kvůli jiné dopravní roli: '+names(conflicts)+'.':'',
+ ].filter(Boolean).join(' ');
+}
 function updateEpisodePreview(form){
  if(form){const minuteField=form.elements.namedItem('hazardAtMinute');
   const duration=Number(form.elements.namedItem('minutes')?.value||0);
@@ -39327,6 +39407,7 @@ function updateEpisodePreview(form){
    }
   }
  }
+ episodeSyncVehiclePassengerPlan(form);
  episodeLockIdentityControls(form);
  const priority=form.elements.namedItem('orientationPriority');
  if(priority){priority.disabled=episodeEvaluationRequested;
@@ -40309,7 +40390,7 @@ function episodeCarrySettingsFromLast(){
  return {...draft,rememberSettings:true,orientationUse:'new',trackingUse:'none',confirmed:false,
   navigationRecovered:false,checkEncounter:true};
 }
-function episodeFreshDraft(){return {rememberSettings:false,orientationUse:'new',trackingUse:'none',confirmed:false,hazardComplicationRouteChanged:false,
+function episodeFreshDraft(){return {stableVehiclePlanSnapshot:snapshotStableVehiclePlans(),rememberSettings:false,orientationUse:'new',trackingUse:'none',confirmed:false,hazardComplicationRouteChanged:false,
  memberIds:[],animalIds:[],stableAnimalIds:[],transportedMemberIds:[],transportTeamIds:[],transportVehicleKey:'',transportOtherLb:'',transportExtraLb:'0',transportMountAnimalId:'',transportMountHandlerId:'',transportMountHandlerPosition:'leading',travelRideAnimalId:'',travelRideRiderId:'',transportMountConfirmed:false,transportCoLocated:false,orientationProofId:'',trackingProofId:'',trackingActorId:'',trackingScentAnimalId:'',trackingScentD100:'',trackingScentObservationD100:'',trackingScentPresent:false,progressD10:'',directionD10:'',checkEncounter:true,encounterRollContext:'',episodeTimedRollsJson:'{}',episodeIncapChoice:'',episodeIncapMoveMinutes:'',episodeGMReviewedJson:'{}'};}
 function episodeClearDiceDraft(draft){
  const saved={...draft,confirmed:false,orientationProofId:'',trackingProofId:'',trackingActorId:'',droverProofId:'',encounterD100Sub:'',
@@ -40415,7 +40496,7 @@ function initializeTimeEpisodeForm(form){
   episodeEvaluatedIdentity=null;episodeCurrentGuidedStep=null;
   episodeDraftEpoch=uuid();
  }
- if(!Object.keys(timeEpisodeDraft).length)timeEpisodeDraft=episodeCarrySettingsFromLast();
+ if(!Object.keys(timeEpisodeDraft).length)timeEpisodeDraft={...episodeFreshDraft(),...episodeCarrySettingsFromLast()};
  episodeAutoBindSkillReceipt();
  episodeFormRestore(form,timeEpisodeDraft);
  episodeEnforceAnimalReservations93848(form);
@@ -40650,6 +40731,20 @@ document.addEventListener('change',e=>{
   if(area?.readOnly)area.value='';
  }
  resetEpisodeAreaAttestations(form,e.target);
+ if(!episodeEvaluationRequested&&['cart','wagon'].includes(form.elements.namedItem('conveyance')?.value)){
+  const name=e.target.name;
+  if(name==='vehicleMemberIds'||name==='transportedMemberIds'){
+   const seat=form.querySelector(`[name="vehicleMemberIds"][value="${CSS.escape(e.target.value)}"]`);
+   const patient=form.querySelector(`[name="transportedMemberIds"][value="${CSS.escape(e.target.value)}"]:not(:disabled)`);
+   if(name==='vehicleMemberIds'){
+    form.elements.namedItem('vehicleMembersExplicit').checked=true;
+    if(patient)patient.checked=e.target.checked;
+   }else if(seat){
+    form.elements.namedItem('vehicleMembersExplicit').checked=true;
+    seat.checked=e.target.checked;
+   }
+  }
+ }
  if(e.target.name==='rememberSettings'&&!episodeEvaluationRequested){
   const wantsPrevious=e.target.checked;
   const draft=wantsPrevious?episodeCarrySettingsFromLast():episodeFreshDraft();
@@ -40659,7 +40754,7 @@ document.addEventListener('change',e=>{
   const activePlan=sharedPlanCurrent93771();
   const authoritative=activePlan?{kind:activePlan.kind,memberIds:[...activePlan.memberIds],guideId:activePlan.actorId,
    minutes:String(activePlan.minutes),weatherSource:activePlan.weatherId||'local',area:sharedWeatherName93772(activePlan.weatherId)}:{};
-  timeEpisodeDraft={...draft,...authoritative,rememberSettings:e.target.checked,
+  timeEpisodeDraft={...draft,...authoritative,stableVehiclePlanSnapshot:timeEpisodeDraft.stableVehiclePlanSnapshot,rememberSettings:e.target.checked,
    orientationFamiliar:episodeRetainsFamiliarity(draft,activePlan?.actorId??draft.guideId,authoritative.area??draft.area),
    orientationUse:'new',trackingUse:activePlan?.kind==='tracking'?'new':'none',
    trackingActorId:'',orientationProofId:'',trackingProofId:'',progressD10:'',directionD10:''};
@@ -41907,7 +42002,7 @@ document.addEventListener('submit',e=>{
    const p={...result,actors,animals,skillLinks,timedMedical:(stagedTimed?.changes||[]).map(x=>({actorId:x.actorId,dueMinute:x.dueMinute,kind:x.kind,cancelled:x.cancelled===true,roll:x.roll??null,sl:x.sl,beforeHR:x.beforeHR,afterHR:x.afterHR,shockAfter:x.shockAfter,
      description:x.description??null,report:x.report??null,sourceKey:x.key??null})),
     incapacitationDecision:v.episodeIncapChoice||null,gmReviews:gm.reviewed.map(p=>({id:p.id,title:p.title,dueMinute:p.dueMinute})),area:weather.area,weatherOrigin:weather.origin,weatherSourceId:weather.sourceId,weatherDailySourceId:episodeWeatherSourceId,
-    precipitation,settings:{...v,confirmed:undefined},narrative:v.narrative||'',mapScale:Number(v.mapScale),recovery};
+    precipitation,settings:{...v,confirmed:undefined,stableVehiclePlanSnapshot:undefined},narrative:v.narrative||'',mapScale:Number(v.mapScale),recovery};
    if(p.kind==='travel')p.windSegments=travelWindSegments(data.journal,campaignKey(clock),p.area,p.startMinute,p.endMinute);
    if(sharedWindowMarker){p.sharedWindowId=sharedWindowMarker;p.sharedGroupId=sharedGroupMarker;}
    data.journal.push({id:sourceId,characterId:v.guideId,calendarCampaignId:campaignKey(clock),campaignMinute:clock.minute,
@@ -41996,11 +42091,13 @@ document.addEventListener('submit',e=>{
    episodePendingSkillRequest=null;episodeActiveSkillRequestId=null;episodeSkillReturnPending=false;episodeDraftEpoch=uuid();
    episodePinnedSkillFields.clear();episodeOutstandingSkillTasks=[];episodeEvaluationRequested=false;
    episodeEvaluatedIdentity=null;episodeCurrentGuidedStep=null;
-   timeEpisodeDraft=v.rememberSettings?episodeClearDiceDraft({...v,weatherSafeShelter:false,animalWeatherAftercare:false}):episodeFreshDraft();
+   timeEpisodeDraft=v.rememberSettings?episodeClearDiceDraft({...v,stableVehiclePlanSnapshot:snapshotStableVehiclePlans(),
+    vehiclePlanAppliedKey:'',vehicleMembersExplicit:false,vehicleMemberIds:[],transportedMemberIds:[],
+    weatherSafeShelter:false,animalWeatherAftercare:false}):episodeFreshDraft();
    // The retained remainder is only a DRAFT for the next calendar date;
    // it must obtain that day's actual weather and independent tests.
    if(episodePendingRemainderMinutes!==null){
-    timeEpisodeDraft={...episodeCarrySettingsFromLast(),minutes:String(episodePendingRemainderMinutes),
+    timeEpisodeDraft={...episodeFreshDraft(),...episodeCarrySettingsFromLast(),minutes:String(episodePendingRemainderMinutes),
      orientationUse:'new',trackingUse:v.kind==='tracking'?'new':'none',confirmed:false,weatherSource:'local',
      temperatureD10:'',precipitationD10:'',precipitationD6:''};
     episodePendingRemainderMinutes=null;
