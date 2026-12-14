@@ -10,7 +10,7 @@ import {ENERGY_USES,energyWieldingProfile,energyWieldingBonus,energyWieldingLeve
 import {IVASHU_SPECIES,IVASHI,ivashuCleric,ivashuAssistants,hailingStars,ivashuHailAttempt,awaitingIvashu,ivashuArrival,ivashuControlSource,ivashuControlWindow,ivashuOpposed,ivashuControl,validateIvashuJournal,assertIvashuAppendOnly} from './src/integration/hmk-ivashu-hailing.js?v=94.188';
 import {recordEnergyRite,recordEnergyOracle,validateEnergyRiteJournal,assertEnergyRiteAppendOnly} from './src/integration/hmk-energy-spirit-rite.js?v=94.187';
 import {deceasedCalendarActors,livingPersonalCalendarSources} from './src/integration/hmk-calendar-deceased.js';
-import {installChat} from './src/ui/chat.js?v=94.404';
+import {installChat} from './src/ui/chat.js?v=94.405';
 import {gmNavigationMarkup,gmPageAttribute,isGameMasterActive} from './src/ui/gm-mode.js?v=94.152';
 import {atlasView,mountAtlasView,validateAtlasMarkers} from './src/ui/atlas-viewer.js?v=94.357';
 import {validateAtlasCartography} from './src/ui/atlas-cartography.js?v=94.356';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.404';
+const APP_VERSION='94.405';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
