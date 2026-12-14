@@ -12,7 +12,7 @@ import {isBandageInventoryItem,physicalInventoryWeightLb} from './hmk-bandage-st
 import {rationStockBalances} from './hmk-physical-ration-ledger.js';
 import {animalAccessForDay,animalLoadedItemAt,ANIMAL_USE_FORMAT} from './hmk-nutrition-animal-access.js';
 export const STABLE_HUB_FORMAT_574='hmk-stable-hub-574';
-const types=new Set(['sale','release','tack-add','tack-remove','vehicle-add','vehicle-remove','cargo-add','cargo-remove','inventory-load','inventory-unload','inventory-gear-attach','inventory-gear-detach','legacy-gear-detach','vehicle-cargo-add','vehicle-cargo-remove','training-activate','care','rider-mount','rider-dismount']);
+const types=new Set(['sale','release','tack-add','tack-remove','vehicle-add','vehicle-remove','cargo-add','cargo-remove','inventory-load','inventory-unload','inventory-gear-attach','inventory-gear-detach','legacy-gear-detach','vehicle-cargo-add','vehicle-cargo-remove','vehicle-passenger-plan','training-activate','care','rider-mount','rider-dismount']);
 export const STABLE_VEHICLES_P122=Object.freeze(VEHICLES_TACK_P122.filter(x=>['Cart, 2-wheel','Sled','Wagon, 4-wheel'].includes(x.name)));
 const isId=x=>typeof x==='string'&&x.length>0&&x.length<=128;
 const nonnegative=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000;
@@ -46,7 +46,7 @@ export function stableHubEvents(data,campaignId,animalId){
  return (data?.journal||[]).filter(j=>j.stableHub574?.format===STABLE_HUB_FORMAT_574&&j.calendarCampaignId===campaignId&&j.stableHub574.animalId===animalId);
 }
 export function stableHubProjection(data,campaignId,animalId){
- const events=stableHubEvents(data,campaignId,animalId);const tack=new Map(),vehicles=new Map(),cargo=new Map(),inventoryItems=new Map(),vehicleCargo=new Map(),care=[];let exit=null,rider=null;
+ const events=stableHubEvents(data,campaignId,animalId);const tack=new Map(),vehicles=new Map(),cargo=new Map(),inventoryItems=new Map(),vehicleCargo=new Map(),vehiclePassengerPlans=new Map(),care=[];let exit=null,rider=null;
  for(const j of events){const x=j.stableHub574;
   if(x.type==='sale'||x.type==='release'){exit={type:x.type,priceD:x.priceD??0,minute:j.campaignMinute,id:j.id,reason:x.reason};continue;}
   if(x.type==='tack-add'||x.type==='inventory-gear-attach'&&x.role==='tack')tack.set(x.entryId,{...x,proofId:j.id});
@@ -61,6 +61,7 @@ export function stableHubProjection(data,campaignId,animalId){
   if(x.type==='inventory-unload')inventoryItems.delete(x.inventoryId);
   if(x.type==='vehicle-cargo-add')vehicleCargo.set(x.entryId,{...x,proofId:j.id});
   if(x.type==='vehicle-cargo-remove')vehicleCargo.delete(x.entryId);
+  if(x.type==='vehicle-passenger-plan')vehiclePassengerPlans.set(x.vehicleId,x.passengerIds);
   if(x.type==='care')care.push({id:j.id,minute:j.campaignMinute,...x});
   if(x.type==='rider-mount')rider={characterId:x.riderId,weightLb:x.riderWeightLb,minute:j.campaignMinute,proofId:j.id};
   if(x.type==='rider-dismount')rider=null;
@@ -70,7 +71,7 @@ export function stableHubProjection(data,campaignId,animalId){
  const gearNames=tackRows.map(t=>VEHICLES_TACK_P122.find(i=>i.id===t.itemId)?.name||'');
  const isPack=gearNames.includes('Pack harness');
  const bags=gearNames.filter(n=>n==='Saddle bags, 15 lb').length;
- return {events,tack:tackRows,vehicles:vehicleRows,cargo:cargoRows,inventoryItems:inventoryRows,vehicleCargo:vehicleCargoRows,care,exit,rider,tackLb,cargoLb,
+ return {events,tack:tackRows,vehicles:vehicleRows,cargo:cargoRows,inventoryItems:inventoryRows,vehicleCargo:vehicleCargoRows,vehiclePassengerPlans,care,exit,rider,tackLb,cargoLb,
    capacityType:isPack?'pack':bags?'saddle-bags':'none',packHarness:isPack,bags};
 }
 export function stableCargoCapacity(projection,spec){
@@ -206,6 +207,10 @@ export function validateStableHub(data,offerForId=null){
   }else if(x.type==='inventory-unload'){
    requireValid(state.inventory.has(x.inventoryId)&&narrative(x.reason),'inventární předmět nebyl naložen');
    state.inventory.delete(x.inventoryId);
+  }else if(x.type==='vehicle-passenger-plan'){
+   requireValid(state.vehicles.has(x.vehicleId)&&narrative(x.reason)&&
+    (x.passengerIds===null||Array.isArray(x.passengerIds)&&x.passengerIds.every(isId)&&new Set(x.passengerIds).size===x.passengerIds.length),
+    'neplatný plán posádky vozidla');
   }else if(x.type==='vehicle-cargo-add'){
    requireValid(state.vehicles.has(x.vehicleId)&&isId(x.entryId)&&!entryIds.has(x.entryId)&&
     typeof x.name==='string'&&x.name.length>=2&&x.name.length<=90&&nonnegative(x.weightLb)&&x.weightLb>0&&

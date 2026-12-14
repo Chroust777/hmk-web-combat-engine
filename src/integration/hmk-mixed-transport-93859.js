@@ -54,7 +54,8 @@ export function travelWheeledOccupants93956(v){
  const team=new Set(v.transportTeamIds||[]);
  const outside=new Set((v.stableAnimalIds||[]).filter(id=>!team.has(id)).map(id=>
   travelCompanionAssignment93956(v['packHandler_'+id]||'').personId).filter(Boolean));
- return (v.memberIds||[]).filter(id=>!outside.has(id));
+ const selected=v.vehicleMembersExplicit?new Set(v.vehicleMemberIds||[]):null;
+ return (v.memberIds||[]).filter(id=>!outside.has(id)&&(!selected||selected.has(id)));
 }
 
 /** These rows describe physical roles, independently of the one Drover test. */
@@ -89,8 +90,10 @@ export function travelOccupancy93956({v,roster=[],canOperate=()=>true,hasVehicle
  const leadingIds=new Set(handlers.map(h=>h.handlerId));
  for(const h of handlers)
   requireField(!ridingIds.has(h.handlerId),'packHandler_'+h.animalId,'Jezdec nemůže zároveň vést zvíře pěšky.');
- const walkers=members.filter(id=>!patients.includes(id)&&!ridingIds.has(id)&&(!wheeled||leadingIds.has(id)));
  const vehicleMemberIds=wheeled?travelWheeledOccupants93956(v):[];
+ const walkers=members.filter(id=>!patients.includes(id)&&!ridingIds.has(id)&&(!wheeled||!vehicleMemberIds.includes(id)));
+ if(wheeled&&v.vehicleMembersExplicit)requireField(patients.every(id=>vehicleMemberIds.includes(id)),
+  'vehicleMemberIds','Každý přepravovaný pacient musí být naložený ve voze.');
  if(wheeled)requireField(active(droverId)&&vehicleMemberIds.includes(droverId),'droverActorId',
   'Hlavní Drover vozu musí být způsobilý člen posádky vozidla.');
  else requireField(active(droverId)&&(ridingIds.has(droverId)||leadingIds.has(droverId)),'droverActorId',
