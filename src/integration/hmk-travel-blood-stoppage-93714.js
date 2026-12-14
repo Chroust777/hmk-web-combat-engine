@@ -170,9 +170,9 @@ export function beginTravelBloodStoppage({clock,state,patient,healer,party=[],wo
   if(w.severity==='S'&&['e','edge','p','point'].includes(String(w.aspect).toLowerCase()))
    check(hasNeedleThread===true,'Serious Edge/Point vyžaduje jehlu a nit');
   check(!tourniquet||limb.has(String(w.location).toLowerCase()),
-   'Turniket (+20) lze použít jen na končetině');
+   'Škrtidlo (+20) lze použít jen na končetině');
  }else check(hasHeatedTool===true&&!tourniquet,
-  'Cauterisation vyžaduje rozžhavený kovový nástroj (bez turniketu)');
+  'Cauterisation vyžaduje rozžhavený kovový nástroj (bez škrtidla)');
  const s=structuredClone(state),target=s.wounds.find(x=>x.id===woundId);
  target.travelBlood={campaignId:campaignId(clock),nextDueMinute:term.dueMinute,
   plan:{startMinute:clock.minute,dueMinute:term.dueMinute,healerId:h.id,

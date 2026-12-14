@@ -61,9 +61,9 @@ export function createGuidedBloodStoppage({id,round,timelineId=null,healer,heale
    insist(hasNeedleThread===true,'Serious Edge/Point: clean & dress vyžaduje jehlu a nit');
  }
  if(method==='cau')insist(hasHeatedTool===true,'Cauterisation vyžaduje doložený rozžhavený kovový nástroj');
- insist(typeof tourniquet==='boolean','Turniket musí být výslovně ověřen');
+ insist(typeof tourniquet==='boolean','Škrtidlo musí být výslovně ověřen');
  insist(!tourniquet||(method==='sta'&&LIMB.has(String(wound.location).toLowerCase())),
-  'Turniket lze použít jen při Staunch končetiny');
+  'Škrtidlo lze použít jen při Staunch končetiny');
  insist(whole(plannedBleeders,1,100),'Chybí skutečný počet Bleederů léčených tímto léčitelem během 5 minut');
  const base=physicianML(healer),bloodML=bleedingML(patient);
  const herbalProof=herbalContext?coagulantBleedingEvidence({...herbalContext,targetId:patient.id,woundId,combatRound:round,timelineId}):
