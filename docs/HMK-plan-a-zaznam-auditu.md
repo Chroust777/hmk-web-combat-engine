@@ -592,3 +592,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Z editačního deníku jsou odstraněna textová pole pro zdůvodnění změn mincí a Fatigue. Příslušné účetní a zdravotní doklady používají pevný popis ruční úpravy. Rozsahy hodnot a kontrola účetní či zdravotní historie se zachovávají.
 - Pravidlová kontrola podle HMK 1.2 str. 56. Papírový deník uvádí Bulk a Evasion. Aktuální řádky Chronicle Spread tyto dvě hodnoty nevykreslují. Bulk se počítá z doložených vrstev a ukazuje v Arsenal & Gear podle tělesných zón. Evasion = Effective Dodge Index × 5. Efektivní index se využívá při pravidlové akci Evade, kde snižuje EML střelce (str. 166).
 - V izolovaném Chromium ověřeno oddělení rysů čárkou, zalomení na šířce 390 px, uložení změny mincí a únavy bez pole důvodu a zachování obou záznamů po obnovení stránky.
+
+## Chronicle Spread · Bulk, Evasion a portrét · v94.401
+
+- V Encumbrance je Bulk z ověřeného součtu tělesných zón nasazené zbroje. V Combat Skills je Evasion (Effective Dodge Index × 5), odvozená ze stejného Dodge EML jako prostorový postup Evade po ENC, Fatigue a zranění. Nedoložené hodnoty mají pomlčku. Z Conditions je odstraněna úvodní věta.
+- V editaci Chronicle Spread tlačítko Bez portrétu otevře výběr obrázku. Po výběru se zobrazuje náhled a k dispozici jsou Změnit portrét a Odstranit. Obrázek se přiměřeně zmenší a zobrazí celý v rámečku. Ve chvíli, kdy je portrét zvolen, šablona zástupného obrázku se nevykresluje. Změny portrétu se uloží s běžnou editací. Odstranění obnoví původní zástupný obrázek.
+- V izolovaném Chromium ověřeny hodnoty Bulk a Evasion včetně přepočtu po změně Fatigue, výběr širokého obrázku, jeho zmenšení a zobrazení na šířce 390 px, zrušení nepotvrzené editace, uložení i odstranění s následným načtením stránky.
