@@ -579,3 +579,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Souhrnné údaje Stáje používají stejné samostatné buňky s mezerami, orámováním a pozadím jako náklad ve vozidle.
 - Nadpis Zranění · společná zdravotní evidence GM je černý. Ruční Shock má jeden výběr cílového stavu a polohy a jedno potvrzovací tlačítko. Pole důvodu, checkboxy a doprovodné potvrzovací texty byly odstraněny. Varianta NONE · postava stojí se nabízí, pokud je vstání doložitelné. Stávající pravidla a zápis změny do zdravotní historie se zachovávají.
 - V izolovaném Chromium ověřeny stejné mezery, okraje a pozadí buněk, mobilní rozložení, černý nadpis, přechod do INC a přes NONE vleže do NONE vestoje i zachování zdravotních záznamů po obnovení stránky.
+
+## Prázdný plán posádky a čitelnost zdravotních výsledků · v94.399
+
+- Odebrání poslední postavy zruší plán konkrétního vozidla a skryje tlačítko Zrušit plán posádky. Starší prázdné plány se rovněž považují za chybějící plán. Nový Pochod s tímto vozidlem používá běžné obsazení podle cestovní skupiny.
+- Výsledek ve zdravotní historii zobrazuje až tři krátké údaje, například hod d100 (25), označení rány a ztrátu krve. Další zápis je dostupný pod Podrobnostmi. Označení ran, aspekty, stupně úspěchu a pravidlové zkratky používají stávající nápovědu deníku při najetí nebo zaměření klávesnicí.
+- V izolovaném Chromium ověřeno odebrání poslední postavy, skrytí tlačítka a prázdný přenos plánu, krátký výsledek, rozbalení delšího zápisu, nápověda pro G4 Blunt a B/P, zobrazení na šířce 390 px a smazání i obnovení výsledku v historii.
