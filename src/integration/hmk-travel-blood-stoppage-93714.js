@@ -4,6 +4,7 @@
  * A committed five-minute preparation is necessary for a Stoppage roll.
  */
 import {SL,successLevel} from '../rules/tests.js';
+import {TREATMENTS} from '../rules/healing.js?v=94.299';
 import {bloodStoppageResult,bloodLossAdvanceTransition,multipleBleederStaunchModifier} from '../rules/bleeding.js?v=94.264';
 import {SHOCK_STATE,resolveShockReroll,resolveStunnedRecovery} from '../rules/shock.js';
 import {combatFatigueTotals,validateCombatState,initialCombatState} from './persistent-combat-state.js';
@@ -180,6 +181,19 @@ export function beginTravelBloodStoppage({clock,state,patient,healer,party=[],wo
   startMinute:clock.minute,dueMinute:term.dueMinute,method,campaignId:campaignId(clock)});
  return {state:s,dueMinute:term.dueMinute};
 }
+export function travelStaunchBonus(state,woundId,healerId,term){
+ if(!healerId)return 0;
+ // An F grants the bonus to this healer's next Staunch on this bleeder.
+ // Another healer, a Blood Loss-only period and Cauterisation do not spend it.
+ const previous=state.events.findLast(e=>{
+  const d=e.details;
+  return e.type==='travel-blood-stoppage'&&d?.woundId===woundId&&d.healerId===healerId&&
+   d.periodEndMinute>term.anchorMinute&&d.periodEndMinute<term.dueMinute&&
+   (d.method==='sta'||d.physicianSL==='F');
+ });
+ return previous?.details.physicianSL==='F'&&!previous.details.stopped?
+  bloodStoppageResult(SL.F).nextStaunchBonus:0;
+}
 export function travelBloodStoppageEML({clock,state,patient,healer,party,wound:w,plan}){
  check(plan&&healer?.id===plan.healerId,'Léčitel se od zahájení změnil');
  const h=availableHealer({patient,wound:w,healer,party});
@@ -198,9 +212,10 @@ export function travelBloodStoppageEML({clock,state,patient,healer,party,wound:w
  check(simultaneous>=1&&simultaneous<=100&&claims.has(patient.id+'::'+w.id),
   'Souběžné ošetření musí mít skutečné potvrzené začátky pro celou kampaň');
  const fatigue=combatFatigueTotals(healer.hmk?.healthState??initialCombatState()).total;
- const bonus=plan.method==='cau'?30:plan.tourniquet?20:0;
- const repeat=plan.method==='sta'?(w.staunchBonus??0):0;
- check(integer(repeat,0,10),'Neplatný Staunch bonus');
+ const bonus=plan.method==='cau'?TREATMENTS.cau.bloodStoppageBonus:
+  plan.tourniquet?TREATMENTS.sta.tourniquetBonus:0;
+ const term=travelBleedingTerm({clock,actorId:patient.id,wound:w,state});
+ const repeat=plan.method==='sta'?travelStaunchBonus(state,w.id,h.id,term):0;
  return h.ml+(h.veterinaryModifier??0)-fatigue+bonus+repeat+multipleBleederStaunchModifier(simultaneous);
 }
 /** Resolve one scheduled period. An explicitly acknowledged overdue period

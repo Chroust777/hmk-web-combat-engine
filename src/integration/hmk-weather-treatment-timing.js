@@ -21,7 +21,7 @@ export function weatherTreatmentTiming({wound,startMinute,onsetMinute,untreated=
  if(!Number.isSafeInteger(durationMinutes)||durationMinutes<1||startMinute+durationMinutes>1e9)
   throw Error('Treatment: nelze určit bezpečný čas zákroku.');
  const endMinute=startMinute+durationMinutes;
- return {method:contract.treatment,durationMinutes,startMinute,endMinute,
+ return {method:contract.treatment,modifier:contract.modifier,durationMinutes,startMinute,endMinute,
   daySinceInjury:Math.floor((endMinute-onsetMinute)/1440),untreated:false,
   crossesCalendarDay:Math.floor(startMinute/1440)!==Math.floor(endMinute/1440)};
 }
