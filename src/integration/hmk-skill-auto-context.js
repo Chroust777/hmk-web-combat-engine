@@ -59,7 +59,7 @@ const bothArms=new Set(['Archery','Slings','Climbing','Swimming']);
 export function recordedActor(actor){
  if(!actor||!actor.hmk)throw Error('Postava nemá ověřený HMK profil');
  if(actor.hmk.healthState){validateCombatState(actor.hmk.healthState);return {actor,state:actor.hmk.healthState,source:'saved-combat-state'};}
- if((actor.hmk.injuries?.length??0)>0)throw Error('Starší evidovaná zranění nejsou převedena do Combat State; dokončete je v Character Sheet / Combat.');
+ if((actor.hmk.injuries?.length??0)>0)throw Error('Starší poznámky o zranění ještě nemají potvrzenou zdravotní evidenci. V části Zdraví & Expozice zkontrolujte skutečné rány a zapište chybějící údaje.');
  const state=initialCombatState();return {actor:{...actor,hmk:{...actor.hmk,healthState:state}},state,source:'ledger-clean-baseline'};
 }
 export function inferredArms(actor,inventory,name,state){
@@ -71,10 +71,10 @@ export function inferredArms(actor,inventory,name,state){
  if(!sides.has(dominant))throw Error('Zraněná paže: chybí ověřená dominantní ruka postavy; doplňte Character Sheet.');
  if(name==='Melee'||name==='Throwing'){
   const own=inventory.filter(x=>x.characterId===actor.id&&x.snapshot?.category==='weapon'&&equipmentUsable(x)&&['main_hand','off_hand'].includes(x.slot));
-  if(own.length!==1)throw Error('Zraněná paže: u Melee/Throwing není jednoznačně určena použitá zbraň v ruce; změňte vybavení nebo použijte Combat s konkrétní akcí.');
+  if(own.length!==1)throw Error('Zraněná paže: u Melee/Throwing není jednoznačně určena použitá zbraň v ruce; V inventáři jednoznačně určete zbraň a ruku použitou pro tuto činnost.');
   return {usedArms:[own[0].slot==='main_hand'?dominant:dominant==='left'?'right':'left'],source:'equipped-'+own[0].slot,weaponId:own[0].id};
  }
- throw Error('Zranění paže a činnost '+name+' neumožňují doložit použitou ruku ze samotného názvu skillu. Použijte konkrétní akci v Combat; postih nelze odhadnout.');
+ throw Error('Zranění paže a činnost '+name+' neumožňují doložit použitou ruku ze samotného názvu skillu. Skutečné použití poraněné ruky a odpovídající postih musí GM určit podle prováděné činnosti.');
 }
 export function automaticSkillContext({actor,inventory=[],name,combatRound=null,combatTimelineId=null,gearPolicy='advisory',manualENC=null,manualBulk=null,manualPerception=null,sensoryBasis=null,blindnessDecision=null,visionBasis=null}={}){
  if(!Array.isArray(inventory))throw Error('Chybí potvrzený inventář');
@@ -192,14 +192,14 @@ export function automaticSkillContext({actor,inventory=[],name,combatRound=null,
  }else {
   if(!impaired)throw Error('Zranění: činnost '+name+' nemá v HMK p.170 doloženou kategorii Impaired Tests. Nepoužijeme vymyšlený postih.');
   const round=Number.isSafeInteger(combatRound)&&combatRound>=1?combatRound:state.lastRound;
-  if(!Number.isSafeInteger(round)||round<1)throw Error('Zranění: chybí potvrzené bojové kolo / stáří ran v Combat.');
+  if(!Number.isSafeInteger(round)||round<1)throw Error('Zranění: chybí doložené stáří rány. Zkontrolujte počátek rány ve Zdraví & Expozici a v Kalendáři.');
   const timeline=typeof combatTimelineId==='string'&&combatTimelineId?combatTimelineId:state.encounterTimelineId??null;
   // Treated Minor wounds use Healing Rate (p.182). Only acute Minor
   // wounds need the ten-minute timing evidence (p.170).
   if(state.wounds.some(w=>!w.healed&&w.severity==='M'&&
    !(w.healing?.treated&&Number.isInteger(w.healing.healingRate)&&w.healing.healingRate>0)&&
    (!timeline||w.timelineId!==timeline||!Number.isSafeInteger(w.recordedRound)||round<w.recordedRound)))
-   throw Error('Minor Injury: není doloženo, zda již uplynulo 10 minut od poranění; aktualizujte časovou osu v Combat/Kalendáři.');
+   throw Error('Minor Injury: není doloženo, zda již uplynulo 10 minut od poranění; ověřte skutečný počátek rány v Kalendáři.');
   const projected=projectLiveInjuries({state,round,test:impaired,usedArms:arm.usedArms,timelineId:timeline});
   if(!projected.ready)throw Error('Zranění: '+projected.reason);
   trauma=resolveSkillTrauma({actor:base.actor,inventory,name,shockMode:'auto',injuryMode:'auto',bulkMode:bk.mode,manualBulk:bk.value,perceptionMode:pe.mode,manualPerception:pe.value,currentRound:round,usedArm:arm.usedArms.length===2?'both':arm.usedArms[0]??'none'});

@@ -5,7 +5,7 @@
 import {SL,successLevel} from '../rules/tests.js';
 import {concurrentTreatmentBlockers} from './hmk-concurrent-procedures.js';
 import {bleedingEligibleForInjury,compoundCompatible,compoundInjury,severityFromInjuryLevel as injurySeverity} from '../rules/injury.js';
-import {TREATMENT_ROLL_TABLE,treatmentContract,canPerformTreatment,resolveTreatmentTable,treatmentRollEMLFromInjury,
+import {TREATMENTS,TREATMENT_ROLL_TABLE,treatmentContract,canPerformTreatment,resolveTreatmentTable,treatmentRollEMLFromInjury,
  healingBase,resolveInjuryHealingRoll,healingFailureIsCritical,healingStageZoneEffect,
  severityFromInjuryLevel,permanentHealingImpairment,infectionInitialHR,infectionCourseEML,
  resolveInfectionCourse,infectionWeaknessFatigue,resolveBloodLossHealing,isThermalAreaWound,isSevereThermalAreaWound,grimWoundDueDay,woundCourseMinute} from '../rules/healing.js?v=94.299';
@@ -75,7 +75,7 @@ function setInfectionWeakness(s,w,next){const prior=w.healing?.infectionWeakness
  s.fatigue.otherWeakness+=next-prior;w.healing.infectionWeakness=next;
 }
 export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInjury,physicianML=null,physicianIndex=null,
- physicianRoll=null,healerId=null,dexSecondaryModifier=0,veterinaryModifier=null,available=[],untreated=false,area=false,broadhead=false,procedureTime=null,gmConfirmed=false}={}){
+ physicianRoll=null,healerId=null,dexSecondaryModifier=0,veterinaryModifier=null,available=[],untreated=false,area=false,broadhead=false,frozenCompress=false,procedureTime=null,gmConfirmed=false}={}){
  const s=begin(state,{round,eventId,daySinceInjury});const w=wound(s,woundId);verifyWoundDay(s,woundId,daySinceInjury);
  area=area||w.location==='area';
  const severeArea=isSevereThermalAreaWound(w);
@@ -87,6 +87,10 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
  requireRule(!w.healing?.treated||!untreated,'Již ošetřená rána nemůže být zpětně označena jako neošetřená');
  const aspect=w.projectileArrowOrBolt===true||w.impaled?'projectile':aspectKey(w);
  const c=treatmentContract({aspect,injuryLevel:w.level,broadhead});
+ requireRule(typeof frozenCompress==='boolean'&&(!frozenCompress||!untreated&&c.treatment==='cmp'),
+  'Zmrazený obklad je přípustný pouze u ošetření metodou Compress.');
+ const frozenCompressBonus=frozenCompress?TREATMENTS.cmp.frozenBonus:0;
+ const compressEvidence=frozenCompress?{frozenCompressBonus}:{};
  if(!untreated){
   requireRule(Array.isArray(available),'Musí být uvedeno skutečně dostupné vybavení');
   const equipment=canPerformTreatment({treatment:c.treatment,injuryLevel:w.level,aspect,available});
@@ -103,7 +107,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   requireRule(veterinaryModifier===null||(['animal','horse'].includes(w.bodyKind)&&int(veterinaryModifier,-10,100)),
    'Veterinární modifikátor vyžaduje zvířecí ránu a doložený Animalcraft léčitele');
   const eml=treatmentRollEMLFromInjury({physicianML,aspect,injuryLevel:w.level,daysSinceInjury:daySinceInjury,
-   dexSecondaryModifier,broadhead,area})+(veterinaryModifier??0);
+   dexSecondaryModifier,broadhead,area,otherModifiers:frozenCompressBonus})+(veterinaryModifier??0);
   const veterinaryEvidence=veterinaryModifier===null?{}:{veterinaryModifier};
   const sl=successLevel(physicianRoll,eml);
   const result=resolveTreatmentTable({aspect,injuryLevel:w.level,sl,physicianIndex,broadhead,area});
@@ -127,7 +131,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   const projectileExtracted=c.treatment==='ext'&&w.impaled===true;
   const procedureMinutes=c.treatment==='cln'?5*w.level:
    ({sur:30,ext:30,amp:1,set:15,cmp:15,wrm:120})[c.treatment]??null;
-  const attempt={physicianIndex,physicianML,physicianRoll,rawEML:eml,sl,...(healerId?{healerId}:{}),...veterinaryEvidence,
+  const attempt={physicianIndex,physicianML,physicianRoll,rawEML:eml,sl,...(healerId?{healerId}:{}),...veterinaryEvidence,...compressEvidence,
    slName:Object.keys(SL).find(k=>SL[k]===sl),result:result.result,
    day:daySinceInjury,treatmentMethod:c.treatment,procedureMinutes,procedureTime:procedureTime?{...procedureTime}:null,
    surgeryBleeder,projectileExtracted};
@@ -148,7 +152,7 @@ export function applyConfirmedTreatment({state,round,eventId,woundId,daySinceInj
   // Extraction is complete regardless of Physician SL (HMK p178).
   if(c.treatment==='ext')w.impaled=false;
   track(s,{eventId,round,type:'injury-treatment',details:{woundId,daySinceInjury,
-   physicianIndex,roll:physicianRoll,sl:attempt.slName,treatmentMethod:c.treatment,...veterinaryEvidence,
+   physicianIndex,roll:physicianRoll,sl:attempt.slName,treatmentMethod:c.treatment,...veterinaryEvidence,...compressEvidence,
    procedureMinutes,procedureTime:procedureTime?{...procedureTime}:null,projectileExtracted,surgeryBleeder,
    bleedingAfterTreatment:!!w.bleeding,source:'HMK pp178,180'}});
   return {state:s,healed:w.healed===true,treatment:w.healing};
