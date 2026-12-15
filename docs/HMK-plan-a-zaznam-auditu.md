@@ -628,3 +628,9 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 
 - Mobilní prohlížeč po otevření náhledu zobrazí celou fotku v rozměrech dostupného okna. Dva prsty plynule mění přiblížení kolem středu gesta. Jedním prstem lze posunout přiblíženou fotku. Opětovné otevření obnoví zobrazení celé fotky.
 - Ověřeno v desktopovém a mobilním režimu Chromium se simulovaným soukromým GitHub API. V mobilním režimu prošly dotykové vstupy dvou prstů oběma směry, posun jedním prstem, opětovné otevření a přizpůsobení náhledu na šířku. Na desktopu zůstalo ověřené zobrazení v nativních rozměrech.
+
+## Kalendář · doložený počátek převzaté rány · v94.407
+
+- Při vytvoření nové větve postavy kalendář odvodí potvrzené stáří každé otevřené rány z doloženého počátku a času odpovídající zdrojové kampaně. Toto stáří použije k zápisu počátku na nové časové ose a ponechá vazbu na původní doklad. Existující zdravotní větve a jejich počátky se nepřepisují. Bez jednoznačné evidence nevznikne automatický počátek.
+- Přehled kalendáře ukazuje počet a seznam nedoložených termínů. Blokace při zakládání pochodu nabízí přímý přechod k doložení správné rány, případně k seznamu nedoložených termínů.
+- V Chromium ověřeno založení nové kampaně s převzetím rány staré 1 480 minut, přepočet a odblokování pochodu, ruční doložení z přímého odkazu při chybějícím počátku i stávající funkce odstranění kalendáře se stažením zálohy. Regresní test zahrnuje první přidání účastníka do existujícího kalendáře, přepnutí zpět, nejednoznačnou evidenci a zachování archivu. Nasazená aplikace a její data nebyly při testu patche použity.

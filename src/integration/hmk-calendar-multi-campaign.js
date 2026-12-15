@@ -5,7 +5,7 @@
  * an explicit branch of the CURRENT state, never time-travel or auto-healing.
  * A calendar timestamp identifies the event within that campaign ONLY.
  */
-import {validateCampaignCalendar,assertCampaignCalendarAppendOnly} from './hmk-campaign-calendar.js';
+import {validateCampaignCalendar,assertCampaignCalendarAppendOnly,anchorCampaignOrigin,getCampaignAnchor} from './hmk-campaign-calendar.js';
 import {initialCombatState} from './persistent-combat-state.js';
 import {assertParallelColdShocksAppendOnly} from './hmk-parallel-cold-shock.js';
 import {coinBalance,ensureCampaignCashAccount} from './hmk-library-economy.js?v=94.219';
@@ -56,14 +56,40 @@ function captureActive(next){
  for(const c of next.characters)if(ids.has(c.id))bucket[c.id]=captureCampaignActor(c,next.inventory);
 }
 /** On first inclusion, snapshot the current character as an explicit FORK.
- * No old timestamp is rebased and no original actor or journal row is deleted.
+ * Only a documented relative wound age can be applied to the new timeline.
  */
 function hasProvenTimedMagic(actor){
  const e=actor?.hmk?.liveEffects;if(!e)return false;
  return [e.festival,e.blessing,...(e.rites??[]),...(e.talismans??[]),...(e.talismanLockouts??[])]
   .some(x=>x&&Number.isSafeInteger(x.from)&&Number.isSafeInteger(x.until));
 }
-function activate(next,clock){
+function inheritWoundAges(next,clock,actor,previousClock){
+ const health=actor.hmk?.healthState;
+ if(!health?.wounds?.length||health.shock==='KIA')return clock;
+ // An enrolled actor's visible state belongs to the outgoing clock. For an
+ // inactive actor, only reuse a saved branch with the exact visible health.
+ const outgoingMember=previousClock&&(previousClock.characterIds??next.characters.map(c=>c.id)).includes(actor.id);
+ const candidates=outgoingMember?[previousClock]:(next.campaignClocks??[]).filter(source=>{
+  if(source.characterIds&&!source.characterIds.includes(actor.id))return false;
+  const snapshot=next.campaignActorBranches?.[campaignKey(source)]?.[actor.id];
+  return snapshot?.hmk?.healthState&&sameJSON(snapshot.hmk.healthState,health);
+ });
+ for(const wound of health.wounds){
+  if(wound.healed||getCampaignAnchor(clock,'wound',actor.id,wound.id))continue;
+  const evidence=candidates.flatMap(source=>{
+   const anchor=getCampaignAnchor(source,'wound',actor.id,wound.id);
+   return anchor&&anchor.minute<=source.minute?[{source,anchor,age:source.minute-anchor.minute}]:[];
+  });
+  if(!evidence.length||new Set(evidence.map(x=>x.age)).size!==1)continue;
+  const {source,anchor,age}=evidence[0];
+  clock=anchorCampaignOrigin(clock,{kind:'wound',characterId:actor.id,woundId:wound.id,elapsedMinutes:age,
+   eventId:globalThis.crypto.randomUUID(),source:anchor.source,combatEventId:anchor.combatEventId,gmConfirmed:true});
+  Object.assign(clock.anchors.at(-1),{forkedFromCampaignId:campaignKey(source),forkedFromAnchorEventId:anchor.eventId??null});
+  clock.events.at(-1).reason='Převzatý doložený počátek rány · '+actor.name.slice(0,120)+' · doložený věk '+age+' minut';
+ }
+ return clock;
+}
+function activate(next,clock,previousClock){
  const key=campaignKey(clock),branches=next.campaignActorBranches??={};
  const bucket=branches[key]??={};
  const ids=new Set(clock.characterIds??next.characters.map(c=>c.id));
@@ -77,6 +103,7 @@ function activate(next,clock){
     fail(`Postava ${c.name} má doložené časované magické účinky. Jejich absolutní lhůty nelze automaticky přenést na odlišnou časovou osu bez rozporu s původním pravidlovým důkazem. Časová větev nebyla vytvořena.`);
   }
   if(!bucket[c.id]){
+   clock=inheritWoundAges(next,clock,c,previousClock);
    const fork=captureCampaignActor(c,next.inventory);
    fork.inventory=fork.inventory.filter(item=>item.slot!=='moored');
    // The new branch inherits the possessions, but the original animal and
@@ -92,6 +119,7 @@ function activate(next,clock){
   c.hmk??={};for(const field of TIME_KEYS){if(Object.hasOwn(snap.hmk,field))c.hmk[field]=clone(snap.hmk[field]);else delete c.hmk[field];}
   next.inventory=next.inventory.filter(i=>i.characterId!==c.id).concat(clone(snap.inventory));
  }
+ next.campaignClock=clock;
 }
 export function switchCampaign(database,key){
  validateCampaignPortfolio(database);
@@ -100,9 +128,9 @@ export function switchCampaign(database,key){
  const i=(next.campaignClocks||[]).findIndex(c=>campaignKey(c)===key);
  if(i<0)fail('Kalendář nebyl nalezen');
  captureActive(next);
- const chosen=next.campaignClocks.splice(i,1)[0];
- if(next.campaignClock)next.campaignClocks.push(next.campaignClock);
- next.campaignClock=chosen;activate(next,chosen);
+ const chosen=next.campaignClocks.splice(i,1)[0],previous=next.campaignClock;
+ if(previous)next.campaignClocks.push(previous);
+ activate(next,chosen,previous);
  validateCampaignPortfolio(next);return next;
 }
 export function beginAdditionalCalendar(database,clock){
@@ -117,12 +145,12 @@ export function beginAdditionalCalendar(database,clock){
  }
  captureActive(next);next.campaignClocks??=[];
  if(next.campaignClock)next.campaignClocks.push(next.campaignClock);
- next.campaignClock=clock;activate(next,clock);
+ activate(next,clock,source);
  validateCampaignPortfolio(next);return next;
 }
 /** Refresh stored branches during participant changes (including additions). */
 export function syncCampaignMembership(database,clock){
- const next=clone(database);captureActive(next);next.campaignClock=clone(clock);activate(next,clock);
+ const next=clone(database);captureActive(next);activate(next,clone(clock),next.campaignClock);
  validateCampaignPortfolio(next);return next;
 }
 /** Character deletion and calendar deletion must not leave orphan branches. */

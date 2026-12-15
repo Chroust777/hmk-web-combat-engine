@@ -366,7 +366,7 @@ import {malnutritionPrognosis,malnutritionStateLabel} from './src/integration/hm
 import {nutritionAnimals,createAnimalAccess,animalLoadedItemAt,validateNutritionAnimalAccess,assertNutritionAnimalAppendOnly} from './src/integration/hmk-nutrition-animal-access.js';
 import {needsAssistedIntake,validateAssistedIntakeJournal,assertAssistedIntakeAppendOnly} from './src/integration/hmk-nutrition-assisted-intake.js';
 import {createOrienteeringContext} from './src/integration/hmk-trekking-orienteering.js';
-import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.219';
+import {allCampaignClocks,campaignKey,availableCampaignCharacters,switchCampaign,beginAdditionalCalendar,syncCampaignMembership,dropCampaignBranch,dropCampaignActorBranch,captureCampaignActor,validateCampaignPortfolio,assertCampaignPortfolioAppendOnly,assertCampaignActorTimeIsolation,assertCampaignColdShockHistory} from './src/integration/hmk-calendar-multi-campaign.js?v=94.407';
 import {removeCharacterWithEvidence,assertOnlyCharacterWasDeleted} from './src/integration/hmk-character-removal.js';
 import {DAY_MINUTES,displayCampaignMinute,validateCampaignCalendar,createCampaignCalendar,anchorCampaignOrigin,getCampaignAnchor,getCampaignEpisodeAnchor,elapsedCalendarDays,campaignCalendarAgenda,advanceCampaignCalendar,recordCampaignResolution,deferGMCalendarHealthObligation,GM_DEFERABLE_HEALTH_KINDS,isGMDeferredCalendarEvent,assertCampaignCalendarAppendOnly} from './src/integration/hmk-campaign-calendar.js?v=94.359';
 import {operationalProjectJournal,projectKind,projectEnded,validateProjectCancellations,assertProjectCancellationsAppendOnly} from './src/integration/hmk-project-cancellation-94017.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.406';
+const APP_VERSION='94.407';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5545,7 +5545,13 @@ function campaignCalendarView(){
    <button type="button" class="secondary hc-small" data-alchemy-healing-calendar="${esc(source.actor.id)}" data-healing-use-id="${esc(source.useId)}">
     ${source.nextMinute===clock.minute?'Otevřít splatné denní zotavení':'Zobrazit stav'} ↗</button></p>`).join('')}</section>`:'';
  const extendedAlchemyAgenda=extendedAlchemyHealthHTML(calendarMemberIds(clock,data.characters),clock);
- const overviewHTML=`${extendedAlchemyAgenda}${healingAgenda}${deferredHealthHTML}${moraleCalendarHTML}${independentCriticalHTML}${concurrentMedicalProceduresHTML()}${board}${forecastHTML}${unknownFallNotice}${preparedTrekHTML}<section class="panel hc-calendar"><h3>Posun času GM</h3><p class="hc-hint">Čas mění výhradně GM. Spotřeba potravy a vody se uzavře teprve s ověřeným uplynutím 24 hodin.</p><form id="campaign-advance-form"><div class="field-grid">${field('days','Uplynulé celé dny',0,'number')}${field('hours','Další hodiny',0,'number')}${field('minutes','Další minuty',0,'number')}${field('reason','Důvod posunu času (GM)','odpočinek')}</div><button type="submit">Posunout čas (bez hodů)</button></form></section>`;
+ const unknownTermsNotice=agenda.unknown.length?`<section class="panel hc-calendar-unresolved">
+  <h3>Nedoložené termíny · ${agenda.unknown.length}</h3>
+  ${agenda.unknown.filter(x=>x.kind!=='skill-fall').map(x=>`<p><strong>${esc(x.name)}</strong> · ${esc(x.description)} · ${esc(x.reason)}
+  ${unresolved.some(w=>w.characterId===x.characterId&&w.woundId===x.woundId)?
+   `<button type="button" class="secondary hc-small" data-cal-find-unknown data-cal-wound-choice="${esc(x.characterId+'::'+x.woundId)}">Doložit počátek rány ↗</button>`:''}</p>`).join('')}
+  <button type="button" class="secondary hc-small" data-cal-find-unknown>Otevřít nedoložené termíny ↗</button></section>`:'';
+ const overviewHTML=`${unknownTermsNotice}${extendedAlchemyAgenda}${healingAgenda}${deferredHealthHTML}${moraleCalendarHTML}${independentCriticalHTML}${concurrentMedicalProceduresHTML()}${board}${forecastHTML}${unknownFallNotice}${preparedTrekHTML}<section class="panel hc-calendar"><h3>Posun času GM</h3><p class="hc-hint">Čas mění výhradně GM. Spotřeba potravy a vody se uzavře teprve s ověřeným uplynutím 24 hodin.</p><form id="campaign-advance-form"><div class="field-grid">${field('days','Uplynulé celé dny',0,'number')}${field('hours','Další hodiny',0,'number')}${field('minutes','Další minuty',0,'number')}${field('reason','Důvod posunu času (GM)','odpočinek')}</div><button type="submit">Posunout čas (bez hodů)</button></form></section>`;
  const calendarPage=activeCalendarSection==='overview'?`${trekDailyWeatherFormHTML(clock)}${overviewHTML}`:
   activeCalendarSection==='travel'?`${timeEpisodePageHTML(clock,provisionParticipants)}${wildernessHTML}${activeHMKActivities(data.journal,clock).length?interruptionsHTML:''}`:
   activeCalendarSection==='provisions'?`${provisionScopeTabsHTML()}${provisionScope==='party'?`${partyProvisionWizardHTML(provisionParticipants,clock,{supplyHTML,nutritionHTML,activityNeedsHTML})}`:`${provisionGuideHTML(provisionParticipants)}${personalProvisionRulebookHTML(provisionParticipants.find(c=>c.id===provisionGuideActorId)||provisionParticipants[0],dailyPolicyMap,upcomingConditions,dayPlans,clock)}`}`:
@@ -5555,7 +5561,7 @@ function campaignCalendarView(){
  <section class="panel"><h3>Následující termíny · ${agenda.future.length}</h3>${agenda.future.length?agenda.future.slice(0,100).map(renderItem).join(''):'<p class="muted">Žádná další doložená splatnost.</p>'}</section>
  <section class="panel"><h3>Historické rány – potvrzení počátku · ${unresolved.length}</h3><p>Starší rány nepřevádíme automaticky z čísla bojového kola. Zadejte jejich skutečný věk v celých dnech a zbývajících hodinách/minutách.</p>${anchorOptions?`<form id="campaign-anchor-wound-form"><label>Rána<select name="wound" required>${anchorOptions}</select></label><div class="field-grid">${field('days','Počet uplynulých dní',0,'number')}${field('hours','Další hodiny',0,'number')}${field('minutes','Další minuty',0,'number')}</div><label><input type="checkbox" name="gmConfirmed" value="yes" required> GM potvrzuje doložený okamžik zranění</label><button type="submit">Ukotvit historickou ránu</button></form>`:'<p>Všechny existující otevřené rány mají doložený počátek.</p>'}</section>
  <section class="panel"><h3>Další historické procedury</h3>${timeOrigins.length?`<form id="campaign-anchor-procedure-form"><label>Procedura<select name="origin" required>${timeOrigins.map(x=>`<option value="${esc(x.kind+'::'+x.characterId+(x.episodeId?'::'+x.episodeId:''))}">${esc(x.label)} (${x.unit})</option>`).join('')}</select></label>${field('days','Skutečně uplynulé dny',0,'number')}${field('hours','Zbývající hodiny',0,'number')}${field('minutes','Zbývající minuty',0,'number')}<label><input type="checkbox" name="gmConfirmed" value="yes" required> GM potvrzuje počátek procedury</label><button type="submit">Ukotvit proceduru</button></form>`:'<p>Žádná další aktivní procedura nepotřebuje potvrzení počátku.</p>'}</section>
- <section class="panel"><h3>Nedoložené termíny · ${agenda.unknown.length}</h3>${agenda.unknown.map(x=>`<div class="notice hc-unknown-rule-link"><strong>${esc(x.name)}</strong> · ${esc(x.description)}<div>${esc(x.reason)}</div>${x.kind==='skill-fall'&&x.sourceId?`<button type="button" class="hc-small" data-cal-unknown-fall="${esc(x.characterId)}" data-cal-unknown-source="${esc(x.sourceId)}">Vyřešit Falling Routine · výška a hody ↗</button>`:''}<button type="button" class="hc-small danger" data-cal-gm-cancel-unknown="${esc(gmCalendarUnknownId(x))}" title="GM: zrušit nedoložený termín a navazující povinnosti">× Zrušit GM</button></div>`).join('')||'<p class="muted">Není evidován žádný neznámý počátek naplánované procedury.</p>'}</section>
+ <section class="panel" id="campaign-unknown-terms" tabindex="-1"><h3>Nedoložené termíny · ${agenda.unknown.length}</h3>${agenda.unknown.map(x=>`<div class="notice hc-unknown-rule-link"><strong>${esc(x.name)}</strong> · ${esc(x.description)}<div>${esc(x.reason)}</div>${x.kind==='skill-fall'&&x.sourceId?`<button type="button" class="hc-small" data-cal-unknown-fall="${esc(x.characterId)}" data-cal-unknown-source="${esc(x.sourceId)}">Vyřešit Falling Routine · výška a hody ↗</button>`:''}<button type="button" class="hc-small danger" data-cal-gm-cancel-unknown="${esc(gmCalendarUnknownId(x))}" title="GM: zrušit nedoložený termín a navazující povinnosti">× Zrušit GM</button></div>`).join('')||'<p class="muted">Není evidován žádný neznámý počátek naplánované procedury.</p>'}</section>
  <section class="panel"><details><summary>Časový audit a historie · ${clock.events.length} potvrzení</summary>${clock.events.slice(-150).map(e=>`<p><strong>${esc(displayCampaignMinute(e.minute))}</strong> · ${esc(e.type)} · ${esc(e.reason)}</p>`).join('')}</details></section></details>`;
  const date=campaignTRDate(clock,clock.minute);
  const timeLabel=String(Math.floor(clock.minute%1440/60)).padStart(2,'0')+':'+String(clock.minute%60).padStart(2,'0');
@@ -28917,6 +28923,19 @@ document.addEventListener('click',e=>{
 },true);
 // v93.857: the grouped due-event list must offer the same audited GM X as the calendar grid.
 document.addEventListener('click',e=>{
+ const button=e.target.closest?.('[data-cal-find-unknown]');if(!button||view!=='calendar')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const choice=button.dataset.calWoundChoice;
+ activeCalendarSection='administration';render();
+ const form=document.querySelector('#campaign-anchor-wound-form');
+ const selector=form?.elements.namedItem('wound');
+ if(choice&&selector&&Array.from(selector.options).some(option=>option.value===choice)){
+  selector.value=choice;
+  form.scrollIntoView({block:'center'});
+  form.elements.namedItem('days')?.focus({preventScroll:true});
+ }else document.querySelector('#campaign-unknown-terms')?.focus();
+},true);
+document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-cal-gm-cancel-due],[data-cal-gm-cancel-unknown]');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(view!=='calendar'||!data.campaignClock)return;
@@ -39303,7 +39322,12 @@ function updateSharedTimeWindowControls(form){
     maximum===0?'Nyní nelze zahájit nový interval. Nejdříve vyřešte: '+(reason||'povinná událost')+'.':
     'Maximální délka nového intervalu: '+maximum+' minut (do '+displayCampaignMinute(data.campaignClock.minute+maximum)+').'+
     (reason&&cap.maxAllowed<=dayLimit?' Poté: '+reason+'.':dayLimit<=cap?.maxAllowed?' Hranice kalendářního dne; pro další den se potvrzuje nové počasí.':'');
-   if(startBlocked&&!cap?.unknown?.length&&source?.origin==='rule'&&character(source.characterId)){
+   if(cap?.unknown?.length){
+    const unknown=cap.unknown[0];
+    const wound=unknown.woundId&&!getCampaignAnchor(data.campaignClock,'wound',unknown.characterId,unknown.woundId);
+    capLine.insertAdjacentHTML('beforeend',` <button type="button" class="secondary hmk-medical-required-target" data-cal-find-unknown
+     ${wound?`data-cal-wound-choice="${esc(unknown.characterId+'::'+unknown.woundId)}"`:''}>${wound?'Doložit počátek rány':'Otevřít nedoložené termíny'} ↗</button>`);
+   }else if(startBlocked&&source?.origin==='rule'&&character(source.characterId)){
     const accident=episodeOriginalTravelAccidentForCritical93856(source);
     if(accident)capLine.append(' Použijte odkaz u navazující nehody výše.');
     else capLine.insertAdjacentHTML('beforeend',` <button type="button" class="secondary hmk-medical-required-target"
