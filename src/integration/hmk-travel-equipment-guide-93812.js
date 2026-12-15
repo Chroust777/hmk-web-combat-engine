@@ -11,7 +11,7 @@ const tack=name=>VEHICLES_TACK_P122.find(x=>x.name===name);
 const getAnimal=(data,cid,id)=>travellingLivestock(data,cid).find(a=>a.id===id)||null;
 const isCartHorse=a=>a?.spec?.breed==='palfrey'&&/cart horse/i.test(a.spec.name);
 const isOx=a=>a?.spec?.breed==='bovine';
-const canPull=a=>isCartHorse(a)||isOx(a);
+export const isDraughtAnimal=a=>isCartHorse(a)||isOx(a);
 // v93.837: only a mount qualified under HMK p.122 can be selected as the
 // current rider's animal. Other, independently selected pack/draft animals
 // may accompany the group without becoming riding candidates.
@@ -52,8 +52,8 @@ export function planTravelEquipment93812(data,cid,v){
  const selected=[...new Set(v.stableAnimalIds||[])].map(id=>byId.get(id)).filter(Boolean);
  const team=[...new Set(v.transportTeamIds||[])].map(id=>byId.get(id)).filter(Boolean);
  const required=mode==='cart'?1:mode==='wagon'?2:1;
- const pullers=selected.filter(canPull);
- const invalid=team.filter(a=>!canPull(a));
+ const pullers=selected.filter(isDraughtAnimal);
+ const invalid=team.filter(a=>!isDraughtAnimal(a));
  const riding=mode==='mount'?resolveTravelMount93837(all,v.stableAnimalIds||[],v.travelRideAnimalId||''):null;
  let operative=mode==='mount'?(riding.animal?[riding.animal]:[]):team.length?team:pullers;
  const extraMounts=selected.filter(a=>a.id!==riding?.animal?.id&&!team.some(x=>x.id===a.id)&&
@@ -83,11 +83,11 @@ export function planTravelEquipment93812(data,cid,v){
  }else{
   checks.push(pullers.length>=required?good('animals','Dostupná tažná zvířata',pullers.map(a=>a.name).join(', ')):
    bad('animals','Chybí vhodná tažná zvířata',`${mode==='cart'?'Kára: 1':'Vůz: 2'} × Palfrey, cart horse (180d/ks), nebo vůl (96d/ks). Jiné druhy HMK pro tuto kapacitu neuvádí.`));
-  const chosen=team.length===required&&team.every(canPull)&&team.every(a=>a.spec.breed===team[0].spec.breed);
+  const chosen=team.length===required&&team.every(isDraughtAnimal)&&team.every(a=>a.spec.breed===team[0].spec.breed);
   checks.push(chosen?good('team','Tažná skupina vybrána',team.map(a=>a.name).join(' + ')):
    bad('team','Vybrat správné spřežení',`Zaškrtněte přesně ${required} ${required===1?'zvíře':'zvířata stejného druhu'} v „Tažné zvíře“ a současně v „Zvířata vybraná ze Stáje“.${invalid.length?' Nevhodná volba: '+invalid.map(a=>a.name).join(', '):''}`));
   for(const a of operative){
-   if(!canPull(a)){checks.push(bad('type:'+a.id,a.name+' · nevhodný tah',`Káru nebo vůz může v tomto modelu táhnout vůl nebo Palfrey, cart horse. Typ: ${a.spec.name}.`));continue;}
+   if(!isDraughtAnimal(a)){checks.push(bad('type:'+a.id,a.name+' · nevhodný tah',`Káru nebo vůz může v tomto modelu táhnout vůl nebo Palfrey, cart horse. Typ: ${a.spec.name}.`));continue;}
    addGear(a,[isOx(a)?'Harness, ox':'Harness, horse'],'Povinný tažný postroj (HMK 122); nestačí Pack harness ani sedlo');
   }
   const vehicles=availableTransportVehicles93756(data,cid).filter(x=>x.conveyance===mode);
