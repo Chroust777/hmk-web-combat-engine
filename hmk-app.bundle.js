@@ -76576,7 +76576,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!Number.isSafeInteger(n) || n < lo || n > hi) throw Error("Hod mimo rozsah d" + hi);
     return n;
   };
-  var real = (x) => {
+  var real2 = (x) => {
     const s = String(x ?? "");
     if (!/^-?\d+(?:\.\d+)?$/.test(s)) throw Error("Chyb\xED ov\u011B\u0159en\xE1 sou\u0159adnice nebo vzd\xE1lenost");
     return Number(s);
@@ -77137,7 +77137,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             const points = String(v.route).split(";").map((text2) => {
               const pair = text2.split(",");
               if (pair.length !== 2) throw Error("Trasa Move vy\u017Eaduje x,y");
-              return { x: real(pair[0]), y: real(pair[1]) };
+              return { x: real2(pair[0]), y: real2(pair[1]) };
             });
             const due2 = awaitingPelahnBonus(seq), start = seq.spatialUnits.find((x) => x.id === due2.actorId);
             const flags = ["foe", "threatens", "aware", "helpless", "concentrating", "reachImpeded"];
@@ -77148,7 +77148,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
                 if (!["yes", "no"].includes(input)) throw Error("Chyb\xED GM \xFAdaj " + u.id + "/" + name6);
                 facts[name6] = input === "yes";
               }
-              return { ...u, reachFt: real(v["map_" + u.id + "_reach"]), ...facts };
+              return { ...u, reachFt: real2(v["map_" + u.id + "_reach"]), ...facts };
             });
             const battlefield = { units: units2, barriers: seq.spatialBarriers ?? [] };
             out = persistPelahnExtraMove({
@@ -77171,15 +77171,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             sequence: seq,
             campaignId: campaignKey3(document2.campaignClock),
             fromId: v.casterId,
-            toPoint: { x: real(v.centerX), y: real(v.centerY) }
+            toPoint: { x: real2(v.centerX), y: real2(v.centerY) }
           });
           const stage = prepareDoomFlameSource2({
             id: newId(),
             sequence: seq,
             document: document2,
             casterId: v.casterId,
-            center: { x: real(v.centerX), y: real(v.centerY) },
-            seedFire: { x: real(v.seedX), y: real(v.seedY) },
+            center: { x: real2(v.centerX), y: real2(v.centerY) },
+            seedFire: { x: real2(v.seedX), y: real2(v.seedY) },
             conditionsConfirmed: v.conditions === "yes",
             gmConfirmed: true
           });
@@ -77191,7 +77191,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const pts = String(v.route).split(";").map((x) => {
             const p = x.split(",");
             if (p.length !== 2) throw Error("Trasa mus\xED pou\u017E\xEDvat x,y");
-            return { x: real(p[0]), y: real(p[1]) };
+            return { x: real2(p[0]), y: real2(p[1]) };
           });
           const rider = document2.characters.find((c) => c.id === v.riderId), mount = document2.characters.find((c) => c.id === v.mountId);
           const riderUnit = seq.spatialUnits?.find((x) => x.id === v.riderId);
@@ -77204,7 +77204,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               if (!["yes", "no"].includes(answer)) throw Error("Chyb\xED ov\u011B\u0159en\xE9 " + name6 + " pro " + u.id);
               facts[name6] = answer === "yes";
             }
-            return { id: u.id, x: u.x, y: u.y, reachFt: real(v["map_" + u.id + "_reach"]), ...facts };
+            return { id: u.id, x: u.x, y: u.y, reachFt: real2(v["map_" + u.id + "_reach"]), ...facts };
           }), barriers: seq.spatialBarriers ?? [] };
           const states10 = Object.fromEntries(document2.characters.filter((c) => seq.order.includes(c.id)).map((c) => [c.id, c.hmk?.healthState]));
           const control = rider.hmk?.healthState?.events?.filter((e) => e.type === "hmk-mounted-control" && e.round === seq.round && e.details?.mountId === mount.id && e.details?.result?.controlled).at(-1);
@@ -77214,7 +77214,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const optionalDie = (key7, max) => String(v[key7] ?? "").trim() === "" ? null : positive2(v[key7], 1, max);
           const fallProof = fallEntered ? {
             gmConfirmed: true,
-            mountFallPosition: { x: real(v.mountFallX), y: real(v.mountFallY) },
+            mountFallPosition: { x: real2(v.mountFallX), y: real2(v.mountFallY) },
             mountImpactD10: positive2(v.mountImpactD10, 1, 10),
             mountZoneDie: positive2(v.mountZoneDie, 1, 10),
             mountLocationDie: positive2(v.mountLocationDie, 1, 10),
@@ -77223,10 +77223,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             riderImpactD10: positive2(v.riderImpactD10, 1, 10),
             riderZoneD10: positive2(v.riderZoneD10, 1, 10),
             riderLocationD10: positive2(v.riderLocationD10, 1, 10),
-            riderFallingTest: { technique: v.riderFallTechnique, EML: real(v.riderFallEML), d100: positive2(v.riderFallD100, 1, 100) },
+            riderFallingTest: { technique: v.riderFallTechnique, EML: real2(v.riderFallEML), d100: positive2(v.riderFallD100, 1, 100) },
             riderSurface: v.riderSurface,
-            riderFallHeightFt: real(v.riderFallHeightFt),
-            riderLandingPosition: { x: real(v.riderLandingX), y: real(v.riderLandingY) },
+            riderFallHeightFt: real2(v.riderFallHeightFt),
+            riderLandingPosition: { x: real2(v.riderLandingX), y: real2(v.riderLandingY) },
             riderLandingDirection: v.riderLandingDirection,
             riderShockD100: optionalDie("riderShockD100", 100),
             riderCompoundD10: optionalDie("riderCompoundD10", 10),
@@ -77244,7 +77244,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             mount,
             battlefield: bf,
             path: [{ x: riderUnit.x, y: riderUnit.y }, ...pts],
-            declaredDistanceFt: real(v.distance),
+            declaredDistanceFt: real2(v.distance),
             previousRate: v.previousRate,
             newRate: v.newRate,
             effectiveMountMove: mount.hmk.verifiedMountedMove,
@@ -77278,7 +77278,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const pts = String(v.route).split(";").map((x) => {
             const p = x.split(",");
             if (p.length !== 2) throw Error("Trasa mus\xED pou\u017E\xEDvat x,y");
-            return { x: real(p[0]), y: real(p[1]) };
+            return { x: real2(p[0]), y: real2(p[1]) };
           });
           const riderUnit = seq.spatialUnits.find((x) => x.id === v.riderId);
           if (!riderUnit) throw Error("Chyb\xED po\u010D\xE1te\u010Dn\xED poloha jezdce");
@@ -77291,7 +77291,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               if (!["yes", "no"].includes(answer)) throw Error("Chyb\xED explicitn\xED GM potvrzen\xED " + name6 + " pro " + u.id);
               facts[name6] = answer === "yes";
             }
-            return { id: u.id, x: u.x, y: u.y, reachFt: real(v["map_" + u.id + "_reach"]), ...facts };
+            return { id: u.id, x: u.x, y: u.y, reachFt: real2(v["map_" + u.id + "_reach"]), ...facts };
           }), barriers: seq.spatialBarriers ?? [] };
           if (bf.units.find((u) => u.id === v.targetId)?.foe !== true) throw Error("Skute\u010Dn\xFD protivn\xEDk mus\xED b\xFDt v\xFDslovn\u011B ozna\u010Den jako foe");
           const rider = document2.characters.find((c) => c.id === v.riderId);
@@ -77305,7 +77305,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             targetId: v.targetId,
             battlefield: bf,
             path,
-            declaredDistanceFt: real(v.distance),
+            declaredDistanceFt: real2(v.distance),
             previousRate: v.previousRate,
             newRate: v.newRate,
             controlEventId: control.id,
@@ -77356,7 +77356,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             const id4 = proactiveIds[0], path = String(v["path_" + id4] ?? "").split(";").map((t) => {
               const xy3 = t.split(",");
               if (xy3.length !== 2) throw Error("Evade trasa mus\xED pou\u017E\xEDvat x,y");
-              return { x: real(xy3[0]), y: real(xy3[1]) };
+              return { x: real2(xy3[0]), y: real2(xy3[1]) };
             });
             const flags = ["foe", "threatens", "aware", "helpless", "concentrating", "reachImpeded"];
             const units2 = seq.spatialUnits.map((u) => {
@@ -79313,6 +79313,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
+  // src/integration/hmk-travel-equipment-guide-93812.js?v=94.409
+  var rideBreeds = /* @__PURE__ */ new Set(["palfrey", "courser", "charger", "destrier", "pony", "camel", "donkey", "mule"]);
+  var isRidingAnimal93837 = (a) => rideBreeds.has(a?.spec?.breed) && !isDraftPalfrey(a);
+
   // src/integration/hmk-transport-passengers-93816.js?v=94.300
   var fail24 = (s) => {
     throw Error("P\u0159eprava: " + s);
@@ -79562,22 +79566,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // src/integration/hmk-travel-equipment-guide-93812.js?v=94.409
+  // src/integration/hmk-travel-equipment-guide-93812.js?v=94.410
   var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
   var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
   var isOx = (a) => a?.spec?.breed === "bovine";
-  var canPull = (a) => isCartHorse(a) || isOx(a);
-  var rideBreeds = /* @__PURE__ */ new Set(["palfrey", "courser", "charger", "destrier", "pony", "camel", "donkey", "mule"]);
-  var isRidingAnimal93837 = (a) => rideBreeds.has(a?.spec?.breed) && !isDraftPalfrey(a);
+  var isDraughtAnimal = (a) => isCartHorse(a) || isOx(a);
+  var rideBreeds2 = /* @__PURE__ */ new Set(["palfrey", "courser", "charger", "destrier", "pony", "camel", "donkey", "mule"]);
+  var isRidingAnimal938372 = (a) => rideBreeds2.has(a?.spec?.breed) && !isDraftPalfrey(a);
   function resolveTravelMount93837(animals, selectedIds = [], requestedId = "") {
     const selected2 = [...new Set(selectedIds)].map((id4) => (animals || []).find((a) => a.id === id4)).filter(Boolean);
     if (requestedId) {
       const chosen = selected2.find((a) => a.id === requestedId);
       if (!chosen) return { animal: null, reason: "Vybran\xE9 j\xEDzdn\xED zv\xED\u0159e nen\xED za\u0161krtnut\xE9 v seznamu \u201EZv\xED\u0159ata na cest\u011B\u201C. Za\u0161krtn\u011Bte je, nebo zvolte automatick\xFD v\xFDb\u011Br." };
-      if (!isRidingAnimal93837(chosen)) return { animal: null, reason: chosen.name + " (" + chosen.spec.name + ") nen\xED dolo\u017Een\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud)." };
+      if (!isRidingAnimal938372(chosen)) return { animal: null, reason: chosen.name + " (" + chosen.spec.name + ") nen\xED dolo\u017Een\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud)." };
       return { animal: chosen, reason: null };
     }
-    const animal = selected2.find(isRidingAnimal93837) || null;
+    const animal = selected2.find(isRidingAnimal938372) || null;
     return { animal, reason: animal ? null : selected2.length ? "Vybran\xE1 zv\xED\u0159ata nejsou jezdeck\xE1. Ta\u017En\xE1 zv\xED\u0159ata mohou b\xFDt zap\u0159a\u017Eena nebo vedena; pro j\xEDzdu vyberte skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) a dolo\u017Ete uzdu, deku a sedlo." : "Za\u0161krtn\u011Bte alespo\u0148 jedno skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) v seznamu St\xE1je." };
   }
   var loose = (data2, animal, gear2) => animal && (data2.inventory || []).find((i) => i.characterId === animal.ownerId && i.sourceItemId === "hmk:stable-gear:" + gear2.id && i.snapshot?.properties?.stableTackId === gear2.id && i.snapshot?.properties?.weightLb === gear2.weightLb && i.quantity === 1 && ["carried", "none"].includes(i.slot));
@@ -79591,8 +79595,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const selected2 = [...new Set(v.stableAnimalIds || [])].map((id4) => byId2.get(id4)).filter(Boolean);
     const team = [...new Set(v.transportTeamIds || [])].map((id4) => byId2.get(id4)).filter(Boolean);
     const required6 = mode2 === "cart" ? 1 : mode2 === "wagon" ? 2 : 1;
-    const pullers = selected2.filter(canPull);
-    const invalid = team.filter((a) => !canPull(a));
+    const pullers = selected2.filter(isDraughtAnimal);
+    const invalid = team.filter((a) => !isDraughtAnimal(a));
     const riding = mode2 === "mount" ? resolveTravelMount93837(all, v.stableAnimalIds || [], v.travelRideAnimalId || "") : null;
     let operative = mode2 === "mount" ? riding.animal ? [riding.animal] : [] : team.length ? team : pullers;
     const extraMounts = selected2.filter((a) => a.id !== riding?.animal?.id && !team.some((x) => x.id === a.id) && travelCompanionAssignment939562(v["packHandler_" + a.id] || "").position === "mounted");
@@ -79624,15 +79628,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         checks.push(info2(
           "companion:" + a.id,
           a.name + " \xB7 doprov\xE1z\xED skupinu",
-          isRidingAnimal93837(a) ? "Toto zv\xED\u0159e nen\xED vybr\xE1no pro aktu\xE1ln\xEDho jezdce." : "Nen\xED jezdeck\xFDm zv\xED\u0159etem; m\u016F\u017Ee cestovat se skupinou jako ta\u017En\xE9 nebo n\xE1kladn\xED zv\xED\u0159e. J\xEDzda na jin\xE9m dolo\u017Een\xE9m koni nen\xED blokov\xE1na."
+          isRidingAnimal938372(a) ? "Toto zv\xED\u0159e nen\xED vybr\xE1no pro aktu\xE1ln\xEDho jezdce." : "Nen\xED jezdeck\xFDm zv\xED\u0159etem; m\u016F\u017Ee cestovat se skupinou jako ta\u017En\xE9 nebo n\xE1kladn\xED zv\xED\u0159e. J\xEDzda na jin\xE9m dolo\u017Een\xE9m koni nen\xED blokov\xE1na."
         ));
       }
     } else {
       checks.push(pullers.length >= required6 ? good2("animals", "Dostupn\xE1 ta\u017En\xE1 zv\xED\u0159ata", pullers.map((a) => a.name).join(", ")) : bad("animals", "Chyb\xED vhodn\xE1 ta\u017En\xE1 zv\xED\u0159ata", `${mode2 === "cart" ? "K\xE1ra: 1" : "V\u016Fz: 2"} \xD7 Palfrey, cart horse (180d/ks), nebo v\u016Fl (96d/ks). Jin\xE9 druhy HMK pro tuto kapacitu neuv\xE1d\xED.`));
-      const chosen = team.length === required6 && team.every(canPull) && team.every((a) => a.spec.breed === team[0].spec.breed);
+      const chosen = team.length === required6 && team.every(isDraughtAnimal) && team.every((a) => a.spec.breed === team[0].spec.breed);
       checks.push(chosen ? good2("team", "Ta\u017En\xE1 skupina vybr\xE1na", team.map((a) => a.name).join(" + ")) : bad("team", "Vybrat spr\xE1vn\xE9 sp\u0159e\u017Een\xED", `Za\u0161krtn\u011Bte p\u0159esn\u011B ${required6} ${required6 === 1 ? "zv\xED\u0159e" : "zv\xED\u0159ata stejn\xE9ho druhu"} v \u201ETa\u017En\xE9 zv\xED\u0159e\u201C a sou\u010Dasn\u011B v \u201EZv\xED\u0159ata vybran\xE1 ze St\xE1je\u201C.${invalid.length ? " Nevhodn\xE1 volba: " + invalid.map((a) => a.name).join(", ") : ""}`));
       for (const a of operative) {
-        if (!canPull(a)) {
+        if (!isDraughtAnimal(a)) {
           checks.push(bad("type:" + a.id, a.name + " \xB7 nevhodn\xFD tah", `K\xE1ru nebo v\u016Fz m\u016F\u017Ee v tomto modelu t\xE1hnout v\u016Fl nebo Palfrey, cart horse. Typ: ${a.spec.name}.`));
           continue;
         }
@@ -79654,7 +79658,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       checks.push(v.transportCoLocated ? good2("gm", "GM potvrdil sestavu", "Poloha, postroje, cestuj\xEDc\xED a v\xE1hy potvrzeny.") : bad("gm", "Potvrdit spole\u010Dn\xE9 pou\u017Eit\xED (GM)", "Za\u0161krtn\u011Bte potvrzen\xED pou\u017Eit\xED konkr\xE9tn\xEDho vozidla, sp\u0159e\u017Een\xED a skute\u010Dn\xE9ho n\xE1kladu."));
     }
     for (const a of [...mode2 === "mount" ? operative : [], ...extraMounts]) {
-      if (!isRidingAnimal93837(a)) {
+      if (!isRidingAnimal938372(a)) {
         checks.push(bad("packHandler_" + a.id, a.name + " \xB7 nepou\u017Eiteln\xE9 sedlo", "Zvolte skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e, nebo zv\xED\u0159eti ur\u010Dete p\u011B\u0161\xEDho vodi\u010De."));
         continue;
       }
@@ -106601,7 +106605,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.409";
+  var APP_VERSION = "94.410";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -107905,8 +107909,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         episodeStageBaseline = committed;
         data = rebaseEpisodeWorkingCopy(committed, stagedWorkingData);
         if (sharedTimeWindowDraft) sharedPrepareGroupScratch93769(sharedTimeWindowSelectedGroupId);
+      }
+      const sameOpenWindow = !episodeCommit && sharedTimeWindowDraft && sharedTimeWindowDraft.campaignId === campaignKey4(data.campaignClock) && sharedTimeWindowDraft.startMinute === data.campaignClock?.minute;
+      if (unrelatedDuringEpisode || sameOpenWindow) {
         try {
-          persistEpisodeDraftSidecar();
+          persistEpisodeDraftSidecar({ snapshotForm: !unrelatedDuringEpisode });
         } catch (error) {
           notice = "Nezda\u0159ila se aktualizace pracovn\xED kopie epizody; potvrzen\xFD nez\xE1visl\xFD z\xE1pis je ulo\u017Een. Exportujte z\xE1lohu a ov\u011B\u0159te m\xEDstn\xED \xFAlo\u017Ei\u0161t\u011B.";
         }
@@ -109901,20 +109908,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     let desired = v.conveyance;
     if (!["cart", "wagon", "mount"].includes(desired)) {
       const available2 = [...new Set(cars.map((x) => x.conveyance))];
-      const horses = travellingLivestock(data, cid).filter((a) => ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed));
+      const horses = travellingLivestock(data, cid).filter((a) => isRidingAnimal938372(a) && ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed));
       desired = available2.length === 1 ? available2[0] : available2.length === 0 && horses.length === 1 ? "mount" : "cart";
       conveyance.value = desired;
     }
     const selected2 = form.elements.namedItem("transportVehicleKey");
     const eligible3 = cars.filter((x) => x.conveyance === desired);
     if (["cart", "wagon"].includes(desired)) {
-      const real2 = travellingLivestock(data, cid).filter((a) => ["bovine", "palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed) && !!form.querySelector('[name="stableAnimalIds"][value="' + CSS.escape(a.id) + '"]'));
+      const real3 = travellingLivestock(data, cid).filter((a) => isDraughtAnimal(a) && !!form.querySelector('[name="stableAnimalIds"][value="' + CSS.escape(a.id) + '"]'));
       let chosenAnimalIds = [];
       const carOwner = eligible3.find((x) => x.key === selected2?.value)?.ownerAnimalId;
       if (carOwner) chosenAnimalIds = [carOwner];
-      else if (desired === "cart" && real2.length === 1) chosenAnimalIds = [real2[0].id];
-      else if (desired === "wagon" && real2.length === 2 && real2[0].spec.breed === real2[1].spec.breed)
-        chosenAnimalIds = real2.map((a) => a.id);
+      else if (desired === "cart" && real3.length === 1) chosenAnimalIds = [real3[0].id];
+      else if (desired === "wagon" && real3.length === 2 && real3[0].spec.breed === real3[1].spec.breed)
+        chosenAnimalIds = real3.map((a) => a.id);
       for (const id4 of chosenAnimalIds) {
         const stable = form.querySelector('[name="stableAnimalIds"][value="' + CSS.escape(id4) + '"]');
         if (stable) stable.checked = true;
@@ -109926,7 +109933,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
     }
     if (desired === "mount") {
-      const horses = travellingLivestock(data, cid).filter((a) => ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed));
+      const horses = travellingLivestock(data, cid).filter((a) => isRidingAnimal938372(a) && ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed));
       const mountField = form.elements.namedItem("transportMountAnimalId");
       if (mountField && !mountField.value && horses.length === 1) mountField.value = horses[0].id;
       const guideField = form.elements.namedItem("transportMountHandlerId");
@@ -109950,7 +109957,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           target.checked = true;
         }
         if (desired === "wagon") {
-          const available2 = [...form.querySelectorAll('[name="stableAnimalIds"]:checked')].filter((x) => x.value !== car.ownerAnimalId).map((x) => x.value);
+          const available2 = [...form.querySelectorAll('[name="stableAnimalIds"]:checked')].map((box) => real.find((animal) => animal.id === box.value)).filter((animal) => animal && animal.id !== car.ownerAnimalId && animal.spec.breed === real.find((a) => a.id === car.ownerAnimalId)?.spec.breed).map((animal) => animal.id);
           if (available2.length === 1) {
             const second = form.querySelector('[name="transportTeamIds"][value="' + CSS.escape(available2[0]) + '"]');
             if (second) {
@@ -110045,11 +110052,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (["travel", "tracking"].includes(v.kind) && !v.memberIds.includes(v.guideId))
       return { field: "guideId", message: "Pr\u016Fvodce mus\xED b\xFDt vybr\xE1n z \xFA\u010Dastn\xEDk\u016F epizody." };
+    if ((v.kind === "forage" || v.kind === "travel" && v.orientationUse !== "reuse") && !episodeLearnedSkill93867(v.guideId, "Survival")) {
+      return { field: "guideId", message: "Pro tento hod pot\u0159ebuje " + (character(v.guideId)?.name || "pr\u016Fvodce") + " osvojen\xFD Survival (ML > 0). Vra\u0165te se k pl\xE1nu skupin a vyberte jinou postavu p\u0159ed vyhodnocen\xEDm." };
+    }
     if (v.kind === "travel") {
       if (v.conveyance === "mount" && !(v.transportedMemberIds || []).length) {
         if (!v.travelRideAnimalId) return { field: "travelRideAnimalId", message: "J\xEDzda na zv\xED\u0159eti: vyberte konkr\xE9tn\xED j\xEDzdn\xED zv\xED\u0159e ze St\xE1je je\u0161t\u011B p\u0159ed vyhodnocen\xEDm." };
         if (!(v.stableAnimalIds || []).includes(v.travelRideAnimalId)) return { field: "stableAnimalIds", message: "J\xEDzda na zv\xED\u0159eti: zvolen\xE9 j\xEDzdn\xED zv\xED\u0159e mus\xED b\xFDt za\u0161krtnuto v seznamu St\xE1je. P\u0159ed zah\xE1jen\xEDm test\u016F z\u016Fst\xE1v\xE1 seznam aktivn\xED." };
-        if (!v.travelRideRiderId || !(v.memberIds || []).includes(v.travelRideRiderId)) return { field: "travelRideRiderId", message: "J\xEDzda na zv\xED\u0159eti: vyberte konkr\xE9tn\xEDho jezdce z t\xE9to skupiny." };
+        const gear2 = planTravelEquipment93812(data, campaignKey4(data.campaignClock), v).checks.find((check86) => check86.status === "missing" && check86.id.startsWith("gear:"));
+        if (gear2) return { field: "transportEquipment", message: gear2.title + ". Dopl\u0148te v\xFDstroj v kontroln\xEDm seznamu dopravy a potom vyberte jezdce." };
+        if (!v.travelRideRiderId || !(v.memberIds || []).includes(v.travelRideRiderId)) return { field: "travelRideRiderId", message: "J\xEDzda na zv\xED\u0159eti: vyberte konkr\xE9tn\xEDho jezdce s Riding ML z t\xE9to skupiny." };
       }
       const roleIssue = episodeTransportSkillIssue(v);
       if (roleIssue) return roleIssue;
@@ -110350,13 +110362,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  <button type="submit" ${!latestWaterVessels.some((x) => waterContainerCapacity(x) <= l.remaining) ? "disabled" : ""}>P\u0159id\u011Blit vodu do n\xE1doby \xB7 aktualizovat ENC</button></form>` : `<p>Byliny #${l.resultIndex + 1} \xB7 ${l.remaining} d\xE1vek (${esc3(l.herbName || "druh neur\u010Den")}); rezervace a zpracov\xE1n\xED v evidenci Foraging/Herbalism.</p>`).join("") || "<p>V\u0161echny nalezen\xE9 z\xE1soby byly vyd\xE1ny nebo spot\u0159ebov\xE1ny. Z\xE1pisy a p\u016Fvodn\xED hody z\u016Fst\xE1vaj\xED v kronice.</p>"}
  </details>` : "";
     const animalRoster = data.characters.filter((a) => a.hmk?.verifiedMountedBreed && a.hmk?.healthState && (clock.characterIds ?? []).includes(a.id));
-    const stableTravelRoster = travellingLivestock(data, campaignKey4(clock)).filter((a) => a.spec?.breed && Number.isFinite(a.spec?.str));
+    const ownedTravelAnimals = travellingLivestock(data, campaignKey4(clock));
+    const stableTravelRoster = ownedTravelAnimals.filter((a) => a.spec?.breed && Number.isFinite(a.spec?.str));
     const otherGroupAnimals93848 = episodeAnimalReservations93848();
     const transportVehicleRows2 = availableTransportVehicles93756(data, campaignKey4(clock));
     const looseTravelVehicles = (data.inventory || []).flatMap((i) => {
       const gear2 = VEHICLES_TACK_P122.find((t) => t.id === i.snapshot?.properties?.stableTackId);
       if (!gear2 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear2.name) || i.sourceItemId !== "hmk:stable-gear:" + gear2.id || !["none", "carried"].includes(i.slot) || i.quantity !== 1 || i.snapshot?.properties?.weightLb !== gear2.weightLb) return [];
-      return stableTravelRoster.filter((a) => a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(clock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear2.name, ownerName: character(i.characterId)?.name || "Majitel" }));
+      return stableTravelRoster.filter((a) => isDraughtAnimal(a) && a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(clock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear2.name, ownerName: character(i.characterId)?.name || "Majitel" }));
     });
     const earlier = latest2?.settings || {};
     const skillCandidates = data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.campaignMinute === clock.minute && ["Survival", "Tracking", "Animalcraft", "Riding", "Awareness"].some((skill6) => episodeSkillProof(j, skill6, j.characterId, campaignKey4(clock), clock.minute)));
@@ -110506,9 +110519,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  </section>
  <div data-episode-transport-patients hidden><strong>Doklad p\u0159epravovan\xFDch osob</strong><div class="hc-episode-members">${participants.map((c) => `<label class="hc-check" data-episode-transport-person="${esc3(c.id)}" hidden><input name="transportedMemberIds" type="checkbox" value="${esc3(c.id)}"> P\u0159epravovan\xE1 osoba \xB7 ${esc3(c.name)}</label>`).join("")}</div></div>
  <div data-episode-transport-panel hidden><strong>Skute\u010Dn\xE9 vozidlo a ta\u017En\xE1 skupina (GM)</strong><details class="hmk-transport-guidance"><summary>Po\u017Eadavky HMK 122/145</summary><p>Ka\u017Ed\xE1 cesta k\xE1rou \u010Di vozem mus\xED m\xEDt dolo\u017Een\xE9 skute\u010Dn\xE9 vozidlo ze St\xE1je, postroje, zdravou ta\u017Enou skupinu a hmotnost. Ka\u017Ed\xE9ho nepohybliv\xE9ho pacienta GM potvrzuje zvl\xE1\u0161\u0165; pacient nem\xE1 END hod za ch\u016Fzi.</p></details>
- <div data-episode-transport-vehicle-evidence><label>Skute\u010Dn\xE9 vozidlo z aktu\xE1ln\xED St\xE1je<select name="transportVehicleKey"><option value="">\u2014 Vyberte vlastn\u011Bnou k\xE1ru nebo v\u016Fz \u2014</option>${transportVehicleRows2.map((r) => `<option value="${esc3(r.key)}">${esc3(r.name)} \xB7 ${esc3(stableTravelRoster.find((a) => a.id === r.ownerAnimalId)?.name || r.ownerAnimalId)}</option>`).join("")}</select></label>
+ <div data-episode-transport-vehicle-evidence><label>Skute\u010Dn\xE9 vozidlo z aktu\xE1ln\xED St\xE1je<select name="transportVehicleKey"><option value="">\u2014 Vyberte vlastn\u011Bnou k\xE1ru nebo v\u016Fz \u2014</option>${transportVehicleRows2.map((r) => `<option value="${esc3(r.key)}" data-vehicle-conveyance="${esc3(r.conveyance)}">${esc3(r.name)} \xB7 ${esc3(stableTravelRoster.find((a) => a.id === r.ownerAnimalId)?.name || r.ownerAnimalId)}</option>`).join("")}</select></label>
  <p class="hmk-transport-mini">Zap\u0159a\u017Een\xED: k\xE1ra 1, v\u016Fz 2 ta\u017En\xE1 zv\xED\u0159ata stejn\xE9ho druhu; postroje ov\u011B\u0159\xED St\xE1j.</p>
- <div class="hc-episode-members">${stableTravelRoster.map((a) => `<label class="hc-check" data-episode-transport-team-animal="${esc3(a.id)}"><input name="transportTeamIds" type="checkbox" value="${esc3(a.id)}"> Ta\u017En\xE9 zv\xED\u0159e \xB7 ${esc3(a.name)} (${esc3(a.spec.name)})</label>`).join("")}</div>
+ <div class="hc-episode-members">${stableTravelRoster.map((a) => `<label class="hc-check" data-episode-transport-team-animal="${esc3(a.id)}" data-draught-breed="${isDraughtAnimal(a) ? esc3(a.spec.breed) : ""}"><input name="transportTeamIds" type="checkbox" value="${esc3(a.id)}"> ${esc3(a.name)} (${esc3(a.spec.name)}) <small data-team-reason></small></label>`).join("")}</div>
  ${participants.map((c) => `<div data-episode-transport-weight="${esc3(c.id)}" hidden><strong>${esc3(c.name)} \xB7 automatick\xE1 hmotnost (lb)</strong><p data-episode-transport-person-weight="${esc3(c.id)}" class="hc-hint"></p><input name="transportPatientLb_${esc3(c.id)}" type="hidden"></div>`).join("")}
  <fieldset data-episode-vehicle-passengers><legend>Pos\xE1dka vozidla</legend>
  <input type="hidden" name="vehiclePlanAppliedKey">
@@ -110523,7 +110536,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  <p class="hc-hint" data-episode-vehicle-capacity role="status">Nosnost bude stanovena z dolo\u017Een\xE9 soupravy dle HMK str. 122. Nedolo\u017Een\xE9 v\xE1hy nebo vozidlo zabr\xE1n\xED potvrzen\xED.</p></div></div>
  <div data-episode-transport-mount-panel hidden class="panel"><strong>P\u0159evoz nepohybliv\xE9 postavy na koni (GM)</strong>
  <p class="hc-hint">Vyberte kon\u011B a osobu, kter\xE1 jej vede. Pr\u016Fvodce bu\u010F jde p\u011B\u0161ky vedle kon\u011B (jeho v\xE1ha se koni nep\u0159i\u010D\xEDt\xE1), nebo jede s pacientem (zapo\u010D\xEDtaj\xED se oba). T\u011Blo a nesen\xFD invent\xE1\u0159 se p\u0159epo\u010D\xEDtaj\xED automaticky podle aktu\xE1ln\xEDch postav. P\u0159et\xED\u017Een\xED se zobraz\xED s hodnotami ENC a Move.</p>
- <label>Konkr\xE9tn\xED k\u016F\u0148, kter\xFD poveze pacienta<select name="transportMountAnimalId"><option value="">\u2014 Vyberte kon\u011B ze St\xE1je \u2014</option>${stableTravelRoster.filter((a) => isRidingAnimal93837(a) && ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed)).map((a) => `<option value="${esc3(a.id)}">${esc3(a.name)} \xB7 ${esc3(a.spec.name)}</option>`).join("")}</select></label>
+ <label>Konkr\xE9tn\xED k\u016F\u0148, kter\xFD poveze pacienta<select name="transportMountAnimalId"><option value="">\u2014 Vyberte kon\u011B ze St\xE1je \u2014</option>${stableTravelRoster.filter((a) => isRidingAnimal938372(a) && ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed)).map((a) => `<option value="${esc3(a.id)}">${esc3(a.name)} \xB7 ${esc3(a.spec.name)}</option>`).join("")}</select></label>
  <label>Kdo vede kon\u011B<select name="transportMountHandlerId"><option value="">\u2014 Vybrat pr\u016Fvodce z t\xE9to skupiny \u2014</option>${participants.map((c) => `<option value="${esc3(c.id)}">${esc3(c.name)}</option>`).join("")}</select><small class="hc-hint" data-episode-mount-handler-status>Vyberte schopn\xE9ho \u010Dlena aktu\xE1ln\xED skupiny.</small></label>
  <label>Zp\u016Fsob p\u0159epravy<select name="transportMountHandlerPosition"><option value="leading">Pr\u016Fvodce jde p\u011B\u0161ky a vede kon\u011B za uzdu</option><option value="mounted">Pr\u016Fvodce jede na koni spole\u010Dn\u011B s pacientem</option></select></label>
  <p class="hc-hint">Pro pacienta je pot\u0159ebn\xE1 uzda a sedlo. Pokud chyb\xED, p\u0159idejte je p\u0159es St\xE1j (n\xE1kup nebo zdarma). Nen\xED nutn\xE9 p\u0159edem absolvovat zvl\xE1\u0161tn\xED nasednut\xED ve St\xE1ji.</p>
@@ -110531,19 +110544,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  </div>
  <div data-episode-healthy-ride-panel class="panel" hidden><strong>Jezdec p\u0159i t\xE9to venkovn\xED \u010Dinnosti \xB7 bez nased\xE1n\xED ve St\xE1ji</strong>
  <details class="hmk-transport-guidance"><summary>Jak se po\u010D\xEDt\xE1 jezdec a ENC</summary><p>Aplikace zapo\u010D\xEDt\xE1 hmotnost v\xFDslovn\u011B zvolen\xE9ho jezdce s invent\xE1\u0159em a v\xFDstroj\xED. Zvolte konkr\xE9tn\xED j\xEDzdn\xED zv\xED\u0159e a za\u0161krtn\u011Bte je v seznamu St\xE1je. V\u016Fl m\u016F\u017Ee skupinu doprov\xE1zet, ale ta\u017En\xFD postroj nenahrazuje sedlo. V\xFDsledek se zap\xED\u0161e a\u017E po potvrzen\xED cel\xE9 cesty.</p></details>
- <label>J\xEDzdn\xED zv\xED\u0159e<select name="travelRideAnimalId"><option value="">\u2014 Vyberte konkr\xE9tn\xED j\xEDzdn\xED zv\xED\u0159e \u2014</option>${stableTravelRoster.filter(isRidingAnimal93837).map((a) => `<option value="${esc3(a.id)}">${esc3(a.name)} \xB7 ${esc3(a.spec.name)}</option>`).join("")}</select></label>
+ <label>J\xEDzdn\xED zv\xED\u0159e<select name="travelRideAnimalId"><option value="">\u2014 Vyberte konkr\xE9tn\xED j\xEDzdn\xED zv\xED\u0159e \u2014</option>${stableTravelRoster.filter(isRidingAnimal938372).map((a) => `<option value="${esc3(a.id)}">${esc3(a.name)} \xB7 ${esc3(a.spec.name)}</option>`).join("")}</select></label>
  <label>Postava jedouc\xED na zv\xED\u0159eti<select name="travelRideRiderId"><option value="">\u2014 Vyberte konkr\xE9tn\xEDho jezdce \u2014</option>${participants.map((c) => `<option value="${esc3(c.id)}">${esc3(c.name)} \xB7 Riding ML ${availableMasteries2(c).find((x) => x.name === "Riding")?.ml ?? "neosvojeno"}</option>`).join("")}</select><small class="hc-hint" data-episode-rider-availability></small></label>
  <p class="hc-hint" data-episode-healthy-ride-mass role="status"></p></div>
  <div class="hc-episode-pack-handlers" data-episode-pack-handlers hidden>
  <strong>Dal\u0161\xED zv\xED\u0159ata \xB7 jezdci a p\u011B\u0161\xED vodi\u010Di</strong>
  <p class="hc-hint">Ka\u017Ed\xE9 dal\u0161\xED zv\xED\u0159e mimo sp\u0159e\u017Een\xED m\xE1 vlastn\xEDho jezdce nebo p\u011B\u0161\xEDho vodi\u010De. V\xFDstroj a n\xE1klad ka\u017Ed\xE9ho sedla se po\u010D\xEDtaj\xED samostatn\u011B.</p>
- ${stableTravelRoster.map((a) => `<label data-episode-pack-handler-row="${esc3(a.id)}" hidden>${esc3(a.name)} \xB7 zp\u016Fsob cestov\xE1n\xED<select name="packHandler_${esc3(a.id)}"><option value="">\u2014 Vyberte jezdce nebo vodi\u010De \u2014</option>${isRidingAnimal93837(a) ? participants.map((c) => option("ride:" + c.id, "Jezdec \xB7 " + c.name)).join("") : ""}${participants.map((c) => option(c.id, "P\u011B\u0161\xED vodi\u010D \xB7 " + c.name)).join("")}</select></label>`).join("")}
+ ${stableTravelRoster.map((a) => `<label data-episode-pack-handler-row="${esc3(a.id)}" hidden>${esc3(a.name)} \xB7 zp\u016Fsob cestov\xE1n\xED<select name="packHandler_${esc3(a.id)}"><option value="">\u2014 Vyberte jezdce nebo vodi\u010De \u2014</option>${isRidingAnimal938372(a) ? participants.map((c) => option("ride:" + c.id, "Jezdec \xB7 " + c.name)).join("") : ""}${participants.map((c) => option(c.id, "P\u011B\u0161\xED vodi\u010D \xB7 " + c.name)).join("")}</select></label>`).join("")}
  <p class="hc-hint" data-episode-pack-handler-status role="status"></p></div>
  <section class="hc-episode-equipment-guide panel" data-episode-equipment-checklist hidden aria-live="polite">
  <h4>Povinn\xE9 vybaven\xED a \xFAkony p\u0159ed vyhodnocen\xEDm dopravy \xB7 HMK 122</h4>
  <div data-episode-equipment-checklist-body></div></section>
  <section class="hc-episode-stable-sync panel" data-episode-stable-sync><strong>St\xE1j \xB7 zv\xED\u0159ata a vozidla skupiny</strong>
- <details class="hmk-transport-guidance"><summary>Kdy aktualizovat St\xE1j?</summary><p>Po po\u0159\xEDzen\xED nebo p\u0159id\xE1n\xED kon\u011B, ta\u017En\xE9ho zv\xED\u0159ete, k\xE1ry \u010Di vozu na\u010Dt\u011Bte aktu\xE1ln\xED St\xE1j. \u010Clenov\xE9 a dal\u0161\xED skupiny z\u016Fst\xE1vaj\xED zachov\xE1ni; po zah\xE1jen\xFDch hodech znovu vyhodno\u0165te pouze tuto \u010Dinnost.</p></details>
+ <details class="hmk-transport-guidance"><summary>Kdy aktualizovat St\xE1j?</summary><p>Zv\xED\u0159e po\u0159\xEDd\xEDte v Knihovn\u011B a tla\u010D\xEDtkem \u201EVr\xE1tit se do rozpracovan\xE9ho Pochodu\u201C se vr\xE1t\xEDte ke stejn\xE9 skupin\u011B. Zv\xED\u0159e za\u0161krtn\u011Bte n\xED\u017Ee, u k\xE1ry \u010Di vozu zvolte sp\u0159e\u017Een\xED a dopl\u0148te v\xFDstroj v kontroln\xEDm seznamu. Pokud jste u\u017E h\xE1zeli a m\u011Bn\xEDte sestavu, pou\u017Eijte \u201EAktualizovat ze St\xE1je\u201C a znovu vyhodno\u0165te tuto skupinu.</p></details>
  <div class="actions"><button type="button" class="secondary hc-small" data-episode-open-stable="yes">Otev\u0159\xEDt St\xE1j pr\u016Fvodce</button>
  <button type="button" class="secondary hc-small" data-episode-open-stable-library="yes">Po\u0159\xEDdit zv\xED\u0159e \xB7 Knihovna</button>
  <button type="button" class="hc-small" data-episode-stable-refresh="yes">\u21BB Aktualizovat ze St\xE1je</button></div>
@@ -110563,17 +110576,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const healthStatus = !health ? "Zdravotn\xED profil zat\xEDm chyb\xED \u2013 vy\u017Eaduje bezpe\u010Dn\xE9 dopln\u011Bn\xED star\u0161\xEDho vlastnictv\xED" : health.error ? "CHYBN\xDD ZDRAVOTN\xCD STAV: " + health.error : health.immobile || health.shock !== "NONE" || health.comaActive || health.fatigue >= 40 ? "NEM\u016E\u017DE SE SAMO P\u0158ESOUVAT" : health.injured ? "Zran\u011Bn\xE9 \xB7 re\u017Eim Slow" : health.fatigue >= 20 ? "Unaven\xE9 \xB7 re\u017Eim Slow" : "Zdravotn\xED stav bez omezen\xED pohybu";
       const blocked2 = !!health && (!!health.error || health.immobile || health.shock !== "NONE" || health.comaActive || health.fatigue >= 40);
-      return `<div class="hc-episode-stable-animal${blocked2 ? " hc-episode-animal-unfit" : ""}" data-episode-stable-animal="${esc3(a.id)}"><label class="hc-check"><input name="stableAnimalIds" type="checkbox" value="${esc3(a.id)}" ${blocked2 ? 'disabled title="Zdravotn\xED stav zv\xED\u0159ete neumo\u017E\u0148uje samostatn\xFD p\u0159esun; nejprve vyhodno\u0165te zdravotn\xED stav"' : otherGroupAnimals93848.has(a.id) ? 'disabled title="V jin\xE9m soub\u011B\u017En\xE9m intervalu ji\u017E p\u0159i\u0159azeno jin\xE9 skupin\u011B"' : ""}><span><strong>${esc3(a.name)}</strong> \xB7 ${esc3(a.spec.name)} \xB7 ${esc3(a.spec.role || "Zv\xED\u0159e ze St\xE1je")}${!isRidingAnimal93837(a) ? " \xB7 NEN\xCD J\xCDZDN\xCD" : ""} \xB7 ENC ${Number.isSafeInteger(b.adjustedENC) ? b.adjustedENC : "nedolo\u017Eeno"}${b.travelRide93823?.occupants?.length ? " \xB7 posledn\xED dolo\u017Een\xE1 j\xEDzda" : ""}${b.cargoOverflow ? " \xB7 P\u0158ET\xCD\u017DENO" : ""}${otherGroupAnimals93848.has(a.id) ? " \xB7 OBSAZENO JINOU SKUPINOU" : ""}</span></label><p class="hc-hint hc-episode-animal-health">Zdravotn\xED stav: ${esc3(healthStatus)}</p>${profile6 ? `<div class="hc-episode-animal-actions"><button type="button" class="secondary hc-small" data-trek-leave-animal="${esc3(a.id)}">Opustit zv\xED\u0159e (v\u010Detn\u011B ponechan\xE9ho n\xE1kladu)</button><details class="hc-trek-animal-injuries"><summary>Aktu\xE1ln\xED zran\u011Bn\xED (HMK 355)</summary>${hmkAnimalWoundAnatomyHTML(profile6)}</details></div>` : ""}</div>`;
+      return `<div class="hc-episode-stable-animal${blocked2 ? " hc-episode-animal-unfit" : ""}" data-episode-stable-animal="${esc3(a.id)}"><label class="hc-check"><input name="stableAnimalIds" type="checkbox" value="${esc3(a.id)}" ${blocked2 ? 'disabled title="Zdravotn\xED stav zv\xED\u0159ete neumo\u017E\u0148uje samostatn\xFD p\u0159esun; nejprve vyhodno\u0165te zdravotn\xED stav"' : otherGroupAnimals93848.has(a.id) ? 'disabled title="V jin\xE9m soub\u011B\u017En\xE9m intervalu ji\u017E p\u0159i\u0159azeno jin\xE9 skupin\u011B"' : ""}><span><strong>${esc3(a.name)}</strong> \xB7 ${esc3(a.spec.name)} \xB7 ${esc3(a.spec.role || "Zv\xED\u0159e ze St\xE1je")}${!isRidingAnimal938372(a) ? " \xB7 NEN\xCD J\xCDZDN\xCD" : ""} \xB7 ENC ${Number.isSafeInteger(b.adjustedENC) ? b.adjustedENC : "nedolo\u017Eeno"}${b.travelRide93823?.occupants?.length ? " \xB7 posledn\xED dolo\u017Een\xE1 j\xEDzda" : ""}${b.cargoOverflow ? " \xB7 P\u0158ET\xCD\u017DENO" : ""}${otherGroupAnimals93848.has(a.id) ? " \xB7 OBSAZENO JINOU SKUPINOU" : ""}</span></label><p class="hc-hint hc-episode-animal-health">Zdravotn\xED stav: ${esc3(healthStatus)}</p>${profile6 ? `<div class="hc-episode-animal-actions"><button type="button" class="secondary hc-small" data-trek-leave-animal="${esc3(a.id)}">Opustit zv\xED\u0159e (v\u010Detn\u011B ponechan\xE9ho n\xE1kladu)</button><details class="hc-trek-animal-injuries"><summary>Aktu\xE1ln\xED zran\u011Bn\xED (HMK 355)</summary>${hmkAnimalWoundAnatomyHTML(profile6)}</details></div>` : ""}</div>`;
     }).join("")}</div></fieldset>` : ""}
- ${animalRoster.some((a) => !stableTravelRoster.some((s) => s.id === a.id)) ? `<fieldset data-episode-unmatched-animal><legend>Star\u0161\xED zv\xED\u0159ec\xED zdravotn\xED profily bez z\xE1znamu St\xE1je</legend><p class="hc-hint">Tyto historick\xE9 profily nejsou v seznamu ov\u011B\u0159en\xFDch zv\xED\u0159at St\xE1je. Pro novou j\xEDzdu \u010Di ta\u017Een\xED nelze jejich plemeno, postroje nebo n\xE1klad odhadovat. Historick\xE9 \xFAdaje z\u016Fst\xE1vaj\xED zachov\xE1ny.</p><div class="hc-episode-members">${animalRoster.filter((a) => !stableTravelRoster.some((s) => s.id === a.id)).map((a) => {
+ ${animalRoster.some((a) => !stableTravelRoster.some((s) => s.id === a.id)) ? `<fieldset data-episode-unmatched-animal><legend>Doprovodn\xE1 zv\xED\u0159ata a star\u0161\xED zdravotn\xED profily</legend><p class="hc-hint">Psi a sokoli mohou doprov\xE1zet dru\u017Einu. V nab\xEDdce pro jezdce, sp\u0159e\u017Een\xED a n\xE1klad jsou jen zv\xED\u0159ata s dolo\u017Eenou dopravn\xED \xFAlohou.</p><div class="hc-episode-members">${animalRoster.filter((a) => !stableTravelRoster.some((s) => s.id === a.id)).map((a) => {
       let health;
       try {
         health = trekRegisteredAnimalHealth(a);
       } catch (err2) {
         health = { error: err2.message };
       }
-      const healthStatus = health.error ? " \xB7 CHYBN\xDD STAV: " + health.error : health.immobile || health.shock !== "NONE" || health.comaActive || health.fatigue >= 40 ? " \xB7 NEM\u016E\u017DE SAMO POKRA\u010COVAT" : health.injured ? " \xB7 zran\u011Bn\xE9 \xB7 Slow" : health.fatigue >= 20 ? " \xB7 unaven\xE9 \xB7 Slow" : "";
-      return `<div class="hc-trek-animal-choice"><label class="hc-check"><input name="animalIds" type="checkbox" value="${esc3(a.id)}" ${otherGroupAnimals93848.has(a.id) ? 'disabled title="Ji\u017E p\u0159i\u0159azeno jin\xE9 skupin\u011B"' : ""}>${esc3(a.name)}${esc3(healthStatus)}</label><button type="button" class="secondary" data-trek-leave-animal="${esc3(a.id)}">Opustit zv\xED\u0159e (v\u010Detn\u011B ponechan\xE9ho n\xE1kladu)</button><details class="hc-trek-animal-injuries"><summary>Anatomie a aktu\xE1ln\xED zran\u011Bn\xED (HMK 355)</summary>${hmkAnimalWoundAnatomyHTML(a)}</details></div>`;
+      const animal = ownedTravelAnimals.find((entry5) => entry5.id === a.id);
+      const blocked2 = health.error || health.immobile || health.shock !== "NONE" || health.comaActive || health.fatigue >= 40;
+      const healthStatus = health.error ? " \xB7 CHYBN\xDD STAV: " + health.error : blocked2 ? " \xB7 NEM\u016E\u017DE SAMO POKRA\u010COVAT" : health.injured ? " \xB7 zran\u011Bn\xE9 \xB7 Slow" : health.fatigue >= 20 ? " \xB7 unaven\xE9 \xB7 Slow" : "";
+      return `<div class="hc-trek-animal-choice"><label class="hc-check"><input name="animalIds" type="checkbox" value="${esc3(a.id)}" ${blocked2 ? 'disabled title="Nejd\u0159\xEDve vy\u0159e\u0161te zdravotn\xED stav"' : otherGroupAnimals93848.has(a.id) ? 'disabled title="Ji\u017E p\u0159i\u0159azeno jin\xE9 skupin\u011B"' : ""}>${esc3(a.name)} \xB7 ${esc3(animal?.spec.name || "star\u0161\xED zdravotn\xED profil")}${esc3(healthStatus)}</label><button type="button" class="secondary" data-trek-leave-animal="${esc3(a.id)}">Opustit zv\xED\u0159e (v\u010Detn\u011B ponechan\xE9ho n\xE1kladu)</button><details class="hc-trek-animal-injuries"><summary>Anatomie a aktu\xE1ln\xED zran\u011Bn\xED (HMK 355)</summary>${hmkAnimalWoundAnatomyHTML(a)}</details></div>`;
     }).join("")}</div></fieldset>` : ""}
  </fieldset>
  <details class="hc-episode-settings" data-episode-section="skills"><summary>4 \xB7 Dovednosti vybran\xE9 \u010Dinnosti <span class="hc-episode-section-party" data-episode-section-party="skills"></span></summary>
@@ -120360,7 +120375,7 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
   function livestockAcquisitionHTML({ location: location2 = "library" } = {}) {
     const clock = data.campaignClock, campaignId3 = clock ? campaignKey4(clock) : null;
     const active3 = verifiedLivestock2(data, campaignId3);
-    const options = registryCharacters93813(data.characters).filter((c) => !c.archived).map((c) => `<option value="${esc3(c.id)}">${esc3(c.name)} \xB7 ${esc3(cashForCharacter(c).ok ? cashForCharacter(c).balance + "d" : "hotovost nedolo\u017Eena")}</option>`).join("");
+    const options = registryCharacters93813(data.characters).filter((c) => !c.archived && activeCampaignCashKey(c) !== void 0).map((c) => `<option value="${esc3(c.id)}">${esc3(c.name)} \xB7 ${esc3(cashForCharacter(c).ok ? cashForCharacter(c).balance + "d" : "hotovost nedolo\u017Eena")}</option>`).join("");
     const beasts = BEASTS_P122.filter((b) => livestockOffer2(b.id));
     const acquisition = `<h3>St\xE1j \xB7 po\u0159\xEDzen\xED zv\xED\u0159ete</h3><p class="hc-trek-explainer">HMK str. 122 a 354\u2013355. V katalogu jsou ov\u011B\u0159en\xE9 ceny a limity v\xFDcviku. N\xE1kup vytvo\u0159\xED z\xE1znam vlastnictv\xED, kupn\xED doklad a ode\u010Dte pen\xEDze z kampan\u011B; bezplatn\xE9 p\u0159evzet\xED hotovost nem\u011Bn\xED; <strong>z\xE1rove\u0148 automaticky zakl\xE1d\xE1 druhov\u011B ov\u011B\u0159en\xFD v\xFDchoz\xED zdravotn\xED profil; v\xFDcvik se nesimuluje</strong>. P\u0159i cestov\xE1n\xED se pou\u017Eije dolo\u017Een\xE1 t\u011Blesn\xE1 hmotnost a z\xE1kladn\xED STR.</p>
  ${clock && options ? `<form data-hmk-livestock-acquire class="hc-livestock-acquire"><label>Druh zv\xED\u0159ete<select name="beastId" required>${beasts.map((b) => {
@@ -120504,9 +120519,9 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
   function libraryItemPurpose(i) {
     const p = i?.properties || {}, n = String(i?.name || ""), low = n.toLowerCase();
     if (p.stableTackId) return stableGearDescription580(VEHICLES_TACK_P122.find((t) => t.id === p.stableTackId));
-    const real2 = String(i?.description || "").trim();
-    const generic = /^Tištěná položka vybavení HMK, str\./.test(real2);
-    if (real2 && !generic) return real2;
+    const real3 = String(i?.description || "").trim();
+    const generic = /^Tištěná položka vybavení HMK, str\./.test(real3);
+    if (real3 && !generic) return real3;
     const purposes = [
       [/^rations?\b/i, "Potravinov\xE9 p\u0159\xEDd\u011Bly pro cestov\xE1n\xED a z\xE1sobov\xE1n\xED; skute\u010Dn\xE1 spot\u0159eba se vede v evidenci potravin."],
       [/waterskin/i, "M\u011Bch na vodu; teprve evidovan\xE9 napln\u011Bn\xED ur\u010Duje skute\u010Dn\xFD objem vody a z\xE1t\u011B\u017E."],
@@ -152720,8 +152735,9 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     return terrain2 === "paved-road" ? "paved" : terrain2 === "unpaved-road" ? "unpaved" : "none";
   }
   document.addEventListener("change", (event) => {
-    if (episodeStageBaseline && event.target?.closest?.("#hmk-time-episode-form")) persistEpisodeDraftSidecar({ snapshotForm: true });
-  }, true);
+    if ((episodeStageBaseline || sharedTimeWindowActivePlanId) && event.target?.closest?.("#hmk-time-episode-form"))
+      persistEpisodeDraftSidecar({ snapshotForm: true });
+  });
   document.addEventListener("input", (event) => {
     if (episodeStageBaseline && event.target?.closest?.("#hmk-time-episode-form")) persistEpisodeDraftSidecar({ snapshotForm: true });
   }, true);
@@ -153092,6 +153108,18 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
         return true;
       }
     }
+    if (name6 === "transportEquipment") {
+      const panel = form.querySelector("[data-episode-equipment-checklist]");
+      const action = panel?.querySelector("[data-episode-equipment-action]:not(:disabled)");
+      if (action) {
+        action.closest(".hc-episode-equipment-line").classList.add("hc-episode-needs-input");
+        if (focus) {
+          action.scrollIntoView({ block: "center", behavior: "auto" });
+          action.focus({ preventScroll: true });
+        }
+        return true;
+      }
+    }
     const field3 = name6 ? form.elements.namedItem(name6) : null;
     if (!field3) return false;
     const target = name6 === "transportedMemberIds" ? [...form.querySelectorAll('[name="transportedMemberIds"]')].find((x) => !x.disabled && !x.checked && x.closest("[data-episode-transport-person]")?.hidden === false) : field3 instanceof RadioNodeList ? field3[0] : field3;
@@ -153391,7 +153419,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
   }
   function episodeMountLoad93956({ animalId, riderId }, roster, cid) {
     const animal = roster.find((a) => a.id === animalId);
-    if (!isRidingAnimal93837(animal)) throw Error("J\xEDzda vy\u017Eaduje skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e.");
+    if (!isRidingAnimal938372(animal)) throw Error("J\xEDzda vy\u017Eaduje skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e.");
     const rider = character(riderId), mass = stableRiderWeight584(rider);
     if (!mass?.ready) throw Error((rider?.name || "Jezdec") + ": " + (mass?.reason || "chyb\xED skute\u010Dn\xE1 hmotnost pro j\xEDzdu."));
     const b = stableBurden2(data, cid, animal), kind2 = animal.spec.breed === "camel" ? "camel" : "horse";
@@ -155490,6 +155518,13 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     }
     return episodeTravelRoleEligibility93865(id4);
   }
+  function sharedLeadEligibility(id4, kind2) {
+    const check86 = sharedActiveActorEligibility93867(id4, kind2);
+    const skill6 = kind2 === "tracking" ? "Tracking" : ["travel", "forage"].includes(kind2) ? "Survival" : null;
+    if (check86.eligible && skill6 && !episodeLearnedSkill93867(id4, skill6))
+      return { eligible: false, reason: "chyb\xED osvojen\xFD " + skill6 + " (ML 0)" };
+    return check86;
+  }
   function sharedPassengerEligibility93867(id4, plan) {
     const c = character(id4);
     if (!c) return { eligible: false, reason: "postava nen\xED v kampani" };
@@ -155513,8 +155548,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     for (const row of sharedTimeWindowPlans) {
       if (row.kind === "tracking" && !episodeHasTracking93833(row.actorId))
         planned.errors.push({ id: row.id, message: "Tracking ML 0: pro Sledov\xE1n\xED stop zvolte postavu s osvojen\xFDm Tracking." });
-      if (row.actorId && !sharedActiveActorEligibility93867(row.actorId, row.kind).eligible)
-        planned.errors.push({ id: row.id, message: "Aktivn\xED \u010Dlen " + (character(row.actorId)?.name || "") + " nen\xED zp\u016Fsobil\xFD: " + sharedActiveActorEligibility93867(row.actorId, row.kind).reason + ". Nejprve vy\u0159e\u0161te zdravotn\xED stav nebo zm\u011B\u0148te pr\u016Fvodce P\u0158ED hody." });
+      if (row.actorId && !sharedLeadEligibility(row.actorId, row.kind).eligible)
+        planned.errors.push({ id: row.id, message: "Aktivn\xED \u010Dlen " + (character(row.actorId)?.name || "") + " nen\xED zp\u016Fsobil\xFD: " + sharedLeadEligibility(row.actorId, row.kind).reason + ". Nejprve vy\u0159e\u0161te zdravotn\xED stav nebo zm\u011B\u0148te pr\u016Fvodce P\u0158ED hody." });
       for (const id4 of row.memberIds || []) {
         const permitted = row.kind === "travel" ? sharedPassengerEligibility93867(id4, row) : sharedActiveActorEligibility93867(id4, row.kind);
         if (!permitted.eligible) planned.errors.push({ id: row.id, message: (character(id4)?.name || "\u010Clen skupiny") + ": neplatn\xE9 p\u0159i\u0159azen\xED v ulo\u017Een\xE9m n\xE1vrhu (" + permitted.reason + "). Postavu nelze ponechat jako aktivn\xEDho \u010Dlena." });
@@ -155573,7 +155608,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const scheduled = state.scheduled.find((x) => x.id === plan.id), isActive = plan.id === sharedTimeWindowActivePlanId;
       const locked = !!plan.done || isActive;
       const followChoices = [["", "Nov\xE1 nez\xE1visl\xE1 skupina"], ...[...previousGroups].map(([groupId, label4]) => [groupId, "Nav\xE1zat: " + label4])];
-      const error = errors.get(plan.id) || (plan.actorId && !sharedActiveActorEligibility93867(plan.actorId, plan.kind).eligible ? "Postava nen\xED schopn\xE1 \u010Dinnosti: " + sharedActiveActorEligibility93867(plan.actorId, plan.kind).reason : "");
+      const error = errors.get(plan.id) || (plan.actorId && !sharedLeadEligibility(plan.actorId, plan.kind).eligible ? "Postava nen\xED schopn\xE1 \u010Dinnosti: " + sharedLeadEligibility(plan.actorId, plan.kind).reason : "");
       const participants = plan.memberIds.map((id4) => character(id4)?.name || id4).join(", ");
       if (!previousGroups.has(plan.groupId)) previousGroups.set(plan.groupId, participants || "Skupina " + (index + 1));
       const ready6 = !plan.done && !isActive && !error && scheduled && !!plan.memberIds.length && !sharedTimeWindowPlans.some((prior, j) => j < index && prior.groupId === plan.groupId && !prior.done) && !episodeEvaluationRequested && !episodePendingSkillRequest;
@@ -155599,24 +155634,19 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const active3 = r.id === sharedTimeWindowActivePlanId, locked = !!r.done || active3 || sharedEpisodeAutoRun93772;
       const slot = state.scheduled.find((x) => x.id === r.id), max = sharedFixedMode93773() ? sharedTimeWindowDraft.minutes : rowMaximum93772(sharedTimeWindowDraft, sharedTimeWindowPlans, r.id, r.actorId);
       const used = state.used?.[r.actorId] || 0, remaining = Math.max(0, sharedTimeWindowDraft.minutes - used);
-      const roleProblem = r.actorId && !sharedActiveActorEligibility93867(r.actorId, r.kind).eligible ? "Postava nen\xED schopn\xE1 \u010Dinnosti (" + sharedActiveActorEligibility93867(r.actorId, r.kind).reason + "). P\u0159ed za\u010D\xE1tkem hod\u016F vyberte jinou postavu." : "";
+      const roleProblem = r.actorId && !sharedLeadEligibility(r.actorId, r.kind).eligible ? "Postava nen\xED schopn\xE1 \u010Dinnosti (" + sharedLeadEligibility(r.actorId, r.kind).reason + "). P\u0159ed za\u010D\xE1tkem hod\u016F vyberte jinou postavu." : "";
       const error = errors.get(r.id) || roleProblem, status2 = r.done ? "\u2713 Doklad p\u0159ipraven" : active3 ? "Pr\xE1v\u011B vyhodnocov\xE1no" : error ? "Opravit p\u0159ed hody" : slot ? "\u010Cek\xE1 na vyhodnocen\xED" : "Vyberte \xFAdaje";
       const groupNumber = r.groupNumber ?? index + 1;
       const reserved = new Set(sharedTimeWindowPlans.filter((q) => q.id !== r.id).flatMap((q) => q.memberIds || []));
       const eligible3 = actors.filter((c) => !reserved.has(c.id));
       const testedSkill = { travel: "Survival", forage: "Survival", tracking: "Tracking", watch: "Awareness" }[r.kind];
       const actorSkillLabel = (actorId) => testedSkill ? " \xB7 " + testedSkill + " ML " + episodeTransportSkillML(actorId, testedSkill) : "";
-      const actorChoices = eligible3.map((actor) => {
-        const check86 = sharedActiveActorEligibility93867(actor.id, r.kind);
-        if (check86.eligible && r.kind === "tracking" && !episodeHasTracking93833(actor.id))
-          return { actor, check: { eligible: false, reason: "chyb\xED osvojen\xFD Tracking" } };
-        return { actor, check: check86 };
-      });
+      const actorChoices = eligible3.map((actor) => ({ actor, check: sharedLeadEligibility(actor.id, r.kind) }));
       const blockedActors = actorChoices.filter(({ check: check86 }) => !check86.eligible);
       const actorHelp = !locked && !r.actorId && actorChoices.length && blockedActors.length === actorChoices.length ? blockedActors.map(({ actor, check: check86 }) => actor.name + ": " + check86.reason + ".").join(" ") + (blockedActors.some(({ actor, check: check86 }) => check86.reasons?.length === 1 && persistentStateOf(actor).posture?.prone) ? " Ve Zdrav\xED & Expozici otev\u0159ete \u201ERu\u010Dn\u011B nastavit Shock stav postavy (GM)\u201C a potvr\u010Fte skute\u010Dn\xE9 vst\xE1n\xED." : "") : "";
       const members = r.memberIds || [];
       const groupChoices = Array.from({ length: Math.max(groupLimit, groupNumber) }, (_, i) => i + 1);
-      const memberHTML = `<details class="hc-episode-group-members" ${!members.length ? 'data-hmk-travel-invalid="yes"' : ""} ${sharedPlanMembersOpen93806 === r.id ? "open" : ""}><summary>${members.length} ${members.length === 1 ? "\u010Dlen" : "\u010Dlenov\xE9"} \xB7 ${esc3(members.map((id4) => character(id4)?.name || id4).join(", ") || "vybrat")}</summary><div class="hc-episode-group-member-list">${actors.map((c) => `<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc3(r.id)}" value="${esc3(c.id)}" ${members.includes(c.id) ? "checked" : ""} ${locked || reserved.has(c.id) || !(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? "disabled" : ""} title="${esc3((r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).reason || "")}">${esc3(c.name)}${!(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? " \xB7 NEZP\u016ESOBIL\xDD" : ""}${c.id === r.actorId ? " \xB7 hlavn\xED vykonavatel" : ""}${esc3(actorSkillLabel(c.id))}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc3(r.id)}" data-shared-plan-guide="${esc3(r.id)}" value="${esc3(c.id)}" ${c.id === r.actorId ? "checked" : ""} ${locked || !members.includes(c.id) || !sharedActiveActorEligibility93867(c.id, r.kind).eligible || r.kind === "tracking" && !episodeHasTracking93833(c.id) ? "disabled" : ""} title="${esc3(sharedActiveActorEligibility93867(c.id, r.kind).reason || "Hlavn\xED vykonavatel")}">Hlavn\xED</label>`).join("")}</div><p class="hc-hint">Ka\u017Ed\xE1 skupina m\xE1 jednoho hlavn\xEDho vykonavatele. P\u0159\xEDtomn\xED \u010Dlenov\xE9 jsou evidov\xE1ni spole\u010Dn\u011B; jejich Assistance se neposkytuje automaticky, ale a\u017E na v\xFDslovn\u011B potvrzen\xE9m Skill Testu s vlastn\xEDm ML.</p></details>`;
+      const memberHTML = `<details class="hc-episode-group-members" ${!members.length ? 'data-hmk-travel-invalid="yes"' : ""} ${sharedPlanMembersOpen93806 === r.id ? "open" : ""}><summary>${members.length} ${members.length === 1 ? "\u010Dlen" : "\u010Dlenov\xE9"} \xB7 ${esc3(members.map((id4) => character(id4)?.name || id4).join(", ") || "vybrat")}</summary><div class="hc-episode-group-member-list">${actors.map((c) => `<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc3(r.id)}" value="${esc3(c.id)}" ${members.includes(c.id) ? "checked" : ""} ${locked || reserved.has(c.id) || !(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? "disabled" : ""} title="${esc3((r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).reason || "")}">${esc3(c.name)}${!(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? " \xB7 NEZP\u016ESOBIL\xDD" : ""}${c.id === r.actorId ? " \xB7 hlavn\xED vykonavatel" : ""}${esc3(actorSkillLabel(c.id))}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc3(r.id)}" data-shared-plan-guide="${esc3(r.id)}" value="${esc3(c.id)}" ${c.id === r.actorId ? "checked" : ""} ${locked || !members.includes(c.id) || !sharedLeadEligibility(c.id, r.kind).eligible ? "disabled" : ""} title="${esc3(sharedLeadEligibility(c.id, r.kind).reason || "Hlavn\xED vykonavatel")}">Hlavn\xED</label>`).join("")}</div><p class="hc-hint">Ka\u017Ed\xE1 skupina m\xE1 jednoho hlavn\xEDho vykonavatele. P\u0159\xEDtomn\xED \u010Dlenov\xE9 jsou evidov\xE1ni spole\u010Dn\u011B; jejich Assistance se neposkytuje automaticky, ale a\u017E na v\xFDslovn\u011B potvrzen\xE9m Skill Testu s vlastn\xEDm ML.</p></details>`;
       return `<tr data-shared-plan-card="${esc3(r.id)}" class="${r.done ? "hc-shared-plan-done" : ""} ${active3 ? "hc-shared-plan-active" : ""}">
   <td><select aria-label="Skupina \u0159\xE1dku ${index + 1}" data-shared-plan-group="${esc3(r.id)}" ${locked ? "disabled" : ""}>${groupChoices.map((n) => `<option value="${n}" ${n === groupNumber ? "selected" : ""} ${n !== groupNumber && usedNumbers.has(n) ? "disabled" : ""}>Skupina ${n}</option>`).join("")}</select></td>
   <td><select aria-label="${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} skupiny ${groupNumber}" data-shared-row-actor="${esc3(r.id)}" ${!r.actorId || !members.includes(r.actorId) ? 'aria-invalid="true"' : ""} ${locked ? "disabled" : ""}><option value="">\u2014 ${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} \u2014</option>${actorChoices.map(({ actor, check: check86 }) => `<option value="${esc3(actor.id)}" ${r.actorId === actor.id ? "selected" : ""} ${check86.eligible ? "" : "disabled"} title="${esc3(check86.reason)}">${esc3(actor.name + actorSkillLabel(actor.id) + (check86.eligible ? "" : " \xB7 " + check86.reason))}</option>`).join("")}</select>${actorHelp ? `<small class="hc-shared-plan-error" role="status">${esc3(actorHelp)}</small>` : ""}</td>
@@ -155684,9 +155714,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const eligible3 = (id4) => all.some((c) => c.id === id4) && !sharedTimeWindowPlans.some((x) => x.id !== plan.id && (x.memberIds || []).includes(id4));
       if (field3 === "actor") {
         if (!eligible3(value2)) throw Error("Postava nepat\u0159\xED do kampan\u011B nebo u\u017E je v jin\xE9 skupin\u011B.");
-        const health = sharedActiveActorEligibility93867(value2, plan.kind);
+        const health = sharedLeadEligibility(value2, plan.kind);
         if (!health.eligible) throw Error("Tato postava nem\u016F\u017Ee b\xFDt prvn\xEDm \u010Dlenem ani pr\u016Fvodcem skupiny: " + health.reason);
-        if (plan.kind === "tracking" && !episodeHasTracking93833(value2)) throw Error("Tato postava nem\xE1 Tracking ML nad 0; pro Sledov\xE1n\xED stop ji nelze vybrat.");
         plan.actorId = value2;
         plan.memberIds = [.../* @__PURE__ */ new Set([...plan.memberIds || [], value2])];
       } else if (field3 === "member") {
@@ -155695,10 +155724,10 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
           const passenger = plan.kind === "travel" ? sharedPassengerEligibility93867(value2.id, plan) : sharedActiveActorEligibility93867(value2.id, plan.kind);
           if (!passenger.eligible) throw Error("Postava nesm\xED b\xFDt vybr\xE1na jako aktivn\xED \u010Dlen skupiny: " + passenger.reason);
           plan.memberIds = [.../* @__PURE__ */ new Set([...plan.memberIds || [], value2.id])];
-          if (!plan.actorId) plan.actorId = value2.id;
+          if (!plan.actorId && sharedLeadEligibility(value2.id, plan.kind).eligible) plan.actorId = value2.id;
         } else {
           plan.memberIds = (plan.memberIds || []).filter((id4) => id4 !== value2.id);
-          if (plan.actorId === value2.id) plan.actorId = plan.memberIds.find((id4) => sharedActiveActorEligibility93867(id4, plan.kind).eligible) || "";
+          if (plan.actorId === value2.id) plan.actorId = plan.memberIds.find((id4) => sharedLeadEligibility(id4, plan.kind).eligible) || "";
         }
       } else if (field3 === "groupNumber") {
         const number8 = Number(value2);
@@ -155708,7 +155737,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       } else if (field3 === "kind") {
         if (!SHARED_PLAN_KINDS_93771.some((x) => x[0] === value2)) throw Error("Neplatn\xE1 \u010Dinnost.");
         if (value2 === "tracking" && !episodeHasTracking93833(plan.actorId)) throw Error("Sledov\xE1n\xED stop vy\u017Eaduje osvojenou dovednost Tracking; vyberte jinou postavu.");
-        if (plan.actorId && !sharedActiveActorEligibility93867(plan.actorId, value2).eligible)
+        if (plan.actorId && !sharedLeadEligibility(plan.actorId, value2).eligible)
           throw Error("Hlavn\xED vykonavatel nen\xED zp\u016Fsobil\xFD pro novou \u010Dinnost. Vyberte jinou postavu p\u0159ed zm\u011Bnou.");
         plan.kind = value2;
       } else if (field3 === "weather") {
@@ -155729,9 +155758,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const before = structuredClone(sharedTimeWindowPlans);
     if (field3 === "actor") {
       if (!calendarMemberIds(data.campaignClock, data.characters).some((c) => c.id === value2)) throw Error("Vyberte platnou postavu aktu\xE1ln\xED kampan\u011B.");
-      const health = sharedActiveActorEligibility93867(value2, plan.kind);
+      const health = sharedLeadEligibility(value2, plan.kind);
       if (!health.eligible) throw Error("Postava nem\u016F\u017Ee vykon\xE1vat tuto \u010Dinnost: " + health.reason);
-      if (plan.kind === "tracking" && !episodeHasTracking93833(value2)) throw Error("Tato postava nem\xE1 Tracking ML nad 0; pro Sledov\xE1n\xED stop ji nelze vybrat.");
       const maximum = rowMaximum93772(sharedTimeWindowDraft, sharedTimeWindowPlans, plan.id, value2);
       if (maximum < 1) throw Error("Tato postava ji\u017E vy\u010Derpala cel\xFD spole\u010Dn\xFD interval.");
       plan.actorId = value2;
@@ -156057,7 +156085,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const select = label4.querySelector("select");
       if (!select) continue;
       if (show2) {
-        const canRide = isRidingAnimal93837(rosterAnimals.find((animal) => animal.id === animalId));
+        const canRide = isRidingAnimal938372(rosterAnimals.find((animal) => animal.id === animalId));
         const choices2 = roster.flatMap((id4) => {
           const reason = patients.has(id4) ? "pacient" : id4 === currentRider ? "u\u017E jede na hlavn\xEDm zv\xED\u0159eti" : "";
           const leading = candidate2(id4, id4, ["Animalcraft"], reason, "P\u011B\u0161\xED vodi\u010D");
@@ -156658,14 +156686,29 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     if (mountPanel) mountPanel.hidden = !(travel && v.conveyance === "mount" && (v.transportedMemberIds || []).length > 0);
     const healthyRidePanel = form.querySelector("[data-episode-healthy-ride-panel]");
     if (healthyRidePanel) healthyRidePanel.hidden = !(transportActivity && v.conveyance === "mount" && !(v.transportedMemberIds || []).length);
-    for (const node of form.querySelectorAll("[data-episode-transport-team-animal]")) {
-      const eligible3 = wheeledTransport && (v.stableAnimalIds || []).includes(node.dataset.episodeTransportTeamAnimal);
-      node.hidden = !eligible3;
-      const checkbox = node.querySelector("input");
-      if (checkbox && !eligible3) {
-        checkbox.checked = false;
-        checkbox.disabled = true;
-      } else if (checkbox) checkbox.disabled = false;
+    const vehicleChoice = form.elements.namedItem("transportVehicleKey");
+    if (vehicleChoice && wheeledTransport) {
+      for (const option of vehicleChoice.options) {
+        if (option.value) option.disabled = option.hidden = option.dataset.vehicleConveyance !== v.conveyance;
+      }
+      if (vehicleChoice.selectedOptions[0]?.disabled && !episodeEvaluationRequested) vehicleChoice.value = "";
+    }
+    const teamRows = [...form.querySelectorAll("[data-episode-transport-team-animal]")];
+    const travels = new Set(v.stableAnimalIds || []);
+    const alreadyHitched = teamRows.filter((row) => travels.has(row.dataset.episodeTransportTeamAnimal) && row.dataset.draughtBreed && row.querySelector("input").checked);
+    const hitchedBreed = alreadyHitched[0]?.dataset.draughtBreed;
+    const capacity = v.conveyance === "wagon" ? 2 : 1;
+    for (const row of teamRows) {
+      const visible3 = wheeledTransport && travels.has(row.dataset.episodeTransportTeamAnimal);
+      const animalType = row.dataset.draughtBreed;
+      const checkbox = row.querySelector("input");
+      const sameType = !hitchedBreed || animalType === hitchedBreed;
+      const room = checkbox.checked || alreadyHitched.length < capacity;
+      const reason = !animalType ? "Tento druh nelze zap\u0159\xE1hnout do k\xE1ry ani vozu." : !sameType ? "V jednom sp\u0159e\u017Een\xED mus\xED b\xFDt zv\xED\u0159ata stejn\xE9ho druhu." : !room ? "Sp\u0159e\u017Een\xED je pln\xE9. Nejd\u0159\xEDv od\u0161krtn\u011Bte zv\xED\u0159e, kter\xE9 chcete vym\u011Bnit." : "";
+      row.hidden = !visible3;
+      if (!episodeEvaluationRequested && (!visible3 || !animalType)) checkbox.checked = false;
+      checkbox.disabled = !visible3 || !!reason && !checkbox.checked;
+      row.querySelector("[data-team-reason]").textContent = visible3 && reason ? " \xB7 " + reason : "";
     }
     for (const node of form.querySelectorAll("[data-episode-end-person]")) {
       const skip = episodeSkipsEnd(v, node.dataset.episodeEndPerson);
@@ -158485,7 +158528,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       return `<div class="hc-episode-equipment-line hmk-transport-check-row ${item6.status === "missing" ? "hc-episode-needs-input" : ""}" data-episode-equipment-status="${esc3(item6.id)}"><span class="hc-episode-equipment-marker">${label4}</span><div class="hmk-transport-check-label" title="${esc3(item6.detail)}"><strong>${esc3(item6.title)}</strong></div><div class="actions hmk-transport-check-actions">${buttons}</div><details class="hmk-transport-check-detail"><summary>Pro\u010D je to pot\u0159eba?</summary><p>${esc3(item6.detail)}</p></details></div>`;
     }).join("");
     const note2 = due2 ? `<div class="hmk-transport-drover hc-episode-needs-input" data-episode-equipment-drover><strong>\u25CB Drover \xB7 ${episodeDroverRequirement93851(v).skill}</strong><span class="hc-hint">Po \u201EVyhodnotit epizodu\u201C otev\u0159ete po\u017Eadovan\xFD test v seznamu \xFAkol\u016F vpravo.</span></div>` : '<div class="hmk-transport-drover"><strong>\u2713 Drover dolo\u017Een</strong></div>';
-    out.innerHTML = `<p class="hmk-transport-check-progress"><strong>${outstanding2.length + (due2 ? 1 : 0)} k dopln\u011Bn\xED</strong> \xB7 ${documented} hotovo <span title="Ceny odpov\xEDdaj\xED HMK str. 122. N\xE1kup se za\xFA\u010Dtuje St\xE1ji bez posunu \u010Dasu; po hodech se obnov\xED pouze tato skupina.">\u24D8</span></p>${list3}${note2}`;
+    out.innerHTML = `<p class="hmk-transport-check-progress"><strong>${outstanding2.length + (due2 ? 1 : 0)} k dopln\u011Bn\xED</strong> \xB7 ${documented} hotovo <span title="Ceny odpov\xEDdaj\xED HMK str. 122. Po\u0159\xEDzen\xED se zap\xED\u0161e do St\xE1je bez posunu \u010Dasu. Vozidlo vyberte v rozpracovan\xE9m Pochodu.">\u24D8</span></p>${list3}${note2}`;
   }
   function episodeLegacyReceiptBoundary93811(rows2, activeEpoch) {
     const previous = [];
@@ -158670,7 +158713,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const list3 = (data.inventory || []).flatMap((i) => {
         const gear2 = VEHICLES_TACK_P122.find((t) => t.id === i.snapshot?.properties?.stableTackId);
         if (!gear2 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear2.name) || i.sourceItemId !== "hmk:stable-gear:" + gear2.id || !["none", "carried"].includes(i.slot) || i.quantity !== 1 || i.snapshot?.properties?.weightLb !== gear2.weightLb) return [];
-        return travellingLivestock(data, campaignKey4(data.campaignClock)).filter((a) => a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(data.campaignClock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear2.name }));
+        return travellingLivestock(data, campaignKey4(data.campaignClock)).filter((a) => isDraughtAnimal(a) && a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(data.campaignClock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear2.name }));
       });
       if (!Number.isSafeInteger(idx) || idx < 0 || idx >= list3.length) throw Error("Vyberte platnou dvojici vozidlo a zv\xED\u0159e ze St\xE1je.");
       const chosen = list3[idx];
