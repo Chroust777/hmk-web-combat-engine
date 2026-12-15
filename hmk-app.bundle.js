@@ -205,8 +205,8 @@
 
   // src/integration/hmk-neutral-arcane-exceptions.js
   var levels = Object.freeze(["CF", "F", "S", "CS"]);
-  var guard = (ok16, msg) => {
-    if (!ok16) throw Error("Neutral exceptions: " + msg);
+  var guard = (ok17, msg) => {
+    if (!ok17) throw Error("Neutral exceptions: " + msg);
   };
   var whole = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var WARD_SOURCES = Object.freeze(["Active spell", "Active talent", "Artefact enchantment", "Elixir", "Rune object"]);
@@ -2081,8 +2081,8 @@
 
   // src/integration/hmk-concurrent-shock-projection.js
   var rank = Object.freeze({ NONE: 0, STN: 1, INC: 2, UNC: 3, KIA: 4 });
-  var check2 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check2 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var valid = (s) => Object.hasOwn(rank, s);
   var strongest = (states10) => states10.reduce((best, s) => rank[s] > rank[best] ? s : best, "NONE");
@@ -2117,7 +2117,7 @@
     state.concurrentShockProjection = { format: "hmk-concurrent-shock-v1", baseShock, projectedShock: state.shock };
     return state.concurrentShockProjection;
   }
-  function projectConcurrentShock(state, { round: round7 = null } = {}) {
+  function projectConcurrentShock(state, { round: round8 = null } = {}) {
     const projection = initializeConcurrentShock(state);
     const sources = concurrentShockSources(state);
     check2(sources.every((x) => valid(x.shock)), "Neplatn\xFD soub\u011B\u017En\xFD Shock zdroje");
@@ -2133,7 +2133,7 @@
       state.bloodShockPending = false;
       for (const w of state.wounds ?? []) w.nextAdvanceRound = null;
     }
-    if (round7 !== null && previous !== next) state.shockOriginRound = round7;
+    if (round8 !== null && previous !== next) state.shockOriginRound = round8;
     return {
       shock: next,
       baseShock: projection.baseShock,
@@ -2738,12 +2738,12 @@
   }
   var RECHECK_ROUNDS = 120;
   var EXTENDED_HOURS = 4;
-  function pendingShock(state, round7, timelineId = null) {
+  function pendingShock(state, round8, timelineId = null) {
     if (!["STN", "INC", "UNC"].includes(state)) return null;
-    return { kind: state, originRound: round7, timelineId: timelineId ?? null, dueRound: round7 + (state === "UNC" ? RECHECK_ROUNDS : 1), phase: state === "UNC" ? "after-ten-minutes" : "end-next-turn" };
+    return { kind: state, originRound: round8, timelineId: timelineId ?? null, dueRound: round8 + (state === "UNC" ? RECHECK_ROUNDS : 1), phase: state === "UNC" ? "after-ten-minutes" : "end-next-turn" };
   }
-  function installShockFollowup(s, { round: round7, timelineId = null } = {}) {
-    s.shockFollowup = pendingShock(s.shock, round7, timelineId);
+  function installShockFollowup(s, { round: round8, timelineId = null } = {}) {
+    s.shockFollowup = pendingShock(s.shock, round8, timelineId);
   }
   function fatigueTotalUnsafe(s) {
     return s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue;
@@ -2760,7 +2760,7 @@
   }
   function applyConfirmedAlchemyFumebombShock({
     state,
-    round: round7,
+    round: round8,
     eventId,
     sourceId,
     timelineId = null,
@@ -2770,7 +2770,7 @@
     origin: origin3 = "manual",
     gmConfirmed = false
   } = {}) {
-    const s = ready(state, round7, eventId);
+    const s = ready(state, round8, eventId);
     requireCond(
       gmConfirmed === true && typeof sourceId === "string" && sourceId.length >= 3 && typeof timelineId === "string" && timelineId.length > 0 && whole5(shockML, 0, 200) && whole5(as, 1, 100) && whole5(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(origin3),
       "Fumebomb: vy\u017Eaduje p\u016Fvodn\xED Shock ML, AS, GM potvrzen\xED a skute\u010Dn\xFD d100"
@@ -2791,10 +2791,10 @@
     s.shock = REVERSE[applyShockState(SHOCK[before], target)];
     applyShockProne(s);
     if (s.shock !== before) {
-      s.shockOriginRound = round7;
-      installShockFollowup(s, { round: round7, timelineId });
+      s.shockOriginRound = round8;
+      installShockFollowup(s, { round: round8, timelineId });
     }
-    record(s, eventId, "alchemy-fumebomb-shock", round7, {
+    record(s, eventId, "alchemy-fumebomb-shock", round8, {
       sourceId,
       as,
       shockML,
@@ -2821,7 +2821,7 @@
   }
   function applyConfirmedAlchemyWeakness({
     state,
-    round: round7,
+    round: round8,
     eventId,
     sourceId,
     timelineId,
@@ -2829,13 +2829,13 @@
     strengthBefore,
     gmConfirmed = false
   } = {}) {
-    const s = ready(state, round7, eventId);
+    const s = ready(state, round8, eventId);
     const decrease = Math.round(as / 2), strengthAfter = strengthBefore - decrease;
     requireCond(
       gmConfirmed === true && typeof sourceId === "string" && sourceId.length >= 3 && typeof timelineId === "string" && timelineId.length > 0 && whole5(as, 1, 100) && whole5(strengthBefore, 1, 200) && whole5(strengthAfter, 1, 200) && s.shock !== "KIA",
       "Weakness: vy\u017Eaduje dolo\u017Een\xE9 p\u016Fvodn\xED STR, AS, \u010Dasovou osu a c\xEDlov\xFD Combat State"
     );
-    record(s, eventId, "alchemy-weakness-strength", round7, {
+    record(s, eventId, "alchemy-weakness-strength", round8, {
       sourceId,
       timelineId,
       as,
@@ -3087,11 +3087,11 @@
     }
     return s;
   }
-  function ready(s, round7, id4) {
+  function ready(s, round8, id4) {
     const n = copy(s ?? initialCombatState());
     validateCombatState(n);
     requireCond(!n.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak dal\u0161\xED Combat procedury nelze dokon\u010Dit");
-    requireCond(whole5(round7, 1, 9999) && round7 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
+    requireCond(whole5(round8, 1, 9999) && round8 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
     requireCond(typeof id4 === "string" && id4 && !n.events.some((e) => e.id === id4), "Ud\xE1lost byla ji\u017E zpracov\xE1na");
     return n;
   }
@@ -3105,15 +3105,15 @@
     s.bloodShockPending = false;
     for (const w of s.wounds) w.nextAdvanceRound = null;
   }
-  function record(s, id4, type, round7, details) {
+  function record(s, id4, type, round8, details) {
     finalizeFatalState(s);
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
-  function recordConfirmedMoraleSurrender({ state, round: round7, timelineId, eventId, movementImpossibleConfirmed = false, threatenedConfirmed = false, gmConfirmed = false } = {}) {
-    const s = ready(state, round7, eventId);
+  function recordConfirmedMoraleSurrender({ state, round: round8, timelineId, eventId, movementImpossibleConfirmed = false, threatenedConfirmed = false, gmConfirmed = false } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(
       gmConfirmed === true && movementImpossibleConfirmed === true && threatenedConfirmed === true && s.morale?.state === "routed" && s.morale?.surrender?.active !== true,
       "Kapitulaci lze potvrdit pouze pro dosud nevzdanou Routed postavu"
@@ -3125,11 +3125,11 @@
     s.morale.surrender = {
       active: true,
       timelineId,
-      round: round7,
+      round: round8,
       sourceEventId: eventId,
       reason: "routed-unable-to-flee-while-threatened"
     };
-    return { state: record(s, eventId, "morale-surrender", round7, {
+    return { state: record(s, eventId, "morale-surrender", round8, {
       source: "HMK p.162 cf5",
       timelineId,
       routed: true,
@@ -3139,8 +3139,8 @@
       physicalDice: { rolls: [] }
     }), eventId };
   }
-  function applyConfirmedHit({ state, characterId, draft: draft2, round: round7, eventId, adjudication = {} } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedHit({ state, characterId, draft: draft2, round: round8, eventId, adjudication = {} } = {}) {
+    const s = ready(state, round8, eventId);
     const injuryOrigin = adjudication.injuryOrigin ?? "combat";
     requireCond(["combat", "travel-weather", "travel-accident", "skill-fall", "skill-fishing"].includes(injuryOrigin), "Nepovolen\xFD p\u016Fvod fyzick\xE9ho zran\u011Bn\xED");
     if (injuryOrigin === "skill-fall") requireCond(
@@ -3246,7 +3246,7 @@
       requireCond(level3 === 1 && severity === "M" || [2, 3].includes(level3) && severity === "S" || [4, 5].includes(level3) && severity === "G", "Nesouhlas\xED Severity a Injury Level");
       const fixedLevel = compound?.injury?.level ?? level3;
       const fixedSeverity = compound?.injury?.severity ?? severity;
-      return { id: `wound:${eventId}`, originDomain: injuryOrigin, location: draft2.location, severity: fixedSeverity, level: fixedLevel, aspect: draft2.aspect, bleeding: adjudication.bleeding, nextAdvanceRound: adjudication.bleeding ? round7 + BLOOD_LOSS_PERIOD_ROUNDS : null, recordedRound: round7, originEventId: eventId, compoundReviewed: !!adjudication.compoundReviewed, shockSL: draft2.inputs?.shockLevel ?? null, side: adjudication.side ?? null, bodyKind, timelineId: adjudication.timelineId ?? null, amputation: amp && !ampFromOld ? { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier } : null, moralePending: ["S", "G"].includes(fixedSeverity), projectileArrowOrBolt: adjudication.arrowOrBolt === true, impaled: projectileImpalement({ projectile: adjudication.arrowOrBolt === true, severity: fixedSeverity, injuryLevel: fixedLevel }) };
+      return { id: `wound:${eventId}`, originDomain: injuryOrigin, location: draft2.location, severity: fixedSeverity, level: fixedLevel, aspect: draft2.aspect, bleeding: adjudication.bleeding, nextAdvanceRound: adjudication.bleeding ? round8 + BLOOD_LOSS_PERIOD_ROUNDS : null, recordedRound: round8, originEventId: eventId, compoundReviewed: !!adjudication.compoundReviewed, shockSL: draft2.inputs?.shockLevel ?? null, side: adjudication.side ?? null, bodyKind, timelineId: adjudication.timelineId ?? null, amputation: amp && !ampFromOld ? { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier } : null, moralePending: ["S", "G"].includes(fixedSeverity), projectileArrowOrBolt: adjudication.arrowOrBolt === true, impaled: projectileImpalement({ projectile: adjudication.arrowOrBolt === true, severity: fixedSeverity, injuryLevel: fixedLevel }) };
     })() : null;
     if (wound5) requireCond(!s.wounds.some((w) => w.id === wound5.id), "Tato r\xE1na ji\u017E byla potvrzena");
     let reopenedBleederId = null;
@@ -3263,14 +3263,14 @@
       }
       if (injuryOrigin === "travel-accident" && bodyKind === "animal" && calculated !== "KIA" && oldLevel === 4 && prior.level === 5 && !prior.bleeding && isNoncombatMedicalOrigin3(medicalOriginOfWound3(prior, s.events)) && bleedingEligibleForInjury({ bleedingClass: hmkBodyLocationSymbols(prior.location, bodyKind).bleeds, injury: prior })) {
         prior.bleeding = true;
-        prior.nextAdvanceRound = round7 + BLOOD_LOSS_PERIOD_ROUNDS;
+        prior.nextAdvanceRound = round8 + BLOOD_LOSS_PERIOD_ROUNDS;
         reopenedBleederId = prior.id;
       }
       if (ampFromOld && amp) {
         prior.amputation = { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier };
         if (amp.forceBleeder && !prior.bleeding) {
           prior.bleeding = true;
-          prior.nextAdvanceRound = round7 + BLOOD_LOSS_PERIOD_ROUNDS;
+          prior.nextAdvanceRound = round8 + BLOOD_LOSS_PERIOD_ROUNDS;
         }
       }
     }
@@ -3286,7 +3286,7 @@
     s.shock = amp?.dead ? "KIA" : calculated;
     applyShockProne(s);
     if (s.shock !== previousShock) {
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.shockOriginWoundId = wound5?.id ?? null;
     }
     if (s.shock === "KIA") {
@@ -3295,7 +3295,7 @@
       s.shockFollowup = null;
       for (const w of s.wounds) w.nextAdvanceRound = null;
     } else if (s.shock !== previousShock) {
-      installShockFollowup(s, { round: round7, timelineId: adjudication.timelineId ?? null });
+      installShockFollowup(s, { round: round8, timelineId: adjudication.timelineId ?? null });
       if (s.shockFollowup && wound5) s.shockFollowup.woundId = wound5.id;
     }
     if (isNoncombatMedicalOrigin3(injuryOrigin) && s.shockFollowup && s.shock !== previousShock) {
@@ -3303,7 +3303,7 @@
       s.shockFollowup.sourceId = adjudication.weatherSourceId;
       s.shockFollowup.originMinute = adjudication.originMinute;
     }
-    record(s, eventId, injuryOrigin === "travel-weather" ? "travel-weather-injury" : injuryOrigin === "travel-accident" ? "travel-accident-injury" : injuryOrigin === "skill-fall" ? "skill-fall-injury" : injuryOrigin === "skill-fishing" ? "skill-fishing-injury" : "confirmed-hit", round7, {
+    record(s, eventId, injuryOrigin === "travel-weather" ? "travel-weather-injury" : injuryOrigin === "travel-accident" ? "travel-accident-injury" : injuryOrigin === "skill-fall" ? "skill-fall-injury" : injuryOrigin === "skill-fishing" ? "skill-fishing-injury" : "confirmed-hit", round8, {
       domain: injuryOrigin,
       ...isNoncombatMedicalOrigin3(injuryOrigin) ? { sourceId: adjudication.weatherSourceId, originMinute: adjudication.originMinute } : {},
       targetId: characterId,
@@ -3330,7 +3330,7 @@
     characterId,
     applicationId,
     woundId,
-    round: round7,
+    round: round8,
     eventId,
     newIL,
     locationShock,
@@ -3339,7 +3339,7 @@
     traumashield = null,
     gmConfirmed = false
   } = {}) {
-    const s = ready(state, round7, eventId);
+    const s = ready(state, round8, eventId);
     requireCond(
       gmConfirmed === true && typeof applicationId === "string" && applicationId && typeof characterId === "string" && characterId && typeof woundId === "string" && woundId && whole5(newIL, 2, 5) && whole5(locationShock, 1, 10) && whole5(shockD100, 1, 100) && Number.isSafeInteger(shockEML),
       "Acid: chyb\xED skute\u010Dn\xE9 potvrzen\xED zv\xFD\u0161en\xED Burn IL a Shock"
@@ -3375,14 +3375,14 @@
     const previousShock = s.shock;
     s.shock = carry;
     applyShockProne(s);
-    if (s.shock !== previousShock) s.shockOriginRound = round7;
+    if (s.shock !== previousShock) s.shockOriginRound = round8;
     if (s.shock === "KIA") {
       s.extendedShock = null;
       s.coma = null;
       s.shockFollowup = null;
       for (const z of s.wounds) z.nextAdvanceRound = null;
-    } else if (s.shock !== previousShock) installShockFollowup(s, { round: round7, timelineId: "alchemy-acid:" + applicationId });
-    record(s, eventId, "acid-burn-progression", round7, {
+    } else if (s.shock !== previousShock) installShockFollowup(s, { round: round8, timelineId: "alchemy-acid:" + applicationId });
+    record(s, eventId, "acid-burn-progression", round8, {
       applicationId,
       characterId,
       woundId,
@@ -3402,18 +3402,18 @@
     validateCombatState(s);
     return { state: s, woundId, shockSL: Object.keys(SL).find((k) => SL[k] === sl), shockIL: newIL };
   }
-  function dueBloodLoss(state, round7) {
+  function dueBloodLoss(state, round8) {
     validateCombatState(state);
     if (state.shock === "KIA") return [];
-    return state.wounds.filter((w) => w.bleeding && w.nextAdvanceRound !== null && w.nextAdvanceRound <= round7).map((w) => ({ woundId: w.id, location: w.location, dueRound: w.nextAdvanceRound, overdue: round7 > w.nextAdvanceRound })).sort((a, b) => a.dueRound - b.dueRound);
+    return state.wounds.filter((w) => w.bleeding && w.nextAdvanceRound !== null && w.nextAdvanceRound <= round8).map((w) => ({ woundId: w.id, location: w.location, dueRound: w.nextAdvanceRound, overdue: round8 > w.nextAdvanceRound })).sort((a, b) => a.dueRound - b.dueRound);
   }
-  function applyConfirmedBloodLoss({ state, round: round7, eventId, woundId, sl } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedBloodLoss({ state, round: round8, eventId, woundId, sl } = {}) {
+    const s = ready(state, round8, eventId);
     sl = parsedSL(sl);
     requireCond(s.shock !== "KIA", "Zem\u0159el\xE1 postava u\u017E nepokra\u010Duje v Blood Loss Advance");
     const wound5 = s.wounds.find((w) => w.id === woundId);
     requireCond(wound5?.bleeding === true && whole5(wound5.nextAdvanceRound, 1, 9999), "R\xE1na nen\xED aktivn\xED Bleeder");
-    requireCond(round7 >= wound5.nextAdvanceRound, "Blood Loss Advance je\u0161t\u011B nen\xED splatn\xFD");
+    requireCond(round8 >= wound5.nextAdvanceRound, "Blood Loss Advance je\u0161t\u011B nen\xED splatn\xFD");
     requireCond(
       !s.wounds.some((w) => w.bleeding && w.nextAdvanceRound !== null && w.nextAdvanceRound < wound5.nextAdvanceRound),
       "Blood Loss: d\u0159\xEDve splatn\xFD Bleeder mus\xED b\xFDt nejprve vyhodnocen; nelze p\u0159esko\u010Dit star\u0161\xED interval"
@@ -3433,25 +3433,25 @@
       for (const w of s.wounds) w.nextAdvanceRound = null;
     }
     if (was !== s.shock) {
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.shockOriginWoundId = woundId;
-      installShockFollowup(s, { round: round7 });
+      installShockFollowup(s, { round: round8 });
       if (s.shockFollowup) s.shockFollowup.woundId = woundId;
     }
     wound5.nextAdvanceRound = s.shock === "KIA" ? null : previousDueRound + BLOOD_LOSS_PERIOD_ROUNDS;
-    record(s, eventId, "blood-loss-advance", round7, { woundId, scheduledDueRound: previousDueRound, sl: Object.keys(SL).find((k) => SL[k] === sl), gainedBP: r.gainedBP, totalBP: s.bloodLoss.bp, shock: s.shock });
+    record(s, eventId, "blood-loss-advance", round8, { woundId, scheduledDueRound: previousDueRound, sl: Object.keys(SL).find((k) => SL[k] === sl), gainedBP: r.gainedBP, totalBP: s.bloodLoss.bp, shock: s.shock });
     return { state: s, gainedBP: r.gainedBP, dead: r.dead };
   }
-  function applyConfirmedBloodStoppage({ state, round: round7, eventId, woundId, sl, advanceSL = null } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedBloodStoppage({ state, round: round8, eventId, woundId, sl, advanceSL = null } = {}) {
+    const s = ready(state, round8, eventId);
     sl = parsedSL(sl);
     if (advanceSL !== null && advanceSL !== "") advanceSL = parsedSL(advanceSL);
     requireCond(s.shock !== "KIA", "KIA nelze l\xE9\u010Dit t\xEDmto bojov\xFDm krokem");
     const wound5 = s.wounds.find((w) => w.id === woundId);
     requireCond(wound5?.bleeding === true, "R\xE1na ji\u017E nekrv\xE1c\xED");
-    requireCond(whole5(wound5.nextAdvanceRound, 1, 9999) && round7 >= wound5.nextAdvanceRound, "Blood Stoppage vy\u017Eaduje dokon\u010Den\xFD p\u011Btiminutov\xFD interval; p\u0159ed\u010Dasn\xFD z\xE1sah nesm\xED vytvo\u0159it Blood Loss");
+    requireCond(whole5(wound5.nextAdvanceRound, 1, 9999) && round8 >= wound5.nextAdvanceRound, "Blood Stoppage vy\u017Eaduje dokon\u010Den\xFD p\u011Btiminutov\xFD interval; p\u0159ed\u010Dasn\xFD z\xE1sah nesm\xED vytvo\u0159it Blood Loss");
     requireCond(
-      round7 < wound5.nextAdvanceRound + BLOOD_LOSS_PERIOD_ROUNDS,
+      round8 < wound5.nextAdvanceRound + BLOOD_LOSS_PERIOD_ROUNDS,
       "Blood Stoppage: star\u0161\xED splatn\xE9 p\u011Btiminutov\xE9 intervaly vy\u017Eaduj\xED nejd\u0159\xEDve samostatn\xE9 fyzick\xE9 Blood Loss hody; nelze je p\u0159esko\u010Dit"
     );
     requireCond(
@@ -3459,7 +3459,7 @@
       "Blood Stoppage: jin\xFD Bleeder m\xE1 star\u0161\xED splatn\xFD interval; nejd\u0159\xEDve jej vyhodno\u0165te"
     );
     const previousAttempt = [...s.events].reverse().find((e) => e.type === "blood-stoppage" && e.details?.woundId === woundId);
-    requireCond(!previousAttempt || round7 >= previousAttempt.round + BLOOD_LOSS_PERIOD_ROUNDS, "Blood Stoppage lze u stejn\xE9ho Bleederu opakovat a\u017E po 5 minut\xE1ch (60 kol)");
+    requireCond(!previousAttempt || round8 >= previousAttempt.round + BLOOD_LOSS_PERIOD_ROUNDS, "Blood Stoppage lze u stejn\xE9ho Bleederu opakovat a\u017E po 5 minut\xE1ch (60 kol)");
     const stop = bloodStoppageResult(sl);
     requireCond(!stop.advanceRoll || slValues.has(advanceSL), "HMK str.178: po CF/F/S je nutn\xFD i z\xE1v\u011Bre\u010Dn\xFD Blood Loss Advance");
     if (stop.advanceRoll) {
@@ -3477,9 +3477,9 @@
         for (const w of s.wounds) w.nextAdvanceRound = null;
       }
       if (was !== s.shock) {
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
         s.shockOriginWoundId = woundId;
-        installShockFollowup(s, { round: round7 });
+        installShockFollowup(s, { round: round8 });
         if (s.shockFollowup) s.shockFollowup.woundId = woundId;
       }
     }
@@ -3497,22 +3497,22 @@
       if (s.shock === "STN") {
         s.shock = "NONE";
         s.shockFollowup = null;
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
       } else if (["INC", "UNC"].includes(s.shock)) {
-        s.shockFollowup = { kind: s.shock, originRound: round7, timelineId: null, dueRound: round7, phase: "after-all-bleeding-stopped", woundId };
+        s.shockFollowup = { kind: s.shock, originRound: round8, timelineId: null, dueRound: round8, phase: "after-all-bleeding-stopped", woundId };
       }
     }
-    record(s, eventId, "blood-stoppage", round7, { woundId, sl: Object.keys(SL).find((k) => SL[k] === sl), advanceSL: stop.advanceRoll ? Object.keys(SL).find((k) => SL[k] === advanceSL) : null, stopped: stop.stopped, shock: s.shock, bp: s.bloodLoss.bp, nextStaunchBonus: stop.nextStaunchBonus });
+    record(s, eventId, "blood-stoppage", round8, { woundId, sl: Object.keys(SL).find((k) => SL[k] === sl), advanceSL: stop.advanceRoll ? Object.keys(SL).find((k) => SL[k] === advanceSL) : null, stopped: stop.stopped, shock: s.shock, bp: s.bloodLoss.bp, nextStaunchBonus: stop.nextStaunchBonus });
     return { state: s, stopped: stop.stopped, dead: s.shock === "KIA", nextStaunchBonus: stop.nextStaunchBonus };
   }
-  function shockFollowupReadiness({ state, round: round7, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null } = {}) {
+  function shockFollowupReadiness({ state, round: round8, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null } = {}) {
     validateCombatState(state);
     if (!["STN", "INC", "UNC"].includes(state.shock)) return { due: false, reason: "no-recoverable-shock" };
     if (state.extendedShock) return { due: false, reason: "extended-shock-course-only" };
     if (state.coma?.active) return { due: false, reason: "coma-course-only" };
     const q = state.shockFollowup ?? null;
     if (!q) return { due: false, reason: "legacy-state-needs-gm-timing-evidence" };
-    if (!whole5(round7, 1, 9999)) return { due: false, reason: "invalid-round" };
+    if (!whole5(round8, 1, 9999)) return { due: false, reason: "invalid-round" };
     if (isNoncombatMedicalOrigin3(q.domain)) {
       if (!characterId || actorId !== characterId) return { due: false, reason: "wrong-weather-patient" };
       if (!Number.isSafeInteger(elapsedMinutesSinceOriginal) || elapsedMinutesSinceOriginal < 0)
@@ -3522,15 +3522,15 @@
       return { due: true, kind: q.kind, requirement: "gm-confirmed-weather-next-action" };
     }
     if (q.phase === "after-all-bleeding-stopped") {
-      return !state.wounds.some((w) => w.bleeding) && round7 >= q.dueRound ? { due: true, kind: q.kind, requirement: "after-all-bleeding-stopped" } : { due: false, reason: "bleeding-not-stopped" };
+      return !state.wounds.some((w) => w.bleeding) && round8 >= q.dueRound ? { due: true, kind: q.kind, requirement: "after-all-bleeding-stopped" } : { due: false, reason: "bleeding-not-stopped" };
     }
     if (q.kind === "UNC") {
       const sameTimeline = !!q.timelineId && q.timelineId === timelineId;
-      const continuous = sameTimeline && round7 >= q.dueRound;
+      const continuous = sameTimeline && round8 >= q.dueRound;
       const verified2 = !sameTimeline && Number.isSafeInteger(elapsedMinutesSinceOriginal) && elapsedMinutesSinceOriginal >= 10;
       return continuous || verified2 ? { due: true, kind: "UNC", requirement: "ten-minutes" } : { due: false, reason: "unc-ten-minutes-not-proven" };
     }
-    if (round7 < q.dueRound) return { due: false, reason: "next-turn-not-reached" };
+    if (round8 < q.dueRound) return { due: false, reason: "next-turn-not-reached" };
     if (q.timelineId && q.timelineId !== timelineId) return { due: false, reason: "different-encounter-timeline" };
     if (!characterId || actorId !== characterId || turnEnded !== true) return { due: false, reason: "actor-end-turn-not-confirmed" };
     return { due: true, kind: q.kind, requirement: "end-next-turn" };
@@ -3538,8 +3538,8 @@
   function verifiedImmersionComa952(state, q = state?.shockFollowup) {
     return q?.domain === "travel-weather" && q.kind === "UNC" && !q.woundId && (state?.events || []).some((e) => e.id === "skill-cold-shock:" + q.sourceId && e.type === "skill-cold-water-shock" && e.details?.gmConfirmed === true && e.details.report?.carryoverShock === "UNC");
   }
-  function applyConfirmedShockRecovery({ state, round: round7, eventId, sl, timingConfirmed = false, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null, comaLocationShock = null, comaInjuryLevel = null, initialComaD10 = null, immersionComaHR = null, alchemyComaHR = null, shockML = null, roll: roll3 = null, historicalFatigue, herbalBonus = 0, herbalProof = null } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedShockRecovery({ state, round: round8, eventId, sl, timingConfirmed = false, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null, comaLocationShock = null, comaInjuryLevel = null, initialComaD10 = null, immersionComaHR = null, alchemyComaHR = null, shockML = null, roll: roll3 = null, historicalFatigue, herbalBonus = 0, herbalProof = null } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(timingConfirmed === true, "GM mus\xED potvrdit p\u0159\xEDpustn\xFD \u010Das Shock recovery / reroll");
     sl = parsedSL(sl);
     requireCond(["STN", "INC", "UNC"].includes(s.shock), "Postava nem\xE1 zotaviteln\xFD Shock State");
@@ -3568,9 +3568,9 @@
       "Krv\xE1cen\xEDm podm\xEDn\u011Bn\xFD Shock State nelze odstranit p\u0159ed zastaven\xEDm v\u0161ech Bleeder\u016F (HMK str.178)"
     );
     if (q) {
-      const due2 = shockFollowupReadiness({ state: s, round: round7, characterId, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
+      const due2 = shockFollowupReadiness({ state: s, round: round8, characterId, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
       requireCond(due2.due, "Nen\xED dolo\u017Een spr\xE1vn\xFD okam\u017Eik Shock testu: " + due2.reason);
-    } else requireCond(s.shockOriginRound === null || round7 > s.shockOriginRound, "Star\u0161\xED Shock nelze potvrdit ve stejn\xE9m kole jako jeho vznik");
+    } else requireCond(s.shockOriginRound === null || round8 > s.shockOriginRound, "Star\u0161\xED Shock nelze potvrdit ve stejn\xE9m kole jako jeho vznik");
     const before = s.shock;
     const requireComa = before === "UNC" && sl === SL.CF;
     if (immersionComaHR !== null) {
@@ -3586,7 +3586,7 @@
     const gmComaHR = alchemyComaHR ?? immersionComaHR;
     if (before === "STN") {
       s.shock = REVERSE[resolveStunnedRecovery(sl)];
-      s.shockFollowup = s.shock === "STN" ? pendingShock("STN", round7, timelineId) : null;
+      s.shockFollowup = s.shock === "STN" ? pendingShock("STN", round8, timelineId) : null;
     } else {
       if (requireComa) requireCond(
         whole5(initialComaD10, 1, 10) && (gmComaHR !== null || whole5(comaLocationShock, 0, 15) && whole5(comaInjuryLevel, 1, 5) && 12 - comaLocationShock - comaInjuryLevel > 0),
@@ -3595,7 +3595,7 @@
       const result4 = resolveShockReroll({ state: SHOCK[before], sl, locationShock: comaLocationShock, injuryLevel: comaInjuryLevel });
       s.shock = REVERSE[result4.state];
       applyShockProne(s);
-      s.shockFollowup = s.shock === "STN" ? pendingShock("STN", round7, timelineId) : null;
+      s.shockFollowup = s.shock === "STN" ? pendingShock("STN", round8, timelineId) : null;
       if (result4.extendedShock) {
         const medicalSource = isNoncombatMedicalOrigin3(q?.domain) ? { domain: q.domain, sourceId: q.sourceId } : {};
         s.extendedShock = {
@@ -3622,8 +3622,8 @@
       if (q.woundId) s.shockFollowup.woundId = q.woundId;
       s.shockFollowup.originMinute = q.originMinute + (Number.isSafeInteger(elapsedMinutesSinceOriginal) ? elapsedMinutesSinceOriginal : 0);
     }
-    if (s.shock !== before) s.shockOriginRound = round7;
-    record(s, eventId, "shock-recovery", round7, {
+    if (s.shock !== before) s.shockOriginRound = round8;
+    record(s, eventId, "shock-recovery", round8, {
       domain: q?.domain ?? "combat",
       sourceId: q?.sourceId ?? null,
       before,
@@ -3639,8 +3639,8 @@
     });
     return { state: s };
   }
-  function applyExtendedShockCourse({ state, round: round7, eventId, healingBase: healingBase3, roll: roll3, physicianStars = 0, arcaneBonus = 0, elapsedHoursSinceOnset = null, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyExtendedShockCourse({ state, round: round8, eventId, healingBase: healingBase3, roll: roll3, physicianStars = 0, arcaneBonus = 0, elapsedHoursSinceOnset = null, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(gmConfirmed === true, "GM mus\xED potvrdit pravidlov\xE9 podm\xEDnky a \u010Das Extended Shock");
     requireCond(!s.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak Course nelze dokon\u010Dit");
     requireCond(!!s.extendedShock && ["INC", "UNC"].includes(s.shock), "Postava nen\xED v Extended Shock");
@@ -3657,22 +3657,22 @@
     if (!arcaneFreeRoll) s.extendedShock.elapsedHours = elapsedHoursSinceOnset;
     if (nextHR <= 0) {
       s.shock = "KIA";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.extendedShock = null;
       s.shockFollowup = null;
       s.coma = null;
     } else if (nextHR >= 6) {
       s.shock = s.coma?.active ? "UNC" : "NONE";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.extendedShock = null;
       s.shockFollowup = null;
-      if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round7 });
+      if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round8 });
     } else s.extendedShock.hr = nextHR;
-    record(s, eventId, "extended-shock-course", round7, { oldHR, nextHR, healingBase: healingBase3, fatigue: fatigue2, physicianStars, arcaneBonus, rawEML: eml2, eml: effectiveMasteryLevel(eml2), roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: s.shock, comaActive: !!s.coma, ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
+    record(s, eventId, "extended-shock-course", round8, { oldHR, nextHR, healingBase: healingBase3, fatigue: fatigue2, physicianStars, arcaneBonus, rawEML: eml2, eml: effectiveMasteryLevel(eml2), roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: s.shock, comaActive: !!s.coma, ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
     return { state: s, oldHR, nextHR, rawEML: eml2, sl, comaActive: !!s.coma };
   }
-  function applyComaCourse({ state, round: round7, eventId, healingBase: healingBase3, roll: roll3, periodD10, daysElapsed, restfulShelter = true, arcaneBonus = 0, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyComaCourse({ state, round: round8, eventId, healingBase: healingBase3, roll: roll3, periodD10, daysElapsed, restfulShelter = true, arcaneBonus = 0, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(gmConfirmed === true && !!s.coma && s.coma.active, "Chyb\xED potvrzen\xFD aktivn\xED Coma Course Roll");
     requireCond(whole5(healingBase3, 1, 100) && whole5(roll3, 1, 100) && whole5(daysElapsed, arcaneFreeRoll ? 0 : 1, 1e4) && whole5(arcaneBonus, 0, 100), "Neplatn\xE9 \xFAdaje Coma Course Roll");
     requireCond(arcaneFreeRoll ? daysElapsed <= s.coma.nextCourseDays && periodD10 == null : daysElapsed === s.coma.nextCourseDays, "Mus\xED uplynout p\u0159esn\u011B p\u0159edchoz\xED d10denn\xED interval Coma");
@@ -3688,7 +3688,7 @@
     let wearinessAdded = 0;
     if (hr <= 0) {
       s.shock = "KIA";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.coma = null;
       s.extendedShock = null;
       s.shockFollowup = null;
@@ -3700,9 +3700,9 @@
       s.coma = null;
       if (!s.extendedShock && s.shock === "UNC") {
         s.shock = "NONE";
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
         s.shockFollowup = null;
-        if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round7 });
+        if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round8 });
       }
     } else {
       s.coma.hr = hr;
@@ -3711,11 +3711,11 @@
         s.coma.nextCourseDays = periodD10;
       }
     }
-    record(s, eventId, "coma-course", round7, { before, afterHR: hr, daysElapsed, duration: duration2, periodD10, healingBase: healingBase3, fatigue: fatigue2, arcaneBonus, restfulShelter, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), wearinessAdded, dead: s.shock === "KIA", ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
+    record(s, eventId, "coma-course", round8, { before, afterHR: hr, daysElapsed, duration: duration2, periodD10, healingBase: healingBase3, fatigue: fatigue2, arcaneBonus, restfulShelter, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), wearinessAdded, dead: s.shock === "KIA", ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
     return { state: s, hr, wearinessAdded };
   }
-  function applyConfirmedAstralReembodiment({ state, round: round7, eventId, proof: proof2 } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedAstralReembodiment({ state, round: round8, eventId, proof: proof2 } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(
       proof2?.format === "hmk-reembodiment-audited-v1" && proof2.gmConfirmed === true && whole5(proof2.weariness, 0, 20) && [0, 5, 10, 20].includes(proof2.weariness) && ["CF", "F", "S", "CS"].includes(proof2.adjustedSL) && proof2.stunned === (proof2.adjustedSL === "CF" || proof2.adjustedSL === "F"),
       "Reembodiment vy\u017Eaduje ov\u011B\u0159en\xFD GM Spirit Roll"
@@ -3729,10 +3729,10 @@
     s.fatigue.weariness += proof2.weariness;
     if (proof2.stunned) {
       s.shock = "STN";
-      s.shockOriginRound = round7;
-      installShockFollowup(s, { round: round7, timelineId: null });
+      s.shockOriginRound = round8;
+      installShockFollowup(s, { round: round8, timelineId: null });
     }
-    return { state: record(s, eventId, "astral-reembodiment", round7, {
+    return { state: record(s, eventId, "astral-reembodiment", round8, {
       sourceId: proof2.sourceId,
       adjustedSL: proof2.adjustedSL,
       spiritRoll: proof2.d100,
@@ -3744,14 +3744,14 @@
       sourcePage: 298
     }), wearinessAdded: proof2.weariness };
   }
-  function applyConfirmedFatigue({ state, round: round7, eventId, kind: kind2, delta } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedFatigue({ state, round: round8, eventId, kind: kind2, delta } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(["windedness", "weariness", "otherWeakness"].includes(kind2), "Zvolte druh \xFAnavy");
     requireCond(whole5(delta, -9999, 9999), "Fatigue delta mus\xED b\xFDt cel\xE9 \u010D\xEDslo");
     requireCond(whole5(s.fatigue[kind2] + delta, 0, 99999), "\xDAnava by byla z\xE1porn\xE1 nebo mimo rozsah");
     requireCond(!(s.extendedShock && delta < 0), "B\u011Bhem Extended Shock nelze obnovovat Fatigue (HMK str.179)");
     s.fatigue[kind2] += delta;
-    record(s, eventId, "gm-fatigue-adjustment", round7, { kind: kind2, delta, totalFatigue: s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue });
+    record(s, eventId, "gm-fatigue-adjustment", round8, { kind: kind2, delta, totalFatigue: s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue });
     return { state: s };
   }
   function dueInjuryMorale(state) {
@@ -3764,7 +3764,7 @@
   }
   function applyConfirmedInjuryMishap({
     state,
-    round: round7,
+    round: round8,
     eventId,
     mishapId,
     baseML = null,
@@ -3776,7 +3776,7 @@
     usedArms = null,
     gmConfirmed = false
   } = {}) {
-    const s = ready(state, round7, eventId);
+    const s = ready(state, round8, eventId);
     requireCond(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond(gmConfirmed === true, "GM mus\xED potvrdit vyhodnocen\xED Injury Mishap");
     const m = (s.mishaps ?? []).find((x) => x.id === mishapId);
@@ -3799,11 +3799,11 @@
     if (r.effect === "prone") s.posture.prone = true;
     if (r.effect === "drop-item") s.posture.dropPending = true;
     if (r.effect === "pass-next-turn") s.posture.passNextTurn = true;
-    record(s, eventId, "injury-mishap", round7, { mishapId, woundId: m.woundId, ...r });
+    record(s, eventId, "injury-mishap", round8, { mishapId, woundId: m.woundId, ...r });
     return { state: s, result: r };
   }
-  function applyConfirmedInjuryMorale({ state, round: round7, eventId, woundId, initiativeML, roll: roll3, aberrance = null, timelineId = null, gmConfirmed = false } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedInjuryMorale({ state, round: round8, eventId, woundId, initiativeML, roll: roll3, aberrance = null, timelineId = null, gmConfirmed = false } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond(gmConfirmed === true, "GM mus\xED potvrdit Morale Roll");
     requireCond(s.shock === "NONE" && !s.extendedShock && !s.coma?.active, "Morale z r\xE1ny n\xE1sleduje a\u017E po pln\xE9m zotaven\xED ze Shock");
@@ -3817,14 +3817,14 @@
     s.morale.state = r.state;
     s.morale.psycheStress += r.result.psycheStress;
     if (r.state === "brave" && r.result.state === "brave") {
-      s.morale.braveSince = round7;
+      s.morale.braveSince = round8;
       s.morale.braveTimelineId = timelineId ?? null;
     }
-    record(s, eventId, "injury-morale", round7, { woundId, severity: w.severity, initiativeML, roll: roll3, aberrance, fatigue: fatigueTotalUnsafe(s), ...r });
+    record(s, eventId, "injury-morale", round8, { woundId, severity: w.severity, initiativeML, roll: roll3, aberrance, fatigue: fatigueTotalUnsafe(s), ...r });
     return { state: s, result: r };
   }
-  function applyConfirmedSpecialAftermath({ state, round: round7, eventId, kind: kind2, gmConfirmed = false, actualEndOfTurn = false, threatened = false, meleeML = null, meleeRoll = null } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedSpecialAftermath({ state, round: round8, eventId, kind: kind2, gmConfirmed = false, actualEndOfTurn = false, threatened = false, meleeML = null, meleeRoll = null } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond(gmConfirmed === true, "GM mus\xED potvrdit pravidlov\xE9 podm\xEDnky odstran\u011Bn\xED n\xE1sledku");
     s.posture ??= { prone: false, dropPending: false, passNextTurn: false };
@@ -3837,11 +3837,11 @@
     if (kind2 === "stand") s.posture.prone = false;
     if (kind2 === "retrieve-item" && (!threatened || successLevel(meleeRoll, meleeML) >= SL.S)) s.posture.dropPending = false;
     if (kind2 === "pass-next-turn") s.posture.passNextTurn = false;
-    record(s, eventId, "special-aftermath", round7, { kind: kind2, actualEndOfTurn, threatened, meleeML: threatened ? meleeML : null, meleeRoll: threatened ? meleeRoll : null, retrieved: kind2 === "retrieve-item" ? !s.posture.dropPending : null });
+    record(s, eventId, "special-aftermath", round8, { kind: kind2, actualEndOfTurn, threatened, meleeML: threatened ? meleeML : null, meleeRoll: threatened ? meleeRoll : null, retrieved: kind2 === "retrieve-item" ? !s.posture.dropPending : null });
     return { state: s };
   }
-  function applyConfirmedMoraleReaction({ state, round: round7, eventId, characterId = null, actorId = null, turnEnded = false, catatonicSeconds = null, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
-    const s = ready(state, round7, eventId);
+  function applyConfirmedMoraleReaction({ state, round: round8, eventId, characterId = null, actorId = null, turnEnded = false, catatonicSeconds = null, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
+    const s = ready(state, round8, eventId);
     requireCond(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD okam\u017Eik Reaction Roll");
     s.morale ??= { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null };
@@ -3855,7 +3855,7 @@
     else if (before === "catatonic") requireCond(!!characterId && actorId === characterId && turnEnded === true, "Catatonic Reaction je na konci vlastn\xEDho tahu");
     if (!timedCatatonic && s.morale.lastReactionRound != null && timelineId && s.morale.lastReactionTimelineId === timelineId) {
       const needed = before === "routed" ? 60 : before === "withdrawing" ? 12 : 1;
-      requireCond(round7 >= s.morale.lastReactionRound + needed, "Dal\u0161\xED Morale Reaction je\u0161t\u011B nen\xED \u010Dasov\u011B splatn\xFD");
+      requireCond(round8 >= s.morale.lastReactionRound + needed, "Dal\u0161\xED Morale Reaction je\u0161t\u011B nen\xED \u010Dasov\u011B splatn\xFD");
     }
     if (before === "routed") requireCond(safeOutOfLOS === true && whole5(elapsedSafeMinutes, 5, 1e5), "Routed: vy\u017Eaduje 5 minut bezpe\u010D\xED mimo dohled protivn\xEDka");
     if (before === "withdrawing") requireCond(unthreatened === true && whole5(elapsedSafeMinutes, 1, 1e5), "Withdrawing: vy\u017Eaduje jednu minutu bez ohro\u017Een\xED");
@@ -3863,9 +3863,9 @@
     const fatigue2 = fatigueTotalUnsafe(s), rawEML = initiativeML - fatigue2;
     const sl = successLevel(roll3, rawEML), success = sl >= SL.S;
     if (success) s.morale.state = before === "catatonic" ? "routed" : "steady";
-    s.morale.lastReactionRound = round7;
+    s.morale.lastReactionRound = round8;
     s.morale.lastReactionTimelineId = timelineId ?? null;
-    record(s, eventId, "morale-reaction", round7, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded, ...timedCatatonic ? { catatonicSeconds } : {} });
+    record(s, eventId, "morale-reaction", round8, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded, ...timedCatatonic ? { catatonicSeconds } : {} });
     return { state: s, success };
   }
 
@@ -3984,8 +3984,8 @@
 
   // src/integration/hmk-trekking-weather-roll.js?v=94.160
   var valid2 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
-  var must = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var must = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var WEATHER_ROLL_FORMAT = "hmk-trekking-weather-roll-v1";
   function evaluateTrekkingWeatherRoll({
@@ -4612,8 +4612,8 @@
 
   // src/integration/hmk-trekking-weather-roll.js
   var valid3 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
-  var must2 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var must2 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var WEATHER_ROLL_FORMAT2 = "hmk-trekking-weather-roll-v1";
   function evaluateTrekkingWeatherRoll2({
@@ -4708,8 +4708,8 @@
   }
 
   // src/integration/hmk-bestiary-frost-sequences-573.js
-  var requireProof = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var requireProof = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int3 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var label = Object.fromEntries(Object.entries(SL).map(([a, b]) => [b, a]));
@@ -6533,11 +6533,11 @@
     }
     return s;
   }
-  function ready2(s, round7, id4) {
+  function ready2(s, round8, id4) {
     const n = copy2(s ?? initialCombatState2());
     validateCombatState2(n);
     requireCond2(!n.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak dal\u0161\xED Combat procedury nelze dokon\u010Dit");
-    requireCond2(whole8(round7, 1, 9999) && round7 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
+    requireCond2(whole8(round8, 1, 9999) && round8 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
     requireCond2(typeof id4 === "string" && id4 && !n.events.some((e) => e.id === id4), "Ud\xE1lost byla ji\u017E zpracov\xE1na");
     return n;
   }
@@ -6551,15 +6551,15 @@
     s.bloodShockPending = false;
     for (const w of s.wounds) w.nextAdvanceRound = null;
   }
-  function record2(s, id4, type, round7, details) {
+  function record2(s, id4, type, round8, details) {
     finalizeFatalState2(s);
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState2(s);
     return s;
   }
-  function applyExtendedShockCourse2({ state, round: round7, eventId, healingBase: healingBase3, roll: roll3, physicianStars = 0, arcaneBonus = 0, elapsedHoursSinceOnset = null, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
-    const s = ready2(state, round7, eventId);
+  function applyExtendedShockCourse2({ state, round: round8, eventId, healingBase: healingBase3, roll: roll3, physicianStars = 0, arcaneBonus = 0, elapsedHoursSinceOnset = null, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
+    const s = ready2(state, round8, eventId);
     requireCond2(gmConfirmed === true, "GM mus\xED potvrdit pravidlov\xE9 podm\xEDnky a \u010Das Extended Shock");
     requireCond2(!s.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak Course nelze dokon\u010Dit");
     requireCond2(!!s.extendedShock && ["INC", "UNC"].includes(s.shock), "Postava nen\xED v Extended Shock");
@@ -6576,22 +6576,22 @@
     if (!arcaneFreeRoll) s.extendedShock.elapsedHours = elapsedHoursSinceOnset;
     if (nextHR <= 0) {
       s.shock = "KIA";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.extendedShock = null;
       s.shockFollowup = null;
       s.coma = null;
     } else if (nextHR >= 6) {
       s.shock = s.coma?.active ? "UNC" : "NONE";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.extendedShock = null;
       s.shockFollowup = null;
-      if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round7 });
+      if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round8 });
     } else s.extendedShock.hr = nextHR;
-    record2(s, eventId, "extended-shock-course", round7, { oldHR, nextHR, healingBase: healingBase3, fatigue: fatigue2, physicianStars, arcaneBonus, rawEML: eml2, eml: effectiveMasteryLevel(eml2), roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: s.shock, comaActive: !!s.coma, ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
+    record2(s, eventId, "extended-shock-course", round8, { oldHR, nextHR, healingBase: healingBase3, fatigue: fatigue2, physicianStars, arcaneBonus, rawEML: eml2, eml: effectiveMasteryLevel(eml2), roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: s.shock, comaActive: !!s.coma, ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
     return { state: s, oldHR, nextHR, rawEML: eml2, sl, comaActive: !!s.coma };
   }
-  function applyComaCourse2({ state, round: round7, eventId, healingBase: healingBase3, roll: roll3, periodD10, daysElapsed, restfulShelter = true, arcaneBonus = 0, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
-    const s = ready2(state, round7, eventId);
+  function applyComaCourse2({ state, round: round8, eventId, healingBase: healingBase3, roll: roll3, periodD10, daysElapsed, restfulShelter = true, arcaneBonus = 0, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
+    const s = ready2(state, round8, eventId);
     requireCond2(gmConfirmed === true && !!s.coma && s.coma.active, "Chyb\xED potvrzen\xFD aktivn\xED Coma Course Roll");
     requireCond2(whole8(healingBase3, 1, 100) && whole8(roll3, 1, 100) && whole8(daysElapsed, arcaneFreeRoll ? 0 : 1, 1e4) && whole8(arcaneBonus, 0, 100), "Neplatn\xE9 \xFAdaje Coma Course Roll");
     requireCond2(arcaneFreeRoll ? daysElapsed <= s.coma.nextCourseDays && periodD10 == null : daysElapsed === s.coma.nextCourseDays, "Mus\xED uplynout p\u0159esn\u011B p\u0159edchoz\xED d10denn\xED interval Coma");
@@ -6607,7 +6607,7 @@
     let wearinessAdded = 0;
     if (hr <= 0) {
       s.shock = "KIA";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.coma = null;
       s.extendedShock = null;
       s.shockFollowup = null;
@@ -6619,9 +6619,9 @@
       s.coma = null;
       if (!s.extendedShock && s.shock === "UNC") {
         s.shock = "NONE";
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
         s.shockFollowup = null;
-        if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round7 });
+        if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round8 });
       }
     } else {
       s.coma.hr = hr;
@@ -6630,7 +6630,7 @@
         s.coma.nextCourseDays = periodD10;
       }
     }
-    record2(s, eventId, "coma-course", round7, { before, afterHR: hr, daysElapsed, duration: duration2, periodD10, healingBase: healingBase3, fatigue: fatigue2, arcaneBonus, restfulShelter, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), wearinessAdded, dead: s.shock === "KIA", ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
+    record2(s, eventId, "coma-course", round8, { before, afterHR: hr, daysElapsed, duration: duration2, periodD10, healingBase: healingBase3, fatigue: fatigue2, arcaneBonus, restfulShelter, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), wearinessAdded, dead: s.shock === "KIA", ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
     return { state: s, hr, wearinessAdded };
   }
 
@@ -8401,11 +8401,11 @@
     if (!Array.isArray(rounds) || rounds.length !== count) throw Error("Veteran: po\u010Det samostatn\xFDch kol neodpov\xEDd\xE1 v\u011Bku/Folk");
     const result4 = {};
     for (let i = 0; i < rounds.length; i++) {
-      const round7 = rounds[i];
-      if (!round7 || typeof round7 !== "object" || Array.isArray(round7)) throw Error("Veteran: neplatn\xE9 kolo");
-      const sum = sumRound(round7);
+      const round8 = rounds[i];
+      if (!round8 || typeof round8 !== "object" || Array.isArray(round8)) throw Error("Veteran: neplatn\xE9 kolo");
+      const sum = sumRound(round8);
       if (sum > 5 || complete && sum !== 5) throw Error("Veteran: ka\u017Ed\xE9 kolo mus\xED m\xEDt p\u0159esn\u011B 5 DP, prozat\xEDm nejv\xFD\u0161e 5");
-      for (const [name6, dp] of Object.entries(round7)) {
+      for (const [name6, dp] of Object.entries(round8)) {
         const def = definitions(character2, name6);
         if (!def || !Number.isSafeInteger(dp) || dp < 0 || dp > (name6.startsWith("Language (") ? 5 : 2)) throw Error("Veteran: chybn\u011B zvolen\xFD Skill nebo po\u010Det DP");
         const earlier = (priorPoints ? priorPoints(name6) : stages.slice(0, 6).reduce((n, s) => n + (c.skillDP?.[s]?.[name6] ?? 0), 0)) + rounds.slice(0, i).reduce((n, r) => n + (r[name6] ?? 0), 0);
@@ -13152,8 +13152,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
 
   // src/integration/hmk-herbal-healing-bridge.js?v=94.031
-  var ensure2 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var ensure2 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var safeMinute2 = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   function curativeHealingEvidence({ journal = [], campaignId: campaignId3, minute: minute9, targetId, woundId, woundOnsetMinute } = {}) {
@@ -13208,26 +13208,26 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
 
   // src/integration/hmk-healing-persistence.js?v=94.133
   var int6 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
-  var requireRule = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var requireRule = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var copy3 = (x) => structuredClone(x);
   var aspectKey = (w) => {
     const x = String(w.aspect).toLowerCase();
     return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
   };
-  function begin(state, { eventId, round: round7, daySinceInjury }) {
+  function begin(state, { eventId, round: round8, daySinceInjury }) {
     const s = copy3(state ?? initialCombatState());
     validateCombatState(s);
-    requireRule(int6(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
+    requireRule(int6(round8, 1, 9999) && round8 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
     requireRule(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
     requireRule(int6(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
     requireRule(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
     return s;
   }
-  function track(s, { eventId, round: round7, type, details }) {
-    s.events.push({ id: eventId, type, round: round7, details });
-    s.lastRound = round7;
+  function track(s, { eventId, round: round8, type, details }) {
+    s.events.push({ id: eventId, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
@@ -13278,8 +13278,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     if (cf.kind !== "hr") return null;
     return Math.max(1, correctedMountedHealingRate(w, cf.healingRate).rate - (w.aggravationUntreatedReduction ?? 0));
   }
-  function applyConfirmedInjuryHealing({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
-    const s = begin(state, { round: round7, eventId, daySinceInjury });
+  function applyConfirmedInjuryHealing({ state, round: round8, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+    const s = begin(state, { round: round8, eventId, daySinceInjury });
     const w = wound(s, woundId), h = w.healing ?? {};
     verifyWoundDay(s, woundId, daySinceInjury);
     const severeArea = isSevereThermalAreaWound(w);
@@ -13345,7 +13345,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     }
     if (!result4.arcaneFailureIgnored) accruePermanentImpairment(w, daySinceInjury);
     if (!arcaneFreeRoll && !w.healed && !result4.infected) h.nextHealingDay = daySinceInjury + 5;
-    track(s, { eventId, round: round7, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
+    track(s, { eventId, round: round8, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
     return { state: s, healed: !!w.healed, infected: !!h.infected, result: result4 };
   }
   function verifyHistoricalCourse(evidence3, day2, offset = 0) {
@@ -13354,11 +13354,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
     );
   }
-  function applyConfirmedBloodLossHealing({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+  function applyConfirmedBloodLossHealing({ state, round: round8, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
     const s = copy3(state ?? initialCombatState());
     validateCombatState(s);
     requireRule(gmConfirmed === true && s.shock !== "KIA", "GM mus\xED potvrdit skute\u010Dn\xFD Blood Loss Healing");
-    requireRule(int6(round7, 1, 9999) && round7 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
+    requireRule(int6(round8, 1, 9999) && round8 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
     requireRule(int6(daySinceBloodLoss, 0, 1e5) && int6(endurance, 1, 40) && int6(roll3, 1, 100), "Povinn\xFD den, END a skute\u010Dn\xFD d100");
     requireRule(arcaneFreeRoll ? int6(arcaneBonus, 0, 100) : arcaneBonus === 0, "Neplatn\xFD bonus okam\u017Eit\xE9ho Arcane Recovery");
     requireRule(s.bloodLoss.bp > 0, "Postava nem\xE1 BP k obnoven\xED");
@@ -13381,7 +13381,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     s.bloodLoss.weaknessFatigue = outcome2.weaknessFatigue;
     if (!outcome2.bp) s.bloodLoss.healingNextDay = null;
     else if (!arcaneFreeRoll) s.bloodLoss.healingNextDay = daySinceBloodLoss + (outcome2.skipNextPeriod ? 20 : 10);
-    track(s, { eventId, round: round7, type: "blood-loss-healing", details: {
+    track(s, { eventId, round: round8, type: "blood-loss-healing", details: {
       daySinceBloodLoss,
       roll: roll3,
       endurance,
@@ -13415,17 +13415,17 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   });
 
   // src/integration/hmk-weather-hazard-aftermath.js
-  var need3 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var need3 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int7 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var cold = { dry: { hr: 5, period: 240 }, damp: { hr: 4, period: 240 }, coolWater: { hr: 4, period: 120 }, coldWater: { hr: 3, period: 60 }, freezingWater: { hr: 2, period: 30 } };
   var slText = ["CF", "F", "S", "CS"];
   var nextId = (sourceId, kind2, seq = "") => `skill-weather:${sourceId}:${kind2}${seq}`;
-  var prepared = (state, round7, sourceId, id4, gmConfirmed) => {
-    need3(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int7(round7, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
+  var prepared = (state, round8, sourceId, id4, gmConfirmed) => {
+    need3(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int7(round8, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
     validateCombatState2(state);
-    need3(round7 >= state.lastRound, "Nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
+    need3(round8 >= state.lastRound, "Nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
     need3(!state.events.some((e) => e.id === id4), "Tento zdroj ji\u017E byl jednou pou\u017Eit");
     need3(state.shock !== "KIA", "Po smrti nelze vytvo\u0159it dal\u0161\xED expozici");
     return structuredClone(state);
@@ -13451,7 +13451,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   function prepareTrekkingWeatherTest({
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     kind: kind2,
     originalSL,
     coldCondition = "dry",
@@ -13459,7 +13459,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     gmConfirmed = false,
     fatigueAccountedExternally = false
   } = {}) {
-    const id4 = nextId(sourceId, kind2), s = prepared(state, round7, sourceId, id4, gmConfirmed);
+    const id4 = nextId(sourceId, kind2), s = prepared(state, round8, sourceId, id4, gmConfirmed);
     need3(["cold", "heat"].includes(kind2) && slText.includes(originalSL), "Nepodlo\u017Een\xE1 meteorologick\xE1 zkou\u0161ka");
     need3(weatherHazardConfirmed === true, "GM mus\xED potvrdit p\u0159edch\xE1zej\xEDc\xED Weather Hazard z Trekking str.149");
     s.environmentalHazards ??= [];
@@ -13511,7 +13511,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     s.events.push({
       id: id4,
       type: "skill-trekking-weather-hazard",
-      round: round7,
+      round: round8,
       details: {
         sourceId,
         kind: kind2,
@@ -13525,7 +13525,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         rulePages: [149, 185]
       }
     });
-    s.lastRound = round7;
+    s.lastRound = round8;
     validateCombatState2(s);
     return { state: s, report: {
       kind: kind2,
@@ -13659,11 +13659,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     gmConfirmed = false,
     entryId,
     createdAt,
-    round: round7 = 1,
+    round: round8 = 1,
     skinAdjudication = ""
   } = {}) {
     requireIt2(gmConfirmed === true, "GM mus\xED potvrdit odvozen\xE9 zv\xED\u0159ec\xED pou\u017Eit\xED pravidel pro postavy.");
-    requireIt2(typeof entryId === "string" && entryId && valid5(minute9, 0, 1e9) && valid5(round7, 1, 9999), "Chyb\xED identita nebo \u010Das zv\xED\u0159ec\xEDho Weather Hazard.");
+    requireIt2(typeof entryId === "string" && entryId && valid5(minute9, 0, 1e9) && valid5(round8, 1, 9999), "Chyb\xED identita nebo \u010Das zv\xED\u0159ec\xEDho Weather Hazard.");
     const { w, before } = sourceCheck({ journal, source: source4, actor, campaignId: campaignId3, minute: minute9 });
     const kind2 = w.hazard, breed = actor.hmk.verifiedMountedBreed;
     requireIt2(risk?.kind === kind2, "Cold/Heat mus\xED p\u0159esn\u011B odpov\xEDdat po\u010Das\xED tohoto intervalu.");
@@ -13686,7 +13686,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const result4 = prepareTrekkingWeatherTest({
         state,
         sourceId: medicalSourceId,
-        round: Math.max(round7, state.lastRound),
+        round: Math.max(round8, state.lastRound),
         kind: kind2,
         originalSL: sl,
         coldCondition,
@@ -14139,8 +14139,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
 
   // src/integration/hmk-medium-conflict-turns.js?v=94.199
   var DAY2 = 1440;
-  var check4 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var check4 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var whole10 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var validDie = (d, faces) => whole10(d?.roll, 1, faces) && ["manual", "software"].includes(d.origin);
@@ -18502,23 +18502,23 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   var directions = /* @__PURE__ */ new Set(["front", "rear", "side"]);
   var materialMetal = /* @__PURE__ */ new Set(["scale", "mail", "plate"]);
   function resolveCustomArmour({ pieces, location: location2, aspect, direction, layerOptions = {}, armourOptions = {}, directionalContext = {} } = {}) {
-    const fail32 = (reason, detail2 = null) => ({ ready: false, reason, detail: detail2, armourValue: null, rigidArmour: null, metalArmour: null });
-    if (!Array.isArray(pieces) || pieces.some((p) => !p || typeof p !== "object" || Array.isArray(p))) return fail32("Pieces must be an array of catalogue references");
-    if (!HMK_BODY_LOCATIONS.includes(location2) || !aspects.has(aspect)) return fail32("Unknown anatomical location or aspect");
-    if (!directions.has(direction)) return fail32("Impact direction must be explicit");
+    const fail33 = (reason, detail2 = null) => ({ ready: false, reason, detail: detail2, armourValue: null, rigidArmour: null, metalArmour: null });
+    if (!Array.isArray(pieces) || pieces.some((p) => !p || typeof p !== "object" || Array.isArray(p))) return fail33("Pieces must be an array of catalogue references");
+    if (!HMK_BODY_LOCATIONS.includes(location2) || !aspects.has(aspect)) return fail33("Unknown anatomical location or aspect");
+    if (!directions.has(direction)) return fail33("Impact direction must be explicit");
     const ids4 = /* @__PURE__ */ new Set(), articles = [];
     for (const piece of pieces) {
-      if (typeof piece.id !== "string" || ids4.has(piece.id)) return fail32("Missing or duplicate article ID");
+      if (typeof piece.id !== "string" || ids4.has(piece.id)) return fail33("Missing or duplicate article ID");
       ids4.add(piece.id);
       const source4 = catalog2.get(piece.id);
-      if (!source4) return fail32(`Unknown HMK p.118 article: ${piece.id}`);
+      if (!source4) return fail33(`Unknown HMK p.118 article: ${piece.id}`);
       const coverage = validateArmourCoverage(source4);
-      if (!coverage.ready) return fail32(`Unverified article: ${piece.id}`, coverage.issues);
-      if (!Number.isSafeInteger(piece.layerOrder) || piece.layerOrder < 0) return fail32(`Explicit inner-to-outer layerOrder required: ${piece.id}`);
+      if (!coverage.ready) return fail33(`Unverified article: ${piece.id}`, coverage.issues);
+      if (!Number.isSafeInteger(piece.layerOrder) || piece.layerOrder < 0) return fail33(`Explicit inner-to-outer layerOrder required: ${piece.id}`);
       articles.push({ ...source4, layerOrder: piece.layerOrder, craftedAV: piece.craftedAV });
     }
     const layering = evaluateOrderedArmour(articles, layerOptions);
-    if (layering.status !== "compatible") return fail32(`Layering ${layering.status}`, { errors: layering.errors, unresolved: layering.unresolved });
+    if (layering.status !== "compatible") return fail33(`Layering ${layering.status}`, { errors: layering.errors, unresolved: layering.unresolved });
     const candidates = articles.filter((a) => a.coveredLocations.includes(location2));
     const directional = candidates.filter((a) => ["front-only", "rear-only"].includes(a.coverageMarkers[location2]));
     const areaHazard = directionalContext.areaHazard === true;
@@ -18526,11 +18526,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     const checksFoes = !areaHazard && !environmentalImpact;
     const suppliedOpponents = directionalContext.opponents;
     if (checksFoes && directional.length && !Number.isSafeInteger(suppliedOpponents))
-      return fail32("HMK p118: number of threatening foes is required for directional armour");
+      return fail33("HMK p118: number of threatening foes is required for directional armour");
     const opponents = checksFoes ? suppliedOpponents ?? 1 : null;
     const d102 = directionalContext.d10 ?? null;
-    if (checksFoes && (!Number.isSafeInteger(opponents) || opponents < 1 || opponents > 999)) return fail32("Invalid count of threatening foes");
-    if (opponents > 1 && directional.length && (!Number.isSafeInteger(d102) || d102 < 1 || d102 > 10)) return fail32("HMK p118 directional d10 (1\u201310) required against multiple foes");
+    if (checksFoes && (!Number.isSafeInteger(opponents) || opponents < 1 || opponents > 999)) return fail33("Invalid count of threatening foes");
+    if (opponents > 1 && directional.length && (!Number.isSafeInteger(d102) || d102 < 1 || d102 > 10)) return fail33("HMK p118 directional d10 (1\u201310) required against multiple foes");
     const covered = candidates.filter((a) => {
       if (areaHazard) return true;
       const marker = a.coverageMarkers[location2];
@@ -19254,8 +19254,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
 
   // src/integration/hmk-trekking-animal-load.js
-  var check5 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check5 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var weight = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1e6;
   var ANIMAL_TREK_LOAD_FORMAT = "hmk-trek-animal-load-lb-v1";
@@ -19606,9 +19606,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       output.foraging = Math.min(2, budget);
       budget -= output.foraging;
     } else {
-      const needed = Math.max(0, requiredBearing - forced), safe6 = Math.min(needed, budget);
-      output.bearing += safe6;
-      budget -= safe6;
+      const needed = Math.max(0, requiredBearing - forced), safe7 = Math.min(needed, budget);
+      output.bearing += safe7;
+      budget -= safe7;
       if (goal === "forage" && budget > 0) {
         output.foraging = Math.min(2, budget);
         budget -= output.foraging;
@@ -20023,9 +20023,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     if (!x) throw Error(m);
   };
   var integer7 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
-  function markPendingAsphyxiaComa(state, { sourceEventId, sourceKind, round: round7, enduranceD100, enduranceEML } = {}) {
+  function markPendingAsphyxiaComa(state, { sourceEventId, sourceKind, round: round8, enduranceD100, enduranceEML } = {}) {
     assert4(
-      state && typeof sourceEventId === "string" && sourceEventId.length > 0 && ["swimming", "smoke"].includes(sourceKind) && integer7(round7, 1, 9999) && integer7(enduranceD100, 1, 100) && integer7(enduranceEML, -1e4, 1e4),
+      state && typeof sourceEventId === "string" && sourceEventId.length > 0 && ["swimming", "smoke"].includes(sourceKind) && integer7(round8, 1, 9999) && integer7(enduranceD100, 1, 100) && integer7(enduranceEML, -1e4, 1e4),
       "Asphyxia CF: chyb\xED skute\u010Dn\xFD dolo\u017Een\xFD p\u016Fvod, EML nebo fyzick\xFD hod"
     );
     assert4(
@@ -20033,7 +20033,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       "Asphyxia CF nesm\xED p\u0159epsat ji\u017E existuj\xEDc\xED Shock nebo Coma"
     );
     state.shock = "UNC";
-    state.shockOriginRound = round7;
+    state.shockOriginRound = round8;
     state.posture.prone = true;
     state.shockFollowup = null;
     state.extendedShock = { originState: "UNC", hr: 4, elapsedHours: 0 };
@@ -20041,7 +20041,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       active: true,
       sourceKind,
       sourceEventId,
-      originRound: round7,
+      originRound: round8,
       enduranceD100,
       enduranceEML,
       reason: "HMK-179-INITIAL-COMA-HR-NOT-DEFINED-FOR-ASPHYXIA"
@@ -20065,21 +20065,21 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     req(integer8(val2, 1, 200), "Chyb\xED \u017Eiv\xE9 ML " + name6 + " c\xEDlov\xE9 postavy");
     return val2 * 5;
   };
-  function base(state, actor, sourceId, round7, kind2, gmConfirmed) {
+  function base(state, actor, sourceId, round8, kind2, gmConfirmed) {
     req(
-      gmConfirmed === true && actor?.id && typeof sourceId === "string" && sourceId && state && integer8(round7, 1, 9999),
+      gmConfirmed === true && actor?.id && typeof sourceId === "string" && sourceId && state && integer8(round8, 1, 9999),
       "Dolo\u017Ete postavu, zdroj ulo\u017Een\xE9ho testu, kolo a potvrzen\xED GM"
     );
     validateCombatState(state);
-    req(round7 >= state.lastRound, "Nen\xED dovoleno zapisovat n\xE1sledek do minul\xE9ho kola");
+    req(round8 >= state.lastRound, "Nen\xED dovoleno zapisovat n\xE1sledek do minul\xE9ho kola");
     req(state.shock !== "KIA", "Nelze m\u011Bnit n\xE1sledky mrtv\xE9 postavy");
     const id4 = `skill-${kind2}:${sourceId}`;
     req(!state.events.some((e) => e.id === id4), "Tento n\xE1sledek u\u017E je trvale zaps\xE1n");
     return { id: id4, state: structuredClone(state) };
   }
-  var append2 = (s, id4, round7, type, details) => {
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+  var append2 = (s, id4, round8, type, details) => {
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   };
@@ -20174,7 +20174,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     inventory,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     original,
     water,
     windForce,
@@ -20193,7 +20193,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     originMinute = null,
     gmConfirmed = false
   } = {}) {
-    const { id: id4, state: s } = base(state, actor, sourceId, round7, "swimming", gmConfirmed);
+    const { id: id4, state: s } = base(state, actor, sourceId, round8, "swimming", gmConfirmed);
     const swim = previewSwimmingDanger({ actor, inventory, original, water, windForce, soakedClothingENC });
     req(integer8(roundsWithoutAir, 0, 2e4), "Doba bez vzduchu mus\xED b\xFDt dolo\u017Eena v p\u011Btisekundov\xFDch kolech");
     req(rescued === true || rescued === false, "Dolo\u017Ete, zda postava z\xEDskala p\u0159\xEDstup ke vzduchu");
@@ -20240,7 +20240,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
             markPendingAsphyxiaComa(s, {
               sourceEventId: id4,
               sourceKind: "swimming",
-              round: round7,
+              round: round8,
               enduranceD100,
               enduranceEML: endEML
             });
@@ -20251,12 +20251,12 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
           } else if (rsl === SL.S) {
             asphyxia = "stunned";
             s.shock = "STN";
-            s.shockOriginRound = round7;
-            s.shockFollowup = { kind: "STN", originRound: round7, dueRound: round7 + 1, phase: "end-next-turn", timelineId: null };
+            s.shockOriginRound = round8;
+            s.shockFollowup = { kind: "STN", originRound: round8, dueRound: round8 + 1, phase: "end-next-turn", timelineId: null };
           } else if (rsl === SL.F) {
             asphyxia = "extended-shock";
             s.shock = "UNC";
-            s.shockOriginRound = round7;
+            s.shockOriginRound = round8;
             s.posture.prone = true;
             s.shockFollowup = null;
             s.extendedShock = { originState: "UNC", hr: 5, elapsedHours: 0 };
@@ -20289,19 +20289,19 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       proof: { originalRoll: original.roll, willD100, deathD10, enduranceD100 },
       rulePages: [86, 183, 169]
     };
-    return { state: append2(s, id4, round7, "skill-swimming-consequence", { sourceId, ...report }), report };
+    return { state: append2(s, id4, round8, "skill-swimming-consequence", { sourceId, ...report }), report };
   }
   function prepareSeriousInjuryAggravation({
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     originalSL,
     woundRolls = [],
     ruleEnabled = false,
     gmConfirmed = false
   } = {}) {
-    const { id: id4, state: s } = base(state, actor, sourceId, round7, "aggravation", gmConfirmed);
+    const { id: id4, state: s } = base(state, actor, sourceId, round8, "aggravation", gmConfirmed);
     req(ruleEnabled === true && originalSL === "CF", "Toto je voliteln\xE9 pravidlo jen pro CF / vynucen\xE9 kritick\xE9 pou\u017Eit\xED r\xE1ny");
     req(
       Array.isArray(woundRolls) && woundRolls.length > 0 && woundRolls.length <= 20,
@@ -20350,7 +20350,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       });
     }
     return {
-      state: append2(s, id4, round7, "skill-serious-injury-aggravation", { sourceId, rulePage: 182, shockML: shock5, fatigue: fatigue2, consequences }),
+      state: append2(s, id4, round8, "skill-serious-injury-aggravation", { sourceId, rulePage: 182, shockML: shock5, fatigue: fatigue2, consequences }),
       report: { consequences, tn, shockML: shock5 }
     };
   }
@@ -20460,9 +20460,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     const bonus = riderImpactBonus({ mountRiderImpact, straightDistanceFt });
     return { bonus, earnedRound, activeThroughRound: bonus ? earnedRound + 1 : earnedRound };
   }
-  function riderImpactAtRound(effect, round7) {
-    if (!effect || !Number.isInteger(round7) || round7 < 1) return 0;
-    return round7 >= effect.earnedRound && round7 <= effect.activeThroughRound ? effect.bonus : 0;
+  function riderImpactAtRound(effect, round8) {
+    if (!effect || !Number.isInteger(round8) || round8 < 1) return 0;
+    return round8 >= effect.earnedRound && round8 <= effect.activeThroughRound ? effect.bonus : 0;
   }
   function mountStumbleTrauma({ stumbleSL, impactD10, legInjurySeverity = null } = {}) {
     if (stumbleSL !== "F" && stumbleSL !== "CF") return { failed: false };
@@ -21199,12 +21199,12 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   var SL_KEY = { CF: SL.CF, F: SL.F, S: SL.S, CS: SL.CS };
   var normalizeLocation = (s) => String(s ?? "").trim().toLowerCase();
   var applies = (zone, test5, side, usedArms) => zone === "area" || impairedTestZones(test5).includes(zone === "arm" ? "arm" : zone) && (zone !== "arm" || usedArms.includes(side));
-  function woundInfo(w, round7, { needSide = true, needShock = true, timelineId = null, campaignElapsedMinutes = null } = {}) {
+  function woundInfo(w, round8, { needSide = true, needShock = true, timelineId = null, campaignElapsedMinutes = null } = {}) {
     const zone = LOCATION_ZONES[normalizeLocation(w.location)] ?? null;
     if (!zone) return { ok: false, reason: `Nezn\xE1m\xE1 anatomick\xE1 lokace r\xE1ny ${w.id}: ${w.location}` };
     if (zone === "arm" && needSide && !["left", "right"].includes(w.side)) return { ok: false, reason: `Chyb\xED potvrzen\xE1 strana pa\u017Ee r\xE1ny ${w.id}` };
     const sameTimeline = typeof timelineId === "string" && timelineId && w.timelineId === timelineId;
-    const elapsed2 = sameTimeline && round7 >= w.recordedRound ? round7 - w.recordedRound : null;
+    const elapsed2 = sameTimeline && round8 >= w.recordedRound ? round8 - w.recordedRound : null;
     const elapsedMinutes = elapsed2 === null ? campaignElapsedMinutes : elapsed2 / 12;
     if (!w.healed && !w.healing?.treated && w.severity === "M" && needShock && !w.minorOnsetGM && !["F", "CF"].includes(w.shockSL)) {
       if (elapsedMinutes === null) return { ok: false, reason: `Minor ${w.id}: \u010Dasov\xE1 osa nen\xED prokazateln\u011B souvisl\xE1; GM potvrd\xED 10 minut nebo obnov\xED spr\xE1vn\xE9 st\u0159etnut\xED` };
@@ -21218,13 +21218,13 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     const mishap = w.healed === true ? [] : injuryMishap({ severity: w.severity, zone: zone === "area" ? "head" : zone, location: normalizeLocation(w.location) === "pv" ? "pelvis" : null });
     return { ok: true, id: w.id, location: w.location, side: w.side ?? null, zone, level: w.level, severity: w.severity, impairment: effect.impairment, unusable: effect.unusable, recordedRound: w.recordedRound, elapsedRounds: elapsed2, mishap };
   }
-  function projectLiveInjuries({ state, round: round7, test: test5 = "melee", usedArms = null, timelineId = null, campaignElapsedMinutesByWound = null } = {}) {
+  function projectLiveInjuries({ state, round: round8, test: test5 = "melee", usedArms = null, timelineId = null, campaignElapsedMinutesByWound = null } = {}) {
     try {
       validateCombatState(state);
     } catch (e) {
       return { ready: false, reason: `Neplatn\xFD trval\xFD stav: ${e.message}` };
     }
-    if (!Number.isSafeInteger(round7) || round7 < 1) return { ready: false, reason: "Neplatn\xE9 bojov\xE9 kolo" };
+    if (!Number.isSafeInteger(round8) || round8 < 1) return { ready: false, reason: "Neplatn\xE9 bojov\xE9 kolo" };
     const zones = impairedTestZones(test5);
     if (!zones.length) return { ready: false, reason: `Neov\u011B\u0159en\xFD druh impaired testu: ${test5}` };
     const affectedArms = state.wounds.some((w) => LOCATION_ZONES[normalizeLocation(w.location)] === "arm" && (!w.healed || (w.healing?.permanentImpairment ?? 0) > 0));
@@ -21235,7 +21235,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const relevant6 = zone === "area" || zones.includes(zone) && (zone !== "arm" || arms.length > 0);
       const minutes = campaignElapsedMinutesByWound?.get(w.id);
       const campaignElapsedMinutes = Number.isSafeInteger(minutes) && minutes >= 0 ? minutes : null;
-      return woundInfo(w, round7, { needSide: relevant6 && zone === "arm", needShock: relevant6, timelineId, campaignElapsedMinutes });
+      return woundInfo(w, round8, { needSide: relevant6 && zone === "arm", needShock: relevant6, timelineId, campaignElapsedMinutes });
     });
     const bad2 = details.find((x) => !x.ok);
     if (bad2) return { ready: false, reason: bad2.reason };
@@ -21246,7 +21246,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ready: true,
       source: "HMK pp.167,169\u2013170",
       test: test5,
-      round: round7,
+      round: round8,
       usedArms: arms,
       impairment: totalPenalty,
       modifier: -totalPenalty,
@@ -21263,16 +21263,16 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ]
     };
   }
-  function projectInjuredMovement({ state, round: round7, timelineId = null } = {}) {
+  function projectInjuredMovement({ state, round: round8, timelineId = null } = {}) {
     try {
       validateCombatState(state);
     } catch (e) {
       return { ready: false, reason: e.message };
     }
-    if (!Number.isSafeInteger(round7) || round7 < 1) return { ready: false, reason: "Invalid round" };
+    if (!Number.isSafeInteger(round8) || round8 < 1) return { ready: false, reason: "Invalid round" };
     const all = state.wounds.map((w) => {
       const zone = LOCATION_ZONES[normalizeLocation(w.location)];
-      return woundInfo(w, round7, { needSide: false, needShock: ["head", "torso", "legs", "area"].includes(zone), timelineId });
+      return woundInfo(w, round8, { needSide: false, needShock: ["head", "torso", "legs", "area"].includes(zone), timelineId });
     });
     const bad2 = all.find((w) => !w.ok);
     if (bad2) return { ready: false, reason: bad2.reason };
@@ -21306,12 +21306,12 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
   var RECHECK_ROUNDS3 = 120;
   var EXTENDED_HOURS3 = 4;
-  function pendingShock2(state, round7, timelineId = null) {
+  function pendingShock2(state, round8, timelineId = null) {
     if (!["STN", "INC", "UNC"].includes(state)) return null;
-    return { kind: state, originRound: round7, timelineId: timelineId ?? null, dueRound: round7 + (state === "UNC" ? RECHECK_ROUNDS3 : 1), phase: state === "UNC" ? "after-ten-minutes" : "end-next-turn" };
+    return { kind: state, originRound: round8, timelineId: timelineId ?? null, dueRound: round8 + (state === "UNC" ? RECHECK_ROUNDS3 : 1), phase: state === "UNC" ? "after-ten-minutes" : "end-next-turn" };
   }
-  function installShockFollowup2(s, { round: round7, timelineId = null } = {}) {
-    s.shockFollowup = pendingShock2(s.shock, round7, timelineId);
+  function installShockFollowup2(s, { round: round8, timelineId = null } = {}) {
+    s.shockFollowup = pendingShock2(s.shock, round8, timelineId);
   }
   function fatigueTotalUnsafe3(s) {
     return s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue;
@@ -21565,11 +21565,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     }
     return s;
   }
-  function ready3(s, round7, id4) {
+  function ready3(s, round8, id4) {
     const n = copy4(s ?? initialCombatState3());
     validateCombatState3(n);
     requireCond3(!n.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak dal\u0161\xED Combat procedury nelze dokon\u010Dit");
-    requireCond3(whole12(round7, 1, 9999) && round7 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
+    requireCond3(whole12(round8, 1, 9999) && round8 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
     requireCond3(typeof id4 === "string" && id4 && !n.events.some((e) => e.id === id4), "Ud\xE1lost byla ji\u017E zpracov\xE1na");
     return n;
   }
@@ -21583,15 +21583,15 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     s.bloodShockPending = false;
     for (const w of s.wounds) w.nextAdvanceRound = null;
   }
-  function record3(s, id4, type, round7, details) {
+  function record3(s, id4, type, round8, details) {
     finalizeFatalState3(s);
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState3(s);
     return s;
   }
-  function applyConfirmedHit2({ state, characterId, draft: draft2, round: round7, eventId, adjudication = {} } = {}) {
-    const s = ready3(state, round7, eventId);
+  function applyConfirmedHit2({ state, characterId, draft: draft2, round: round8, eventId, adjudication = {} } = {}) {
+    const s = ready3(state, round8, eventId);
     const injuryOrigin = adjudication.injuryOrigin ?? "combat";
     requireCond3(["combat", "travel-weather", "travel-accident", "skill-fall", "skill-fishing"].includes(injuryOrigin), "Nepovolen\xFD p\u016Fvod fyzick\xE9ho zran\u011Bn\xED");
     if (injuryOrigin === "skill-fall") requireCond3(
@@ -21697,7 +21697,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       requireCond3(level3 === 1 && severity === "M" || [2, 3].includes(level3) && severity === "S" || [4, 5].includes(level3) && severity === "G", "Nesouhlas\xED Severity a Injury Level");
       const fixedLevel = compound?.injury?.level ?? level3;
       const fixedSeverity = compound?.injury?.severity ?? severity;
-      return { id: `wound:${eventId}`, originDomain: injuryOrigin, location: draft2.location, severity: fixedSeverity, level: fixedLevel, aspect: draft2.aspect, bleeding: adjudication.bleeding, nextAdvanceRound: adjudication.bleeding ? round7 + BLOOD_LOSS_PERIOD_ROUNDS : null, recordedRound: round7, originEventId: eventId, compoundReviewed: !!adjudication.compoundReviewed, shockSL: draft2.inputs?.shockLevel ?? null, side: adjudication.side ?? null, bodyKind, timelineId: adjudication.timelineId ?? null, amputation: amp && !ampFromOld ? { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier } : null, moralePending: ["S", "G"].includes(fixedSeverity), projectileArrowOrBolt: adjudication.arrowOrBolt === true, impaled: projectileImpalement({ projectile: adjudication.arrowOrBolt === true, severity: fixedSeverity, injuryLevel: fixedLevel }) };
+      return { id: `wound:${eventId}`, originDomain: injuryOrigin, location: draft2.location, severity: fixedSeverity, level: fixedLevel, aspect: draft2.aspect, bleeding: adjudication.bleeding, nextAdvanceRound: adjudication.bleeding ? round8 + BLOOD_LOSS_PERIOD_ROUNDS : null, recordedRound: round8, originEventId: eventId, compoundReviewed: !!adjudication.compoundReviewed, shockSL: draft2.inputs?.shockLevel ?? null, side: adjudication.side ?? null, bodyKind, timelineId: adjudication.timelineId ?? null, amputation: amp && !ampFromOld ? { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier } : null, moralePending: ["S", "G"].includes(fixedSeverity), projectileArrowOrBolt: adjudication.arrowOrBolt === true, impaled: projectileImpalement({ projectile: adjudication.arrowOrBolt === true, severity: fixedSeverity, injuryLevel: fixedLevel }) };
     })() : null;
     if (wound5) requireCond3(!s.wounds.some((w) => w.id === wound5.id), "Tato r\xE1na ji\u017E byla potvrzena");
     let reopenedBleederId = null;
@@ -21714,14 +21714,14 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       }
       if (injuryOrigin === "travel-accident" && bodyKind === "animal" && calculated !== "KIA" && oldLevel === 4 && prior.level === 5 && !prior.bleeding && isNoncombatMedicalOrigin3(medicalOriginOfWound3(prior, s.events)) && bleedingEligibleForInjury({ bleedingClass: hmkBodyLocationSymbols(prior.location, bodyKind).bleeds, injury: prior })) {
         prior.bleeding = true;
-        prior.nextAdvanceRound = round7 + BLOOD_LOSS_PERIOD_ROUNDS;
+        prior.nextAdvanceRound = round8 + BLOOD_LOSS_PERIOD_ROUNDS;
         reopenedBleederId = prior.id;
       }
       if (ampFromOld && amp) {
         prior.amputation = { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier };
         if (amp.forceBleeder && !prior.bleeding) {
           prior.bleeding = true;
-          prior.nextAdvanceRound = round7 + BLOOD_LOSS_PERIOD_ROUNDS;
+          prior.nextAdvanceRound = round8 + BLOOD_LOSS_PERIOD_ROUNDS;
         }
       }
     }
@@ -21737,7 +21737,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     s.shock = amp?.dead ? "KIA" : calculated;
     applyShockProne2(s);
     if (s.shock !== previousShock) {
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.shockOriginWoundId = wound5?.id ?? null;
     }
     if (s.shock === "KIA") {
@@ -21746,7 +21746,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       s.shockFollowup = null;
       for (const w of s.wounds) w.nextAdvanceRound = null;
     } else if (s.shock !== previousShock) {
-      installShockFollowup2(s, { round: round7, timelineId: adjudication.timelineId ?? null });
+      installShockFollowup2(s, { round: round8, timelineId: adjudication.timelineId ?? null });
       if (s.shockFollowup && wound5) s.shockFollowup.woundId = wound5.id;
     }
     if (isNoncombatMedicalOrigin3(injuryOrigin) && s.shockFollowup && s.shock !== previousShock) {
@@ -21754,7 +21754,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       s.shockFollowup.sourceId = adjudication.weatherSourceId;
       s.shockFollowup.originMinute = adjudication.originMinute;
     }
-    record3(s, eventId, injuryOrigin === "travel-weather" ? "travel-weather-injury" : injuryOrigin === "travel-accident" ? "travel-accident-injury" : injuryOrigin === "skill-fall" ? "skill-fall-injury" : injuryOrigin === "skill-fishing" ? "skill-fishing-injury" : "confirmed-hit", round7, {
+    record3(s, eventId, injuryOrigin === "travel-weather" ? "travel-weather-injury" : injuryOrigin === "travel-accident" ? "travel-accident-injury" : injuryOrigin === "skill-fall" ? "skill-fall-injury" : injuryOrigin === "skill-fishing" ? "skill-fishing-injury" : "confirmed-hit", round8, {
       domain: injuryOrigin,
       ...isNoncombatMedicalOrigin3(injuryOrigin) ? { sourceId: adjudication.weatherSourceId, originMinute: adjudication.originMinute } : {},
       targetId: characterId,
@@ -21919,8 +21919,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     if (!integer9(value2, 1, faces)) fail8(`V\xFDsledek d${faces} mus\xED b\xFDt cel\xE9 \u010D\xEDslo od 1 do ${faces}`);
     return value2;
   }
-  function createManualDiceQueue({ id: id4, source: source4, round: round7, actorId, requests } = {}) {
-    if (!validId(id4) || !validId(source4) || !validId(actorId) || !integer9(round7, 1, 9999)) fail8("Nedolo\u017Een\xE9 st\u0159etnut\xED, kolo nebo zdroj hod\u016F");
+  function createManualDiceQueue({ id: id4, source: source4, round: round8, actorId, requests } = {}) {
+    if (!validId(id4) || !validId(source4) || !validId(actorId) || !integer9(round8, 1, 9999)) fail8("Nedolo\u017Een\xE9 st\u0159etnut\xED, kolo nebo zdroj hod\u016F");
     if (!Array.isArray(requests) || requests.length === 0 || requests.length > 32) fail8("Chyb\xED dolo\u017Een\xE9 po\u0159ad\xED hod\u016F");
     const ids4 = /* @__PURE__ */ new Set();
     const entries3 = requests.map((r, i) => {
@@ -21928,7 +21928,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ids4.add(r.id);
       return { id: r.id, faces: r.faces, label: r.label, ordinal: i + 1 };
     });
-    return { format: "hmk-manual-dice-queue-v1", id: id4, source: source4, round: round7, actorId, requests: entries3, rolls: [], status: "waiting" };
+    return { format: "hmk-manual-dice-queue-v1", id: id4, source: source4, round: round8, actorId, requests: entries3, rolls: [], status: "waiting" };
   }
   function nextManualDie(queue) {
     assertQueue(queue);
@@ -22157,8 +22157,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
 
   // src/integration/hmk-herbal-bleeding-bridge.js
-  var requireProof2 = (ok16, msg) => {
-    if (!ok16) throw Error("Coagulant: " + msg);
+  var requireProof2 = (ok17, msg) => {
+    if (!ok17) throw Error("Coagulant: " + msg);
   };
   var whole13 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   function coagulantBleedingEvidence({
@@ -22228,8 +22228,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
 
   // src/integration/hmk-herbal-narcotic.js
-  var need5 = (ok16, msg) => {
-    if (!ok16) throw Error("Narcotic: " + msg);
+  var need5 = (ok17, msg) => {
+    if (!ok17) throw Error("Narcotic: " + msg);
   };
   var minuteOK = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   function narcoticEvidence({ journal = [], campaignId: campaignId3, minute: minute9, targetId } = {}) {
@@ -22285,14 +22285,14 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   function guidedMandatoryEvents({
     state,
     characterId,
-    round: round7,
+    round: round8,
     actorId = null,
     turnEnded = false,
     timelineId = null,
     elapsedMinutesSinceOriginal = null
   } = {}) {
     validateCombatState(state);
-    assert5(typeof characterId === "string" && characterId && integer10(round7, 1, 9999), "Chyb\xED \xFA\u010Dastn\xEDk nebo \u010D\xEDslo kola");
+    assert5(typeof characterId === "string" && characterId && integer10(round8, 1, 9999), "Chyb\xED \xFA\u010Dastn\xEDk nebo \u010D\xEDslo kola");
     if (state.shock === "KIA") return [];
     const events2 = [];
     for (const m of unresolvedInjuryMishaps(state)) events2.push({
@@ -22302,7 +22302,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       label: `Mishap ${m.kind}`,
       source: "HMK pp.161,170"
     });
-    for (const w of dueBloodLoss(state, round7)) events2.push({
+    for (const w of dueBloodLoss(state, round8)) events2.push({
       kind: "blood-loss",
       id: w.woundId,
       dueRound: w.dueRound,
@@ -22310,7 +22310,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       label: `Blood Loss: ${w.location} (splatn\xE9 kolo ${w.dueRound})`,
       source: "HMK p.178"
     });
-    const readiness3 = shockFollowupReadiness({ state, round: round7, characterId, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
+    const readiness3 = shockFollowupReadiness({ state, round: round8, characterId, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
     if (readiness3.due) events2.push({
       kind: "shock-recovery",
       id: state.shockFollowup?.kind ?? state.shock,
@@ -22382,7 +22382,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   function createGuidedMandatory({
     state,
     character: character2,
-    round: round7,
+    round: round8,
     eventId,
     actorId = null,
     turnEnded = false,
@@ -22398,11 +22398,11 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   } = {}) {
     validateCombatState(state);
     assert5(
-      integer10(round7, 1, 9999) && round7 >= state.lastRound && typeof eventId === "string" && eventId.length > 0,
+      integer10(round8, 1, 9999) && round8 >= state.lastRound && typeof eventId === "string" && eventId.length > 0,
       "Chyb\xED skute\u010Dn\xE9 kolo nebo ID ud\xE1losti"
     );
     assert5(character2?.id && character2.hmk, "Chyb\xED skute\u010Dn\xE1 postava z boje");
-    const events2 = guidedMandatoryEvents({ state, characterId: character2.id, round: round7, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
+    const events2 = guidedMandatoryEvents({ state, characterId: character2.id, round: round8, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
     assert5(events2.length, "Nen\xED splatn\xE1 \u017E\xE1dn\xE1 zn\xE1m\xE1 povinn\xE1 ud\xE1lost");
     const event = events2[0];
     assert5(kind2 === null || event.kind === kind2, "D\u0159\xEDv\u011Bj\u0161\xED povinnou ud\xE1lost nelze p\u0159esko\u010Dit");
@@ -22414,7 +22414,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const test5 = mishapTechnique === "attribute" ? effectiveTest : mishapTechnique;
       const wound5 = state.wounds.find((w) => w.id === mishap?.woundId);
       const usedArms = profile6.usedArms ?? (effectiveTest === "dexterity" && ["sh", "ua", "el", "fo", "ha", "shoulder", "upper arm", "elbow", "forearm", "hand"].includes(String(wound5?.location).toLowerCase()) && ["left", "right"].includes(wound5?.side) ? [wound5.side] : null);
-      impaired = projectLiveInjuries({ state, round: round7, test: test5, usedArms, timelineId });
+      impaired = projectLiveInjuries({ state, round: round8, test: test5, usedArms, timelineId });
       assert5(impaired.ready, "Mishap: nelze dolo\u017Eit aktu\xE1ln\xED impairment: " + impaired.reason);
     }
     const { ml: ml2, rollRequired } = guidedMandatoryMastery({ kind: event.kind, character: character2, mishapKind: mishap?.kind, abe, technique: mishapTechnique, mishapProfile: profile6 });
@@ -22425,13 +22425,13 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       );
     }
     const fatigue2 = combatFatigueTotals(state).total;
-    const herbalProof = event.kind === "blood-loss" && herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: character2.id, woundId: event.id, combatRound: round7, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
+    const herbalProof = event.kind === "blood-loss" && herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: character2.id, woundId: event.id, combatRound: round8, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
     const narcotic = event.kind === "shock-recovery" && herbalContext ? narcoticEvidence({ ...herbalContext, targetId: character2.id }) : { bonus: 0, movePenalty: 0, agilityPenalty: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
     const proofId = `${eventId}:${event.kind}:${event.id}`;
     const queue = rollRequired ? createManualDiceQueue({
       id: proofId,
       source: event.source,
-      round: round7,
+      round: round8,
       actorId: character2.id,
       requests: [{ id: "resultD100", faces: 100, label: `${event.label}: skute\u010Dn\xFD d100` }]
     }) : null;
@@ -22439,7 +22439,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       format: "hmk-guided-mandatory-v1",
       event,
       characterId: character2.id,
-      round: round7,
+      round: round8,
       eventId,
       actorId,
       turnEnded,
@@ -22508,7 +22508,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     session,
     state,
     character: character2,
-    round: round7,
+    round: round8,
     actorId = null,
     turnEnded = false,
     timelineId = null,
@@ -22523,10 +22523,10 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       "Atributy, dovednosti, Folk nebo anatomie postavy se zm\u011Bnily; p\u0159ed hodem je nutn\xE9 obnovit pravidlov\xFD krok"
     );
     assert5(
-      round7 === session.round && actorId === session.actorId && turnEnded === session.turnEnded && timelineId === session.timelineId && elapsedMinutesSinceOriginal === session.elapsedMinutesSinceOriginal,
+      round8 === session.round && actorId === session.actorId && turnEnded === session.turnEnded && timelineId === session.timelineId && elapsedMinutesSinceOriginal === session.elapsedMinutesSinceOriginal,
       "Zm\u011Bnil se tah, \u010Dasov\xE1 osa nebo \xFA\u010Dastn\xEDk"
     );
-    const all = guidedMandatoryEvents({ state, characterId: character2.id, round: round7, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
+    const all = guidedMandatoryEvents({ state, characterId: character2.id, round: round8, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
     assert5(all[0]?.kind === session.event.kind && all[0]?.id === session.event.id, "Povinn\xE1 ud\xE1lost se zm\u011Bnila");
     const ctx = session.context, roll3 = session.rolls.find((x) => x.id === "resultD100")?.value;
     const narcotic = session.event.kind === "shock-recovery" && herbalContext ? narcoticEvidence({ ...herbalContext, targetId: character2.id }) : { bonus: 0, movePenalty: 0, agilityPenalty: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
@@ -22534,14 +22534,14 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       JSON.stringify(narcotic) === JSON.stringify(ctx.narcotic),
       "Narcotic: zm\u011Bnil se \u010Das GM nebo p\u016Fvod pod\xE1n\xED; prove\u010Fte nov\xFD dolo\u017Een\xFD Shock Roll"
     );
-    const herb = session.event.kind === "blood-loss" && herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: character2.id, woundId: session.event.id, combatRound: round7, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
+    const herb = session.event.kind === "blood-loss" && herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: character2.id, woundId: session.event.id, combatRound: round8, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
     assert5(JSON.stringify(herb) === JSON.stringify(ctx.herbalProof), "Coagulant: zm\u011Bnil se p\u016Fvod pod\xE1n\xED nebo \u010Das GM; obnovte fyzick\xFD hod");
     let transition = null;
     if (session.event.kind === "blood-loss") {
       assert5(integer10(roll3, 1, 100), "Blood Loss vy\u017Eaduje skute\u010Dn\xFD Strength d100");
       transition = applyConfirmedBloodLoss({
         state,
-        round: round7,
+        round: round8,
         eventId: session.eventId,
         woundId: session.event.id,
         sl: nameSL(successLevel(roll3, ctx.ml + herb.bonus))
@@ -22550,7 +22550,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       assert5(ctx.mishapProfile && integer10(ctx.injuryImpairment, 0, 9999), "Mishap: neov\u011B\u0159en\xE1 anatomie nebo impairment");
       transition = applyConfirmedInjuryMishap({
         state,
-        round: round7,
+        round: round8,
         eventId: session.eventId,
         mishapId: session.event.id,
         baseML: ctx.ml,
@@ -22563,7 +22563,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       assert5(integer10(roll3, 1, 100), "Morale vy\u017Eaduje skute\u010Dn\xFD d100");
       transition = applyConfirmedInjuryMorale({
         state,
-        round: round7,
+        round: round8,
         eventId: session.eventId,
         woundId: session.event.id,
         initiativeML: ctx.ml,
@@ -22581,7 +22581,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       assert5(!comaNeeded || integer10(comaD10, 1, 10), "UNC + CF vy\u017Eaduje dal\u0161\xED skute\u010Dn\xFD d10 pro Coma; v\xFDsledek se nesm\xED domyslet");
       transition = applyConfirmedShockRecovery({
         state,
-        round: round7,
+        round: round8,
         eventId: session.eventId,
         sl,
         timingConfirmed: true,
@@ -22741,7 +22741,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   function woundFromFall({
     state,
     character: character2,
-    round: round7,
+    round: round8,
     timelineId,
     eventId,
     bodyKind,
@@ -22843,7 +22843,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       state,
       characterId: character2.id,
       draft: draft2,
-      round: round7,
+      round: round8,
       eventId,
       adjudication: {
         gmReviewed: true,
@@ -22900,12 +22900,12 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       compound: comp
     };
   }
-  function resolveImmediate(state, character2, round7, timelineId, proofRows, eventPrefix) {
+  function resolveImmediate(state, character2, round8, timelineId, proofRows, eventPrefix) {
     required(Array.isArray(proofRows) && proofRows.length <= 30, "Chyb\xED explicitn\xED sada bezprost\u0159edn\xEDch GM n\xE1sledk\u016F");
     let current2 = state, done = [];
     for (let i = 0; i < proofRows.length; i++) {
       const row = proofRows[i];
-      const due2 = guidedMandatoryEvents({ state: current2, characterId: character2.id, round: round7, timelineId }).filter((x) => x.kind === "injury-mishap" || x.kind === "injury-morale");
+      const due2 = guidedMandatoryEvents({ state: current2, characterId: character2.id, round: round8, timelineId }).filter((x) => x.kind === "injury-mishap" || x.kind === "injury-morale");
       required(
         due2.length && row?.kind === due2[0].kind && (row.id === void 0 || row.id === due2[0].id),
         "Bezprost\u0159edn\xED Injury Mishap/Morale neodpov\xEDd\xE1 p\u0159edepsan\xE9mu po\u0159ad\xED"
@@ -22913,7 +22913,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const session = createGuidedMandatory({
         state: current2,
         character: character2,
-        round: round7,
+        round: round8,
         timelineId,
         eventId: eventPrefix + ":mandatory:" + i,
         kind: row.kind,
@@ -22925,17 +22925,17 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const entered = need31.kind === "die" ? submitGuidedMandatoryDie(session, row.roll) : session;
       required(entered.phase === "ready", "Povinn\xFD fyzick\xFD hod Mishap/Morale chyb\xED");
       required(need31.kind === "die" || row.roll === null, "Automatick\xE1 ud\xE1lost nesm\xED spot\u0159ebovat smy\u0161len\xFD hod");
-      const outcome2 = commitGuidedMandatory({ session: entered, state: current2, character: character2, round: round7, timelineId });
+      const outcome2 = commitGuidedMandatory({ session: entered, state: current2, character: character2, round: round8, timelineId });
       current2 = outcome2.state;
       done.push({ event: outcome2.event, physicalDice: outcome2.proof });
     }
-    const remaining = guidedMandatoryEvents({ state: current2, characterId: character2.id, round: round7, timelineId }).filter((x) => x.kind === "injury-mishap" || x.kind === "injury-morale");
+    const remaining = guidedMandatoryEvents({ state: current2, characterId: character2.id, round: round8, timelineId }).filter((x) => x.kind === "injury-mishap" || x.kind === "injury-morale");
     required(!remaining.length, "Bezprost\u0159edn\xED Injury Sequence nen\xED uzav\u0159ena: " + remaining.map((x) => x.kind + "/" + x.id).join(","));
     return { state: current2, resolved: done };
   }
   function prepareMountedFallInjuryJoin({
     id: id4,
-    round: round7,
+    round: round8,
     timelineId,
     mount,
     rider,
@@ -22949,7 +22949,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     gmConfirmed = false
   } = {}) {
     required(
-      gmConfirmed === true && typeof id4 === "string" && id4 && int11(round7, 1, 9999) && typeof timelineId === "string" && timelineId,
+      gmConfirmed === true && typeof id4 === "string" && id4 && int11(round8, 1, 9999) && typeof timelineId === "string" && timelineId,
       "Chyb\xED potvrzen\xE1 identita ud\xE1losti"
     );
     required(
@@ -23000,7 +23000,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     let animalState = woundFromFall({
       state: states10[mount.id],
       character: mount,
-      round: round7,
+      round: round8,
       timelineId,
       eventId: id4 + ":mount-fall",
       bodyKind: "horse",
@@ -23041,7 +23041,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const technique = f.fallingTest?.technique;
       const injuries = projectLiveInjuries({
         state: current2,
-        round: round7,
+        round: round8,
         test: technique,
         usedArms: ["left", "right"],
         timelineId
@@ -23085,7 +23085,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const result4 = woundFromFall({
         state: current2,
         character: rider,
-        round: round7,
+        round: round8,
         timelineId,
         eventId: id4 + ":rider-fall:" + i,
         bodyKind: "human",
@@ -23107,8 +23107,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         strikeImpact
       });
     }
-    const afterMount = resolveImmediate(animalState.state, mount, round7, timelineId, proof2.mountImmediate ?? [], id4 + ":mount");
-    const afterRider = resolveImmediate(current2, rider, round7, timelineId, proof2.riderImmediate ?? [], id4 + ":rider");
+    const afterMount = resolveImmediate(animalState.state, mount, round8, timelineId, proof2.mountImmediate ?? [], id4 + ":mount");
+    const afterRider = resolveImmediate(current2, rider, round8, timelineId, proof2.riderImmediate ?? [], id4 + ":rider");
     current2 = afterRider.state;
     const final = fs.at(-1), lastRider = riderResults.at(-1);
     const canRemainStanding = limb2.has(lastRider.location) || ["sh", "ua", "el", "fo", "ha"].includes(lastRider.location);
@@ -23246,8 +23246,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
 
   // src/integration/hmk-travel-blood-stoppage-93714.js?v=94.272
-  var check8 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var check8 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var integer11 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var campaignId = (clock) => clock?.campaignId || `legacy:${clock?.events?.[0]?.id || ""}`;
@@ -23574,8 +23574,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   }
 
   // src/integration/hmk-fishing-cf-gear-538.js?v=94.205
-  var must3 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var must3 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var campaignKey2 = (clock) => clock?.campaignId || `legacy:${clock?.events?.[0]?.id || ""}`;
   function fishingHasCarriedGear(inventory, actorId) {
@@ -23696,7 +23696,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!validId2(root2)) return /* @__PURE__ */ new Set();
     const ids4 = /* @__PURE__ */ new Set([root2]), rows2 = journal.filter((x) => validId2(x?.id));
     let changed = true;
-    for (let round7 = 0; changed && round7 <= rows2.length; round7++) {
+    for (let round8 = 0; changed && round8 <= rows2.length; round8++) {
       changed = false;
       for (const r of rows2) {
         if (ids4.has(r.id) || !knownLinks(r).some((x) => ids4.has(x))) continue;
@@ -25538,8 +25538,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var productKind = (plan) => plan.skill === "Weaponcraft" && plan.armour ? "metal-armour" : FAERIE_CRAFTS[plan.skill];
   var isFaerieCrafter = (person) => ["Sin\xE1i", "Sidh\xE9", "Hw\xE6th\xE2rwyn", "\xC6lrhin"].includes(person?.hmk?.folk);
   var integer12 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
-  var require2 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var require2 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var same2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var FAERIE_ARMOUR_ARTICLES = Object.freeze(missingPrintedArmourCatalogEntries().filter((item6) => ["mail", "scale", "plate"].includes(item6.properties.material) && item6.properties.coverageVerified));
@@ -26481,8 +26481,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-script-copy.js?v=94.006
-  var demand = (ok16, message) => {
-    if (!ok16) throw Error("Opis: " + message);
+  var demand = (ok17, message) => {
+    if (!ok17) throw Error("Opis: " + message);
   };
   var whole15 = (n, min2 = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var inputKeys = ["scriptML", "languageML", "drawingML", "modifier", "slPenalty", "forcedCF", "roll", "origin"];
@@ -26657,8 +26657,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var eraThresholds = { ancient: [5, 30], middle: [25, 75], modern: [35, 85] };
   var scopePages = { missive: 1, tract: 8, treatise: 32, disquisition: 128 };
   var whole16 = (value2, min2, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value2) && value2 >= min2 && value2 <= max;
-  var require3 = (ok16, message) => {
-    if (!ok16) throw Error("Reading: " + message);
+  var require3 = (ok17, message) => {
+    if (!ok17) throw Error("Reading: " + message);
   };
   var matches = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var dice2 = (rolls, count, faces) => Array.isArray(rolls) && rolls.length === count && rolls.every((x) => whole16(x, 1, faces));
@@ -27637,8 +27637,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var DAY6 = 1440;
   var LIMIT = 1e9;
   var integer15 = (n) => Number.isSafeInteger(n);
-  var assert6 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var assert6 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var daySerial = (o) => (o.year - 1) * 360 + (o.month - 1) * 30 + o.day - 1;
   var axisOrigin = (o) => daySerial(o) - o.anchorDay + 1;
@@ -28025,7 +28025,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     need6(!overdue, "nelze p\u0159esko\u010Dit povinn\xFD Paralytic END test " + overdue?.applicationId);
     return true;
   }
-  function context({ journal, campaignId: campaignId3, applicationId, targetId, minute: minute9, round: round7, timelineId } = {}) {
+  function context({ journal, campaignId: campaignId3, applicationId, targetId, minute: minute9, round: round8, timelineId } = {}) {
     need6(Array.isArray(journal) && typeof campaignId3 === "string" && campaignId3 && typeof applicationId === "string" && applicationId && typeof targetId === "string" && targetId && integer16(minute9, 0, 1e9), "nedolo\u017Een\xE1 kampa\u0148, p\u0159\xEDjemce nebo \u010Das");
     const source4 = journal.find((j) => j.id === applicationId && j.calendarCampaignId === campaignId3 && j.calendarHerbPotionAdminister?.herbType === "paralytic");
     need6(source4 && source4.campaignMinute <= minute9, "chyb\xED p\u016Fvodn\xED pod\xE1n\xED");
@@ -28039,12 +28039,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       need6(a?.confirmedByGM === true && integer16(a.round, 1, 9998) && typeof a.timelineId === "string" && a.timelineId && a.campaignMinute === source4.campaignMinute, "Great vy\u017Eaduje p\u016Fvodn\xED ov\u011B\u0159enou bojovou osu");
       dueRound = a.round + 1;
       need6(
-        timelineId === a.timelineId && round7 === dueRound && minute9 >= source4.campaignMinute && minute9 <= source4.campaignMinute + 1,
+        timelineId === a.timelineId && round8 === dueRound && minute9 >= source4.campaignMinute && minute9 <= source4.campaignMinute + 1,
         "Great END test pat\u0159\xED p\u0159esn\u011B do n\xE1sleduj\xEDc\xEDho bojov\xE9ho kola stejn\xE9 osy"
       );
     } else {
       const due2 = source4.campaignMinute + (p.potency === 1 ? 10 : 1);
-      need6(minute9 === due2 && round7 === null && timelineId === null, "END test je splatn\xFD p\u0159esn\u011B v minut\u011B " + due2);
+      need6(minute9 === due2 && round8 === null && timelineId === null, "END test je splatn\xFD p\u0159esn\u011B v minut\u011B " + due2);
     }
     return { source: source4, p, dueRound };
   }
@@ -28067,7 +28067,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     applicationId,
     targetId,
     minute: minute9,
-    round: round7 = null,
+    round: round8 = null,
     timelineId = null,
     state = null,
     endurance,
@@ -28076,12 +28076,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     need6(gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3, "vy\u017Eaduje potvrzen\xED GM a unik\xE1tn\xED ud\xE1lost");
-    const { p, dueRound } = context({ journal, campaignId: campaignId3, applicationId, targetId, minute: minute9, round: round7, timelineId });
+    const { p, dueRound } = context({ journal, campaignId: campaignId3, applicationId, targetId, minute: minute9, round: round8, timelineId });
     const s = structuredClone(state ?? initialCombatState());
     validateCombatState(s);
     need6(!s.events.some((e) => e.id === eventId) && s.shock !== "KIA", "postava zem\u0159ela nebo ud\xE1lost ji\u017E existuje");
     need6(!activeHerbalParalysis(s, minute9), "p\u0159\xEDjemce je ji\u017E do\u010Dasn\u011B paralysov\xE1n \u2013 dal\u0161\xED \xFA\u010Dinek mus\xED posoudit GM");
-    if (round7 !== null) need6(round7 >= s.lastRound, "nelze zp\u011Btn\u011B vlo\u017Eit bojov\xE9 kolo");
+    if (round8 !== null) need6(round8 >= s.lastRound, "nelze zp\u011Btn\u011B vlo\u017Eit bojov\xE9 kolo");
     const fatiguePenalty = combatFatigueTotals(s).total;
     const calc = calculate2({ endurance, fatiguePenalty, bonus: p.bonus, d100: d1002 });
     const proof2 = {
@@ -28090,7 +28090,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       minute: minute9,
       applicationId,
       targetId,
-      round: round7,
+      round: round8,
       timelineId,
       dueRound,
       ...calc,
@@ -28098,8 +28098,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true,
       sourcePage: 75
     };
-    s.events.push({ id: eventId, type: "herb-paralytic-endurance", round: round7 ?? Math.max(1, s.lastRound), details: structuredClone(proof2) });
-    s.lastRound = Math.max(s.lastRound, round7 ?? 1);
+    s.events.push({ id: eventId, type: "herb-paralytic-endurance", round: round8 ?? Math.max(1, s.lastRound), details: structuredClone(proof2) });
+    s.lastRound = Math.max(s.lastRound, round8 ?? 1);
     if (calc.paralyzed) {
       s.herbalParalysis = { applicationId, campaignId: campaignId3, onsetMinute: minute9, endMinute: minute9 + 60, resultEventId: eventId };
       s.posture.prone = true;
@@ -28212,14 +28212,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const sl = successLevel(d1002, rawEML), endSV = successValue({ ml: baseML, sl });
     return { endurance, baseML, fatiguePenalty, rawEML, eml: eml2, d100: d1002, sl: Object.keys(SL).find((k) => SL[k] === sl), endSV };
   }
-  function applyConfirmedSoporificEnd({ journal = [], campaignId: campaignId3, applicationId, targetId, minute: minute9, state = null, endurance, d100: d1002, eventId, gmConfirmed = false, round: round7 = null, timelineId = null } = {}) {
+  function applyConfirmedSoporificEnd({ journal = [], campaignId: campaignId3, applicationId, targetId, minute: minute9, state = null, endurance, d100: d1002, eventId, gmConfirmed = false, round: round8 = null, timelineId = null } = {}) {
     need7(gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3, "potvrzen\xED GM a ud\xE1lost");
     const a = application(journal, campaignId3, applicationId, targetId), p = a.calendarHerbPotionAdminister;
     need7(minute9 === a.campaignMinute, "END SV mus\xED b\xFDt dolo\u017Eeno v minut\u011B pod\xE1n\xED; nesm\xED se zp\u011Btn\u011B dom\xFD\u0161let");
     need7(!tests(journal, campaignId3).some((t) => t.applicationId === applicationId), "END SV u\u017E existuje");
     if (p.potency === 3) {
-      need7(p.combatAnchor?.confirmedByGM === true && p.combatAnchor.timelineId === timelineId && p.combatAnchor.round === round7, "Great END vy\u017Eaduje p\u016Fvodn\xED bojov\xE9 kolo");
-    } else need7(round7 === null && timelineId === null, "Mild/Strong END nevy\u017Eaduje bojovou osu");
+      need7(p.combatAnchor?.confirmedByGM === true && p.combatAnchor.timelineId === timelineId && p.combatAnchor.round === round8, "Great END vy\u017Eaduje p\u016Fvodn\xED bojov\xE9 kolo");
+    } else need7(round8 === null && timelineId === null, "Mild/Strong END nevy\u017Eaduje bojovou osu");
     const s = structuredClone(state ?? initialCombatState());
     validateCombatState(s);
     need7(s.shock !== "KIA" && !s.events.some((e) => e.id === eventId) && !activeHerbalSoporific(s), "mrtv\xE1 postava, aktivn\xED bylinn\xE1 INC/UNC nebo duplicitn\xED ud\xE1lost");
@@ -28230,25 +28230,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       minute: minute9,
       applicationId,
       targetId,
-      round: round7,
+      round: round8,
       timelineId,
       ...calc,
       gmConfirmed: true,
       sourcePage: 75,
       nonpositiveSVRequiresGM: calc.endSV <= 0
     };
-    s.events.push({ id: eventId, type: "herb-soporific-end", round: round7 ?? Math.max(1, s.lastRound), details: structuredClone(proof2) });
-    if (round7 !== null) s.lastRound = Math.max(s.lastRound, round7);
+    s.events.push({ id: eventId, type: "herb-soporific-end", round: round8 ?? Math.max(1, s.lastRound), details: structuredClone(proof2) });
+    if (round8 !== null) s.lastRound = Math.max(s.lastRound, round8);
     validateCombatState(s);
     return { state: s, proof: proof2 };
   }
-  function effectProof({ candidate: candidate2, test: test5, minute: minute9, round: round7, timelineId } = {}) {
+  function effectProof({ candidate: candidate2, test: test5, minute: minute9, round: round8, timelineId } = {}) {
     const isRound = candidate2.phase === "unconsciousness";
     if (isRound) need7(
-      round7 === candidate2.dueRound && timelineId === candidate2.timelineId && int13(minute9, candidate2.dueMinute, candidate2.dueMinute + Math.ceil(test5.endSV / 12)),
+      round8 === candidate2.dueRound && timelineId === candidate2.timelineId && int13(minute9, candidate2.dueMinute, candidate2.dueMinute + Math.ceil(test5.endSV / 12)),
       "UNC vy\u017Eaduje p\u0159esn\u011B dolo\u017Een\xE9 bojov\xE9 kolo a odpov\xEDdaj\xEDc\xED minutu GM"
     );
-    else need7(minute9 === candidate2.dueMinute && round7 === null && timelineId === null, "Weariness/INC mus\xED b\xFDt potvrzeny v p\u0159esn\xE9 minut\u011B");
+    else need7(minute9 === candidate2.dueMinute && round8 === null && timelineId === null, "Weariness/INC mus\xED b\xFDt potvrzeny v p\u0159esn\xE9 minut\u011B");
     return {
       format: SOPORIFIC_EFFECT_FORMAT,
       campaignId: test5.campaignId,
@@ -28257,7 +28257,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       applicationId: candidate2.applicationId,
       targetId: candidate2.targetId,
       phase: candidate2.phase,
-      round: round7 ?? null,
+      round: round8 ?? null,
       timelineId: timelineId ?? null,
       dueMinute: candidate2.dueMinute,
       dueRound: candidate2.dueRound,
@@ -28267,12 +28267,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       sourcePage: 75
     };
   }
-  function applyConfirmedSoporificEffect({ journal = [], campaignId: campaignId3, testId, phase, targetId, minute: minute9, round: round7 = null, timelineId = null, state = null, eventId, gmConfirmed = false } = {}) {
+  function applyConfirmedSoporificEffect({ journal = [], campaignId: campaignId3, testId, phase, targetId, minute: minute9, round: round8 = null, timelineId = null, state = null, eventId, gmConfirmed = false } = {}) {
     need7(gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3, "potvrzen\xED GM a ud\xE1lost");
     const t = tests(journal, campaignId3).find((x) => x.id === testId && x.targetId === targetId);
     const c = pendingSoporificEffects(journal, campaignId3).find((x) => x.testId === testId && x.phase === phase && x.targetId === targetId);
     need7(t && c, "nen\xED splatn\xFD nezpracovan\xFD \xFA\u010Dinek");
-    const proof2 = effectProof({ candidate: c, test: t, minute: minute9, round: round7, timelineId });
+    const proof2 = effectProof({ candidate: c, test: t, minute: minute9, round: round8, timelineId });
     const s = structuredClone(state ?? initialCombatState());
     validateCombatState(s);
     need7(s.shock !== "KIA" && !s.events.some((e) => e.id === eventId), "mrtv\xE1 postava nebo duplicitn\xED ud\xE1lost");
@@ -28290,8 +28290,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       };
       s.posture.prone = true;
     }
-    s.events.push({ id: eventId, type: "herb-soporific-effect", round: round7 ?? Math.max(1, s.lastRound), details: structuredClone(proof2) });
-    if (round7 !== null) s.lastRound = Math.max(s.lastRound, round7);
+    s.events.push({ id: eventId, type: "herb-soporific-effect", round: round8 ?? Math.max(1, s.lastRound), details: structuredClone(proof2) });
+    if (round8 !== null) s.lastRound = Math.max(s.lastRound, round8);
     validateCombatState(s);
     return { state: s, proof: proof2 };
   }
@@ -28363,8 +28363,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-campaign-calendar.js
   var DAY_MINUTES = 1440;
   var validInt = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
-  var ensure4 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var ensure4 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var MAX_MINUTE = 1e9;
   var KEY = (kind2, characterId, woundId = "") => `${kind2}:${characterId}:${woundId}`;
@@ -28513,8 +28513,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-gm-clock-authority.js
-  var ensure5 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var ensure5 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   function assertGMOnlyCampaignTime(before, after, { gmClockAdvance = false } = {}) {
     const previous = new Map(allCampaignClocks(before).map((c) => [campaignKey3(c), c]));
@@ -28543,8 +28543,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-morale-psyche-bridge.js
-  var must4 = (ok16, msg) => {
-    if (!ok16) throw Error("Morale \u2192 Psyche: " + msg);
+  var must4 = (ok17, msg) => {
+    if (!ok17) throw Error("Morale \u2192 Psyche: " + msg);
   };
   var int14 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
   var kinds2 = /* @__PURE__ */ new Set(["injury-morale", "group-cohesion-assessment", "special-morale-resolution"]);
@@ -28879,7 +28879,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function previewPelahnHyperBurstTurn({
     burst,
-    round: round7,
+    round: round8,
     actorId,
     actorPosition,
     afterRegularAction,
@@ -28893,7 +28893,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     assert7(
-      gmConfirmed === true && burst?.format === "hmk-pelahn-burst-source-v1" && typeof burst.casterId === "string" && burst.casterId && whole17(burst.startRound, 1, 9997) && pelahnBurstDuration(burst) > 0 && whole17(round7, burst.startRound, burst.endRound) && burst.center && Number.isFinite(burst.center.x) && Number.isFinite(burst.center.y),
+      gmConfirmed === true && burst?.format === "hmk-pelahn-burst-source-v1" && typeof burst.casterId === "string" && burst.casterId && whole17(burst.startRound, 1, 9997) && pelahnBurstDuration(burst) > 0 && whole17(round8, burst.startRound, burst.endRound) && burst.center && Number.isFinite(burst.center.x) && Number.isFinite(burst.center.y),
       "Chyb\xED GM dolo\u017Een\xFD \u0161estikolov\xFD zdroj P\xE8le\xE1hn Hyper Burst"
     );
     assert7(
@@ -28907,7 +28907,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const inside = Math.hypot(actorPosition.x - burst.center.x, actorPosition.y - burst.center.y) <= radius + 1e-7;
     if (!inside) {
       assert7(extraAction === null && ENDD100 === null, "Mimo Hyper Burst nesm\xED vzniknout bonusov\xE1 akce ani END hod");
-      return { affected: false, round: round7, actorId, extraAllowed: false, needsEND: false };
+      return { affected: false, round: round8, actorId, extraAllowed: false, needsEND: false };
     }
     assert7(
       whole17(fatigueBefore, 0, 1e5) && whole17(move, 0, 1e5) && whole17(END, 1, 40),
@@ -28929,7 +28929,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const sl = labels[successLevel(ENDD100, eml2)];
     return {
       affected: true,
-      round: round7,
+      round: round8,
       actorId,
       extraAllowed,
       extraAction,
@@ -29003,8 +29003,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-shade-write-invariant.js
   var json = JSON.stringify;
-  var insist = (ok16) => {
-    if (!ok16) throw Error("Total Release Shade: neplatn\xE1 nebo ztracen\xE1 prom\u011Bna");
+  var insist = (ok17) => {
+    if (!ok17) throw Error("Total Release Shade: neplatn\xE1 nebo ztracen\xE1 prom\u011Bna");
   };
   function assertCommittedShadeTransitions(previous, next) {
     if (!Array.isArray(previous?.characters) || !Array.isArray(next?.characters)) return;
@@ -30778,12 +30778,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const known2 = new Set(ids4), intervals = [], lastUntil = /* @__PURE__ */ new Map(), activeAtStart = [];
     for (let tickIndex = 0; tickIndex < storm.ticks.length; tickIndex++) {
       const tick = storm.ticks[tickIndex], outcomes3 = tick?.outcome?.outcomes;
-      const round7 = startingRound + tickIndex;
+      const round8 = startingRound + tickIndex;
       ok4(
-        tick?.roundOffset === tickIndex && Array.isArray(outcomes3) && whole19(round7, 0, 999999999) && Array.isArray(tick.suppressedAtStart),
+        tick?.roundOffset === tickIndex && Array.isArray(outcomes3) && whole19(round8, 0, 999999999) && Array.isArray(tick.suppressedAtStart),
         "chyb\xED souvisl\xE9 p\u016Fvodn\xED kolo Vortexu"
       );
-      const expected = ids4.filter((id4) => (lastUntil.get(id4) ?? -1) > round7).sort();
+      const expected = ids4.filter((id4) => (lastUntil.get(id4) ?? -1) > round8).sort();
       ok4(
         same5(tick.suppressedAtStart, expected),
         "aktivn\xED potla\u010Den\xED nesouhlas\xED s p\u016Fvodn\xEDmi d20 a skon\u010Den\xEDm \xFA\u010Dinku"
@@ -30803,7 +30803,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         );
         if (!affected) continue;
         const durationRounds = outcome2.duration * (outcome2.unit === "hours" ? 360 : 1);
-        const endRoundExclusive = round7 + durationRounds;
+        const endRoundExclusive = round8 + durationRounds;
         ok4(
           whole19(endRoundExclusive, 1, 999999999),
           "p\u0159ete\u010Den\xED \u010Dasu expirace potla\u010Den\xED"
@@ -30812,7 +30812,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         intervals.push(Object.freeze({
           sourceId: id4,
           category: outcome2.category,
-          startingRound: round7,
+          startingRound: round8,
           originRoundOffset: tickIndex,
           endRoundExclusive,
           duration: outcome2.duration,
@@ -30824,7 +30824,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }));
       }
       activeAtStart.push(Object.freeze({
-        round: round7,
+        round: round8,
         roundOffset: tickIndex,
         suppressedSourceIds: Object.freeze(expected)
       }));
@@ -31244,7 +31244,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/verified-combat-storage.js
-  var result = (ok16, readOnly, code2) => ({ ok: ok16, readOnly, code: code2 });
+  var result = (ok17, readOnly, code2) => ({ ok: ok17, readOnly, code: code2 });
   function persistVerifiedCombatSnapshot({ storage, key: key7, baseline, serialized, gmClockAdvance = false, restoreBackup = false, characterDeletionId = null } = {}) {
     if (!storage || typeof key7 !== "string" || !key7 || !(baseline === null || typeof baseline === "string") || typeof serialized !== "string")
       throw Error("Neplatn\xFD po\u017Eadavek na trval\xFD kontroln\xED bod");
@@ -31310,8 +31310,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-spell-psyche-trait-choice.js
   var cp2 = structuredClone;
   var js3 = JSON.stringify;
-  var check21 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check21 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var whole21 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var SPELL_PSYCHE_TRAITS = Object.freeze([
@@ -31449,8 +31449,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-medium-invocation.js?v=94.199
   var MEDIUM_AURAL_EVENT = "hmk-medium-talent-aural";
-  var check22 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var check22 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var int16 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var same7 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -31849,13 +31849,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireValid(typeof s.timelineId === "string" && s.timelineId.length > 0, "Chyb\xED ID \u010Dasov\xE9 osy");
     return s;
   }
-  function createEncounterSequence({ roster, round: round7 = 1, timelineId, astralscape = false } = {}) {
-    requireValid(int18(round7, 1, MAX_ROUND), "Prvn\xED kolo mus\xED b\xFDt cel\xE9 \u010D\xEDslo 1\u20139999");
+  function createEncounterSequence({ roster, round: round8 = 1, timelineId, astralscape = false } = {}) {
+    requireValid(int18(round8, 1, MAX_ROUND), "Prvn\xED kolo mus\xED b\xFDt cel\xE9 \u010D\xEDslo 1\u20139999");
     requireValid(typeof timelineId === "string" && timelineId.length > 0 && timelineId.length <= 100, "Chyb\xED ID st\u0159etnut\xED");
     const sorted2 = orderHMKInitiative(roster, { astralscape });
     return validateEncounterSequence({
       format: "hmk-initiative-sequence-v1",
-      round: round7,
+      round: round8,
       timelineId,
       astralscape,
       roster: sorted2,
@@ -35716,13 +35716,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function viewRounds(journal, cast, minute9) {
     const source4 = cast.viewSpellProof;
     const used = journal.reduce((last, row) => belongs2(row, cast.calendarCampaignId) && row.viewSpellProof.sourceId === cast.id ? Math.max(last, row.viewSpellProof.round) : last, 0);
-    return Array.from({ length: source4.si }, (_, i) => i + 1).filter((round7) => {
-      return round7 > used && minute9 === cast.campaignMinute + Math.floor((source4.phase + round7 - 2) / 6);
+    return Array.from({ length: source4.si }, (_, i) => i + 1).filter((round8) => {
+      return round8 > used && minute9 === cast.campaignMinute + Math.floor((source4.phase + round8 - 2) / 6);
     });
   }
-  function recordViewRound(journal, cast, { round: round7, minute: minute9, obscurity, rangeDie, obscurityDie }) {
+  function recordViewRound(journal, cast, { round: round8, minute: minute9, obscurity, rangeDie, obscurityDie }) {
     requireView(
-      cast?.viewSpellProof?.kind === "cast" && viewRounds(journal, cast, minute9).includes(round7),
+      cast?.viewSpellProof?.kind === "cast" && viewRounds(journal, cast, minute9).includes(round8),
       "Toto kolo \xFA\u010Dinku u\u017E bylo zaps\xE1no nebo neodpov\xEDd\xE1 \u010Dasu sesl\xE1n\xED."
     );
     requireView(typeof obscurity === "boolean", "Potvr\u010Fte pr\u016Fsvitnou p\u0159ek\xE1\u017Eku v tomto kole.");
@@ -35736,7 +35736,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Pr\u016Fsvitn\xE1 p\u0159ek\xE1\u017Eka vy\u017Eaduje samostatn\xFD View d10."
     );
     const clear = (!extended || rangeDie.roll <= si) && (!obscurity || obscurityDie.roll <= si);
-    return { kind: "round", sourceId: cast.id, round: round7, obscurity, rangeDie, obscurityDie, tn: si, clear };
+    return { kind: "round", sourceId: cast.id, round: round8, obscurity, rangeDie, obscurityDie, tn: si, clear };
   }
   function validateViewJournal(journal) {
     const casts = /* @__PURE__ */ new Map(), checked2 = [], ids4 = /* @__PURE__ */ new Set(), slots = /* @__PURE__ */ new Set();
@@ -36462,8 +36462,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     { id: "distant", label: "5 leagues a v\xEDce nebo \u017E\xE1dn\xFD \xCDvash\xF9 v dosahu", tn: 0 }
   ];
   var IVASHI = "Language (Ivashi)";
-  var ensure6 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var ensure6 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var whole26 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var normalize2 = (value2) => String(value2 ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -38376,13 +38376,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
     const save3 = (before, description = "Zm\u011Bna") => {
       const state = structuredClone(snapshot3);
-      let ok16 = false;
+      let ok17 = false;
       try {
-        if (!corrupt) ok16 = write?.(state) === true;
+        if (!corrupt) ok17 = write?.(state) === true;
       } catch (e) {
         console.error(e);
       }
-      if (ok16) {
+      if (ok17) {
         undo2.push({ kind: "carto", snapshot: before });
         if (undo2.length > 30) undo2.shift();
         redo.length = 0;
@@ -38392,7 +38392,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         showStatus("Atlas: cloudov\xFD z\xE1pis se nezda\u0159il. Zm\u011Bna byla vr\xE1cena.");
       }
       redraw();
-      return ok16;
+      return ok17;
     };
     const commit = (change, label4) => {
       const before = structuredClone(snapshot3);
@@ -38401,13 +38401,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
     const commitBundle = (nextMarkers, nextCartography, label4, beforeMarkers = readMarkers?.()) => {
       const before = structuredClone(snapshot3);
-      let ok16 = false;
+      let ok17 = false;
       try {
-        if (!corrupt) ok16 = writeBundle?.(structuredClone(nextMarkers), structuredClone(nextCartography)) === true;
+        if (!corrupt) ok17 = writeBundle?.(structuredClone(nextMarkers), structuredClone(nextCartography)) === true;
       } catch (e) {
         console.error(e);
       }
-      if (ok16) {
+      if (ok17) {
         undo2.push({ kind: "bundle", before, after: structuredClone(nextCartography), beforeMarkers: structuredClone(beforeMarkers), afterMarkers: structuredClone(nextMarkers) });
         if (undo2.length > 30) undo2.shift();
         redo.length = 0;
@@ -38415,7 +38415,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         showStatus(`${label4}: ulo\u017Eeno do kampan\u011B.`);
       } else showStatus("Atlas: spole\u010Dn\xFD z\xE1pis polohy a historie se nezda\u0159il. Ulo\u017Een\xE1 data nebyla zm\u011Bn\u011Bna.");
       redraw();
-      return ok16;
+      return ok17;
     };
     const savePartyPoints = (pts, label4) => {
       if (!pts.length || !partyMarker()) return false;
@@ -38432,13 +38432,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!entry6) return;
       if (entry6.kind === "bundle") {
         const next2 = redoAction ? entry6.after : entry6.before, pins = redoAction ? entry6.afterMarkers : entry6.beforeMarkers;
-        let ok17 = false;
+        let ok18 = false;
         try {
-          if (!corrupt) ok17 = writeBundle?.(structuredClone(pins), structuredClone(next2)) === true;
+          if (!corrupt) ok18 = writeBundle?.(structuredClone(pins), structuredClone(next2)) === true;
         } catch (e) {
           console.error(e);
         }
-        if (ok17) {
+        if (ok18) {
           to.push(entry6);
           loadSnapshot(next2);
           hideHover();
@@ -38462,13 +38462,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         return;
       }
       const current2 = structuredClone(snapshot3), next = entry6.snapshot;
-      let ok16 = false;
+      let ok17 = false;
       try {
-        if (!corrupt) ok16 = write?.(structuredClone(next)) === true;
+        if (!corrupt) ok17 = write?.(structuredClone(next)) === true;
       } catch (e) {
         console.error(e);
       }
-      if (ok16) {
+      if (ok17) {
         to.push({ kind: "carto", snapshot: current2 });
         loadSnapshot(next);
         showStatus("Zm\u011Bna Atlasu byla vr\xE1cena/obnovena.");
@@ -39206,11 +39206,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
         pts.splice(insert, 0, pt4);
         const id4 = f.id;
-        const ok16 = commit(() => {
+        const ok17 = commit(() => {
           f.points = pts;
         }, f.type === "route" ? "Prodlou\u017Een\xED trasy" : "Nov\xFD vrchol");
         draft2 = structuredClone(local.features.find((item6) => item6.id === id4)?.points || []);
-        if (ok16) hideHover();
+        if (ok17) hideHover();
         redraw();
         return true;
       }
@@ -39929,8 +39929,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         replaceMarkersInPlace(lastCommittedMarkers);
         return false;
       }
-      const ok16 = markerPersistence.write(next) === true;
-      if (ok16) {
+      const ok17 = markerPersistence.write(next) === true;
+      if (ok17) {
         const previous = parseMarkers(lastCommittedMarkers);
         lastCommittedMarkers = parseMarkers(next);
         atlasMarkerChanged?.(previous, next);
@@ -41341,15 +41341,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       write: (next) => markerPersistence?.writeCartography?.(next),
       readMarkers: () => parseMarkers(lastCommittedMarkers),
       writeBundle: (nextMarkers, nextCartography) => {
-        const ok16 = markerPersistence?.writeBundle?.(nextMarkers, nextCartography) === true;
-        if (ok16) {
+        const ok17 = markerPersistence?.writeBundle?.(nextMarkers, nextCartography) === true;
+        if (ok17) {
           lastCommittedMarkers = parseMarkers(nextMarkers);
           replaceMarkersInPlace(nextMarkers);
           paintCustomMarkers();
           renderMarkerList();
           refreshMarkerAdd();
         }
-        return ok16;
+        return ok17;
       },
       onPartyPreview: (point2) => paintCustomMarkers(point2),
       screenPoint,
@@ -41386,13 +41386,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         restoringMarkerUndo = true;
         const old = parseMarkers(markersByMap);
         replaceMarkersInPlace(items);
-        const ok16 = saveAtlasMarkers();
-        if (!ok16) replaceMarkersInPlace(old);
+        const ok17 = saveAtlasMarkers();
+        if (!ok17) replaceMarkersInPlace(old);
         restoringMarkerUndo = false;
         paintCustomMarkers();
         renderMarkerList();
         refreshMarkerAdd();
-        return ok16;
+        return ok17;
       },
       status: status2
     });
@@ -41799,8 +41799,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { sourceId: row.id, modifier: cookeryEffect9943(meal.sv).persuasion };
   }
   var sameEvent = (a, b) => a.calendarCampaignId === b.calendarCampaignId && a.campaignMinute <= b.campaignMinute;
-  var assert10 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var assert10 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var isId = (value2) => typeof value2 === "string" && value2.length > 0;
   function validateCookeryMeals(journal) {
@@ -45295,8 +45295,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-episode-interruption-93868.js
   var DEFERRED_EVENT_FORMAT_93868 = "hmk-episode-deferred-event-v93.868";
   var integer21 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
-  function must5(ok16, message) {
-    if (!ok16) throw Error(message);
+  function must5(ok17, message) {
+    if (!ok17) throw Error(message);
   }
   function randomEpisodeMinute93868(minutes, cryptoSource = globalThis.crypto) {
     must5(integer21(minutes, 1, 10080), "Nejprve zvolte d\xE9lku intervalu 1\u201310 080 minut.");
@@ -45384,8 +45384,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   });
   var UNIVERSAL_STOP_ACTIVITY_KINDS_93869 = Object.freeze(["travel", "rest", "sleep", "winded", "forage", "tracking", "watch", "other"]);
   var validInt2 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
-  function ensure10(ok16, message) {
-    if (!ok16) throw Error(message);
+  function ensure10(ok17, message) {
+    if (!ok17) throw Error(message);
   }
   function confirmUniversalStop93869({ startMinute, minutes, activityKind, reason, atMinute, source: source4 = "manual", description = "" } = {}) {
     ensure10(
@@ -45463,8 +45463,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-shared-serial-receipts-93769.js
   var SERIAL_ACTIVITY_FORMAT_93769 = "hmk-shared-activity-delta-v1";
-  var check24 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check24 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var same13 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var isId2 = (x) => typeof x === "string" && !!x && x.length <= 256;
@@ -45549,8 +45549,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-herbal-antivenin-bridge.js
-  var ensure11 = (ok16, msg) => {
-    if (!ok16) throw Error("Antivenin: " + msg);
+  var ensure11 = (ok17, msg) => {
+    if (!ok17) throw Error("Antivenin: " + msg);
   };
   var minuteOk2 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
   function antiveninPoisonEvidence({
@@ -45604,8 +45604,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-poison-course.js
-  var check25 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check25 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int23 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var shock = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
@@ -45621,10 +45621,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
     return healingBase2({ endurance: a.end, will: a.wil });
   }
-  function prepare(actor, state, round7) {
+  function prepare(actor, state, round8) {
     profile2(actor);
     validateCombatState(state);
-    check25(int23(round7, 1, 9999) && round7 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check25(int23(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
     return structuredClone(state);
   }
   function noOtherObstacles(s, exceptId = null) {
@@ -45635,7 +45635,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     check25(t && s.events.some((e) => e.id === id4 && e.type === "poison-start"), "Nenalezena dolo\u017Een\xE1 Poison ud\xE1lost");
     return t;
   }
-  function applyOutcome(s, t, nextHR, round7) {
+  function applyOutcome(s, t, nextHR, round8) {
     const effect = ailmentOutcome(nextHR);
     check25(s.fatigue.otherWeakness >= t.weaknessApplied, "Poison: ji\u017E aplikovan\xE1 slabost se zm\u011Bnila nekonzistentn\u011B");
     s.fatigue.otherWeakness += effect.weaknessFatigue - t.weaknessApplied;
@@ -45643,20 +45643,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     t.shockApplied = shock[effect.shockState];
     t.hr = Math.max(0, Math.min(6, nextHR));
     t.status = effect.dead ? "dead" : effect.defeated ? "defeated" : "active";
-    projectConcurrentShock(s, { round: round7 });
+    projectConcurrentShock(s, { round: round8 });
     return { hr: t.hr, shock: s.shock, weakness: effect.weaknessFatigue, status: t.status };
   }
-  function push(s, id4, type, round7, details) {
+  function push(s, id4, type, round8, details) {
     check25(!s.events.some((x) => x.id === id4), "Duplicitn\xED Poison ud\xE1lost " + id4);
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
   function preparePoisonStart({
     actor,
     state,
-    round: round7 = 1,
+    round: round8 = 1,
     sourceId,
     transmission,
     onsetMinutes,
@@ -45669,7 +45669,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     actualExposureConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    const s = prepare(actor, state, round7);
+    const s = prepare(actor, state, round8);
     check25(
       gmConfirmed === true && actualExposureConfirmed === true && isGoodId(sourceId),
       "Poison: GM mus\xED potvrdit konkr\xE9tn\xED skute\u010Dnou expozici a jednozna\u010Dn\xFD kl\xED\u010D"
@@ -45682,7 +45682,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       );
     } else if (herbalSource !== null) {
       check25(
-        herbalSource && typeof herbalSource.applicationId === "string" && herbalSource.applicationId.length >= 3 && int23(herbalSource.potency, 1, 3) && int23(herbalSource.sv, 1, 14) && sourceId === "herb:" + herbalSource.applicationId && transmission === "digested" && initialHR === (herbalSource.potency === 2 ? 3 : 4) && (herbalSource.potency === 3 ? onsetMinutes === 0 && int23(herbalSource.onsetRounds, 1, 14) && herbalSource.onsetRounds === 15 - herbalSource.sv && int23(herbalSource.originRound, 1, 9999) && round7 === herbalSource.originRound + herbalSource.onsetRounds && typeof herbalSource.timelineId === "string" && herbalSource.timelineId.length >= 3 : onsetMinutes === (15 - herbalSource.sv) * (herbalSource.potency === 1 ? 60 : 1)),
+        herbalSource && typeof herbalSource.applicationId === "string" && herbalSource.applicationId.length >= 3 && int23(herbalSource.potency, 1, 3) && int23(herbalSource.sv, 1, 14) && sourceId === "herb:" + herbalSource.applicationId && transmission === "digested" && initialHR === (herbalSource.potency === 2 ? 3 : 4) && (herbalSource.potency === 3 ? onsetMinutes === 0 && int23(herbalSource.onsetRounds, 1, 14) && herbalSource.onsetRounds === 15 - herbalSource.sv && int23(herbalSource.originRound, 1, 9999) && round8 === herbalSource.originRound + herbalSource.onsetRounds && typeof herbalSource.timelineId === "string" && herbalSource.timelineId.length >= 3 : onsetMinutes === (15 - herbalSource.sv) * (herbalSource.potency === 1 ? 60 : 1)),
         "Herbal Poison: skute\u010Dn\xFD HR a n\xE1stup mus\xED p\u0159esn\u011B odpov\xEDdat HMK 75"
       );
       check25(int23(periodMinutes, 10, 60), "Herbal Poison: GM mus\xED dolo\u017Eit Course period 10\u201360 minut podle HMK 186");
@@ -45715,7 +45715,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ...herbalSource ? { herbalSource: structuredClone(herbalSource) } : {}
     };
     s.toxinCourses = [...s.toxinCourses || [], course];
-    push(s, id4, "poison-start", round7, {
+    push(s, id4, "poison-start", round8, {
       sourceId: course.sourceId,
       transmission,
       onsetMinutes,
@@ -45729,8 +45729,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     return { state: s, course: structuredClone(course), report: { id: id4, phase: "incubating", onsetMinutes, periodMinutes } };
   }
-  function preparePoisonOnset({ actor, state, sourceId, round: round7 = 1, elapsedMinutes, elapsedRounds = null, gmConfirmed = false } = {}) {
-    const s = prepare(actor, state, round7);
+  function preparePoisonOnset({ actor, state, sourceId, round: round8 = 1, elapsedMinutes, elapsedRounds = null, gmConfirmed = false } = {}) {
+    const s = prepare(actor, state, round8);
     check25(gmConfirmed === true && isGoodId(sourceId), "Potvr\u010Fte GM a p\u016Fvodn\xED toxin");
     const t = entry2(s, sourceId);
     check25(t.status === "incubating", "Poison: n\xE1stup ji\u017E prob\u011Bhl");
@@ -45739,33 +45739,33 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     noOtherObstacles(s, t.id);
     t.elapsedMinutes = elapsedMinutes;
     if (t.alchemicalSource) t.elapsedRounds = elapsedRounds;
-    const effects = applyOutcome(s, t, t.hr, round7);
-    push(s, t.id + ":onset", "poison-onset", round7, { elapsedMinutes, ...t.alchemicalSource ? { elapsedRounds } : {}, hr: t.hr, conditions: effects, symptoms: [...t.symptoms] });
+    const effects = applyOutcome(s, t, t.hr, round8);
+    push(s, t.id + ":onset", "poison-onset", round8, { elapsedMinutes, ...t.alchemicalSource ? { elapsedRounds } : {}, hr: t.hr, conditions: effects, symptoms: [...t.symptoms] });
     return { state: s, course: structuredClone(t), report: { phase: "onset", ...effects, elapsedMinutes } };
   }
 
   // src/integration/hmk-healing-persistence.js
   var int24 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
-  var requireRule3 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var requireRule3 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var copy6 = (x) => structuredClone(x);
   var aspectKey3 = (w) => {
     const x = String(w.aspect).toLowerCase();
     return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
   };
-  function begin2(state, { eventId, round: round7, daySinceInjury }) {
+  function begin2(state, { eventId, round: round8, daySinceInjury }) {
     const s = copy6(state ?? initialCombatState());
     validateCombatState(s);
-    requireRule3(int24(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
+    requireRule3(int24(round8, 1, 9999) && round8 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
     requireRule3(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
     requireRule3(int24(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
     requireRule3(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
     return s;
   }
-  function track2(s, { eventId, round: round7, type, details }) {
-    s.events.push({ id: eventId, type, round: round7, details });
-    s.lastRound = round7;
+  function track2(s, { eventId, round: round8, type, details }) {
+    s.events.push({ id: eventId, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
@@ -45796,7 +45796,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function applyConfirmedTreatment({
     state,
-    round: round7,
+    round: round8,
     eventId,
     woundId,
     daySinceInjury,
@@ -45813,7 +45813,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     procedureTime = null,
     gmConfirmed = false
   } = {}) {
-    const s = begin2(state, { round: round7, eventId, daySinceInjury });
+    const s = begin2(state, { round: round8, eventId, daySinceInjury });
     const w = wound2(s, woundId);
     verifyWoundDay2(s, woundId, daySinceInjury);
     area2 = area2 || w.location === "area";
@@ -45914,11 +45914,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         };
         if ((treatment.result.bleeding || surgeryBleeder) && !w.bleeding) {
           w.bleeding = true;
-          w.nextAdvanceRound = round7 + 60;
+          w.nextAdvanceRound = round8 + 60;
         }
       }
       if (c.treatment === "ext") w.impaled = false;
-      track2(s, { eventId, round: round7, type: "injury-treatment", details: {
+      track2(s, { eventId, round: round8, type: "injury-treatment", details: {
         woundId,
         daySinceInjury,
         physicianIndex,
@@ -45955,7 +45955,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         healingRate: null,
         blockedReason: amputationDeferred ? "grievous-frost-amputation-deferred" : "grievous-frost-no-treatment"
       };
-      track2(s, { eventId, round: round7, type: amputationDeferred ? "frost-amputation-deferred" : "frost-grim-untreatable", details: {
+      track2(s, { eventId, round: round8, type: amputationDeferred ? "frost-amputation-deferred" : "frost-grim-untreatable", details: {
         woundId,
         daySinceInjury,
         location: w.location,
@@ -45984,9 +45984,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const untreatedBleeder = !!result4.result.bleeding;
     if (untreatedBleeder && !w.bleeding) {
       w.bleeding = true;
-      w.nextAdvanceRound = round7 + 60;
+      w.nextAdvanceRound = round8 + 60;
     }
-    track2(s, { eventId, round: round7, type: "injury-untreated", details: {
+    track2(s, { eventId, round: round8, type: "injury-untreated", details: {
       woundId,
       daySinceInjury,
       untreatedBleeder,
@@ -46032,24 +46032,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var complexionTN2 = Object.freeze({ "very-light": 10, light: 7, medium: 4, dark: 2, "very-dark": 1 });
 
   // src/integration/hmk-sleep-deprivation.js
-  var check26 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check26 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var whole27 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
-  function prepareSleeplessDay({ actor, state, episodeId, hoursAwake, enduranceD10, round: round7 = 1, gmConfirmed = false } = {}) {
+  function prepareSleeplessDay({ actor, state, episodeId, hoursAwake, enduranceD10, round: round8 = 1, gmConfirmed = false } = {}) {
     check26(
       gmConfirmed === true && typeof episodeId === "string" && episodeId.trim().length >= 3 && episodeId.trim().length <= 120,
       "Sleep Deprivation: GM mus\xED potvrdit skute\u010Dn\xFD den a jednozna\u010Dnou epizodu"
     );
     check26(
-      whole27(hoursAwake, 24, 2400) && whole27(enduranceD10, 1, 10) && whole27(round7, 1, 9999),
+      whole27(hoursAwake, 24, 2400) && whole27(enduranceD10, 1, 10) && whole27(round8, 1, 9999),
       "Sleep Deprivation: po\u017Eadov\xE1no 24 hodin beze sp\xE1nku a skute\u010Dn\xFD Endurance SR d10"
     );
     const end = actor?.hmk?.attributes?.end;
     check26(actor?.id && whole27(end, 1, 99), "Sleep Deprivation: chyb\xED dolo\u017Een\xE9 END postavy");
     const s = structuredClone(state);
     validateCombatState(s);
-    check26(s.shock !== "KIA" && round7 >= s.lastRound, "Sleep Deprivation: mrtv\xE1 postava nebo vr\xE1cen\xED kola");
+    check26(s.shock !== "KIA" && round8 >= s.lastRound, "Sleep Deprivation: mrtv\xE1 postava nebo vr\xE1cen\xED kola");
     const id4 = "sleep-deprivation:" + episodeId.trim();
     const p = s.sleepDeprivation;
     const active3 = p?.status === "awake";
@@ -46104,14 +46104,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       sourceEventId: proofId,
       sourcePages: [62, 176, 186, 188]
     };
-    s.events.push({ id: proofId, type: "hmk-sleep-deprivation-day", round: round7, details: report });
-    s.lastRound = round7;
+    s.events.push({ id: proofId, type: "hmk-sleep-deprivation-day", round: round8, details: report });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, report };
   }
-  function prepareSleeplessNight({ actor, state, episodeId, sleepHours, round: round7 = 1, gmConfirmed = false } = {}) {
+  function prepareSleeplessNight({ actor, state, episodeId, sleepHours, round: round8 = 1, gmConfirmed = false } = {}) {
     check26(
-      gmConfirmed === true && sleepHours === 8 && whole27(round7, 1, 9999),
+      gmConfirmed === true && sleepHours === 8 && whole27(round8, 1, 9999),
       "Sleep Deprivation: dokon\u010Den\xED vy\u017Eaduje GM potvrzen\xFDch osm hodin skute\u010Dn\xE9ho sp\xE1nku"
     );
     const s = structuredClone(state);
@@ -46121,7 +46121,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       actor?.id && p?.status === "awake" && p.episodeId === episodeId,
       "Sleep Deprivation: chyb\xED otev\u0159en\xE1 epizoda t\xE9to postavy"
     );
-    check26(s.shock !== "KIA" && round7 >= s.lastRound, "Sleep Deprivation: neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check26(s.shock !== "KIA" && round8 >= s.lastRound, "Sleep Deprivation: neplatn\xE9 kolo nebo mrtv\xE1 postava");
     check26(
       s.fatigue.weariness >= p.activeWeariness,
       "Sleep Deprivation: dolo\u017Een\xE1 Weariness z t\xE9to epizody ji\u017E v celkov\xE9m stavu nen\xED"
@@ -46141,8 +46141,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       psycheChoicePending: p.psychePending,
       sourcePages: [176, 186, 188]
     };
-    s.events.push({ id: id4, type: "hmk-sleep-deprivation-sleep", round: round7, details: report });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type: "hmk-sleep-deprivation-sleep", round: round8, details: report });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, report };
   }
@@ -46152,11 +46152,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     episodeId,
     startMinute,
     endMinute,
-    round: round7 = 1,
+    round: round8 = 1,
     gmConfirmed = false
   } = {}) {
     check26(
-      gmConfirmed === true && whole27(round7, 1, 9999),
+      gmConfirmed === true && whole27(round8, 1, 9999),
       "Sleep Deprivation: GM mus\xED potvrdit skute\u010Dn\u011B dokon\u010Den\xE9 \u010Dty\u0159i hodiny odpo\u010Dinku"
     );
     check26(
@@ -46175,7 +46175,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       actor?.id && p?.status === "awake" && p.episodeId === episodeId,
       "Sleep Deprivation: nen\xED otev\u0159en\xE1 odpov\xEDdaj\xEDc\xED epizoda"
     );
-    check26(s.shock !== "KIA" && round7 >= s.lastRound, "Sleep Deprivation: neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check26(s.shock !== "KIA" && round8 >= s.lastRound, "Sleep Deprivation: neplatn\xE9 kolo nebo mrtv\xE1 postava");
     check26(
       s.fatigue.weariness >= p.activeWeariness,
       "Sleep Deprivation: dolo\u017Een\xE1 Weariness z t\xE9to epizody ji\u017E v celkov\xE9m stavu nen\xED"
@@ -46212,8 +46212,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       psycheLevelsUnchanged: p.psycheLevelsAccrued,
       sourcePages: [176, 186]
     };
-    s.events.push({ id: id4, type: "hmk-sleep-deprivation-rest", round: round7, details: report });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type: "hmk-sleep-deprivation-rest", round: round8, details: report });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, report };
   }
@@ -46857,8 +46857,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-crossbow-archery-choice.js
-  var requireValue = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var requireValue = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   function resolveCrossbowArcheryChoice({ character: character2, archerySkill, basis } = {}) {
     requireValue(
@@ -49983,8 +49983,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-animal-training-548.js
-  var requireTrue6 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var requireTrue6 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int25 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   var starCount = (sv) => Math.min(5, Math.max(0, sv - 4));
@@ -51044,14 +51044,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       trauma = resolveSkillTrauma({ actor: base3.actor, inventory, name: name6, shockMode: "auto", injuryMode: "auto", bulkMode: bk.mode, manualBulk: bk.value, perceptionMode: pe.mode, manualPerception: pe.value });
     } else {
       if (!impaired) throw Error("Zran\u011Bn\xED: \u010Dinnost " + name6 + " nem\xE1 v HMK p.170 dolo\u017Eenou kategorii Impaired Tests. Nepou\u017Eijeme vymy\u0161len\xFD postih.");
-      const round7 = Number.isSafeInteger(combatRound) && combatRound >= 1 ? combatRound : state.lastRound;
-      if (!Number.isSafeInteger(round7) || round7 < 1) throw Error("Zran\u011Bn\xED: chyb\xED potvrzen\xE9 bojov\xE9 kolo / st\xE1\u0159\xED ran v Combat.");
+      const round8 = Number.isSafeInteger(combatRound) && combatRound >= 1 ? combatRound : state.lastRound;
+      if (!Number.isSafeInteger(round8) || round8 < 1) throw Error("Zran\u011Bn\xED: chyb\xED potvrzen\xE9 bojov\xE9 kolo / st\xE1\u0159\xED ran v Combat.");
       const timeline = typeof combatTimelineId === "string" && combatTimelineId ? combatTimelineId : state.encounterTimelineId ?? null;
-      if (state.wounds.some((w) => !w.healed && w.severity === "M" && !(w.healing?.treated && Number.isInteger(w.healing.healingRate) && w.healing.healingRate > 0) && (!timeline || w.timelineId !== timeline || !Number.isSafeInteger(w.recordedRound) || round7 < w.recordedRound)))
+      if (state.wounds.some((w) => !w.healed && w.severity === "M" && !(w.healing?.treated && Number.isInteger(w.healing.healingRate) && w.healing.healingRate > 0) && (!timeline || w.timelineId !== timeline || !Number.isSafeInteger(w.recordedRound) || round8 < w.recordedRound)))
         throw Error("Minor Injury: nen\xED dolo\u017Eeno, zda ji\u017E uplynulo 10 minut od poran\u011Bn\xED; aktualizujte \u010Dasovou osu v Combat/Kalend\xE1\u0159i.");
-      const projected = projectLiveInjuries({ state, round: round7, test: impaired, usedArms: arm.usedArms, timelineId: timeline });
+      const projected = projectLiveInjuries({ state, round: round8, test: impaired, usedArms: arm.usedArms, timelineId: timeline });
       if (!projected.ready) throw Error("Zran\u011Bn\xED: " + projected.reason);
-      trauma = resolveSkillTrauma({ actor: base3.actor, inventory, name: name6, shockMode: "auto", injuryMode: "auto", bulkMode: bk.mode, manualBulk: bk.value, perceptionMode: pe.mode, manualPerception: pe.value, currentRound: round7, usedArm: arm.usedArms.length === 2 ? "both" : arm.usedArms[0] ?? "none" });
+      trauma = resolveSkillTrauma({ actor: base3.actor, inventory, name: name6, shockMode: "auto", injuryMode: "auto", bulkMode: bk.mode, manualBulk: bk.value, perceptionMode: pe.mode, manualPerception: pe.value, currentRound: round8, usedArm: arm.usedArms.length === 2 ? "both" : arm.usedArms[0] ?? "none" });
     }
     if (advisory && bk.mode === "omit" && !traumaAvail.bulk.ready) {
       trauma.bulk.source = "unresolved-bulk-not-assumed-zero";
@@ -51704,7 +51704,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       return `<form data-hmk-view-round data-view-extended="${p.extended ? "yes" : "no"}">
    <input type="hidden" name="viewSource" value="${E(row.id)}">
    <p><strong>${E(p.point)}</strong> \xB7 ${p.distance} stop \xB7 TN ${p.si} \xB7 ${p.extended ? "prodlou\u017Een\xFD" : "z\xE1kladn\xED"} dosah</p>
-   <label>Kolo \xFA\u010Dinku v aktu\xE1ln\xED minut\u011B<select name="viewRound">${rounds.map((round7) => `<option value="${round7}">${round7} / ${p.si}</option>`).join("")}</select></label>
+   <label>Kolo \xFA\u010Dinku v aktu\xE1ln\xED minut\u011B<select name="viewRound">${rounds.map((round8) => `<option value="${round8}">${round8} / ${p.si}</option>`).join("")}</select></label>
    <label class="hsk-check"><input type="checkbox" name="viewObscurity"> Ve v\xFDhledu je pr\u016Fsvitn\xE1 mlha, d\xFDm nebo prach</label>
    <label>Prodlou\u017Een\xFD dosah d10<input type="number" name="viewRangeD10"></label>
    <label>Pr\u016Fsvitn\xE1 p\u0159ek\xE1\u017Eka d10<input type="number" name="viewObscurityD10"></label>
@@ -54527,8 +54527,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var CHRONICLE_TRAVEL_LAYOUT = "travel-prose-v1";
   var CHRONICLE_NOVEL_LAYOUT = "travel-prose-v2";
   var travelLayouts = /* @__PURE__ */ new Set([CHRONICLE_TRAVEL_LAYOUT, CHRONICLE_NOVEL_LAYOUT]);
-  var must6 = (ok16, why) => {
-    if (!ok16) throw Error("Kronika: " + why);
+  var must6 = (ok17, why) => {
+    if (!ok17) throw Error("Kronika: " + why);
   };
   var validParagraphs = (parts) => Array.isArray(parts) && parts.length <= 40 && parts.every((part) => {
     if (!part || typeof part !== "object" || Array.isArray(part)) return false;
@@ -55031,8 +55031,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-trapping-93908.js?v=93.909
-  var check28 = (ok16, msg) => {
-    if (!ok16) throw Error("Trapping: " + msg);
+  var check28 = (ok17, msg) => {
+    if (!ok17) throw Error("Trapping: " + msg);
   };
   var TRAP_START_FORMAT = "hmk-trapping-start-93908-v1";
   var TRAP_RESULT_FORMAT = "hmk-trapping-result-93908-v1";
@@ -55275,8 +55275,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-wild-catch-93908.js?v=93.914
-  var check29 = (ok16, msg) => {
-    if (!ok16) throw Error("\xDAlovek: " + msg);
+  var check29 = (ok17, msg) => {
+    if (!ok17) throw Error("\xDAlovek: " + msg);
   };
   var WILD_CARRY_FORMAT = "hmk-wild-catch-carry-93908-v1";
   var safeMinute4 = (n) => Number.isSafeInteger(n) && n >= 0;
@@ -56525,7 +56525,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     slope = "sheer",
     direction = "front",
     row,
-    round: round7 = 1,
+    round: round8 = 1,
     timelineId = "skill-falling-preview",
     afterPriorImpact = false
   } = {}) {
@@ -56555,7 +56555,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       must7(load.ready && load.encReady && load.bulkReady, "Nelze ur\u010Dit skute\u010Dn\xE9 ENC/Bulk: " + (load.issues || []).join("; "));
       const injury = projectLiveInjuries({
         state,
-        round: round7,
+        round: round8,
         test: row.technique.toLowerCase(),
         usedArms: ["left", "right"],
         timelineId
@@ -56616,13 +56616,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       technique: row.technique
     };
   }
-  function prepareClimbingFallingSequence({ actor, inventory, state, fallHeightFt, surface: surface2, originSkill = "Climbing", slope = "sheer", direction = "front", rows: rows2, round: round7 = 1, timelineId, eventId, gmConfirmed = false, originMinute = null, traumashield = null } = {}) {
+  function prepareClimbingFallingSequence({ actor, inventory, state, fallHeightFt, surface: surface2, originSkill = "Climbing", slope = "sheer", direction = "front", rows: rows2, round: round8 = 1, timelineId, eventId, gmConfirmed = false, originMinute = null, traumashield = null } = {}) {
     must7(
-      gmConfirmed === true && actor?.id && Array.isArray(inventory) && state && typeof eventId === "string" && eventId && typeof timelineId === "string" && timelineId && die7(round7, 9999),
+      gmConfirmed === true && actor?.id && Array.isArray(inventory) && state && typeof eventId === "string" && eventId && typeof timelineId === "string" && timelineId && die7(round8, 9999),
       "P\xE1d vy\u017Eaduje \u017Eivou postavu, Combat State, toto\u017Enost ud\xE1losti a potvrzen\xED GM"
     );
     validateCombatState(state);
-    must7(round7 >= state.lastRound, "P\xE1d nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
+    must7(round8 >= state.lastRound, "P\xE1d nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
     must7(!state.events.some((x) => x.id === eventId + ":complete"), "Tento p\xE1d byl ji\u017E zaps\xE1n");
     must7(Array.isArray(rows2) && rows2.length >= 1 && rows2.length <= 20, "Vypl\u0148te jeden nebo v\xEDce \xFApln\xFDch p\xE1dov\xFDch z\xE1sah\u016F (nejv\xFD\u0161e 20)");
     must7(Object.hasOwn(surfaces, surface2), "Povrch dopadu mus\xED b\xFDt ov\u011B\u0159en GM");
@@ -56648,7 +56648,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         slope,
         direction,
         row: r,
-        round: round7,
+        round: round8,
         timelineId,
         afterPriorImpact: i > 0
       });
@@ -56678,7 +56678,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const result4 = woundFromFall({
         state: current2,
         character: actor,
-        round: round7,
+        round: round8,
         timelineId,
         eventId: eventId + ":impact:" + i,
         bodyKind: "human",
@@ -56719,7 +56719,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const standing = !last.gmRuling && limbs.has(last.location) && fallHeightFt <= (last.fallingTechnique === "Acrobatics" ? 20 : 10);
     current2 = structuredClone(current2);
     current2.posture.prone = current2.posture.prone || surface2 !== "water" && !standing;
-    current2.events.push({ id: eventId + ":complete", type: "skill-physical-fall", round: round7, details: {
+    current2.events.push({ id: eventId + ":complete", type: "skill-physical-fall", round: round8, details: {
       sourceEventId: eventId,
       timelineId,
       originSkill,
@@ -56732,7 +56732,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       physicalDice: proofs.flatMap((p) => p.physicalDice),
       rulePage: 67
     } });
-    current2.lastRound = Math.max(current2.lastRound, round7);
+    current2.lastRound = Math.max(current2.lastRound, round8);
     validateCombatState(current2);
     return {
       format: "hmk-climbing-falling-confirmed-plan-v1",
@@ -56749,9 +56749,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       physicalDice: proofs.flatMap((p) => p.physicalDice)
     };
   }
-  function prepareShortClimbingFall({ actor, state, fallHeightFt, prone, round: round7, eventId, timelineId, originSkill = "Climbing", gmConfirmed = false } = {}) {
+  function prepareShortClimbingFall({ actor, state, fallHeightFt, prone, round: round8, eventId, timelineId, originSkill = "Climbing", gmConfirmed = false } = {}) {
     must7(
-      gmConfirmed === true && actor?.id && state && die7(round7, 9999) && typeof eventId === "string" && eventId && typeof timelineId === "string" && timelineId && Number.isSafeInteger(fallHeightFt) && fallHeightFt >= 0 && fallHeightFt <= 5 && typeof prone === "boolean",
+      gmConfirmed === true && actor?.id && state && die7(round8, 9999) && typeof eventId === "string" && eventId && typeof timelineId === "string" && timelineId && Number.isSafeInteger(fallHeightFt) && fallHeightFt >= 0 && fallHeightFt <= 5 && typeof prone === "boolean",
       "Kr\xE1tk\xFD p\xE1d mus\xED m\xEDt skute\u010Dnou v\xFD\u0161ku do 5 stop a potvrzen\xFD postoj GM"
     );
     must7(["Climbing", "Acrobatics", "Agility", "Jumping"].includes(originSkill), "Neplatn\xE1 \u010Dinnost kr\xE1tk\xE9ho p\xE1du");
@@ -56759,7 +56759,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const current2 = structuredClone(state);
     current2.posture.prone = current2.posture.prone || prone;
     must7(!current2.events.some((e) => e.id === eventId + ":complete"), "P\xE1d u\u017E je potvrzen");
-    current2.events.push({ id: eventId + ":complete", type: "skill-physical-short-fall", round: round7, details: {
+    current2.events.push({ id: eventId + ":complete", type: "skill-physical-short-fall", round: round8, details: {
       sourceEventId: eventId,
       timelineId,
       originSkill,
@@ -56768,7 +56768,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       rulePage: 67,
       noInjurySequenceReason: "HMK p.67 Falling Routine requires greater than 5 feet"
     } });
-    current2.lastRound = Math.max(current2.lastRound, round7);
+    current2.lastRound = Math.max(current2.lastRound, round8);
     validateCombatState(current2);
     return {
       format: "hmk-climbing-short-fall-v1",
@@ -56813,7 +56813,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function woundFromFall2({
     state,
     character: character2,
-    round: round7,
+    round: round8,
     timelineId,
     eventId,
     bodyKind,
@@ -56915,7 +56915,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       state,
       characterId: character2.id,
       draft: draft2,
-      round: round7,
+      round: round8,
       eventId,
       adjudication: {
         gmReviewed: true,
@@ -57058,7 +57058,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function woundFromFall3({
     state,
     character: character2,
-    round: round7,
+    round: round8,
     timelineId,
     eventId,
     bodyKind,
@@ -57160,7 +57160,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       state,
       characterId: character2.id,
       draft: draft2,
-      round: round7,
+      round: round8,
       eventId,
       adjudication: {
         gmReviewed: true,
@@ -57219,8 +57219,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-skill-animal-survival-539.js?v=94.118
-  var requireFact5 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var requireFact5 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var isDie2 = (value2, faces) => Number.isSafeInteger(value2) && value2 >= 1 && value2 <= faces;
   function prepareAnimalSurvivalAccident({
@@ -57228,7 +57228,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     state,
     inventory,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     gmConfirmed = false,
     hazardD10,
     agilityD100,
@@ -57243,7 +57243,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     const roll3 = (name6, faces, value2) => ({ faces, value: value2, source: autoDieValues?.[name6] === value2 ? "cryptographic-software-die" : "GM-entered-physical-die" });
     requireFact5(
-      gmConfirmed === true && actor?.id && state && Array.isArray(inventory) && typeof sourceId === "string" && sourceId && isDie2(round7, 9999),
+      gmConfirmed === true && actor?.id && state && Array.isArray(inventory) && typeof sourceId === "string" && sourceId && isDie2(round8, 9999),
       "Survival Accident zv\xED\u0159ete vy\u017Eaduje p\u016Fvodn\xED postavu, Combat State, ud\xE1lost a souhlas GM"
     );
     const breed = actor.hmk?.verifiedMountedBreed;
@@ -57265,7 +57265,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       !inventory.some((x) => x.characterId === actor.id && x.slot === "worn"),
       "Zv\xED\u0159e m\xE1 oble\u010Denou ochranu: bez ov\u011B\u0159en\xE9 anatomick\xE9 pokr\xFDvky nelze automaticky ur\u010Dit AV"
     );
-    const impairment = projectLiveInjuries({ state, round: round7, test: "agility", usedArms: ["left", "right"], timelineId: "skill:" + sourceId });
+    const impairment = projectLiveInjuries({ state, round: round8, test: "agility", usedArms: ["left", "right"], timelineId: "skill:" + sourceId });
     requireFact5(
       impairment.ready && !impairment.stunned,
       "Agility zv\xED\u0159ete nelze dolo\u017Eit p\u0159i sou\u010Dasn\xFDch zran\u011Bn\xEDch: " + (impairment.reason || "nepou\u017Eiteln\xE9 kon\u010Detiny")
@@ -57288,10 +57288,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       next2.events.push({
         id: evt,
         type: "skill-survival-accident-avoided",
-        round: round7,
+        round: round8,
         details: { sourceId, breed, automaticCF, bodyKind: "animal", hazardD10, agilityD100, eml: eml2, sl, physicalDice: dice5, rulePage: 148 }
       });
-      next2.lastRound = Math.max(next2.lastRound, round7);
+      next2.lastRound = Math.max(next2.lastRound, round8);
       validateCombatState(next2);
       return {
         state: next2,
@@ -57326,7 +57326,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       next2.events.push({
         id: evt,
         type: "skill-survival-accident-zone-miss",
-        round: round7,
+        round: round8,
         details: {
           sourceId,
           breed,
@@ -57345,7 +57345,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           rulePages: [148, 166, probe.sourcePage]
         }
       });
-      next2.lastRound = Math.max(next2.lastRound, round7);
+      next2.lastRound = Math.max(next2.lastRound, round8);
       validateCombatState(next2);
       return {
         state: next2,
@@ -57380,7 +57380,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const applied = woundFromFall3({
       state,
       character: temporary,
-      round: round7,
+      round: round8,
       timelineId: "skill:" + sourceId,
       eventId: evt,
       bodyKind: "animal",
@@ -57401,7 +57401,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     next.events.push({
       id: evt + ":complete",
       type: "skill-physical-consequence",
-      round: round7,
+      round: round8,
       details: {
         kind: "survival-accident",
         sourceId,
@@ -57424,7 +57424,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         rulePage: 148
       }
     });
-    next.lastRound = Math.max(next.lastRound, round7);
+    next.lastRound = Math.max(next.lastRound, round8);
     validateCombatState(next);
     return {
       state: next,
@@ -57478,7 +57478,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function woundFromFall4({
     state,
     character: character2,
-    round: round7,
+    round: round8,
     timelineId,
     eventId,
     bodyKind,
@@ -57580,7 +57580,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       state,
       characterId: character2.id,
       draft: draft2,
-      round: round7,
+      round: round8,
       eventId,
       adjudication: {
         gmReviewed: true,
@@ -57852,8 +57852,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-skill-physical-consequences.js?v=94.270
-  var must8 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var must8 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var die8 = (v, max) => Number.isSafeInteger(v) && v >= 1 && v <= max;
   function rollProof(...rows2) {
@@ -57880,7 +57880,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     inventory,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     gmConfirmed = false,
     impactDie,
     zoneD10,
@@ -57898,7 +57898,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     traumashield = null
   } = {}) {
     must8(["fishing-cf", "survival-accident"].includes(kind2), "Nezn\xE1m\xFD typ zran\u011Bn\xED Skill Tests");
-    must8(gmConfirmed === true && actor?.id && Array.isArray(inventory) && state && typeof sourceId === "string" && sourceId && die8(round7, 9999), "Nutn\xE9 potvrzen\xED GM, c\xEDlov\xE1 postava, aktu\xE1ln\xED Combat State a zdroj ud\xE1losti");
+    must8(gmConfirmed === true && actor?.id && Array.isArray(inventory) && state && typeof sourceId === "string" && sourceId && die8(round8, 9999), "Nutn\xE9 potvrzen\xED GM, c\xEDlov\xE1 postava, aktu\xE1ln\xED Combat State a zdroj ud\xE1losti");
     validateCombatState3(state);
     if (actor.kind === "Animal" && !actor.hmk?.verifiedMountedBreed)
       throw Error("Neov\u011B\u0159en\xE9 zv\xED\u0159e nem\u016F\u017Ee pou\u017E\xEDt lidskou anatomii; je nutn\xFD registr s plemenem HMK 355");
@@ -57910,7 +57910,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         state,
         inventory,
         sourceId,
-        round: round7,
+        round: round8,
         gmConfirmed,
         impactDie,
         zoneD10,
@@ -57937,7 +57937,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       must8(die8(agilityD100, 100), "Survival Accident vy\u017Eaduje fyzick\xFD Agility d100");
       const load2 = resolveCombatantLoad({ character: actor, inventory });
       must8(load2.ready && load2.encReady && load2.bulkReady, "Agility test nem\xE1 dolo\u017Een\xE9 ENC a Bulk");
-      const injury = projectLiveInjuries({ state, round: round7, test: "agility", usedArms: ["left", "right"], timelineId: "skill:" + sourceId });
+      const injury = projectLiveInjuries({ state, round: round8, test: "agility", usedArms: ["left", "right"], timelineId: "skill:" + sourceId });
       must8(
         injury.ready && !injury.unusable && !injury.stunned && state.shock === "NONE",
         "Nelze dolo\u017Eit Agility test p\u0159i aktu\xE1ln\xEDm Shock / zran\u011Bn\xEDch"
@@ -57972,10 +57972,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         next2.events.push({
           id: evt,
           type: "skill-survival-accident-avoided",
-          round: round7,
+          round: round8,
           details: { sourceId, agilityD100, eml: eml2, sl, hazardD10, rulePage: 148, randomVictimConfirmed: true }
         });
-        next2.lastRound = Math.max(next2.lastRound, round7);
+        next2.lastRound = Math.max(next2.lastRound, round8);
         validateCombatState3(next2);
         return { state: next2, kind: kind2, sourceId, sl, eml: eml2, fateAgilityProof, injury: null, avoided: true, physicalDice: rollProof(dieEvidence("hazardD10", 10, hazardD10), dieEvidence("agilityD100", 100, agilityD100)) };
       }
@@ -58003,7 +58003,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const applied = woundFromFall4({
       state,
       character: actor,
-      round: round7,
+      round: round8,
       timelineId: "skill:" + sourceId,
       eventId: evt,
       bodyKind: "human",
@@ -58023,7 +58023,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       traumashield
     });
     const next = structuredClone(applied.state);
-    next.events.push({ id: evt + ":complete", type: "skill-physical-consequence", round: round7, details: {
+    next.events.push({ id: evt + ":complete", type: "skill-physical-consequence", round: round8, details: {
       kind: kind2,
       sourceId,
       impact,
@@ -58038,7 +58038,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       physicalDice: dice5,
       rulePage: kind2 === "fishing-cf" ? 71 : 148
     } });
-    next.lastRound = Math.max(next.lastRound, round7);
+    next.lastRound = Math.max(next.lastRound, round8);
     validateCombatState3(next);
     return {
       state: next,
@@ -58061,8 +58061,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-accident-agility-gate-93864.js
-  var must9 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var must9 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var ACCIDENT_AGILITY_STAGE_FORMAT_93864 = "hmk-survival-accident-agility-confirmation-v1";
   function accidentAgilityML93864(actor) {
@@ -58070,7 +58070,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     must9(m.length === 1 && Number.isSafeInteger(m[0].ml) && m[0].ml > 0, "Postava nem\xE1 dolo\u017Een\xE9 Agility ML.");
     return m[0].ml;
   }
-  function inspectAccidentAgility93864({ actor, state, inventory, round: round7 = 1, sourceId, roll: roll3 = null } = {}) {
+  function inspectAccidentAgility93864({ actor, state, inventory, round: round8 = 1, sourceId, roll: roll3 = null } = {}) {
     must9(
       actor?.id && state && Array.isArray(inventory) && typeof sourceId === "string" && sourceId,
       "Pro Agility chyb\xED potvrzen\xE1 ob\u011B\u0165, zdravotn\xED stav nebo zdroj nehody."
@@ -58080,7 +58080,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       state.shock === "NONE" && !state.coma?.active && !state.extendedShock,
       "Agility nelze vyhodnotit p\u0159i aktivn\xEDm Shock/Coma; rozhodnut\xED n\xE1le\u017E\xED GM."
     );
-    const injury = projectLiveInjuries({ state, round: round7, test: "agility", usedArms: ["left", "right"], timelineId: "skill:" + sourceId });
+    const injury = projectLiveInjuries({ state, round: round8, test: "agility", usedArms: ["left", "right"], timelineId: "skill:" + sourceId });
     const animal = !!actor.hmk?.verifiedMountedBreed;
     must9(
       injury.ready && (!injury.unusable || animal) && !injury.stunned,
@@ -58117,17 +58117,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-weather-hazard-aftermath.js?v=94.313
-  var need11 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var need11 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int30 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var cold2 = { dry: { hr: 5, period: 240 }, damp: { hr: 4, period: 240 }, coolWater: { hr: 4, period: 120 }, coldWater: { hr: 3, period: 60 }, freezingWater: { hr: 2, period: 30 } };
   var slText3 = ["CF", "F", "S", "CS"];
   var nextId2 = (sourceId, kind2, seq = "") => `skill-weather:${sourceId}:${kind2}${seq}`;
-  var prepared2 = (state, round7, sourceId, id4, gmConfirmed) => {
-    need11(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int30(round7, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
+  var prepared2 = (state, round8, sourceId, id4, gmConfirmed) => {
+    need11(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int30(round8, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
     validateCombatState2(state);
-    need11(round7 >= state.lastRound, "Nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
+    need11(round8 >= state.lastRound, "Nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
     need11(!state.events.some((e) => e.id === id4), "Tento zdroj ji\u017E byl jednou pou\u017Eit");
     need11(state.shock !== "KIA", "Po smrti nelze vytvo\u0159it dal\u0161\xED expozici");
     return structuredClone(state);
@@ -58153,7 +58153,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function prepareTrekkingWeatherTest2({
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     kind: kind2,
     originalSL,
     coldCondition = "dry",
@@ -58161,7 +58161,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     fatigueAccountedExternally = false
   } = {}) {
-    const id4 = nextId2(sourceId, kind2), s = prepared2(state, round7, sourceId, id4, gmConfirmed);
+    const id4 = nextId2(sourceId, kind2), s = prepared2(state, round8, sourceId, id4, gmConfirmed);
     need11(["cold", "heat"].includes(kind2) && slText3.includes(originalSL), "Nepodlo\u017Een\xE1 meteorologick\xE1 zkou\u0161ka");
     need11(weatherHazardConfirmed === true, "GM mus\xED potvrdit p\u0159edch\xE1zej\xEDc\xED Weather Hazard z Trekking str.149");
     s.environmentalHazards ??= [];
@@ -58213,7 +58213,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.events.push({
       id: id4,
       type: "skill-trekking-weather-hazard",
-      round: round7,
+      round: round8,
       details: {
         sourceId,
         kind: kind2,
@@ -58227,7 +58227,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         rulePages: [149, 185]
       }
     });
-    s.lastRound = round7;
+    s.lastRound = round8;
     validateCombatState2(s);
     return { state: s, report: {
       kind: kind2,
@@ -58243,7 +58243,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function startTrekkingWeatherExposureTreatment({
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     elapsedMinutes,
     removedFromHazard = false,
     treatmentConfirmed = false,
@@ -58253,7 +58253,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const s = structuredClone(state);
     validateCombatState2(s);
     need11(
-      gmConfirmed === true && int30(round7, 1, 9999) && round7 >= s.lastRound && int30(elapsedMinutes, 0, 1e7),
+      gmConfirmed === true && int30(round8, 1, 9999) && round8 >= s.lastRound && int30(elapsedMinutes, 0, 1e7),
       "Chyb\xED dolo\u017Een\xFD okam\u017Eik zah\xE1jen\xED l\xE9\u010Dby a potvrzen\xED GM"
     );
     const h = s.environmentalHazards?.find((x) => x.active && x.sourceId === sourceId);
@@ -58282,7 +58282,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.events.push({
       id: id4,
       type: "skill-weather-treatment-start",
-      round: round7,
+      round: round8,
       details: {
         sourceId,
         kind: h.kind,
@@ -58295,7 +58295,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         rulePage: 185
       }
     });
-    s.lastRound = round7;
+    s.lastRound = round8;
     validateCombatState2(s);
     return { state: s, report: {
       sourceId,
@@ -58311,7 +58311,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     state,
     actor,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     method = "advance",
     elapsedMinutes,
     roll: roll3,
@@ -58327,7 +58327,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const s = structuredClone(state);
     validateCombatState2(s);
     need11(
-      actor?.id && gmConfirmed === true && ["advance", "healing"].includes(method) && int30(elapsedMinutes, 1, 1e7) && int30(roll3, 1, 100) && int30(round7, 1, 9999) && round7 >= s.lastRound,
+      actor?.id && gmConfirmed === true && ["advance", "healing"].includes(method) && int30(elapsedMinutes, 1, 1e7) && int30(roll3, 1, 100) && int30(round8, 1, 9999) && round8 >= s.lastRound,
       "Chyb\xED fyzick\xFD d100, dolo\u017Een\xFD \u010Das nebo potvrzen\xED GM"
     );
     const h = s.environmentalHazards?.find((x) => x.sourceId === sourceId && x.active);
@@ -58379,7 +58379,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (outcome2.skipNext) {
       h.lastElapsedMinutes += dueMinutes;
     }
-    s.events.push({ id: id4, type: "skill-weather-course", round: round7, details: {
+    s.events.push({ id: id4, type: "skill-weather-course", round: round8, details: {
       sourceId,
       kind: h.kind,
       method,
@@ -58398,7 +58398,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true,
       rulePage: 185
     } });
-    s.lastRound = round7;
+    s.lastRound = round8;
     validateCombatState2(s);
     return { state: s, report: {
       method,
@@ -58463,8 +58463,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     need11(int30(end, 1, 200) && int30(wil, 1, 200), "Pro tento Arcane Recovery hod mus\xED b\xFDt dolo\u017Eeno END a WIL.");
     return healingBase2({ endurance: end, will: wil });
   }
-  function resolveFreeExposureRecovery({ state, sourceId, round: round7 = 1, gmConfirmed = false, recoveryD100, actor }, { id: id4, type, bonus, casting = {}, sourcePages }) {
-    const s = prepared2(state, round7, sourceId, id4, gmConfirmed);
+  function resolveFreeExposureRecovery({ state, sourceId, round: round8 = 1, gmConfirmed = false, recoveryD100, actor }, { id: id4, type, bonus, casting = {}, sourcePages }) {
+    const s = prepared2(state, round8, sourceId, id4, gmConfirmed);
     const hazard = s.environmentalHazards?.find((h) => h.active && h.sourceId === sourceId);
     need11(actor?.id && hazard, "Arcane Recovery vy\u017Eaduje konkr\xE9tn\xED aktivn\xED expozici.");
     need11(!hazard.skinPending, "Nejprve vyhodno\u0165te p\u0159\xEDpadn\xFD Frostbite nebo Sunburn z t\xE9\u017Ee expozice.");
@@ -58487,8 +58487,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       defeated: !!outcome2.defeated,
       sourcePages
     };
-    s.events.push({ id: id4, type, round: round7, details: report });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details: report });
+    s.lastRound = round8;
     validateCombatState2(s);
     return { state: s, report };
   }
@@ -58503,14 +58503,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
   function resolveBalmTraumaCourse(input = {}) {
-    const { state, actor, kind: kind2, sourceId, round: round7 = 1, minute: minute9, originMinute, recoveryD100, physicianStars = 0, restfulShelter, gmConfirmed = false } = input;
+    const { state, actor, kind: kind2, sourceId, round: round8 = 1, minute: minute9, originMinute, recoveryD100, physicianStars = 0, restfulShelter, gmConfirmed = false } = input;
     need11(kind2 === "extended-shock" || kind2 === "coma", "Vyberte Extended Shock nebo Coma.");
     const id4 = "arcane-balm-course:" + kind2 + ":" + sourceId;
-    const s = prepared2(state, round7, sourceId, id4, gmConfirmed);
+    const s = prepared2(state, round8, sourceId, id4, gmConfirmed);
     const course = kind2 === "coma" ? s.coma : s.extendedShock;
     need11(actor?.id && course?.sourceId === sourceId && (kind2 !== "coma" || course.active), "Balm vy\u017Eaduje konkr\xE9tn\xED aktivn\xED Course.");
     const casting = verifiedBalmCasting(input, 8), { bonus } = casting, hb = verifiedBalmHealingBase(actor);
-    const args = { state: s, round: round7, eventId: id4, healingBase: hb, roll: recoveryD100, arcaneBonus: bonus, arcaneFreeRoll: true, gmConfirmed };
+    const args = { state: s, round: round8, eventId: id4, healingBase: hb, roll: recoveryD100, arcaneBonus: bonus, arcaneFreeRoll: true, gmConfirmed };
     if (kind2 === "coma") need11(typeof restfulShelter === "boolean", "Dolo\u017Ete, zda je prost\u0159ed\xED klidn\xE9 a chr\xE1n\u011Bn\xE9.");
     const result4 = kind2 === "coma" ? applyComaCourse2({ ...args, daysElapsed: Math.floor((minute9 - originMinute) / 1440) - course.elapsedDays, restfulShelter }) : applyExtendedShockCourse2({ ...args, physicianStars });
     const details = result4.state.events.at(-1).details;
@@ -58533,14 +58533,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4.state, report };
   }
   function resolveBalmBloodLossRecovery(input = {}) {
-    const { state, actor, sourceId, round: round7 = 1, minute: minute9, originMinute, recoveryD100, gmConfirmed = false } = input;
+    const { state, actor, sourceId, round: round8 = 1, minute: minute9, originMinute, recoveryD100, gmConfirmed = false } = input;
     const id4 = "arcane-balm-blood-loss:" + sourceId;
-    const s = prepared2(state, round7, sourceId, id4, gmConfirmed);
+    const s = prepared2(state, round8, sourceId, id4, gmConfirmed);
     need11(actor?.id && s.bloodLoss.bp > 0, "Balm vy\u017Eaduje aktivn\xED Blood Loss.");
     const casting = verifiedBalmCasting(input, 7);
     const result4 = applyConfirmedBloodLossHealing({
       state: s,
-      round: round7,
+      round: round8,
       eventId: id4,
       daySinceBloodLoss: Math.floor((minute9 - originMinute) / 1440),
       endurance: actor.hmk?.attributes?.end,
@@ -58567,17 +58567,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: result4.state, report };
   }
   function resolveBalmInjuryRecovery(input = {}) {
-    const { state, actor, sourceId: woundId, round: round7 = 1, minute: minute9, originMinute, recoveryD100, herbalContext = null, gmConfirmed = false } = input;
+    const { state, actor, sourceId: woundId, round: round8 = 1, minute: minute9, originMinute, recoveryD100, herbalContext = null, gmConfirmed = false } = input;
     const casting = verifiedBalmCasting(input, 0);
     const id4 = "arcane-balm-injury:" + woundId;
-    const s = prepared2(state, round7, woundId, id4, gmConfirmed);
+    const s = prepared2(state, round8, woundId, id4, gmConfirmed);
     const wound5 = s.wounds.find((w) => w.id === woundId && !w.healed);
     need11(actor?.id && wound5, "Balm vy\u017Eaduje konkr\xE9tn\xED aktivn\xED r\xE1nu.");
     const { end: endurance, wil: will } = actor.hmk?.attributes ?? {};
     verifiedBalmHealingBase(actor);
     const result4 = applyConfirmedInjuryHealing({
       state: s,
-      round: round7,
+      round: round8,
       eventId: id4,
       woundId,
       daySinceInjury: Math.floor((minute9 - originMinute) / 1440),
@@ -58660,7 +58660,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       state.shock !== shock5 || reanchor || correctingOnlyProne,
       "C\xEDlov\xFD stav mus\xED b\xFDt jin\xFD ne\u017E sou\u010Dasn\xFD (nebo GM potvrzuje opravu prone / dolo\u017Een\xED \u010Dasu)"
     );
-    const s = structuredClone(state), from5 = s.shock, round7 = Math.max(1, s.lastRound);
+    const s = structuredClone(state), from5 = s.shock, round8 = Math.max(1, s.lastRound);
     const cancelled = {
       shockFollowup: !!s.shockFollowup,
       extendedShock: !!s.extendedShock,
@@ -58670,7 +58670,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.extendedShock = null;
     s.coma = null;
     s.shock = shock5;
-    s.shockOriginRound = round7;
+    s.shockOriginRound = round8;
     s.shockOriginWoundId = null;
     if (s.concurrentShockProjection) {
       initializeConcurrentShock(s);
@@ -58692,8 +58692,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       if (["STN", "INC", "UNC"].includes(shock5)) s.shockFollowup = {
         kind: shock5,
-        originRound: round7,
-        dueRound: round7 + (shock5 === "UNC" ? 120 : 1),
+        originRound: round8,
+        dueRound: round8 + (shock5 === "UNC" ? 120 : 1),
         phase: shock5 === "UNC" ? "after-ten-minutes" : "end-next-turn",
         timelineId: null,
         domain: "gm-health",
@@ -58701,7 +58701,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         originMinute: minute9
       };
     }
-    s.events.push({ id: eventId, type: "gm-health-shock-set", round: round7, details: {
+    s.events.push({ id: eventId, type: "gm-health-shock-set", round: round8, details: {
       from: from5,
       to: shock5,
       reason: reason.trim(),
@@ -58717,7 +58717,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       standingConfirmed: standingConfirmed === true && shock5 === "NONE",
       postureRulePage: 171
     } });
-    s.lastRound = round7;
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, cancelled, postureCleared: state.posture?.prone === true && s.posture?.prone === false };
   }
@@ -58751,17 +58751,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireIt3(s?.length === 1 && integer25(s[0].ml, 1, 200), "Nen\xED dolo\u017Eena dovednost " + name6 + " postavy");
     return s[0].ml;
   };
-  function prepared3({ state, actor, sourceId, round: round7, gmConfirmed }) {
-    requireIt3(gmConfirmed === true && actor?.id && typeof sourceId === "string" && sourceId && integer25(round7, 1, 9999), "Potvr\u010Fte p\u016Fvod, postavu a hern\xED kolo");
+  function prepared3({ state, actor, sourceId, round: round8, gmConfirmed }) {
+    requireIt3(gmConfirmed === true && actor?.id && typeof sourceId === "string" && sourceId && integer25(round8, 1, 9999), "Potvr\u010Fte p\u016Fvod, postavu a hern\xED kolo");
     validateCombatState(state);
-    requireIt3(round7 >= state.lastRound && state.shock !== "KIA", "Stav nen\xED zp\u016Fsobil\xFD pro tento \u010Dasov\xFD krok");
+    requireIt3(round8 >= state.lastRound && state.shock !== "KIA", "Stav nen\xED zp\u016Fsobil\xFD pro tento \u010Dasov\xFD krok");
     return structuredClone(state);
   }
   function prepareColdWaterShock({
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     condition,
     d6s,
     enduranceD100,
@@ -58771,7 +58771,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     warmthBonus = 0,
     fate = null
   } = {}) {
-    const s = prepared3({ state, actor, sourceId, round: round7, gmConfirmed }), id4 = "skill-cold-shock:" + sourceId;
+    const s = prepared3({ state, actor, sourceId, round: round8, gmConfirmed }), id4 = "skill-cold-shock:" + sourceId;
     requireIt3(!s.events.some((e) => e.id === id4), "Cold Shock tohoto pono\u0159en\xED u\u017E byl vyhodnocen");
     requireIt3(["coolWater", "coldWater", "freezingWater"].includes(condition), "Studen\xFD \u0161ok vy\u017Eaduje dolo\u017Een\xE9 pono\u0159en\xED do chladn\xE9 vody");
     requireIt3(
@@ -58801,18 +58801,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const parallel = newIsStronger && !!(s.extendedShock || s.coma?.active) && carryShock !== "KIA";
     const supersededFollowup = newIsStronger && s.shockFollowup ? structuredClone(s.shockFollowup) : null;
     if (parallel) {
-      appendParallelColdShock(s, { sourceId, originEventId: id4, originMinute, originRound: round7, shock: carryShock });
+      appendParallelColdShock(s, { sourceId, originEventId: id4, originMinute, originRound: round8, shock: carryShock });
     } else if (newIsStronger) {
       s.shock = carryShock;
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       if (carryShock === "INC" || carryShock === "UNC") s.posture.prone = true;
       if (["STN", "INC", "UNC"].includes(carryShock)) {
         requireIt3(integer25(originMinute, 0, 1e9), "Cold Water Shock vy\u017Eaduje skute\u010Dnou kalend\xE1\u0159ovou minutu");
         s.shockFollowup = {
           kind: carryShock,
-          originRound: round7,
+          originRound: round8,
           timelineId: null,
-          dueRound: round7 + (carryShock === "UNC" ? 120 : 1),
+          dueRound: round8 + (carryShock === "UNC" ? 120 : 1),
           phase: carryShock === "UNC" ? "after-ten-minutes" : "end-next-turn",
           domain: "travel-weather",
           sourceId,
@@ -58848,8 +58848,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ...supersededFollowup ? { supersededFollowup, reason: "HMK p169: only the most severe current Shock State has a native Shock Reroll" } : {},
       rulePage: 185
     };
-    s.events.push({ id: id4, type: "skill-cold-water-shock", round: round7, details: { sourceId, report, gmConfirmed: true } });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type: "skill-cold-water-shock", round: round8, details: { sourceId, report, gmConfirmed: true } });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, report };
   }
@@ -58946,7 +58946,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     inventory,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     windD20 = null,
     durationD20 = null,
     complexion = null,
@@ -58959,7 +58959,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     warmthAV = 0,
     traumashield = null
   } = {}) {
-    let s = prepared3({ actor, state, sourceId, round: round7, gmConfirmed });
+    let s = prepared3({ actor, state, sourceId, round: round8, gmConfirmed });
     requireIt3(integer25(originMinute, 0, 1e9), "Ko\u017En\xED Weather n\xE1sledky vy\u017Eaduj\xED skute\u010Dnou kalend\xE1\u0159ovou minutu");
     requireIt3(
       Array.isArray(inventory) && allLocationsReviewed === true,
@@ -59056,7 +59056,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         state: s,
         characterId: actor.id,
         draft: draft2,
-        round: round7,
+        round: round8,
         eventId,
         adjudication: {
           gmReviewed: true,
@@ -59119,8 +59119,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       terminalShock: s.shock === "KIA" ? "KIA" : null,
       rulePage: 185
     };
-    s.events.push({ id: id4, type: "skill-weather-skin-complete", round: round7, details: report });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type: "skill-weather-skin-complete", round: round8, details: report });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, report };
   }
@@ -59275,18 +59275,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   };
   var valid14 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var copy7 = structuredClone;
-  function safeState(state, round7, eventId, confirmed) {
+  function safeState(state, round8, eventId, confirmed) {
     const s = copy7(state ?? initialCombatState());
     validateCombatState(s);
     assert13(confirmed === true, "Vy\u017Eadov\xE1no explicitn\xED potvrzen\xED GM");
-    assert13(valid14(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 kolo");
+    assert13(valid14(round8, 1, 9999) && round8 >= s.lastRound, "Neplatn\xE9 kolo");
     assert13(typeof eventId === "string" && eventId && !s.events.some((x) => x.id === eventId), "Chybn\xE9 nebo duplicitn\xED ID");
     assert13(s.shock !== "KIA", "KIA");
     return s;
   }
-  function record4(s, id4, round7, type, details) {
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+  function record4(s, id4, round8, type, details) {
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
@@ -59308,8 +59308,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } else if (result4.wqLoss) item6.currentWQ = Math.max(0, item6.currentWQ - result4.wqLoss);
     return { inventory: clone18, itemId: item6.id, effectiveImpact: effective, before, after: item6.currentWQ, ...result4 };
   }
-  function applyConfirmedAreaStrike({ state, round: round7, eventId, strikeImpact, areaAV, aspect = "fire", dodgeML = null, dodgeRoll = null, shockML, shockRoll, compoundD10 = null, gmConfirmed = false, adjustShockIndex } = {}) {
-    const s = safeState(state, round7, eventId, gmConfirmed);
+  function applyConfirmedAreaStrike({ state, round: round8, eventId, strikeImpact, areaAV, aspect = "fire", dodgeML = null, dodgeRoll = null, shockML, shockRoll, compoundD10 = null, gmConfirmed = false, adjustShockIndex } = {}) {
+    const s = safeState(state, round8, eventId, gmConfirmed);
     assert13(valid14(strikeImpact, 0, 999) && valid14(areaAV, 0, 999) && ["fire", "frost"].includes(aspect), "Neplatn\xFD Fire/Frost Area Impact nebo Area AV");
     const needsShock = strikeImpact > areaAV;
     assert13(
@@ -59330,7 +59330,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         r.injury.complete && r.injury.shock === null && !r.injury.step3,
         "Area s nulov\xFDm Effective Impact nesm\xED zp\u016Fsobit zran\u011Bn\xED ani Shock"
       );
-      return { state: record4(s, eventId, round7, "hmk-area-impact", {
+      return { state: record4(s, eventId, round8, "hmk-area-impact", {
         strikeImpact,
         areaAV,
         aspect,
@@ -59358,18 +59358,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (dodgeSL !== null || ["INC", "UNC"].includes(s.shock)) s.posture.prone = true;
     if (incident) {
       const id4 = `area:${eventId}`;
-      s.wounds.push({ id: id4, location: "area", severity: incident.severity, level: incident.level, aspect, bleeding: false, nextAdvanceRound: null, recordedRound: round7, originEventId: eventId, shockSL: Object.keys(SL).find((k) => SL[k] === shockSL), moralePending: ["S", "G"].includes(incident.severity) });
+      s.wounds.push({ id: id4, location: "area", severity: incident.severity, level: incident.level, aspect, bleeding: false, nextAdvanceRound: null, recordedRound: round8, originEventId: eventId, shockSL: Object.keys(SL).find((k) => SL[k] === shockSL), moralePending: ["S", "G"].includes(incident.severity) });
     }
     if (s.shock === "KIA") {
       s.extendedShock = null;
       s.coma = null;
       s.shockFollowup = null;
       for (const w of s.wounds) w.nextAdvanceRound = null;
-    } else if (s.shock !== "NONE") s.shockFollowup = { kind: s.shock, originRound: round7, dueRound: round7 + (s.shock === "UNC" ? 120 : 1), phase: s.shock === "UNC" ? "after-ten-minutes" : "end-next-turn", timelineId: s.encounterTimelineId ?? null };
-    return { state: record4(s, eventId, round7, "hmk-area-impact", { strikeImpact, areaAV, aspect, dodgeML, dodgeRoll, shockML, shockRoll, shockSL, compoundD10, compound: r.injury.step3?.compound?.required ?? false, kind: r.injury.base.injury?.severity, shock: s.shock }), result: r };
+    } else if (s.shock !== "NONE") s.shockFollowup = { kind: s.shock, originRound: round8, dueRound: round8 + (s.shock === "UNC" ? 120 : 1), phase: s.shock === "UNC" ? "after-ten-minutes" : "end-next-turn", timelineId: s.encounterTimelineId ?? null };
+    return { state: record4(s, eventId, round8, "hmk-area-impact", { strikeImpact, areaAV, aspect, dodgeML, dodgeRoll, shockML, shockRoll, shockSL, compoundD10, compound: r.injury.step3?.compound?.required ?? false, kind: r.injury.base.injury?.severity, shock: s.shock }), result: r };
   }
-  function applyConfirmedMountedControl({ state, round: round7, eventId, ridingML, mountInitiativeML, roll: roll3, retestRoll = null, gmConfirmed = false } = {}) {
-    const s = safeState(state, round7, eventId, gmConfirmed);
+  function applyConfirmedMountedControl({ state, round: round8, eventId, ridingML, mountInitiativeML, roll: roll3, retestRoll = null, gmConfirmed = false } = {}) {
+    const s = safeState(state, round8, eventId, gmConfirmed);
     assert13(valid14(ridingML, 0, 200) && valid14(mountInitiativeML, 0, 200) && valid14(roll3, 1, 100), "Chyb\xED Riding ML, Initiative ML nebo skute\u010Dn\xFD d100");
     const eml2 = controlEML({ ridingML, mountInitiativeML });
     const sl = successLevel(roll3, eml2);
@@ -59380,16 +59380,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       second = successLevel(retestRoll, eml2) >= SL.S;
     }
     const result4 = mountedTurnControl({ controlSucceeded: sl >= SL.S, retestSucceeded: second });
-    s.mountControl = { ...result4, round: round7, eml: eml2, roll: roll3, retestRoll, initialSL: Object.keys(SL).find((k) => SL[k] === sl) };
-    return { state: record4(s, eventId, round7, "hmk-mounted-control", { ridingML, mountInitiativeML, eml: eml2, roll: roll3, retestRoll, result: result4 }), result: result4 };
+    s.mountControl = { ...result4, round: round8, eml: eml2, roll: roll3, retestRoll, initialSL: Object.keys(SL).find((k) => SL[k] === sl) };
+    return { state: record4(s, eventId, round8, "hmk-mounted-control", { ridingML, mountInitiativeML, eml: eml2, roll: roll3, retestRoll, result: result4 }), result: result4 };
   }
-  function applyConfirmedMountedCharge({ state, round: round7, eventId, mountRiderImpact, straightDistanceFt, gmConfirmed = false } = {}) {
-    const s = safeState(state, round7, eventId, gmConfirmed);
-    assert13(s.mountControl?.controlled === true && s.mountControl.round === round7, "K\u016F\u0148 mus\xED b\xFDt v tomto kole skute\u010Dn\u011B ovl\xE1dan\xFD");
+  function applyConfirmedMountedCharge({ state, round: round8, eventId, mountRiderImpact, straightDistanceFt, gmConfirmed = false } = {}) {
+    const s = safeState(state, round8, eventId, gmConfirmed);
+    assert13(s.mountControl?.controlled === true && s.mountControl.round === round8, "K\u016F\u0148 mus\xED b\xFDt v tomto kole skute\u010Dn\u011B ovl\xE1dan\xFD");
     assert13(valid14(mountRiderImpact, 0, 30) && Number.isFinite(straightDistanceFt) && straightDistanceFt >= 0, "Ov\u011B\u0159en\xFD straight movement a mount rider impact jsou povinn\xE9");
-    const result4 = riderImpactEffect({ mountRiderImpact, straightDistanceFt, earnedRound: round7 });
+    const result4 = riderImpactEffect({ mountRiderImpact, straightDistanceFt, earnedRound: round8 });
     s.mountedRiderImpact = result4;
-    return { state: record4(s, eventId, round7, "hmk-mounted-impact", { mountRiderImpact, straightDistanceFt, ...result4 }), result: result4 };
+    return { state: record4(s, eventId, round8, "hmk-mounted-impact", { mountRiderImpact, straightDistanceFt, ...result4 }), result: result4 };
   }
 
   // src/integration/hmk-mundane-fire-smoke.js?v=94.262
@@ -59400,10 +59400,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var levels6 = ["CF", "F", "S", "CS"];
   var stateOf = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
   var humanSide = /* @__PURE__ */ new Set(["sh", "ua", "el", "fo", "ha", "th", "kn", "ca", "ft"]);
-  var roundState = (actor, state, round7) => {
-    requireIt4(actor?.id && state && integer26(round7, 1, 9999), "Chyb\xED postava nebo skute\u010Dn\xE9 kolo");
+  var roundState = (actor, state, round8) => {
+    requireIt4(actor?.id && state && integer26(round8, 1, 9999), "Chyb\xED postava nebo skute\u010Dn\xE9 kolo");
     validateCombatState(state);
-    requireIt4(round7 >= state.lastRound && state.shock !== "KIA", "Ohe\u0148/kou\u0159: nelze vracet kolo nebo zapisovat mrtv\xE9 postav\u011B");
+    requireIt4(round8 >= state.lastRound && state.shock !== "KIA", "Ohe\u0148/kou\u0159: nelze vracet kolo nebo zapisovat mrtv\xE9 postav\u011B");
     return structuredClone(state);
   };
   var die9 = (x, faces, label4) => requireIt4(integer26(x, 1, faces), `Chyb\xED skute\u010Dn\xFD ${label4} (1\u2013${faces})`);
@@ -59425,7 +59425,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     inventory,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     fireSize,
     impactD4,
     fullRound = false,
@@ -59446,7 +59446,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     requireIt4(gmConfirmed === true && validSource2(sourceId) && Array.isArray(inventory), "Potvr\u010Fte GM, invent\xE1\u0159 a jednozna\u010Dn\xFD kl\xED\u010D ud\xE1losti");
     requireIt4(integer26(fireshieldAV, 0, 6), "Neplatn\xFD Fireshield AV.");
-    const s = roundState(actor, state, round7), id4 = "mundane-fire:" + sourceId.trim();
+    const s = roundState(actor, state, round8), id4 = "mundane-fire:" + sourceId.trim();
     requireIt4(!s.events.some((x) => x.id === id4), "Tento zdroj po\u017E\xE1ru ji\u017E byl zaps\xE1n (duplicita)");
     pendingGuard(s);
     die9(impactD4, 4, "Fire Impact d4");
@@ -59485,7 +59485,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const shockEML = mastery3(actor, "Shock") - combatFatigueTotals(s).total;
       const step = applyConfirmedAreaStrike({
         state: s,
-        round: round7,
+        round: round8,
         eventId: id4,
         strikeImpact,
         areaAV: armour.areaAV,
@@ -59593,7 +59593,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         state: s,
         characterId: actor.id,
         draft: draft2,
-        round: round7,
+        round: round8,
         eventId: id4,
         adjudication: {
           gmReviewed: true,
@@ -59647,8 +59647,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ...shield ? { traumashield: shield } : {},
       sourcePage: 121
     };
-    updated.events.push({ id: id4 + ":proof", type: "mundane-fire-proof", round: round7, details: detail2 });
-    updated.lastRound = round7;
+    updated.events.push({ id: id4 + ":proof", type: "mundane-fire-proof", round: round8, details: detail2 });
+    updated.lastRound = round8;
     validateCombatState(updated);
     return { state: updated, report: { ...detail2, woundId: injury?.id ?? null, injury: injury ? injury.severity + injury.level : null, shock: shock5, finished: updated.shock === "NONE" && !(updated.wounds || []).some((w) => w.moralePending) } };
   }
@@ -59656,21 +59656,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     enclosedArea = false,
     firePresent = false,
     smokePresent = false,
     gmConfirmed = false
   } = {}) {
     requireIt4(gmConfirmed === true && validSource2(sourceId), "GM mus\xED ur\u010Dit unik\xE1tn\xED identifik\xE1tor ud\xE1losti kou\u0159e");
-    const s = roundState(actor, state, round7), id4 = "mundane-smoke:" + sourceId.trim();
+    const s = roundState(actor, state, round8), id4 = "mundane-smoke:" + sourceId.trim();
     requireIt4(
       fireSmokeHazard({ enclosedArea, firePresent, smokePresent }).applies,
       "HMK p121: Smoke \u2192 Asphyxia zde vy\u017Eaduje uzav\u0159en\xFD prostor, ohe\u0148 a kou\u0159"
     );
     requireIt4(!s.events.some((e) => e.id === id4), "Tento po\u017E\xE1r je v historii ji\u017E zalo\u017Een");
-    s.events.push({ id: id4, type: "mundane-smoke-start", round: round7, details: { sourceId, enclosedArea: true, firePresent: true, smokePresent: true, sourcePages: [121, 183] } });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type: "mundane-smoke-start", round: round8, details: { sourceId, enclosedArea: true, firePresent: true, smokePresent: true, sourcePages: [121, 183] } });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, report: { id: id4, sourceId, pending: true, rulePages: [121, 183] } };
   }
@@ -59678,7 +59678,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     roundsWithoutAir,
     airRestored = false,
     willD100,
@@ -59688,9 +59688,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     requireIt4(gmConfirmed === true && validSource2(sourceId), "Nezn\xE1m\xFD nebo nepotvrzen\xFD zdroj Smoke");
-    const s = roundState(actor, state, round7), id4 = "mundane-smoke:" + sourceId.trim();
+    const s = roundState(actor, state, round8), id4 = "mundane-smoke:" + sourceId.trim();
     const source4 = s.events.find((e) => e.id === id4 && e.type === "mundane-smoke-start");
-    requireIt4(source4 && round7 >= source4.round, "P\u0159ed Smoke Completion mus\xED existovat star\u0161\xED potvrzen\xFD Smoke Start");
+    requireIt4(source4 && round8 >= source4.round, "P\u0159ed Smoke Completion mus\xED existovat star\u0161\xED potvrzen\xFD Smoke Start");
     requireIt4(!s.events.some((e) => e.id === id4 + ":complete"), "Opakovan\xFD z\xE1pis t\xE9\u017Ee Smoke Asphyxia");
     requireIt4(typeof airRestored === "boolean", "Mus\xED b\xFDt dolo\u017Eeno, zda byl obnoven vzduch");
     pendingGuard(s);
@@ -59726,7 +59726,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           markPendingAsphyxiaComa(s, {
             sourceEventId: id4 + ":complete",
             sourceKind: "smoke",
-            round: round7,
+            round: round8,
             enduranceD100,
             enduranceEML: eml2
           });
@@ -59737,12 +59737,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         } else if (sl === SL.S) {
           recovered = "stunned";
           s.shock = "STN";
-          s.shockOriginRound = round7;
-          s.shockFollowup = { kind: "STN", originRound: round7, dueRound: round7 + 1, phase: "end-next-turn", timelineId: null };
+          s.shockOriginRound = round8;
+          s.shockFollowup = { kind: "STN", originRound: round8, dueRound: round8 + 1, phase: "end-next-turn", timelineId: null };
         } else if (sl === SL.F) {
           recovered = "extended-shock";
           s.shock = "UNC";
-          s.shockOriginRound = round7;
+          s.shockOriginRound = round8;
           s.posture.prone = true;
           s.shockFollowup = null;
           s.extendedShock = { originState: "UNC", hr: 5, elapsedHours: 0 };
@@ -59775,15 +59775,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       result: recovered,
       rulePages: [121, 183, 169]
     };
-    s.events.push({ id: id4 + ":complete", type: "mundane-smoke-asphyxia-complete", round: round7, details: report });
-    s.lastRound = round7;
+    s.events.push({ id: id4 + ":complete", type: "mundane-smoke-asphyxia-complete", round: round8, details: report });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, report };
   }
 
   // src/integration/hmk-poison-course.js?v=94.158
-  var check30 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check30 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int31 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var names7 = ["CF", "F", "S", "CS"];
@@ -59800,10 +59800,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
     return healingBase2({ endurance: a.end, will: a.wil });
   }
-  function prepare2(actor, state, round7) {
+  function prepare2(actor, state, round8) {
     profile3(actor);
     validateCombatState(state);
-    check30(int31(round7, 1, 9999) && round7 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check30(int31(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
     return structuredClone(state);
   }
   function noOtherObstacles2(s, exceptId = null) {
@@ -59814,7 +59814,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     check30(t && s.events.some((e) => e.id === id4 && e.type === "poison-start"), "Nenalezena dolo\u017Een\xE1 Poison ud\xE1lost");
     return t;
   }
-  function applyOutcome2(s, t, nextHR, round7) {
+  function applyOutcome2(s, t, nextHR, round8) {
     const effect = ailmentOutcome(nextHR);
     check30(s.fatigue.otherWeakness >= t.weaknessApplied, "Poison: ji\u017E aplikovan\xE1 slabost se zm\u011Bnila nekonzistentn\u011B");
     s.fatigue.otherWeakness += effect.weaknessFatigue - t.weaknessApplied;
@@ -59822,20 +59822,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     t.shockApplied = shock2[effect.shockState];
     t.hr = Math.max(0, Math.min(6, nextHR));
     t.status = effect.dead ? "dead" : effect.defeated ? "defeated" : "active";
-    projectConcurrentShock(s, { round: round7 });
+    projectConcurrentShock(s, { round: round8 });
     return { hr: t.hr, shock: s.shock, weakness: effect.weaknessFatigue, status: t.status };
   }
-  function push2(s, id4, type, round7, details) {
+  function push2(s, id4, type, round8, details) {
     check30(!s.events.some((x) => x.id === id4), "Duplicitn\xED Poison ud\xE1lost " + id4);
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
   function preparePoisonStart2({
     actor,
     state,
-    round: round7 = 1,
+    round: round8 = 1,
     sourceId,
     transmission,
     onsetMinutes,
@@ -59848,7 +59848,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     actualExposureConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    const s = prepare2(actor, state, round7);
+    const s = prepare2(actor, state, round8);
     check30(
       gmConfirmed === true && actualExposureConfirmed === true && isGoodId2(sourceId),
       "Poison: GM mus\xED potvrdit konkr\xE9tn\xED skute\u010Dnou expozici a jednozna\u010Dn\xFD kl\xED\u010D"
@@ -59861,7 +59861,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       );
     } else if (herbalSource !== null) {
       check30(
-        herbalSource && typeof herbalSource.applicationId === "string" && herbalSource.applicationId.length >= 3 && int31(herbalSource.potency, 1, 3) && int31(herbalSource.sv, 1, 14) && sourceId === "herb:" + herbalSource.applicationId && transmission === "digested" && initialHR === (herbalSource.potency === 2 ? 3 : 4) && (herbalSource.potency === 3 ? onsetMinutes === 0 && int31(herbalSource.onsetRounds, 1, 14) && herbalSource.onsetRounds === 15 - herbalSource.sv && int31(herbalSource.originRound, 1, 9999) && round7 === herbalSource.originRound + herbalSource.onsetRounds && typeof herbalSource.timelineId === "string" && herbalSource.timelineId.length >= 3 : onsetMinutes === (15 - herbalSource.sv) * (herbalSource.potency === 1 ? 60 : 1)),
+        herbalSource && typeof herbalSource.applicationId === "string" && herbalSource.applicationId.length >= 3 && int31(herbalSource.potency, 1, 3) && int31(herbalSource.sv, 1, 14) && sourceId === "herb:" + herbalSource.applicationId && transmission === "digested" && initialHR === (herbalSource.potency === 2 ? 3 : 4) && (herbalSource.potency === 3 ? onsetMinutes === 0 && int31(herbalSource.onsetRounds, 1, 14) && herbalSource.onsetRounds === 15 - herbalSource.sv && int31(herbalSource.originRound, 1, 9999) && round8 === herbalSource.originRound + herbalSource.onsetRounds && typeof herbalSource.timelineId === "string" && herbalSource.timelineId.length >= 3 : onsetMinutes === (15 - herbalSource.sv) * (herbalSource.potency === 1 ? 60 : 1)),
         "Herbal Poison: skute\u010Dn\xFD HR a n\xE1stup mus\xED p\u0159esn\u011B odpov\xEDdat HMK 75"
       );
       check30(int31(periodMinutes, 10, 60), "Herbal Poison: GM mus\xED dolo\u017Eit Course period 10\u201360 minut podle HMK 186");
@@ -59894,7 +59894,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ...herbalSource ? { herbalSource: structuredClone(herbalSource) } : {}
     };
     s.toxinCourses = [...s.toxinCourses || [], course];
-    push2(s, id4, "poison-start", round7, {
+    push2(s, id4, "poison-start", round8, {
       sourceId: course.sourceId,
       transmission,
       onsetMinutes,
@@ -59908,8 +59908,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     return { state: s, course: structuredClone(course), report: { id: id4, phase: "incubating", onsetMinutes, periodMinutes } };
   }
-  function preparePoisonOnset2({ actor, state, sourceId, round: round7 = 1, elapsedMinutes, elapsedRounds = null, gmConfirmed = false } = {}) {
-    const s = prepare2(actor, state, round7);
+  function preparePoisonOnset2({ actor, state, sourceId, round: round8 = 1, elapsedMinutes, elapsedRounds = null, gmConfirmed = false } = {}) {
+    const s = prepare2(actor, state, round8);
     check30(gmConfirmed === true && isGoodId2(sourceId), "Potvr\u010Fte GM a p\u016Fvodn\xED toxin");
     const t = entry3(s, sourceId);
     check30(t.status === "incubating", "Poison: n\xE1stup ji\u017E prob\u011Bhl");
@@ -59918,15 +59918,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     noOtherObstacles2(s, t.id);
     t.elapsedMinutes = elapsedMinutes;
     if (t.alchemicalSource) t.elapsedRounds = elapsedRounds;
-    const effects = applyOutcome2(s, t, t.hr, round7);
-    push2(s, t.id + ":onset", "poison-onset", round7, { elapsedMinutes, ...t.alchemicalSource ? { elapsedRounds } : {}, hr: t.hr, conditions: effects, symptoms: [...t.symptoms] });
+    const effects = applyOutcome2(s, t, t.hr, round8);
+    push2(s, t.id + ":onset", "poison-onset", round8, { elapsedMinutes, ...t.alchemicalSource ? { elapsedRounds } : {}, hr: t.hr, conditions: effects, symptoms: [...t.symptoms] });
     return { state: s, course: structuredClone(t), report: { phase: "onset", ...effects, elapsedMinutes } };
   }
   function preparePoisonCourse2({
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     elapsedMinutes,
     elapsedRounds = null,
     courseD100,
@@ -59936,7 +59936,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     arcaneEventId = null,
     herbalContext = null
   } = {}) {
-    const s = prepare2(actor, state, round7);
+    const s = prepare2(actor, state, round8);
     check30(gmConfirmed === true && isGoodId2(sourceId), "Potvr\u010Fte GM a toxin");
     const t = entry3(s, sourceId);
     check30(t.status === "active", "Poison Course sm\xED pokra\u010Dovat a\u017E po dolo\u017Een\xE9m onset a jen p\u0159i aktivn\xEDm pr\u016Fb\u011Bhu");
@@ -59979,12 +59979,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       t.sequence++;
       if (t.alchemicalSource) t.elapsedRounds = elapsedRounds;
     }
-    const effects = failureIgnored ? { hr: t.hr, shock: s.shock, weakness: t.weaknessApplied, status: t.status } : applyOutcome2(s, t, course.healingRate, round7);
+    const effects = failureIgnored ? { hr: t.hr, shock: s.shock, weakness: t.weaknessApplied, status: t.status } : applyOutcome2(s, t, course.healingRate, round8);
     push2(
       s,
       arcaneEventId ?? t.id + ":course:" + t.sequence,
       arcane ? "alchemy-healing-poison" : "poison-course",
-      round7,
+      round8,
       {
         elapsedMinutes,
         ...t.alchemicalSource ? { elapsedRounds: t.elapsedRounds } : {},
@@ -60019,17 +60019,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       nextDueMinutes: t.status === "active" ? t.elapsedMinutes + t.periodMinutes : null
     } };
   }
-  function endAlchemicalPoison({ actor, state, sourceId, eventId, round: round7 }) {
-    const s = prepare2(actor, state, round7), t = entry3(s, sourceId);
+  function endAlchemicalPoison({ actor, state, sourceId, eventId, round: round8 }) {
+    const s = prepare2(actor, state, round8), t = entry3(s, sourceId);
     check30(t.alchemicalSource && ["active", "incubating"].includes(t.status), "Physic: Poison u\u017E nep\u016Fsob\xED.");
-    const effects = applyOutcome2(s, t, 6, round7);
-    push2(s, eventId, "alchemy-poison-dispelled", round7, { sourceId, conditions: effects });
+    const effects = applyOutcome2(s, t, 6, round8);
+    push2(s, eventId, "alchemy-poison-dispelled", round8, { sourceId, conditions: effects });
     return s;
   }
 
   // src/integration/hmk-herbal-poison-exposure.js
-  var need13 = (ok16, msg) => {
-    if (!ok16) throw Error("Herbal Poison: " + msg);
+  var need13 = (ok17, msg) => {
+    if (!ok17) throw Error("Herbal Poison: " + msg);
   };
   var integer27 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
   var HERBAL_POISON_EXPOSURE_FORMAT = "hmk-herbal-poison-exposure-v1";
@@ -60068,7 +60068,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     minute: minute9,
     actor,
     state,
-    round: round7,
+    round: round8,
     periodMinutes,
     symptomD10s,
     gmConfirmed = false,
@@ -60091,7 +60091,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const result4 = preparePoisonStart({
       actor,
       state,
-      round: round7,
+      round: round8,
       sourceId,
       transmission: "digested",
       onsetMinutes: printed.onsetMinutes,
@@ -60178,8 +60178,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-herbal-great-poison.js
-  var need14 = (ok16, msg) => {
-    if (!ok16) throw Error("Great Poison: " + msg);
+  var need14 = (ok17, msg) => {
+    if (!ok17) throw Error("Great Poison: " + msg);
   };
   var integer28 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var GREAT_POISON_FORMAT = "hmk-herbal-great-poison-onset-v1";
@@ -60212,7 +60212,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     campaignId: campaignId3,
     applicationId,
     minute: minute9,
-    round: round7,
+    round: round8,
     timelineId,
     actor,
     state,
@@ -60220,10 +60220,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     symptomD10s,
     gmConfirmed = false
   } = {}) {
-    need14(gmConfirmed === true && actor?.id && typeof timelineId === "string" && timelineId.length >= 3 && integer28(minute9, 0, 1e9) && integer28(round7, 1, 9999), "chyb\xED GM, pacient nebo dolo\u017Een\xE1 bojov\xE1 osa");
+    need14(gmConfirmed === true && actor?.id && typeof timelineId === "string" && timelineId.length >= 3 && integer28(minute9, 0, 1e9) && integer28(round8, 1, 9999), "chyb\xED GM, pacient nebo dolo\u017Een\xE1 bojov\xE1 osa");
     const pending = pendingGreatPoisons(journal, campaignId3, timelineId).find((p2) => p2.applicationId === applicationId);
     need14(pending && pending.targetId === actor.id, "neexistuje nevyhodnocen\xE9 po\u017Eit\xED pro tuto postavu/kampa\u0148/boj");
-    need14(round7 === pending.dueRound, "n\xE1stup vy\u017Eaduje p\u0159esn\u011B bojov\xE9 kolo " + pending.dueRound);
+    need14(round8 === pending.dueRound, "n\xE1stup vy\u017Eaduje p\u0159esn\u011B bojov\xE9 kolo " + pending.dueRound);
     need14(
       minute9 >= pending.originMinute && minute9 <= pending.originMinute + 1,
       "neodpov\xEDd\xE1 skute\u010Dn\xE1 kalend\xE1\u0159n\xED minuta bojov\xFDm kol\u016Fm"
@@ -60235,7 +60235,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const start = preparePoisonStart({
       actor,
       state,
-      round: round7,
+      round: round8,
       sourceId,
       transmission: "digested",
       onsetMinutes: 0,
@@ -60247,7 +60247,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       actualExposureConfirmed: true,
       gmConfirmed: true
     });
-    const onset = preparePoisonOnset({ actor, state: start.state, round: round7, sourceId, elapsedMinutes: 0, gmConfirmed: true });
+    const onset = preparePoisonOnset({ actor, state: start.state, round: round8, sourceId, elapsedMinutes: 0, gmConfirmed: true });
     const proof2 = {
       format: GREAT_POISON_FORMAT,
       campaignId: campaignId3,
@@ -60357,7 +60357,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     completeId,
     weaponItemId,
     timelineId,
-    round: round7,
+    round: round8,
     witnessedHitIds = [],
     gmConfirmed = false
   } = {}) {
@@ -60365,7 +60365,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed === true && typeof campaignId3 === "string" && campaignId3.length > 0 && minuteOk3(minute9) && typeof actorId === "string" && actorId.length > 0 && idOk(completeId) && idOk(weaponItemId),
       "GM mus\xED potvrdit zdroj d\xE1vky, postavu, zbra\u0148 a kampa\u0148"
     );
-    need15(idOk(timelineId) && Number.isSafeInteger(round7) && round7 >= 1 && round7 <= 9999, "nanesen\xED b\u011Bhem boje vy\u017Eaduje dolo\u017Eenou Initiative a kolo");
+    need15(idOk(timelineId) && Number.isSafeInteger(round8) && round8 >= 1 && round8 <= 9999, "nanesen\xED b\u011Bhem boje vy\u017Eaduje dolo\u017Eenou Initiative a kolo");
     need15(Array.isArray(witnessedHitIds) && witnessedHitIds.length <= 1e4 && witnessedHitIds.every(idOk) && new Set(witnessedHitIds).size === witnessedHitIds.length, "neplatn\xFD p\u0159ehled ji\u017E potvrzen\xFDch zran\u011Bn\xED");
     const src = findSource(journal, campaignId3, completeId), p = src.calendarHerbPotionComplete;
     need15(src.campaignMinute <= minute9 && minute9 < p.expiryMinute, "pasta mus\xED poch\xE1zet z je\u0161t\u011B \xFA\u010Dinn\xE9 d\xE1vky");
@@ -60402,7 +60402,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       weaponSourceItemId: item6.sourceItemId ?? null,
       initialSlot: item6.slot,
       timelineId,
-      round: round7,
+      round: round8,
       witnessedHitIds: [...witnessedHitIds].sort(),
       potency: p.potency,
       sv: p.sv,
@@ -60428,7 +60428,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     weaponItemId,
     targetState,
     timelineId,
-    round: round7,
+    round: round8,
     hitEventId,
     gmConfirmed = false,
     weaponWitnessConfirmed = false
@@ -60439,7 +60439,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
     const row = pasteAt(journal, campaignId3, pasteId), p = row.calendarHerbWeaponPaste;
     need15(
-      p.actorId === actorId && p.weaponItemId === weaponItemId && p.timelineId === timelineId && Number.isInteger(round7) && round7 >= p.round && minute9 >= p.minute,
+      p.actorId === actorId && p.weaponItemId === weaponItemId && p.timelineId === timelineId && Number.isInteger(round8) && round8 >= p.round && minute9 >= p.minute,
       "z\xE1sah nepat\u0159\xED k dolo\u017Een\xE9mu nanesen\xED, postav\u011B \u010Di bojov\xE9 ose"
     );
     need15(!journal.some((x) => x.calendarCampaignId === campaignId3 && (x.calendarHerbWeaponPasteHit?.pasteId === pasteId || x.calendarHerbWeaponPasteDiscard?.pasteId === pasteId)), "tato nat\u0159en\xE1 d\xE1vka u\u017E byla pou\u017Eita nebo vy\u0159azena");
@@ -60450,11 +60450,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
     const hit = targetState?.events?.find((x) => x.id === hitEventId && x.type === "confirmed-hit");
     need15(
-      hit && hit.round === round7 && hit.details?.targetId === targetId && hit.details?.kind === "injury" && ["e", "p", "edge", "point"].includes(hit.details.aspect) && idOk(hit.details.woundId),
+      hit && hit.round === round8 && hit.details?.targetId === targetId && hit.details?.kind === "injury" && ["e", "p", "edge", "point"].includes(hit.details.aspect) && idOk(hit.details.woundId),
       "vy\u017Eadov\xE1n skute\u010Dn\xFD ne-Glancing zra\u0148uj\xEDc\xED Edge/Point confirmed-hit"
     );
     const wound5 = targetState.wounds?.find((w) => w.id === hit.details.woundId && w.originEventId === hitEventId);
-    need15(wound5 && wound5.recordedRound === round7 && wound5.timelineId === timelineId && ["e", "p", "edge", "point"].includes(wound5.aspect) && wound5.aspect === hit.details.aspect && wound5.location === hit.details.location, "nepotvrzen\xE1 r\xE1na \u010Di bojov\xE1 osa");
+    need15(wound5 && wound5.recordedRound === round8 && wound5.timelineId === timelineId && ["e", "p", "edge", "point"].includes(wound5.aspect) && wound5.aspect === hit.details.aspect && wound5.location === hit.details.location, "nepotvrzen\xE1 r\xE1na \u010Di bojov\xE1 osa");
     return {
       format: PASTE_HIT_FORMAT,
       campaignId: campaignId3,
@@ -60467,7 +60467,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       hitEventId,
       woundId: wound5.id,
       timelineId,
-      round: round7,
+      round: round8,
       aspect: hit.details.aspect,
       location: hit.details.location,
       injury: hit.details.injury,
@@ -60636,7 +60636,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     basis,
     d100: d1002,
     timelineId,
-    round: round7,
+    round: round8,
     gmConfirmed = false
   } = {}) {
     need16(
@@ -60662,7 +60662,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "p\u016Fvodn\xED +20 bonus pro ob\u011B\u0165 nesm\xED b\xFDt pozm\u011Bn\u011Bn"
     );
     need16(
-      minute9 === hit.campaignMinute && timelineId === hit.calendarHerbWeaponPasteHit.timelineId && round7 === hit.calendarHerbWeaponPasteHit.round,
+      minute9 === hit.campaignMinute && timelineId === hit.calendarHerbWeaponPasteHit.timelineId && round8 === hit.calendarHerbWeaponPasteHit.round,
       "Resistance Roll mus\xED prob\u011Bhnout ve stejn\xE9 minut\u011B, bojov\xE9 ose a kole jako zra\u0148uj\xEDc\xED z\xE1sah"
     );
     need16(
@@ -60678,7 +60678,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       targetId,
       pasteId: hit.calendarHerbWeaponPasteHit.pasteId,
       timelineId,
-      round: round7,
+      round: round8,
       hitEventId: hit.calendarHerbWeaponPasteHit.hitEventId,
       woundId: hit.calendarHerbWeaponPasteHit.woundId,
       resistanceModifier: 20,
@@ -60730,8 +60730,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-disease-course.js?v=94.153
-  var check31 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check31 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var integer29 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
   var isId3 = (x) => typeof x === "string" && x.trim().length >= 3 && x.trim().length <= 120;
@@ -60746,16 +60746,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     check31(actor?.id && integer29(a?.end, 1, 99) && integer29(a?.wil, 1, 99), "Disease: chyb\xED ov\u011B\u0159en\xE9 END nebo WIL");
     return { end: a.end, hb: healingBase2({ endurance: a.end, will: a.wil }) };
   }
-  function draft(actor, state, round7) {
+  function draft(actor, state, round8) {
     actorProfile(actor);
     validateCombatState(state);
-    check31(integer29(round7, 1, 9999) && round7 >= state.lastRound && state.shock !== "KIA", "Disease: kolo nebo \u017Eivotn\xED stav je neplatn\xFD");
+    check31(integer29(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Disease: kolo nebo \u017Eivotn\xED stav je neplatn\xFD");
     return structuredClone(state);
   }
-  function push3(state, id4, type, round7, details) {
+  function push3(state, id4, type, round8, details) {
     check31(!state.events.some((e) => e.id === id4), "Disease: duplicitn\xED ud\xE1lost");
-    state.events.push({ id: id4, type, round: round7, details });
-    state.lastRound = round7;
+    state.events.push({ id: id4, type, round: round8, details });
+    state.lastRound = round8;
     validateCombatState(state);
   }
   function conflict(state, { exceptId = null, allowCurrentDiseaseShock = false, exposureOnly = false } = {}) {
@@ -60776,7 +60776,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function mappedVirulence(d20) {
     return d20 <= 2 ? 1 : d20 <= 5 ? 2 : d20 <= 12 ? 3 : d20 <= 16 ? 4 : 5;
   }
-  function apply(state, episode, next, round7) {
+  function apply(state, episode, next, round8) {
     check31(state.fatigue.otherWeakness >= episode.weaknessApplied, "Disease: zm\u011Bn\u011Bn\xE1 evidence slabosti");
     check31(next >= (episode.floorHR || 0), "Disease: nepovolen\xE9 p\u0159ekro\u010Den\xED nelet\xE1ln\xEDho HR minima");
     if (next === 0 && NONFATAL_ZERO.has(episode.zeroOutcome)) {
@@ -60793,7 +60793,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         ...episode.zeroOutcome === "paralysis" ? { affectedLimb: episode.zeroParalysisLimb } : {},
         permanent: true,
         active: true,
-        round: round7,
+        round: round8,
         courseSequence: episode.sequence,
         sourcePage: 184
       };
@@ -60803,7 +60803,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       episode.shockApplied = "NONE";
       episode.hr = 0;
       episode.status = "sequela";
-      projectConcurrentShock(state, { round: round7 });
+      projectConcurrentShock(state, { round: round8 });
       if (episode.zeroOutcome === "paralysis" && episode.zeroParalysisLimb === "complete") state.posture.prone = true;
       return {
         hr: 0,
@@ -60825,7 +60825,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     episode.shockApplied = kind2;
     episode.hr = normalized2;
     episode.status = kind2 === "KIA" ? "dead" : normalized2 === 6 ? "defeated" : "active";
-    projectConcurrentShock(state, { round: round7 });
+    projectConcurrentShock(state, { round: round8 });
     return { hr: normalized2, shock: kind2, weakness: weak, status: episode.status };
   }
   function prepareDiseaseExposure({
@@ -60837,7 +60837,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     contagionIndex,
     contagionIndexD20 = null,
     contagionD100,
-    round: round7 = 1,
+    round: round8 = 1,
     confirmedStandardLethal = false,
     nonlethalFloorHR = null,
     gmConfirmedFloor = false,
@@ -60846,7 +60846,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmedZero = false,
     gmConfirmed = false
   } = {}) {
-    const s = draft(actor, state, round7), { end } = actorProfile(actor);
+    const s = draft(actor, state, round8), { end } = actorProfile(actor);
     check31(
       gmConfirmed === true && isId3(sourceId) && isId3(diseaseKey),
       "Disease: GM mus\xED potvrdit skute\u010Dn\xFD zdroj a toto\u017Enost nemoci"
@@ -60903,7 +60903,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ...nonlethalZeroOutcome === "paralysis" ? { zeroParalysisLimb } : {}
     };
     s.diseaseCourses = [...s.diseaseCourses || [], current2];
-    push3(s, id4, "disease-exposure", round7, {
+    push3(s, id4, "disease-exposure", round8, {
       sourceId: current2.sourceId,
       diseaseKey: current2.diseaseKey,
       transmission,
@@ -60934,14 +60934,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     onsetD6,
     symptomD10s,
     initialHR = null,
     virulenceD20 = null,
     gmConfirmed = false
   } = {}) {
-    const s = draft(actor, state, round7), t = find(s, sourceId);
+    const s = draft(actor, state, round8), t = find(s, sourceId);
     check31(gmConfirmed === true && t.status === "pending-profile", "Disease: nejprve mus\xED b\xFDt potvrzena kontrakce (CF/F)");
     check31(integer29(onsetD6, 1, 6) && Array.isArray(symptomD10s) && symptomD10s.length === 4 && symptomD10s.every((v) => integer29(v, 1, 10)), "Disease: dolo\u017Ete d6 onset a \u010Dty\u0159i skute\u010Dn\xE9 symptom d10");
     check31(initialHR === null || integer29(initialHR, 1, 5), "Disease: GM mus\xED potvrdit po\u010D\xE1te\u010Dn\xED HR1\u20135");
@@ -60961,7 +60961,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     t.virulenceD20 = virulenceD20;
     t.hr = initialHR;
     t.status = "incubating";
-    push3(s, t.id + ":profile", "disease-profile", round7, {
+    push3(s, t.id + ":profile", "disease-profile", round8, {
       onsetD6,
       onsetMinutes: t.onsetMinutes,
       initialHR,
@@ -60972,14 +60972,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     return { state: s, episode: structuredClone(t), report: { phase: "incubating", onsetMinutes: t.onsetMinutes, initialHR } };
   }
-  function prepareDiseaseOnset2({ actor, state, sourceId, round: round7 = 1, elapsedMinutes, gmConfirmed = false } = {}) {
-    const s = draft(actor, state, round7), t = find(s, sourceId);
+  function prepareDiseaseOnset2({ actor, state, sourceId, round: round8 = 1, elapsedMinutes, gmConfirmed = false } = {}) {
+    const s = draft(actor, state, round8), t = find(s, sourceId);
     check31(gmConfirmed === true && t.status === "incubating", "Disease: je\u0161t\u011B nen\xED dolo\u017Een\xE1 p\u0159\xEDprava n\xE1stupu");
     check31(elapsedMinutes === t.onsetMinutes, "Disease: GM mus\xED dolo\u017Eit p\u0159esn\xFD onset " + t.onsetMinutes + " minut");
     conflict(s, { exceptId: t.id });
     t.elapsedMinutes = elapsedMinutes;
-    const outcome2 = apply(s, t, t.hr, round7);
-    push3(s, t.id + ":onset", "disease-onset", round7, {
+    const outcome2 = apply(s, t, t.hr, round8);
+    push3(s, t.id + ":onset", "disease-onset", round8, {
       elapsedMinutes,
       initialHR: t.initialHR,
       symptoms: [...t.symptoms],
@@ -60992,7 +60992,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     elapsedMinutes,
     courseD100,
     physicianSV = 0,
@@ -61001,7 +61001,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     arcaneEventId = null
   } = {}) {
-    const s = draft(actor, state, round7), t = find(s, sourceId);
+    const s = draft(actor, state, round8), t = find(s, sourceId);
     check31(gmConfirmed === true && t.status === "active", "Disease: Course lze prov\xE9st jen po n\xE1stupu aktivn\xED nemoci");
     check31(
       integer29(courseD100, 1, 100) && integer29(physicianSV, 0, 30),
@@ -61028,8 +61028,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     const appliedHR = Math.max(t.floorHR || 0, course.healingRate);
     const floorApplied = appliedHR !== course.healingRate;
-    const outcome2 = failureIgnored ? { hr: t.hr, shock: t.shockApplied, weakness: t.weaknessApplied, status: t.status } : apply(s, t, appliedHR, round7);
-    push3(s, arcaneEventId ?? t.id + ":course:" + t.sequence, arcane ? "alchemy-healing-disease" : "disease-course", round7, {
+    const outcome2 = failureIgnored ? { hr: t.hr, shock: t.shockApplied, weakness: t.weaknessApplied, status: t.status } : apply(s, t, appliedHR, round8);
+    push3(s, arcaneEventId ?? t.id + ":course:" + t.sequence, arcane ? "alchemy-healing-disease" : "disease-course", round8, {
       elapsedMinutes,
       beforeHR,
       afterHR: t.hr,
@@ -61106,8 +61106,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-special-outcome-commit.js?v=94.201
-  var ensure13 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var ensure13 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var W3 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   var astralName = (power) => [power?.family, power?.subject].filter(Boolean).join(" \xB7 ");
@@ -62467,8 +62467,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-inventory-chest.js
   var CHEST_TRANSFER = "hmk-chest-transfer-v1";
-  var check32 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var check32 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var validCount = (n) => Number.isSafeInteger(n) && n >= 1 && n <= 999999;
   var isChestItem = (item6) => item6?.slot === "chest";
@@ -62592,8 +62592,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-inventory-batch-522.js
-  var check33 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check33 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var own5 = (db, owner, id4) => db.inventory.find((x) => x.id === id4 && x.characterId === owner);
   var validIds = (ids4) => Array.isArray(ids4) && ids4.length > 0 && ids4.length <= 300 && ids4.every((x) => typeof x === "string" && x.length > 0) && new Set(ids4).size === ids4.length;
@@ -62759,8 +62759,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-foraging-water-storage.js
-  var check35 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check35 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   function createForagingWaterStorage({
     inventory = [],
@@ -64729,7 +64729,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const folkDice = stage === "Folk Skills" && ["K\xFAzhai", "Sin\xE1i"].includes(inheritedFolk(character2)) ? `<input type="hidden" name="folkAuto" value="yes"><p class="tiny">Folk d10 jsou povinn\xE9 fyzick\xE9 hody.</p>${txt2("folkDice", "Fyzick\xE9 Folk d10 hody, odd\u011Blen\xE9 \u010D\xE1rkou (" + (h.folk === "K\xFAzhai" ? 2 : 4) + " kostky)", (c.values.folkSkillProof?.rolls || []).join(","), false)}<button type="submit" name="action" value="folk">Vyhodnotit fyzick\xE9 Folk d10</button>` : "";
         const arcane = stage === "Arcane Talent Skills" ? `<input type="hidden" name="arcaneTalentMode" value="yes"><p class="tiny">HMK str.40,42,47: ${h.familyOccupation === "Invoker" ? "rodi\u010Dovsk\xFD Invoker vy\u017Eaduje 4 fyzick\xE9 d20 (nejvy\u0161\u0161\xED)" : "fyzick\xFD d20 podle Aura"}; podle v\xFDsledku p\u0159\xEDpadn\xFDch 1\u20138 fyzick\xFDch d100. Ka\u017Ed\xFD konkr\xE9tn\xED Talent je zvl\xE1\u0161tn\xED dovednost. Bez d100 se neur\u010D\xED n\xE1hodn\xE9 Talenty.</p>${h.familyOccupation === "Invoker" ? txt2("arcaneTalentD20s", "Parent Invoker: \u010Dty\u0159i skute\u010Dn\xE9 d20 (vyhodnot\xED se nejvy\u0161\u0161\xED, HMK str.42)", v.arcaneTalentProof?.d20s?.join(",") ?? "", false) : optNum("arcaneTalentD20", "Fyzick\xFD Talent Possession d20", v.arcaneTalentProof?.d20 ?? "", 1, 20)}${txt2("arcaneTalentD100s", "Fyzick\xE9 Talent Generation d100, odd\u011Blen\xE9 \u010D\xE1rkou", v.arcaneTalentProof?.d100s?.join(",") ?? "", false)}<button type="submit" name="action" value="talent">Vyhodnotit fyzick\xE9 Talent hody</button>${v.arcaneTalentProof ? `<p class="tiny">Dolo\u017Eeno: ${E2(v.arcaneTalentProof.result)} \xB7 ${E2(Object.entries(v.arcaneTalentProof.grants).map(([k, n]) => k + " " + n + " DP").join(" \xB7 ") || "bez Arcane DP")}</p>` : ""}` : "";
         const veteranCount = stage === "Veteran Skills" ? veteranRoundCount(inheritedFolk(character2), h.ageGroup) : 0;
-        const veteran = stage === "Veteran Skills" ? `<input type="hidden" name="veteranRoundsMode" value="yes">${veteranCount ? sel("veteranRound", "Zapisovat do Veteran kola", Array.from({ length: veteranCount }, (_, i) => String(i + 1)), v.veteranRound || "1") : ""}<p class="tiny">HMK str.49: ${veteranCount} \xD7 5 DP; ka\u017Ed\xE9 kolo m\xE1 vlastn\xED limit (1 DP d\u0159\xEDve rozvinut\xE9mu Skill, nejv\xFD\u0161e 2 DP \xFApln\u011B nov\xE9mu).</p>${v.veteranRoundProof?.map((round7, i) => `<p class="tiny">Kolo ${i + 1}: ${E2(sumRound(round7))}/5 DP \xB7 ${E2(Object.entries(round7).filter(([, x]) => x).map(([n, x]) => n + " " + x).join(" \xB7 "))}</p>`).join("") || ""}` : "";
+        const veteran = stage === "Veteran Skills" ? `<input type="hidden" name="veteranRoundsMode" value="yes">${veteranCount ? sel("veteranRound", "Zapisovat do Veteran kola", Array.from({ length: veteranCount }, (_, i) => String(i + 1)), v.veteranRound || "1") : ""}<p class="tiny">HMK str.49: ${veteranCount} \xD7 5 DP; ka\u017Ed\xE9 kolo m\xE1 vlastn\xED limit (1 DP d\u0159\xEDve rozvinut\xE9mu Skill, nejv\xFD\u0161e 2 DP \xFApln\u011B nov\xE9mu).</p>${v.veteranRoundProof?.map((round8, i) => `<p class="tiny">Kolo ${i + 1}: ${E2(sumRound(round8))}/5 DP \xB7 ${E2(Object.entries(round8).filter(([, x]) => x).map(([n, x]) => n + " " + x).join(" \xB7 "))}</p>`).join("") || ""}` : "";
         const bonusBudget = gmLanguageBudget(inheritedFolk(character2), h.ageGroup);
         const bonusProof = v.gmBonusLanguageProof;
         const gmBonus = `<fieldset><legend>Voliteln\xE9 GM Bonus Language DP (HMK str.48, mimo 8 povinn\xFDch stadi\xED)</legend><p class="tiny">GM m\u016F\u017Ee bonus v\xFDslovn\u011B ud\u011Blit nebo odm\xEDtnout; nejde o n\xE1hodn\xFD hod ani o Script DP. Ti\u0161t\u011Bn\xFD budget: ${bonusBudget === null ? "GM review (Folk nen\xED v tabulce)" : bonusBudget + " DP"}.</p>${sel("gmBonusDecision", "Rozhodnut\xED GM", ["declined", "granted"], bonusProof?.decision || "declined")}${poolChoices("gmBonusDistribution", "GM Bonus Languages", languageChoices2(character2), 4, bonusBudget ?? 0, bonusProof?.distribution || "")}<button type="submit" name="action" value="gmbonus" class="secondary">Potvrdit GM Bonus Languages</button>${bonusProof ? `<p class="tiny">Ulo\u017Eeno: ${E2(bonusProof.decision)} \xB7 ${E2(Object.entries(bonusProof.allocations).map(([n, dp]) => n + " " + dp + " DP").join(", ") || "bez bonusu")}</p>` : ""}</fieldset>`;
@@ -65466,7 +65466,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function resolveParallelColdReroll({
     state,
     sourceId,
-    round: round7,
+    round: round8,
     eventId,
     minute: minute9,
     shockML,
@@ -65480,7 +65480,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const s = clone6(state);
     validateParallelColdShocks2(s);
     need17(
-      gmConfirmed === true && int33(round7, s.lastRound || 1, 9999) && typeof eventId === "string" && eventId && !evidence2(s, eventId) && int33(minute9, 0, 1e9) && int33(shockML, 1, 200) && int33(roll3, 1, 100),
+      gmConfirmed === true && int33(round8, s.lastRound || 1, 9999) && typeof eventId === "string" && eventId && !evidence2(s, eventId) && int33(minute9, 0, 1e9) && int33(shockML, 1, 200) && int33(roll3, 1, 100),
       "Cold Shock Reroll: chyb\xED fyzick\xFD hod, platn\xE9 ID nebo skute\u010Dn\xE1 minuta"
     );
     const x = live(s, sourceId);
@@ -65532,7 +65532,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         gmInitialHRAttested: true
       };
     }
-    s.events.push({ id: eventId, type: "parallel-cold-shock-reroll", round: round7, details: {
+    s.events.push({ id: eventId, type: "parallel-cold-shock-reroll", round: round8, details: {
       sourceId,
       before,
       after: x.shock,
@@ -65544,8 +65544,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       comaHR: x.coma?.hr ?? null,
       comaD10: x.coma?.nextCourseDays ?? null
     } });
-    s.lastRound = round7;
-    projectConcurrentShock(s, { round: round7 });
+    s.lastRound = round8;
+    projectConcurrentShock(s, { round: round8 });
     validateParallelColdShocks2(s);
     return { state: s, report: { sourceId, before, after: x.shock, sl: level2(sl), eml: eml2, roll: roll3, phase: x.phase } };
   }
@@ -65553,7 +65553,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     state,
     sourceId,
     kind: kind2,
-    round: round7,
+    round: round8,
     eventId,
     minute: minute9,
     actor,
@@ -65570,7 +65570,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const s = clone6(state);
     validateParallelColdShocks2(s);
     need17(
-      gmConfirmed === true && int33(round7, s.lastRound || 1, 9999) && typeof eventId === "string" && eventId && !evidence2(s, eventId) && int33(minute9, 0, 1e9) && int33(roll3, 1, 100) && int33(arcaneBonus, 0, 100),
+      gmConfirmed === true && int33(round8, s.lastRound || 1, 9999) && typeof eventId === "string" && eventId && !evidence2(s, eventId) && int33(minute9, 0, 1e9) && int33(roll3, 1, 100) && int33(arcaneBonus, 0, 100),
       "Cold Shock Course: chyb\xED povinn\xFD skute\u010Dn\xFD \u010Das, ID nebo d100"
     );
     const x = live(s, sourceId), course = kind2 === "extended-shock" ? x.extendedShock : kind2 === "coma" ? x.coma : null;
@@ -65626,7 +65626,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         course.nextCourseDays = nextComaD10;
       }
     }
-    s.events.push({ id: eventId, type: "parallel-cold-" + kind2 + "-course", round: round7, details: {
+    s.events.push({ id: eventId, type: "parallel-cold-" + kind2 + "-course", round: round8, details: {
       sourceId,
       kind: kind2,
       minute: minute9,
@@ -65642,8 +65642,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       restfulShelter,
       periodD10: nextComaD10
     } });
-    s.lastRound = round7;
-    projectConcurrentShock(s, { round: round7 });
+    s.lastRound = round8;
+    projectConcurrentShock(s, { round: round8 });
     validateParallelColdShocks2(s);
     return { state: s, report: { sourceId, kind: kind2, sl: level2(sl), oldHR, nextHR: hr, shock: s.shock, roll: roll3, eml: eml2 } };
   }
@@ -65680,7 +65680,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/verified-combat-storage.js?v=94.137
-  var result3 = (ok16, readOnly, code2) => ({ ok: ok16, readOnly, code: code2 });
+  var result3 = (ok17, readOnly, code2) => ({ ok: ok17, readOnly, code: code2 });
   function persistVerifiedCombatSnapshot2({ storage, key: key7, baseline, serialized, gmClockAdvance = false, restoreBackup = false, characterDeletionId = null } = {}) {
     if (!storage || typeof key7 !== "string" || !key7 || !(baseline === null || typeof baseline === "string") || typeof serialized !== "string")
       throw Error("Neplatn\xFD po\u017Eadavek na trval\xFD kontroln\xED bod");
@@ -67267,7 +67267,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function previewAreaCohort({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     aspect,
     strikeImpact,
     targetIds,
@@ -67281,7 +67281,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     method = "weighted"
   } = {}) {
     assert14(
-      typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && valid15(round7, 1, 9999),
+      typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && valid15(round8, 1, 9999),
       "Chyb\xED identita Area zdroje nebo kolo"
     );
     assert14(
@@ -67303,7 +67303,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const current2 = states10[targetId];
       validateCombatState(current2);
       assert14(current2.shock !== "KIA", `C\xEDl ${targetId} je KIA`);
-      assert14(current2.lastRound <= round7, `Nelze zapsat Area do minulosti pro ${targetId}`);
+      assert14(current2.lastRound <= round8, `Nelze zapsat Area do minulosti pro ${targetId}`);
       stateWitnesses[targetId] = witness(current2);
       const armour = resolveVerifiedAreaProtection({ inventory, targetId, method });
       assert14(armour.ready, `Area zbroj ${targetId}: ${armour.reason}`);
@@ -67332,7 +67332,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         assert14(ev.active, "C\xEDl " + targetId + ": chyb\xED p\u0159edchoz\xED ulo\u017Een\xE1 Evade akce");
         const proof2 = sequence.spatialEvents?.find((e) => e.id === ev.sourceEventId && e.actorId === targetId);
         const projection = proof2?.projection;
-        const completed = sequence.log?.some((e) => e.type === "turn-complete" && e.actorId === targetId && e.round === proof2?.round && e.action === "evade" && e.spatialEventId === proof2.id) || sequence.log?.some((e) => e.type === "proactive-area-evade" && e.actorId === targetId && e.sourceEventId === id4 && e.round === round7 && e.spatialEventId === proof2?.id && e.alreadyMoved === true && e.dueRound >= round7 && e.dueRound <= round7 + 1);
+        const completed = sequence.log?.some((e) => e.type === "turn-complete" && e.actorId === targetId && e.round === proof2?.round && e.action === "evade" && e.spatialEventId === proof2.id) || sequence.log?.some((e) => e.type === "proactive-area-evade" && e.actorId === targetId && e.sourceEventId === id4 && e.round === round8 && e.spatialEventId === proof2?.id && e.alreadyMoved === true && e.dueRound >= round8 && e.dueRound <= round8 + 1);
         assert14(
           completed && projection?.format === "hmk-guided-spatial-projection-v1" && typeof projection.battlefieldWitness === "string" && projection.actualFt >= 10,
           "Area Evade nem\xE1 kompletn\xED trval\xFD prostorov\xFD d\u016Fkaz a spot\u0159ebovan\xFD tah"
@@ -67365,7 +67365,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const out = applyConfirmedAreaStrike({
         state: current2,
-        round: round7,
+        round: round8,
         eventId: `${id4}:area:${targetId}`,
         strikeImpact,
         areaAV,
@@ -67407,7 +67407,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       reason: "Chyb\xED ov\u011B\u0159en\xFD p\u016Fvod Area \xFAtoku, jeho geometrie a atomick\xE1 transakce cel\xE9ho seznamu",
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       aspect,
       strikeImpact,
       targetIds: [...targetIds],
@@ -68394,8 +68394,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-neutral-total-release-chain.js
-  var guard6 = (ok16, m) => {
-    if (!ok16) throw Error("Neutral Total Release chain: " + m);
+  var guard6 = (ok17, m) => {
+    if (!ok17) throw Error("Neutral Total Release chain: " + m);
   };
   var whole29 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var same14 = JSON.stringify;
@@ -68588,8 +68588,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-neutral-total-release-writer.js
   var js6 = JSON.stringify;
   var cp7 = structuredClone;
-  var must10 = (ok16, what) => {
-    if (!ok16) throw Error("Neutral Total Release writer: " + what);
+  var must10 = (ok17, what) => {
+    if (!ok17) throw Error("Neutral Total Release writer: " + what);
   };
   var die10 = (faces, value2) => ({ faces, value: value2, source: "GM-entered-physical-die" });
   function prepareNeutralTotalReleaseCommit({ document: document2, createdAt = (/* @__PURE__ */ new Date()).toISOString(), gmNoOtherArcaneSourcesConfirmed = false, ...input } = {}) {
@@ -69396,7 +69396,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function previewAreaCohort2({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     aspect,
     strikeImpact,
     targetIds,
@@ -69410,7 +69410,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     method = "weighted"
   } = {}) {
     assert15(
-      typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && valid17(round7, 1, 9999),
+      typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && valid17(round8, 1, 9999),
       "Chyb\xED identita Area zdroje nebo kolo"
     );
     assert15(
@@ -69432,7 +69432,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const current2 = states10[targetId];
       validateCombatState(current2);
       assert15(current2.shock !== "KIA", `C\xEDl ${targetId} je KIA`);
-      assert15(current2.lastRound <= round7, `Nelze zapsat Area do minulosti pro ${targetId}`);
+      assert15(current2.lastRound <= round8, `Nelze zapsat Area do minulosti pro ${targetId}`);
       stateWitnesses[targetId] = witness3(current2);
       const armour = resolveVerifiedAreaProtection({ inventory, targetId, method });
       assert15(armour.ready, `Area zbroj ${targetId}: ${armour.reason}`);
@@ -69461,7 +69461,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         assert15(ev.active, "C\xEDl " + targetId + ": chyb\xED p\u0159edchoz\xED ulo\u017Een\xE1 Evade akce");
         const proof2 = sequence.spatialEvents?.find((e) => e.id === ev.sourceEventId && e.actorId === targetId);
         const projection = proof2?.projection;
-        const completed = sequence.log?.some((e) => e.type === "turn-complete" && e.actorId === targetId && e.round === proof2?.round && e.action === "evade" && e.spatialEventId === proof2.id) || sequence.log?.some((e) => e.type === "proactive-area-evade" && e.actorId === targetId && e.sourceEventId === id4 && e.round === round7 && e.spatialEventId === proof2?.id && e.alreadyMoved === true && e.dueRound >= round7 && e.dueRound <= round7 + 1);
+        const completed = sequence.log?.some((e) => e.type === "turn-complete" && e.actorId === targetId && e.round === proof2?.round && e.action === "evade" && e.spatialEventId === proof2.id) || sequence.log?.some((e) => e.type === "proactive-area-evade" && e.actorId === targetId && e.sourceEventId === id4 && e.round === round8 && e.spatialEventId === proof2?.id && e.alreadyMoved === true && e.dueRound >= round8 && e.dueRound <= round8 + 1);
         assert15(
           completed && projection?.format === "hmk-guided-spatial-projection-v1" && typeof projection.battlefieldWitness === "string" && projection.actualFt >= 10,
           "Area Evade nem\xE1 kompletn\xED trval\xFD prostorov\xFD d\u016Fkaz a spot\u0159ebovan\xFD tah"
@@ -69494,7 +69494,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const out = applyConfirmedAreaStrike({
         state: current2,
-        round: round7,
+        round: round8,
         eventId: `${id4}:area:${targetId}`,
         strikeImpact,
         areaAV,
@@ -69536,7 +69536,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       reason: "Chyb\xED ov\u011B\u0159en\xFD p\u016Fvod Area \xFAtoku, jeho geometrie a atomick\xE1 transakce cel\xE9ho seznamu",
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       aspect,
       strikeImpact,
       targetIds: [...targetIds],
@@ -70178,7 +70178,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createGuidedMeleeSequence({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     attackerId,
     defenderId,
     attackerEML,
@@ -70191,7 +70191,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     sourceSignature
   } = {}) {
     check43(validId3(id4) && validId3(timelineId) && validId3(sourceSignature), "Chyb\xED ov\u011B\u0159en\xE1 bojov\xE1 ud\xE1lost a podpis stavu");
-    check43(int35(round7, 1, 9999) && validId3(attackerId) && validId3(defenderId) && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci/kolo");
+    check43(int35(round8, 1, 9999) && validId3(attackerId) && validId3(defenderId) && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci/kolo");
     check43(int35(attackerEML, 0, 100) && int35(defenderEML, 0, 100), "Chyb\xED dolo\u017Een\xE9 EML \xFA\u010Dastn\xEDk\u016F");
     check43(Array.isArray(allowedDefences) && allowedDefences.length > 0 && allowedDefences.every((x) => Object.values(DEFENCE).includes(x)) && new Set(allowedDefences).size === allowedDefences.length, "Chyb\xED skute\u010Dn\u011B povolen\xE9 volby obrany");
     if (defenderEMLByDefence !== null) check43(Object.entries(defenderEMLByDefence).every(([k, v]) => Object.values(DEFENCE).includes(k) && int35(v, 0, 100)), "Chyb\xED ov\u011B\u0159en\xE9 EML podle druhu obrany");
@@ -70206,7 +70206,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       format: "hmk-guided-melee-v1",
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       attackerId,
       defenderId,
       attackerEML,
@@ -70475,8 +70475,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-missile-combat.js
   var integer32 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
-  function need18(ok16, msg) {
-    if (!ok16) throw Error(msg);
+  function need18(ok17, msg) {
+    if (!ok17) throw Error(msg);
   }
   var SLNAME = ["CF", "F", "S", "CS"];
   function resolveHMKMissileAttack(a = {}) {
@@ -70776,7 +70776,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createGuidedFullHit({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     attackerId,
     defenderId,
     kind: kind2,
@@ -70798,7 +70798,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     aimedSide = null
   } = {}) {
     assert17(typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature, "Chyb\xED identita nebo podpis p\u016Fvodn\xED akce");
-    assert17(integer33(round7, 1, 9999) && typeof attackerId === "string" && typeof defenderId === "string" && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci");
+    assert17(integer33(round8, 1, 9999) && typeof attackerId === "string" && typeof defenderId === "string" && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci");
     assert17(["melee", "missile"].includes(kind2), "Jen dolo\u017Een\xFD Melee nebo Missile/Volley");
     assert17(outcome2?.ok === true && kind2 === "melee" || kind2 === "missile" && outcome2?.complete === true, "Attack/Defence nebo Missile je\u0161t\u011B nen\xED pravidlov\u011B uzav\u0159eno");
     const wastedMissile = kind2 === "missile" && outcome2.spoiled === true && outcome2.hit === false && outcome2.sl === null;
@@ -70806,7 +70806,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (kind2 === "melee" && outcome2?.deadlyAttack === true) assertDeadlyEvidence(outcome2, targetState, physicalDice);
     if (aimedLocation !== null) {
       assert17(
-        kind2 === "melee" && outcome2?.deadlyAttack === true && outcome2.deadlyAim?.location === aimedLocation && outcome2.deadlyAim?.actorId === attackerId && outcome2.deadlyAim?.targetId === defenderId && outcome2.deadlyAim?.timelineId === timelineId && outcome2.deadlyAim?.completionRound === round7 && (outcome2.deadlyAim?.side ?? null) === aimedSide && validDeadlyCalledLocation(aimedLocation, aimedSide),
+        kind2 === "melee" && outcome2?.deadlyAttack === true && outcome2.deadlyAim?.location === aimedLocation && outcome2.deadlyAim?.actorId === attackerId && outcome2.deadlyAim?.targetId === defenderId && outcome2.deadlyAim?.timelineId === timelineId && outcome2.deadlyAim?.completionRound === round8 && (outcome2.deadlyAim?.side ?? null) === aimedSide && validDeadlyCalledLocation(aimedLocation, aimedSide),
         "HMK 191: c\xEDlen\xE1 lokace vy\u017Eaduje skute\u010Dn\u011B dokon\u010Denou Deadly koncentraci"
       );
     } else assert17(aimedSide === null && !outcome2?.deadlyAim, "Bez koncentrace mus\xED n\xE1sledovat standardn\xED ZD a LD");
@@ -70857,7 +70857,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       format: "hmk-guided-full-hit-v1",
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       attackerId,
       defenderId,
       strikerId,
@@ -71150,7 +71150,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createGuidedBlockWeaponDamage({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     attackerId,
     defenderId,
     gate,
@@ -71165,7 +71165,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     weaponByActor
   } = {}) {
     check44(typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature, "Chyb\xED identita potvrzen\xE9ho Melee testu");
-    check44(integer34(round7, 1, 9999) && attackerId && defenderId && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci");
+    check44(integer34(round8, 1, 9999) && attackerId && defenderId && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci");
     check44(
       gate?.ok === true && gate.defence === "block" && gate.weaponDamageCheck === true && gate.tiedSuccess === true && gate.attackerSL === gate.defenderSL && gate.attackerSL >= 2,
       "Weapon Damage p191 vy\u017Eaduje p\u0159esn\u011B dolo\u017Een\xE9 shodn\xE9 \xFAsp\u011Bchy Block"
@@ -71193,7 +71193,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       format: "hmk-guided-block-weapon-damage-v1",
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       attackerId,
       defenderId,
       gate: clone10(gate),
@@ -71314,7 +71314,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createGuidedAttackJourney({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     attackerId,
     defenderId,
     kind: kind2,
@@ -71361,7 +71361,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       meleeSession = createGuidedMeleeSequence({
         id: id4 + ":attack",
         timelineId,
-        round: round7,
+        round: round8,
         attackerId,
         defenderId,
         attackerEML: melee.attackerEML,
@@ -71401,7 +71401,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       format: "hmk-guided-attack-journey-v1",
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       attackerId,
       defenderId,
       kind: kind2,
@@ -71804,8 +71804,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-missile-preparation.js
-  var demand2 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var demand2 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var weaponType = (item6) => item6?.snapshot?.properties?.missileType ?? item6?.snapshot?.properties?.verifiedModes?.[0]?.missileType;
   var ammoFor = { bow: "arrow", crossbow: "bolt", sling: "stone" };
@@ -71938,8 +71938,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     must12(!equipmentUnusable(w) && w.currentWQ > 0, "Po\u0161kozenou \u010Di zni\u010Denou zbra\u0148 nelze pou\u017E\xEDt");
     return { record: w, mode: x, impactDie: Number(x.impactDie.slice(1)), zoneDie };
   }
-  function validatedActor({ person, state, inventory, weaponId, skillId, usedArms, round: round7, timelineId, threateningFoes = 1 }) {
-    must12(person && state && int37(round7, 1, 9999), "Chyb\xED skute\u010Dn\xE1 postava nebo bojov\xE9 kolo");
+  function validatedActor({ person, state, inventory, weaponId, skillId, usedArms, round: round8, timelineId, threateningFoes = 1 }) {
+    must12(person && state && int37(round8, 1, 9999), "Chyb\xED skute\u010Dn\xE1 postava nebo bojov\xE9 kolo");
     must12(state.shock === "NONE", `${person.name}: speci\xE1ln\xED akci pod Shock mus\xED vyhodnotit pravidlov\xE9 omezen\xED`);
     must12(
       state.morale?.state === void 0 || ["steady", "brave", "STEADY", "BRAVE"].includes(state.morale.state),
@@ -71958,7 +71958,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const arms = usedArms === "both" ? ["left", "right"] : usedArms === "left" || usedArms === "right" ? [usedArms] : null;
     requireParalysisArms(state, arms);
     must12(arms, `${person.name}: hr\xE1\u010D mus\xED ur\u010Dit pou\u017Eitou ruku`);
-    const trauma = projectLiveInjuries({ state, round: round7, test: "melee", usedArms: arms, timelineId });
+    const trauma = projectLiveInjuries({ state, round: round8, test: "melee", usedArms: arms, timelineId });
     must12(trauma.ready && !trauma.unusable, `${person.name}: zran\u011Bn\xED nepovoluje tento Melee test (${trauma.reason || trauma.unusableWoundIds?.join(", ")})`);
     must12(!trauma.stunned, `${person.name}: Stunned m\u011Bn\xED Success Level a dostupn\xE9 obrany`);
     const size = resolveCharacterReachSizeModifier(person);
@@ -72034,7 +72034,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createLiveGuidedMelee({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     attacker,
     defender,
     attackerWeaponId,
@@ -72063,7 +72063,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       weaponId: attackerWeaponId,
       skillId: attackerSkillId,
       usedArms: attackerUsedArms,
-      round: round7,
+      round: round8,
       timelineId,
       threateningFoes: attackerFoes
     });
@@ -72074,7 +72074,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       weaponId: defenderWeaponId,
       skillId: defenderSkillId,
       usedArms: defenderUsedArms,
-      round: round7,
+      round: round8,
       timelineId,
       threateningFoes: defenderFoes
     });
@@ -72091,7 +72091,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const session = createGuidedAttackJourney({
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       attackerId: attacker.id,
       defenderId: defender.id,
       kind: "melee",
@@ -72125,7 +72125,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createLiveGuidedDeadlyMelee({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     attacker,
     defender,
     attackerWeaponId,
@@ -72156,7 +72156,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       weaponId: attackerWeaponId,
       skillId: attackerSkillId,
       usedArms: attackerUsedArms,
-      round: round7,
+      round: round8,
       timelineId,
       threateningFoes: attackerFoes
     });
@@ -72171,7 +72171,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const session = createGuidedAttackJourney({
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       attackerId: attacker.id,
       defenderId: defender.id,
       kind: "melee",
@@ -72205,7 +72205,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createLiveGuidedMissile({
     id: id4,
     timelineId,
-    round: round7,
+    round: round8,
     attacker,
     defender,
     weaponId,
@@ -72284,7 +72284,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const missileArms = attackerUsedArms === "both" ? ["left", "right"] : ["left", "right"].includes(attackerUsedArms) ? [attackerUsedArms] : null;
     const injury = projectLiveInjuries({
       state: attackerState,
-      round: round7,
+      round: round8,
       test: missileSkillTest,
       usedArms: missileArms,
       timelineId
@@ -72400,7 +72400,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       session: createGuidedAttackJourney({
         id: id4,
         timelineId,
-        round: round7,
+        round: round8,
         attackerId: attacker.id,
         defenderId: defender.id,
         kind: "missile",
@@ -77618,41 +77618,41 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function emptyTALedger() {
     return { credits: [], actionUses: [] };
   }
-  function awardTACredit(ledger, { id: id4, ownerId, type, round: round7, ir, weaponSlot = null, sourceEventId, sourceTimelineId, verified: verified2 = false }) {
+  function awardTACredit(ledger, { id: id4, ownerId, type, round: round8, ir, weaponSlot = null, sourceEventId, sourceTimelineId, verified: verified2 = false }) {
     validateTALedger(ledger);
     if (verified2 !== true) throw new Error("TA award requires verified outcome");
     if (sourceTimelineId !== void 0 && sourceEventId === void 0) throw new TypeError("Invalid TA credit: timeline without source event");
     const proof2 = sourceEventId === void 0 ? {} : { sourceEventId, ...sourceTimelineId === void 0 ? {} : { sourceTimelineId } };
-    const next = { credits: [...ledger.credits, { id: id4, ownerId, type, round: round7, ir, weaponSlot, used: false, ...proof2 }], actionUses: [...ledger.actionUses] };
+    const next = { credits: [...ledger.credits, { id: id4, ownerId, type, round: round8, ir, weaponSlot, used: false, ...proof2 }], actionUses: [...ledger.actionUses] };
     validateTALedger(next);
     return next;
   }
-  function spendTACredit(ledger, { id: id4, ownerId, round: round7, ir, turnKey, weaponSlot = "main_hand", twoWeaponException = false }) {
+  function spendTACredit(ledger, { id: id4, ownerId, round: round8, ir, turnKey, weaponSlot = "main_hand", twoWeaponException = false }) {
     validateTALedger(ledger);
-    if (!Number.isSafeInteger(round7) || round7 < 1 || !Number.isSafeInteger(ir) || ir < 0 || ir > 200 || !turnKey) throw new RangeError("Invalid combat clock");
+    if (!Number.isSafeInteger(round8) || round8 < 1 || !Number.isSafeInteger(ir) || ir < 0 || ir > 200 || !turnKey) throw new RangeError("Invalid combat clock");
     const c = ledger.credits.find((c2) => c2.id === id4 && c2.ownerId === ownerId);
     if (!c || c.used) throw new Error("TA unavailable or already used");
-    if (round7 < c.round) throw new Error("TA not yet earned");
-    if (c.type === "setup" && (round7 > c.round + 1 || round7 === c.round + 1 && ir < c.ir)) throw new Error("Setup TA expired");
+    if (round8 < c.round) throw new Error("TA not yet earned");
+    if (c.type === "setup" && (round8 > c.round + 1 || round8 === c.round + 1 && ir < c.ir)) throw new Error("Setup TA expired");
     if (c.type === "action") {
-      if (round7 !== c.round) throw new Error("Action TA must be used in its round");
-      const used = ledger.actionUses.filter((u) => u.ownerId === ownerId && u.round === round7);
+      if (round8 !== c.round) throw new Error("Action TA must be used in its round");
+      const used = ledger.actionUses.filter((u) => u.ownerId === ownerId && u.round === round8);
       if (ledger.actionUses.some((u) => u.turnKey === turnKey)) throw new Error("Only one Action TA by anyone per character turn");
       if (used.length && !(twoWeaponException && used.length === 1 && used[0].weaponSlot !== weaponSlot && c.weaponSlot === weaponSlot)) throw new Error("Action TA round limit");
     }
-    const next = { credits: ledger.credits.map((x) => x.id === id4 ? { ...x, used: true } : x), actionUses: c.type === "action" ? [...ledger.actionUses, { ownerId, round: round7, turnKey, weaponSlot }] : [...ledger.actionUses] };
+    const next = { credits: ledger.credits.map((x) => x.id === id4 ? { ...x, used: true } : x), actionUses: c.type === "action" ? [...ledger.actionUses, { ownerId, round: round8, turnKey, weaponSlot }] : [...ledger.actionUses] };
     validateTALedger(next);
     return next;
   }
-  function prepareSetupSpend(ledger, { ids: ids4 = [], ownerId, round: round7, ir } = {}) {
+  function prepareSetupSpend(ledger, { ids: ids4 = [], ownerId, round: round8, ir } = {}) {
     validateTALedger(ledger);
     if (!Array.isArray(ids4) || ids4.length > 3 || new Set(ids4).size !== ids4.length) throw new Error("Invalid Setup TA selection");
-    if (!Number.isSafeInteger(round7) || round7 < 1 || !Number.isSafeInteger(ir) || ir < 0 || ir > 200) throw new Error("Invalid combat clock");
+    if (!Number.isSafeInteger(round8) || round8 < 1 || !Number.isSafeInteger(ir) || ir < 0 || ir > 200) throw new Error("Invalid combat clock");
     let next = ledger;
     for (const id4 of ids4) {
       const c = next.credits.find((c2) => c2.id === id4 && c2.ownerId === ownerId);
       if (!c || c.type !== "setup") throw new Error("Setup TA belongs to another character or is not Setup");
-      next = spendTACredit(next, { id: id4, ownerId, round: round7, ir, turnKey: "setup:" + id4 });
+      next = spendTACredit(next, { id: id4, ownerId, round: round8, ir, turnKey: "setup:" + id4 });
     }
     return { count: ids4.length, next };
   }
@@ -77733,12 +77733,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var SL_KEY2 = { CF: SL.CF, F: SL.F, S: SL.S, CS: SL.CS };
   var normalizeLocation2 = (s) => String(s ?? "").trim().toLowerCase();
   var applies2 = (zone, test5, side, usedArms) => zone === "area" || impairedTestZones(test5).includes(zone === "arm" ? "arm" : zone) && (zone !== "arm" || usedArms.includes(side));
-  function woundInfo2(w, round7, { needSide = true, needShock = true, timelineId = null, campaignElapsedMinutes = null } = {}) {
+  function woundInfo2(w, round8, { needSide = true, needShock = true, timelineId = null, campaignElapsedMinutes = null } = {}) {
     const zone = LOCATION_ZONES2[normalizeLocation2(w.location)] ?? null;
     if (!zone) return { ok: false, reason: `Nezn\xE1m\xE1 anatomick\xE1 lokace r\xE1ny ${w.id}: ${w.location}` };
     if (zone === "arm" && needSide && !["left", "right"].includes(w.side)) return { ok: false, reason: `Chyb\xED potvrzen\xE1 strana pa\u017Ee r\xE1ny ${w.id}` };
     const sameTimeline = typeof timelineId === "string" && timelineId && w.timelineId === timelineId;
-    const elapsed2 = sameTimeline && round7 >= w.recordedRound ? round7 - w.recordedRound : null;
+    const elapsed2 = sameTimeline && round8 >= w.recordedRound ? round8 - w.recordedRound : null;
     const elapsedMinutes = elapsed2 === null ? campaignElapsedMinutes : elapsed2 / 12;
     if (!w.healed && !w.healing?.treated && w.severity === "M" && needShock && !w.minorOnsetGM && !["F", "CF"].includes(w.shockSL)) {
       if (elapsedMinutes === null) return { ok: false, reason: `Minor ${w.id}: \u010Dasov\xE1 osa nen\xED prokazateln\u011B souvisl\xE1; GM potvrd\xED 10 minut nebo obnov\xED spr\xE1vn\xE9 st\u0159etnut\xED` };
@@ -77752,13 +77752,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const mishap = w.healed === true ? [] : injuryMishap({ severity: w.severity, zone: zone === "area" ? "head" : zone, location: normalizeLocation2(w.location) === "pv" ? "pelvis" : null });
     return { ok: true, id: w.id, location: w.location, side: w.side ?? null, zone, level: w.level, severity: w.severity, impairment: effect.impairment, unusable: effect.unusable, recordedRound: w.recordedRound, elapsedRounds: elapsed2, mishap };
   }
-  function projectLiveInjuries2({ state, round: round7, test: test5 = "melee", usedArms = null, timelineId = null, campaignElapsedMinutesByWound = null } = {}) {
+  function projectLiveInjuries2({ state, round: round8, test: test5 = "melee", usedArms = null, timelineId = null, campaignElapsedMinutesByWound = null } = {}) {
     try {
       validateCombatState(state);
     } catch (e) {
       return { ready: false, reason: `Neplatn\xFD trval\xFD stav: ${e.message}` };
     }
-    if (!Number.isSafeInteger(round7) || round7 < 1) return { ready: false, reason: "Neplatn\xE9 bojov\xE9 kolo" };
+    if (!Number.isSafeInteger(round8) || round8 < 1) return { ready: false, reason: "Neplatn\xE9 bojov\xE9 kolo" };
     const zones = impairedTestZones(test5);
     if (!zones.length) return { ready: false, reason: `Neov\u011B\u0159en\xFD druh impaired testu: ${test5}` };
     const affectedArms = state.wounds.some((w) => LOCATION_ZONES2[normalizeLocation2(w.location)] === "arm" && (!w.healed || (w.healing?.permanentImpairment ?? 0) > 0));
@@ -77769,7 +77769,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const relevant6 = zone === "area" || zones.includes(zone) && (zone !== "arm" || arms.length > 0);
       const minutes = campaignElapsedMinutesByWound?.get(w.id);
       const campaignElapsedMinutes = Number.isSafeInteger(minutes) && minutes >= 0 ? minutes : null;
-      return woundInfo2(w, round7, { needSide: relevant6 && zone === "arm", needShock: relevant6, timelineId, campaignElapsedMinutes });
+      return woundInfo2(w, round8, { needSide: relevant6 && zone === "arm", needShock: relevant6, timelineId, campaignElapsedMinutes });
     });
     const bad2 = details.find((x) => !x.ok);
     if (bad2) return { ready: false, reason: bad2.reason };
@@ -77780,7 +77780,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ready: true,
       source: "HMK pp.167,169\u2013170",
       test: test5,
-      round: round7,
+      round: round8,
       usedArms: arms,
       impairment: totalPenalty,
       modifier: -totalPenalty,
@@ -77797,16 +77797,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ]
     };
   }
-  function projectInjuredMovement2({ state, round: round7, timelineId = null } = {}) {
+  function projectInjuredMovement2({ state, round: round8, timelineId = null } = {}) {
     try {
       validateCombatState(state);
     } catch (e) {
       return { ready: false, reason: e.message };
     }
-    if (!Number.isSafeInteger(round7) || round7 < 1) return { ready: false, reason: "Invalid round" };
+    if (!Number.isSafeInteger(round8) || round8 < 1) return { ready: false, reason: "Invalid round" };
     const all = state.wounds.map((w) => {
       const zone = LOCATION_ZONES2[normalizeLocation2(w.location)];
-      return woundInfo2(w, round7, { needSide: false, needShock: ["head", "torso", "legs", "area"].includes(zone), timelineId });
+      return woundInfo2(w, round8, { needSide: false, needShock: ["head", "torso", "legs", "area"].includes(zone), timelineId });
     });
     const bad2 = all.find((w) => !w.ok);
     if (bad2) return { ready: false, reason: bad2.reason };
@@ -78815,550 +78815,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
 
-  // src/integration/hmk-stable-operations-575.js
-  var demand3 = (yes, why) => {
-    if (!yes) throw Error("St\xE1j 93.575: " + why);
-  };
-  var maxBoost = (n) => n <= 39 ? 10 : n <= 44 ? 9 : n <= 49 ? 8 : n <= 59 ? 7 : n <= 69 ? 6 : n <= 79 ? 5 : n <= 99 ? 4 : 3;
-  function boostedAnimalML575(ml2, boosts) {
-    if (!Number.isFinite(ml2) || !Number.isSafeInteger(boosts) || boosts < 0 || boosts > 20) return ml2;
-    let value2 = ml2;
-    for (let i = 0; i < boosts; i++) value2 += maxBoost(value2);
-    return value2;
-  }
-  function stableTraining575(data2, campaignId3, animal) {
-    const training = (data2?.journal || []).filter((j) => j.calendarCampaignId === campaignId3 && j.livestockTraining?.animalId === animal.id);
-    const applied = (data2?.journal || []).filter((j) => j.calendarCampaignId === campaignId3 && j.stableHub574?.type === "training-activate" && j.stableHub574.animalId === animal.id);
-    const final = applied.at(-1), source4 = training.find((j) => j.id === final?.stableHub574?.trainingProofId);
-    return {
-      training,
-      applied,
-      boosts: source4?.skillTestProof?.finalBoosts ?? 0,
-      sourceId: source4?.id ?? null,
-      controlSecondaryPenalty: source4?.skillTestProof?.controlSecondaryPenalty ?? 0
-    };
-  }
-  function effectiveStableBeast575(data2, campaignId3, actor) {
-    if (!actor?.ownerAnimalId) return actor;
-    const animal = (data2.characters || []).flatMap((c) => c.hmk?.livestock || []).find((a) => a.id === actor.ownerAnimalId);
-    if (!animal) return actor;
-    const t = stableTraining575(data2, campaignId3, animal);
-    if (!t.boosts || !actor.profile) return actor;
-    const p = structuredClone(actor.profile);
-    for (const k of ["initiative"]) if (Number.isFinite(p.skills?.[k])) p.skills[k] = boostedAnimalML575(p.skills[k], t.boosts);
-    for (const k of ["shock", "dodge", "press"]) if (Number.isFinite(p.combat?.[k])) p.combat[k] = boostedAnimalML575(p.combat[k], t.boosts);
-    for (const w of p.weapons || []) for (const k of ["attack", "defence"]) if (Number.isFinite(w[k])) w[k] = boostedAnimalML575(w[k], t.boosts);
-    return { ...actor, profile: p, stableTraining575: { sourceId: t.sourceId, boosts: t.boosts } };
-  }
-  function stableAnimalZones575(data2, campaignId3, animal, health = null) {
-    const profile6 = bestiaryProfile(livestockMatcher(animal.beastId));
-    const table4 = animalAnatomyTable566(profile6?.combat?.bodyTable);
-    if (!table4) return { table: null, rows: [], profile: profile6 };
-    const wounds = health?.wounds || [];
-    const grouped = /* @__PURE__ */ new Map();
-    for (const r of table4.rows) {
-      const loc = r.id, entry5 = grouped.get(loc) || { id: loc, name: r.name, shock: r.shock, segments: [], wounds: [] };
-      entry5.segments.push({ znMin: r.znMin, znMax: r.znMax, lnMin: r.lnMin, lnMax: r.lnMax });
-      grouped.set(loc, entry5);
-    }
-    for (const w of wounds) {
-      const entry5 = grouped.get(w.location);
-      if (entry5) entry5.wounds.push({
-        id: w.id,
-        level: w.level,
-        aspect: w.aspect,
-        healed: !!w.healed,
-        bleeding: !!w.bleeding,
-        infected: !!w.infected,
-        amputation: !!w.amputation,
-        due: w.nextDueMinute,
-        grimDue: w.grimDueMinute,
-        minute: w.minute
-      });
-    }
-    return { table: table4.id, sourcePage: table4.sourcePage, maxZN: table4.maxZN, rows: [...grouped.values()], profile: profile6 };
-  }
-  function stableHauling575({ vehicleName, team = [] } = {}) {
-    const ox = team.length && team.every((a) => a?.spec?.breed === "bovine");
-    const horse = team.length && team.every((a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name));
-    if (vehicleName === "Sled") return {
-      required: team.length >= 1 && team.length <= 2 ? team.length : null,
-      capacityLb: horse ? team.length === 1 ? 2e3 : team.length === 2 ? 3e3 : null : null,
-      conveyance: "cart",
-      needsSnow: true
-    };
-    if (vehicleName === "Cart, 2-wheel") return { required: 1, capacityLb: team.length === 1 ? ox ? 2500 : horse ? 2e3 : null : null, conveyance: "cart" };
-    if (vehicleName === "Wagon, 4-wheel") return { required: 2, capacityLb: team.length === 2 ? ox ? 8e3 : horse ? 6400 : null : null, conveyance: "wagon" };
-    return { required: null, capacityLb: null, conveyance: null };
-  }
-  function validateStableTravel575(data2) {
-    const journal = data2?.journal || [];
-    for (let i = 0; i < journal.length; i++) {
-      const row = journal[i], p = row.calendarTrekProof, v = p?.stableVehicle575;
-      if (!v) continue;
-      demand3(
-        v.format === "hmk-stable-vehicle-watch-575" && ["cart", "wagon"].includes(p.conveyance) && p.conveyance === v.conveyance && v.minute === row.campaignMinute && row.calendarCampaignId === v.campaignId,
-        "doklad ta\u017Een\xED se neshoduje s hl\xEDdkou"
-      );
-      const earlier = { ...data2, journal: journal.slice(0, i) };
-      const keeper = data2.characters.flatMap((c) => c.hmk?.livestock || []).find((a) => a.id === v.ownerAnimalId);
-      demand3(keeper && keeper.campaignId === v.campaignId, "nedolo\u017Een\xE9 vlastnictv\xED ta\u017En\xE9ho zv\xED\u0159ete");
-      const animals = v.teamIds.map((id4) => {
-        const found = data2.characters.flatMap((c) => c.hmk?.livestock || []).find((a) => a.id === id4 && a.campaignId === v.campaignId);
-        return found ? { ...found, spec: livestockOffer(found.beastId) } : null;
-      });
-      demand3(animals.every(Boolean) && new Set(v.teamIds).size === v.teamIds.length, "neplatn\xE1 ta\u017En\xE1 skupina");
-      const house = stableHubProjection(earlier, v.campaignId, keeper.id), vehicle = house.vehicles.find((e) => e.entryId === v.vehicleId);
-      demand3(vehicle && vehicle.proofId === v.vehicleProofId && vehicle.itemId === v.vehicleItemId && VEHICLES_TACK_P122.find((x) => x.id === vehicle.itemId)?.name === v.vehicleName, "ta\u017Een\xE9 vozidlo nebylo dolo\u017Eeno");
-      const haul = stableHauling575({ vehicleName: v.vehicleName, team: animals });
-      demand3(
-        (v.vehicleName === "Sled" ? v.snowCoveredConfirmedByGM === true : v.snowCoveredConfirmedByGM === void 0) && haul.required === v.teamIds.length && haul.capacityLb !== null && v.vehicleCargoLb === house.vehicleCargo.filter((c) => c.vehicleId === v.vehicleId).reduce((sum, c) => sum + c.weightLb, 0) && v.vehicleCargoLb <= haul.capacityLb,
-        "hmotnost a kapacita ta\u017Een\xE9ho n\xE1kladu nesouhlas\xED"
-      );
-      demand3(v.teamIds.every((id4) => p.partyModes.animals.some((a) => a.id === id4)), "ta\u017En\xE1 zv\xED\u0159ata nejsou v t\xE9\u017Ee hl\xEDdce");
-      demand3(v.teamIds.every((id4) => {
-        const a = animals.find((a2) => a2.id === id4);
-        const tack2 = stableHubProjection(earlier, v.campaignId, id4).tack;
-        return tack2.some((t) => t.itemId === (a.spec.breed === "bovine" ? "hmk-p122-tack-06" : "hmk-p122-tack-05"));
-      }), "ta\u017En\xE1 zv\xED\u0159ata nemaj\xED dolo\u017Een\xE9 odpov\xEDdaj\xEDc\xED postroje");
-      demand3(v.vehicleCargoLb >= 0 && Number.isSafeInteger(v.vehicleCargoLb), "chyb\xED skute\u010Dn\xE1 ta\u017Een\xE1 hmotnost");
-    }
-    return true;
-  }
-
-  // src/integration/hmk-transport-passengers-93816.js?v=94.300
-  var fail23 = (s) => {
-    throw Error("P\u0159eprava: " + s);
-  };
-  var ok9 = (v, s) => {
-    if (!v) fail23(s);
-  };
-  var round4 = (n) => Math.round(n * 1e3) / 1e3;
-  var safe3 = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1e6;
-  var TRANSPORT_MASS_FORMAT_93816 = "hmk-person-passenger-mass-93816";
-  var MOUNT_PASSENGER_FORMAT_93816 = "hmk-gm-secured-mount-passenger-93816";
-  function certifiedTransportMass93816({ memberIds: memberIds2, transportedMemberIds = [], readWeight, additionalLb = 0 } = {}) {
-    ok9(Array.isArray(memberIds2) && memberIds2.length > 0 && memberIds2.every((id4) => typeof id4 === "string" && id4) && new Set(memberIds2).size === memberIds2.length, "neplatn\xE1 sestava cestuj\xEDc\xEDch.");
-    ok9(Array.isArray(transportedMemberIds) && new Set(transportedMemberIds).size === transportedMemberIds.length && transportedMemberIds.every((id4) => memberIds2.includes(id4)), "duplicitn\xED nebo ciz\xED pacient.");
-    ok9(safe3(additionalLb), "dodate\u010Dn\xFD neevidovan\xFD n\xE1klad mus\xED b\xFDt skute\u010Dn\xE1 nez\xE1porn\xE1 hmotnost (lb).");
-    const people = memberIds2.map((id4) => {
-      const w = readWeight(id4);
-      ok9(
-        w && w.ready === true && safe3(w.bodyLb) && w.bodyLb > 0 && safe3(w.gearLb) && safe3(w.totalLb) && w.totalLb > 0 && round4(w.bodyLb + w.gearLb) === w.totalLb && Array.isArray(w.items),
-        "postava " + id4 + ": " + (w?.reason || "t\u011Blesn\xE1 hmotnost nebo invent\xE1\u0159 nejsou dolo\u017Een\xE9.")
-      );
-      ok9(w.items.every((i) => typeof i.inventoryId === "string" && i.inventoryId && safe3(i.quantity) && i.quantity > 0 && safe3(i.unitWeightLb) && safe3(i.contentsLb)), "ne\xFApln\xE1 hmotnost invent\xE1\u0159e: " + id4);
-      ok9(round4(w.items.reduce((s, i) => s + i.quantity * i.unitWeightLb + i.contentsLb, 0)) === w.gearLb, "invent\xE1\u0159 neodpov\xEDd\xE1 dolo\u017Een\xE9 hmotnosti: " + id4);
-      return { id: id4, bodyLb: w.bodyLb, gearLb: w.gearLb, totalLb: w.totalLb, items: w.items.map((i) => ({ ...i })) };
-    });
-    const patientLoadLb = Object.fromEntries(people.filter((p) => transportedMemberIds.includes(p.id)).map((p) => [p.id, p.totalLb]));
-    const otherPersonLb = round4(people.filter((p) => !transportedMemberIds.includes(p.id)).reduce((s, p) => s + p.totalLb, 0));
-    const otherLoadLb = round4(otherPersonLb + additionalLb);
-    return {
-      format: TRANSPORT_MASS_FORMAT_93816,
-      people,
-      patientLoadLb,
-      otherPersonLb,
-      additionalLb,
-      otherLoadLb,
-      totalPeopleLb: round4(people.reduce((s, p) => s + p.totalLb, 0)),
-      sourcePages: [122, 145]
-    };
-  }
-  function validateTransportMassEvidence93816(p, memberIds2, patientIds, actualPatientLoad, actualOtherLoad) {
-    ok9(p?.format === TRANSPORT_MASS_FORMAT_93816 && Array.isArray(p.people) && Array.isArray(memberIds2) && Array.isArray(patientIds), "historick\xE9 hmotnosti chyb\xED.");
-    const derived = certifiedTransportMass93816({
-      memberIds: memberIds2,
-      transportedMemberIds: patientIds,
-      additionalLb: p.additionalLb,
-      readWeight: (id4) => {
-        const row = p.people.find((x) => x.id === id4);
-        return row ? { ready: true, ...row } : null;
-      }
-    });
-    const sortedWeightEntries = (m) => Object.entries(m || {}).sort(([a], [b]) => a.localeCompare(b));
-    ok9(JSON.stringify(p) === JSON.stringify(derived) && JSON.stringify(sortedWeightEntries(actualPatientLoad)) === JSON.stringify(sortedWeightEntries(derived.patientLoadLb)) && actualOtherLoad === derived.otherLoadLb, "hmotnost cestuj\xEDc\xEDch nebo n\xE1kladu neodpov\xEDd\xE1 dokladu.");
-    return true;
-  }
-  function securedMountedPassenger93816({
-    data: data2,
-    campaignId: campaignId3,
-    minute: minute9,
-    mountId,
-    patientId,
-    memberIds: memberIds2,
-    selectedStableIds,
-    mass,
-    handlerId = null,
-    handlerPosition = "mounted",
-    gmConfirmed = true
-  } = {}) {
-    ok9(typeof mountId === "string" && mountId && typeof patientId === "string" && patientId && memberIds2?.includes(patientId) && selectedStableIds?.includes(mountId), "vyberte skute\u010Dn\xE9ho kon\u011B a pacienta z t\xE9to skupiny.");
-    ok9(
-      mass?.format === TRANSPORT_MASS_FORMAT_93816 && mass.people?.length === memberIds2.length && mass.patientLoadLb[patientId] > 0 && Object.keys(mass.patientLoadLb).length === 1,
-      "zvolte jednoho pacienta na tomto koni; pro v\xEDce pacient\u016F pou\u017Eijte dal\u0161\xED zv\xED\u0159e nebo vozidlo."
-    );
-    const animal = travellingLivestock(data2, campaignId3).find((a) => a.id === mountId);
-    ok9(animal && ["palfrey", "courser", "charger", "destrier", "pony"].includes(animal.spec.breed), "vyberte kon\u011B ze St\xE1je.");
-    ok9(["mounted", "leading"].includes(handlerPosition), "vyberte zda pr\u016Fvodce jede, nebo vede kon\u011B p\u011B\u0161ky.");
-    const chosenHandler = handlerId || memberIds2.find((id4) => id4 !== patientId);
-    ok9(
-      chosenHandler && chosenHandler !== patientId && memberIds2.includes(chosenHandler),
-      "vyberte schopn\xE9ho pr\u016Fvodce ze stejn\xE9 skupiny, kter\xFD kon\u011B povede."
-    );
-    const handler = mass.people.find((w) => w.id === chosenHandler);
-    ok9(handler && handler.totalLb > 0, "chyb\xED hmotnost pr\u016Fvodce.");
-    const p = stableHubProjection(data2, campaignId3, mountId);
-    const names10 = p.tack.map((t) => VEHICLES_TACK_P122.find((g) => g.id === t.itemId)?.name);
-    ok9(
-      names10.includes("Bit & bridle") && (names10.includes("Saddle, riding") || names10.includes("Saddle, war")),
-      "pro pacienta na koni dopl\u0148te uzdu a sedlo ve St\xE1ji (koupit / zdarma)."
-    );
-    const b = stableBurden(data2, campaignId3, animal);
-    ok9(!b.exit && safe3(b.gearAndCargoLb), "zv\xED\u0159e nen\xED dostupn\xE9 nebo jeho n\xE1klad nelze vypo\u010D\xEDtat.");
-    const handlerOnHorse = handlerPosition === "mounted";
-    const handlerLb = handlerOnHorse ? handler.totalLb : 0;
-    const totalLb = round4(b.gearAndCargoLb + mass.patientLoadLb[patientId] + handlerLb);
-    const enc = Math.max(0, mountLoadENC(totalLb, { kind: "horse" }) + strengthEncumbranceModifier(animal.spec.str));
-    ok9(Number.isSafeInteger(enc) && Number.isFinite(animal.spec.move), "hmotnost nebo Move kon\u011B nejsou k dispozici.");
-    const moveAfterLoad = animal.spec.move - enc;
-    if (moveAfterLoad <= 0) {
-      const message = animal.name + ": p\u0159i zat\xED\u017Een\xED " + totalLb + " lb (ENC " + enc + ", Move " + moveAfterLoad + ") se k\u016F\u0148 nem\u016F\u017Ee pohybovat.";
-      throw Object.assign(new Error("P\u0159eprava: " + message), { transportField: handlerOnHorse ? "transportMountHandlerPosition" : "transportMountAnimalId" });
-    }
-    return {
-      format: MOUNT_PASSENGER_FORMAT_93816,
-      campaignId: campaignId3,
-      minute: minute9,
-      mountId,
-      patientId,
-      riderId: handlerOnHorse ? chosenHandler : null,
-      handlerId: chosenHandler,
-      handlerPosition,
-      animalName: animal.name,
-      stableRiderProofId: null,
-      minimumLb: b.gearAndCargoLb,
-      patientLb: mass.patientLoadLb[patientId],
-      handlerLb,
-      totalLb,
-      enc,
-      moveAfterLoad,
-      gmConfirmed: true,
-      sourcePages: [122, 145]
-    };
-  }
-
-  // src/integration/hmk-transport-animal-cargo-93879.js
-  var need20 = (ok16, msg) => {
-    if (!ok16) throw Error("P\u0159eprava zv\xED\u0159ete: " + msg);
-  };
-  function carriedStableAnimal93879(data2, campaignId3, animalId, { requireImmobile = true, checkCustody = true } = {}) {
-    const animal = verifiedLivestock(data2, campaignId3).find((a) => a.id === animalId);
-    need20(
-      animal && Number.isSafeInteger(animal.spec?.bodyWeightLb) && animal.spec.bodyWeightLb > 0,
-      "chyb\xED vlastn\u011Bn\xE9 zv\xED\u0159e a dolo\u017Een\xE1 t\u011Blesn\xE1 hmotnost."
-    );
-    const actor = (data2.characters || []).find((a) => a.id === animalId && a.hmk?.verifiedMountedBreed === animal.spec.breed && a.hmk?.healthState);
-    need20(
-      actor && (data2.campaignClock?.characterIds || []).includes(animalId),
-      "konkr\xE9tn\xED zv\xED\u0159e nem\xE1 aktivn\xED autoritativn\xED zdravotn\xED profil stejn\xE9ho ID."
-    );
-    const health = trekRegisteredAnimalHealth(actor);
-    need20(health.shock !== "KIA", "mrtv\xE9 zv\xED\u0159e nen\xED \u017Eiv\xFDm nepohybliv\xFDm pacientem.");
-    need20(
-      !requireImmobile || health.immobile || health.shock !== "NONE" || health.comaActive || health.extendedShockActive || health.fatigue >= 40,
-      "zv\xED\u0159e podle aktu\xE1ln\xEDho zdravotn\xEDho stavu nen\xED nepohybliv\xE9."
-    );
-    if (checkCustody) for (const carrier of verifiedLivestock(data2, campaignId3)) {
-      need20(
-        !stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.some((c) => c.carriedAnimalId === animalId),
-        "toto zv\xED\u0159e u\u017E je fyzicky nalo\u017Een\xE9 v jin\xE9m vozidle; nejprve jej vylo\u017Ete."
-      );
-    }
-    const load = stableBurden(data2, campaignId3, animal);
-    need20(
-      Number.isSafeInteger(load.gearAndCargoLb) && load.gearAndCargoLb >= 0 && !load.cargoOverflow,
-      "nelze dolo\u017Eit \xFAplnou v\xE1hu v\xFDstroje a n\xE1kladu p\u0159ev\xE1\u017Een\xE9ho zv\xED\u0159ete."
-    );
-    const weightLb = animal.spec.bodyWeightLb + load.gearAndCargoLb;
-    need20(Number.isSafeInteger(weightLb) && weightLb > 0 && weightLb <= 1e6, "vypo\u010Dten\xE1 v\xE1ha je neplatn\xE1.");
-    return { animal, actor, health, weightLb, bodyWeightLb: animal.spec.bodyWeightLb, gearAndCargoLb: load.gearAndCargoLb };
-  }
-  function loadedStableAnimalIds93879(data2, campaignId3) {
-    return verifiedLivestock(data2, campaignId3).flatMap((carrier) => stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.filter((e) => e.carriedAnimalId).map((e) => e.carriedAnimalId));
-  }
-
-  // src/integration/hmk-travel-vehicle-93756.js?v=94.300
-  var insist4 = (yes, message) => {
-    if (!yes) throw Error("P\u0159evoz \u2013 vozidlo: " + message);
-  };
-  var lb = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e6;
-  var goodId2 = (x) => typeof x === "string" && x.length > 0 && x.length < 200;
-  var TRANSPORT_VEHICLE_FORMAT_93756 = "hmk-confirmed-passenger-vehicle-93756";
-  function availableTransportVehicles93756(data2, campaignId3) {
-    return transportVehicleRows(data2, campaignId3, travellingLivestock(data2, campaignId3));
-  }
-  function transportVehicleRows(data2, campaignId3, animals) {
-    const rows2 = [];
-    for (const animal of animals) {
-      const stable = stableHubProjection(data2, campaignId3, animal.id);
-      for (const v of stable.vehicles) {
-        const catalog3 = STABLE_VEHICLES_P122.find((x) => x.id === v.itemId);
-        if (!catalog3 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(catalog3.name)) continue;
-        rows2.push({
-          key: animal.id + "::" + v.entryId,
-          ownerAnimalId: animal.id,
-          entryId: v.entryId,
-          vehicleProofId: v.proofId,
-          itemId: v.itemId,
-          name: catalog3.name,
-          conveyance: catalog3.name === "Cart, 2-wheel" ? "cart" : "wagon"
-        });
-      }
-    }
-    return rows2;
-  }
-  function vehicleReceiptInternal93757({
-    data: data2,
-    campaignId: campaignId3,
-    minute: minute9,
-    conveyance,
-    vehicleKey,
-    teamIds = [],
-    stableAnimalIds = [],
-    transportedMemberIds = [],
-    patientLoadLb = {},
-    otherLoadLb,
-    gmCoLocated = false
-  } = {}, checkLiveHealth = true) {
-    insist4(goodId2(campaignId3) && lb(minute9), "neplatn\xE1 identita kampan\u011B nebo \u010Das.");
-    insist4(["cart", "wagon"].includes(conveyance), "cestov\xE1n\xED mus\xED pou\u017E\xEDt k\xE1ru nebo v\u016Fz.");
-    insist4(gmCoLocated === true, "GM mus\xED v\xFDslovn\u011B potvrdit konkr\xE9tn\xED v\u016Fz, postroje, ta\u017Enou skupinu, cestuj\xEDc\xED a hmotnosti.");
-    insist4(Array.isArray(transportedMemberIds) && new Set(transportedMemberIds).size === transportedMemberIds.length, "neplatn\xED p\u0159epravovan\xED pacienti.");
-    insist4(Array.isArray(teamIds) && new Set(teamIds).size === teamIds.length && teamIds.length >= 1 && teamIds.every((id4) => stableAnimalIds.includes(id4)), "ta\u017En\xE1 zv\xED\u0159ata mus\xED b\xFDt ve stejn\xE9 cestovn\xED epizod\u011B.");
-    const animals = checkLiveHealth ? travellingLivestock(data2, campaignId3) : verifiedLivestock2(data2, campaignId3);
-    const car = transportVehicleRows(data2, campaignId3, animals).find((x) => x.key === vehicleKey);
-    insist4(car && car.conveyance === conveyance, "vozidlo neexistuje v aktu\xE1ln\xED St\xE1ji nebo neodpov\xEDd\xE1 doprav\u011B.");
-    insist4(teamIds.includes(car.ownerAnimalId), "vozidlo mus\xED b\xFDt skute\u010Dn\u011B p\u0159ipojen\xE9 k jednomu z vybran\xFDch ta\u017En\xFDch zv\xED\u0159at.");
-    const team = teamIds.map((id4) => animals.find((a) => a.id === id4));
-    insist4(team.every(Boolean), "n\u011Bkter\xE9 ta\u017En\xE9 zv\xED\u0159e nem\xE1 platn\xFD vlastnick\xFD doklad.");
-    const haul = stableHauling575({ vehicleName: car.name, team });
-    insist4(haul.required === team.length && lb(haul.capacityLb), "chyb\xED pravidlov\u011B dolo\u017Een\xE1 ta\u017En\xE1 skupina pro zvolen\xFD v\u016Fz.");
-    for (const animal of team) {
-      if (checkLiveHealth) {
-        assertNoActiveBestiaryTravelConflict93815({ journal: data2.journal || [], campaignId: campaignId3, animalIds: [animal.id] });
-        resolveTrekAnimalReadiness93815({
-          stableAnimals: [{ id: animal.id, name: animal.name, breed: animal.spec.breed }],
-          registeredProfiles: data2.characters || [],
-          activeProfileIds: data2.campaignClock?.characterIds || []
-        });
-      }
-      const gear2 = stableHubProjection(data2, campaignId3, animal.id);
-      const harness = animal.spec.breed === "bovine" ? "hmk-p122-tack-06" : "hmk-p122-tack-05";
-      insist4(gear2.tack.some((t) => t.itemId === harness), animal.name + ": chyb\xED skute\u010Dn\xFD ta\u017En\xFD postroj.");
-      const burden = stableBurden(data2, campaignId3, animal);
-      insist4(Number.isSafeInteger(burden.adjustedENC) && !burden.cargoOverflow, animal.name + ": p\u0159et\xED\u017Een\xE9 nebo ne\xFApln\xE9 ENC.");
-    }
-    const vehicleState = stableHubProjection(data2, campaignId3, car.ownerAnimalId);
-    const vehicleCargo = vehicleState.vehicleCargo.filter((c) => c.vehicleId === car.entryId);
-    const cargoLb = vehicleCargo.reduce((s, c) => s + c.weightLb, 0);
-    insist4(lb(cargoLb), "neplatn\xE1 hmotnost n\xE1kladu ve vozidle.");
-    const carriedAnimals = vehicleCargo.filter((c) => c.carriedAnimalId).map((c) => {
-      insist4(
-        !teamIds.includes(c.carriedAnimalId) && !stableAnimalIds.includes(c.carriedAnimalId),
-        "p\u0159epravovan\xE9 nepohybliv\xE9 zv\xED\u0159e nem\u016F\u017Ee z\xE1rove\u0148 t\xE1hnout ani samostatn\u011B kr\xE1\u010Det."
-      );
-      const listed2 = animals.find((a) => a.id === c.carriedAnimalId);
-      insist4(
-        listed2 && c.patientProofFormat === "hmk-stable-animal-cargo-93879-v1" && listed2.spec.bodyWeightLb === c.bodyWeightLb && c.weightLb === c.bodyWeightLb + c.gearAndCargoLb,
-        "fyzick\xFD zv\xED\u0159ec\xED n\xE1klad nem\xE1 p\u016Fvodn\xED t\u011Blesnou hmotnost a identitu."
-      );
-      if (checkLiveHealth) {
-        const live3 = carriedStableAnimal93879(data2, campaignId3, c.carriedAnimalId, { requireImmobile: false, checkCustody: false });
-        insist4(live3.weightLb === c.weightLb, "zv\xED\u0159ec\xED n\xE1klad zm\u011Bnil v\xE1hu; vylo\u017Ete a znovu potvr\u010Fte nalo\u017Een\xED.");
-      }
-      return { animalId: c.carriedAnimalId, entryId: c.entryId, weightLb: c.weightLb, bodyWeightLb: c.bodyWeightLb };
-    }).sort((a, b) => a.animalId.localeCompare(b.animalId));
-    insist4(typeof otherLoadLb === "number" && Number.isFinite(otherLoadLb) && otherLoadLb >= 0, "dolo\u017Ete skute\u010Dnou hmotnost dal\u0161\xEDch cestuj\xEDc\xEDch a n\xE1kladu v libr\xE1ch.");
-    const keys = Object.keys(patientLoadLb);
-    insist4(
-      keys.length === transportedMemberIds.length && keys.every((id4) => transportedMemberIds.includes(id4)) && transportedMemberIds.every((id4) => Number.isFinite(patientLoadLb[id4]) && patientLoadLb[id4] > 0),
-      "ka\u017Ed\xFD pacient pot\u0159ebuje dolo\u017Eenou celkovou hmotnost t\u011Bla a v\xFDstroje (lb)."
-    );
-    const passengerLb = transportedMemberIds.reduce((s, id4) => s + patientLoadLb[id4], 0);
-    const totalLb = Math.round((cargoLb + otherLoadLb + passengerLb) * 1e3) / 1e3;
-    insist4(totalLb <= haul.capacityLb, "hmotnost " + totalLb + " lb p\u0159ekra\u010Duje dolo\u017Eenou nosnost " + haul.capacityLb + " lb.");
-    return {
-      format: TRANSPORT_VEHICLE_FORMAT_93756,
-      campaignId: campaignId3,
-      minute: minute9,
-      conveyance,
-      vehicleKey: car.key,
-      ownerAnimalId: car.ownerAnimalId,
-      vehicleId: car.entryId,
-      vehicleItemId: car.itemId,
-      vehicleProofId: car.vehicleProofId,
-      vehicleName: car.name,
-      teamIds: [...teamIds].sort(),
-      capacityLb: haul.capacityLb,
-      cargoLb,
-      patientLoadLb: Object.fromEntries(Object.entries(patientLoadLb).sort(([a], [b]) => a.localeCompare(b))),
-      otherLoadLb,
-      passengerLb,
-      totalLb,
-      gmCoLocated: true,
-      sourcePages: [122, 145],
-      ...carriedAnimals.length ? { carriedAnimals } : {}
-    };
-  }
-  function transportVehicleReceipt93756(args) {
-    return vehicleReceiptInternal93757(args, true);
-  }
-  function validateTransportVehicleHistory93756(data2) {
-    const journal = data2?.journal || [];
-    for (let i = 0; i < journal.length; i++) {
-      const row = journal[i], ep = row.calendarTimeEpisode, p = ep?.transportProof?.vehicle;
-      if (!p) continue;
-      insist4(
-        p.format === TRANSPORT_VEHICLE_FORMAT_93756 && row.calendarCampaignId === p.campaignId && row.campaignMinute === p.minute && ep.startMinute === p.minute && ep.conveyance === p.conveyance,
-        "historick\xFD doklad vozidla nesouhlas\xED s epizodou."
-      );
-      const earlier = { ...data2, journal: journal.slice(0, i) };
-      const expected = vehicleReceiptInternal93757({
-        data: earlier,
-        campaignId: p.campaignId,
-        minute: p.minute,
-        conveyance: ep.conveyance,
-        vehicleKey: p.vehicleKey,
-        teamIds: p.teamIds,
-        stableAnimalIds: ep.settings?.stableAnimalIds || [],
-        transportedMemberIds: ep.transportedMemberIds || [],
-        patientLoadLb: p.patientLoadLb,
-        otherLoadLb: p.otherLoadLb,
-        gmCoLocated: p.gmCoLocated
-      }, false);
-      insist4(JSON.stringify(p) === JSON.stringify(expected), "p\u016Fvodn\xED vozidlo, pos\xE1dka nebo hmotnost byly zm\u011Bn\u011Bny.");
-      if (ep.transportProof?.mass) validateTransportMassEvidence93816(ep.transportProof.mass, ep.travelOccupancy93956?.vehicleMemberIds || ep.memberIds, ep.transportedMemberIds || [], p.patientLoadLb, p.otherLoadLb);
-    }
-    return true;
-  }
-
-  // src/integration/hmk-travel-equipment-guide-93812.js?v=94.300
-  var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
-  var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
-  var isOx = (a) => a?.spec?.breed === "bovine";
-  var canPull = (a) => isCartHorse(a) || isOx(a);
-  var rideBreeds = /* @__PURE__ */ new Set(["palfrey", "courser", "charger", "destrier", "pony", "camel", "donkey", "mule"]);
-  var isRidingAnimal93837 = (a) => !!a && rideBreeds.has(a.spec?.breed);
-  function resolveTravelMount93837(animals, selectedIds = [], requestedId = "") {
-    const selected2 = [...new Set(selectedIds)].map((id4) => (animals || []).find((a) => a.id === id4)).filter(Boolean);
-    if (requestedId) {
-      const chosen = selected2.find((a) => a.id === requestedId);
-      if (!chosen) return { animal: null, reason: "Vybran\xE9 j\xEDzdn\xED zv\xED\u0159e nen\xED za\u0161krtnut\xE9 v seznamu \u201EZv\xED\u0159ata na cest\u011B\u201C. Za\u0161krtn\u011Bte je, nebo zvolte automatick\xFD v\xFDb\u011Br." };
-      if (!isRidingAnimal93837(chosen)) return { animal: null, reason: chosen.name + " (" + chosen.spec.name + ") nen\xED dolo\u017Een\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud)." };
-      return { animal: chosen, reason: null };
-    }
-    const animal = selected2.find(isRidingAnimal93837) || null;
-    return { animal, reason: animal ? null : selected2.length ? "Vybran\xE1 zv\xED\u0159ata nejsou jezdeck\xE1. V\u016Fl (Bovine/Oxen) pou\u017E\xEDv\xE1 Harness, ox pro tah; pro j\xEDzdu vyberte skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) a dolo\u017Ete uzdu, deku a sedlo." : "Za\u0161krtn\u011Bte alespo\u0148 jedno skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) v seznamu St\xE1je." };
-  }
-  var loose = (data2, animal, gear2) => animal && (data2.inventory || []).find((i) => i.characterId === animal.ownerId && i.sourceItemId === "hmk:stable-gear:" + gear2.id && i.snapshot?.properties?.stableTackId === gear2.id && i.snapshot?.properties?.weightLb === gear2.weightLb && i.quantity === 1 && ["carried", "none"].includes(i.slot));
-  var good2 = (id4, title2, detail2) => ({ id: id4, title: title2, detail: detail2, status: "ok" });
-  var bad = (id4, title2, detail2, action = null) => ({ id: id4, title: title2, detail: detail2, status: "missing", action });
-  var info2 = (id4, title2, detail2) => ({ id: id4, title: title2, detail: detail2, status: "info" });
-  function planTravelEquipment93812(data2, cid, v) {
-    const mode2 = v.conveyance, checks = [];
-    if (!["cart", "wagon", "mount"].includes(mode2)) return { checks, gear: [], mode: mode2 };
-    const all = travellingLivestock(data2, cid), byId2 = new Map(all.map((a) => [a.id, a]));
-    const selected2 = [...new Set(v.stableAnimalIds || [])].map((id4) => byId2.get(id4)).filter(Boolean);
-    const team = [...new Set(v.transportTeamIds || [])].map((id4) => byId2.get(id4)).filter(Boolean);
-    const required6 = mode2 === "cart" ? 1 : mode2 === "wagon" ? 2 : 1;
-    const pullers = selected2.filter(canPull);
-    const invalid = team.filter((a) => !canPull(a));
-    const riding = mode2 === "mount" ? resolveTravelMount93837(all, v.stableAnimalIds || [], v.travelRideAnimalId || "") : null;
-    let operative = mode2 === "mount" ? riding.animal ? [riding.animal] : [] : team.length ? team : pullers;
-    const extraMounts = selected2.filter((a) => a.id !== riding?.animal?.id && !team.some((x) => x.id === a.id) && travelCompanionAssignment939562(v["packHandler_" + a.id] || "").position === "mounted");
-    const listGear = [];
-    const addGear = (animal, names10, description) => {
-      const p = stableHubProjection(data2, cid, animal.id);
-      const existing = new Set(p.tack.map((x) => x.itemId));
-      const already = names10.map(tack).filter(Boolean);
-      if (already.some((g) => existing.has(g.id))) {
-        checks.push(good2("gear:" + animal.id + ":" + names10[0], animal.name + " \xB7 " + names10.join(" nebo "), "Nasazeno ve St\xE1ji. " + description));
-        return;
-      }
-      const hasOwned = already.map((g) => ({ gear: g, inventory: loose(data2, animal, g) })).find((x) => x.inventory);
-      const gear2 = hasOwned?.gear || already[0];
-      if (!gear2) return;
-      const inv = hasOwned?.inventory || null;
-      const action = { animalId: animal.id, gearId: gear2.id, mode: inv ? "attach" : "buy", ...inv ? { inventoryId: inv.id } : {} };
-      listGear.push({ ...action, gearName: gear2.name, animalName: animal.name, ownerId: animal.ownerId, priceD: gear2.priceD });
-      checks.push(bad(
-        "gear:" + animal.id + ":" + gear2.id,
-        animal.name + " \xB7 " + names10.join(" nebo "),
-        `${gear2.priceD}d \xB7 ${gear2.weightLb} lb \xB7 ${description} \xB7 ${inv ? "Kus u\u017E je v invent\xE1\u0159i vlastn\xEDka; znovu neplatit." : "Chyb\xED na zv\xED\u0159eti; lze koupit a p\u0159\xEDmo nasadit."}`,
-        action
-      ));
-    };
-    if (mode2 === "mount") {
-      checks.push(riding.animal ? good2("animals", "J\xEDzdn\xED zv\xED\u0159e vybr\xE1no", riding.animal.name + " \xB7 " + riding.animal.spec.name) : bad("animals", "Vybrat vhodn\xE9 j\xEDzdn\xED zv\xED\u0159e", riding.reason));
-      for (const a of selected2.filter((a2) => a2.id !== riding.animal?.id && !extraMounts.includes(a2))) {
-        checks.push(info2(
-          "companion:" + a.id,
-          a.name + " \xB7 doprov\xE1z\xED skupinu",
-          isRidingAnimal93837(a) ? "Toto zv\xED\u0159e nen\xED vybr\xE1no pro aktu\xE1ln\xEDho jezdce." : "Nen\xED jezdeck\xFDm zv\xED\u0159etem; m\u016F\u017Ee cestovat se skupinou jako ta\u017En\xE9 nebo n\xE1kladn\xED zv\xED\u0159e. J\xEDzda na jin\xE9m dolo\u017Een\xE9m koni nen\xED blokov\xE1na."
-        ));
-      }
-    } else {
-      checks.push(pullers.length >= required6 ? good2("animals", "Dostupn\xE1 ta\u017En\xE1 zv\xED\u0159ata", pullers.map((a) => a.name).join(", ")) : bad("animals", "Chyb\xED vhodn\xE1 ta\u017En\xE1 zv\xED\u0159ata", `${mode2 === "cart" ? "K\xE1ra: 1" : "V\u016Fz: 2"} \xD7 Palfrey, cart horse (180d/ks), nebo v\u016Fl (96d/ks). Jin\xE9 druhy HMK pro tuto kapacitu neuv\xE1d\xED.`));
-      const chosen = team.length === required6 && team.every(canPull) && team.every((a) => a.spec.breed === team[0].spec.breed);
-      checks.push(chosen ? good2("team", "Ta\u017En\xE1 skupina vybr\xE1na", team.map((a) => a.name).join(" + ")) : bad("team", "Vybrat spr\xE1vn\xE9 sp\u0159e\u017Een\xED", `Za\u0161krtn\u011Bte p\u0159esn\u011B ${required6} ${required6 === 1 ? "zv\xED\u0159e" : "zv\xED\u0159ata stejn\xE9ho druhu"} v \u201ETa\u017En\xE9 zv\xED\u0159e\u201C a sou\u010Dasn\u011B v \u201EZv\xED\u0159ata vybran\xE1 ze St\xE1je\u201C.${invalid.length ? " Nevhodn\xE1 volba: " + invalid.map((a) => a.name).join(", ") : ""}`));
-      for (const a of operative) {
-        if (!canPull(a)) {
-          checks.push(bad("type:" + a.id, a.name + " \xB7 nevhodn\xFD tah", `K\xE1ru nebo v\u016Fz m\u016F\u017Ee v tomto modelu t\xE1hnout v\u016Fl nebo Palfrey, cart horse. Typ: ${a.spec.name}.`));
-          continue;
-        }
-        addGear(a, [isOx(a) ? "Harness, ox" : "Harness, horse"], "Povinn\xFD ta\u017En\xFD postroj (HMK 122); nesta\u010D\xED Pack harness ani sedlo");
-      }
-      const vehicles = availableTransportVehicles93756(data2, cid).filter((x) => x.conveyance === mode2);
-      const current2 = vehicles.find((x) => x.key === v.transportVehicleKey);
-      const requiredVehicle = tack(mode2 === "cart" ? "Cart, 2-wheel" : "Wagon, 4-wheel");
-      const knownInventory = operative.map((animal) => ({ animal, inv: loose(data2, animal, requiredVehicle) })).find((x) => x.inv);
-      const vehicleAction = vehicles.length ? null : knownInventory ? { mode: "attach", animalId: knownInventory.animal.id, gearId: requiredVehicle.id, inventoryId: knownInventory.inv.id } : operative[0] ? { mode: "vehicle-buy", animalId: operative[0].id, gearId: requiredVehicle.id } : null;
-      checks.push(current2 ? good2("vehicle", "Vozidlo vybr\xE1no", current2.name + " \xB7 dolo\u017Eeno ve St\xE1ji") : bad(
-        "vehicle",
-        "Vybrat skute\u010Dn\xE9 vozidlo ve St\xE1ji",
-        vehicles.length ? `Vozidlo existuje (${vehicles.map((x) => x.name).join(", ")}), vyberte jej v rozbalovac\xEDm seznamu.` : knownInventory ? `${requiredVehicle.name} (${requiredVehicle.priceD}d) je u\u017E v invent\xE1\u0159i majitele ${knownInventory.animal.name}; lze jej nyn\xED p\u0159\xEDmo za\u0159adit bez dal\u0161\xED platby.` : `${mode2 === "cart" ? "K\xE1ra 84d" : "V\u016Fz 220d"} chyb\xED ve St\xE1ji. Pokud u\u017E je v invent\xE1\u0159i, pou\u017Eijte \u201EZa\u0159adit vlastn\u011Bn\xFD v\u016Fz\u201C. Jinak lze po\u0159\xEDdit p\u0159\xEDmo zde.`,
-        vehicleAction
-      ));
-      if (current2 && team.length && !team.some((a) => a.id === current2.ownerAnimalId)) checks.push(bad("vehicle-team", "Vozidlo nen\xED u ta\u017En\xE9ho zv\xED\u0159ete", "Vyberte ta\u017En\xE9 zv\xED\u0159e, na n\u011Bm\u017E je tento konkr\xE9tn\xED v\u016Fz ve St\xE1ji."));
-      checks.push(v.transportMassReady === true ? good2("weight", "Hmotnost pos\xE1dky automaticky dolo\u017Eena", v.transportOtherLb + " lb ostatn\xED cestuj\xEDc\xED a nezapsan\xFD n\xE1klad; pacienti se zapo\u010Dtou zvl\xE1\u0161\u0165") : bad("weight", "Dolo\u017Eit t\u011Blesnou hmotnost a invent\xE1\u0159", "Aplikace po\u010D\xEDt\xE1 hmotnost cestuj\xEDc\xEDch automaticky z Character Creation \u2192 Appearance a skute\u010Dn\xE9ho Invent\xE1\u0159e. Chyb\u011Bj\xEDc\xED \xFAdaje opravte v kart\u011B postavy."));
-      checks.push(v.transportCoLocated ? good2("gm", "GM potvrdil sestavu", "Poloha, postroje, cestuj\xEDc\xED a v\xE1hy potvrzeny.") : bad("gm", "Potvrdit spole\u010Dn\xE9 pou\u017Eit\xED (GM)", "Za\u0161krtn\u011Bte potvrzen\xED pou\u017Eit\xED konkr\xE9tn\xEDho vozidla, sp\u0159e\u017Een\xED a skute\u010Dn\xE9ho n\xE1kladu."));
-    }
-    for (const a of [...mode2 === "mount" ? operative : [], ...extraMounts]) {
-      if (!isRidingAnimal93837(a)) {
-        checks.push(bad("packHandler_" + a.id, a.name + " \xB7 nepou\u017Eiteln\xE9 sedlo", "Zvolte skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e, nebo zv\xED\u0159eti ur\u010Dete p\u011B\u0161\xEDho vodi\u010De."));
-        continue;
-      }
-      addGear(a, ["Bit & bridle"], "Povinn\xE1 uzda pro j\xEDzdn\xED zv\xED\u0159e (HMK 122)");
-      addGear(a, ["Blanket, horse"], "Povinn\xE1 podlo\u017Eka/deka (HMK 122)");
-      addGear(a, ["Saddle, riding", "Saddle, war"], "Povinn\xE9 sedlo, sta\u010D\xED jeden z uveden\xFDch typ\u016F (HMK 122)");
-    }
-    return { checks, gear: listGear, mode: mode2, required: required6 };
-  }
-
-  // src/integration/hmk-stable-hub-574.js?v=94.395
+  // src/integration/hmk-stable-hub-574.js?v=94.409
   var STABLE_HUB_FORMAT_5742 = "hmk-stable-hub-574";
   var types = /* @__PURE__ */ new Set(["sale", "release", "tack-add", "tack-remove", "vehicle-add", "vehicle-remove", "cargo-add", "cargo-remove", "inventory-load", "inventory-unload", "inventory-gear-attach", "inventory-gear-detach", "legacy-gear-detach", "vehicle-cargo-add", "vehicle-cargo-remove", "vehicle-passenger-plan", "training-activate", "care", "rider-mount", "rider-dismount"]);
   var STABLE_VEHICLES_P1222 = Object.freeze(VEHICLES_TACK_P122.filter((x) => ["Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(x.name)));
   var isId4 = (x) => typeof x === "string" && x.length > 0 && x.length <= 128;
   var nonnegative = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e6;
   var narrative = (x) => typeof x === "string" && x.length >= 3 && x.length <= 240;
-  var fail24 = (message) => {
+  var fail23 = (message) => {
     throw Error("St\xE1j: " + message);
   };
   var requireValid4 = (condition, message) => {
-    if (!condition) fail24(message);
+    if (!condition) fail23(message);
   };
+  function isDraftPalfrey(animal) {
+    return ["Palfrey, cart horse", "Palfrey, plough horse"].includes(animal?.spec?.name);
+  }
   function stableGearFit93838(gear2, animal) {
     const breed = animal?.spec?.breed, name6 = gear2?.name || "", species = animal?.spec?.name || "";
     if (!name6 || !animal) return { ok: false, reason: "Chyb\xED p\u0159edm\u011Bt nebo druh zv\xED\u0159ete." };
@@ -79372,6 +78844,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (name6 === "Harness, ox") return { ok: ox, reason: "Harness, ox pat\u0159\xED volovi." };
     if (["Harness, horse", "Collar, horse"].includes(name6)) return { ok: horse, reason: "Ko\u0148sk\xFD ta\u017En\xFD postroj/chomout pat\u0159\xED koni; tah v Pochodu se ov\u011B\u0159uje zvl\xE1\u0161\u0165." };
     if (name6 === "Horseshoes, 4") return { ok: equine, reason: "Podkovy vy\u017Eaduj\xED ko\u0148sk\xFD typ kopyta." };
+    if (["Saddle, riding", "Saddle, war"].includes(name6) && isDraftPalfrey(animal)) return {
+      ok: false,
+      reason: "Ta\u017En\xE9mu Palfrey ve St\xE1ji p\u0159id\u011Blte v\xFDstroj pro pr\xE1ci nebo veden\xED za uzdu."
+    };
     if (["Bit & bridle", "Blanket, horse", "Saddle, riding", "Saddle, war"].includes(name6)) return {
       ok: equine || camel,
       reason: "Jezdeck\xE1 souprava podle HMK 122 pat\u0159\xED jezdeck\xE9mu equidovi nebo velbloudovi. Pro jin\xE9 druhy nelze automaticky potvrdit jezdeckou funkci."
@@ -79607,11 +79083,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const person = (data2.characters || []).find((c) => c.id === x.riderId && !c.archived);
         const documented = x.riderBodyLb ?? null;
         const auto = x.riderWeightSource === "inventory-auto-584";
-        const round7 = (n) => Math.round(n * 1e3) / 1e3;
+        const round8 = (n) => Math.round(n * 1e3) / 1e3;
         const items = auto && Array.isArray(x.riderItems) ? x.riderItems : null;
         const unique8 = items && new Set(items.map((i) => i.inventoryId));
         const validItems = items && unique8.size === items.length && items.every((i) => typeof i.inventoryId === "string" && i.inventoryId.length > 0 && typeof i.quantity === "number" && Number.isFinite(i.quantity) && i.quantity > 0 && Number.isFinite(i.unitWeightLb) && i.unitWeightLb >= 0 && Number.isFinite(i.contentsLb) && i.contentsLb >= 0);
-        const validAuto = !auto || Number.isFinite(x.riderBodyLb) && x.riderBodyLb > 0 && Number.isFinite(x.riderGearLb) && x.riderGearLb >= 0 && validItems && round7(items.reduce((sum, i) => sum + i.unitWeightLb * i.quantity + i.contentsLb, 0)) === x.riderGearLb && round7(x.riderBodyLb + x.riderGearLb) === x.riderWeightLb;
+        const validAuto = !auto || Number.isFinite(x.riderBodyLb) && x.riderBodyLb > 0 && Number.isFinite(x.riderGearLb) && x.riderGearLb >= 0 && validItems && round8(items.reduce((sum, i) => sum + i.unitWeightLb * i.quantity + i.contentsLb, 0)) === x.riderGearLb && round8(x.riderBodyLb + x.riderGearLb) === x.riderWeightLb;
         requireValid4(
           (documented === null || Number.isFinite(documented) && documented > 0) && person && animal.ownerId === x.ownerId && animal.campaignId === j.calendarCampaignId && !state.rider && isId4(x.riderId) && Number.isFinite(x.riderWeightLb) && x.riderWeightLb > 0 && x.riderWeightLb <= 1e6 && (documented === null || x.riderWeightLb >= documented) && validAuto && narrative(x.reason) && ![...snapshots.entries()].some(([otherId, other]) => otherId !== x.animalId && animals.get(otherId)?.campaignId === animal.campaignId && other.rider?.characterId === x.riderId),
           "jezdec nem\xE1 platn\xFD z\xE1znam, v\xE1hu nebo ji\u017E sed\xED na jin\xE9m zv\xED\u0159eti"
@@ -79726,10 +79202,580 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
+  // src/integration/hmk-stable-operations-575.js
+  var demand3 = (yes, why) => {
+    if (!yes) throw Error("St\xE1j 93.575: " + why);
+  };
+  var maxBoost = (n) => n <= 39 ? 10 : n <= 44 ? 9 : n <= 49 ? 8 : n <= 59 ? 7 : n <= 69 ? 6 : n <= 79 ? 5 : n <= 99 ? 4 : 3;
+  function boostedAnimalML575(ml2, boosts) {
+    if (!Number.isFinite(ml2) || !Number.isSafeInteger(boosts) || boosts < 0 || boosts > 20) return ml2;
+    let value2 = ml2;
+    for (let i = 0; i < boosts; i++) value2 += maxBoost(value2);
+    return value2;
+  }
+  function stableTraining575(data2, campaignId3, animal) {
+    const training = (data2?.journal || []).filter((j) => j.calendarCampaignId === campaignId3 && j.livestockTraining?.animalId === animal.id);
+    const applied = (data2?.journal || []).filter((j) => j.calendarCampaignId === campaignId3 && j.stableHub574?.type === "training-activate" && j.stableHub574.animalId === animal.id);
+    const final = applied.at(-1), source4 = training.find((j) => j.id === final?.stableHub574?.trainingProofId);
+    return {
+      training,
+      applied,
+      boosts: source4?.skillTestProof?.finalBoosts ?? 0,
+      sourceId: source4?.id ?? null,
+      controlSecondaryPenalty: source4?.skillTestProof?.controlSecondaryPenalty ?? 0
+    };
+  }
+  function effectiveStableBeast575(data2, campaignId3, actor) {
+    if (!actor?.ownerAnimalId) return actor;
+    const animal = (data2.characters || []).flatMap((c) => c.hmk?.livestock || []).find((a) => a.id === actor.ownerAnimalId);
+    if (!animal) return actor;
+    const t = stableTraining575(data2, campaignId3, animal);
+    if (!t.boosts || !actor.profile) return actor;
+    const p = structuredClone(actor.profile);
+    for (const k of ["initiative"]) if (Number.isFinite(p.skills?.[k])) p.skills[k] = boostedAnimalML575(p.skills[k], t.boosts);
+    for (const k of ["shock", "dodge", "press"]) if (Number.isFinite(p.combat?.[k])) p.combat[k] = boostedAnimalML575(p.combat[k], t.boosts);
+    for (const w of p.weapons || []) for (const k of ["attack", "defence"]) if (Number.isFinite(w[k])) w[k] = boostedAnimalML575(w[k], t.boosts);
+    return { ...actor, profile: p, stableTraining575: { sourceId: t.sourceId, boosts: t.boosts } };
+  }
+  function stableAnimalZones575(data2, campaignId3, animal, health = null) {
+    const profile6 = bestiaryProfile(livestockMatcher(animal.beastId));
+    const table4 = animalAnatomyTable566(profile6?.combat?.bodyTable);
+    if (!table4) return { table: null, rows: [], profile: profile6 };
+    const wounds = health?.wounds || [];
+    const grouped = /* @__PURE__ */ new Map();
+    for (const r of table4.rows) {
+      const loc = r.id, entry5 = grouped.get(loc) || { id: loc, name: r.name, shock: r.shock, segments: [], wounds: [] };
+      entry5.segments.push({ znMin: r.znMin, znMax: r.znMax, lnMin: r.lnMin, lnMax: r.lnMax });
+      grouped.set(loc, entry5);
+    }
+    for (const w of wounds) {
+      const entry5 = grouped.get(w.location);
+      if (entry5) entry5.wounds.push({
+        id: w.id,
+        level: w.level,
+        aspect: w.aspect,
+        healed: !!w.healed,
+        bleeding: !!w.bleeding,
+        infected: !!w.infected,
+        amputation: !!w.amputation,
+        due: w.nextDueMinute,
+        grimDue: w.grimDueMinute,
+        minute: w.minute
+      });
+    }
+    return { table: table4.id, sourcePage: table4.sourcePage, maxZN: table4.maxZN, rows: [...grouped.values()], profile: profile6 };
+  }
+  function stableHauling575({ vehicleName, team = [] } = {}) {
+    const ox = team.length && team.every((a) => a?.spec?.breed === "bovine");
+    const horse = team.length && team.every((a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name));
+    if (vehicleName === "Sled") return {
+      required: team.length >= 1 && team.length <= 2 ? team.length : null,
+      capacityLb: horse ? team.length === 1 ? 2e3 : team.length === 2 ? 3e3 : null : null,
+      conveyance: "cart",
+      needsSnow: true
+    };
+    if (vehicleName === "Cart, 2-wheel") return { required: 1, capacityLb: team.length === 1 ? ox ? 2500 : horse ? 2e3 : null : null, conveyance: "cart" };
+    if (vehicleName === "Wagon, 4-wheel") return { required: 2, capacityLb: team.length === 2 ? ox ? 8e3 : horse ? 6400 : null : null, conveyance: "wagon" };
+    return { required: null, capacityLb: null, conveyance: null };
+  }
+  function validateStableTravel575(data2) {
+    const journal = data2?.journal || [];
+    for (let i = 0; i < journal.length; i++) {
+      const row = journal[i], p = row.calendarTrekProof, v = p?.stableVehicle575;
+      if (!v) continue;
+      demand3(
+        v.format === "hmk-stable-vehicle-watch-575" && ["cart", "wagon"].includes(p.conveyance) && p.conveyance === v.conveyance && v.minute === row.campaignMinute && row.calendarCampaignId === v.campaignId,
+        "doklad ta\u017Een\xED se neshoduje s hl\xEDdkou"
+      );
+      const earlier = { ...data2, journal: journal.slice(0, i) };
+      const keeper = data2.characters.flatMap((c) => c.hmk?.livestock || []).find((a) => a.id === v.ownerAnimalId);
+      demand3(keeper && keeper.campaignId === v.campaignId, "nedolo\u017Een\xE9 vlastnictv\xED ta\u017En\xE9ho zv\xED\u0159ete");
+      const animals = v.teamIds.map((id4) => {
+        const found = data2.characters.flatMap((c) => c.hmk?.livestock || []).find((a) => a.id === id4 && a.campaignId === v.campaignId);
+        return found ? { ...found, spec: livestockOffer(found.beastId) } : null;
+      });
+      demand3(animals.every(Boolean) && new Set(v.teamIds).size === v.teamIds.length, "neplatn\xE1 ta\u017En\xE1 skupina");
+      const house = stableHubProjection(earlier, v.campaignId, keeper.id), vehicle = house.vehicles.find((e) => e.entryId === v.vehicleId);
+      demand3(vehicle && vehicle.proofId === v.vehicleProofId && vehicle.itemId === v.vehicleItemId && VEHICLES_TACK_P122.find((x) => x.id === vehicle.itemId)?.name === v.vehicleName, "ta\u017Een\xE9 vozidlo nebylo dolo\u017Eeno");
+      const haul = stableHauling575({ vehicleName: v.vehicleName, team: animals });
+      demand3(
+        (v.vehicleName === "Sled" ? v.snowCoveredConfirmedByGM === true : v.snowCoveredConfirmedByGM === void 0) && haul.required === v.teamIds.length && haul.capacityLb !== null && v.vehicleCargoLb === house.vehicleCargo.filter((c) => c.vehicleId === v.vehicleId).reduce((sum, c) => sum + c.weightLb, 0) && v.vehicleCargoLb <= haul.capacityLb,
+        "hmotnost a kapacita ta\u017Een\xE9ho n\xE1kladu nesouhlas\xED"
+      );
+      demand3(v.teamIds.every((id4) => p.partyModes.animals.some((a) => a.id === id4)), "ta\u017En\xE1 zv\xED\u0159ata nejsou v t\xE9\u017Ee hl\xEDdce");
+      demand3(v.teamIds.every((id4) => {
+        const a = animals.find((a2) => a2.id === id4);
+        const tack2 = stableHubProjection(earlier, v.campaignId, id4).tack;
+        return tack2.some((t) => t.itemId === (a.spec.breed === "bovine" ? "hmk-p122-tack-06" : "hmk-p122-tack-05"));
+      }), "ta\u017En\xE1 zv\xED\u0159ata nemaj\xED dolo\u017Een\xE9 odpov\xEDdaj\xEDc\xED postroje");
+      demand3(v.vehicleCargoLb >= 0 && Number.isSafeInteger(v.vehicleCargoLb), "chyb\xED skute\u010Dn\xE1 ta\u017Een\xE1 hmotnost");
+    }
+    return true;
+  }
+
+  // src/integration/hmk-transport-passengers-93816.js?v=94.300
+  var fail24 = (s) => {
+    throw Error("P\u0159eprava: " + s);
+  };
+  var ok9 = (v, s) => {
+    if (!v) fail24(s);
+  };
+  var round4 = (n) => Math.round(n * 1e3) / 1e3;
+  var safe3 = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1e6;
+  var TRANSPORT_MASS_FORMAT_93816 = "hmk-person-passenger-mass-93816";
+  function certifiedTransportMass93816({ memberIds: memberIds2, transportedMemberIds = [], readWeight, additionalLb = 0 } = {}) {
+    ok9(Array.isArray(memberIds2) && memberIds2.length > 0 && memberIds2.every((id4) => typeof id4 === "string" && id4) && new Set(memberIds2).size === memberIds2.length, "neplatn\xE1 sestava cestuj\xEDc\xEDch.");
+    ok9(Array.isArray(transportedMemberIds) && new Set(transportedMemberIds).size === transportedMemberIds.length && transportedMemberIds.every((id4) => memberIds2.includes(id4)), "duplicitn\xED nebo ciz\xED pacient.");
+    ok9(safe3(additionalLb), "dodate\u010Dn\xFD neevidovan\xFD n\xE1klad mus\xED b\xFDt skute\u010Dn\xE1 nez\xE1porn\xE1 hmotnost (lb).");
+    const people = memberIds2.map((id4) => {
+      const w = readWeight(id4);
+      ok9(
+        w && w.ready === true && safe3(w.bodyLb) && w.bodyLb > 0 && safe3(w.gearLb) && safe3(w.totalLb) && w.totalLb > 0 && round4(w.bodyLb + w.gearLb) === w.totalLb && Array.isArray(w.items),
+        "postava " + id4 + ": " + (w?.reason || "t\u011Blesn\xE1 hmotnost nebo invent\xE1\u0159 nejsou dolo\u017Een\xE9.")
+      );
+      ok9(w.items.every((i) => typeof i.inventoryId === "string" && i.inventoryId && safe3(i.quantity) && i.quantity > 0 && safe3(i.unitWeightLb) && safe3(i.contentsLb)), "ne\xFApln\xE1 hmotnost invent\xE1\u0159e: " + id4);
+      ok9(round4(w.items.reduce((s, i) => s + i.quantity * i.unitWeightLb + i.contentsLb, 0)) === w.gearLb, "invent\xE1\u0159 neodpov\xEDd\xE1 dolo\u017Een\xE9 hmotnosti: " + id4);
+      return { id: id4, bodyLb: w.bodyLb, gearLb: w.gearLb, totalLb: w.totalLb, items: w.items.map((i) => ({ ...i })) };
+    });
+    const patientLoadLb = Object.fromEntries(people.filter((p) => transportedMemberIds.includes(p.id)).map((p) => [p.id, p.totalLb]));
+    const otherPersonLb = round4(people.filter((p) => !transportedMemberIds.includes(p.id)).reduce((s, p) => s + p.totalLb, 0));
+    const otherLoadLb = round4(otherPersonLb + additionalLb);
+    return {
+      format: TRANSPORT_MASS_FORMAT_93816,
+      people,
+      patientLoadLb,
+      otherPersonLb,
+      additionalLb,
+      otherLoadLb,
+      totalPeopleLb: round4(people.reduce((s, p) => s + p.totalLb, 0)),
+      sourcePages: [122, 145]
+    };
+  }
+  function validateTransportMassEvidence93816(p, memberIds2, patientIds, actualPatientLoad, actualOtherLoad) {
+    ok9(p?.format === TRANSPORT_MASS_FORMAT_93816 && Array.isArray(p.people) && Array.isArray(memberIds2) && Array.isArray(patientIds), "historick\xE9 hmotnosti chyb\xED.");
+    const derived = certifiedTransportMass93816({
+      memberIds: memberIds2,
+      transportedMemberIds: patientIds,
+      additionalLb: p.additionalLb,
+      readWeight: (id4) => {
+        const row = p.people.find((x) => x.id === id4);
+        return row ? { ready: true, ...row } : null;
+      }
+    });
+    const sortedWeightEntries = (m) => Object.entries(m || {}).sort(([a], [b]) => a.localeCompare(b));
+    ok9(JSON.stringify(p) === JSON.stringify(derived) && JSON.stringify(sortedWeightEntries(actualPatientLoad)) === JSON.stringify(sortedWeightEntries(derived.patientLoadLb)) && actualOtherLoad === derived.otherLoadLb, "hmotnost cestuj\xEDc\xEDch nebo n\xE1kladu neodpov\xEDd\xE1 dokladu.");
+    return true;
+  }
+
+  // src/integration/hmk-transport-animal-cargo-93879.js
+  var need20 = (ok17, msg) => {
+    if (!ok17) throw Error("P\u0159eprava zv\xED\u0159ete: " + msg);
+  };
+  function carriedStableAnimal93879(data2, campaignId3, animalId, { requireImmobile = true, checkCustody = true } = {}) {
+    const animal = verifiedLivestock(data2, campaignId3).find((a) => a.id === animalId);
+    need20(
+      animal && Number.isSafeInteger(animal.spec?.bodyWeightLb) && animal.spec.bodyWeightLb > 0,
+      "chyb\xED vlastn\u011Bn\xE9 zv\xED\u0159e a dolo\u017Een\xE1 t\u011Blesn\xE1 hmotnost."
+    );
+    const actor = (data2.characters || []).find((a) => a.id === animalId && a.hmk?.verifiedMountedBreed === animal.spec.breed && a.hmk?.healthState);
+    need20(
+      actor && (data2.campaignClock?.characterIds || []).includes(animalId),
+      "konkr\xE9tn\xED zv\xED\u0159e nem\xE1 aktivn\xED autoritativn\xED zdravotn\xED profil stejn\xE9ho ID."
+    );
+    const health = trekRegisteredAnimalHealth(actor);
+    need20(health.shock !== "KIA", "mrtv\xE9 zv\xED\u0159e nen\xED \u017Eiv\xFDm nepohybliv\xFDm pacientem.");
+    need20(
+      !requireImmobile || health.immobile || health.shock !== "NONE" || health.comaActive || health.extendedShockActive || health.fatigue >= 40,
+      "zv\xED\u0159e podle aktu\xE1ln\xEDho zdravotn\xEDho stavu nen\xED nepohybliv\xE9."
+    );
+    if (checkCustody) for (const carrier of verifiedLivestock(data2, campaignId3)) {
+      need20(
+        !stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.some((c) => c.carriedAnimalId === animalId),
+        "toto zv\xED\u0159e u\u017E je fyzicky nalo\u017Een\xE9 v jin\xE9m vozidle; nejprve jej vylo\u017Ete."
+      );
+    }
+    const load = stableBurden(data2, campaignId3, animal);
+    need20(
+      Number.isSafeInteger(load.gearAndCargoLb) && load.gearAndCargoLb >= 0 && !load.cargoOverflow,
+      "nelze dolo\u017Eit \xFAplnou v\xE1hu v\xFDstroje a n\xE1kladu p\u0159ev\xE1\u017Een\xE9ho zv\xED\u0159ete."
+    );
+    const weightLb = animal.spec.bodyWeightLb + load.gearAndCargoLb;
+    need20(Number.isSafeInteger(weightLb) && weightLb > 0 && weightLb <= 1e6, "vypo\u010Dten\xE1 v\xE1ha je neplatn\xE1.");
+    return { animal, actor, health, weightLb, bodyWeightLb: animal.spec.bodyWeightLb, gearAndCargoLb: load.gearAndCargoLb };
+  }
+  function loadedStableAnimalIds93879(data2, campaignId3) {
+    return verifiedLivestock(data2, campaignId3).flatMap((carrier) => stableHubProjection(data2, campaignId3, carrier.id).vehicleCargo.filter((e) => e.carriedAnimalId).map((e) => e.carriedAnimalId));
+  }
+
+  // src/integration/hmk-travel-vehicle-93756.js?v=94.300
+  var insist4 = (yes, message) => {
+    if (!yes) throw Error("P\u0159evoz \u2013 vozidlo: " + message);
+  };
+  var lb = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e6;
+  var goodId2 = (x) => typeof x === "string" && x.length > 0 && x.length < 200;
+  var TRANSPORT_VEHICLE_FORMAT_93756 = "hmk-confirmed-passenger-vehicle-93756";
+  function availableTransportVehicles93756(data2, campaignId3) {
+    return transportVehicleRows(data2, campaignId3, travellingLivestock(data2, campaignId3));
+  }
+  function transportVehicleRows(data2, campaignId3, animals) {
+    const rows2 = [];
+    for (const animal of animals) {
+      const stable = stableHubProjection(data2, campaignId3, animal.id);
+      for (const v of stable.vehicles) {
+        const catalog3 = STABLE_VEHICLES_P122.find((x) => x.id === v.itemId);
+        if (!catalog3 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(catalog3.name)) continue;
+        rows2.push({
+          key: animal.id + "::" + v.entryId,
+          ownerAnimalId: animal.id,
+          entryId: v.entryId,
+          vehicleProofId: v.proofId,
+          itemId: v.itemId,
+          name: catalog3.name,
+          conveyance: catalog3.name === "Cart, 2-wheel" ? "cart" : "wagon"
+        });
+      }
+    }
+    return rows2;
+  }
+  function vehicleReceiptInternal93757({
+    data: data2,
+    campaignId: campaignId3,
+    minute: minute9,
+    conveyance,
+    vehicleKey,
+    teamIds = [],
+    stableAnimalIds = [],
+    transportedMemberIds = [],
+    patientLoadLb = {},
+    otherLoadLb,
+    gmCoLocated = false
+  } = {}, checkLiveHealth = true) {
+    insist4(goodId2(campaignId3) && lb(minute9), "neplatn\xE1 identita kampan\u011B nebo \u010Das.");
+    insist4(["cart", "wagon"].includes(conveyance), "cestov\xE1n\xED mus\xED pou\u017E\xEDt k\xE1ru nebo v\u016Fz.");
+    insist4(gmCoLocated === true, "GM mus\xED v\xFDslovn\u011B potvrdit konkr\xE9tn\xED v\u016Fz, postroje, ta\u017Enou skupinu, cestuj\xEDc\xED a hmotnosti.");
+    insist4(Array.isArray(transportedMemberIds) && new Set(transportedMemberIds).size === transportedMemberIds.length, "neplatn\xED p\u0159epravovan\xED pacienti.");
+    insist4(Array.isArray(teamIds) && new Set(teamIds).size === teamIds.length && teamIds.length >= 1 && teamIds.every((id4) => stableAnimalIds.includes(id4)), "ta\u017En\xE1 zv\xED\u0159ata mus\xED b\xFDt ve stejn\xE9 cestovn\xED epizod\u011B.");
+    const animals = checkLiveHealth ? travellingLivestock(data2, campaignId3) : verifiedLivestock2(data2, campaignId3);
+    const car = transportVehicleRows(data2, campaignId3, animals).find((x) => x.key === vehicleKey);
+    insist4(car && car.conveyance === conveyance, "vozidlo neexistuje v aktu\xE1ln\xED St\xE1ji nebo neodpov\xEDd\xE1 doprav\u011B.");
+    insist4(teamIds.includes(car.ownerAnimalId), "vozidlo mus\xED b\xFDt skute\u010Dn\u011B p\u0159ipojen\xE9 k jednomu z vybran\xFDch ta\u017En\xFDch zv\xED\u0159at.");
+    const team = teamIds.map((id4) => animals.find((a) => a.id === id4));
+    insist4(team.every(Boolean), "n\u011Bkter\xE9 ta\u017En\xE9 zv\xED\u0159e nem\xE1 platn\xFD vlastnick\xFD doklad.");
+    const haul = stableHauling575({ vehicleName: car.name, team });
+    insist4(haul.required === team.length && lb(haul.capacityLb), "chyb\xED pravidlov\u011B dolo\u017Een\xE1 ta\u017En\xE1 skupina pro zvolen\xFD v\u016Fz.");
+    for (const animal of team) {
+      if (checkLiveHealth) {
+        assertNoActiveBestiaryTravelConflict93815({ journal: data2.journal || [], campaignId: campaignId3, animalIds: [animal.id] });
+        resolveTrekAnimalReadiness93815({
+          stableAnimals: [{ id: animal.id, name: animal.name, breed: animal.spec.breed }],
+          registeredProfiles: data2.characters || [],
+          activeProfileIds: data2.campaignClock?.characterIds || []
+        });
+      }
+      const gear2 = stableHubProjection(data2, campaignId3, animal.id);
+      const harness = animal.spec.breed === "bovine" ? "hmk-p122-tack-06" : "hmk-p122-tack-05";
+      insist4(gear2.tack.some((t) => t.itemId === harness), animal.name + ": chyb\xED skute\u010Dn\xFD ta\u017En\xFD postroj.");
+      const burden = stableBurden(data2, campaignId3, animal);
+      insist4(Number.isSafeInteger(burden.adjustedENC) && !burden.cargoOverflow, animal.name + ": p\u0159et\xED\u017Een\xE9 nebo ne\xFApln\xE9 ENC.");
+    }
+    const vehicleState = stableHubProjection(data2, campaignId3, car.ownerAnimalId);
+    const vehicleCargo = vehicleState.vehicleCargo.filter((c) => c.vehicleId === car.entryId);
+    const cargoLb = vehicleCargo.reduce((s, c) => s + c.weightLb, 0);
+    insist4(lb(cargoLb), "neplatn\xE1 hmotnost n\xE1kladu ve vozidle.");
+    const carriedAnimals = vehicleCargo.filter((c) => c.carriedAnimalId).map((c) => {
+      insist4(
+        !teamIds.includes(c.carriedAnimalId) && !stableAnimalIds.includes(c.carriedAnimalId),
+        "p\u0159epravovan\xE9 nepohybliv\xE9 zv\xED\u0159e nem\u016F\u017Ee z\xE1rove\u0148 t\xE1hnout ani samostatn\u011B kr\xE1\u010Det."
+      );
+      const listed2 = animals.find((a) => a.id === c.carriedAnimalId);
+      insist4(
+        listed2 && c.patientProofFormat === "hmk-stable-animal-cargo-93879-v1" && listed2.spec.bodyWeightLb === c.bodyWeightLb && c.weightLb === c.bodyWeightLb + c.gearAndCargoLb,
+        "fyzick\xFD zv\xED\u0159ec\xED n\xE1klad nem\xE1 p\u016Fvodn\xED t\u011Blesnou hmotnost a identitu."
+      );
+      if (checkLiveHealth) {
+        const live3 = carriedStableAnimal93879(data2, campaignId3, c.carriedAnimalId, { requireImmobile: false, checkCustody: false });
+        insist4(live3.weightLb === c.weightLb, "zv\xED\u0159ec\xED n\xE1klad zm\u011Bnil v\xE1hu; vylo\u017Ete a znovu potvr\u010Fte nalo\u017Een\xED.");
+      }
+      return { animalId: c.carriedAnimalId, entryId: c.entryId, weightLb: c.weightLb, bodyWeightLb: c.bodyWeightLb };
+    }).sort((a, b) => a.animalId.localeCompare(b.animalId));
+    insist4(typeof otherLoadLb === "number" && Number.isFinite(otherLoadLb) && otherLoadLb >= 0, "dolo\u017Ete skute\u010Dnou hmotnost dal\u0161\xEDch cestuj\xEDc\xEDch a n\xE1kladu v libr\xE1ch.");
+    const keys = Object.keys(patientLoadLb);
+    insist4(
+      keys.length === transportedMemberIds.length && keys.every((id4) => transportedMemberIds.includes(id4)) && transportedMemberIds.every((id4) => Number.isFinite(patientLoadLb[id4]) && patientLoadLb[id4] > 0),
+      "ka\u017Ed\xFD pacient pot\u0159ebuje dolo\u017Eenou celkovou hmotnost t\u011Bla a v\xFDstroje (lb)."
+    );
+    const passengerLb = transportedMemberIds.reduce((s, id4) => s + patientLoadLb[id4], 0);
+    const totalLb = Math.round((cargoLb + otherLoadLb + passengerLb) * 1e3) / 1e3;
+    insist4(totalLb <= haul.capacityLb, "hmotnost " + totalLb + " lb p\u0159ekra\u010Duje dolo\u017Eenou nosnost " + haul.capacityLb + " lb.");
+    return {
+      format: TRANSPORT_VEHICLE_FORMAT_93756,
+      campaignId: campaignId3,
+      minute: minute9,
+      conveyance,
+      vehicleKey: car.key,
+      ownerAnimalId: car.ownerAnimalId,
+      vehicleId: car.entryId,
+      vehicleItemId: car.itemId,
+      vehicleProofId: car.vehicleProofId,
+      vehicleName: car.name,
+      teamIds: [...teamIds].sort(),
+      capacityLb: haul.capacityLb,
+      cargoLb,
+      patientLoadLb: Object.fromEntries(Object.entries(patientLoadLb).sort(([a], [b]) => a.localeCompare(b))),
+      otherLoadLb,
+      passengerLb,
+      totalLb,
+      gmCoLocated: true,
+      sourcePages: [122, 145],
+      ...carriedAnimals.length ? { carriedAnimals } : {}
+    };
+  }
+  function transportVehicleReceipt93756(args) {
+    return vehicleReceiptInternal93757(args, true);
+  }
+  function validateTransportVehicleHistory93756(data2) {
+    const journal = data2?.journal || [];
+    for (let i = 0; i < journal.length; i++) {
+      const row = journal[i], ep = row.calendarTimeEpisode, p = ep?.transportProof?.vehicle;
+      if (!p) continue;
+      insist4(
+        p.format === TRANSPORT_VEHICLE_FORMAT_93756 && row.calendarCampaignId === p.campaignId && row.campaignMinute === p.minute && ep.startMinute === p.minute && ep.conveyance === p.conveyance,
+        "historick\xFD doklad vozidla nesouhlas\xED s epizodou."
+      );
+      const earlier = { ...data2, journal: journal.slice(0, i) };
+      const expected = vehicleReceiptInternal93757({
+        data: earlier,
+        campaignId: p.campaignId,
+        minute: p.minute,
+        conveyance: ep.conveyance,
+        vehicleKey: p.vehicleKey,
+        teamIds: p.teamIds,
+        stableAnimalIds: ep.settings?.stableAnimalIds || [],
+        transportedMemberIds: ep.transportedMemberIds || [],
+        patientLoadLb: p.patientLoadLb,
+        otherLoadLb: p.otherLoadLb,
+        gmCoLocated: p.gmCoLocated
+      }, false);
+      insist4(JSON.stringify(p) === JSON.stringify(expected), "p\u016Fvodn\xED vozidlo, pos\xE1dka nebo hmotnost byly zm\u011Bn\u011Bny.");
+      if (ep.transportProof?.mass) validateTransportMassEvidence93816(ep.transportProof.mass, ep.travelOccupancy93956?.vehicleMemberIds || ep.memberIds, ep.transportedMemberIds || [], p.patientLoadLb, p.otherLoadLb);
+    }
+    return true;
+  }
+
+  // src/integration/hmk-travel-equipment-guide-93812.js?v=94.409
+  var tack = (name6) => VEHICLES_TACK_P122.find((x) => x.name === name6);
+  var isCartHorse = (a) => a?.spec?.breed === "palfrey" && /cart horse/i.test(a.spec.name);
+  var isOx = (a) => a?.spec?.breed === "bovine";
+  var canPull = (a) => isCartHorse(a) || isOx(a);
+  var rideBreeds = /* @__PURE__ */ new Set(["palfrey", "courser", "charger", "destrier", "pony", "camel", "donkey", "mule"]);
+  var isRidingAnimal93837 = (a) => rideBreeds.has(a?.spec?.breed) && !isDraftPalfrey(a);
+  function resolveTravelMount93837(animals, selectedIds = [], requestedId = "") {
+    const selected2 = [...new Set(selectedIds)].map((id4) => (animals || []).find((a) => a.id === id4)).filter(Boolean);
+    if (requestedId) {
+      const chosen = selected2.find((a) => a.id === requestedId);
+      if (!chosen) return { animal: null, reason: "Vybran\xE9 j\xEDzdn\xED zv\xED\u0159e nen\xED za\u0161krtnut\xE9 v seznamu \u201EZv\xED\u0159ata na cest\u011B\u201C. Za\u0161krtn\u011Bte je, nebo zvolte automatick\xFD v\xFDb\u011Br." };
+      if (!isRidingAnimal93837(chosen)) return { animal: null, reason: chosen.name + " (" + chosen.spec.name + ") nen\xED dolo\u017Een\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud)." };
+      return { animal: chosen, reason: null };
+    }
+    const animal = selected2.find(isRidingAnimal93837) || null;
+    return { animal, reason: animal ? null : selected2.length ? "Vybran\xE1 zv\xED\u0159ata nejsou jezdeck\xE1. Ta\u017En\xE1 zv\xED\u0159ata mohou b\xFDt zap\u0159a\u017Eena nebo vedena; pro j\xEDzdu vyberte skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) a dolo\u017Ete uzdu, deku a sedlo." : "Za\u0161krtn\u011Bte alespo\u0148 jedno skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) v seznamu St\xE1je." };
+  }
+  var loose = (data2, animal, gear2) => animal && (data2.inventory || []).find((i) => i.characterId === animal.ownerId && i.sourceItemId === "hmk:stable-gear:" + gear2.id && i.snapshot?.properties?.stableTackId === gear2.id && i.snapshot?.properties?.weightLb === gear2.weightLb && i.quantity === 1 && ["carried", "none"].includes(i.slot));
+  var good2 = (id4, title2, detail2) => ({ id: id4, title: title2, detail: detail2, status: "ok" });
+  var bad = (id4, title2, detail2, action = null) => ({ id: id4, title: title2, detail: detail2, status: "missing", action });
+  var info2 = (id4, title2, detail2) => ({ id: id4, title: title2, detail: detail2, status: "info" });
+  function planTravelEquipment93812(data2, cid, v) {
+    const mode2 = v.conveyance, checks = [];
+    if (!["cart", "wagon", "mount"].includes(mode2)) return { checks, gear: [], mode: mode2 };
+    const all = travellingLivestock(data2, cid), byId2 = new Map(all.map((a) => [a.id, a]));
+    const selected2 = [...new Set(v.stableAnimalIds || [])].map((id4) => byId2.get(id4)).filter(Boolean);
+    const team = [...new Set(v.transportTeamIds || [])].map((id4) => byId2.get(id4)).filter(Boolean);
+    const required6 = mode2 === "cart" ? 1 : mode2 === "wagon" ? 2 : 1;
+    const pullers = selected2.filter(canPull);
+    const invalid = team.filter((a) => !canPull(a));
+    const riding = mode2 === "mount" ? resolveTravelMount93837(all, v.stableAnimalIds || [], v.travelRideAnimalId || "") : null;
+    let operative = mode2 === "mount" ? riding.animal ? [riding.animal] : [] : team.length ? team : pullers;
+    const extraMounts = selected2.filter((a) => a.id !== riding?.animal?.id && !team.some((x) => x.id === a.id) && travelCompanionAssignment939562(v["packHandler_" + a.id] || "").position === "mounted");
+    const listGear = [];
+    const addGear = (animal, names10, description) => {
+      const p = stableHubProjection2(data2, cid, animal.id);
+      const existing = new Set(p.tack.map((x) => x.itemId));
+      const already = names10.map(tack).filter(Boolean);
+      if (already.some((g) => existing.has(g.id))) {
+        checks.push(good2("gear:" + animal.id + ":" + names10[0], animal.name + " \xB7 " + names10.join(" nebo "), "Nasazeno ve St\xE1ji. " + description));
+        return;
+      }
+      const hasOwned = already.map((g) => ({ gear: g, inventory: loose(data2, animal, g) })).find((x) => x.inventory);
+      const gear2 = hasOwned?.gear || already[0];
+      if (!gear2) return;
+      const inv = hasOwned?.inventory || null;
+      const action = { animalId: animal.id, gearId: gear2.id, mode: inv ? "attach" : "buy", ...inv ? { inventoryId: inv.id } : {} };
+      listGear.push({ ...action, gearName: gear2.name, animalName: animal.name, ownerId: animal.ownerId, priceD: gear2.priceD });
+      checks.push(bad(
+        "gear:" + animal.id + ":" + gear2.id,
+        animal.name + " \xB7 " + names10.join(" nebo "),
+        `${gear2.priceD}d \xB7 ${gear2.weightLb} lb \xB7 ${description} \xB7 ${inv ? "Kus u\u017E je v invent\xE1\u0159i vlastn\xEDka; znovu neplatit." : "Chyb\xED na zv\xED\u0159eti; lze koupit a p\u0159\xEDmo nasadit."}`,
+        action
+      ));
+    };
+    if (mode2 === "mount") {
+      checks.push(riding.animal ? good2("animals", "J\xEDzdn\xED zv\xED\u0159e vybr\xE1no", riding.animal.name + " \xB7 " + riding.animal.spec.name) : bad("animals", "Vybrat vhodn\xE9 j\xEDzdn\xED zv\xED\u0159e", riding.reason));
+      for (const a of selected2.filter((a2) => a2.id !== riding.animal?.id && !extraMounts.includes(a2))) {
+        checks.push(info2(
+          "companion:" + a.id,
+          a.name + " \xB7 doprov\xE1z\xED skupinu",
+          isRidingAnimal93837(a) ? "Toto zv\xED\u0159e nen\xED vybr\xE1no pro aktu\xE1ln\xEDho jezdce." : "Nen\xED jezdeck\xFDm zv\xED\u0159etem; m\u016F\u017Ee cestovat se skupinou jako ta\u017En\xE9 nebo n\xE1kladn\xED zv\xED\u0159e. J\xEDzda na jin\xE9m dolo\u017Een\xE9m koni nen\xED blokov\xE1na."
+        ));
+      }
+    } else {
+      checks.push(pullers.length >= required6 ? good2("animals", "Dostupn\xE1 ta\u017En\xE1 zv\xED\u0159ata", pullers.map((a) => a.name).join(", ")) : bad("animals", "Chyb\xED vhodn\xE1 ta\u017En\xE1 zv\xED\u0159ata", `${mode2 === "cart" ? "K\xE1ra: 1" : "V\u016Fz: 2"} \xD7 Palfrey, cart horse (180d/ks), nebo v\u016Fl (96d/ks). Jin\xE9 druhy HMK pro tuto kapacitu neuv\xE1d\xED.`));
+      const chosen = team.length === required6 && team.every(canPull) && team.every((a) => a.spec.breed === team[0].spec.breed);
+      checks.push(chosen ? good2("team", "Ta\u017En\xE1 skupina vybr\xE1na", team.map((a) => a.name).join(" + ")) : bad("team", "Vybrat spr\xE1vn\xE9 sp\u0159e\u017Een\xED", `Za\u0161krtn\u011Bte p\u0159esn\u011B ${required6} ${required6 === 1 ? "zv\xED\u0159e" : "zv\xED\u0159ata stejn\xE9ho druhu"} v \u201ETa\u017En\xE9 zv\xED\u0159e\u201C a sou\u010Dasn\u011B v \u201EZv\xED\u0159ata vybran\xE1 ze St\xE1je\u201C.${invalid.length ? " Nevhodn\xE1 volba: " + invalid.map((a) => a.name).join(", ") : ""}`));
+      for (const a of operative) {
+        if (!canPull(a)) {
+          checks.push(bad("type:" + a.id, a.name + " \xB7 nevhodn\xFD tah", `K\xE1ru nebo v\u016Fz m\u016F\u017Ee v tomto modelu t\xE1hnout v\u016Fl nebo Palfrey, cart horse. Typ: ${a.spec.name}.`));
+          continue;
+        }
+        addGear(a, [isOx(a) ? "Harness, ox" : "Harness, horse"], "Povinn\xFD ta\u017En\xFD postroj (HMK 122); nesta\u010D\xED Pack harness ani sedlo");
+      }
+      const vehicles = availableTransportVehicles93756(data2, cid).filter((x) => x.conveyance === mode2);
+      const current2 = vehicles.find((x) => x.key === v.transportVehicleKey);
+      const requiredVehicle = tack(mode2 === "cart" ? "Cart, 2-wheel" : "Wagon, 4-wheel");
+      const knownInventory = operative.map((animal) => ({ animal, inv: loose(data2, animal, requiredVehicle) })).find((x) => x.inv);
+      const vehicleAction = vehicles.length ? null : knownInventory ? { mode: "attach", animalId: knownInventory.animal.id, gearId: requiredVehicle.id, inventoryId: knownInventory.inv.id } : operative[0] ? { mode: "vehicle-buy", animalId: operative[0].id, gearId: requiredVehicle.id } : null;
+      checks.push(current2 ? good2("vehicle", "Vozidlo vybr\xE1no", current2.name + " \xB7 dolo\u017Eeno ve St\xE1ji") : bad(
+        "vehicle",
+        "Vybrat skute\u010Dn\xE9 vozidlo ve St\xE1ji",
+        vehicles.length ? `Vozidlo existuje (${vehicles.map((x) => x.name).join(", ")}), vyberte jej v rozbalovac\xEDm seznamu.` : knownInventory ? `${requiredVehicle.name} (${requiredVehicle.priceD}d) je u\u017E v invent\xE1\u0159i majitele ${knownInventory.animal.name}; lze jej nyn\xED p\u0159\xEDmo za\u0159adit bez dal\u0161\xED platby.` : `${mode2 === "cart" ? "K\xE1ra 84d" : "V\u016Fz 220d"} chyb\xED ve St\xE1ji. Pokud u\u017E je v invent\xE1\u0159i, pou\u017Eijte \u201EZa\u0159adit vlastn\u011Bn\xFD v\u016Fz\u201C. Jinak lze po\u0159\xEDdit p\u0159\xEDmo zde.`,
+        vehicleAction
+      ));
+      if (current2 && team.length && !team.some((a) => a.id === current2.ownerAnimalId)) checks.push(bad("vehicle-team", "Vozidlo nen\xED u ta\u017En\xE9ho zv\xED\u0159ete", "Vyberte ta\u017En\xE9 zv\xED\u0159e, na n\u011Bm\u017E je tento konkr\xE9tn\xED v\u016Fz ve St\xE1ji."));
+      checks.push(v.transportMassReady === true ? good2("weight", "Hmotnost pos\xE1dky automaticky dolo\u017Eena", v.transportOtherLb + " lb ostatn\xED cestuj\xEDc\xED a nezapsan\xFD n\xE1klad; pacienti se zapo\u010Dtou zvl\xE1\u0161\u0165") : bad("weight", "Dolo\u017Eit t\u011Blesnou hmotnost a invent\xE1\u0159", "Aplikace po\u010D\xEDt\xE1 hmotnost cestuj\xEDc\xEDch automaticky z Character Creation \u2192 Appearance a skute\u010Dn\xE9ho Invent\xE1\u0159e. Chyb\u011Bj\xEDc\xED \xFAdaje opravte v kart\u011B postavy."));
+      checks.push(v.transportCoLocated ? good2("gm", "GM potvrdil sestavu", "Poloha, postroje, cestuj\xEDc\xED a v\xE1hy potvrzeny.") : bad("gm", "Potvrdit spole\u010Dn\xE9 pou\u017Eit\xED (GM)", "Za\u0161krtn\u011Bte potvrzen\xED pou\u017Eit\xED konkr\xE9tn\xEDho vozidla, sp\u0159e\u017Een\xED a skute\u010Dn\xE9ho n\xE1kladu."));
+    }
+    for (const a of [...mode2 === "mount" ? operative : [], ...extraMounts]) {
+      if (!isRidingAnimal93837(a)) {
+        checks.push(bad("packHandler_" + a.id, a.name + " \xB7 nepou\u017Eiteln\xE9 sedlo", "Zvolte skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e, nebo zv\xED\u0159eti ur\u010Dete p\u011B\u0161\xEDho vodi\u010De."));
+        continue;
+      }
+      addGear(a, ["Bit & bridle"], "Povinn\xE1 uzda pro j\xEDzdn\xED zv\xED\u0159e (HMK 122)");
+      addGear(a, ["Blanket, horse"], "Povinn\xE1 podlo\u017Eka/deka (HMK 122)");
+      addGear(a, ["Saddle, riding", "Saddle, war"], "Povinn\xE9 sedlo, sta\u010D\xED jeden z uveden\xFDch typ\u016F (HMK 122)");
+    }
+    return { checks, gear: listGear, mode: mode2, required: required6 };
+  }
+
+  // src/integration/hmk-transport-passengers-93816.js?v=94.409
+  var fail25 = (s) => {
+    throw Error("P\u0159eprava: " + s);
+  };
+  var ok10 = (v, s) => {
+    if (!v) fail25(s);
+  };
+  var round6 = (n) => Math.round(n * 1e3) / 1e3;
+  var safe4 = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1e6;
+  var TRANSPORT_MASS_FORMAT_938162 = "hmk-person-passenger-mass-93816";
+  var MOUNT_PASSENGER_FORMAT_93816 = "hmk-gm-secured-mount-passenger-93816";
+  function certifiedTransportMass938162({ memberIds: memberIds2, transportedMemberIds = [], readWeight, additionalLb = 0 } = {}) {
+    ok10(Array.isArray(memberIds2) && memberIds2.length > 0 && memberIds2.every((id4) => typeof id4 === "string" && id4) && new Set(memberIds2).size === memberIds2.length, "neplatn\xE1 sestava cestuj\xEDc\xEDch.");
+    ok10(Array.isArray(transportedMemberIds) && new Set(transportedMemberIds).size === transportedMemberIds.length && transportedMemberIds.every((id4) => memberIds2.includes(id4)), "duplicitn\xED nebo ciz\xED pacient.");
+    ok10(safe4(additionalLb), "dodate\u010Dn\xFD neevidovan\xFD n\xE1klad mus\xED b\xFDt skute\u010Dn\xE1 nez\xE1porn\xE1 hmotnost (lb).");
+    const people = memberIds2.map((id4) => {
+      const w = readWeight(id4);
+      ok10(
+        w && w.ready === true && safe4(w.bodyLb) && w.bodyLb > 0 && safe4(w.gearLb) && safe4(w.totalLb) && w.totalLb > 0 && round6(w.bodyLb + w.gearLb) === w.totalLb && Array.isArray(w.items),
+        "postava " + id4 + ": " + (w?.reason || "t\u011Blesn\xE1 hmotnost nebo invent\xE1\u0159 nejsou dolo\u017Een\xE9.")
+      );
+      ok10(w.items.every((i) => typeof i.inventoryId === "string" && i.inventoryId && safe4(i.quantity) && i.quantity > 0 && safe4(i.unitWeightLb) && safe4(i.contentsLb)), "ne\xFApln\xE1 hmotnost invent\xE1\u0159e: " + id4);
+      ok10(round6(w.items.reduce((s, i) => s + i.quantity * i.unitWeightLb + i.contentsLb, 0)) === w.gearLb, "invent\xE1\u0159 neodpov\xEDd\xE1 dolo\u017Een\xE9 hmotnosti: " + id4);
+      return { id: id4, bodyLb: w.bodyLb, gearLb: w.gearLb, totalLb: w.totalLb, items: w.items.map((i) => ({ ...i })) };
+    });
+    const patientLoadLb = Object.fromEntries(people.filter((p) => transportedMemberIds.includes(p.id)).map((p) => [p.id, p.totalLb]));
+    const otherPersonLb = round6(people.filter((p) => !transportedMemberIds.includes(p.id)).reduce((s, p) => s + p.totalLb, 0));
+    const otherLoadLb = round6(otherPersonLb + additionalLb);
+    return {
+      format: TRANSPORT_MASS_FORMAT_938162,
+      people,
+      patientLoadLb,
+      otherPersonLb,
+      additionalLb,
+      otherLoadLb,
+      totalPeopleLb: round6(people.reduce((s, p) => s + p.totalLb, 0)),
+      sourcePages: [122, 145]
+    };
+  }
+  function securedMountedPassenger93816({
+    data: data2,
+    campaignId: campaignId3,
+    minute: minute9,
+    mountId,
+    patientId,
+    memberIds: memberIds2,
+    selectedStableIds,
+    mass,
+    handlerId = null,
+    handlerPosition = "mounted",
+    gmConfirmed = true
+  } = {}) {
+    ok10(typeof mountId === "string" && mountId && typeof patientId === "string" && patientId && memberIds2?.includes(patientId) && selectedStableIds?.includes(mountId), "vyberte skute\u010Dn\xE9ho kon\u011B a pacienta z t\xE9to skupiny.");
+    ok10(
+      mass?.format === TRANSPORT_MASS_FORMAT_938162 && mass.people?.length === memberIds2.length && mass.patientLoadLb[patientId] > 0 && Object.keys(mass.patientLoadLb).length === 1,
+      "zvolte jednoho pacienta na tomto koni; pro v\xEDce pacient\u016F pou\u017Eijte dal\u0161\xED zv\xED\u0159e nebo vozidlo."
+    );
+    const animal = travellingLivestock(data2, campaignId3).find((a) => a.id === mountId);
+    ok10(isRidingAnimal93837(animal) && ["palfrey", "courser", "charger", "destrier", "pony"].includes(animal.spec.breed), "vyberte jezdeck\xE9ho kon\u011B ze St\xE1je.");
+    ok10(["mounted", "leading"].includes(handlerPosition), "vyberte zda pr\u016Fvodce jede, nebo vede kon\u011B p\u011B\u0161ky.");
+    const chosenHandler = handlerId || memberIds2.find((id4) => id4 !== patientId);
+    ok10(
+      chosenHandler && chosenHandler !== patientId && memberIds2.includes(chosenHandler),
+      "vyberte schopn\xE9ho pr\u016Fvodce ze stejn\xE9 skupiny, kter\xFD kon\u011B povede."
+    );
+    const handler = mass.people.find((w) => w.id === chosenHandler);
+    ok10(handler && handler.totalLb > 0, "chyb\xED hmotnost pr\u016Fvodce.");
+    const p = stableHubProjection(data2, campaignId3, mountId);
+    const names10 = p.tack.map((t) => VEHICLES_TACK_P122.find((g) => g.id === t.itemId)?.name);
+    ok10(
+      names10.includes("Bit & bridle") && (names10.includes("Saddle, riding") || names10.includes("Saddle, war")),
+      "pro pacienta na koni dopl\u0148te uzdu a sedlo ve St\xE1ji (koupit / zdarma)."
+    );
+    const b = stableBurden(data2, campaignId3, animal);
+    ok10(!b.exit && safe4(b.gearAndCargoLb), "zv\xED\u0159e nen\xED dostupn\xE9 nebo jeho n\xE1klad nelze vypo\u010D\xEDtat.");
+    const handlerOnHorse = handlerPosition === "mounted";
+    const handlerLb = handlerOnHorse ? handler.totalLb : 0;
+    const totalLb = round6(b.gearAndCargoLb + mass.patientLoadLb[patientId] + handlerLb);
+    const enc = Math.max(0, mountLoadENC(totalLb, { kind: "horse" }) + strengthEncumbranceModifier(animal.spec.str));
+    ok10(Number.isSafeInteger(enc) && Number.isFinite(animal.spec.move), "hmotnost nebo Move kon\u011B nejsou k dispozici.");
+    const moveAfterLoad = animal.spec.move - enc;
+    if (moveAfterLoad <= 0) {
+      const message = animal.name + ": p\u0159i zat\xED\u017Een\xED " + totalLb + " lb (ENC " + enc + ", Move " + moveAfterLoad + ") se k\u016F\u0148 nem\u016F\u017Ee pohybovat.";
+      throw Object.assign(new Error("P\u0159eprava: " + message), { transportField: handlerOnHorse ? "transportMountHandlerPosition" : "transportMountAnimalId" });
+    }
+    return {
+      format: MOUNT_PASSENGER_FORMAT_93816,
+      campaignId: campaignId3,
+      minute: minute9,
+      mountId,
+      patientId,
+      riderId: handlerOnHorse ? chosenHandler : null,
+      handlerId: chosenHandler,
+      handlerPosition,
+      animalName: animal.name,
+      stableRiderProofId: null,
+      minimumLb: b.gearAndCargoLb,
+      patientLb: mass.patientLoadLb[patientId],
+      handlerLb,
+      totalLb,
+      enc,
+      moveAfterLoad,
+      gmConfirmed: true,
+      sourcePages: [122, 145]
+    };
+  }
+
   // src/integration/hmk-trek-positions-93764.js
   var TREK_POSITION_FORMAT_93764 = "hmk-gm-travel-position-v93.764";
-  var insist5 = (ok16, why) => {
-    if (!ok16) throw Error("Poloha pochodu: " + why);
+  var insist5 = (ok17, why) => {
+    if (!ok17) throw Error("Poloha pochodu: " + why);
   };
   var validId5 = (x) => typeof x === "string" && x.length > 0 && x.length <= 200 && x.trim() === x;
   var place = (x) => {
@@ -79839,8 +79885,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-calendar-member-release-93765.js
-  var need21 = (ok16, msg) => {
-    if (!ok16) throw Error("Vy\u0159azen\xED z kalend\xE1\u0159e: " + msg);
+  var need21 = (ok17, msg) => {
+    if (!ok17) throw Error("Vy\u0159azen\xED z kalend\xE1\u0159e: " + msg);
   };
   var MEMBER_RELEASE_FORMAT_93765 = "hmk-calendar-member-release-v93.765";
   function releaseCalendarMembers93765(database, ids4, { campaignId: campaignId3, minute: minute9, idFactory, stamp: stamp4, gmConfirmed = false } = {}) {
@@ -80280,8 +80326,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-bestiary-departure-93760.js
-  var ensure16 = (ok16, message) => {
-    if (!ok16) throw Error("Besti\xE1\u0159 \xB7 ukon\u010Den\xED \xFA\u010Dasti: " + message);
+  var ensure16 = (ok17, message) => {
+    if (!ok17) throw Error("Besti\xE1\u0159 \xB7 ukon\u010Den\xED \xFA\u010Dasti: " + message);
   };
   var BESTIARY_DEPARTURE_FORMAT_93760 = "hmk-bestiary-departure-93760-v1";
   var BESTIARY_DEPARTURE_OUTCOMES_93760 = Object.freeze({
@@ -80641,20 +80687,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
         seenIds.add(entry5.id);
       }
-      const round7 = entry5?.chronology?.round;
-      if (entry5?.chronology !== void 0 && (!Number.isInteger(round7) || round7 < 1 || round7 > 9999)) {
+      const round8 = entry5?.chronology?.round;
+      if (entry5?.chronology !== void 0 && (!Number.isInteger(round8) || round8 < 1 || round8 > 9999)) {
         reject("Neplatn\xE9 \u010D\xEDslo kola; n\xE1vrh nebyl aplikov\xE1n.");
         blocked2.add(id4);
         combatant.confidence = "zablokov\xE1no";
         continue;
       }
-      if (Number.isInteger(round7) && previousRound !== null && round7 < previousRound) {
+      if (Number.isInteger(round8) && previousRound !== null && round8 < previousRound) {
         reject("Historie jde zp\u011Bt v \u010Dase; n\xE1vrh nebyl aplikov\xE1n.");
         blocked2.add(id4);
         combatant.confidence = "zablokov\xE1no";
         continue;
       }
-      if (Number.isInteger(round7)) previousRound = round7;
+      if (Number.isInteger(round8)) previousRound = round8;
       let valid22;
       try {
         valid22 = validateDraft(draft2);
@@ -80738,12 +80784,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var SLOTS5 = /* @__PURE__ */ new Set(["underFar", "underNear", "base", "overNear", "overFar"]);
   var MASS_SLOTS3 = /* @__PURE__ */ new Set(["carried", "main_hand", "off_hand"]);
   var finiteMass3 = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0;
-  var fail25 = (issues, partial = {}) => ({ ready: false, encReady: false, bulkReady: false, issues, ...partial });
+  var fail26 = (issues, partial = {}) => ({ ready: false, encReady: false, bulkReady: false, issues, ...partial });
   function resolveCombatantLoad3({ character: character2, inventory, layerOptions = {}, bulkConfirmation = null, mounted = false } = {}) {
     const issues = [];
-    if (!character2 || typeof character2.id !== "string" || !character2.id) return fail25(["Character ID is required"]);
-    if (!Array.isArray(inventory)) return fail25(["Owned inventory is required"]);
-    if (typeof mounted !== "boolean") return fail25(["Mounted state must be boolean"]);
+    if (!character2 || typeof character2.id !== "string" || !character2.id) return fail26(["Character ID is required"]);
+    if (!Array.isArray(inventory)) return fail26(["Owned inventory is required"]);
+    if (typeof mounted !== "boolean") return fail26(["Mounted state must be boolean"]);
     const id4 = character2.id;
     const owned2 = inventory.filter((x) => x?.characterId === id4), seen = /* @__PURE__ */ new Set();
     for (const x of owned2) {
@@ -80752,7 +80798,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!["worn", "carried", "main_hand", "off_hand", "none", "chest", "stable", "moored", void 0, null].includes(x.slot)) issues.push(`Unknown equipment slot: ${x.id}`);
     }
     const worn = owned2.filter((x) => x.slot === "worn");
-    if (worn.some(equipmentUnusable)) return fail25(["Po\u0161kozen\xFD nebo neopraviteln\xFD kus nelze zapo\u010D\xEDtat jako nasazenou zbroj"]);
+    if (worn.some(equipmentUnusable)) return fail26(["Po\u0161kozen\xFD nebo neopraviteln\xFD kus nelze zapo\u010D\xEDtat jako nasazenou zbroj"]);
     if (worn.some((x) => x.snapshot?.category !== "armor")) issues.push("Non-armour item in worn slot");
     const articles = [];
     for (const item6 of worn) {
@@ -80998,7 +81044,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   };
   var int40 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var copy12 = structuredClone;
-  function verifiedCombatMishap({ kind: kind2, actor, state, round: round7, timelineId, usesDEX = true, usedArms = null, technique = "attribute" } = {}) {
+  function verifiedCombatMishap({ kind: kind2, actor, state, round: round8, timelineId, usesDEX = true, usedArms = null, technique = "attribute" } = {}) {
     validateCombatState(state);
     assert21(["fumble", "stumble"].includes(kind2) && actor?.id && actor.hmk, "Chyb\xED skute\u010Dn\xFD Melee CF nebo postava");
     const a = actor.hmk.anatomy ?? {}, human2 = String(actor.hmk.folk ?? "").toLowerCase() === "human";
@@ -81015,7 +81061,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     assert21(int40(ml2, 0, 200), "Chyb\xED ov\u011B\u0159en\xE9 DEX/AGL nebo nau\u010Den\xE1 dovednost");
     const projection = projectLiveInjuries({
       state,
-      round: round7,
+      round: round8,
       test: technique === "attribute" ? test5 : alternative,
       usedArms: type === "fumble" ? usedArms ?? null : technique === "acrobatics" ? ["left", "right"] : ["none"],
       timelineId
@@ -81038,11 +81084,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       test: test5
     };
   }
-  function applyGuidedCombatMishap({ state, eventId, round: round7, actorId, profile: profile6, roll: roll3 = null, origin: origin3 = "melee" } = {}) {
+  function applyGuidedCombatMishap({ state, eventId, round: round8, actorId, profile: profile6, roll: roll3 = null, origin: origin3 = "melee" } = {}) {
     validateCombatState(state);
     assert21(["melee", "missile"].includes(origin3), "Nezn\xE1m\xFD p\u016Fvod bojov\xE9ho Mishap");
     assert21(state.shock !== "KIA", "Mrtv\xFD \xFA\u010Dastn\xEDk nepodstupuje Melee Mishap");
-    assert21(!state.events.some((e) => e.id === eventId) && int40(round7, 1, 9999) && round7 >= state.lastRound, "Duplicitn\xED nebo zastaral\xFD Mishap");
+    assert21(!state.events.some((e) => e.id === eventId) && int40(round8, 1, 9999) && round8 >= state.lastRound, "Duplicitn\xED nebo zastaral\xFD Mishap");
     assert21(profile6 && profile6.kind, "Chyb\xED p\u016Fvodn\xED ov\u011B\u0159en\xE1 pravidlov\xE1 projekce");
     if (!profile6.forcedCF) assert21(int40(roll3, 1, 100), "Mishap vy\u017Eaduje skute\u010Dn\xFD fyzick\xFD d100");
     const result4 = hmkMishapTransition({
@@ -81061,14 +81107,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (result4.effect === "drop-item") next.posture.dropPending = true;
     if (result4.effect === "prone") next.posture.prone = true;
     if (result4.effect === "pass-next-turn") next.posture.passNextTurn = true;
-    next.events.push({ id: eventId, type: origin3 === "melee" ? "hmk-melee-mishap" : "hmk-missile-mishap", round: round7, details: {
+    next.events.push({ id: eventId, type: origin3 === "melee" ? "hmk-melee-mishap" : "hmk-missile-mishap", round: round8, details: {
       actorId,
       origin: origin3,
       profile: copy12(profile6),
       result: result4,
       physicalDice: roll3 === null ? [] : [{ id: "combatMishapD100", faces: 100, value: roll3, source: "GM-entered-physical-die" }]
     } });
-    next.lastRound = round7;
+    next.lastRound = round8;
     validateCombatState(next);
     return { state: next, result: result4 };
   }
@@ -81096,12 +81142,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     need22(matches2.length === 1, "Shock Recovery: chyb\xED dolo\u017Een\xE9 jedin\xE9 Shock ML postavy");
     return matches2[0].ml;
   }
-  function meleeEML({ character: character2, state, inventory, round: round7, timelineId, usedArms }) {
+  function meleeEML({ character: character2, state, inventory, round: round8, timelineId, usedArms }) {
     const matches2 = (character2.hmk?.skills || []).filter((x) => String(x.name ?? "").trim().toLowerCase() === "melee" && valid19(x.ml, 0, 200));
     need22(matches2.length === 1, "Grope v ohro\u017Een\xED: chyb\xED jednozna\u010Dn\u011B dolo\u017Een\xE9 Melee ML postavy");
     const load = resolveCombatantLoad({ character: character2, inventory });
     need22(load.ready && load.encReady && load.bulkReady, "Grope: nelze dolo\u017Eit ENC/Bulk z invent\xE1\u0159e");
-    const injury = projectLiveInjuries({ state, round: round7, test: "melee", usedArms, timelineId });
+    const injury = projectLiveInjuries({ state, round: round8, test: "melee", usedArms, timelineId });
     need22(injury.ready && !injury.unusable, "Grope: Melee je omezen\xE9 neov\u011B\u0159en\xFDm nebo nepou\u017Eiteln\xFDm zran\u011Bn\xEDm");
     const fatigue2 = combatFatigueTotals(state).total;
     const parts = {
@@ -81892,8 +81938,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-missile-preparation.js?v=94.009
-  var demand4 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var demand4 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var weaponType2 = (item6) => item6?.snapshot?.properties?.missileType ?? item6?.snapshot?.properties?.verifiedModes?.[0]?.missileType;
   function validBowDraw(weapon2) {
@@ -82564,26 +82610,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-healing-persistence.js?v=94.408
   var int41 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
-  var requireRule4 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var requireRule4 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var copy13 = (x) => structuredClone(x);
   var aspectKey4 = (w) => {
     const x = String(w.aspect).toLowerCase();
     return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
   };
-  function begin3(state, { eventId, round: round7, daySinceInjury }) {
+  function begin3(state, { eventId, round: round8, daySinceInjury }) {
     const s = copy13(state ?? initialCombatState());
     validateCombatState(s);
-    requireRule4(int41(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
+    requireRule4(int41(round8, 1, 9999) && round8 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
     requireRule4(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
     requireRule4(int41(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
     requireRule4(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
     return s;
   }
-  function track3(s, { eventId, round: round7, type, details }) {
-    s.events.push({ id: eventId, type, round: round7, details });
-    s.lastRound = round7;
+  function track3(s, { eventId, round: round8, type, details }) {
+    s.events.push({ id: eventId, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
@@ -82628,7 +82674,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function applyConfirmedTreatment2({
     state,
-    round: round7,
+    round: round8,
     eventId,
     woundId,
     daySinceInjury,
@@ -82645,7 +82691,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     procedureTime = null,
     gmConfirmed = false
   } = {}) {
-    const s = begin3(state, { round: round7, eventId, daySinceInjury });
+    const s = begin3(state, { round: round8, eventId, daySinceInjury });
     const w = wound3(s, woundId);
     verifyWoundDay3(s, woundId, daySinceInjury);
     area2 = area2 || w.location === "area";
@@ -82746,11 +82792,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         };
         if ((treatment.result.bleeding || surgeryBleeder) && !w.bleeding) {
           w.bleeding = true;
-          w.nextAdvanceRound = round7 + 60;
+          w.nextAdvanceRound = round8 + 60;
         }
       }
       if (c.treatment === "ext") w.impaled = false;
-      track3(s, { eventId, round: round7, type: "injury-treatment", details: {
+      track3(s, { eventId, round: round8, type: "injury-treatment", details: {
         woundId,
         daySinceInjury,
         physicianIndex,
@@ -82787,7 +82833,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         healingRate: null,
         blockedReason: amputationDeferred ? "grievous-frost-amputation-deferred" : "grievous-frost-no-treatment"
       };
-      track3(s, { eventId, round: round7, type: amputationDeferred ? "frost-amputation-deferred" : "frost-grim-untreatable", details: {
+      track3(s, { eventId, round: round8, type: amputationDeferred ? "frost-amputation-deferred" : "frost-grim-untreatable", details: {
         woundId,
         daySinceInjury,
         location: w.location,
@@ -82816,9 +82862,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const untreatedBleeder = !!result4.result.bleeding;
     if (untreatedBleeder && !w.bleeding) {
       w.bleeding = true;
-      w.nextAdvanceRound = round7 + 60;
+      w.nextAdvanceRound = round8 + 60;
     }
-    track3(s, { eventId, round: round7, type: "injury-untreated", details: {
+    track3(s, { eventId, round: round8, type: "injury-untreated", details: {
       woundId,
       daySinceInjury,
       untreatedBleeder,
@@ -82835,8 +82881,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (cf.kind !== "hr") return null;
     return Math.max(1, correctedMountedHealingRate3(w, cf.healingRate).rate - (w.aggravationUntreatedReduction ?? 0));
   }
-  function applyConfirmedInjuryHealing3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
-    const s = begin3(state, { round: round7, eventId, daySinceInjury });
+  function applyConfirmedInjuryHealing3({ state, round: round8, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+    const s = begin3(state, { round: round8, eventId, daySinceInjury });
     const w = wound3(s, woundId), h = w.healing ?? {};
     verifyWoundDay3(s, woundId, daySinceInjury);
     const severeArea = isSevereThermalAreaWound(w);
@@ -82902,7 +82948,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (!result4.arcaneFailureIgnored) accruePermanentImpairment2(w, daySinceInjury);
     if (!arcaneFreeRoll && !w.healed && !result4.infected) h.nextHealingDay = daySinceInjury + 5;
-    track3(s, { eventId, round: round7, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
+    track3(s, { eventId, round: round8, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
     return { state: s, healed: !!w.healed, infected: !!h.infected, result: result4 };
   }
   function infectionResumptionRequirements(state, sourceWoundId) {
@@ -82948,8 +82994,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
     );
   }
-  function applyConfirmedInfectionCourse2({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, sourceResumption = null, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
-    const s = begin3(state, { round: round7, eventId, daySinceInjury });
+  function applyConfirmedInfectionCourse2({ state, round: round8, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, sourceResumption = null, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
+    const s = begin3(state, { round: round8, eventId, daySinceInjury });
     const w = wound3(s, woundId), h = w.healing;
     verifyWoundDay3(s, woundId, daySinceInjury);
     requireRule4(gmConfirmed === true && h?.infected, "Neexistuje aktivn\xED infekce t\xE9to r\xE1ny");
@@ -82964,7 +83010,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const sl = successLevel(roll3, rawEML), failureIgnored = arcaneFreeRoll && sl < SL.S;
     if (failureIgnored) {
       const result5 = { hr: h.infectionHR, active: true, dead: false, defeated: false };
-      track3(s, { eventId, round: round7, type: "infection-course", details: {
+      track3(s, { eventId, round: round8, type: "infection-course", details: {
         woundId,
         daySinceInjury,
         hb,
@@ -83017,17 +83063,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       setInfectionWeakness2(s, w, result4.weaknessFatigue);
     }
     if (result4.dead) {
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.bloodShockPending = false;
     }
-    track3(s, { eventId, round: round7, type: "infection-course", details: { woundId, daySinceInjury, hb, rawEML, physicianSV, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), afterHR: result4.hr, dead: result4.dead, defeated: result4.defeated, resumedInjuries: resumed, ...historicalEvidence ? { historicalEvidence } : {}, ...arcaneFreeRoll ? { arcaneFreeRoll } : {} } });
+    track3(s, { eventId, round: round8, type: "infection-course", details: { woundId, daySinceInjury, hb, rawEML, physicianSV, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), afterHR: result4.hr, dead: result4.dead, defeated: result4.defeated, resumedInjuries: resumed, ...historicalEvidence ? { historicalEvidence } : {}, ...arcaneFreeRoll ? { arcaneFreeRoll } : {} } });
     return { state: s, result: result4 };
   }
-  function applyConfirmedBloodLossHealing3({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+  function applyConfirmedBloodLossHealing3({ state, round: round8, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
     const s = copy13(state ?? initialCombatState());
     validateCombatState(s);
     requireRule4(gmConfirmed === true && s.shock !== "KIA", "GM mus\xED potvrdit skute\u010Dn\xFD Blood Loss Healing");
-    requireRule4(int41(round7, 1, 9999) && round7 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
+    requireRule4(int41(round8, 1, 9999) && round8 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
     requireRule4(int41(daySinceBloodLoss, 0, 1e5) && int41(endurance, 1, 40) && int41(roll3, 1, 100), "Povinn\xFD den, END a skute\u010Dn\xFD d100");
     requireRule4(arcaneFreeRoll ? int41(arcaneBonus, 0, 100) : arcaneBonus === 0, "Neplatn\xFD bonus okam\u017Eit\xE9ho Arcane Recovery");
     requireRule4(s.bloodLoss.bp > 0, "Postava nem\xE1 BP k obnoven\xED");
@@ -83050,7 +83096,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.bloodLoss.weaknessFatigue = outcome2.weaknessFatigue;
     if (!outcome2.bp) s.bloodLoss.healingNextDay = null;
     else if (!arcaneFreeRoll) s.bloodLoss.healingNextDay = daySinceBloodLoss + (outcome2.skipNextPeriod ? 20 : 10);
-    track3(s, { eventId, round: round7, type: "blood-loss-healing", details: {
+    track3(s, { eventId, round: round8, type: "blood-loss-healing", details: {
       daySinceBloodLoss,
       roll: roll3,
       endurance,
@@ -83070,8 +83116,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } });
     return { state: s, bpBefore: prior, bpAfter: s.bloodLoss.bp, nextHealingDay: s.bloodLoss.healingNextDay };
   }
-  function applyConfirmedGrimWoundShock2({ state, round: round7, eventId, woundId, daySinceInjury, locationShock, shockML, roll: roll3, originMinute = null, historicalEvidence = null, gmConfirmed = false, traumashield = null } = {}) {
-    const s = begin3(state, { round: round7, eventId, daySinceInjury });
+  function applyConfirmedGrimWoundShock2({ state, round: round8, eventId, woundId, daySinceInjury, locationShock, shockML, roll: roll3, originMinute = null, historicalEvidence = null, gmConfirmed = false, traumashield = null } = {}) {
+    const s = begin3(state, { round: round8, eventId, daySinceInjury });
     const w = wound3(s, woundId);
     verifyWoundDay3(s, woundId, daySinceInjury);
     const severeArea = isSevereThermalAreaWound(w);
@@ -83117,15 +83163,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const calendarShock = int41(originMinute, 0, 1e9) && isNoncombatMedicalOrigin4(domain);
       s.shockFollowup = {
         kind: s.shock,
-        originRound: round7,
-        dueRound: round7 + (s.shock === "UNC" ? 120 : 1),
+        originRound: round8,
+        dueRound: round8 + (s.shock === "UNC" ? 120 : 1),
         phase: s.shock === "UNC" ? "after-ten-minutes" : "end-next-turn",
         timelineId: calendarShock ? null : s.encounterTimelineId ?? null,
         ...calendarShock ? { domain: domain === MEDICAL_ORIGIN4.GM ? "gm-health" : domain, sourceId: eventId, originMinute, woundId } : {}
       };
     }
     w.healing.nextGrimShockDay = daySinceInjury + 1;
-    track3(s, { eventId, round: round7, type: "grim-wound-shock", details: { woundId, daySinceInjury, locationShock, injuryShock, shockML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), index, newShock: s.shock, ...shield ? { traumashield: shield } : {}, ...historicalEvidence ? { originMinute, historicalEvidence } : {} } });
+    track3(s, { eventId, round: round8, type: "grim-wound-shock", details: { woundId, daySinceInjury, locationShock, injuryShock, shockML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), index, newShock: s.shock, ...shield ? { traumashield: shield } : {}, ...historicalEvidence ? { originMinute, historicalEvidence } : {} } });
     return { state: s, shock: s.shock, index };
   }
   var amputationLocationAliases4 = Object.freeze({
@@ -83197,7 +83243,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function applyConfirmedAmputation({
     state,
-    round: round7,
+    round: round8,
     eventId,
     woundId,
     daySinceInjury,
@@ -83217,7 +83263,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     traumashield = null
   }, infection) {
-    const s = begin3(state, { round: round7, eventId, daySinceInjury });
+    const s = begin3(state, { round: round8, eventId, daySinceInjury });
     const source4 = wound3(s, woundId);
     verifyWoundDay3(s, woundId, daySinceInjury);
     const symbols = hmkHumanLocationSymbols(source4.location);
@@ -83300,7 +83346,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         };
         if (amp.forceBleeder) {
           prior.bleeding = true;
-          prior.nextAdvanceRound = round7 + 60;
+          prior.nextAdvanceRound = round8 + 60;
           reopenedBleederId = prior.id;
         }
       }
@@ -83312,8 +83358,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       level: edge2.level,
       aspect: "e",
       bleeding: bleed,
-      nextAdvanceRound: bleed && next !== "KIA" ? round7 + 60 : null,
-      recordedRound: round7,
+      nextAdvanceRound: bleed && next !== "KIA" ? round8 + 60 : null,
+      recordedRound: round8,
       originEventId: eventId,
       bodyKind: "human",
       side: source4.side ?? null,
@@ -83354,7 +83400,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     s.wounds.push(edgeWound);
     const originalShock = s.shock;
-    if (next !== originalShock || amp?.dead) s.shockOriginRound = round7;
+    if (next !== originalShock || amp?.dead) s.shockOriginRound = round8;
     s.shock = amp?.dead ? "KIA" : next;
     if (["INC", "UNC"].includes(s.shock)) s.posture.prone = true;
     if (s.shock === "KIA") {
@@ -83365,8 +83411,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } else if (s.shock !== originalShock && ["STN", "INC", "UNC"].includes(s.shock)) {
       s.shockFollowup = {
         kind: s.shock,
-        originRound: round7,
-        dueRound: round7 + (s.shock === "UNC" ? 120 : 1),
+        originRound: round8,
+        dueRound: round8 + (s.shock === "UNC" ? 120 : 1),
         phase: s.shock === "UNC" ? "after-ten-minutes" : "end-next-turn",
         timelineId: s.encounterTimelineId ?? null
       };
@@ -83385,7 +83431,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (s.shock !== "KIA" && !s.wounds.some((x) => x.healing?.infected))
         resumedInjuries.push(...resumeOtherInjuryHealing(s, source4.id, otherWoundDays, otherWoundMinuteOffsets));
     }
-    track3(s, { eventId, round: round7, type: infection ? "infection-amputation-treatment" : "frost-amputation-treatment", details: {
+    track3(s, { eventId, round: round8, type: infection ? "infection-amputation-treatment" : "frost-amputation-treatment", details: {
       woundId: source4.id,
       newWoundId: edgeWound.id,
       daySinceInjury,
@@ -83545,8 +83591,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-travel-blood-stoppage-93714.js?v=94.392
-  var check54 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var check54 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var integer37 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var limb6 = /* @__PURE__ */ new Set([
@@ -84189,8 +84235,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-campaign-calendar.js?v=94.140
   var DAY_MINUTES2 = 1440;
   var validInt3 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
-  var ensure17 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var ensure17 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var MAX_MINUTE2 = 1e9;
   var KEY3 = (kind2, characterId, woundId = "") => `${kind2}:${characterId}:${woundId}`;
@@ -85028,8 +85074,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-calendar-activities.js
-  var check56 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check56 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var min = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   var F2 = "hmk-calendar-actor-activity-v1";
@@ -85070,7 +85116,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       Number.isSafeInteger(accrual) && accrual >= earned && accrual <= plan.accrual,
       "\xDAnava p\u0159i p\u0159eru\u0161en\xED mus\xED zahrnout ji\u017E dokon\u010Den\xE9 hodinov\xE9 END testy a nesm\xED p\u0159ev\xFD\u0161it celou hl\xEDdku."
     );
-    const round7 = (x) => Math.round(x * 1e3) / 1e3;
+    const round8 = (x) => Math.round(x * 1e3) / 1e3;
     return {
       format: legacy ? "hmk-interrupted-travel-accounting-v1" : "hmk-interrupted-travel-accounting-v2",
       elapsedMinutes,
@@ -85081,8 +85127,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       accrual,
       gmDecision: automatic ? null : partialWeariness,
       ...!legacy ? { timeScaling: "gm-proportional-floor-v1" } : {},
-      travelledLeagues: round7(plan.travelledLeagues * elapsedMinutes / plan.durationMinutes),
-      travelledKilometres: round7(plan.travelledKilometres * elapsedMinutes / plan.durationMinutes),
+      travelledLeagues: round8(plan.travelledLeagues * elapsedMinutes / plan.durationMinutes),
+      travelledKilometres: round8(plan.travelledKilometres * elapsedMinutes / plan.durationMinutes),
       sourcePages: [145, 146, 150]
     };
   }
@@ -86266,8 +86312,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-herbal-transcendence-will.js
   var TRANSCENDENCE_WILL_FORMAT = "hmk-transcendence-cf-will-v1";
-  var check58 = (ok16, message) => {
-    if (!ok16) throw Error("Transcendence Will: " + message);
+  var check58 = (ok17, message) => {
+    if (!ok17) throw Error("Transcendence Will: " + message);
   };
   var whole40 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
   var ORIGINS = ["manual", "cryptographic-software-die"];
@@ -86333,11 +86379,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       sourcePages: [190, 291]
     };
   }
-  function applyTranscendenceWill({ state, arcane, round: round7, eventId, proof: proof2 } = {}) {
+  function applyTranscendenceWill({ state, arcane, round: round8, eventId, proof: proof2 } = {}) {
     check58(proof2?.format === TRANSCENDENCE_WILL_FORMAT && proof2.gmConfirmed === true && ["CF", "F", "S", "CS"].includes(proof2.sl) && proof2.auralShockAdded === (proof2.sl === "CF" ? 2 : proof2.sl === "F" ? 1 : 0) && proof2.weaknessAdded === proof2.auralShockAdded * 5, "neplatn\xFD Will d\u016Fkaz");
     const s = clone12(state ?? initialCombatState()), a = clone12(arcane ?? {});
     validateCombatState(s);
-    check58(whole40(round7, 1, 9999) && round7 >= s.lastRound && typeof eventId === "string" && eventId.length >= 3 && !s.events.some((x) => x.id === eventId), "neplatn\xFD nebo duplicitn\xED event");
+    check58(whole40(round8, 1, 9999) && round8 >= s.lastRound && typeof eventId === "string" && eventId.length >= 3 && !s.events.some((x) => x.id === eventId), "neplatn\xFD nebo duplicitn\xED event");
     check58(s.shock !== "KIA", "zem\u0159el\xE1 postava nem\u016F\u017Ee vyhodnotit astr\xE1ln\xED Will");
     const currentFatigue = s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue;
     check58(proof2.fatiguePenalty === currentFatigue, "Will EML nesouhlas\xED s aktu\xE1ln\xEDm Fatigue");
@@ -86345,7 +86391,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     check58(whole40(oldLevels, 0, 99) && whole40(oldLevels + proof2.auralShockAdded, 0, 99) && whole40(s.fatigue.otherWeakness + proof2.weaknessAdded, 0, 99999), "Aural Shock nebo Weakness mimo rozsah");
     a.auralShockLevels = oldLevels + proof2.auralShockAdded;
     s.fatigue.otherWeakness += proof2.weaknessAdded;
-    s.events.push({ id: eventId, round: round7, type: "hmk-astral-transcendence-aural", details: {
+    s.events.push({ id: eventId, round: round8, type: "hmk-astral-transcendence-aural", details: {
       transcendenceId: proof2.transcendenceId,
       willD100: proof2.d100,
       willEML: proof2.willEML,
@@ -86357,7 +86403,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       sourcePage: 291,
       noClockAdvance: true
     } });
-    s.lastRound = Math.max(s.lastRound, round7);
+    s.lastRound = Math.max(s.lastRound, round8);
     validateCombatState(s);
     return { state: s, arcane: a, levelsAdded: proof2.auralShockAdded };
   }
@@ -87667,8 +87713,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-weather-passive-93820.js
-  var assert24 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var assert24 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var PASSIVE_WEATHER_FORMAT = "hmk-involuntary-weather-resistance-v1";
   function passiveWeatherResistance(actor, roll3, confirmed = false) {
@@ -87709,7 +87755,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var EQUIPMENT_TIME_WORK_FORMAT_93844 = "hmk-equipment-minute-work-v93.844";
   var EQUIPMENT_TIME_POLICY_93844 = "hmk-148-240-minute-splittable-v93.844";
   var EQUIPMENT_TIME_MINUTES_93844 = 240;
-  var fail26 = (message) => {
+  var fail27 = (message) => {
     throw Error("Equipment \xB7 minutov\xE1 oprava: " + message);
   };
   var overlap = (a, b) => (a || []).some((id4) => (b || []).includes(id4));
@@ -87743,12 +87789,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function equipmentTimeWorkReceipt93844({ journal = [], campaignId: campaignId3, minute: minute9, minutes, memberIds: memberIds2, sourceEpisodeId } = {}) {
     if (!isInt2(minute9) || !Number.isSafeInteger(minutes) || minutes < 1 || minutes > 10080 || !Array.isArray(memberIds2) || !memberIds2.length || new Set(memberIds2).size !== memberIds2.length)
-      fail26("neplatn\xFD \u010Das nebo \xFA\u010Dastn\xEDci.");
+      fail27("neplatn\xFD \u010Das nebo \xFA\u010Dastn\xEDci.");
     const pending = pendingEquipmentTimeWork93844(journal, campaignId3, minute9, memberIds2);
     const source4 = pending.find((s) => s.sourceEpisodeId === sourceEpisodeId);
     if (!source4 || !memberIds2.includes(source4.repairWorkerId) || !memberIds2.every((id4) => source4.memberIds.includes(id4)) || source4.sourceEnd > minute9)
-      fail26("nen\xED dolo\u017Een\xE9 pr\xE1v\u011B tato povinnost p\u016Fvodn\xED dru\u017Einy.");
-    if (minutes > source4.remainingMinutes) fail26("interval p\u0159esahuje zb\xFDvaj\xEDc\xEDch " + source4.remainingMinutes + " minut opravy.");
+      fail27("nen\xED dolo\u017Een\xE9 pr\xE1v\u011B tato povinnost p\u016Fvodn\xED dru\u017Einy.");
+    if (minutes > source4.remainingMinutes) fail27("interval p\u0159esahuje zb\xFDvaj\xEDc\xEDch " + source4.remainingMinutes + " minut opravy.");
     const remaining = source4.remainingMinutes - minutes;
     return {
       format: EQUIPMENT_TIME_WORK_FORMAT_93844,
@@ -87783,7 +87829,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           memberIds: ep.memberIds,
           sourceEpisodeId: receipt.sourceEpisodeId
         });
-        if (JSON.stringify(receipt) !== JSON.stringify(expected)) fail26("historick\xFD doklad ji\u017E vykonan\xE9 opravy byl zm\u011Bn\u011Bn.");
+        if (JSON.stringify(receipt) !== JSON.stringify(expected)) fail27("historick\xFD doklad ji\u017E vykonan\xE9 opravy byl zm\u011Bn\u011Bn.");
       }
       history.push(row);
     }
@@ -87794,9 +87840,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const status2 = item6.hmkEquipmentRepair;
       if (status2?.gmManaged !== true || !["damaged", "irreparable"].includes(status2.status)) continue;
       if (Number.isSafeInteger(status2.originalWQ) && item6.currentWQ !== 0)
-        fail26("GM: rozbit\xFD p\u0159edm\u011Bt s WQ mus\xED zachovat WQ 0.");
+        fail27("GM: rozbit\xFD p\u0159edm\u011Bt s WQ mus\xED zachovat WQ 0.");
       if (["worn", "main_hand", "off_hand"].includes(item6.slot))
-        fail26("GM: rozbit\xFD p\u0159edm\u011Bt nesm\xED b\xFDt oble\u010Den\xFD ani v ruce.");
+        fail27("GM: rozbit\xFD p\u0159edm\u011Bt nesm\xED b\xFDt oble\u010Den\xFD ani v ruce.");
     }
     return true;
   }
@@ -87841,46 +87887,46 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-transport-passengers-93816.js
-  var fail27 = (s) => {
+  var fail28 = (s) => {
     throw Error("P\u0159eprava: " + s);
   };
-  var ok10 = (v, s) => {
-    if (!v) fail27(s);
+  var ok11 = (v, s) => {
+    if (!v) fail28(s);
   };
-  var round6 = (n) => Math.round(n * 1e3) / 1e3;
-  var safe4 = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1e6;
-  var TRANSPORT_MASS_FORMAT_938162 = "hmk-person-passenger-mass-93816";
-  function certifiedTransportMass938162({ memberIds: memberIds2, transportedMemberIds = [], readWeight, additionalLb = 0 } = {}) {
-    ok10(Array.isArray(memberIds2) && memberIds2.length > 0 && memberIds2.every((id4) => typeof id4 === "string" && id4) && new Set(memberIds2).size === memberIds2.length, "neplatn\xE1 sestava cestuj\xEDc\xEDch.");
-    ok10(Array.isArray(transportedMemberIds) && new Set(transportedMemberIds).size === transportedMemberIds.length && transportedMemberIds.every((id4) => memberIds2.includes(id4)), "duplicitn\xED nebo ciz\xED pacient.");
-    ok10(safe4(additionalLb), "dodate\u010Dn\xFD neevidovan\xFD n\xE1klad mus\xED b\xFDt skute\u010Dn\xE1 nez\xE1porn\xE1 hmotnost (lb).");
+  var round7 = (n) => Math.round(n * 1e3) / 1e3;
+  var safe5 = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1e6;
+  var TRANSPORT_MASS_FORMAT_938163 = "hmk-person-passenger-mass-93816";
+  function certifiedTransportMass938163({ memberIds: memberIds2, transportedMemberIds = [], readWeight, additionalLb = 0 } = {}) {
+    ok11(Array.isArray(memberIds2) && memberIds2.length > 0 && memberIds2.every((id4) => typeof id4 === "string" && id4) && new Set(memberIds2).size === memberIds2.length, "neplatn\xE1 sestava cestuj\xEDc\xEDch.");
+    ok11(Array.isArray(transportedMemberIds) && new Set(transportedMemberIds).size === transportedMemberIds.length && transportedMemberIds.every((id4) => memberIds2.includes(id4)), "duplicitn\xED nebo ciz\xED pacient.");
+    ok11(safe5(additionalLb), "dodate\u010Dn\xFD neevidovan\xFD n\xE1klad mus\xED b\xFDt skute\u010Dn\xE1 nez\xE1porn\xE1 hmotnost (lb).");
     const people = memberIds2.map((id4) => {
       const w = readWeight(id4);
-      ok10(
-        w && w.ready === true && safe4(w.bodyLb) && w.bodyLb > 0 && safe4(w.gearLb) && safe4(w.totalLb) && w.totalLb > 0 && round6(w.bodyLb + w.gearLb) === w.totalLb && Array.isArray(w.items),
+      ok11(
+        w && w.ready === true && safe5(w.bodyLb) && w.bodyLb > 0 && safe5(w.gearLb) && safe5(w.totalLb) && w.totalLb > 0 && round7(w.bodyLb + w.gearLb) === w.totalLb && Array.isArray(w.items),
         "postava " + id4 + ": " + (w?.reason || "t\u011Blesn\xE1 hmotnost nebo invent\xE1\u0159 nejsou dolo\u017Een\xE9.")
       );
-      ok10(w.items.every((i) => typeof i.inventoryId === "string" && i.inventoryId && safe4(i.quantity) && i.quantity > 0 && safe4(i.unitWeightLb) && safe4(i.contentsLb)), "ne\xFApln\xE1 hmotnost invent\xE1\u0159e: " + id4);
-      ok10(round6(w.items.reduce((s, i) => s + i.quantity * i.unitWeightLb + i.contentsLb, 0)) === w.gearLb, "invent\xE1\u0159 neodpov\xEDd\xE1 dolo\u017Een\xE9 hmotnosti: " + id4);
+      ok11(w.items.every((i) => typeof i.inventoryId === "string" && i.inventoryId && safe5(i.quantity) && i.quantity > 0 && safe5(i.unitWeightLb) && safe5(i.contentsLb)), "ne\xFApln\xE1 hmotnost invent\xE1\u0159e: " + id4);
+      ok11(round7(w.items.reduce((s, i) => s + i.quantity * i.unitWeightLb + i.contentsLb, 0)) === w.gearLb, "invent\xE1\u0159 neodpov\xEDd\xE1 dolo\u017Een\xE9 hmotnosti: " + id4);
       return { id: id4, bodyLb: w.bodyLb, gearLb: w.gearLb, totalLb: w.totalLb, items: w.items.map((i) => ({ ...i })) };
     });
     const patientLoadLb = Object.fromEntries(people.filter((p) => transportedMemberIds.includes(p.id)).map((p) => [p.id, p.totalLb]));
-    const otherPersonLb = round6(people.filter((p) => !transportedMemberIds.includes(p.id)).reduce((s, p) => s + p.totalLb, 0));
-    const otherLoadLb = round6(otherPersonLb + additionalLb);
+    const otherPersonLb = round7(people.filter((p) => !transportedMemberIds.includes(p.id)).reduce((s, p) => s + p.totalLb, 0));
+    const otherLoadLb = round7(otherPersonLb + additionalLb);
     return {
-      format: TRANSPORT_MASS_FORMAT_938162,
+      format: TRANSPORT_MASS_FORMAT_938163,
       people,
       patientLoadLb,
       otherPersonLb,
       additionalLb,
       otherLoadLb,
-      totalPeopleLb: round6(people.reduce((s, p) => s + p.totalLb, 0)),
+      totalPeopleLb: round7(people.reduce((s, p) => s + p.totalLb, 0)),
       sourcePages: [122, 145]
     };
   }
   function validateTransportMassEvidence938162(p, memberIds2, patientIds, actualPatientLoad, actualOtherLoad) {
-    ok10(p?.format === TRANSPORT_MASS_FORMAT_938162 && Array.isArray(p.people) && Array.isArray(memberIds2) && Array.isArray(patientIds), "historick\xE9 hmotnosti chyb\xED.");
-    const derived = certifiedTransportMass938162({
+    ok11(p?.format === TRANSPORT_MASS_FORMAT_938163 && Array.isArray(p.people) && Array.isArray(memberIds2) && Array.isArray(patientIds), "historick\xE9 hmotnosti chyb\xED.");
+    const derived = certifiedTransportMass938163({
       memberIds: memberIds2,
       transportedMemberIds: patientIds,
       additionalLb: p.additionalLb,
@@ -87890,7 +87936,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
     });
     const sortedWeightEntries = (m) => Object.entries(m || {}).sort(([a], [b]) => a.localeCompare(b));
-    ok10(JSON.stringify(p) === JSON.stringify(derived) && JSON.stringify(sortedWeightEntries(actualPatientLoad)) === JSON.stringify(sortedWeightEntries(derived.patientLoadLb)) && actualOtherLoad === derived.otherLoadLb, "hmotnost cestuj\xEDc\xEDch nebo n\xE1kladu neodpov\xEDd\xE1 dokladu.");
+    ok11(JSON.stringify(p) === JSON.stringify(derived) && JSON.stringify(sortedWeightEntries(actualPatientLoad)) === JSON.stringify(sortedWeightEntries(derived.patientLoadLb)) && actualOtherLoad === derived.otherLoadLb, "hmotnost cestuj\xEDc\xEDch nebo n\xE1kladu neodpov\xEDd\xE1 dokladu.");
     return true;
   }
 
@@ -90250,13 +90296,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-episode-encounter-gm-93902.js
   var EPISODE_ENCOUNTER_GM_FORMAT_93902 = "hmk-episode-encounter-gm-93902-v1";
-  var fail28 = (message) => {
+  var fail29 = (message) => {
     throw Error(message);
   };
   var integer40 = (raw, min2, max, label4) => {
-    if (raw === null || raw === void 0 || String(raw).trim() === "" || !/^[-+]?\d+$/.test(String(raw).trim())) return fail28("Encounter GM: chyb\xED " + label4 + ".");
+    if (raw === null || raw === void 0 || String(raw).trim() === "" || !/^[-+]?\d+$/.test(String(raw).trim())) return fail29("Encounter GM: chyb\xED " + label4 + ".");
     const value2 = Number(raw);
-    if (!Number.isSafeInteger(value2) || value2 < min2 || value2 > max) return fail28("Encounter GM: " + label4 + " mimo povolen\xFD rozsah.");
+    if (!Number.isSafeInteger(value2) || value2 < min2 || value2 > max) return fail29("Encounter GM: " + label4 + " mimo povolen\xFD rozsah.");
     return value2;
   };
   var optionalInteger = (raw, min2, max, label4) => raw === null || raw === void 0 || String(raw).trim() === "" ? null : integer40(raw, min2, max, label4);
@@ -90265,7 +90311,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const source4 = journal.find((x) => x.id === sourceId && x.calendarCampaignId === campaignId3 && x.calendarTimeEpisode);
     const episode = source4?.calendarTimeEpisode;
     if (!episode?.encounter?.found || !episode?.encounterDetails?.some((x) => x.i === index && x.disposition === "reported-to-gm"))
-      fail28("Encounter GM: neexistuje dolo\u017Een\xE9 neuzav\u0159en\xE9 setk\xE1n\xED tohoto \u010D\xEDsla.");
+      fail29("Encounter GM: neexistuje dolo\u017Een\xE9 neuzav\u0159en\xE9 setk\xE1n\xED tohoto \u010D\xEDsla.");
     return { source: source4, episode };
   };
   var partyWatchfulnessInput = (episode) => ({
@@ -90276,26 +90322,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var episodeEncounterPartyWatchfulness = (episode) => trekWatchfulness(partyWatchfulnessInput(episode));
   var SLEEP_ALERTNESS_FORMAT = "hmk-episode-encounter-gm-93902-v2";
   function episodeEncounterGMReceipt93902({ journal = [], campaignId: campaignId3, sourceId, index, minute: minute9, input = {}, format: format2 = SLEEP_ALERTNESS_FORMAT } = {}) {
-    if (![SLEEP_ALERTNESS_FORMAT, EPISODE_ENCOUNTER_GM_FORMAT_93902].includes(format2)) fail28("Encounter GM: nezn\xE1m\xFD form\xE1t z\xE1znamu.");
-    if (!campaignId3 || !sourceId) return fail28("Encounter GM: chyb\xED kampa\u0148 nebo p\u016Fvodn\xED ud\xE1lost.");
+    if (![SLEEP_ALERTNESS_FORMAT, EPISODE_ENCOUNTER_GM_FORMAT_93902].includes(format2)) fail29("Encounter GM: nezn\xE1m\xFD form\xE1t z\xE1znamu.");
+    if (!campaignId3 || !sourceId) return fail29("Encounter GM: chyb\xED kampa\u0148 nebo p\u016Fvodn\xED ud\xE1lost.");
     const i = integer40(index, 0, 100, "\u010D\xEDslo setk\xE1n\xED"), { source: source4, episode } = owned(journal, campaignId3, sourceId, i);
-    if (!Number.isSafeInteger(minute9) || minute9 < episode.endMinute) fail28("Encounter GM: rozhodnut\xED nesm\xED p\u0159edch\xE1zet p\u016Fvodn\xEDmu setk\xE1n\xED.");
+    if (!Number.isSafeInteger(minute9) || minute9 < episode.endMinute) fail29("Encounter GM: rozhodnut\xED nesm\xED p\u0159edch\xE1zet p\u016Fvodn\xEDmu setk\xE1n\xED.");
     if (journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarEpisodeEncounterGM93902?.sourceId === sourceId && x.calendarEpisodeEncounterGM93902.index === i))
-      fail28("Encounter GM: toto setk\xE1n\xED ji\u017E bylo dolo\u017Eeno.");
+      fail29("Encounter GM: toto setk\xE1n\xED ji\u017E bylo dolo\u017Eeno.");
     const offset = integer40(input.offset, 0, episode.minutes - 1, "minuta setk\xE1n\xED"), eventMinute = episode.startMinute + offset;
     const period = episode.daylight?.segments?.find((s) => s.start <= eventMinute && eventMinute < s.end)?.period;
-    if (!["day", "twilight", "night"].includes(period)) fail28("Encounter GM: chyb\xED dolo\u017Een\xE9 sv\u011Btlo ve skute\u010Dn\xE9 minut\u011B setk\xE1n\xED.");
+    if (!["day", "twilight", "night"].includes(period)) fail29("Encounter GM: chyb\xED dolo\u017Een\xE9 sv\u011Btlo ve skute\u010Dn\xE9 minut\u011B setk\xE1n\xED.");
     const terrain2 = clean(input.terrain) || episode.terrain;
     const d4 = integer40(input.d4, 1, 4, "d4 vzd\xE1lenosti"), hearingD10 = optionalInteger(input.hearingD10, 1, 10, "Hearing d10");
     const moon = period === "night" ? clean(input.moon) : "dark";
     const distance7 = episodeEncounterDistance2({ terrain: terrain2, d4, period, moon, hearingD10 });
     const nonhostile = !!input.nonhostile;
     const note2 = clean(input.note);
-    if (note2.length > 500) fail28("Encounter GM: pozn\xE1mka p\u0159esahuje 500 znak\u016F.");
+    if (note2.length > 500) fail29("Encounter GM: pozn\xE1mka p\u0159esahuje 500 znak\u016F.");
     let surprise = null;
     if (!nonhostile) {
       const beast = !!input.foeIsBeast, foeWatchfulness = clean(input.foeWatchfulness);
-      if (!beast && !["lax", "normal", "alert"].includes(foeWatchfulness)) fail28("Encounter GM: zvolte bd\u011Blost protistrany.");
+      if (!beast && !["lax", "normal", "alert"].includes(foeWatchfulness)) fail29("Encounter GM: zvolte bd\u011Blost protistrany.");
       const partySkill = clean(input.partySkill) || null, foeSkill = clean(input.foeSkill) || null;
       const partyRoll = optionalInteger(input.partyRoll, 1, 100, "d100 dru\u017Einy"), foeRoll = optionalInteger(input.foeRoll, 1, 100, "d100 protistrany");
       const partyEML = optionalInteger(input.partyEML, -200, 200, "EML dru\u017Einy"), foeEML = optionalInteger(input.foeEML, -200, 200, "EML protistrany");
@@ -90316,14 +90362,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         decision,
         requireWitness: true
       });
-      if (!surprise.verified) fail28("Encounter GM: Surprise vy\u017Eaduje skute\u010Dn\xFD d100 a EML povinn\xFDch stran; automatick\xE1 varianta nesm\xED m\xEDt dal\u0161\xED hody.");
-      if (!decision) fail28("Encounter GM: potvr\u010Fte rozhodnut\xED po Surprise.");
+      if (!surprise.verified) fail29("Encounter GM: Surprise vy\u017Eaduje skute\u010Dn\xFD d100 a EML povinn\xFDch stran; automatick\xE1 varianta nesm\xED m\xEDt dal\u0161\xED hody.");
+      if (!decision) fail29("Encounter GM: potvr\u010Fte rozhodnut\xED po Surprise.");
       if (format2 === SLEEP_ALERTNESS_FORMAT && episode.kind === "sleep" && decision === "ambush" && surprise.winner === "foe")
         surprise.alertness = "party-unaware";
       if (decision === "ambush" && (offset !== episode.minutes - 1 || !surprise.winner))
-        fail28("Encounter GM: zp\u011Btn\xFD ambush nelze zapsat uprost\u0159ed ji\u017E dokon\u010Den\xE9 cesty nebo bez v\xEDt\u011Bze p\u0159ekvapen\xED. Odd\u011Blte \u010Das a rozhodn\u011Bte s GM.");
+        fail29("Encounter GM: zp\u011Btn\xFD ambush nelze zapsat uprost\u0159ed ji\u017E dokon\u010Den\xE9 cesty nebo bez v\xEDt\u011Bze p\u0159ekvapen\xED. Odd\u011Blte \u010Das a rozhodn\u011Bte s GM.");
     } else if (clean(input.decision) || clean(input.foeWatchfulness) || clean(input.partySkill) || clean(input.foeSkill) || clean(input.partyRoll) || clean(input.foeRoll) || clean(input.partyEML) || clean(input.foeEML) || input.foeIsBeast) {
-      fail28("Encounter GM: klidn\xE9 setk\xE1n\xED nesm\xED obsahovat fingovan\xE9 Surprise hody nebo rozhodnut\xED.");
+      fail29("Encounter GM: klidn\xE9 setk\xE1n\xED nesm\xED obsahovat fingovan\xE9 Surprise hody nebo rozhodnut\xED.");
     }
     return {
       format: format2,
@@ -90373,7 +90419,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         format: p.format
       });
       if (row.characterId !== journal.find((x) => x.id === p.sourceId)?.characterId || JSON.stringify(p) !== JSON.stringify(receipt))
-        fail28("Encounter GM: ulo\u017Een\xE1 polo\u017Eka se li\u0161\xED od p\u016Fvodn\xEDch hod\u016F a odvozen\xFDch v\xFDsledk\u016F.");
+        fail29("Encounter GM: ulo\u017Een\xE1 polo\u017Eka se li\u0161\xED od p\u016Fvodn\xEDch hod\u016F a odvozen\xFDch v\xFDsledk\u016F.");
       known2.push(row);
     }
     return true;
@@ -90381,7 +90427,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertEpisodeEncounterGMAppendOnly93902(before = [], after = []) {
     const next = new Map(after.filter((x) => x.calendarEpisodeEncounterGM93902).map((x) => [x.id, x]));
     for (const row of before) if (row.calendarEpisodeEncounterGM93902 && JSON.stringify(row) !== JSON.stringify(next.get(row.id)))
-      fail28("Encounter GM: p\u016Fvodn\xED potvrzen\xED je nem\u011Bnn\xFD doklad.");
+      fail29("Encounter GM: p\u016Fvodn\xED potvrzen\xED je nem\u011Bnn\xFD doklad.");
     return true;
   }
 
@@ -90552,7 +90598,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-trekking-weather-shift.js
   var WEATHER_SHIFT_FORMAT = "hmk-trek-gm-weather-shift-v1";
-  var ok11 = (yes, msg) => {
+  var ok12 = (yes, msg) => {
     if (!yes) throw Error(msg);
   };
   function latestWeatherShift(journal = [], campaignId3, minute9, area2) {
@@ -90575,17 +90621,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     const dayIndex = Math.floor(minute9 / 1440);
     const original = activeAreaWeather(journal, campaignId3, dayIndex, area2);
-    ok11(original, "Nejprve dolo\u017Ete b\u011B\u017En\xE9 denn\xED po\u010Das\xED oblasti, teprve pak zm\u011Bnu GM.");
+    ok12(original, "Nejprve dolo\u017Ete b\u011B\u017En\xE9 denn\xED po\u010Das\xED oblasti, teprve pak zm\u011Bnu GM.");
     const base3 = original.calendarTrekDayWeather;
-    ok11(
+    ok12(
       base3.season === season && base3.climate === climate && base3.landscape === landscape && base3.alpine === alpine && base3.aridDesert === aridDesert,
       "Zm\u011Bna po\u010Das\xED pou\u017E\xEDv\xE1 stejn\xE9 potvrzen\xE9 klimatick\xE9 podm\xEDnky oblasti."
     );
-    ok11(
+    ok12(
       Number.isSafeInteger(minute9) && minute9 >= dayIndex * 1440 && minute9 < (dayIndex + 1) * 1440,
       "Neplatn\xFD okam\u017Eik zm\u011Bny po\u010Das\xED."
     );
-    ok11(
+    ok12(
       diceOrigins.length === 2 && diceOrigins.every((v) => ["manual", "cryptographic-software-die"].includes(v)),
       "Zm\u011Bna mus\xED obsahovat p\u016Fvod obou skute\u010Dn\xFDch hod\u016F."
     );
@@ -90611,7 +90657,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const s = row.calendarTrekWeatherShift;
       if (s) {
-        ok11(
+        ok12(
           s.format === WEATHER_SHIFT_FORMAT && s.fromMinute === row.campaignMinute && Number.isSafeInteger(s.fromMinute) && s.dayIndex === Math.floor(s.fromMinute / 1440) && !!row.calendarCampaignId && typeof s.area === "string" && s.area.trim(),
           "Nespr\xE1vn\xFD \u010Das nebo oblast zm\u011Bny po\u010Das\xED."
         );
@@ -90629,7 +90675,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           precipitationD10: s.weatherDay?.precipitationD10,
           diceOrigins: s.diceOrigins
         });
-        ok11(JSON.stringify(s) === JSON.stringify(restored), "Zm\u011Bna po\u010Das\xED neodpov\xEDd\xE1 ob\u011Bma dolo\u017Een\xFDm d10.");
+        ok12(JSON.stringify(s) === JSON.stringify(restored), "Zm\u011Bna po\u010Das\xED neodpov\xEDd\xE1 ob\u011Bma dolo\u017Een\xFDm d10.");
       }
       prior.push(row);
     }
@@ -90639,7 +90685,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const current2 = new Map(after.filter((x) => x.calendarTrekWeatherShift).map((x) => [x.id, x]));
     for (const old of before) if (old.calendarTrekWeatherShift) {
       const now = current2.get(old.id);
-      ok11(
+      ok12(
         now && JSON.stringify(now) === JSON.stringify(old),
         "Historickou zm\u011Bnu po\u010Das\xED nelze p\u0159epsat."
       );
@@ -90675,7 +90721,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-trekking-weather-travel-split.js
-  var ok12 = (condition, message) => {
+  var ok13 = (condition, message) => {
     if (!condition) throw Error(message);
   };
   var currentCampaignId = (clock) => clock?.campaignId || `legacy:${clock?.events?.[0]?.id || ""}`;
@@ -90692,7 +90738,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
   function splitRunningTravelOnWeatherChange(database, { area: area2, idFactory, stamp: stamp4 } = {}) {
-    ok12(typeof idFactory === "function" && typeof stamp4 === "function", "Chyb\xED identita nov\xFDch doklad\u016F.");
+    ok13(typeof idFactory === "function" && typeof stamp4 === "function", "Chyb\xED identita nov\xFDch doklad\u016F.");
     const candidates = runningTravelForWeatherChange(database, area2), clock = database.campaignClock;
     const interrupted = [];
     for (const row of candidates) {
@@ -91098,7 +91144,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var ALCHEMY_ABORT_FORMAT = "hmk-alchemy-preparation-abort-v1";
   var DAY10 = 1440;
   var MAX_ALCHEMY_PREPARATIONS = 15;
-  var ok13 = (condition, message) => {
+  var ok14 = (condition, message) => {
     if (!condition) throw Error(message);
   };
   var whole44 = (value2, low, high) => Number.isSafeInteger(value2) && value2 >= low && value2 <= high;
@@ -91112,9 +91158,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function alchemySunsignModifier(sunsign, convocation) {
     if (convocation === "Neutral") return 0;
     const i = ORDER.indexOf(convocation);
-    ok13(i >= 0, "Nezn\xE1m\xE1 konvokace elix\xEDru");
+    ok14(i >= 0, "Nezn\xE1m\xE1 konvokace elix\xEDru");
     const signs = String(sunsign || "").split(" / ").map((x) => x.trim());
-    ok13(signs.length >= 1 && signs.length <= 2 && signs.every((x) => SUNSIGNS3.includes(x)), "Postava nem\xE1 dolo\u017Een\xFD Sunsign; nejprve dokon\u010Dete identitu postavy");
+    ok14(signs.length >= 1 && signs.length <= 2 && signs.every((x) => SUNSIGNS3.includes(x)), "Postava nem\xE1 dolo\u017Een\xFD Sunsign; nejprve dokon\u010Dete identitu postavy");
     return Math.max(...signs.map((x) => SUNSIGN_MODIFIERS[SUNSIGNS3.indexOf(x)][i]));
   }
   var campaignRows2 = (journal, campaignId3) => journal.filter((r) => r.calendarCampaignId === campaignId3);
@@ -91123,9 +91169,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var sameFormula = (a, b) => ["title", "principle", "use", "duration", "effect"].every((k) => a?.[k] === b?.[k]);
   function inventionSVPenalty({ journal = [], campaignId: campaignId3, actorId, startId } = {}) {
     const start = journal.find((r) => r.id === startId && r.calendarCampaignId === campaignId3)?.calendarAlchemyStart;
-    ok13(start?.uniqueElixir, "Invent: nenalezen p\u016Fvodn\xED unik\xE1tn\xED recept");
+    ok14(start?.uniqueElixir, "Invent: nenalezen p\u016Fvodn\xED unik\xE1tn\xED recept");
     const starts = uniqueStarts(journal, campaignId3, start.uniqueElixir.title);
-    ok13(starts.length && starts[0].calendarAlchemyStart.uniqueElixir.mode === "invent", "Invent: chyb\xED prvn\xED vyn\xE1lezce receptu");
+    ok14(starts.length && starts[0].calendarAlchemyStart.uniqueElixir.mode === "invent", "Invent: chyb\xED prvn\xED vyn\xE1lezce receptu");
     const inventor = starts[0].characterId;
     const successes = campaignRows2(journal, campaignId3).filter((r) => r.calendarAlchemyFinish?.result === "completed" && r.calendarAlchemyFinish?.uniqueElixir?.title === start.uniqueElixir.title && sameFormula(r.calendarAlchemyFinish.uniqueElixir, start.uniqueElixir));
     return successes.some((r) => r.characterId === actorId) ? 0 : actorId === inventor ? -3 : -1;
@@ -91154,31 +91200,31 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireLinkedRoll = false,
     passionTrait = null
   } = {}) {
-    ok13(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && whole44(minute9, 0, 1e9), "Alchemy: chyb\xED kampa\u0148, postava nebo platn\xFD \u010Das GM");
-    ok13(whole44(alchemyML, 60, 1e3), "Alchemy Create vy\u017Eaduje ML 60+");
+    ok14(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && whole44(minute9, 0, 1e9), "Alchemy: chyb\xED kampa\u0148, postava nebo platn\xFD \u010Das GM");
+    ok14(whole44(alchemyML, 60, 1e3), "Alchemy Create vy\u017Eaduje ML 60+");
     let elixir = CANONICAL_ALCHEMY_ELIXIRS2.find((x) => x.name === elixirName);
     let unique8 = null;
     if (uniqueElixir !== null) {
-      ok13(
+      ok14(
         uniqueElixir && typeof uniqueElixir === "object" && !Array.isArray(uniqueElixir),
         "Invent: neplatn\xE9 parametry unik\xE1tn\xEDho elix\xEDru"
       );
       const { mode: mode2, title: title2, principle, use, duration: duration2, effect, knowledgeFinishId = null, gmConfirmed } = uniqueElixir;
-      ok13(
+      ok14(
         (mode2 === "invent" || mode2 === "known") && typeof title2 === "string" && title2 === title2.trim() && title2.length >= 3 && title2.length <= UNIQUE_NAME_LIMIT && title2 === elixirName && !CANONICAL_ALCHEMY_ELIXIRS2.some((x) => x.name.toLocaleLowerCase() === title2.toLocaleLowerCase()),
         "Invent: unik\xE1tn\xED n\xE1zev nesm\xED b\xFDt kanonick\xFD nebo neplatn\xFD"
       );
       const core = CANONICAL_ALCHEMY_ELIXIRS2.find((x) => x.principle === principle);
-      ok13(
+      ok14(
         core && ["imbibed", "applied"].includes(use) && ["instantaneous", "temporary"].includes(duration2) && typeof effect === "string" && effect === effect.trim() && effect.length >= 3 && effect.length <= 1e3,
         "Invent: p\u0159ed v\xFDrobou mus\xED b\xFDt ur\u010Den p\u016Fvodn\xED princip, zp\u016Fsob pou\u017Eit\xED, trv\xE1n\xED a efekt (HMK 268)"
       );
-      ok13(gmConfirmed === true, "Invent: v\u0161echny parametry p\u0159ed v\xFDrobou mus\xED potvrdit GM");
+      ok14(gmConfirmed === true, "Invent: v\u0161echny parametry p\u0159ed v\xFDrobou mus\xED potvrdit GM");
       const previous = uniqueStarts(journal, campaignId3, title2), first = previous[0];
       if (mode2 === "invent") {
-        ok13(whole44(alchemyML, 100, 1e3), "Invent vy\u017Eaduje Alchemy ML 100+ (HMK 267)");
-        ok13(knowledgeFinishId === null, "Invent: autor receptu nesm\xED p\u0159edst\xEDrat p\u0159evzatou znalost");
-        ok13(
+        ok14(whole44(alchemyML, 100, 1e3), "Invent vy\u017Eaduje Alchemy ML 100+ (HMK 267)");
+        ok14(knowledgeFinishId === null, "Invent: autor receptu nesm\xED p\u0159edst\xEDrat p\u0159evzatou znalost");
+        ok14(
           !first || first.characterId === actorId && sameFormula(
             first.calendarAlchemyStart.uniqueElixir,
             { title: title2, principle, use, duration: duration2, effect }
@@ -91186,14 +91232,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           "Invent: tento recept ji\u017E existuje; nesm\xED se zm\u011Bnit jeho autor ani parametry"
         );
       } else {
-        ok13(first && first.characterId !== actorId, "Invent: vlastn\xED recept nelze vyd\xE1vat za p\u0159evzat\xFD");
-        ok13(
+        ok14(first && first.characterId !== actorId, "Invent: vlastn\xED recept nelze vyd\xE1vat za p\u0159evzat\xFD");
+        ok14(
           sameFormula(first.calendarAlchemyStart.uniqueElixir, { title: title2, principle, use, duration: duration2, effect }),
           "Invent: parametry zn\xE1m\xE9ho receptu mus\xED p\u0159esn\u011B odpov\xEDdat origin\xE1lu"
         );
         const source4 = journal.find((r) => r.id === knowledgeFinishId && r.calendarCampaignId === campaignId3);
         const completed = source4?.calendarAlchemyFinish;
-        ok13(
+        ok14(
           completed?.result === "completed" && completed.uniqueElixir && sameFormula(completed.uniqueElixir, { title: title2, principle, use, duration: duration2, effect }) && // Privy knowledge requires an actually invented original, not an unsuccessful attempt.
           campaignRows2(journal, campaignId3).some((r) => r.characterId === first.characterId && r.calendarAlchemyFinish?.result === "completed" && sameFormula(r.calendarAlchemyFinish.uniqueElixir, first.calendarAlchemyStart.uniqueElixir)) && source4.campaignMinute <= minute9,
           "Invent: jin\xFD alchymista mus\xED b\xFDt obezn\xE1men s prokazateln\u011B \xFAsp\u011B\u0161n\u011B vynalezen\xFDm elix\xEDrem"
@@ -91210,46 +91256,46 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         knowledgeFinishId: mode2 === "known" ? knowledgeFinishId : null,
         gmConfirmed: true
       };
-    } else ok13(elixir, "Alchemy: nezn\xE1m\xFD kanonick\xFD elix\xEDr (HMK 271\u2013274)");
-    ok13(workshopConfirmed === true, "GM mus\xED dolo\u017Eit dostupnou alchymistickou d\xEDlnu, nikoli poln\xED laborato\u0159");
-    ok13(workshopSource === "private" || workshopSource === "chantry", "Nezn\xE1m\xFD druh d\xEDlny");
+    } else ok14(elixir, "Alchemy: nezn\xE1m\xFD kanonick\xFD elix\xEDr (HMK 271\u2013274)");
+    ok14(workshopConfirmed === true, "GM mus\xED dolo\u017Eit dostupnou alchymistickou d\xEDlnu, nikoli poln\xED laborato\u0159");
+    ok14(workshopSource === "private" || workshopSource === "chantry", "Nezn\xE1m\xFD druh d\xEDlny");
     let stars2;
     if (workshopSource === "private") {
-      ok13(whole44(wealth, 10, 1e3), "Soukrom\xE1 alchymistick\xE1 d\xEDlna vy\u017Eaduje Wealth alespo\u0148 10");
+      ok14(whole44(wealth, 10, 1e3), "Soukrom\xE1 alchymistick\xE1 d\xEDlna vy\u017Eaduje Wealth alespo\u0148 10");
       stars2 = workshopQuality(wealth, { alchemy: true })?.quality;
     } else {
-      ok13(whole44(workshopStars, 1, 5), "Kvalitu cechovn\xED/chantry d\xEDlny mus\xED potvrdit GM (1\u20135 \u2605)");
+      ok14(whole44(workshopStars, 1, 5), "Kvalitu cechovn\xED/chantry d\xEDlny mus\xED potvrdit GM (1\u20135 \u2605)");
       stars2 = workshopStars;
     }
-    ok13(whole44(stars2, 1, 5), "D\xEDlna mus\xED m\xEDt skute\u010Dnou kvalitu 1\u20135 \u2605");
-    ok13(Array.isArray(timeD6) && timeD6.length === 3 && timeD6.every((x) => whole44(x, 1, 6)) && Array.isArray(timeOrigins) && timeOrigins.length === 3 && timeOrigins.every(validOrigin), "Nutn\xE9 p\u0159esn\xE9 3d6 a auditn\xED p\u016Fvod ka\u017Ed\xE9 kostky");
+    ok14(whole44(stars2, 1, 5), "D\xEDlna mus\xED m\xEDt skute\u010Dnou kvalitu 1\u20135 \u2605");
+    ok14(Array.isArray(timeD6) && timeD6.length === 3 && timeD6.every((x) => whole44(x, 1, 6)) && Array.isArray(timeOrigins) && timeOrigins.length === 3 && timeOrigins.every(validOrigin), "Nutn\xE9 p\u0159esn\xE9 3d6 a auditn\xED p\u016Fvod ka\u017Ed\xE9 kostky");
     const pending = pendingAlchemyPreparations(journal, campaignId3);
-    ok13(
+    ok14(
       pending.filter((r) => r.characterId === actorId).length < MAX_ALCHEMY_PREPARATIONS,
       "Alchemy: postava u\u017E m\xE1 rozpracov\xE1no v\u0161ech " + MAX_ALCHEMY_PREPARATIONS + " d\xE1vek."
     );
-    ok13(
+    ok14(
       !pending.some((r) => r.calendarAlchemyStart.assistantPlan?.some((h) => h.actorId === actorId)),
       "Postava ji\u017E asistuje u jin\xE9 nep\u0159eru\u0161en\xE9 alchymistick\xE9 p\u0159\xEDpravy"
     );
     if (assistantPlan !== null) {
-      ok13(Array.isArray(assistantPlan) && assistantPlan.length <= 2, "Alchemy: nejv\xFD\u0161e dva pomocn\xEDci (HMK 268)");
+      ok14(Array.isArray(assistantPlan) && assistantPlan.length <= 2, "Alchemy: nejv\xFD\u0161e dva pomocn\xEDci (HMK 268)");
       const seen = /* @__PURE__ */ new Set();
       for (const h of assistantPlan) {
-        ok13(h && typeof h.actorId === "string" && h.actorId && h.actorId !== actorId && !seen.has(h.actorId) && whole44(h.ml, 40, 1e3), "Alchemy: pomocn\xEDk mus\xED b\xFDt jin\xE1 skute\u010Dn\xE1 postava s Alchemy ML40+");
+        ok14(h && typeof h.actorId === "string" && h.actorId && h.actorId !== actorId && !seen.has(h.actorId) && whole44(h.ml, 40, 1e3), "Alchemy: pomocn\xEDk mus\xED b\xFDt jin\xE1 skute\u010Dn\xE1 postava s Alchemy ML40+");
         seen.add(h.actorId);
-        ok13(
+        ok14(
           !pending.some((r) => r.characterId === h.actorId || r.calendarAlchemyStart.assistantPlan?.some((v) => v.actorId === h.actorId)),
           "Alchemy: pomocn\xEDk je ji\u017E p\u0159id\u011Blen k jin\xE9 nep\u0159eru\u0161en\xE9 alchymistick\xE9 p\u0159\xEDprav\u011B"
         );
       }
     }
-    if (passionTrait !== null) ok13(
+    if (passionTrait !== null) ok14(
       elixirName === "Passion" && typeof passionTrait === "string" && passionTrait === passionTrait.trim() && passionTrait.length >= 2 && passionTrait.length <= 80,
       "Passion: alchymista mus\xED p\u0159i p\u0159\xEDprav\u011B ur\u010Dit Psyche nebo Sunsign trait."
     );
     const durationDays = 10 + timeD6.reduce((a, b) => a + b, 0), dueMinute = minute9 + durationDays * DAY10;
-    ok13(whole44(dueMinute, 0, 1e9), "Konec p\u0159\xEDpravy p\u0159ekra\u010Duje dostupnou \u010Dasovou osu");
+    ok14(whole44(dueMinute, 0, 1e9), "Konec p\u0159\xEDpravy p\u0159ekra\u010Duje dostupnou \u010Dasovou osu");
     return {
       format: ALCHEMY_START_FORMAT,
       campaignId: campaignId3,
@@ -91305,13 +91351,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function createAlchemyAbort({ journal = [], campaignId: campaignId3, minute: minute9, actorId, startId, reason, gmConfirmed = false } = {}) {
     const row = journal.find((x) => x.id === startId && x.calendarCampaignId === campaignId3 && x.calendarAlchemyStart), p = row?.calendarAlchemyStart;
-    ok13(gmConfirmed === true, "P\u0159eru\u0161en\xED dlouh\xE9 p\u0159\xEDpravy mus\xED potvrdit GM");
-    ok13(
+    ok14(gmConfirmed === true, "P\u0159eru\u0161en\xED dlouh\xE9 p\u0159\xEDpravy mus\xED potvrdit GM");
+    ok14(
       p && p.actorId === actorId && whole44(minute9, p.minute, p.dueMinute - 1),
       "Alchemy: p\u0159eru\u0161en\xED lze dolo\u017Eit pouze p\u0159ed kone\u010Dn\xFDm Preparation Roll"
     );
-    ok13(typeof reason === "string" && reason.trim().length >= 3 && reason.trim().length <= 240, "Dolo\u017Ete d\u016Fvod p\u0159eru\u0161en\xED");
-    ok13(
+    ok14(typeof reason === "string" && reason.trim().length >= 3 && reason.trim().length <= 240, "Dolo\u017Ete d\u016Fvod p\u0159eru\u0161en\xED");
+    ok14(
       !journal.some((x) => x.calendarCampaignId === campaignId3 && (x.calendarAlchemyFinish?.startId === startId || x.calendarAlchemyAbort?.startId === startId)),
       "Alchemy: p\u0159\xEDprava u\u017E byla uzav\u0159ena"
     );
@@ -91350,49 +91396,49 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     criticalFailure: storedCriticalFailure = null
   } = {}) {
     const src = journal.find((x) => x.id === startId && x.calendarCampaignId === campaignId3 && x.calendarAlchemyStart), start = src?.calendarAlchemyStart;
-    ok13(start && start.actorId === actorId && whole44(minute9, 0, 1e9) && minute9 === start.dueMinute, "Alchemy: Preparation Roll je mo\u017En\xFD pouze p\u0159esn\u011B na konci dolo\u017Een\xE9 p\u0159\xEDpravy");
-    ok13(!campaignRows2(journal, campaignId3).some((x) => x.calendarAlchemyFinish?.startId === startId || x.calendarAlchemyAbort?.startId === startId), "P\u0159\xEDprava u\u017E byla ukon\u010Dena");
-    ok13(!attendedAt(journal, campaignId3, actorId, start.minute, minute9), "Alchemy: dolo\u017Een\xE1 jin\xE1 \u010Dinnost p\u0159eru\u0161ila p\u0159\xEDpravu (HMK 268)");
-    ok13(gmContinuityConfirmed === true, "GM mus\xED potvrdit nep\u0159eru\u0161enou p\u0159\xEDpravu a koncentraci v pracovn\xEDch hodin\xE1ch (HMK 268)");
+    ok14(start && start.actorId === actorId && whole44(minute9, 0, 1e9) && minute9 === start.dueMinute, "Alchemy: Preparation Roll je mo\u017En\xFD pouze p\u0159esn\u011B na konci dolo\u017Een\xE9 p\u0159\xEDpravy");
+    ok14(!campaignRows2(journal, campaignId3).some((x) => x.calendarAlchemyFinish?.startId === startId || x.calendarAlchemyAbort?.startId === startId), "P\u0159\xEDprava u\u017E byla ukon\u010Dena");
+    ok14(!attendedAt(journal, campaignId3, actorId, start.minute, minute9), "Alchemy: dolo\u017Een\xE1 jin\xE1 \u010Dinnost p\u0159eru\u0161ila p\u0159\xEDpravu (HMK 268)");
+    ok14(gmContinuityConfirmed === true, "GM mus\xED potvrdit nep\u0159eru\u0161enou p\u0159\xEDpravu a koncentraci v pracovn\xEDch hodin\xE1ch (HMK 268)");
     const row = journal.find((x) => x.id === skillId), p = row?.skillTestProof, r = p?.a || p?.result;
-    ok13(
+    ok14(
       row && alchemyRollBelongsToPreparation(row, src) && r && whole44(r.ml, 60, 1e3) && r.ml >= 60 && whole44(r.roll, 1, 100) && whole44(r.index, 6, 100) && Number.isSafeInteger(r.sv),
       "Vy\u017Eadov\xE1n nov\xFD origin\xE1ln\xED Alchemy SV ve Skill Workbench s Herblore, Mineralogy a Mathematics SR (HMK 268)"
     );
-    ok13(!journal.some((x) => x.calendarAlchemyFinish?.skillId === skillId), "Preparation Roll u\u017E byl pou\u017Eit");
-    ok13(r.ml >= 60, "Alchemy Create ML pod 60");
-    if (start.uniqueElixir?.mode === "invent") ok13(r.ml >= 100, "Invent: skute\u010Dn\xFD Preparation Roll vy\u017Eaduje Alchemy ML 100+");
+    ok14(!journal.some((x) => x.calendarAlchemyFinish?.skillId === skillId), "Preparation Roll u\u017E byl pou\u017Eit");
+    ok14(r.ml >= 60, "Alchemy Create ML pod 60");
+    if (start.uniqueElixir?.mode === "invent") ok14(r.ml >= 100, "Invent: skute\u010Dn\xFD Preparation Roll vy\u017Eaduje Alchemy ML 100+");
     const sm = r.secondary || [];
-    ok13(
+    ok14(
       sm.length === 2 && sm.every((x) => Number.isSafeInteger(x.index) && x.modifier === secondaryModifier(x.index * 10)),
       "Alchemy: Herblore/Mineralogy Secondary Modifiers neodpov\xEDdaj\xED p\u016Fvodn\xEDmu Skill Testu"
     );
     const sr = p.secondaryRollResult;
-    ok13(
+    ok14(
       sr.name === "Mathematics" && typeof sr.success === "boolean" && sr.sourcePage === 268 && (sr.roll === null && sr.success === false || whole44(sr.roll, 1, 10) && whole44(sr.tn, 0, 100) && sr.success === sr.roll <= sr.tn),
       "Mathematics SR nem\xE1 pravidlov\xFD origin\xE1ln\xED d\u016Fkaz"
     );
-    ok13(
+    ok14(
       r.secondarySVBonus === (sr.success && ["S", "CS"].includes(r.level) ? 1 : 0) || r.secondarySVBonus === void 0 && r.sv === r.index + { CF: -2, F: -1, S: 0, CS: 1 }[r.level] + (sr.success && ["S", "CS"].includes(r.level) ? 1 : 0),
       "Mathematics SR se nesm\xED p\u0159i\u010D\xEDtat dvakr\xE1t nebo p\u0159i F/CF"
     );
     const helpers2 = p.helpers || [], checks = r.assistantChecks || [];
     if (Object.hasOwn(start, "assistantPlan")) {
       const assigned = start.assistantPlan;
-      ok13(
+      ok14(
         helpers2.length === assigned.length && checks.length === assigned.length && helpers2.every((h, i) => h.actorId === assigned[i].actorId && h.skill === "Alchemy" && h.ml === assigned[i].ml && checks[i].ml === h.ml && checks[i].index === indexOf(h.ml) && checks[i].eligible === h.ml * 2 >= r.ml),
         "Alchemy: pomocn\xEDci z\xE1v\u011Bre\u010Dn\xE9ho Skill Workbench SV neodpov\xEDdaj\xED p\u0159edem dolo\u017Een\xE9mu pl\xE1nu"
       );
       const assistanceBonus = Math.min(10, assigned.reduce((sum, h) => sum + (h.ml * 2 >= r.ml ? indexOf(h.ml) : 0), 0));
-      ok13(
+      ok14(
         r.assistance === assistanceBonus && Number.isSafeInteger(r.rawEML) && r.rawEML === r.ml + r.gmModifier + sm.reduce((sum, h) => sum + h.modifier, 0) + assistanceBonus,
         "Alchemy: bonus Assistance/EML mus\xED b\xFDt p\u0159esn\u011B dolo\u017Een origin\xE1ln\xEDm Skill Workbench testem"
       );
-    } else ok13(
+    } else ok14(
       !helpers2.length || helpers2.length <= 2 && helpers2.every((h) => whole44(h.ml, 40, 1e3) && h.ml * 2 >= r.ml),
       "Alchemy: historick\xE1 Assistance vy\u017Eaduje nejv\xFD\u0161e dva zp\u016Fsobil\xE9 pomocn\xEDky"
     );
-    ok13(
+    ok14(
       p.gmModifiers?.[0] === start.sunsignModifier,
       "Alchemy: GM modifier ve Skill Workbench mus\xED p\u0159esn\u011B zahrnout Sunsign " + start.sunsignModifier + " (ostatn\xED okolnosti zat\xEDm samostatn\u011B ne\u0159e\u0161\xEDme)"
     );
@@ -91409,26 +91455,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     let criticalFailure = null;
     if (r.level === "CF") {
-      ok13(
+      ok14(
         whole44(cfWillML, 1, 1e3) && whole44(cfWillD10, 1, 10) && validOrigin(cfWillOrigin),
         "Critical Failure: vy\u017Eaduje skute\u010Dn\xFD Will SR d10, aktu\xE1ln\xED Will ML a p\u016Fvod hodu"
       );
       const willIndex = indexOf(cfWillML), willSuccess = secondaryRoll(cfWillD10, willIndex);
-      if (willSuccess) ok13(
+      if (willSuccess) ok14(
         dissolutionD100 === null && dissolutionOrigin === null,
         "P\u0159i \xFAsp\u011B\u0161n\xE9m Will SR nesm\xED vzniknout fiktivn\xED Alchemical Dissolution"
       );
       else {
-        ok13(
+        ok14(
           whole44(dissolutionD100, 1, 100) && validOrigin(dissolutionOrigin),
           "Critical Failure: ne\xFAsp\u011B\u0161n\xFD Will SR vy\u017Eaduje skute\u010Dn\xFD d100 Alchemical Dissolution"
         );
         if (dissolutionD100 % 5 === 0) {
-          ok13(
+          ok14(
             whole44(crucialShockML, 1, 1e3) && whole44(crucialShockFatigue, 0, 99999) && whole44(crucialShockD100, 1, 100) && validOrigin(crucialShockOrigin),
             "Crucial Dissolution: vy\u017Eaduje skute\u010Dn\xE9 Shock ML, Fatigue a Shock d100 s p\u016Fvodem hodu"
           );
-        } else ok13(
+        } else ok14(
           crucialShockML === null && crucialShockFatigue === null && crucialShockD100 === null && crucialShockOrigin === null,
           "B\u011B\u017En\xE1 Dissolution nesm\xED obsahovat fiktivn\xED Crucial Shock Roll"
         );
@@ -91450,7 +91496,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         state: shockStates[shockStateFromIndex(shockIndex)],
         sourcePage: 169
       } : null;
-      if (willSuccess) ok13(
+      if (willSuccess) ok14(
         crucialShockML === null && crucialShockFatigue === null && crucialShockD100 === null && crucialShockOrigin === null,
         "\xDAsp\u011B\u0161n\xFD Will SR nesm\xED v\xE9st k Shock Roll"
       );
@@ -91468,15 +91514,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         ...crucialDissolution ? { shockRoll } : {},
         sourcePages: [267, 268, 190, ...crucialDissolution ? [169] : []]
       };
-    } else ok13(
+    } else ok14(
       storedCriticalFailure === null && cfWillML === null && cfWillD10 === null && cfWillOrigin === null && dissolutionD100 === null && dissolutionOrigin === null && crucialShockML === null && crucialShockFatigue === null && crucialShockD100 === null && crucialShockOrigin === null,
       "Will SR a Dissolution sm\u011Bj\xED n\xE1sledovat pouze po Alchemy CF"
     );
     const inventModifier = start.uniqueElixir ? inventionSVPenalty({ journal, campaignId: campaignId3, actorId, startId }) : 0;
     const sv = r.sv + inventModifier, numberOfRolls = criticalFailure && !criticalFailure.willSuccess ? 0 : sv >= 5 ? Math.min(5, sv - 4) : 0;
     const selectedRolls = augmentationSelected ?? numberOfRolls;
-    ok13(whole44(selectedRolls, 0, numberOfRolls), "Alchemy: po\u010Det zvolen\xFDch Augmentation d10 p\u0159ekra\u010Duje dostupn\xE9 maximum");
-    ok13(
+    ok14(whole44(selectedRolls, 0, numberOfRolls), "Alchemy: po\u010Det zvolen\xFDch Augmentation d10 p\u0159ekra\u010Duje dostupn\xE9 maximum");
+    ok14(
       Array.isArray(augmentationD10) && augmentationD10.length === selectedRolls && augmentationD10.every((x) => whole44(x, 1, 10)) && Array.isArray(augmentationOrigins) && augmentationOrigins.length === selectedRolls && augmentationOrigins.every(validOrigin),
       "Alchemy: po\u010Det a p\u016Fvod potvrzen\xFDch Augmentation d10 mus\xED odpov\xEDdat zvolen\xE9mu po\u010Dtu"
     );
@@ -91525,9 +91571,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const a = row.calendarAlchemyStart, f = row.calendarAlchemyFinish, b = row.calendarAlchemyAbort, p = a || f || b;
       if (p) {
-        ok13(p.campaignId === row.calendarCampaignId && p.actorId === row.characterId && p.minute === row.campaignMinute, "Alchemy: nesoulad kampan\u011B/postavy/\u010Dasu");
+        ok14(p.campaignId === row.calendarCampaignId && p.actorId === row.characterId && p.minute === row.campaignMinute, "Alchemy: nesoulad kampan\u011B/postavy/\u010Dasu");
         const recreated = a ? createAlchemyStart({ journal: prior, ...a }) : f ? createAlchemyFinish({ journal: prior, ...f }) : createAlchemyAbort({ journal: prior, ...b });
-        ok13(JSON.stringify(p) === JSON.stringify(recreated), "Alchemy: historick\xFD d\u016Fkaz byl zm\u011Bn\u011Bn");
+        ok14(JSON.stringify(p) === JSON.stringify(recreated), "Alchemy: historick\xFD d\u016Fkaz byl zm\u011Bn\u011Bn");
       }
       prior.push(row);
     }
@@ -91536,41 +91582,41 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertAlchemyAppendOnly(before = [], after = []) {
     const byId2 = new Map(after.map((r) => [r.id, r]));
     for (const r of before) if (r.calendarAlchemyStart || r.calendarAlchemyFinish || r.calendarAlchemyAbort)
-      ok13(JSON.stringify(byId2.get(r.id)) === JSON.stringify(r), "Alchemy: nelze smazat ani p\u0159epsat historick\xFD d\u016Fkaz");
+      ok14(JSON.stringify(byId2.get(r.id)) === JSON.stringify(r), "Alchemy: nelze smazat ani p\u0159epsat historick\xFD d\u016Fkaz");
     return true;
   }
   function applyAlchemyDissolution({ state = null, arcane = null, proof: proof2, eventId } = {}) {
     const cf = proof2?.criticalFailure;
-    ok13(
+    ok14(
       proof2?.format === ALCHEMY_FINISH_FORMAT && proof2.result === "ruined-by-dissolution" && cf && !cf.willSuccess && whole44(cf.auralShockAdded, 1, 5) && cf.weaknessAdded === cf.auralShockAdded * 5 && typeof eventId === "string" && eventId.length >= 3,
       "Alchemy Dissolution: neexistuje ov\u011B\u0159en\xFD CF d\u016Fkaz"
     );
     const s = structuredClone(state ?? initialCombatState()), a = structuredClone(arcane ?? {});
     validateCombatState(s);
-    ok13(
+    ok14(
       s.shock !== "KIA" && !s.events.some((e) => e.id === eventId),
       "Alchemy Dissolution: postava zem\u0159ela nebo m\xE1 duplicitn\xED historick\xFD d\u016Fkaz"
     );
     const before = a.auralShockLevels ?? 0;
-    ok13(
+    ok14(
       whole44(before, 0, 99) && before + cf.auralShockAdded <= 99 && s.fatigue.otherWeakness + cf.weaknessAdded <= 99999,
       "Alchemy Dissolution: Aural Shock / Weakness mimo limit"
     );
     const fatigueBefore = combatFatigueTotals(s).total;
     if (cf.crucialDissolution) {
       const shock5 = cf.shockRoll;
-      ok13(
+      ok14(
         shock5 && shock5.baseSHK === 8 && shock5.fatigue === fatigueBefore + cf.weaknessAdded && s.shock === "NONE" && !s.shockFollowup && !s.extendedShock && !s.coma?.active && !s.bloodShockPending,
         "Crucial Dissolution: Shock mus\xED vych\xE1zet ze skute\u010Dn\xE9ho Fatigue po Aural Shock a z nekolizn\xEDho Combat State"
       );
-      ok13(["STN", "INC", "UNC", "KIA"].includes(shock5.state), "Crucial Dissolution: nedolo\u017Een\xFD v\xFDsledn\xFD Shock State");
+      ok14(["STN", "INC", "UNC", "KIA"].includes(shock5.state), "Crucial Dissolution: nedolo\u017Een\xFD v\xFDsledn\xFD Shock State");
       const technicalRound = Math.max(1, s.lastRound || 1);
       s.shock = shock5.state;
       s.shockOriginRound = technicalRound;
       if (["INC", "UNC", "KIA"].includes(s.shock)) s.posture.prone = true;
       if (["STN", "INC", "UNC"].includes(s.shock)) {
         const dueRound = technicalRound + (s.shock === "UNC" ? 120 : 1);
-        ok13(dueRound <= 9999, "Crucial Dissolution: Recovery p\u0159ekra\u010Duje rozsah kola");
+        ok14(dueRound <= 9999, "Crucial Dissolution: Recovery p\u0159ekra\u010Duje rozsah kola");
         s.shockFollowup = {
           kind: s.shock,
           originRound: technicalRound,
@@ -91742,8 +91788,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     Spruce: [19, 4, 2, 20]
   });
   var TIMBER_PHASES = Object.freeze({ felling: "K\xE1cen\xED", limbing: "Odv\u011Btvov\xE1n\xED", bucking: "\u0158ez\xE1n\xED na kl\xE1dy" });
-  var requireValue2 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var requireValue2 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var whole46 = (value2, min2, max) => Number.isSafeInteger(value2) && value2 >= min2 && value2 <= max;
   var die13 = (value2, faces) => whole46(value2, 1, faces);
@@ -92656,26 +92702,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-healing-persistence.js?v=94.151
   var int43 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
-  var requireRule5 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var requireRule5 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var copy14 = (x) => structuredClone(x);
   var aspectKey5 = (w) => {
     const x = String(w.aspect).toLowerCase();
     return { b: "blunt", e: "edge", p: "point", f: "fire" }[x] ?? x;
   };
-  function begin4(state, { eventId, round: round7, daySinceInjury }) {
+  function begin4(state, { eventId, round: round8, daySinceInjury }) {
     const s = copy14(state ?? initialCombatState());
     validateCombatState(s);
-    requireRule5(int43(round7, 1, 9999) && round7 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
+    requireRule5(int43(round8, 1, 9999) && round8 >= s.lastRound, "Neplatn\xE9 po\u0159ad\xED kola bojov\xE9 ud\xE1losti");
     requireRule5(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 nebo duplicitn\xED ID");
     requireRule5(int43(daySinceInjury, 0, 1e5), "Dny od poran\u011Bn\xED mus\xED potvrdit GM");
     requireRule5(s.shock !== "KIA", "Mrtv\xE9 postav\u011B nelze prov\xE1d\u011Bt l\xE9\u010Dbu");
     return s;
   }
-  function track4(s, { eventId, round: round7, type, details }) {
-    s.events.push({ id: eventId, type, round: round7, details });
-    s.lastRound = round7;
+  function track4(s, { eventId, round: round8, type, details }) {
+    s.events.push({ id: eventId, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
@@ -92726,8 +92772,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (cf.kind !== "hr") return null;
     return Math.max(1, correctedMountedHealingRate4(w, cf.healingRate).rate - (w.aggravationUntreatedReduction ?? 0));
   }
-  function applyConfirmedInjuryHealing4({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
-    const s = begin4(state, { round: round7, eventId, daySinceInjury });
+  function applyConfirmedInjuryHealing4({ state, round: round8, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+    const s = begin4(state, { round: round8, eventId, daySinceInjury });
     const w = wound4(s, woundId), h = w.healing ?? {};
     verifyWoundDay4(s, woundId, daySinceInjury);
     const severeArea = isSevereThermalAreaWound(w);
@@ -92793,7 +92839,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (!result4.arcaneFailureIgnored) accruePermanentImpairment3(w, daySinceInjury);
     if (!arcaneFreeRoll && !w.healed && !result4.infected) h.nextHealingDay = daySinceInjury + 5;
-    track4(s, { eventId, round: round7, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
+    track4(s, { eventId, round: round8, type: "injury-healing-roll", details: { woundId, daySinceInjury, hb, hr, rawEML, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: w.healed ? "healed" : w.severity + w.level, infected: !!result4.infected, ...arcaneFreeRoll ? { arcaneFreeRoll, arcaneBonus, failureIgnored: result4.arcaneFailureIgnored === true } : {}, historicalEvidence: historicalEvidence ? { ...historicalEvidence, sourceDay: daySinceInjury } : null } });
     return { state: s, healed: !!w.healed, infected: !!h.infected, result: result4 };
   }
   function infectionResumptionRequirements2(state, sourceWoundId) {
@@ -92839,8 +92885,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Historick\xFD zdravotn\xED hod vy\u017Eaduje p\u016Fvodn\xED doklad a p\u0159esnou p\u0159ekro\u010Denou minutu."
     );
   }
-  function applyConfirmedInfectionCourse3({ state, round: round7, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, sourceResumption = null, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
-    const s = begin4(state, { round: round7, eventId, daySinceInjury });
+  function applyConfirmedInfectionCourse3({ state, round: round8, eventId, woundId, daySinceInjury, endurance, will, roll: roll3, physicianSV = 0, otherWoundDays = {}, otherWoundMinuteOffsets = {}, sourceResumption = null, herbalContext = null, historicalEvidence = null, arcaneFreeRoll = false, gmConfirmed = false } = {}) {
+    const s = begin4(state, { round: round8, eventId, daySinceInjury });
     const w = wound4(s, woundId), h = w.healing;
     verifyWoundDay4(s, woundId, daySinceInjury);
     requireRule5(gmConfirmed === true && h?.infected, "Neexistuje aktivn\xED infekce t\xE9to r\xE1ny");
@@ -92855,7 +92901,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const sl = successLevel(roll3, rawEML), failureIgnored = arcaneFreeRoll && sl < SL.S;
     if (failureIgnored) {
       const result5 = { hr: h.infectionHR, active: true, dead: false, defeated: false };
-      track4(s, { eventId, round: round7, type: "infection-course", details: {
+      track4(s, { eventId, round: round8, type: "infection-course", details: {
         woundId,
         daySinceInjury,
         hb,
@@ -92908,17 +92954,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       setInfectionWeakness3(s, w, result4.weaknessFatigue);
     }
     if (result4.dead) {
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.bloodShockPending = false;
     }
-    track4(s, { eventId, round: round7, type: "infection-course", details: { woundId, daySinceInjury, hb, rawEML, physicianSV, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), afterHR: result4.hr, dead: result4.dead, defeated: result4.defeated, resumedInjuries: resumed, ...historicalEvidence ? { historicalEvidence } : {}, ...arcaneFreeRoll ? { arcaneFreeRoll } : {} } });
+    track4(s, { eventId, round: round8, type: "infection-course", details: { woundId, daySinceInjury, hb, rawEML, physicianSV, herbalBonus: herb.bonus, herbalSourceIds: herb.sourceIds, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), afterHR: result4.hr, dead: result4.dead, defeated: result4.defeated, resumedInjuries: resumed, ...historicalEvidence ? { historicalEvidence } : {}, ...arcaneFreeRoll ? { arcaneFreeRoll } : {} } });
     return { state: s, result: result4 };
   }
-  function applyConfirmedBloodLossHealing4({ state, round: round7, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
+  function applyConfirmedBloodLossHealing4({ state, round: round8, eventId, daySinceBloodLoss, endurance, roll: roll3, historicalEvidence = null, arcaneFreeRoll = false, arcaneBonus = 0, gmConfirmed = false } = {}) {
     const s = copy14(state ?? initialCombatState());
     validateCombatState(s);
     requireRule5(gmConfirmed === true && s.shock !== "KIA", "GM mus\xED potvrdit skute\u010Dn\xFD Blood Loss Healing");
-    requireRule5(int43(round7, 1, 9999) && round7 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
+    requireRule5(int43(round8, 1, 9999) && round8 >= s.lastRound && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE9 ID/kolo");
     requireRule5(int43(daySinceBloodLoss, 0, 1e5) && int43(endurance, 1, 40) && int43(roll3, 1, 100), "Povinn\xFD den, END a skute\u010Dn\xFD d100");
     requireRule5(arcaneFreeRoll ? int43(arcaneBonus, 0, 100) : arcaneBonus === 0, "Neplatn\xFD bonus okam\u017Eit\xE9ho Arcane Recovery");
     requireRule5(s.bloodLoss.bp > 0, "Postava nem\xE1 BP k obnoven\xED");
@@ -92941,7 +92987,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.bloodLoss.weaknessFatigue = outcome2.weaknessFatigue;
     if (!outcome2.bp) s.bloodLoss.healingNextDay = null;
     else if (!arcaneFreeRoll) s.bloodLoss.healingNextDay = daySinceBloodLoss + (outcome2.skipNextPeriod ? 20 : 10);
-    track4(s, { eventId, round: round7, type: "blood-loss-healing", details: {
+    track4(s, { eventId, round: round8, type: "blood-loss-healing", details: {
       daySinceBloodLoss,
       roll: roll3,
       endurance,
@@ -92975,15 +93021,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   });
 
   // src/integration/hmk-weather-hazard-aftermath.js?v=94.151
-  var need23 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var need23 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int44 = (x, lo = 0, hi = 999999) => Number.isSafeInteger(x) && x >= lo && x <= hi;
   var slText4 = ["CF", "F", "S", "CS"];
-  var prepared4 = (state, round7, sourceId, id4, gmConfirmed) => {
-    need23(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int44(round7, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
+  var prepared4 = (state, round8, sourceId, id4, gmConfirmed) => {
+    need23(gmConfirmed === true && state && typeof sourceId === "string" && sourceId && int44(round8, 1, 9999), "Chyb\xED potvrzen\xED GM, p\u016Fvod testu nebo \u010Dasov\xFD krok");
     validateCombatState2(state);
-    need23(round7 >= state.lastRound, "Nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
+    need23(round8 >= state.lastRound, "Nelze zapsat do d\u0159\xEDv\u011Bj\u0161\xEDho kola");
     need23(!state.events.some((e) => e.id === id4), "Tento zdroj ji\u017E byl jednou pou\u017Eit");
     need23(state.shock !== "KIA", "Po smrti nelze vytvo\u0159it dal\u0161\xED expozici");
     return structuredClone(state);
@@ -93011,8 +93057,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     need23(int44(end, 1, 200) && int44(wil, 1, 200), "Pro tento Arcane Recovery hod mus\xED b\xFDt dolo\u017Eeno END a WIL.");
     return healingBase2({ endurance: end, will: wil });
   }
-  function resolveFreeExposureRecovery2({ state, sourceId, round: round7 = 1, gmConfirmed = false, recoveryD100, actor }, { id: id4, type, bonus, casting = {}, sourcePages }) {
-    const s = prepared4(state, round7, sourceId, id4, gmConfirmed);
+  function resolveFreeExposureRecovery2({ state, sourceId, round: round8 = 1, gmConfirmed = false, recoveryD100, actor }, { id: id4, type, bonus, casting = {}, sourcePages }) {
+    const s = prepared4(state, round8, sourceId, id4, gmConfirmed);
     const hazard = s.environmentalHazards?.find((h) => h.active && h.sourceId === sourceId);
     need23(actor?.id && hazard, "Arcane Recovery vy\u017Eaduje konkr\xE9tn\xED aktivn\xED expozici.");
     need23(!hazard.skinPending, "Nejprve vyhodno\u0165te p\u0159\xEDpadn\xFD Frostbite nebo Sunburn z t\xE9\u017Ee expozice.");
@@ -93035,8 +93081,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       defeated: !!outcome2.defeated,
       sourcePages
     };
-    s.events.push({ id: id4, type, round: round7, details: report });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details: report });
+    s.lastRound = round8;
     validateCombatState2(s);
     return { state: s, report };
   }
@@ -93050,8 +93096,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-poison-course.js?v=94.153
-  var check66 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var check66 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var int45 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var names8 = ["CF", "F", "S", "CS"];
@@ -93065,10 +93111,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
     return healingBase2({ endurance: a.end, will: a.wil });
   }
-  function prepare3(actor, state, round7) {
+  function prepare3(actor, state, round8) {
     profile4(actor);
     validateCombatState(state);
-    check66(int45(round7, 1, 9999) && round7 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check66(int45(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
     return structuredClone(state);
   }
   function entry4(s, sourceId) {
@@ -93076,7 +93122,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     check66(t && s.events.some((e) => e.id === id4 && e.type === "poison-start"), "Nenalezena dolo\u017Een\xE1 Poison ud\xE1lost");
     return t;
   }
-  function applyOutcome3(s, t, nextHR, round7) {
+  function applyOutcome3(s, t, nextHR, round8) {
     const effect = ailmentOutcome(nextHR);
     check66(s.fatigue.otherWeakness >= t.weaknessApplied, "Poison: ji\u017E aplikovan\xE1 slabost se zm\u011Bnila nekonzistentn\u011B");
     s.fatigue.otherWeakness += effect.weaknessFatigue - t.weaknessApplied;
@@ -93084,13 +93130,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     t.shockApplied = shock3[effect.shockState];
     t.hr = Math.max(0, Math.min(6, nextHR));
     t.status = effect.dead ? "dead" : effect.defeated ? "defeated" : "active";
-    projectConcurrentShock(s, { round: round7 });
+    projectConcurrentShock(s, { round: round8 });
     return { hr: t.hr, shock: s.shock, weakness: effect.weaknessFatigue, status: t.status };
   }
-  function push4(s, id4, type, round7, details) {
+  function push4(s, id4, type, round8, details) {
     check66(!s.events.some((x) => x.id === id4), "Duplicitn\xED Poison ud\xE1lost " + id4);
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
@@ -93098,7 +93144,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     actor,
     state,
     sourceId,
-    round: round7 = 1,
+    round: round8 = 1,
     elapsedMinutes,
     elapsedRounds = null,
     courseD100,
@@ -93108,7 +93154,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     arcaneEventId = null,
     herbalContext = null
   } = {}) {
-    const s = prepare3(actor, state, round7);
+    const s = prepare3(actor, state, round8);
     check66(gmConfirmed === true && isGoodId3(sourceId), "Potvr\u010Fte GM a toxin");
     const t = entry4(s, sourceId);
     check66(t.status === "active", "Poison Course sm\xED pokra\u010Dovat a\u017E po dolo\u017Een\xE9m onset a jen p\u0159i aktivn\xEDm pr\u016Fb\u011Bhu");
@@ -93151,12 +93197,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       t.sequence++;
       if (t.alchemicalSource) t.elapsedRounds = elapsedRounds;
     }
-    const effects = failureIgnored ? { hr: t.hr, shock: s.shock, weakness: t.weaknessApplied, status: t.status } : applyOutcome3(s, t, course.healingRate, round7);
+    const effects = failureIgnored ? { hr: t.hr, shock: s.shock, weakness: t.weaknessApplied, status: t.status } : applyOutcome3(s, t, course.healingRate, round8);
     push4(
       s,
       arcaneEventId ?? t.id + ":course:" + t.sequence,
       arcane ? "alchemy-healing-poison" : "poison-course",
-      round7,
+      round8,
       {
         elapsedMinutes,
         ...t.alchemicalSource ? { elapsedRounds: t.elapsedRounds } : {},
@@ -93307,9 +93353,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           state.malnutritionEpisodes.push(e);
           check67(state.fatigue.otherWeakness + newWeak <= 99999, "Malnutrition: p\u0159ekro\u010Den\xED maxim\xE1ln\xED slabosti");
           state.fatigue.otherWeakness += newWeak;
-          const round7 = Math.max(1, state.lastRound);
+          const round8 = Math.max(1, state.lastRound);
           check67(!state.events.some((x) => x.id === e.id), "Malnutrition: duplicitn\xED p\u016Fvod");
-          state.events.push({ id: e.id, type: "malnutrition-onset", round: round7, details: { kind: kind2, sourceDayId: sourceId, minute: d.endMinute, hr } });
+          state.events.push({ id: e.id, type: "malnutrition-onset", round: round8, details: { kind: kind2, sourceDayId: sourceId, minute: d.endMinute, hr } });
           const row = {
             id: idFactory(),
             characterId: actor.id,
@@ -93397,12 +93443,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       completeRest: day2.calendarNutritionDay.foodNeed === 0.5
     };
   }
-  function resolveAlchemyNutritionRecovery({ state, actor, clock, campaignId: campaignId3, journal, episodeId, eventId, round: round7, roll: roll3, gmConfirmed }) {
+  function resolveAlchemyNutritionRecovery({ state, actor, clock, campaignId: campaignId3, journal, episodeId, eventId, round: round8, roll: roll3, gmConfirmed }) {
     validateCombatState(state);
     const at4 = clock?.minute;
     const e = state.malnutritionEpisodes?.find((item6) => item6.id === episodeId && item6.campaignId === campaignId3 && item6.status === "active");
     check67(
-      gmConfirmed === true && campaignKey3(clock) === campaignId3 && clock.characterIds?.includes(actor.id) && state.shock !== "KIA" && e && minute7(at4) && at4 >= e.originMinute && typeof eventId === "string" && eventId && !state.events.some((event) => event.id === eventId) && Number.isSafeInteger(round7) && round7 >= Math.max(1, state.lastRound) && Number.isSafeInteger(roll3) && roll3 >= 1 && roll3 <= 100,
+      gmConfirmed === true && campaignKey3(clock) === campaignId3 && clock.characterIds?.includes(actor.id) && state.shock !== "KIA" && e && minute7(at4) && at4 >= e.originMinute && typeof eventId === "string" && eventId && !state.events.some((event) => event.id === eventId) && Number.isSafeInteger(round8) && round8 >= Math.max(1, state.lastRound) && Number.isSafeInteger(roll3) && roll3 >= 1 && roll3 <= 100,
       "Malnutrition: neplatn\xFD kontext voln\xE9ho hodu Healing."
     );
     const context2 = alchemyNutritionContext({ journal, campaignId: campaignId3, actorId: actor.id, minute: at4, episode: e });
@@ -93440,8 +93486,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       dueBefore: e.nextDueMinute,
       dueAfter: t.nextDueMinute
     };
-    next.events.push({ id: eventId, type: "alchemy-healing-malnutrition", round: round7, details });
-    next.lastRound = round7;
+    next.events.push({ id: eventId, type: "alchemy-healing-malnutrition", round: round8, details });
+    next.lastRound = round8;
     validateCombatState(next);
     return { state: next, report: details };
   }
@@ -93472,8 +93518,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     t.lastMode = due2.mode;
     t.skipRecoveryBefore = due2.mode === "healing" && transition.skipNext ? due2.dueMinute + 2 * DAY11 : null;
     t.nextDueMinute = t.status === "active" ? due2.dueMinute + interval * (transition.skipNext ? 2 : 1) : null;
-    const eventId = idFactory(), jId = idFactory(), round7 = Math.max(1, next.lastRound);
-    next.events.push({ id: eventId, type: "malnutrition-" + due2.mode, round: round7, details: {
+    const eventId = idFactory(), jId = idFactory(), round8 = Math.max(1, next.lastRound);
+    next.events.push({ id: eventId, type: "malnutrition-" + due2.mode, round: round8, details: {
       kind: e.kind,
       episodeId,
       fromHR: before,
@@ -93665,7 +93711,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const procedures = openConcurrentProcedures(clock);
     return traumas.filter((trauma) => trauma.kind !== "injury" || !infected && !procedures.some((proc) => proc.characterId === actorId && proc.woundId === trauma.sourceId));
   }
-  function recoverTraumas({ actor, state, clock, campaignId: campaignId3, traumas, rolls, id: id4, round: round7, journal, physicianStars, restfulShelter }) {
+  function recoverTraumas({ actor, state, clock, campaignId: campaignId3, traumas, rolls, id: id4, round: round8, journal, physicianStars, restfulShelter }) {
     let next = state;
     const overlap2 = overlapRows(journal, campaignId3, actor.id, clock.minute, state);
     const eligible3 = eligibleTraumaRolls(traumas, state, clock, actor.id);
@@ -93683,7 +93729,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const dice5 = rolls.find((roll3) => key6(roll3) === key6(trauma));
       const common2 = {
         state: next,
-        round: round7,
+        round: round8,
         eventId: id4 + ":" + (applied.length + 1),
         endurance,
         roll: dice5.value,
@@ -93768,10 +93814,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "chyb\xED \u017Eiv\xFD p\u0159\xEDjemce, kampa\u0148 nebo potvrzen\xED GM."
     );
   }
-  function record5(state, round7, id4, details) {
+  function record5(state, round8, id4, details) {
     check68(!state.events.some((event) => event.id === id4), "tato kontrola je ji\u017E zapsan\xE1.");
-    state.events.push({ id: id4, type: eventType, round: round7, details });
-    state.lastRound = round7;
+    state.events.push({ id: id4, type: eventType, round: round8, details });
+    state.lastRound = round8;
     validateCombatState(state);
     return { state, receipt: details };
   }
@@ -93796,7 +93842,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "chyb\xED odpov\xEDdaj\xEDc\xED v\xFDsledek vypit\xED."
     );
     check68(Array.isArray(rolls), "chyb\xED seznam l\xE9\u010Debn\xFDch hod\u016F.");
-    const id4 = useId + ":healing:0", round7 = Math.max(1, state.lastRound);
+    const id4 = useId + ":healing:0", round8 = Math.max(1, state.lastRound);
     const result4 = {
       campaignId: campaignId3,
       useId,
@@ -93814,7 +93860,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     let next = structuredClone(state);
     if (!imbibing.finalAS) {
       check68(rolls.length === 0, "ne\xFA\u010Dinn\xE1 d\xE1vka nem\xE1 \u017E\xE1dn\xE9 l\xE9\u010Debn\xE9 hody.");
-      return record5(next, round7, id4, result4);
+      return record5(next, round8, id4, result4);
     }
     requireHandledTrauma(state);
     result4.traumas = activeTraumas(state, clock, actor.id, null);
@@ -93853,7 +93899,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       result4.weakness = imbibing.baseAS * 5;
       next.fatigue.otherWeakness += result4.weakness;
     }
-    const recovered = recoverTraumas({ actor, state: next, clock, campaignId: campaignId3, traumas: result4.traumas, rolls, id: id4, round: round7, journal, physicianStars, restfulShelter });
+    const recovered = recoverTraumas({ actor, state: next, clock, campaignId: campaignId3, traumas: result4.traumas, rolls, id: id4, round: round8, journal, physicianStars, restfulShelter });
     next = recovered.state;
     result4.rolled = recovered.rolled;
     result4.overlapped = recovered.overlapped;
@@ -93864,7 +93910,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       next.fatigue.otherWeakness -= result4.weakness;
       result4.weakness = 0;
     }
-    return record5(next, round7, id4, result4);
+    return record5(next, round8, id4, result4);
   }
   function advanceAlchemyHealingRecovery({
     actor,
@@ -93884,7 +93930,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const history = rowsFor(state, campaignId3, useId), previous = history.at(-1)?.details;
     check68(previous?.nextMinute === clock.minute && previous.actorId === actor.id, "denn\xED kontrola nen\xED pr\xE1v\u011B splatn\xE1.");
     const traumas = history[0].details.traumas, remaining = activeTraumas(state, clock, actor.id, traumas);
-    const day2 = previous.day + 1, id4 = useId + ":healing:" + day2, round7 = Math.max(1, state.lastRound);
+    const day2 = previous.day + 1, id4 = useId + ":healing:" + day2, round8 = Math.max(1, state.lastRound);
     const result4 = {
       campaignId: campaignId3,
       useId,
@@ -93904,7 +93950,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check68(dailyRoll === null && rolls.length === 0, "p\u016Fvodn\xED traumata u\u017E jsou zahojen\xE1, \u017E\xE1dn\xFD hod se neprov\xE1d\xED.");
       next.fatigue.otherWeakness -= Math.min(result4.weakness, next.fatigue.otherWeakness);
       result4.weakness = 0;
-      return record5(next, round7, id4, result4);
+      return record5(next, round8, id4, result4);
     }
     check68(die14(dailyRoll, 10), "vy\u017Eaduje se skute\u010Dn\xFD denn\xED d10.");
     result4.asAfter--;
@@ -93913,7 +93959,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const released = Math.min(5, result4.weakness, next.fatigue.otherWeakness);
       result4.weakness -= released;
       next.fatigue.otherWeakness -= released;
-      const recovered = recoverTraumas({ actor, state: next, clock, campaignId: campaignId3, traumas: remaining, rolls, id: id4, round: round7, journal, physicianStars, restfulShelter });
+      const recovered = recoverTraumas({ actor, state: next, clock, campaignId: campaignId3, traumas: remaining, rolls, id: id4, round: round8, journal, physicianStars, restfulShelter });
       next = recovered.state;
       result4.rolled = recovered.rolled;
       result4.overlapped = recovered.overlapped;
@@ -93924,7 +93970,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       next.fatigue.otherWeakness -= Math.min(result4.weakness, next.fatigue.otherWeakness);
       result4.weakness = 0;
     }
-    return record5(next, round7, id4, result4);
+    return record5(next, round8, id4, result4);
   }
   function prepareAlchemyHealingUse({
     actor,
@@ -94114,9 +94160,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       check68(receipt && !next.events.some((event) => event.id === id4), "tento soub\u011Bh ji\u017E byl zapo\u010D\xEDt\xE1n.");
       next = structuredClone(next);
       next.fatigue.otherWeakness += receipt.weaknessAdded;
-      const round7 = Math.max(1, next.lastRound);
-      next.events.push({ id: id4, type: interactionType, round: round7, details: receipt });
-      next.lastRound = round7;
+      const round8 = Math.max(1, next.lastRound);
+      next.events.push({ id: id4, type: interactionType, round: round8, details: receipt });
+      next.lastRound = round8;
       validateCombatState(next);
       rows2.push({
         id: id4,
@@ -94836,11 +94882,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { state: structuredClone(actor.hmk?.healthState ?? initialCombatState()), arcane: structuredClone(actor.hmk?.arcane ?? {}) };
   }
   function receiptRow(actor, out, receipt, id4) {
-    const round7 = Math.max(1, out.state.lastRound);
+    const round8 = Math.max(1, out.state.lastRound);
     check70(!out.state.events.some((e) => e.id === id4), "duplicitn\xED zdravotn\xED doklad.");
     receipt.healthEventId = id4;
-    out.state.events.push({ id: id4, type: "alchemy-extended-recovery", round: round7, details: receipt });
-    out.state.lastRound = round7;
+    out.state.events.push({ id: id4, type: "alchemy-extended-recovery", round: round8, details: receipt });
+    out.state.lastRound = round8;
     validateCombatState(out.state);
     return {
       id: id4,
@@ -95530,8 +95576,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-alchemy-acid-applied.js
   var ACID_APPLICATION_FORMAT = "hmk-alchemy-acid-application-v1";
   var ACID_ROUND_FORMAT = "hmk-alchemy-acid-object-round-v1";
-  var fail29 = (ok16, msg) => {
-    if (!ok16) throw Error("Alchemy Acid: " + msg);
+  var fail30 = (ok17, msg) => {
+    if (!ok17) throw Error("Alchemy Acid: " + msg);
   };
   var minuteOK5 = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
   var threshold = { wood: 5, metal: 7, stone: 9 };
@@ -95553,35 +95599,35 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     accessConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    fail29(
+    fail30(
       gmConfirmed === true && sixInchConfirmed === true && objectConfirmed === true && accessConfirmed === true,
       "GM mus\xED potvrdit ne\u017Eiv\xFD \u0161estipalcov\xFD p\u0159edm\u011Bt, jeho dostupnost a skute\u010Dn\xE9 vylit\xED do jednoho kola"
     );
-    fail29(
+    fail30(
       typeof campaignId3 === "string" && campaignId3 && minuteOK5(minute9) && typeof actorId === "string" && actorId,
       "chyb\xED kampa\u0148, \u010Das nebo prov\xE1d\u011Bj\xEDc\xED postava"
     );
-    fail29(Object.hasOwn(threshold, material2), "podporov\xE1n je pouze \u0161estipalcov\xFD d\u0159ev\u011Bn\xFD, kovov\xFD \u010Di kamenn\xFD objekt");
+    fail30(Object.hasOwn(threshold, material2), "podporov\xE1n je pouze \u0161estipalcov\xFD d\u0159ev\u011Bn\xFD, kovov\xFD \u010Di kamenn\xFD objekt");
     const dose = alchemyElixirStrength(journal, campaignId3, finishId, minute9);
-    fail29(
+    fail30(
       dose.elixirName === "Acid" && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId,
       "chyb\xED \xFA\u010Dinn\xFD skute\u010Dn\u011B dokon\u010Den\xFD Acid"
     );
-    fail29(
+    fail30(
       minute9 >= dose.completedMinute && (!dose.nextDueMinute || dose.nextDueMinute > minute9),
       "splatn\xFD \u010Di p\u0159esko\u010Den\xFD Decay Roll mus\xED b\xFDt nejprve dolo\u017Een"
     );
     const vial = alchemyVialState(journal, campaignId3, finishId, minute9);
-    fail29(
+    fail30(
       vial?.full && vial.ownerId === actorId && ["none", "carried"].includes(vial.slot),
       "Acid mus\xED b\xFDt ve skute\u010Dn\xE9 nesen\xE9 lahvi\u010Dce sv\xE9ho vlastn\xEDka"
     );
     const item6 = physicalTarget(inventory, targetItemId);
-    fail29(
+    fail30(
       item6 && !["armor", "weapon"].includes(item6.snapshot?.category) && item6.id !== vial.vialId && item6.sourceItemId !== dose.finishId,
       "nutn\xFD existuj\xEDc\xED jednotliv\xFD invent\xE1rn\xED p\u0159edm\u011Bt odli\u0161n\xFD od lahvi\u010Dky"
     );
-    fail29(item6.slot !== "chest", "p\u0159edm\u011Bt ulo\u017Een\xFD v truhlici nelze p\u0159\xEDmo zas\xE1hnout bez vyzvednut\xED");
+    fail30(item6.slot !== "chest", "p\u0159edm\u011Bt ulo\u017Een\xFD v truhlici nelze p\u0159\xEDmo zas\xE1hnout bez vyzvednut\xED");
     return {
       format: ACID_APPLICATION_FORMAT,
       campaignId: campaignId3,
@@ -95606,26 +95652,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function alchemyAcidContactState(journal = [], campaignId3, applicationId, minute9 = 1e9) {
-    fail29(minuteOK5(minute9), "neplatn\xE1 hranice kampan\u011B");
+    fail30(minuteOK5(minute9), "neplatn\xE1 hranice kampan\u011B");
     const row = journal.find((r) => r.id === applicationId && r.calendarCampaignId === campaignId3 && r.calendarAlchemyAcidApply && r.campaignMinute <= minute9);
-    fail29(row, "chyb\xED dolo\u017Een\xE1 aplikace");
+    fail30(row, "chyb\xED dolo\u017Een\xE1 aplikace");
     const p = row.calendarAlchemyAcidApply;
-    let as = p.asAtApplication, successes = 0, round7 = 0;
+    let as = p.asAtApplication, successes = 0, round8 = 0;
     for (const entry5 of journal.slice(journal.indexOf(row) + 1)) {
       const r = entry5.calendarAlchemyAcidRound;
       if (!r || r.applicationId !== applicationId || entry5.calendarCampaignId !== campaignId3 || entry5.campaignMinute > minute9) continue;
-      fail29(as > 0 && successes < p.destroyAtSuccesses, "kolo n\xE1sleduje po konci kontaktu");
-      fail29(
-        r.round === round7 + 1 && r.asBefore === as && r.successesBefore === successes,
+      fail30(as > 0 && successes < p.destroyAtSuccesses, "kolo n\xE1sleduje po konci kontaktu");
+      fail30(
+        r.round === round8 + 1 && r.asBefore === as && r.successesBefore === successes,
         "neplatn\xE9 po\u0159ad\xED nebo p\u016Fvodn\xED AS"
       );
       const success = r.d10 <= as;
-      fail29(r.success === success && r.damage === (success ? 1 : 0) && r.asAfter === as - 1 && r.successesAfter === successes + (success ? 1 : 0), "neplatn\xFD v\xFDsledek skute\u010Dn\xE9ho d10");
-      fail29(
+      fail30(r.success === success && r.damage === (success ? 1 : 0) && r.asAfter === as - 1 && r.successesAfter === successes + (success ? 1 : 0), "neplatn\xFD v\xFDsledek skute\u010Dn\xE9ho d10");
+      fail30(
         r.minute === entry5.campaignMinute && r.minute >= p.minute && r.campaignId === campaignId3,
         "po\u0161kozen\xFD \u010Das nebo kampa\u0148"
       );
-      round7++;
+      round8++;
       as--;
       successes += success ? 1 : 0;
     }
@@ -95637,7 +95683,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       targetItemId: p.targetItemId,
       targetName: p.targetName,
       material: p.material,
-      rounds: round7,
+      rounds: round8,
       as,
       successes,
       destroyAtSuccesses: p.destroyAtSuccesses,
@@ -95655,16 +95701,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     continuousContactConfirmed = false
   } = {}) {
-    fail29(
+    fail30(
       gmConfirmed === true && continuousContactConfirmed === true,
       "GM mus\xED dolo\u017Eit jeden konkr\xE9tn\xED dal\u0161\xED round kontaktu Acid s t\xFDm\u017E p\u0159edm\u011Btem"
     );
-    fail29(
+    fail30(
       typeof applicationId === "string" && applicationId && minuteOK5(minute9) && Number.isInteger(d102) && d102 >= 1 && d102 <= 10 && dieOrigin2(origin3),
       "nutn\xFD p\u016Fvod skute\u010Dn\xE9ho d10, jedna cel\xE1 hodnota 1\u201310 a \u010Das"
     );
     const prev = alchemyAcidContactState(journal, campaignId3, applicationId, minute9);
-    fail29(!prev.spent, "AS 0 nebo ji\u017E dosa\u017Een\xE1 referen\u010Dn\xED hranice zni\u010Den\xED; dal\u0161\xED z\xE1sah nelze automatizovat");
+    fail30(!prev.spent, "AS 0 nebo ji\u017E dosa\u017Een\xE1 referen\u010Dn\xED hranice zni\u010Den\xED; dal\u0161\xED z\xE1sah nelze automatizovat");
     const success = d102 <= prev.as;
     return {
       format: ACID_ROUND_FORMAT,
@@ -95691,11 +95737,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const p = row.calendarAlchemyAcidApply, r = row.calendarAlchemyAcidRound;
       if (p) {
-        fail29(
+        fail30(
           row.characterId === p.actorId && row.campaignMinute === p.minute && row.calendarCampaignId === p.campaignId,
           "neplatn\xFD kontext aplikace"
         );
-        fail29(
+        fail30(
           row.calendarAlchemyVialEmpty?.finishId === p.finishId && row.calendarAlchemyVialEmpty?.vialId === p.vialId && row.calendarAlchemyVialEmpty?.actorId === p.actorId,
           "aplikace mus\xED b\xFDt v jedin\xE9m atomick\xE9m z\xE1znamu s vypr\xE1zdn\u011Bn\xEDm lahvi\u010Dky"
         );
@@ -95726,10 +95772,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           accessConfirmed: p.accessConfirmed,
           gmConfirmed: p.gmConfirmed
         });
-        fail29(JSON.stringify(recreated) === JSON.stringify(p), "p\u0159epsan\xFD d\u016Fkaz aplikace");
+        fail30(JSON.stringify(recreated) === JSON.stringify(p), "p\u0159epsan\xFD d\u016Fkaz aplikace");
       }
       if (r) {
-        fail29(row.characterId === alchemyAcidContactState(prior, r.campaignId, r.applicationId, r.minute).actorId && row.calendarCampaignId === r.campaignId && row.campaignMinute === r.minute, "neplatn\xFD kontext dal\u0161\xEDho kola");
+        fail30(row.characterId === alchemyAcidContactState(prior, r.campaignId, r.applicationId, r.minute).actorId && row.calendarCampaignId === r.campaignId && row.campaignMinute === r.minute, "neplatn\xFD kontext dal\u0161\xEDho kola");
         const recreated = createAlchemyAcidRound({
           journal: prior,
           campaignId: r.campaignId,
@@ -95740,7 +95786,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           gmConfirmed: r.gmConfirmed,
           continuousContactConfirmed: r.continuousContactConfirmed
         });
-        fail29(JSON.stringify(recreated) === JSON.stringify(r), "p\u0159epsan\xFD d\u016Fkaz kola Acid");
+        fail30(JSON.stringify(recreated) === JSON.stringify(r), "p\u0159epsan\xFD d\u016Fkaz kola Acid");
       }
       prior.push(row);
     }
@@ -95749,7 +95795,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertAlchemyAcidAppendOnly(before = [], after = []) {
     const rows2 = new Map(after.map((x) => [x.id, x]));
     for (const x of before) if (x.calendarAlchemyAcidApply || x.calendarAlchemyAcidRound)
-      fail29(JSON.stringify(x) === JSON.stringify(rows2.get(x.id)), "nem\u011Bnn\xFD d\u016Fkaz Acid nelze odstranit ani upravit");
+      fail30(JSON.stringify(x) === JSON.stringify(rows2.get(x.id)), "nem\u011Bnn\xFD d\u016Fkaz Acid nelze odstranit ani upravit");
     return true;
   }
 
@@ -96151,8 +96197,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-alchemy-acid-weapon.js
   var ACID_WEAPON_APPLY = "hmk-alchemy-acid-weapon-application-v1";
   var ACID_WEAPON_ROUND = "hmk-alchemy-acid-weapon-round-v1";
-  var check76 = (ok16, msg) => {
-    if (!ok16) throw Error("Alchemy Acid WQ: " + msg);
+  var check76 = (ok17, msg) => {
+    if (!ok17) throw Error("Alchemy Acid WQ: " + msg);
   };
   var time = (m) => Number.isSafeInteger(m) && m >= 0 && m <= 1e9;
   var validWQ = (q) => Number.isSafeInteger(q) && q >= 0 && q <= 999;
@@ -96777,7 +96823,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     origin: origin3,
     actor,
     state,
-    round: round7,
+    round: round8,
     shockD100 = null,
     shockOrigin = null,
     compoundD10 = null,
@@ -96788,7 +96834,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     need24(
-      whole50(minute9, 0, 1e9) && whole50(d102, 1, 10) && isOrigin(origin3) && whole50(round7, 1, 9999) && typeof eventId === "string" && eventId.length >= 3,
+      whole50(minute9, 0, 1e9) && whole50(d102, 1, 10) && isOrigin(origin3) && whole50(round8, 1, 9999) && typeof eventId === "string" && eventId.length >= 3,
       "pot\u0159ebn\xFD skute\u010Dn\xFD d10, \u010Das, kolo, eventId a p\u016Fvod hodu"
     );
     need24(
@@ -96801,7 +96847,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const anatomy = anatomicallyValid(prior.targetLocation, prior.targetSide);
     validateCombatState(state);
     need24(
-      round7 >= state.lastRound && state.shock !== "KIA" && (prior.lastCombatRound === null || round7 === prior.lastCombatRound + 1),
+      round8 >= state.lastRound && state.shock !== "KIA" && (prior.lastCombatRound === null || round8 === prior.lastCombatRound + 1),
       "neplatn\xE9 navazuj\xEDc\xED kolo \u010Di zem\u0159el\xE1 postava"
     );
     need24(!state.events.some((e) => e.id === eventId), "duplicitn\xED zdravotn\xED d\u016Fkaz");
@@ -96833,7 +96879,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           characterId: actor.id,
           applicationId,
           woundId: root2.id,
-          round: round7,
+          round: round8,
           eventId,
           newIL: actualNewIL,
           locationShock: verifiedHumanLocationShock2(prior.targetLocation),
@@ -96885,7 +96931,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           state: s,
           characterId: actor.id,
           draft: draft2,
-          round: round7,
+          round: round8,
           eventId,
           adjudication: {
             gmReviewed: true,
@@ -96905,7 +96951,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (shield) event.details.traumashield = shield;
       if (prior.mode === "ingested" && burnILAfter >= prior.lethalIL) {
         s.shock = "KIA";
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
         s.shockFollowup = null;
         s.extendedShock = null;
         s.coma = null;
@@ -96953,7 +96999,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       targetLocation: prior.targetLocation,
       targetSide: prior.targetSide,
       round: prior.rounds + 1,
-      combatRound: round7,
+      combatRound: round8,
       eventId,
       d10: d102,
       origin: origin3,
@@ -97025,7 +97071,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-alchemy-acid-thrown.js
   var ACID_THROW_FORMAT = "hmk-acid-thrown-vial-v1";
   var ALCHEMY_AREA_THROW_FORMAT = "hmk-alchemy-area-thrown-vial-v1";
-  var ok14 = (yes, msg) => {
+  var ok15 = (yes, msg) => {
     if (!yes) throw Error("Acid Thrown: " + msg);
   };
   var int46 = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
@@ -97035,18 +97081,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var splashedTargetKind = ["ground", "flesh", "armour", "weapon", "object"];
   function grenadeDeviation2(distance7, sl, die15) {
     const band = ranges.find((x) => distance7 <= x[0]);
-    ok14(band, "c\xEDl gran\xE1tu je mimo 120ft dost\u0159el");
+    ok15(band, "c\xEDl gran\xE1tu je mimo 120ft dost\u0159el");
     if (sl === SL.CF) return { distanceUnits: null, dieSides: null, deviationD8: null };
     const spec3 = band[sl === SL.F ? 1 : sl === SL.S ? 2 : 3];
     if (spec3 === 0) {
-      ok14(die15 === null, "nulov\xE1 odchylka: dal\u0161\xED hod nen\xED dovolen");
+      ok15(die15 === null, "nulov\xE1 odchylka: dal\u0161\xED hod nen\xED dovolen");
       return { distanceUnits: 0, dieSides: null };
     }
     if (spec3 === 1) {
-      ok14(die15 === null, "pevn\xE1 odchylka jedn\xE9 jednotky: d2 se neh\xE1z\xED");
+      ok15(die15 === null, "pevn\xE1 odchylka jedn\xE9 jednotky: d2 se neh\xE1z\xED");
       return { distanceUnits: 1, dieSides: null };
     }
-    ok14(int46(die15, 1, spec3), "povinn\xFD skute\u010Dn\xFD hod d" + spec3 + " pro odchylku");
+    ok15(int46(die15, 1, spec3), "povinn\xFD skute\u010Dn\xFD hod d" + spec3 + " pro odchylku");
     return { distanceUnits: die15, dieSides: spec3 };
   }
   function createPhysicalThrownVial({
@@ -97097,23 +97143,23 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     expectedElixirName = "Acid"
   } = {}) {
-    ok14(
+    ok15(
       gmConfirmed && ["direct", "grenade"].includes(aimType) && int46(minute9, 0, 1e9) && typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && int46(distanceFt, 1, 120) && int46(throwingML, 0, 200) && int46(str4, 1, 200) && int46(d1002, 1, 100) && origin2(rollOrigin),
       "GM, kampa\u0148, fyzick\xE9 Throwing ML/d100 a vzd\xE1lenost 1\u2013120 ft jsou povinn\xE9"
     );
-    ok14(splashedTargetKind.includes(targetKind), "nezn\xE1m\xFD druh c\xEDle");
+    ok15(splashedTargetKind.includes(targetKind), "nezn\xE1m\xFD druh c\xEDle");
     const dose = alchemyElixirStrength(journal, campaignId3, finishId, minute9);
-    ok14(dose.elixirName === expectedElixirName && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "chyb\xED \xFA\u010Dinn\xFD Acid bez zme\u0161kan\xE9ho Decay");
+    ok15(dose.elixirName === expectedElixirName && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "chyb\xED \xFA\u010Dinn\xFD Acid bez zme\u0161kan\xE9ho Decay");
     const vial = alchemyVialState(journal, campaignId3, finishId, minute9);
-    ok14(
+    ok15(
       vial?.full && vial.ownerId === actorId && ["none", "carried"].includes(vial.slot) && inventory.some((x) => x.id === vial.vialId && x.characterId === actorId && x.quantity === 1),
       "chyb\xED origin\xE1ln\xED fyzick\xE1 pln\xE1 4 oz lahvi\u010Dka"
     );
-    ok14(
+    ok15(
       aimType === "direct" || chargingThrow === false,
       "p\u0159i vrhu na bod se nenahrazuje Grenade tabulka Charging Throw bonusem"
     );
-    ok14(["still", "moving", "evading"].includes(targetMovement) && int46(windforce, 0, 4) && int46(traumaPenalty, -200, 0) && int46(effectiveDodgeIndex, 0, 30), "neov\u011B\u0159en\xE9 okolnosti hodu");
+    ok15(["still", "moving", "evading"].includes(targetMovement) && int46(windforce, 0, 4) && int46(traumaPenalty, -200, 0) && int46(effectiveDodgeIndex, 0, 30), "neov\u011B\u0159en\xE9 okolnosti hodu");
     const args = {
       weaponType: "thrown",
       baseRange: 60,
@@ -97142,39 +97188,39 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     let result4, range2, eml2, sl, hit, discharged, deviation = null;
     if (aimType === "direct") {
       result4 = resolveHMKMissileAttack(args);
-      ok14(
+      ok15(
         result4.complete || result4.pending?.type === "weapon-impact-die",
         "Missile Sequence je\u0161t\u011B vy\u017Eaduje rozhodnut\xED nebo hod; nelze automaticky potvrdit z\xE1sah"
       );
       range2 = result4.range;
       eml2 = result4.eml;
       sl = result4.sl;
-      ok14(range2.type === "direct", "p\u0159\xEDm\xFD hod mus\xED b\xFDt v p\u0159\xEDm\xE9 vzd\xE1lenosti; pro vrh na bod pou\u017Eijte Grenade");
+      ok15(range2.type === "direct", "p\u0159\xEDm\xFD hod mus\xED b\xFDt v p\u0159\xEDm\xE9 vzd\xE1lenosti; pro vrh na bod pou\u017Eijte Grenade");
       hit = result4.hit === true && targetKind !== "ground";
       discharged = result4.spoiled ? result4.sl === "F" : result4.sl !== "CF";
       if ((result4.nearbyCheck || result4.nearby || result4.chosenTargetIndex != null) && nearbyTargetCount > 0) {
-        ok14(
+        ok15(
           int46(nearbyTargetCount, 1, 20) && int46(nearbyD20, 1, 20) && (nearbyD20 > nearbyTargetCount || int46(nearbyImpactD10, 1, 10) && nearbyTargetConfirmed),
           "p\u0159i minut\xE9m Direct \xFAtoku mezi sousedn\xED c\xEDle je povinn\xFD fyzick\xFD d20 a p\u0159i z\xE1sahu tak\xE9 d10 a potvrzen\xED GM"
         );
-      } else ok14(
+      } else ok15(
         nearbyD20 === null && nearbyImpactD10 === null && nearbyTargetConfirmed === false,
         "bez Nearby Missile Strike se neh\xE1z\xED d20/d10"
       );
-      if (result4.chosenTargetIndex != null) ok14(
+      if (result4.chosenTargetIndex != null) ok15(
         nearbyTargetConfirmed && nearbyD20 === result4.chosenTargetIndex,
         "sousedn\xED z\xE1sah mus\xED b\xFDt potvrzen pro skute\u010Dn\xFD vybran\xFD c\xEDl"
       );
-      ok14(
+      ok15(
         !hit || result4.pending?.type === "weapon-impact-die",
         "vr\u017Een\xE1 sklen\u011Bn\xE1 l\xE1hev nesm\xED pou\u017E\xEDt v\u011Btev weapon impact"
       );
-      ok14(grenadeD === null && deviationD8 === null, "pro p\u0159\xEDm\xFD hod se neh\xE1z\xED gran\xE1tov\xE9 kostky");
+      ok15(grenadeD === null && deviationD8 === null, "pro p\u0159\xEDm\xFD hod se neh\xE1z\xED gran\xE1tov\xE9 kostky");
     } else {
-      ok14(nearbyTargetCount === 0 && nearbyD20 === null && nearbyImpactD10 === null, "Nearby strike nepat\u0159\xED do gran\xE1tov\xE9 tabulky");
+      ok15(nearbyTargetCount === 0 && nearbyD20 === null && nearbyImpactD10 === null, "Nearby strike nepat\u0159\xED do gran\xE1tov\xE9 tabulky");
       range2 = missileRange({ distance: distanceFt, baseRange: 60, thrownPbZD: 6, volleyMaxMultiplier: 2 });
-      ok14(!range2.outOfRange, "vrh mimo dost\u0159el");
-      ok14(
+      ok15(!range2.outOfRange, "vrh mimo dost\u0159el");
+      ok15(
         ceilingFeet === null || ceilingFeet >= 10 || range2.type === "direct",
         "volley je pod stropem 10 ft zak\xE1z\xE1no"
       );
@@ -97192,19 +97238,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         aimedPreviousRound,
         attackType: range2.type
       });
-      ok14(!calc.spoiled, "spoiled grenade vy\u017Eaduje samostatn\xE9 rozhodnut\xED Missile Sequence");
+      ok15(!calc.spoiled, "spoiled grenade vy\u017Eaduje samostatn\xE9 rozhodnut\xED Missile Sequence");
       eml2 = calc.raw;
       sl = slName4[successLevel(d1002, eml2)];
       discharged = sl !== "CF";
       deviation = grenadeDeviation2(distanceFt, SL[sl], grenadeD);
-      ok14(
+      ok15(
         deviation.distanceUnits > 0 ? int46(deviationD8, 1, 8) && origin2(deviationOrigin) : deviationD8 === null && deviationOrigin === null,
         "d8 sm\u011Bru se h\xE1z\xED jen p\u0159i nenulov\xE9 odchylce"
       );
-      if (deviation.dieSides !== null) ok14(origin2(grenadeOrigin), "chyb\xED p\u016Fvod skute\u010Dn\xE9ho hodu odchylky");
-      else ok14(grenadeOrigin === null, "nepot\u0159ebn\xFD hod odchylky nen\xED dovolen");
+      if (deviation.dieSides !== null) ok15(origin2(grenadeOrigin), "chyb\xED p\u016Fvod skute\u010Dn\xE9ho hodu odchylky");
+      else ok15(grenadeOrigin === null, "nepot\u0159ebn\xFD hod odchylky nen\xED dovolen");
       const canonical = grenadeDeviation({ distance: distanceFt, sl: SL[sl], dieRoll: grenadeD, directionD8: deviationD8, criticalRoll: d1002 });
-      ok14(
+      ok15(
         !canonical.outOfRange && canonical.deviationFt === (deviation.distanceUnits === null ? null : deviation.distanceUnits * 5),
         "gran\xE1tov\xE1 odchylka neodpov\xEDd\xE1 spole\u010Dn\xE9 tabulce HMK"
       );
@@ -97217,42 +97263,42 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       hit = discharged && targetKind !== "ground" && geometryConfirmed === true && Number.isFinite(splashDistanceInches) && splashDistanceInches >= 0 && splashDistanceInches <= 3;
     }
     if (!discharged) {
-      ok14(
+      ok15(
         splashDistanceInches === null && zoneD === null && locationD10 === null,
         "CF: vrh se neuskute\u010Dnil; nelze vytvo\u0159it kontakt nebo spot\u0159ebu lahvi\u010Dky"
       );
     } else {
-      ok14(
+      ok15(
         geometryConfirmed === true,
         "GM mus\xED potvrdit skute\u010Dn\xFD bod dopadu a geometrii splash; Acid vial se dle p271 p\u0159i vrhu rozbije"
       );
     }
     if (aimType === "direct") {
-      ok14(splashDistanceInches === null, "p\u0159\xEDm\xFD z\xE1sah nevy\u017Eaduje vzd\xE1lenost od bodu dopadu");
+      ok15(splashDistanceInches === null, "p\u0159\xEDm\xFD z\xE1sah nevy\u017Eaduje vzd\xE1lenost od bodu dopadu");
       if (hit && targetKind === "flesh") {
-        ok14(humanConfirmed && int46(zoneAim, 1, 10) && int46(zoneD, 1, result4?.chosenTargetIndex != null ? 10 : range2.zd) && int46(locationD10, 1, 10) && origin2(zoneOrigin) && origin2(locationOrigin), "p\u0159\xEDm\xFD z\xE1sah \u010Dlov\u011Bka vy\u017Eaduje skute\u010Dn\xFD ZD a LD");
+        ok15(humanConfirmed && int46(zoneAim, 1, 10) && int46(zoneD, 1, result4?.chosenTargetIndex != null ? 10 : range2.zd) && int46(locationD10, 1, 10) && origin2(zoneOrigin) && origin2(locationOrigin), "p\u0159\xEDm\xFD z\xE1sah \u010Dlov\u011Bka vy\u017Eaduje skute\u010Dn\xFD ZD a LD");
         const zn = zoneAim + zoneD - 1;
-        ok14(zn <= 10, "ZD m\xED\u0159\xED mimo desetiz\xF3novou anatomii");
+        ok15(zn <= 10, "ZD m\xED\u0159\xED mimo desetiz\xF3novou anatomii");
         const anatomical = humanLocation(zn, locationD10);
-        ok14(
+        ok15(
           targetLocation === anatomical.location && targetSide === anatomical.side,
           "GM lokace neodpov\xEDd\xE1 fyzick\xFDm Zone/Location dice"
         );
-      } else ok14(
+      } else ok15(
         zoneD === null && locationD10 === null && zoneOrigin === null && locationOrigin === null,
         "Zone/Location dice nejsou dovoleny bez p\u0159\xEDm\xE9ho z\xE1sahu \u017Eiv\xE9ho c\xEDle"
       );
-    } else ok14(
+    } else ok15(
       zoneD === null && locationD10 === null && zoneOrigin === null && locationOrigin === null,
       "gran\xE1tov\xFD kruh ur\u010Duje GM podle m\xEDsta dopadu, nikoli podle Direct ZD"
     );
     if (hit) {
-      if (targetKind === "flesh") ok14(humanConfirmed && typeof targetId === "string" && targetId && typeof targetLocation === "string" && targetLocation, "nezbytn\xE1 potvrzen\xE1 jedna lidsk\xE1 lokace");
-      else ok14(
+      if (targetKind === "flesh") ok15(humanConfirmed && typeof targetId === "string" && targetId && typeof targetLocation === "string" && targetLocation, "nezbytn\xE1 potvrzen\xE1 jedna lidsk\xE1 lokace");
+      else ok15(
         typeof targetItemId === "string" && targetItemId && inventory.some((x) => x.id === targetItemId && x.quantity === 1 && x.slot !== "chest"),
         "nen\xED dolo\u017Een skute\u010Dn\xFD jedin\xFD zasa\u017Een\xFD invent\xE1rn\xED kus"
       );
-    } else ok14(
+    } else ok15(
       targetKind === "ground" || aimType === "direct" || splashDistanceInches === null || splashDistanceInches > 3,
       "kontakt mimo \u0161estipalcov\xFD kruh nen\xED dovoleno vyhl\xE1sit"
     );
@@ -97328,15 +97374,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function createAlchemicalAreaThrownVial(options = {}) {
     const dose = alchemyElixirStrength(options.journal ?? [], options.campaignId, options.finishId, options.minute);
-    ok14(
+    ok15(
       ["Eruption", "Fumebomb", "Weakness"].includes(dose.elixirName),
       "Area: pouze kanonick\xE9 plo\u0161n\xE9 elix\xEDry HMK"
     );
-    ok14(
+    ok15(
       (options.targetKind === void 0 || options.targetKind === "ground") && (options.targetId === void 0 || options.targetId === null) && (options.targetItemId === void 0 || options.targetItemId === null) && (options.targetLocation === void 0 || options.targetLocation === null) && (options.splashDistanceInches === void 0 || options.splashDistanceInches === null),
       "Area: nelze zam\u011Bnit jedin\xFD Acid c\xEDl za \xFAplnou skupinu Area"
     );
-    ok14(
+    ok15(
       options.impactSurfaceFirmConfirmed === true && options.geometryConfirmed === true,
       "Area: skute\u010Dn\xE9 n\xE1siln\xE9 rozbit\xED n\xE1doby a geometrie musej\xED b\xFDt potvrzeny GM"
     );
@@ -97360,11 +97406,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         earlier.push(row);
         continue;
       }
-      ok14(
+      ok15(
         t.format === ACID_THROW_FORMAT && row.characterId === t.actorId && row.calendarCampaignId === t.campaignId && row.campaignMinute === t.minute && t.splashDiameterInches === 6 && t.gmConfirmed === true,
         "neplatn\xFD historick\xFD d\u016Fkaz vrhu"
       );
-      ok14(t.discharged ? row.calendarAlchemyVialEmpty?.finishId === t.finishId && row.calendarAlchemyVialEmpty?.vialId === t.vialId && row.calendarAlchemyVialEmpty?.emptyVialRetained === false && row.calendarAlchemyVialEmpty?.vialShattered === true : !row.calendarAlchemyVialEmpty, "CF nesm\xED spot\u0159ebovat, skute\u010Dn\xFD vrh mus\xED rozb\xEDt p\u016Fvodn\xED lahvi\u010Dku");
+      ok15(t.discharged ? row.calendarAlchemyVialEmpty?.finishId === t.finishId && row.calendarAlchemyVialEmpty?.vialId === t.vialId && row.calendarAlchemyVialEmpty?.emptyVialRetained === false && row.calendarAlchemyVialEmpty?.vialShattered === true : !row.calendarAlchemyVialEmpty, "CF nesm\xED spot\u0159ebovat, skute\u010Dn\xFD vrh mus\xED rozb\xEDt p\u016Fvodn\xED lahvi\u010Dku");
       const fake = [{ id: t.vialId, characterId: t.actorId, slot: "carried", quantity: 1 }];
       if (t.hit && t.targetKind !== "flesh") fake.push({ id: t.targetItemId, characterId: "other", slot: "carried", quantity: 1 });
       const rebuilt = createAcidThrownVial({
@@ -97414,13 +97460,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         humanConfirmed: t.humanConfirmed,
         gmConfirmed: true
       });
-      ok14(JSON.stringify(rebuilt) === JSON.stringify(t), "zm\u011Bn\u011Bn\xE9 fyzick\xE9 hody, odchylka nebo m\xEDsto z\xE1sahu");
+      ok15(JSON.stringify(rebuilt) === JSON.stringify(t), "zm\u011Bn\u011Bn\xE9 fyzick\xE9 hody, odchylka nebo m\xEDsto z\xE1sahu");
       if (t.hit) {
-        ok14(
+        ok15(
           !!(row.calendarAlchemyAcidFleshApply || row.calendarAlchemyAcidArmourApply || row.calendarAlchemyAcidWeaponApply || row.calendarAlchemyAcidApply),
           "zas\xE1hl-li Acid c\xEDl, chyb\xED skute\u010Dn\xE1 p\u0159ipojen\xE1 aplikace"
         );
-        ok14(
+        ok15(
           journal.some((r) => r.calendarCampaignId === t.campaignId && r.calendarAlchemyAcidFleshRound?.applicationId === row.id || r.calendarCampaignId === t.campaignId && r.calendarAlchemyAcidArmourRound?.applicationId === row.id || r.calendarCampaignId === t.campaignId && r.calendarAlchemyAcidWeaponRound?.applicationId === row.id || r.calendarCampaignId === t.campaignId && r.calendarAlchemyAcidRound?.applicationId === row.id),
           "dopad nem\xE1 povinn\xE9 prvn\xED kontaktn\xED d10 a p\u0159\xEDpadn\xE9 zdravotn\xED n\xE1sledky"
         );
@@ -97431,7 +97477,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function assertAcidThrownAppendOnly(before = [], after = []) {
     const index = new Map(after.map((r) => [r.id, r]));
-    for (const row of before) if (row.calendarAlchemyAcidThrown) ok14(
+    for (const row of before) if (row.calendarAlchemyAcidThrown) ok15(
       JSON.stringify(index.get(row.id)) === JSON.stringify(row),
       "p\u016Fvodn\xED hod \u010Di dopad nesm\xED b\xFDt p\u0159eps\xE1n"
     );
@@ -97441,7 +97487,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const r of database.journal) {
       const t = r.calendarAlchemyAcidThrown;
       if (!t || !t.discharged) continue;
-      ok14(!database.inventory.some((i) => i.id === t.vialId), "rozbit\xE1 lahvi\u010Dka z\u016Fstala fyzicky v invent\xE1\u0159i");
+      ok15(!database.inventory.some((i) => i.id === t.vialId), "rozbit\xE1 lahvi\u010Dka z\u016Fstala fyzicky v invent\xE1\u0159i");
     }
     return true;
   }
@@ -98177,9 +98223,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (pending.length) need25(false, "GM \u010Das nesm\xED p\u0159esko\u010Dit nevy\u0159e\u0161en\xFD Emetic Shock Roll (" + pending[0].id + ")");
     return true;
   }
-  function emeticContext({ journal, campaignId: campaignId3, applicationId, minute: minute9, round: round7, timelineId, targetId } = {}) {
+  function emeticContext({ journal, campaignId: campaignId3, applicationId, minute: minute9, round: round8, timelineId, targetId } = {}) {
     need25(
-      Array.isArray(journal) && typeof applicationId === "string" && applicationId && typeof campaignId3 === "string" && campaignId3 && int47(minute9, 0, 1e9) && int47(round7, 1, 9999) && typeof timelineId === "string" && timelineId && typeof targetId === "string" && targetId,
+      Array.isArray(journal) && typeof applicationId === "string" && applicationId && typeof campaignId3 === "string" && campaignId3 && int47(minute9, 0, 1e9) && int47(round8, 1, 9999) && typeof timelineId === "string" && timelineId && typeof targetId === "string" && targetId,
       "chyb\xED p\u0159esn\xE1 kampa\u0148, p\u0159\xEDjemce, \u010Das \u010Di bojov\xE1 osa"
     );
     const source4 = journal.find((j) => j.id === applicationId && j.calendarCampaignId === campaignId3 && j.calendarHerbPotionAdminister?.herbType === "emetic");
@@ -98190,7 +98236,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "neplatn\xFD p\u016Fvod skute\u010Dn\xE9ho d6 nebo \u010Dasov\xE9 osy"
     );
     const dueRound = a.round + p.emeticOnsetD6;
-    need25(round7 === dueRound, "Shock Roll je splatn\xFD p\u0159esn\u011B v bojov\xE9m kole " + dueRound + "; nelze jej p\u0159ed\u010Dasn\u011B ani zp\u011Btn\u011B odhadovat");
+    need25(round8 === dueRound, "Shock Roll je splatn\xFD p\u0159esn\u011B v bojov\xE9m kole " + dueRound + "; nelze jej p\u0159ed\u010Dasn\u011B ani zp\u011Btn\u011B odhadovat");
     need25(
       minute9 >= source4.campaignMinute && minute9 <= source4.campaignMinute + 1,
       "chyb\xED \u010Dasov\u011B odpov\xEDdaj\xEDc\xED GM minuta pro d6 bojov\xFDch kol"
@@ -98216,7 +98262,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     campaignId: campaignId3,
     applicationId,
     minute: minute9,
-    round: round7,
+    round: round8,
     timelineId,
     targetId,
     state = null,
@@ -98226,10 +98272,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     need25(gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3, "chyb\xED potvrzen\xED GM a jedine\u010Dn\xE9 ID v\xFDsledku");
-    const { p, dueRound } = emeticContext({ journal, campaignId: campaignId3, applicationId, minute: minute9, round: round7, timelineId, targetId });
+    const { p, dueRound } = emeticContext({ journal, campaignId: campaignId3, applicationId, minute: minute9, round: round8, timelineId, targetId });
     const s = structuredClone(state ?? initialCombatState());
     validateCombatState(s);
-    need25(round7 >= s.lastRound && !s.events.some((e) => e.id === eventId), "star\u0161\xED kolo \u010Di duplicitn\xED bojov\xFD d\u016Fkaz");
+    need25(round8 >= s.lastRound && !s.events.some((e) => e.id === eventId), "star\u0161\xED kolo \u010Di duplicitn\xED bojov\xFD d\u016Fkaz");
     need25(
       s.shock === "NONE" && !s.extendedShock && !s.coma && !s.shockFollowup,
       "p\u0159\xEDjemce ji\u017E m\xE1 Shock/Extended Shock: nutn\xE9 individu\xE1ln\xED pravidlov\xE9 rozhodnut\xED GM"
@@ -98237,13 +98283,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const fatiguePenalty = combatFatigueTotals(s).total;
     const result4 = shockCalculation({ shockML, fatiguePenalty, penalty: p.bonus, d100: d1002 });
     s.shock = result4.resultShock;
-    s.shockOriginRound = round7;
+    s.shockOriginRound = round8;
     if (["STN", "INC", "UNC"].includes(s.shock)) {
-      const due2 = s.shock === "UNC" ? round7 + 120 : round7 + 1;
+      const due2 = s.shock === "UNC" ? round8 + 120 : round8 + 1;
       need25(due2 <= 9999, "Shock Recovery p\u0159esahuje rozsah kol");
       s.shockFollowup = {
         kind: s.shock,
-        originRound: round7,
+        originRound: round8,
         timelineId,
         dueRound: due2,
         phase: s.shock === "UNC" ? "after-ten-minutes" : "end-next-turn"
@@ -98261,7 +98307,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       applicationId,
       targetId,
       timelineId,
-      round: round7,
+      round: round8,
       dueRound,
       ...result4,
       priorShock: "NONE",
@@ -98269,8 +98315,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true,
       sourcePage: 75
     };
-    s.events.push({ id: eventId, type: "herb-emetic-shock", round: round7, details: structuredClone(proof2) });
-    s.lastRound = round7;
+    s.events.push({ id: eventId, type: "herb-emetic-shock", round: round8, details: structuredClone(proof2) });
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, proof: proof2 };
   }
@@ -98327,8 +98373,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-herbal-stimulant.js
-  var need26 = (ok16, msg) => {
-    if (!ok16) throw Error("Stimulant: " + msg);
+  var need26 = (ok17, msg) => {
+    if (!ok17) throw Error("Stimulant: " + msg);
   };
   var minuteOK7 = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
   function stimulantEvidence({ journal = [], campaignId: campaignId3, minute: minute9, targetId } = {}) {
@@ -98540,8 +98586,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-herbal-hallucinogenic.js
-  var check79 = (ok16, message) => {
-    if (!ok16) throw Error("Hallucinogenic: " + message);
+  var check79 = (ok17, message) => {
+    if (!ok17) throw Error("Hallucinogenic: " + message);
   };
   var integer45 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
   var HALLUCINOGENIC_DREAM_FORMAT = "hmk-hallucinogenic-lucid-dream-v1";
@@ -98958,8 +99004,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-skill-activity-timeproof-537.js?v=94.005
-  var check80 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var check80 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   function validateSkillActivityTimeProofs(journal = []) {
     const byId2 = new Map(journal.map((j) => [j.id, j]));
@@ -99157,11 +99203,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var PHYSICAL_RATION_TRANSFER = "hmk-physical-ration-transfer-v1";
   var PHYSICAL_RATION_LOSS = "hmk-physical-ration-loss-v1";
   var DAY14 = 1440;
-  var fail30 = (message) => {
+  var fail31 = (message) => {
     throw Error(message);
   };
   var check81 = (value2, message) => {
-    if (!value2) fail30(message);
+    if (!value2) fail31(message);
   };
   var isMinute3 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
   var isHalf2 = (n) => Number.isSafeInteger(n * 2) && n >= 0.5 && n <= 999999;
@@ -99512,7 +99558,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const next = new Map((after.inventory || []).map((x) => [x.id, x]));
     for (const id4 of ids4) {
       const a = prev.get(id4), b = next.get(id4);
-      if (a && JSON.stringify(a) !== JSON.stringify(b) && !isApprovedStableRelocation5752(before, after, id4, a, b)) fail30("Dolo\u017Eenou z\xE1sobu nelze upravit, odebrat ani p\u0159ev\xE9st mimo kampa\u0148ov\xFD \xFA\u010Det. Nov\xE9 p\u0159\xEDd\u011Bly p\u0159idejte jako samostatn\xFD invent\xE1rn\xED stack.");
+      if (a && JSON.stringify(a) !== JSON.stringify(b) && !isApprovedStableRelocation5752(before, after, id4, a, b)) fail31("Dolo\u017Eenou z\xE1sobu nelze upravit, odebrat ani p\u0159ev\xE9st mimo kampa\u0148ov\xFD \xFA\u010Det. Nov\xE9 p\u0159\xEDd\u011Bly p\u0159idejte jako samostatn\xFD invent\xE1rn\xED stack.");
     }
     return true;
   }
@@ -99697,7 +99743,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-calendar-multi-campaign.js?v=94.407
-  var fail31 = (msg) => {
+  var fail32 = (msg) => {
     throw Error(msg);
   };
   var clone13 = (v) => structuredClone(v);
@@ -99716,28 +99762,28 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function validateSnapshots(database) {
     const snapshots = database.campaignActorBranches ?? {};
-    if (!snapshots || typeof snapshots !== "object" || Array.isArray(snapshots)) fail31("Neplatn\xE9 \u010Dasov\xE9 v\u011Btve postav");
+    if (!snapshots || typeof snapshots !== "object" || Array.isArray(snapshots)) fail32("Neplatn\xE9 \u010Dasov\xE9 v\u011Btve postav");
     const keys = new Set(allCampaignClocks2(database).map((c) => campaignKey4(c)));
-    if (Object.keys(snapshots).length > 50) fail31("P\u0159\xEDli\u0161 mnoho archiv\u016F \u010Dasov\xFDch v\u011Btv\xED");
+    if (Object.keys(snapshots).length > 50) fail32("P\u0159\xEDli\u0161 mnoho archiv\u016F \u010Dasov\xFDch v\u011Btv\xED");
     const people = new Set([...database.characters || [], ...database.trash || []].map((c) => c.id));
     for (const [campaignId3, branches] of Object.entries(snapshots)) {
-      if (!keys.has(campaignId3) || !branches || typeof branches !== "object" || Array.isArray(branches)) fail31("Osi\u0159el\xE1 \u010Dasov\xE1 v\u011Btev");
+      if (!keys.has(campaignId3) || !branches || typeof branches !== "object" || Array.isArray(branches)) fail32("Osi\u0159el\xE1 \u010Dasov\xE1 v\u011Btev");
       for (const [id4, snap] of Object.entries(branches)) {
-        if (!people.has(id4) || !snap || typeof snap.hmk !== "object" || Array.isArray(snap.hmk) || !Array.isArray(snap.inventory)) fail31("Po\u0161kozen\xE1 \u010Dasov\xE1 v\u011Btev postavy");
-        if (snap.inventory.some((i) => i.characterId !== id4)) fail31("Invent\xE1\u0159 \u010Dasov\xE9 v\u011Btve pat\u0159\xED jin\xE9 postav\u011B");
+        if (!people.has(id4) || !snap || typeof snap.hmk !== "object" || Array.isArray(snap.hmk) || !Array.isArray(snap.inventory)) fail32("Po\u0161kozen\xE1 \u010Dasov\xE1 v\u011Btev postavy");
+        if (snap.inventory.some((i) => i.characterId !== id4)) fail32("Invent\xE1\u0159 \u010Dasov\xE9 v\u011Btve pat\u0159\xED jin\xE9 postav\u011B");
         const ids4 = snap.inventory.map((i) => i.id);
-        if (new Set(ids4).size !== ids4.length) fail31("Duplicitn\xED invent\xE1\u0159 \u010Dasov\xE9 v\u011Btve");
+        if (new Set(ids4).size !== ids4.length) fail32("Duplicitn\xED invent\xE1\u0159 \u010Dasov\xE9 v\u011Btve");
       }
     }
   }
   function validateCampaignPortfolio(database) {
     const inactive = database.campaignClocks ?? [];
-    if (!Array.isArray(inactive) || inactive.length > 49) fail31("P\u0159\xEDli\u0161 mnoho kalend\xE1\u0159\u016F kampan\xED (nejv\xFD\u0161e 50)");
+    if (!Array.isArray(inactive) || inactive.length > 49) fail32("P\u0159\xEDli\u0161 mnoho kalend\xE1\u0159\u016F kampan\xED (nejv\xFD\u0161e 50)");
     const used = /* @__PURE__ */ new Set();
     for (const clock of allCampaignClocks2(database)) {
       validateCampaignCalendar(clock);
       const key7 = campaignKey4(clock);
-      if (!key7 || used.has(key7)) fail31("Duplicitn\xED identifik\xE1tor kalend\xE1\u0159e");
+      if (!key7 || used.has(key7)) fail32("Duplicitn\xED identifik\xE1tor kalend\xE1\u0159e");
       used.add(key7);
     }
     validateSnapshots(database);
@@ -99801,7 +99847,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const source4 = next.campaignClocks.find((old) => old.characterIds?.includes(c.id) && next.campaignActorBranches?.[campaignKey4(old)]?.[c.id]) ?? next.campaignClocks.at(-1);
         const sameTr = JSON.stringify(source4?.trOrigin ?? null) === JSON.stringify(clock.trOrigin ?? null);
         if (!source4 || source4.minute !== clock.minute || !sameTr)
-          fail31(`Postava ${c.name} m\xE1 dolo\u017Een\xE9 \u010Dasovan\xE9 magick\xE9 \xFA\u010Dinky. Jejich absolutn\xED lh\u016Fty nelze automaticky p\u0159en\xE9st na odli\u0161nou \u010Dasovou osu bez rozporu s p\u016Fvodn\xEDm pravidlov\xFDm d\u016Fkazem. \u010Casov\xE1 v\u011Btev nebyla vytvo\u0159ena.`);
+          fail32(`Postava ${c.name} m\xE1 dolo\u017Een\xE9 \u010Dasovan\xE9 magick\xE9 \xFA\u010Dinky. Jejich absolutn\xED lh\u016Fty nelze automaticky p\u0159en\xE9st na odli\u0161nou \u010Dasovou osu bez rozporu s p\u016Fvodn\xEDm pravidlov\xFDm d\u016Fkazem. \u010Casov\xE1 v\u011Btev nebyla vytvo\u0159ena.`);
       }
       if (!bucket[c.id]) {
         clock = inheritWoundAges(next, clock, c, previousClock);
@@ -99833,7 +99879,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const next = clone13(database);
     if (campaignKey4(next.campaignClock) === key7) return next;
     const i = (next.campaignClocks || []).findIndex((c) => campaignKey4(c) === key7);
-    if (i < 0) fail31("Kalend\xE1\u0159 nebyl nalezen");
+    if (i < 0) fail32("Kalend\xE1\u0159 nebyl nalezen");
     captureActive(next);
     const chosen = next.campaignClocks.splice(i, 1)[0], previous = next.campaignClock;
     if (previous) next.campaignClocks.push(previous);
@@ -99892,8 +99938,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-campaign-calendar.js?v=94.359
   var DAY_MINUTES3 = 1440;
   var validInt4 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
-  var ensure19 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var ensure19 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var MAX_MINUTE3 = 1e9;
   var KEY4 = (kind2, characterId, woundId = "") => `${kind2}:${characterId}:${woundId}`;
@@ -100617,34 +100663,34 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-maneuver-persistence.js
-  var ok15 = (v, msg) => {
+  var ok16 = (v, msg) => {
     if (!v) throw Error(msg);
   };
   var whole51 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var clone14 = (x) => structuredClone(x);
-  function ready4(state, round7, eventId, confirmed) {
+  function ready4(state, round8, eventId, confirmed) {
     const s = clone14(state ?? initialCombatState());
     validateCombatState(s);
-    ok15(confirmed === true, "GM mus\xED potvrdit v\xEDt\u011Bzstv\xED v p\u016Fvodn\xEDm Melee testu a konkr\xE9tn\xED situaci");
-    ok15(whole51(round7, 1, 9999) && round7 >= s.lastRound, "Nespr\xE1vn\xE9 kolo");
-    ok15(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Duplicitn\xED ud\xE1lost");
-    ok15(s.shock !== "KIA", "KIA");
+    ok16(confirmed === true, "GM mus\xED potvrdit v\xEDt\u011Bzstv\xED v p\u016Fvodn\xEDm Melee testu a konkr\xE9tn\xED situaci");
+    ok16(whole51(round8, 1, 9999) && round8 >= s.lastRound, "Nespr\xE1vn\xE9 kolo");
+    ok16(typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Duplicitn\xED ud\xE1lost");
+    ok16(s.shock !== "KIA", "KIA");
     return s;
   }
-  function log(s, round7, id4, type, details) {
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+  function log(s, round8, id4, type, details) {
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState(s);
     return s;
   }
-  function applyConfirmedHMKManeuver({ state, round: round7, eventId, kind: kind2, attackerId, targetId, attackerSTR, targetSTR, attackerD6, targetD6, impactTA = 0, charge = false, oneHanded = false, offHanded = false, grabAction = "hold", zone = null, confirmedMeleeVictory = false, gmConfirmed = false } = {}) {
-    const s = ready4(state, round7, eventId, gmConfirmed);
-    ok15(confirmedMeleeVictory === true, "P\u016Fvodn\xED v\xEDt\u011Bzstv\xED v Melee nebylo dolo\u017Eeno");
-    ok15(["press", "trip", "grab"].includes(kind2), "Nezn\xE1m\xFD HMK man\xE9vr");
-    ok15(typeof attackerId === "string" && attackerId && typeof targetId === "string" && targetId && attackerId !== targetId, "Neplatn\xED protivn\xEDci");
-    ok15(whole51(attackerSTR, 1, 40) && whole51(targetSTR, 1, 40) && whole51(attackerD6, 1, 6) && whole51(targetD6, 1, 6) && whole51(impactTA, 0, 4), "Neplatn\xFD STR, d6 nebo Impact TA");
-    ok15(!s.pendingManeuver, "Nejd\u0159\xEDve vy\u0159e\u0161te d\u0159\xEDv\u011Bj\u0161\xED Stumble/Shock z man\xE9vru");
-    ok15(!s.grabHold?.active, "C\xEDl je ji\u017E v dr\u017Een\xED; zopakujte Grab Roll podle pravidla Hold");
+  function applyConfirmedHMKManeuver({ state, round: round8, eventId, kind: kind2, attackerId, targetId, attackerSTR, targetSTR, attackerD6, targetD6, impactTA = 0, charge = false, oneHanded = false, offHanded = false, grabAction = "hold", zone = null, confirmedMeleeVictory = false, gmConfirmed = false } = {}) {
+    const s = ready4(state, round8, eventId, gmConfirmed);
+    ok16(confirmedMeleeVictory === true, "P\u016Fvodn\xED v\xEDt\u011Bzstv\xED v Melee nebylo dolo\u017Eeno");
+    ok16(["press", "trip", "grab"].includes(kind2), "Nezn\xE1m\xFD HMK man\xE9vr");
+    ok16(typeof attackerId === "string" && attackerId && typeof targetId === "string" && targetId && attackerId !== targetId, "Neplatn\xED protivn\xEDci");
+    ok16(whole51(attackerSTR, 1, 40) && whole51(targetSTR, 1, 40) && whole51(attackerD6, 1, 6) && whole51(targetD6, 1, 6) && whole51(impactTA, 0, 4), "Neplatn\xFD STR, d6 nebo Impact TA");
+    ok16(!s.pendingManeuver, "Nejd\u0159\xEDve vy\u0159e\u0161te d\u0159\xEDv\u011Bj\u0161\xED Stumble/Shock z man\xE9vru");
+    ok16(!s.grabHold?.active, "C\xEDl je ji\u017E v dr\u017Een\xED; zopakujte Grab Roll podle pravidla Hold");
     let attackerScore, defenderScore, effect = null;
     if (kind2 === "press") {
       attackerScore = pressRoll({ str: attackerSTR, d6: attackerD6, impactTA, charge });
@@ -100657,7 +100703,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       effect = tripEffect(attackerScore - defenderScore);
     }
     if (kind2 === "grab") {
-      ok15(["hold", "take"].includes(grabAction) && typeof zone === "string" && zone.length > 0, "Grab vy\u017Eaduje Hold/Take a c\xEDlovou z\xF3nu");
+      ok16(["hold", "take"].includes(grabAction) && typeof zone === "string" && zone.length > 0, "Grab vy\u017Eaduje Hold/Take a c\xEDlovou z\xF3nu");
       attackerScore = grabRoll({ str: attackerSTR, d6: attackerD6, impactTA, oneHanded, offHanded });
       defenderScore = targetSTR + targetD6;
       if (attackerScore > defenderScore) {
@@ -100670,75 +100716,75 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       s.posture.prone = true;
     }
     if (effect?.stumble || effect?.shockIndex) {
-      s.pendingManeuver = { kind: effect.stumble ? "stumble" : "shock", shockIndex: effect.shockIndex ?? null, sourceId: eventId, attackerId, createdRound: round7 };
+      s.pendingManeuver = { kind: effect.stumble ? "stumble" : "shock", shockIndex: effect.shockIndex ?? null, sourceId: eventId, attackerId, createdRound: round8 };
     }
     if (effect?.automaticGrabChoice) {
-      s.pendingAutomaticGrab = { grabberId: attackerId, targetId, sourceId: eventId, createdRound: round7 };
+      s.pendingAutomaticGrab = { grabberId: attackerId, targetId, sourceId: eventId, createdRound: round8 };
     }
     if (effect?.held) {
-      s.grabHold = { active: true, grabberId: attackerId, targetId, zone, createdRound: round7, oneHanded, offHanded };
+      s.grabHold = { active: true, grabberId: attackerId, targetId, zone, createdRound: round8, oneHanded, offHanded };
     }
     if (effect?.takePending) {
       s.pendingGrabTake = { fromActorId: targetId, toActorId: attackerId, zone, sourceId: eventId };
     }
-    return { state: log(s, round7, eventId, "hmk-" + kind2, { attackerId, targetId, attackerD6, targetD6, attackerSTR, targetSTR, impactTA, attackerScore, defenderScore, margin, effect }), margin, effect, won: margin > 0 };
+    return { state: log(s, round8, eventId, "hmk-" + kind2, { attackerId, targetId, attackerD6, targetD6, attackerSTR, targetSTR, impactTA, attackerScore, defenderScore, margin, effect }), margin, effect, won: margin > 0 };
   }
-  function applyConfirmedGrabRetest({ state, round: round7, eventId, attackerId, targetSTR, attackerSTR, attackerD6, targetD6, impactTA = 0, oneHanded = false, offHanded = false, gmConfirmed = false } = {}) {
-    const s = ready4(state, round7, eventId, gmConfirmed);
+  function applyConfirmedGrabRetest({ state, round: round8, eventId, attackerId, targetSTR, attackerSTR, attackerD6, targetD6, impactTA = 0, oneHanded = false, offHanded = false, gmConfirmed = false } = {}) {
+    const s = ready4(state, round8, eventId, gmConfirmed);
     const hold = s.grabHold;
-    ok15(hold?.active && hold.grabberId === attackerId, "Neexistuje aktivn\xED Hold t\xE9to postavy");
-    ok15(round7 > hold.createdRound, "Hold se opakuje a\u017E v n\xE1sleduj\xEDc\xEDm tahu grabbera");
-    ok15(impactTA === 0, "HMK str.106: p\u0159i opakovan\xE9m Hold nevznik\xE1 nov\xFD Impact TA");
-    if (typeof hold.oneHanded === "boolean") ok15(
+    ok16(hold?.active && hold.grabberId === attackerId, "Neexistuje aktivn\xED Hold t\xE9to postavy");
+    ok16(round8 > hold.createdRound, "Hold se opakuje a\u017E v n\xE1sleduj\xEDc\xEDm tahu grabbera");
+    ok16(impactTA === 0, "HMK str.106: p\u0159i opakovan\xE9m Hold nevznik\xE1 nov\xFD Impact TA");
+    if (typeof hold.oneHanded === "boolean") ok16(
       oneHanded === hold.oneHanded && offHanded === hold.offHanded,
       "Opakovan\xFD Grab mus\xED pou\u017E\xEDt p\u016Fvodn\xED dolo\u017Een\xE9 jednostrann\xE9/off-hand modifik\xE1tory"
     );
-    ok15(whole51(attackerSTR, 1, 40) && whole51(targetSTR, 1, 40) && whole51(attackerD6, 1, 6) && whole51(targetD6, 1, 6) && whole51(impactTA, 0, 4), "Neplatn\xE9 re\xE1ln\xE9 hody d6/STR");
+    ok16(whole51(attackerSTR, 1, 40) && whole51(targetSTR, 1, 40) && whole51(attackerD6, 1, 6) && whole51(targetD6, 1, 6) && whole51(impactTA, 0, 4), "Neplatn\xE9 re\xE1ln\xE9 hody d6/STR");
     const score2 = grabRoll({ str: attackerSTR, d6: attackerD6, impactTA, oneHanded, offHanded });
     const victim = targetSTR + targetD6;
     if (score2 <= victim) hold.active = false;
-    else hold.createdRound = round7;
-    return { state: log(s, round7, eventId, "hmk-grab-retest", { attackerId, score: score2, victim, continued: hold.active, oneHanded, offHanded, impactTA: 0 }), continued: hold.active };
+    else hold.createdRound = round8;
+    return { state: log(s, round8, eventId, "hmk-grab-retest", { attackerId, score: score2, victim, continued: hold.active, oneHanded, offHanded, impactTA: 0 }), continued: hold.active };
   }
-  function verifiedManeuverConsequence({ state, character: character2, round: round7, timelineId = null, technique = "attribute" } = {}) {
+  function verifiedManeuverConsequence({ state, character: character2, round: round8, timelineId = null, technique = "attribute" } = {}) {
     validateCombatState(state);
     const kind2 = state.pendingManeuver?.kind;
-    ok15(["shock", "stumble"].includes(kind2), "\u017D\xE1dn\xFD splatn\xFD Shock/Stumble po man\xE9vru");
-    ok15(
+    ok16(["shock", "stumble"].includes(kind2), "\u017D\xE1dn\xFD splatn\xFD Shock/Stumble po man\xE9vru");
+    ok16(
       ["attribute", "acrobatics"].includes(technique) && (kind2 === "stumble" || technique === "attribute"),
       "Acrobatics m\u016F\u017Ee nahradit pouze Stumble, nikoli Shock Roll"
     );
-    ok15(character2?.hmk?.attributes && whole51(round7, 1, 9999), "Chyb\xED skute\u010Dn\xE1 postava a bojov\xE9 kolo");
+    ok16(character2?.hmk?.attributes && whole51(round8, 1, 9999), "Chyb\xED skute\u010Dn\xE1 postava a bojov\xE9 kolo");
     const fatigue2 = combatFatigueTotals(state).total;
     let rawML, impairment = 0, forcedCF = false, hasLegs = null;
     if (kind2 === "shock") {
       const skills2 = (character2.hmk.skills || []).filter((x) => String(x.name || "").trim().toLowerCase() === "shock");
-      ok15(skills2.length === 1 && whole51(skills2[0].ml, 0, 200), "Chyb\xED jednozna\u010Dn\xE9 skute\u010Dn\xE9 Shock ML c\xEDle");
+      ok16(skills2.length === 1 && whole51(skills2[0].ml, 0, 200), "Chyb\xED jednozna\u010Dn\xE9 skute\u010Dn\xE9 Shock ML c\xEDle");
       rawML = skills2[0].ml;
     } else {
       const agl = character2.hmk.attributes.agl;
-      ok15(whole51(agl, 1, 40), "Chyb\xED skute\u010Dn\xE9 Agility c\xEDle pro Stumble");
+      ok16(whole51(agl, 1, 40), "Chyb\xED skute\u010Dn\xE9 Agility c\xEDle pro Stumble");
       rawML = agl * 5;
       if (technique === "acrobatics") {
         const candidates = (character2.hmk.skills || []).filter((x) => String(x.name ?? x.key ?? "").trim().toLowerCase() === "acrobatics");
-        ok15(candidates.length === 1 && whole51(candidates[0].ml, 0, 200), "Chyb\xED jednozna\u010Dn\xE1 ov\u011B\u0159en\xE1 Acrobatics ML");
+        ok16(candidates.length === 1 && whole51(candidates[0].ml, 0, 200), "Chyb\xED jednozna\u010Dn\xE1 ov\u011B\u0159en\xE1 Acrobatics ML");
         rawML = candidates[0].ml;
       }
       const projection = projectLiveInjuries({
         state,
-        round: round7,
+        round: round8,
         test: technique === "acrobatics" ? "acrobatics" : "agility",
         usedArms: technique === "acrobatics" ? ["left", "right"] : [],
         timelineId
       });
-      ok15(projection.ready, "Stumble: chyb\xED prokazateln\xFD impairment: " + projection.reason);
+      ok16(projection.ready, "Stumble: chyb\xED prokazateln\xFD impairment: " + projection.reason);
       impairment = projection.impairment;
       forcedCF = projection.unusable;
       if (typeof character2.hmk.anatomy?.hasLegs === "boolean") hasLegs = character2.hmk.anatomy.hasLegs;
       else if (String(character2.hmk.folk || "").trim().toLowerCase() === "human") hasLegs = true;
       const amputated = new Set(state.wounds.filter((w) => w.amputation?.severed === true && ["th", "kn", "ca", "ft", "thigh", "knee", "calf", "foot"].includes(String(w.location).trim().toLowerCase()) && ["left", "right"].includes(w.side)).map((w) => w.side));
       if (amputated.size === 2) hasLegs = false;
-      ok15(typeof hasLegs === "boolean", "Stumble: chyb\xED ov\u011B\u0159en\xE1 anatomie c\xEDle \u2013 m\xE1 nohy (hasLegs)?");
+      ok16(typeof hasLegs === "boolean", "Stumble: chyb\xED ov\u011B\u0159en\xE1 anatomie c\xEDle \u2013 m\xE1 nohy (hasLegs)?");
     }
     return {
       kind: kind2,
@@ -100752,16 +100798,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       stunned: state.shock === "STN"
     };
   }
-  function applyConfirmedManeuverConsequence({ state, round: round7, eventId, kind: kind2, roll: roll3 = null, ml: ml2, hasLegs = null, forcedCF = false, technique = "attribute", gmConfirmed = false } = {}) {
-    const s = ready4(state, round7, eventId, gmConfirmed), p = s.pendingManeuver;
-    ok15(p?.kind === kind2, "Tento man\xE9vr nem\xE1 splatn\xFD n\xE1sledek dan\xE9ho druhu");
-    ok15(
+  function applyConfirmedManeuverConsequence({ state, round: round8, eventId, kind: kind2, roll: roll3 = null, ml: ml2, hasLegs = null, forcedCF = false, technique = "attribute", gmConfirmed = false } = {}) {
+    const s = ready4(state, round8, eventId, gmConfirmed), p = s.pendingManeuver;
+    ok16(p?.kind === kind2, "Tento man\xE9vr nem\xE1 splatn\xFD n\xE1sledek dan\xE9ho druhu");
+    ok16(
       ["attribute", "acrobatics"].includes(technique) && (kind2 === "stumble" || technique === "attribute"),
       "Neplatn\xE1 volba Acrobatics/atribut pro povinn\xFD man\xE9vr"
     );
-    ok15(Number.isSafeInteger(ml2) && ml2 >= -2e5 && ml2 <= 200, "Chyb\xED ov\u011B\u0159en\xE1 \xFA\u010Dinn\xE1 Mastery Level");
-    ok15(typeof forcedCF === "boolean" && (!forcedCF ? whole51(roll3, 1, 100) : kind2 === "stumble" && roll3 === null), "Dolo\u017Ete skute\u010Dn\xFD d100 nebo Stumble automatick\xE9 CF bez hodu");
-    if (kind2 === "stumble") ok15(typeof hasLegs === "boolean", "Nen\xED potvrzena anatomie pro Stumble");
+    ok16(Number.isSafeInteger(ml2) && ml2 >= -2e5 && ml2 <= 200, "Chyb\xED ov\u011B\u0159en\xE1 \xFA\u010Dinn\xE1 Mastery Level");
+    ok16(typeof forcedCF === "boolean" && (!forcedCF ? whole51(roll3, 1, 100) : kind2 === "stumble" && roll3 === null), "Dolo\u017Ete skute\u010Dn\xFD d100 nebo Stumble automatick\xE9 CF bez hodu");
+    if (kind2 === "stumble") ok16(typeof hasLegs === "boolean", "Nen\xED potvrzena anatomie pro Stumble");
     const originalSL = forcedCF ? SL.CF : successLevel(roll3, ml2);
     const sl = kind2 === "stumble" && s.shock === "STN" ? Math.max(SL.CF, originalSL - 1) : originalSL;
     let outcome2;
@@ -100773,7 +100819,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       outcome2 = { prone: s.posture?.prone === true, passNextTurn: s.posture?.passNextTurn === true, sl, originalSL, forcedCF };
     } else if (kind2 === "shock") {
-      ok15(whole51(p.shockIndex, 1, 9), "Neplatn\xFD povinn\xFD Shock Index");
+      ok16(whole51(p.shockIndex, 1, 9), "Neplatn\xFD povinn\xFD Shock Index");
       const index = p.shockIndex + shockRollModifier(sl);
       const incoming = shockStateFromIndex(index);
       const reverse5 = { none: "NONE", stunned: "STN", incapacitated: "INC", unconscious: "UNC", killed: "KIA" };
@@ -100783,7 +100829,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         s.posture ??= { prone: false, dropPending: false, passNextTurn: false };
         s.posture.prone = true;
       }
-      if (s.shock !== "NONE" && s.shock !== "KIA") s.shockFollowup = { kind: s.shock, originRound: round7, dueRound: round7 + (s.shock === "UNC" ? 120 : 1), phase: s.shock === "UNC" ? "after-ten-minutes" : "end-next-turn", timelineId: s.encounterTimelineId ?? null };
+      if (s.shock !== "NONE" && s.shock !== "KIA") s.shockFollowup = { kind: s.shock, originRound: round8, dueRound: round8 + (s.shock === "UNC" ? 120 : 1), phase: s.shock === "UNC" ? "after-ten-minutes" : "end-next-turn", timelineId: s.encounterTimelineId ?? null };
       if (s.shock === "KIA") {
         s.shockFollowup = null;
         s.extendedShock = null;
@@ -100793,24 +100839,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       outcome2 = { shock: s.shock, index, sl };
     } else throw Error("Nezn\xE1m\xFD n\xE1sledek man\xE9vru");
     s.pendingManeuver = null;
-    return { state: log(s, round7, eventId, "hmk-maneuver-" + kind2, { roll: roll3, ml: ml2, technique, sl, originalSL, forcedCF, hasLegs, result: outcome2 }), outcome: outcome2 };
+    return { state: log(s, round8, eventId, "hmk-maneuver-" + kind2, { roll: roll3, ml: ml2, technique, sl, originalSL, forcedCF, hasLegs, result: outcome2 }), outcome: outcome2 };
   }
-  function applyConfirmedGrabTakeTransfer({ state, inventory, round: round7, eventId, attackerId, targetId, itemId, targetHandedness, gmConfirmed = false } = {}) {
-    const s = ready4(state, round7, eventId, gmConfirmed);
+  function applyConfirmedGrabTakeTransfer({ state, inventory, round: round8, eventId, attackerId, targetId, itemId, targetHandedness, gmConfirmed = false } = {}) {
+    const s = ready4(state, round8, eventId, gmConfirmed);
     const t = s.pendingGrabTake;
-    ok15(t && t.toActorId === attackerId && t.fromActorId === targetId, "Nen\xED splatn\xE9 Take mezi uveden\xFDmi postavami");
-    ok15(Array.isArray(inventory), "Invent\xE1\u0159 je povinn\xFD");
+    ok16(t && t.toActorId === attackerId && t.fromActorId === targetId, "Nen\xED splatn\xE9 Take mezi uveden\xFDmi postavami");
+    ok16(Array.isArray(inventory), "Invent\xE1\u0159 je povinn\xFD");
     const items = clone14(inventory);
     const item6 = items.find((x) => x.id === itemId && x.characterId === targetId && ["main_hand", "off_hand"].includes(x.slot));
-    ok15(!!item6, "Grab Take m\u016F\u017Ee p\u0159evz\xEDt pouze skute\u010Dn\u011B dr\u017Een\xFD p\u0159edm\u011Bt ob\u011Bti");
-    ok15(
+    ok16(!!item6, "Grab Take m\u016F\u017Ee p\u0159evz\xEDt pouze skute\u010Dn\u011B dr\u017Een\xFD p\u0159edm\u011Bt ob\u011Bti");
+    ok16(
       item6.slot === heldSlotInGrabZone(t.zone, targetHandedness),
       "Grab Take vy\u017Eaduje skute\u010Dn\xFD p\u0159edm\u011Bt dr\u017Een\xFD v zasa\u017Een\xE9 ruce HMK p.106"
     );
     item6.characterId = attackerId;
     item6.slot = "carried";
     s.pendingGrabTake = null;
-    return { state: log(s, round7, eventId, "hmk-grab-take", { itemId, attackerId, targetId, zone: t.zone }), inventory: items };
+    return { state: log(s, round8, eventId, "hmk-grab-take", { itemId, attackerId, targetId, zone: t.zone }), inventory: items };
   }
 
   // src/integration/hmk-automatic-decisions.js
@@ -100823,7 +100869,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gate,
     attackerId,
     defenderId,
-    round: round7,
+    round: round8,
     timelineId,
     sourceSignature,
     actualPressAttack = false,
@@ -100831,7 +100877,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     ensure20(gate?.ok === true, "Chyb\xED \xFAsp\u011B\u0161n\u011B vyhodnocen\xFD Melee Attack/Defence");
     ensure20(typeof attackerId === "string" && attackerId.length > 0 && typeof defenderId === "string" && defenderId.length > 0 && attackerId !== defenderId, "Neplatn\xED bojovn\xEDci");
-    ensure20(integer46(round7, 1, 9999) && typeof timelineId === "string" && timelineId.length > 0, "Neplatn\xE1 \u010Dasov\xE1 osa");
+    ensure20(integer46(round8, 1, 9999) && typeof timelineId === "string" && timelineId.length > 0, "Neplatn\xE1 \u010Dasov\xE1 osa");
     ensure20(typeof sourceSignature === "string" && sourceSignature.length > 0, "Chyb\xED podpis aktu\xE1ln\xEDho bojov\xE9ho stavu");
     ensure20(["attacker", "defender", null].includes(gate.winner), "Nezn\xE1m\xFD v\xEDt\u011Bz Melee");
     ensure20(integer46(gate.attackerSL, SL.CF, SL.CS) && (gate.defence === "ignore" || integer46(gate.defenderSL, SL.CF, SL.CS)), "Neplatn\xE9 skute\u010Dn\xE9 Success Levels");
@@ -100865,7 +100911,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       targetId,
       attackerId,
       defenderId,
-      round: round7,
+      round: round8,
       timelineId,
       sourceSignature,
       meleeProofKey,
@@ -100879,7 +100925,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function validateFreePressDecision({
     decision,
-    round: round7,
+    round: round8,
     timelineId,
     sourceSignature,
     attackerId,
@@ -100890,7 +100936,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ensure20(decision?.format === "hmk-free-press-evidence-v1", "Chyb\xED prok\xE1zan\xE9 v\xEDt\u011Bzstv\xED Melee");
     ensure20(decision.eligible === true, "P\u016Fvodn\xED Melee nespl\u0148uje podm\xEDnky Free Press");
     ensure20(!alreadyUsed, "Free Press z tohoto Melee ji\u017E byl vy\u010Derp\xE1n");
-    ensure20(decision.round === round7 && decision.timelineId === timelineId, "Free Press pat\u0159\xED do jin\xE9ho kola \u010Di st\u0159etnut\xED");
+    ensure20(decision.round === round8 && decision.timelineId === timelineId, "Free Press pat\u0159\xED do jin\xE9ho kola \u010Di st\u0159etnut\xED");
     ensure20(decision.sourceSignature === sourceSignature, "Stav, atributy nebo v\xFDbava se od Melee zm\u011Bnily");
     ensure20(decision.attackerId === attackerId && decision.defenderId === defenderId, "Zm\u011Bn\u011Bni \xFA\u010Dastn\xEDci p\u016Fvodn\xEDho Melee");
     ensure20(aftermathResolved === true, "Nejd\u0159\xEDv zapi\u0161te Injury a vy\u0159e\u0161te okam\u017Eit\xE9 Mishaps (HMK p.172)");
@@ -100898,7 +100944,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function applyAutomaticFreePress({
     decision,
-    round: round7,
+    round: round8,
     timelineId,
     sourceSignature,
     attackerId,
@@ -100914,7 +100960,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     const permission = validateFreePressDecision({
       decision,
-      round: round7,
+      round: round8,
       timelineId,
       sourceSignature,
       attackerId,
@@ -100927,7 +100973,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ensure20(!decision.meleeProofKey || !state?.events?.some((x) => x.details?.ruleProof?.meleeProofKey === decision.meleeProofKey), "Tento p\u016Fvodn\xED Melee ji\u017E vytvo\u0159il automatick\xFD n\xE1sledn\xFD man\xE9vr");
     const result4 = applyConfirmedHMKManeuver({
       state,
-      round: round7,
+      round: round8,
       eventId,
       kind: "press",
       attackerId: permission.ownerId,
@@ -100942,7 +100988,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     const proof2 = freeze({
       from: decision.source,
-      round: round7,
+      round: round8,
       ownerId: permission.ownerId,
       targetId: permission.targetId,
       attackerSL: decision.attackerSL,
@@ -100960,7 +101006,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gate,
     attackerId,
     defenderId,
-    round: round7,
+    round: round8,
     timelineId,
     sourceSignature,
     attackerTechnique = "strike",
@@ -100975,7 +101021,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     ensure20(gate?.ok === true, "P\u0159ed man\xE9vrem mus\xED existovat skute\u010Dn\xFD Melee v\xFDsledek");
     ensure20(typeof attackerId === "string" && attackerId && typeof defenderId === "string" && defenderId && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci man\xE9vru");
-    ensure20(integer46(round7, 1, 9999) && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature, "Chyb\xED \u010Das a zdrojov\xFD stav");
+    ensure20(integer46(round8, 1, 9999) && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature, "Chyb\xED \u010Das a zdrojov\xFD stav");
     ensure20(["strike", ...SPECIAL_KINDS].includes(attackerTechnique), "Nezn\xE1m\xFD deklarovan\xFD \xFAtok");
     ensure20(["strike", ...SPECIAL_KINDS].includes(defenderCounterTechnique), "Nezn\xE1m\xFD deklarovan\xFD Counterstrike");
     ensure20([attackerCharge, defenderCharge, attackerOneHanded, defenderOneHanded, attackerOffHanded, defenderOffHanded].every((x) => typeof x === "boolean"), "Neplatn\xE9 p\u0159edem deklarovan\xE9 modifik\xE1tory man\xE9vru");
@@ -101000,7 +101046,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       defenderId,
       attackerTechnique,
       defenderCounterTechnique,
-      round: round7,
+      round: round8,
       timelineId,
       sourceSignature,
       meleeProofKey,
@@ -101015,7 +101061,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function applyAutomaticDeclaredManeuver({
     decision,
-    round: round7,
+    round: round8,
     timelineId,
     sourceSignature,
     attackerId,
@@ -101032,7 +101078,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     zone = null
   } = {}) {
     ensure20(decision?.format === "hmk-declared-maneuver-evidence-v1" && decision.eligible, "Nen\xED prok\xE1zan\xE9 v\xEDt\u011Bzstv\xED deklarovan\xE9ho man\xE9vru");
-    ensure20(decision.round === round7 && decision.timelineId === timelineId && decision.sourceSignature === sourceSignature, "Neaktu\xE1ln\xED man\xE9vr nebo zm\u011Bna bojov\xE9ho stavu");
+    ensure20(decision.round === round8 && decision.timelineId === timelineId && decision.sourceSignature === sourceSignature, "Neaktu\xE1ln\xED man\xE9vr nebo zm\u011Bna bojov\xE9ho stavu");
     ensure20(decision.attackerId === attackerId && decision.defenderId === defenderId, "Zm\u011Bn\u011Bni \xFA\u010Dastn\xEDci p\u016Fvodn\xEDho Melee");
     ensure20(!alreadyUsed && aftermathResolved && !decision.meleeMishapPending, "Nejprve mus\xED b\xFDt uzav\u0159en p\u016Fvodn\xED Melee a v\u0161echny povinn\xE9 Mishaps");
     ensure20(integer46(ownerSTR, 1, 40) && integer46(targetSTR, 1, 40) && integer46(ownerD6, 1, 6) && integer46(targetD6, 1, 6), "Chyb\xED skute\u010Dn\xE9 STR nebo dva hody d6");
@@ -101041,7 +101087,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (decision.kind === "grab") ensure20(["hold", "take"].includes(grabAction) && typeof zone === "string" && zone.trim().length > 0, "Hr\xE1\u010D mus\xED vybrat Hold/Take a konkr\xE9tn\xED z\xF3nu Grab");
     const result4 = applyConfirmedHMKManeuver({
       state,
-      round: round7,
+      round: round8,
       eventId,
       kind: decision.kind,
       attackerId: decision.ownerId,
@@ -101064,7 +101110,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ownerId: decision.ownerId,
       targetId: decision.targetId,
       kind: decision.kind,
-      round: round7,
+      round: round8,
       impactTA: decision.impactTA,
       ownerD6,
       targetD6,
@@ -101079,7 +101125,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function resolveTripAutomaticGrab({
     state,
-    round: round7,
+    round: round8,
     eventId,
     grabberId,
     targetId,
@@ -101091,7 +101137,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ensure20(state && typeof state === "object" && state.shock !== "KIA", "C\xEDl je mrtv\xFD nebo nen\xED zn\xE1m\xFD");
     const pending = state.pendingAutomaticGrab;
     ensure20(pending && pending.grabberId === grabberId && pending.targetId === targetId, "Chyb\xED dolo\u017Een\xFD Trip s rozd\xEDlem 10+");
-    ensure20(round7 === pending.createdRound && integer46(round7, 1, 9999), "Volba Trip Grab mus\xED n\xE1sledovat okam\u017Eit\u011B v t\xE9m\u017Ee kole");
+    ensure20(round8 === pending.createdRound && integer46(round8, 1, 9999), "Volba Trip Grab mus\xED n\xE1sledovat okam\u017Eit\u011B v t\xE9m\u017Ee kole");
     ensure20(typeof eventId === "string" && eventId && !state.events.some((x) => x.id === eventId), "Neplatn\xE1 nebo duplicitn\xED ud\xE1lost");
     ensure20(["hold", "take", "decline"].includes(choice2), "Hr\xE1\u010D mus\xED vybrat Hold, Take nebo odm\xEDtnut\xED");
     if (choice2 !== "decline") ensure20(typeof zone === "string" && zone.trim().length > 0, "U Hold/Take je povinn\xE1 skute\u010Dn\u011B zasa\u017Een\xE1 z\xF3na");
@@ -101102,11 +101148,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       grabberId,
       targetId,
       zone,
-      createdRound: round7,
+      createdRound: round8,
       ...typeof oneHanded === "boolean" && typeof offHanded === "boolean" ? { oneHanded, offHanded } : {}
     };
     if (choice2 === "take") next.pendingGrabTake = { fromActorId: targetId, toActorId: grabberId, zone, sourceId: pending.sourceId };
-    next.events.push({ id: eventId, type: "hmk-trip-automatic-grab-choice", round: round7, details: {
+    next.events.push({ id: eventId, type: "hmk-trip-automatic-grab-choice", round: round8, details: {
       choice: choice2,
       zone,
       grabberId,
@@ -101115,12 +101161,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       opposedRollRequired: false,
       source: "HMK World of K\xE8th\xEEra p.106, Trip margin 10+"
     } });
-    next.lastRound = round7;
+    next.lastRound = round8;
     return { state: next, choice: choice2, held: choice2 === "hold", takePending: choice2 === "take" };
   }
   function applyAutomaticGrabHoldRetest({
     state,
-    round: round7,
+    round: round8,
     eventId,
     grabberId,
     targetId,
@@ -101136,7 +101182,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Nen\xED aktivn\xED dolo\u017Een\xE9 Grab Hold"
     );
     ensure20(actorId === grabberId, "Hold lze opakovat pouze na tahu dr\u017E\xEDc\xEDho");
-    ensure20(integer46(round7, 1, 9999) && round7 === state.grabHold.createdRound + 1, "Hold se opakuje p\u0159esn\u011B na n\xE1sleduj\xEDc\xEDm tahu dr\u017E\xEDc\xEDho");
+    ensure20(integer46(round8, 1, 9999) && round8 === state.grabHold.createdRound + 1, "Hold se opakuje p\u0159esn\u011B na n\xE1sleduj\xEDc\xEDm tahu dr\u017E\xEDc\xEDho");
     ensure20(
       integer46(ownerSTR, 1, 40) && integer46(targetSTR, 1, 40) && integer46(ownerD6, 1, 6) && integer46(targetD6, 1, 6),
       "Chyb\xED skute\u010Dn\xE9 STR nebo dva d6"
@@ -101152,7 +101198,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     const result4 = applyConfirmedGrabRetest({
       state: actual2,
-      round: round7,
+      round: round8,
       eventId,
       attackerId: grabberId,
       attackerSTR: ownerSTR,
@@ -101168,7 +101214,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       source: "HMK World of K\xE8th\xEEra p.106",
       grabberId,
       targetId,
-      round: round7,
+      round: round8,
       ownerD6,
       targetD6,
       mode: "automatic-hold-retest-actor-validated"
@@ -101176,12 +101222,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     result4.state.events.at(-1).details.ruleProof = proof2;
     return { ...result4, proof: proof2 };
   }
-  function applyAutomaticGrabTake({ state, inventory, round: round7, eventId, grabberId, targetId, itemId, targetHandedness } = {}) {
+  function applyAutomaticGrabTake({ state, inventory, round: round8, eventId, grabberId, targetId, itemId, targetHandedness } = {}) {
     ensure20(
       state?.pendingGrabTake?.toActorId === grabberId && state.pendingGrabTake?.fromActorId === targetId,
       "Neexistuje potvrzen\xE9 Grab Take mezi zadan\xFDmi postavami"
     );
-    ensure20(integer46(round7, 1, 9999), "Neplatn\xE9 kolo");
+    ensure20(integer46(round8, 1, 9999), "Neplatn\xE9 kolo");
     ensure20(Array.isArray(inventory), "Chyb\xED aktu\xE1ln\xED invent\xE1\u0159");
     const obj = inventory.find((x) => x.id === itemId && x.characterId === targetId && ["main_hand", "off_hand"].includes(x.slot));
     ensure20(obj?.quantity === 1, "Lze p\u0159evz\xEDt pouze skute\u010Dn\u011B dr\u017Een\xFD jednotliv\xFD p\u0159edm\u011Bt");
@@ -101192,7 +101238,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const result4 = applyConfirmedGrabTakeTransfer({
       state,
       inventory,
-      round: round7,
+      round: round8,
       eventId,
       attackerId: grabberId,
       targetId,
@@ -101204,7 +101250,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       source: "HMK World of K\xE8th\xEEra p.106",
       grabberId,
       targetId,
-      round: round7,
+      round: round8,
       itemId,
       mode: "automatic-verified-held-inventory-transfer"
     });
@@ -101227,7 +101273,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function verifyMandatoryHandoff({
     state,
     characterId,
-    round: round7,
+    round: round8,
     actorId = null,
     turnEnded = false,
     timelineId = null,
@@ -101236,20 +101282,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     expected = null
   } = {}) {
     validateCombatState(state);
-    if (!has3(characterId) || !okRound(round7) || typeof turnEnded !== "boolean") throw Error("Mandatory handoff: neplatn\xFD \xFA\u010Dastn\xEDk, kolo nebo f\xE1ze tahu");
+    if (!has3(characterId) || !okRound(round8) || typeof turnEnded !== "boolean") throw Error("Mandatory handoff: neplatn\xFD \xFA\u010Dastn\xEDk, kolo nebo f\xE1ze tahu");
     if (!firstDue) return { ready: false, reason: "V aktu\xE1ln\xEDm st\u0159etnut\xED nen\xED potvrzena splatn\xE1 povinn\xE1 ud\xE1lost", status: "not-due" };
     if (!firstDue.supported) return { ready: false, reason: "D\u0159\xEDv\u011Bj\u0161\xED povinn\xE1 ud\xE1lost mus\xED b\xFDt dokon\u010Dena ve sv\xE9 p\u016Fvodn\xED Combat procedu\u0159e", status: "unsupported", firstDue };
     if (firstDue.characterId !== characterId || firstDue.turnEnded !== turnEnded) return { ready: false, reason: "Ud\xE1lost jin\xE9ho akt\xE9ra nebo jin\xE9 f\xE1ze tahu m\xE1 p\u0159ednost", status: "wrong-order", firstDue };
     const mapped = TYPE_TO_RUNNER[firstDue.type];
     if (!mapped) return { ready: false, reason: "Tento druh povinn\xE9ho n\xE1sledku pou\u017E\xEDv\xE1 jin\xFD autoritativn\xED Combat resolver", status: "different-resolver", firstDue };
-    const events2 = guidedMandatoryEvents({ state, characterId, round: round7, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
+    const events2 = guidedMandatoryEvents({ state, characterId, round: round8, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
     const event = events2[0];
     if (!event || event.kind !== mapped) return { ready: false, reason: "Iniciativa a autoritativn\xED stav postavy nesouhlas\xED ve splatnosti nebo po\u0159ad\xED", status: "scheduler-conflict", firstDue, actual: event ?? null };
     if (firstDue.mishapId && firstDue.mishapId !== event.id || firstDue.woundId && firstDue.woundId !== event.id)
       return { ready: false, reason: "Splatn\xE1 r\xE1na nebo Mishap neodpov\xEDd\xE1 o\u010Dek\xE1van\xE9mu zdroji", status: "source-conflict", firstDue, actual: event };
-    if (expected && (expected.id !== event.id || expected.kind !== event.kind || expected.round !== round7 || expected.timelineId !== timelineId))
+    if (expected && (expected.id !== event.id || expected.kind !== event.kind || expected.round !== round8 || expected.timelineId !== timelineId))
       return { ready: false, reason: "Formul\xE1\u0159 pat\u0159\xED ke star\xE9 ud\xE1losti, kolu nebo \u010Dasov\xE9 ose; obnovte Combat", status: "stale", firstDue, actual: event };
-    return { ready: true, status: "ready", event, characterId, round: round7, timelineId, turnEnded, firstDue };
+    return { ready: true, status: "ready", event, characterId, round: round8, timelineId, turnEnded, firstDue };
   }
   function mandatoryFormWitness(bridge) {
     if (!bridge?.ready) throw Error("Nelze vydat potvrzen\xED pro nesplatn\xFD n\xE1sledek");
@@ -101259,8 +101305,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-combat-action-link.js
   var validId7 = (x) => typeof x === "string" && x.length > 0 && x.length <= 160;
   var ACTIONS4 = Object.freeze(["melee", "press", "trip", "grab", "missile"]);
-  var need28 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var need28 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   function confirmSheetCombatAction(intent2, { kind: kind2, actorId, targetId, sequence, signature: signature3 } = {}) {
     need28(intent2?.version === 1 && intent2.source === "character-sheet", "Neexistuje dolo\u017Een\xFD odkaz z Character Sheet");
@@ -101371,7 +101417,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function createGuidedTraumaCourse({
     state,
     character: character2,
-    round: round7,
+    round: round8,
     eventId,
     timelineId = null,
     kind: kind2 = null,
@@ -101386,7 +101432,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ensure21(r.available, "Postava nem\xE1 otev\u0159en\xFD po\u017Eadovan\xFD Extended Shock nebo Coma Course");
     ensure21(kind2 === r.kind, "Nesouhlas\xED typ aktivn\xEDho Course");
     ensure21(
-      int48(round7, 1, 9999) && round7 >= state.lastRound && typeof eventId === "string" && eventId.length > 0,
+      int48(round8, 1, 9999) && round8 >= state.lastRound && typeof eventId === "string" && eventId.length > 0,
       "Chyb\xED platn\xE9 kolo / ID Course ud\xE1losti"
     );
     ensure21(timeConfirmed === true, "Skute\u010Dn\xE9 uplynut\xED po\u017Eadovan\xE9ho \u010Dasu mus\xED b\xFDt dolo\u017Eeno");
@@ -101407,7 +101453,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const queue = createManualDiceQueue({
       id: eventId + ":course",
       source: "HMK World of K\xE8th\xEEra p.179",
-      round: round7,
+      round: round8,
       actorId: character2.id,
       requests: [{
         id: "courseD100",
@@ -101419,7 +101465,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       format: "hmk-guided-trauma-course-v1",
       id: eventId,
       kind: kind2,
-      round: round7,
+      round: round8,
       eventId,
       timelineId,
       characterId: character2.id,
@@ -101474,11 +101520,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     next.phase = "ready";
     return next;
   }
-  function commitGuidedTraumaCourse({ session, state, character: character2, round: round7, timelineId = null } = {}) {
+  function commitGuidedTraumaCourse({ session, state, character: character2, round: round8, timelineId = null } = {}) {
     ensure21(session?.phase === "ready", "Course nem\xE1 zadan\xE9 v\u0161echny fyzick\xE9 hody");
     validateCombatState(state);
     ensure21(
-      character2?.id === session.characterId && session.round === round7 && session.timelineId === timelineId,
+      character2?.id === session.characterId && session.round === round8 && session.timelineId === timelineId,
       "Zm\u011Bnila se postava, kolo nebo \u010Dasov\xE1 osa"
     );
     ensure21(
@@ -101491,7 +101537,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ensure21(int48(die15, 1, 100), "Chyb\xED skute\u010Dn\xFD Course d100");
     const result4 = session.kind === "extended-shock" ? applyExtendedShockCourse({
       state,
-      round: round7,
+      round: round8,
       eventId: session.eventId,
       healingBase: ctx.healingBase,
       roll: die15,
@@ -101501,7 +101547,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true
     }) : applyComaCourse({
       state,
-      round: round7,
+      round: round8,
       eventId: session.eventId,
       healingBase: ctx.healingBase,
       roll: die15,
@@ -101528,8 +101574,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-blood-stoppage.js?v=94.392
-  var insist6 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var insist6 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var whole52 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
   var signature = (x) => JSON.stringify(x);
@@ -101594,7 +101640,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function createGuidedBloodStoppage({
     id: id4,
-    round: round7,
+    round: round8,
     timelineId = null,
     healer,
     healerState,
@@ -101610,7 +101656,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     plannedBleeders = null,
     herbalContext = null
   } = {}) {
-    insist6(typeof id4 === "string" && id4 && whole52(round7, 1, 9999), "Chyb\xED identita o\u0161et\u0159en\xED nebo skute\u010Dn\xE9 kolo");
+    insist6(typeof id4 === "string" && id4 && whole52(round8, 1, 9999), "Chyb\xED identita o\u0161et\u0159en\xED nebo skute\u010Dn\xE9 kolo");
     insist6(healer?.id && patient?.id && healer?.hmk && patient?.hmk, "Nejsou dolo\u017Eeni l\xE9\u010Ditel a pacient");
     validateCombatState(patientState);
     validateCombatState(healerState);
@@ -101618,16 +101664,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     insist6(healerState.shock === "NONE" || healerState.shock === "STN", "Bezvl\xE1dn\xFD l\xE9\u010Ditel nem\u016F\u017Ee o\u0161et\u0159ovat");
     const wound5 = patientState.wounds.find((w) => w.id === woundId);
     insist6(wound5?.bleeding === true && whole52(wound5.nextAdvanceRound, 1, 9999), "Nen\xED dolo\u017Een aktivn\xED Bleeder");
-    insist6(round7 >= wound5.nextAdvanceRound, "P\u011Btiminutov\xFD interval l\xE9\u010Dby je\u0161t\u011B neuplynul; p\u0159ed\u010Dasn\xFD hod se neprov\xE1d\xED");
+    insist6(round8 >= wound5.nextAdvanceRound, "P\u011Btiminutov\xFD interval l\xE9\u010Dby je\u0161t\u011B neuplynul; p\u0159ed\u010Dasn\xFD hod se neprov\xE1d\xED");
     insist6(
-      round7 < wound5.nextAdvanceRound + 60,
+      round8 < wound5.nextAdvanceRound + 60,
       "Blood Stoppage: p\u0159ed l\xE9\u010Dbou vyhodno\u0165te v\u0161echny d\u0159\xEDv\u011Bj\u0161\xED splatn\xE9 p\u011Btiminutov\xE9 intervaly Blood Loss"
     );
     insist6(
       !patientState.wounds.some((w) => w.bleeding && w.nextAdvanceRound !== null && w.nextAdvanceRound < wound5.nextAdvanceRound),
       "Blood Stoppage: star\u0161\xED splatn\xE9 krv\xE1cen\xED jin\xE9 r\xE1ny mus\xED b\xFDt nejd\u0159\xEDve vyhodnoceno"
     );
-    insist6(round7 >= patientState.lastRound && round7 >= healerState.lastRound, "\u010Cas l\xE9\u010Dby je star\u0161\xED ne\u017E trval\xFD stav");
+    insist6(round8 >= patientState.lastRound && round8 >= healerState.lastRound, "\u010Cas l\xE9\u010Dby je star\u0161\xED ne\u017E trval\xFD stav");
     insist6(["sta", "cau"].includes(method), "HMK p.178 umo\u017E\u0148uje Staunch nebo Cauterisation");
     if (method === "sta") {
       insist6(hasBandage === true && hasWater === true, "Staunch zahrnuje clean & dress: vy\u017Eaduje dolo\u017Een\xFD obvaz a vodu");
@@ -101642,7 +101688,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
     insist6(whole52(plannedBleeders, 1, 100), "Chyb\xED skute\u010Dn\xFD po\u010Det Bleeder\u016F l\xE9\u010Den\xFDch t\xEDmto l\xE9\u010Ditelem b\u011Bhem 5 minut");
     const base3 = physicianML(healer), bloodML2 = bleedingML(patient);
-    const herbalProof = herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: patient.id, woundId, combatRound: round7, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
+    const herbalProof = herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: patient.id, woundId, combatRound: round8, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
     const fatigue2 = combatFatigueTotals(healerState).total;
     const methodModifier = method === "cau" ? 30 : tourniquet ? 20 : 0;
     const repeatingBonus = method === "sta" ? wound5.staunchBonus ?? 0 : 0;
@@ -101652,7 +101698,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const session = {
       format: "hmk-guided-blood-stoppage-v1",
       id: id4,
-      round: round7,
+      round: round8,
       timelineId,
       patientId: patient.id,
       healerId: healer.id,
@@ -101721,15 +101767,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } else next.phase = "ready";
     return next;
   }
-  function commitGuidedBloodStoppage({ session, round: round7, timelineId = null, healer, healerState, patient, patientState, herbalContext = null } = {}) {
+  function commitGuidedBloodStoppage({ session, round: round8, timelineId = null, healer, healerState, patient, patientState, herbalContext = null } = {}) {
     insist6(
       session?.phase === "ready" && session.format === "hmk-guided-blood-stoppage-v1",
       "P\u0159ed trval\xFDm z\xE1pisem chyb\xED povinn\xFD fyzick\xFD hod"
     );
-    insist6(session.round === round7 && session.timelineId === timelineId && healer?.id === session.healerId && patient?.id === session.patientId, "\xDA\u010Dastn\xEDk, kolo nebo \u010Dasov\xE1 osa se zm\u011Bnili");
+    insist6(session.round === round8 && session.timelineId === timelineId && healer?.id === session.healerId && patient?.id === session.patientId, "\xDA\u010Dastn\xEDk, kolo nebo \u010Dasov\xE1 osa se zm\u011Bnili");
     validateCombatState(patientState);
     validateCombatState(healerState);
-    const herb = herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: patient.id, woundId: session.woundId, combatRound: round7, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
+    const herb = herbalContext ? coagulantBleedingEvidence({ ...herbalContext, targetId: patient.id, woundId: session.woundId, combatRound: round8, timelineId }) : { bonus: 0, stage: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
     insist6(
       JSON.stringify(herb) === JSON.stringify(session.context.herbalProof),
       "Coagulant: zm\u011Bnila se \u010Dasov\xE1 osa nebo historie pod\xE1n\xED; obnovte fyzick\xE9 hody"
@@ -101752,7 +101798,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const advanceSL = stop.advanceRoll ? slName5(successLevel(bDie, session.context.bloodLossML)) : null;
     const transition = applyConfirmedBloodStoppage({
       state: patientState,
-      round: round7,
+      round: round8,
       eventId: session.id,
       woundId: session.woundId,
       sl: session.stoppageSL,
@@ -101795,8 +101841,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-blood-cohort.js
-  var insist7 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var insist7 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var validId8 = (x) => typeof x === "string" && x.length > 0;
   var bloodCohortRef = (patientId, woundId) => {
@@ -101809,7 +101855,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function validateGuidedBloodCohort({
     healerId,
     timelineId,
-    round: round7,
+    round: round8,
     memberRefs,
     currentRef,
     wounds,
@@ -101817,7 +101863,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     plannedBleeders = null
   } = {}) {
     insist7(
-      validId8(healerId) && validId8(timelineId) && Number.isSafeInteger(round7) && round7 >= 1,
+      validId8(healerId) && validId8(timelineId) && Number.isSafeInteger(round8) && round8 >= 1,
       "Chyb\xED identita l\xE9\u010Ditele, \u010Dasov\xE1 osa nebo dokon\u010Den\xFD interval"
     );
     insist7(
@@ -101843,7 +101889,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     const previous = /* @__PURE__ */ new Map();
     for (const p of priorTreatments) {
-      if (p.healerId !== healerId || p.timelineId !== timelineId || p.round !== round7) continue;
+      if (p.healerId !== healerId || p.timelineId !== timelineId || p.round !== round8) continue;
       insist7(
         validId8(p.eventId) && validId8(p.woundRef) && !previous.has(p.eventId),
         "D\u0159\xEDv\u011Bj\u0161\xED o\u0161et\u0159en\xED nem\xE1 jednozna\u010Dn\xFD zdroj ud\xE1losti"
@@ -101868,7 +101914,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       insist7(!!w, "Zvolen\xE1 r\xE1na neexistuje v sou\u010Dasn\xE9m st\u0159etnut\xED");
       if (already.has(ref)) continue;
       insist7(
-        w.bleeding === true && Number.isSafeInteger(w.nextAdvanceRound) && w.nextAdvanceRound <= round7,
+        w.bleeding === true && Number.isSafeInteger(w.nextAdvanceRound) && w.nextAdvanceRound <= round8,
         "R\xE1na ve skupin\u011B nen\xED aktivn\xED Bleeder se skute\u010Dn\u011B splatn\xFDm intervalem"
       );
     }
@@ -101876,19 +101922,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       members,
       plannedBleeders: members.length,
       completed: already.size,
-      cohortId: JSON.stringify([timelineId, round7, healerId, members])
+      cohortId: JSON.stringify([timelineId, round8, healerId, members])
     };
   }
 
   // src/integration/hmk-guided-morale-reaction.js
-  var requireFact9 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var requireFact9 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var whole53 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
   function guidedMoraleReactionReadiness({
     character: character2,
     state,
-    round: round7,
+    round: round8,
     timelineId,
     elapsedSafeMinutes,
     safeOutOfLOS = false,
@@ -101896,7 +101942,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     validateCombatState(state);
     requireFact9(character2?.id && character2.hmk, "Reaction vy\u017Eaduje ulo\u017Eenou postavu");
-    requireFact9(whole53(round7, 1, 9999) && round7 >= state.lastRound, "Neplatn\xE9 kolo Reaction");
+    requireFact9(whole53(round8, 1, 9999) && round8 >= state.lastRound, "Neplatn\xE9 kolo Reaction");
     requireFact9(typeof timelineId === "string" && timelineId, "Chyb\xED dolo\u017Een\xE1 \u010Dasov\xE1 osa");
     const kind2 = state.morale?.state;
     requireFact9(["routed", "withdrawing"].includes(kind2), "Postava nen\xED Routed ani Withdrawing");
@@ -101911,7 +101957,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     );
     const last = state.morale.lastReactionRound, lastTimeline = state.morale.lastReactionTimelineId;
     if (last !== null && last !== void 0 && lastTimeline === timelineId) {
-      requireFact9(round7 >= last + duration2 * 12, "Po p\u0159edchoz\xED Reaction je\u0161t\u011B neuplynul po\u017Eadovan\xFD po\u010Det kol");
+      requireFact9(round8 >= last + duration2 * 12, "Po p\u0159edchoz\xED Reaction je\u0161t\u011B neuplynul po\u017Eadovan\xFD po\u010Det kol");
     }
     const initiative = (character2.hmk.skills ?? []).find((s) => String(s.name ?? s.key ?? "").trim().toLowerCase() === "initiative")?.ml;
     requireFact9(whole53(initiative, 0, 200), "Chyb\xED skute\u010Dn\xFD Initiative ML v ulo\u017Een\xE9 postav\u011B");
@@ -101930,7 +101976,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function resolveGuidedMoraleReaction({
     character: character2,
     state,
-    round: round7,
+    round: round8,
     eventId,
     timelineId,
     elapsedSafeMinutes,
@@ -101941,7 +101987,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const ctx = guidedMoraleReactionReadiness({
       character: character2,
       state,
-      round: round7,
+      round: round8,
       timelineId,
       elapsedSafeMinutes,
       safeOutOfLOS,
@@ -101951,7 +101997,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireFact9(typeof eventId === "string" && eventId, "Chyb\xED ID trval\xE9 ud\xE1losti");
     const transition = applyConfirmedMoraleReaction({
       state,
-      round: round7,
+      round: round8,
       eventId,
       characterId: character2.id,
       actorId: null,
@@ -102241,8 +102287,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-group-cohesion.js
-  var need29 = (ok16, msg) => {
-    if (!ok16) throw Error(msg);
+  var need29 = (ok17, msg) => {
+    if (!ok17) throw Error(msg);
   };
   var integer47 = (x, a = 0, b = 9999) => Number.isSafeInteger(x) && x >= a && x <= b;
   var clone15 = (v) => structuredClone(v);
@@ -102466,12 +102512,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var RECHECK_ROUNDS5 = 120;
   var EXTENDED_HOURS5 = 4;
-  function pendingShock3(state, round7, timelineId = null) {
+  function pendingShock3(state, round8, timelineId = null) {
     if (!["STN", "INC", "UNC"].includes(state)) return null;
-    return { kind: state, originRound: round7, timelineId: timelineId ?? null, dueRound: round7 + (state === "UNC" ? RECHECK_ROUNDS5 : 1), phase: state === "UNC" ? "after-ten-minutes" : "end-next-turn" };
+    return { kind: state, originRound: round8, timelineId: timelineId ?? null, dueRound: round8 + (state === "UNC" ? RECHECK_ROUNDS5 : 1), phase: state === "UNC" ? "after-ten-minutes" : "end-next-turn" };
   }
-  function installShockFollowup3(s, { round: round7, timelineId = null } = {}) {
-    s.shockFollowup = pendingShock3(s.shock, round7, timelineId);
+  function installShockFollowup3(s, { round: round8, timelineId = null } = {}) {
+    s.shockFollowup = pendingShock3(s.shock, round8, timelineId);
   }
   function fatigueTotalUnsafe4(s) {
     return s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue;
@@ -102486,8 +102532,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function initialCombatState5() {
     return { format: "hmk-character-health-v1", shock: "NONE", bloodLoss: { bp: 0, weaknessFatigue: 0 }, fatigue: { windedness: 0, weariness: 0, otherWeakness: 0 }, wounds: [], events: [], lastRound: 0, shockOriginRound: null, shockFollowup: null, extendedShock: null, coma: null, bloodShockPending: false, morale: { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null }, mishaps: [], posture: { prone: false, dropPending: false, passNextTurn: false } };
   }
-  function applyConfirmedAlchemyShoutShock({ state, round: round7, eventId, sourceId, level: level3, minute: minute9, timelineId, traumashield = null } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedAlchemyShoutShock({ state, round: round8, eventId, sourceId, level: level3, minute: minute9, timelineId, traumashield = null } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(
       s.shock !== "KIA" && !s.extendedShock && !s.coma?.active && typeof sourceId === "string" && sourceId && whole55(minute9, 0, 1e9),
       "Shout: c\xEDli chyb\xED pou\u017Eiteln\xFD zdravotn\xED stav."
@@ -102502,11 +102548,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.shock = REVERSE5[applyShockState(SHOCK6[before], shock5.state)];
     applyShockProne3(s);
     if (s.shock !== before) {
-      s.shockOriginRound = round7;
-      installShockFollowup3(s, { round: round7, timelineId });
+      s.shockOriginRound = round8;
+      installShockFollowup3(s, { round: round8, timelineId });
       if (s.shockFollowup) Object.assign(s.shockFollowup, { domain: "alchemy-shout", sourceId: eventId, originMinute: minute9 });
     }
-    return record6(s, eventId, "alchemy-shout-shock", round7, { sourceId, level: level3, index: shock5.index, ...traumashield ? { traumashield } : {}, before, after: s.shock, timelineId, sourcePage: 274 });
+    return record6(s, eventId, "alchemy-shout-shock", round8, { sourceId, level: level3, index: shock5.index, ...traumashield ? { traumashield } : {}, before, after: s.shock, timelineId, sourcePage: 274 });
   }
   function combatFatigueTotals3(state) {
     validateCombatState5(state);
@@ -102773,11 +102819,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     validateCombatState5(s);
     return { state: s, started: true, previousLastRound: oldRound };
   }
-  function ready5(s, round7, id4) {
+  function ready5(s, round8, id4) {
     const n = copy17(s ?? initialCombatState5());
     validateCombatState5(n);
     requireCond5(!n.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak dal\u0161\xED Combat procedury nelze dokon\u010Dit");
-    requireCond5(whole55(round7, 1, 9999) && round7 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
+    requireCond5(whole55(round8, 1, 9999) && round8 >= n.lastRound, "Bojovou ud\xE1lost nelze zapsat do minul\xE9ho kola");
     requireCond5(typeof id4 === "string" && id4 && !n.events.some((e) => e.id === id4), "Ud\xE1lost byla ji\u017E zpracov\xE1na");
     return n;
   }
@@ -102791,15 +102837,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.bloodShockPending = false;
     for (const w of s.wounds) w.nextAdvanceRound = null;
   }
-  function record6(s, id4, type, round7, details) {
+  function record6(s, id4, type, round8, details) {
     finalizeFatalState4(s);
-    s.events.push({ id: id4, type, round: round7, details });
-    s.lastRound = round7;
+    s.events.push({ id: id4, type, round: round8, details });
+    s.lastRound = round8;
     validateCombatState5(s);
     return s;
   }
-  function recordConfirmedSurrenderRelease({ state, round: round7, timelineId, eventId, reason, gmConfirmed = false } = {}) {
-    const s = ready5(state, round7, eventId);
+  function recordConfirmedSurrenderRelease({ state, round: round8, timelineId, eventId, reason, gmConfirmed = false } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(
       gmConfirmed === true && s.morale?.surrender?.active === true,
       "Ukon\u010Den\xED kapitulace mus\xED potvrdit GM u skute\u010Dn\u011B vzd\xE1vaj\xEDc\xED se postavy"
@@ -102813,8 +102859,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "GM mus\xED uv\xE9st skute\u010Dnou zm\u011Bnu okolnost\xED ukon\u010Duj\xEDc\xED kapitulaci"
     );
     const previous = s.morale.surrender.sourceEventId, previousTimelineId = s.morale.surrender.timelineId;
-    s.morale.surrender = { active: false, timelineId, round: round7, sourceEventId: eventId, reason: reason.trim() };
-    return { state: record6(s, eventId, "morale-surrender-released", round7, {
+    s.morale.surrender = { active: false, timelineId, round: round8, sourceEventId: eventId, reason: reason.trim() };
+    return { state: record6(s, eventId, "morale-surrender-released", round8, {
       source: "GM-confirmed factual ruling",
       timelineId,
       previousSurrenderEventId: previous,
@@ -102824,8 +102870,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       physicalDice: { rolls: [] }
     }), eventId };
   }
-  function applyConfirmedHit3({ state, characterId, draft: draft2, round: round7, eventId, adjudication = {} } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedHit3({ state, characterId, draft: draft2, round: round8, eventId, adjudication = {} } = {}) {
+    const s = ready5(state, round8, eventId);
     const injuryOrigin = adjudication.injuryOrigin ?? "combat";
     requireCond5(["combat", "travel-weather", "travel-accident", "skill-fall", "skill-fishing"].includes(injuryOrigin), "Nepovolen\xFD p\u016Fvod fyzick\xE9ho zran\u011Bn\xED");
     if (injuryOrigin === "skill-fall") requireCond5(
@@ -102931,7 +102977,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       requireCond5(level3 === 1 && severity === "M" || [2, 3].includes(level3) && severity === "S" || [4, 5].includes(level3) && severity === "G", "Nesouhlas\xED Severity a Injury Level");
       const fixedLevel = compound?.injury?.level ?? level3;
       const fixedSeverity = compound?.injury?.severity ?? severity;
-      return { id: `wound:${eventId}`, originDomain: injuryOrigin, location: draft2.location, severity: fixedSeverity, level: fixedLevel, aspect: draft2.aspect, bleeding: adjudication.bleeding, nextAdvanceRound: adjudication.bleeding ? round7 + BLOOD_LOSS_PERIOD_ROUNDS : null, recordedRound: round7, originEventId: eventId, compoundReviewed: !!adjudication.compoundReviewed, shockSL: draft2.inputs?.shockLevel ?? null, side: adjudication.side ?? null, bodyKind, timelineId: adjudication.timelineId ?? null, amputation: amp && !ampFromOld ? { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier } : null, moralePending: ["S", "G"].includes(fixedSeverity), projectileArrowOrBolt: adjudication.arrowOrBolt === true, impaled: projectileImpalement({ projectile: adjudication.arrowOrBolt === true, severity: fixedSeverity, injuryLevel: fixedLevel }) };
+      return { id: `wound:${eventId}`, originDomain: injuryOrigin, location: draft2.location, severity: fixedSeverity, level: fixedLevel, aspect: draft2.aspect, bleeding: adjudication.bleeding, nextAdvanceRound: adjudication.bleeding ? round8 + BLOOD_LOSS_PERIOD_ROUNDS : null, recordedRound: round8, originEventId: eventId, compoundReviewed: !!adjudication.compoundReviewed, shockSL: draft2.inputs?.shockLevel ?? null, side: adjudication.side ?? null, bodyKind, timelineId: adjudication.timelineId ?? null, amputation: amp && !ampFromOld ? { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier } : null, moralePending: ["S", "G"].includes(fixedSeverity), projectileArrowOrBolt: adjudication.arrowOrBolt === true, impaled: projectileImpalement({ projectile: adjudication.arrowOrBolt === true, severity: fixedSeverity, injuryLevel: fixedLevel }) };
     })() : null;
     if (wound5) requireCond5(!s.wounds.some((w) => w.id === wound5.id), "Tato r\xE1na ji\u017E byla potvrzena");
     let reopenedBleederId = null;
@@ -102948,14 +102994,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       if (injuryOrigin === "travel-accident" && bodyKind === "animal" && calculated !== "KIA" && oldLevel === 4 && prior.level === 5 && !prior.bleeding && isNoncombatMedicalOrigin3(medicalOriginOfWound3(prior, s.events)) && bleedingEligibleForInjury({ bleedingClass: hmkBodyLocationSymbols(prior.location, bodyKind).bleeds, injury: prior })) {
         prior.bleeding = true;
-        prior.nextAdvanceRound = round7 + BLOOD_LOSS_PERIOD_ROUNDS;
+        prior.nextAdvanceRound = round8 + BLOOD_LOSS_PERIOD_ROUNDS;
         reopenedBleederId = prior.id;
       }
       if (ampFromOld && amp) {
         prior.amputation = { severed: amp.severed, triangleModifier: amp.triangleModifier, sl: amp.slName, roll: amp.roll, strengthML: amp.strengthML, shockTestModifier: amp.shockTestModifier };
         if (amp.forceBleeder && !prior.bleeding) {
           prior.bleeding = true;
-          prior.nextAdvanceRound = round7 + BLOOD_LOSS_PERIOD_ROUNDS;
+          prior.nextAdvanceRound = round8 + BLOOD_LOSS_PERIOD_ROUNDS;
         }
       }
     }
@@ -102971,7 +103017,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.shock = amp?.dead ? "KIA" : calculated;
     applyShockProne3(s);
     if (s.shock !== previousShock) {
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.shockOriginWoundId = wound5?.id ?? null;
     }
     if (s.shock === "KIA") {
@@ -102980,7 +103026,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       s.shockFollowup = null;
       for (const w of s.wounds) w.nextAdvanceRound = null;
     } else if (s.shock !== previousShock) {
-      installShockFollowup3(s, { round: round7, timelineId: adjudication.timelineId ?? null });
+      installShockFollowup3(s, { round: round8, timelineId: adjudication.timelineId ?? null });
       if (s.shockFollowup && wound5) s.shockFollowup.woundId = wound5.id;
     }
     if (isNoncombatMedicalOrigin3(injuryOrigin) && s.shockFollowup && s.shock !== previousShock) {
@@ -102988,7 +103034,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       s.shockFollowup.sourceId = adjudication.weatherSourceId;
       s.shockFollowup.originMinute = adjudication.originMinute;
     }
-    record6(s, eventId, injuryOrigin === "travel-weather" ? "travel-weather-injury" : injuryOrigin === "travel-accident" ? "travel-accident-injury" : injuryOrigin === "skill-fall" ? "skill-fall-injury" : injuryOrigin === "skill-fishing" ? "skill-fishing-injury" : "confirmed-hit", round7, {
+    record6(s, eventId, injuryOrigin === "travel-weather" ? "travel-weather-injury" : injuryOrigin === "travel-accident" ? "travel-accident-injury" : injuryOrigin === "skill-fall" ? "skill-fall-injury" : injuryOrigin === "skill-fishing" ? "skill-fishing-injury" : "confirmed-hit", round8, {
       domain: injuryOrigin,
       ...isNoncombatMedicalOrigin3(injuryOrigin) ? { sourceId: adjudication.weatherSourceId, originMinute: adjudication.originMinute } : {},
       targetId: characterId,
@@ -103010,13 +103056,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     return { state: s, wound: wound5 };
   }
-  function applyConfirmedBloodLoss2({ state, round: round7, eventId, woundId, sl } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedBloodLoss2({ state, round: round8, eventId, woundId, sl } = {}) {
+    const s = ready5(state, round8, eventId);
     sl = parsedSL3(sl);
     requireCond5(s.shock !== "KIA", "Zem\u0159el\xE1 postava u\u017E nepokra\u010Duje v Blood Loss Advance");
     const wound5 = s.wounds.find((w) => w.id === woundId);
     requireCond5(wound5?.bleeding === true && whole55(wound5.nextAdvanceRound, 1, 9999), "R\xE1na nen\xED aktivn\xED Bleeder");
-    requireCond5(round7 >= wound5.nextAdvanceRound, "Blood Loss Advance je\u0161t\u011B nen\xED splatn\xFD");
+    requireCond5(round8 >= wound5.nextAdvanceRound, "Blood Loss Advance je\u0161t\u011B nen\xED splatn\xFD");
     requireCond5(
       !s.wounds.some((w) => w.bleeding && w.nextAdvanceRound !== null && w.nextAdvanceRound < wound5.nextAdvanceRound),
       "Blood Loss: d\u0159\xEDve splatn\xFD Bleeder mus\xED b\xFDt nejprve vyhodnocen; nelze p\u0159esko\u010Dit star\u0161\xED interval"
@@ -103036,25 +103082,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const w of s.wounds) w.nextAdvanceRound = null;
     }
     if (was !== s.shock) {
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.shockOriginWoundId = woundId;
-      installShockFollowup3(s, { round: round7 });
+      installShockFollowup3(s, { round: round8 });
       if (s.shockFollowup) s.shockFollowup.woundId = woundId;
     }
     wound5.nextAdvanceRound = s.shock === "KIA" ? null : previousDueRound + BLOOD_LOSS_PERIOD_ROUNDS;
-    record6(s, eventId, "blood-loss-advance", round7, { woundId, scheduledDueRound: previousDueRound, sl: Object.keys(SL).find((k) => SL[k] === sl), gainedBP: r.gainedBP, totalBP: s.bloodLoss.bp, shock: s.shock });
+    record6(s, eventId, "blood-loss-advance", round8, { woundId, scheduledDueRound: previousDueRound, sl: Object.keys(SL).find((k) => SL[k] === sl), gainedBP: r.gainedBP, totalBP: s.bloodLoss.bp, shock: s.shock });
     return { state: s, gainedBP: r.gainedBP, dead: r.dead };
   }
-  function applyConfirmedBloodStoppage2({ state, round: round7, eventId, woundId, sl, advanceSL = null } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedBloodStoppage2({ state, round: round8, eventId, woundId, sl, advanceSL = null } = {}) {
+    const s = ready5(state, round8, eventId);
     sl = parsedSL3(sl);
     if (advanceSL !== null && advanceSL !== "") advanceSL = parsedSL3(advanceSL);
     requireCond5(s.shock !== "KIA", "KIA nelze l\xE9\u010Dit t\xEDmto bojov\xFDm krokem");
     const wound5 = s.wounds.find((w) => w.id === woundId);
     requireCond5(wound5?.bleeding === true, "R\xE1na ji\u017E nekrv\xE1c\xED");
-    requireCond5(whole55(wound5.nextAdvanceRound, 1, 9999) && round7 >= wound5.nextAdvanceRound, "Blood Stoppage vy\u017Eaduje dokon\u010Den\xFD p\u011Btiminutov\xFD interval; p\u0159ed\u010Dasn\xFD z\xE1sah nesm\xED vytvo\u0159it Blood Loss");
+    requireCond5(whole55(wound5.nextAdvanceRound, 1, 9999) && round8 >= wound5.nextAdvanceRound, "Blood Stoppage vy\u017Eaduje dokon\u010Den\xFD p\u011Btiminutov\xFD interval; p\u0159ed\u010Dasn\xFD z\xE1sah nesm\xED vytvo\u0159it Blood Loss");
     requireCond5(
-      round7 < wound5.nextAdvanceRound + BLOOD_LOSS_PERIOD_ROUNDS,
+      round8 < wound5.nextAdvanceRound + BLOOD_LOSS_PERIOD_ROUNDS,
       "Blood Stoppage: star\u0161\xED splatn\xE9 p\u011Btiminutov\xE9 intervaly vy\u017Eaduj\xED nejd\u0159\xEDve samostatn\xE9 fyzick\xE9 Blood Loss hody; nelze je p\u0159esko\u010Dit"
     );
     requireCond5(
@@ -103062,7 +103108,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Blood Stoppage: jin\xFD Bleeder m\xE1 star\u0161\xED splatn\xFD interval; nejd\u0159\xEDve jej vyhodno\u0165te"
     );
     const previousAttempt = [...s.events].reverse().find((e) => e.type === "blood-stoppage" && e.details?.woundId === woundId);
-    requireCond5(!previousAttempt || round7 >= previousAttempt.round + BLOOD_LOSS_PERIOD_ROUNDS, "Blood Stoppage lze u stejn\xE9ho Bleederu opakovat a\u017E po 5 minut\xE1ch (60 kol)");
+    requireCond5(!previousAttempt || round8 >= previousAttempt.round + BLOOD_LOSS_PERIOD_ROUNDS, "Blood Stoppage lze u stejn\xE9ho Bleederu opakovat a\u017E po 5 minut\xE1ch (60 kol)");
     const stop = bloodStoppageResult(sl);
     requireCond5(!stop.advanceRoll || slValues5.has(advanceSL), "HMK str.178: po CF/F/S je nutn\xFD i z\xE1v\u011Bre\u010Dn\xFD Blood Loss Advance");
     if (stop.advanceRoll) {
@@ -103080,9 +103126,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         for (const w of s.wounds) w.nextAdvanceRound = null;
       }
       if (was !== s.shock) {
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
         s.shockOriginWoundId = woundId;
-        installShockFollowup3(s, { round: round7 });
+        installShockFollowup3(s, { round: round8 });
         if (s.shockFollowup) s.shockFollowup.woundId = woundId;
       }
     }
@@ -103100,22 +103146,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (s.shock === "STN") {
         s.shock = "NONE";
         s.shockFollowup = null;
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
       } else if (["INC", "UNC"].includes(s.shock)) {
-        s.shockFollowup = { kind: s.shock, originRound: round7, timelineId: null, dueRound: round7, phase: "after-all-bleeding-stopped", woundId };
+        s.shockFollowup = { kind: s.shock, originRound: round8, timelineId: null, dueRound: round8, phase: "after-all-bleeding-stopped", woundId };
       }
     }
-    record6(s, eventId, "blood-stoppage", round7, { woundId, sl: Object.keys(SL).find((k) => SL[k] === sl), advanceSL: stop.advanceRoll ? Object.keys(SL).find((k) => SL[k] === advanceSL) : null, stopped: stop.stopped, shock: s.shock, bp: s.bloodLoss.bp, nextStaunchBonus: stop.nextStaunchBonus });
+    record6(s, eventId, "blood-stoppage", round8, { woundId, sl: Object.keys(SL).find((k) => SL[k] === sl), advanceSL: stop.advanceRoll ? Object.keys(SL).find((k) => SL[k] === advanceSL) : null, stopped: stop.stopped, shock: s.shock, bp: s.bloodLoss.bp, nextStaunchBonus: stop.nextStaunchBonus });
     return { state: s, stopped: stop.stopped, dead: s.shock === "KIA", nextStaunchBonus: stop.nextStaunchBonus };
   }
-  function shockFollowupReadiness2({ state, round: round7, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null } = {}) {
+  function shockFollowupReadiness2({ state, round: round8, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null } = {}) {
     validateCombatState5(state);
     if (!["STN", "INC", "UNC"].includes(state.shock)) return { due: false, reason: "no-recoverable-shock" };
     if (state.extendedShock) return { due: false, reason: "extended-shock-course-only" };
     if (state.coma?.active) return { due: false, reason: "coma-course-only" };
     const q = state.shockFollowup ?? null;
     if (!q) return { due: false, reason: "legacy-state-needs-gm-timing-evidence" };
-    if (!whole55(round7, 1, 9999)) return { due: false, reason: "invalid-round" };
+    if (!whole55(round8, 1, 9999)) return { due: false, reason: "invalid-round" };
     if (isNoncombatMedicalOrigin3(q.domain)) {
       if (!characterId || actorId !== characterId) return { due: false, reason: "wrong-weather-patient" };
       if (!Number.isSafeInteger(elapsedMinutesSinceOriginal) || elapsedMinutesSinceOriginal < 0)
@@ -103125,15 +103171,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       return { due: true, kind: q.kind, requirement: "gm-confirmed-weather-next-action" };
     }
     if (q.phase === "after-all-bleeding-stopped") {
-      return !state.wounds.some((w) => w.bleeding) && round7 >= q.dueRound ? { due: true, kind: q.kind, requirement: "after-all-bleeding-stopped" } : { due: false, reason: "bleeding-not-stopped" };
+      return !state.wounds.some((w) => w.bleeding) && round8 >= q.dueRound ? { due: true, kind: q.kind, requirement: "after-all-bleeding-stopped" } : { due: false, reason: "bleeding-not-stopped" };
     }
     if (q.kind === "UNC") {
       const sameTimeline = !!q.timelineId && q.timelineId === timelineId;
-      const continuous = sameTimeline && round7 >= q.dueRound;
+      const continuous = sameTimeline && round8 >= q.dueRound;
       const verified2 = !sameTimeline && Number.isSafeInteger(elapsedMinutesSinceOriginal) && elapsedMinutesSinceOriginal >= 10;
       return continuous || verified2 ? { due: true, kind: "UNC", requirement: "ten-minutes" } : { due: false, reason: "unc-ten-minutes-not-proven" };
     }
-    if (round7 < q.dueRound) return { due: false, reason: "next-turn-not-reached" };
+    if (round8 < q.dueRound) return { due: false, reason: "next-turn-not-reached" };
     if (q.timelineId && q.timelineId !== timelineId) return { due: false, reason: "different-encounter-timeline" };
     if (!characterId || actorId !== characterId || turnEnded !== true) return { due: false, reason: "actor-end-turn-not-confirmed" };
     return { due: true, kind: q.kind, requirement: "end-next-turn" };
@@ -103141,8 +103187,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function verifiedImmersionComa9522(state, q = state?.shockFollowup) {
     return q?.domain === "travel-weather" && q.kind === "UNC" && !q.woundId && (state?.events || []).some((e) => e.id === "skill-cold-shock:" + q.sourceId && e.type === "skill-cold-water-shock" && e.details?.gmConfirmed === true && e.details.report?.carryoverShock === "UNC");
   }
-  function applyConfirmedShockRecovery2({ state, round: round7, eventId, sl, timingConfirmed = false, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null, comaLocationShock = null, comaInjuryLevel = null, initialComaD10 = null, immersionComaHR = null, alchemyComaHR = null, shockML = null, roll: roll3 = null, historicalFatigue, herbalBonus = 0, herbalProof = null } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedShockRecovery2({ state, round: round8, eventId, sl, timingConfirmed = false, characterId = null, actorId = null, turnEnded = false, timelineId = null, elapsedMinutesSinceOriginal = null, comaLocationShock = null, comaInjuryLevel = null, initialComaD10 = null, immersionComaHR = null, alchemyComaHR = null, shockML = null, roll: roll3 = null, historicalFatigue, herbalBonus = 0, herbalProof = null } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(timingConfirmed === true, "GM mus\xED potvrdit p\u0159\xEDpustn\xFD \u010Das Shock recovery / reroll");
     sl = parsedSL3(sl);
     requireCond5(["STN", "INC", "UNC"].includes(s.shock), "Postava nem\xE1 zotaviteln\xFD Shock State");
@@ -103171,9 +103217,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "Krv\xE1cen\xEDm podm\xEDn\u011Bn\xFD Shock State nelze odstranit p\u0159ed zastaven\xEDm v\u0161ech Bleeder\u016F (HMK str.178)"
     );
     if (q) {
-      const due2 = shockFollowupReadiness2({ state: s, round: round7, characterId, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
+      const due2 = shockFollowupReadiness2({ state: s, round: round8, characterId, actorId, turnEnded, timelineId, elapsedMinutesSinceOriginal });
       requireCond5(due2.due, "Nen\xED dolo\u017Een spr\xE1vn\xFD okam\u017Eik Shock testu: " + due2.reason);
-    } else requireCond5(s.shockOriginRound === null || round7 > s.shockOriginRound, "Star\u0161\xED Shock nelze potvrdit ve stejn\xE9m kole jako jeho vznik");
+    } else requireCond5(s.shockOriginRound === null || round8 > s.shockOriginRound, "Star\u0161\xED Shock nelze potvrdit ve stejn\xE9m kole jako jeho vznik");
     const before = s.shock;
     const requireComa = before === "UNC" && sl === SL.CF;
     if (immersionComaHR !== null) {
@@ -103189,7 +103235,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const gmComaHR = alchemyComaHR ?? immersionComaHR;
     if (before === "STN") {
       s.shock = REVERSE5[resolveStunnedRecovery(sl)];
-      s.shockFollowup = s.shock === "STN" ? pendingShock3("STN", round7, timelineId) : null;
+      s.shockFollowup = s.shock === "STN" ? pendingShock3("STN", round8, timelineId) : null;
     } else {
       if (requireComa) requireCond5(
         whole55(initialComaD10, 1, 10) && (gmComaHR !== null || whole55(comaLocationShock, 0, 15) && whole55(comaInjuryLevel, 1, 5) && 12 - comaLocationShock - comaInjuryLevel > 0),
@@ -103198,7 +103244,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const result4 = resolveShockReroll({ state: SHOCK6[before], sl, locationShock: comaLocationShock, injuryLevel: comaInjuryLevel });
       s.shock = REVERSE5[result4.state];
       applyShockProne3(s);
-      s.shockFollowup = s.shock === "STN" ? pendingShock3("STN", round7, timelineId) : null;
+      s.shockFollowup = s.shock === "STN" ? pendingShock3("STN", round8, timelineId) : null;
       if (result4.extendedShock) {
         const medicalSource = isNoncombatMedicalOrigin3(q?.domain) ? { domain: q.domain, sourceId: q.sourceId } : {};
         s.extendedShock = {
@@ -103225,8 +103271,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (q.woundId) s.shockFollowup.woundId = q.woundId;
       s.shockFollowup.originMinute = q.originMinute + (Number.isSafeInteger(elapsedMinutesSinceOriginal) ? elapsedMinutesSinceOriginal : 0);
     }
-    if (s.shock !== before) s.shockOriginRound = round7;
-    record6(s, eventId, "shock-recovery", round7, {
+    if (s.shock !== before) s.shockOriginRound = round8;
+    record6(s, eventId, "shock-recovery", round8, {
       domain: q?.domain ?? "combat",
       sourceId: q?.sourceId ?? null,
       before,
@@ -103242,8 +103288,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     return { state: s };
   }
-  function applyExtendedShockCourse3({ state, round: round7, eventId, healingBase: healingBase3, roll: roll3, physicianStars = 0, arcaneBonus = 0, elapsedHoursSinceOnset = null, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyExtendedShockCourse3({ state, round: round8, eventId, healingBase: healingBase3, roll: roll3, physicianStars = 0, arcaneBonus = 0, elapsedHoursSinceOnset = null, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(gmConfirmed === true, "GM mus\xED potvrdit pravidlov\xE9 podm\xEDnky a \u010Das Extended Shock");
     requireCond5(!s.asphyxiaComaPending, "Asphyxia CF: nejprve GM mus\xED rozhodnout po\u010D\xE1te\u010Dn\xED Coma HR, jinak Course nelze dokon\u010Dit");
     requireCond5(!!s.extendedShock && ["INC", "UNC"].includes(s.shock), "Postava nen\xED v Extended Shock");
@@ -103260,22 +103306,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!arcaneFreeRoll) s.extendedShock.elapsedHours = elapsedHoursSinceOnset;
     if (nextHR <= 0) {
       s.shock = "KIA";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.extendedShock = null;
       s.shockFollowup = null;
       s.coma = null;
     } else if (nextHR >= 6) {
       s.shock = s.coma?.active ? "UNC" : "NONE";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.extendedShock = null;
       s.shockFollowup = null;
-      if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round7 });
+      if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round8 });
     } else s.extendedShock.hr = nextHR;
-    record6(s, eventId, "extended-shock-course", round7, { oldHR, nextHR, healingBase: healingBase3, fatigue: fatigue2, physicianStars, arcaneBonus, rawEML: eml2, eml: effectiveMasteryLevel(eml2), roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: s.shock, comaActive: !!s.coma, ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
+    record6(s, eventId, "extended-shock-course", round8, { oldHR, nextHR, healingBase: healingBase3, fatigue: fatigue2, physicianStars, arcaneBonus, rawEML: eml2, eml: effectiveMasteryLevel(eml2), roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), after: s.shock, comaActive: !!s.coma, ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
     return { state: s, oldHR, nextHR, rawEML: eml2, sl, comaActive: !!s.coma };
   }
-  function applyComaCourse3({ state, round: round7, eventId, healingBase: healingBase3, roll: roll3, periodD10, daysElapsed, restfulShelter = true, arcaneBonus = 0, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyComaCourse3({ state, round: round8, eventId, healingBase: healingBase3, roll: roll3, periodD10, daysElapsed, restfulShelter = true, arcaneBonus = 0, arcaneFreeRoll = false, gmConfirmed = false, historicalFatigue } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(gmConfirmed === true && !!s.coma && s.coma.active, "Chyb\xED potvrzen\xFD aktivn\xED Coma Course Roll");
     requireCond5(whole55(healingBase3, 1, 100) && whole55(roll3, 1, 100) && whole55(daysElapsed, arcaneFreeRoll ? 0 : 1, 1e4) && whole55(arcaneBonus, 0, 100), "Neplatn\xE9 \xFAdaje Coma Course Roll");
     requireCond5(arcaneFreeRoll ? daysElapsed <= s.coma.nextCourseDays && periodD10 == null : daysElapsed === s.coma.nextCourseDays, "Mus\xED uplynout p\u0159esn\u011B p\u0159edchoz\xED d10denn\xED interval Coma");
@@ -103291,7 +103337,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     let wearinessAdded = 0;
     if (hr <= 0) {
       s.shock = "KIA";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.coma = null;
       s.extendedShock = null;
       s.shockFollowup = null;
@@ -103303,9 +103349,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       s.coma = null;
       if (!s.extendedShock && s.shock === "UNC") {
         s.shock = "NONE";
-        s.shockOriginRound = round7;
+        s.shockOriginRound = round8;
         s.shockFollowup = null;
-        if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round7 });
+        if (s.concurrentShockProjection) projectConcurrentShock(s, { round: round8 });
       }
     } else {
       s.coma.hr = hr;
@@ -103314,11 +103360,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         s.coma.nextCourseDays = periodD10;
       }
     }
-    record6(s, eventId, "coma-course", round7, { before, afterHR: hr, daysElapsed, duration: duration2, periodD10, healingBase: healingBase3, fatigue: fatigue2, arcaneBonus, restfulShelter, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), wearinessAdded, dead: s.shock === "KIA", ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
+    record6(s, eventId, "coma-course", round8, { before, afterHR: hr, daysElapsed, duration: duration2, periodD10, healingBase: healingBase3, fatigue: fatigue2, arcaneBonus, restfulShelter, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), wearinessAdded, dead: s.shock === "KIA", ...arcaneFreeRoll ? { arcaneFreeRoll, failureIgnored } : {} });
     return { state: s, hr, wearinessAdded };
   }
-  function applyConfirmedAstralReembodiment2({ state, round: round7, eventId, proof: proof2 } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedAstralReembodiment2({ state, round: round8, eventId, proof: proof2 } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(
       proof2?.format === "hmk-reembodiment-audited-v1" && proof2.gmConfirmed === true && whole55(proof2.weariness, 0, 20) && [0, 5, 10, 20].includes(proof2.weariness) && ["CF", "F", "S", "CS"].includes(proof2.adjustedSL) && proof2.stunned === (proof2.adjustedSL === "CF" || proof2.adjustedSL === "F"),
       "Reembodiment vy\u017Eaduje ov\u011B\u0159en\xFD GM Spirit Roll"
@@ -103332,10 +103378,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.fatigue.weariness += proof2.weariness;
     if (proof2.stunned) {
       s.shock = "STN";
-      s.shockOriginRound = round7;
-      installShockFollowup3(s, { round: round7, timelineId: null });
+      s.shockOriginRound = round8;
+      installShockFollowup3(s, { round: round8, timelineId: null });
     }
-    return { state: record6(s, eventId, "astral-reembodiment", round7, {
+    return { state: record6(s, eventId, "astral-reembodiment", round8, {
       sourceId: proof2.sourceId,
       adjustedSL: proof2.adjustedSL,
       spiritRoll: proof2.d100,
@@ -103347,20 +103393,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       sourcePage: 298
     }), wearinessAdded: proof2.weariness };
   }
-  function applyConfirmedFatigue2({ state, round: round7, eventId, kind: kind2, delta } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedFatigue2({ state, round: round8, eventId, kind: kind2, delta } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(["windedness", "weariness", "otherWeakness"].includes(kind2), "Zvolte druh \xFAnavy");
     requireCond5(whole55(delta, -9999, 9999), "Fatigue delta mus\xED b\xFDt cel\xE9 \u010D\xEDslo");
     requireCond5(whole55(s.fatigue[kind2] + delta, 0, 99999), "\xDAnava by byla z\xE1porn\xE1 nebo mimo rozsah");
     requireCond5(!(s.extendedShock && delta < 0), "B\u011Bhem Extended Shock nelze obnovovat Fatigue (HMK str.179)");
     s.fatigue[kind2] += delta;
-    record6(s, eventId, "gm-fatigue-adjustment", round7, { kind: kind2, delta, totalFatigue: s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue });
+    record6(s, eventId, "gm-fatigue-adjustment", round8, { kind: kind2, delta, totalFatigue: s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue });
     return { state: s };
   }
-  function applyConfirmedWoundContext({ state, round: round7, eventId, woundId, side = null, shockSL = null, minorOnsetGM = false, gmReviewed = false } = {}) {
+  function applyConfirmedWoundContext({ state, round: round8, eventId, woundId, side = null, shockSL = null, minorOnsetGM = false, gmReviewed = false } = {}) {
     const s = copy17(state ?? initialCombatState5());
     validateCombatState5(s);
-    requireCond5(whole55(round7, 1, 9999) && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE1 \u010Di duplicitn\xED potvrzovac\xED ud\xE1lost");
+    requireCond5(whole55(round8, 1, 9999) && typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId), "Neplatn\xE1 \u010Di duplicitn\xED potvrzovac\xED ud\xE1lost");
     requireCond5(gmReviewed === true, "GM mus\xED potvrdit p\u016Fvodn\xED hod a ur\u010Den\xED strany");
     const w = s.wounds.find((row) => row.id === woundId);
     requireCond5(!!w, "R\xE1na nebyla nalezena");
@@ -103384,7 +103430,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       changed = true;
     }
     requireCond5(changed, "Nen\xED co pravidlov\u011B doplnit");
-    s.events.push({ id: eventId, type: "gm-wound-context", round: round7, details: { woundId, side, shockSL, minorOnsetGM, administrativeReconciliation: true, source: "HMK pp.167,170" } });
+    s.events.push({ id: eventId, type: "gm-wound-context", round: round8, details: { woundId, side, shockSL, minorOnsetGM, administrativeReconciliation: true, source: "HMK pp.167,170" } });
     validateCombatState5(s);
     return { state: s, wound: w };
   }
@@ -103427,7 +103473,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function applyConfirmedInjuryMishap2({
     state,
-    round: round7,
+    round: round8,
     eventId,
     mishapId,
     baseML = null,
@@ -103439,7 +103485,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     usedArms = null,
     gmConfirmed = false
   } = {}) {
-    const s = ready5(state, round7, eventId);
+    const s = ready5(state, round8, eventId);
     requireCond5(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond5(gmConfirmed === true, "GM mus\xED potvrdit vyhodnocen\xED Injury Mishap");
     const m = (s.mishaps ?? []).find((x) => x.id === mishapId);
@@ -103462,11 +103508,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (r.effect === "prone") s.posture.prone = true;
     if (r.effect === "drop-item") s.posture.dropPending = true;
     if (r.effect === "pass-next-turn") s.posture.passNextTurn = true;
-    record6(s, eventId, "injury-mishap", round7, { mishapId, woundId: m.woundId, ...r });
+    record6(s, eventId, "injury-mishap", round8, { mishapId, woundId: m.woundId, ...r });
     return { state: s, result: r };
   }
-  function applyConfirmedInjuryMorale2({ state, round: round7, eventId, woundId, initiativeML, roll: roll3, aberrance = null, timelineId = null, gmConfirmed = false } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedInjuryMorale2({ state, round: round8, eventId, woundId, initiativeML, roll: roll3, aberrance = null, timelineId = null, gmConfirmed = false } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond5(gmConfirmed === true, "GM mus\xED potvrdit Morale Roll");
     requireCond5(s.shock === "NONE" && !s.extendedShock && !s.coma?.active, "Morale z r\xE1ny n\xE1sleduje a\u017E po pln\xE9m zotaven\xED ze Shock");
@@ -103480,14 +103526,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.morale.state = r.state;
     s.morale.psycheStress += r.result.psycheStress;
     if (r.state === "brave" && r.result.state === "brave") {
-      s.morale.braveSince = round7;
+      s.morale.braveSince = round8;
       s.morale.braveTimelineId = timelineId ?? null;
     }
-    record6(s, eventId, "injury-morale", round7, { woundId, severity: w.severity, initiativeML, roll: roll3, aberrance, fatigue: fatigueTotalUnsafe4(s), ...r });
+    record6(s, eventId, "injury-morale", round8, { woundId, severity: w.severity, initiativeML, roll: roll3, aberrance, fatigue: fatigueTotalUnsafe4(s), ...r });
     return { state: s, result: r };
   }
-  function applyConfirmedSpecialAftermath2({ state, round: round7, eventId, kind: kind2, gmConfirmed = false, actualEndOfTurn = false, threatened = false, meleeML = null, meleeRoll = null } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedSpecialAftermath2({ state, round: round8, eventId, kind: kind2, gmConfirmed = false, actualEndOfTurn = false, threatened = false, meleeML = null, meleeRoll = null } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond5(gmConfirmed === true, "GM mus\xED potvrdit pravidlov\xE9 podm\xEDnky odstran\u011Bn\xED n\xE1sledku");
     s.posture ??= { prone: false, dropPending: false, passNextTurn: false };
@@ -103500,11 +103546,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (kind2 === "stand") s.posture.prone = false;
     if (kind2 === "retrieve-item" && (!threatened || successLevel(meleeRoll, meleeML) >= SL.S)) s.posture.dropPending = false;
     if (kind2 === "pass-next-turn") s.posture.passNextTurn = false;
-    record6(s, eventId, "special-aftermath", round7, { kind: kind2, actualEndOfTurn, threatened, meleeML: threatened ? meleeML : null, meleeRoll: threatened ? meleeRoll : null, retrieved: kind2 === "retrieve-item" ? !s.posture.dropPending : null });
+    record6(s, eventId, "special-aftermath", round8, { kind: kind2, actualEndOfTurn, threatened, meleeML: threatened ? meleeML : null, meleeRoll: threatened ? meleeRoll : null, retrieved: kind2 === "retrieve-item" ? !s.posture.dropPending : null });
     return { state: s };
   }
-  function applyConfirmedMoraleReaction2({ state, round: round7, eventId, characterId = null, actorId = null, turnEnded = false, catatonicSeconds = null, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedMoraleReaction2({ state, round: round8, eventId, characterId = null, actorId = null, turnEnded = false, catatonicSeconds = null, initiativeML, roll: roll3, elapsedSafeMinutes = null, safeOutOfLOS = false, unthreatened = false, timelineId = null, gmConfirmed = false } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond5(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD okam\u017Eik Reaction Roll");
     s.morale ??= { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null };
@@ -103518,7 +103564,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     else if (before === "catatonic") requireCond5(!!characterId && actorId === characterId && turnEnded === true, "Catatonic Reaction je na konci vlastn\xEDho tahu");
     if (!timedCatatonic && s.morale.lastReactionRound != null && timelineId && s.morale.lastReactionTimelineId === timelineId) {
       const needed = before === "routed" ? 60 : before === "withdrawing" ? 12 : 1;
-      requireCond5(round7 >= s.morale.lastReactionRound + needed, "Dal\u0161\xED Morale Reaction je\u0161t\u011B nen\xED \u010Dasov\u011B splatn\xFD");
+      requireCond5(round8 >= s.morale.lastReactionRound + needed, "Dal\u0161\xED Morale Reaction je\u0161t\u011B nen\xED \u010Dasov\u011B splatn\xFD");
     }
     if (before === "routed") requireCond5(safeOutOfLOS === true && whole55(elapsedSafeMinutes, 5, 1e5), "Routed: vy\u017Eaduje 5 minut bezpe\u010D\xED mimo dohled protivn\xEDka");
     if (before === "withdrawing") requireCond5(unthreatened === true && whole55(elapsedSafeMinutes, 1, 1e5), "Withdrawing: vy\u017Eaduje jednu minutu bez ohro\u017Een\xED");
@@ -103526,22 +103572,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const fatigue2 = fatigueTotalUnsafe4(s), rawEML = initiativeML - fatigue2;
     const sl = successLevel(roll3, rawEML), success = sl >= SL.S;
     if (success) s.morale.state = before === "catatonic" ? "routed" : "steady";
-    s.morale.lastReactionRound = round7;
+    s.morale.lastReactionRound = round8;
     s.morale.lastReactionTimelineId = timelineId ?? null;
-    record6(s, eventId, "morale-reaction", round7, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded, ...timedCatatonic ? { catatonicSeconds } : {} });
+    record6(s, eventId, "morale-reaction", round8, { before, after: s.morale.state, initiativeML, fatigue: fatigue2, rawEML, roll: roll3, sl: Object.keys(SL).find((k) => SL[k] === sl), elapsedSafeMinutes, safeOutOfLOS, unthreatened, actorId, turnEnded, ...timedCatatonic ? { catatonicSeconds } : {} });
     return { state: s, success };
   }
-  function applyConfirmedBraveExpiry({ state, round: round7, eventId, gmConfirmed = false, elapsedMinutes = null, timelineId = null } = {}) {
-    const s = ready5(state, round7, eventId);
+  function applyConfirmedBraveExpiry({ state, round: round8, eventId, gmConfirmed = false, elapsedMinutes = null, timelineId = null } = {}) {
+    const s = ready5(state, round8, eventId);
     requireCond5(s.shock !== "KIA", "KIA: postav\u011B nelze p\u0159idat dal\u0161\xED bojovou akci");
     requireCond5(gmConfirmed === true, "GM mus\xED potvrdit konec p\u011Btiminutov\xE9ho Brave bonusu");
     requireCond5(s.morale?.state === "brave" && s.morale.braveSince != null, "Postava nem\xE1 aktivn\xED Brave bonus");
-    const continuous = !!timelineId && timelineId === s.morale.braveTimelineId && round7 >= s.morale.braveSince + 60;
+    const continuous = !!timelineId && timelineId === s.morale.braveTimelineId && round8 >= s.morale.braveSince + 60;
     requireCond5(continuous || whole55(elapsedMinutes, 5, 1e5), "Brave trv\xE1 p\u011Bt minut; \u010Dasov\xFD p\u0159echod mus\xED b\xFDt dolo\u017Een");
     s.morale.state = "steady";
     s.morale.braveSince = null;
     s.morale.braveTimelineId = null;
-    record6(s, eventId, "morale-brave-expired", round7, { elapsedMinutes, timelineId, continuous });
+    record6(s, eventId, "morale-brave-expired", round8, { elapsedMinutes, timelineId, continuous });
     return { state: s };
   }
 
@@ -103563,7 +103609,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function createGuidedMeleeMishapFollowup({
     id: id4,
-    round: round7,
+    round: round8,
     timelineId,
     gate,
     attackerId,
@@ -103576,7 +103622,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     origin: origin3 = "melee"
   } = {}) {
     assert26(
-      typeof id4 === "string" && id4 && Number.isSafeInteger(round7) && round7 > 0 && typeof timelineId === "string" && timelineId,
+      typeof id4 === "string" && id4 && Number.isSafeInteger(round8) && round8 > 0 && typeof timelineId === "string" && timelineId,
       "Chyb\xED d\u016Fkaz p\u016Fvodn\xEDho Melee"
     );
     assert26(["melee", "missile"].includes(origin3), "Nezn\xE1m\xFD p\u016Fvod Mishap");
@@ -103607,7 +103653,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       origin: origin3,
       format: "hmk-guided-melee-mishap-followup-v1",
       id: id4,
-      round: round7,
+      round: round8,
       timelineId,
       attackerId,
       defenderId,
@@ -103745,7 +103791,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gate,
     attackerId,
     defenderId,
-    round: round7,
+    round: round8,
     timelineId,
     sourceSignature,
     eventId,
@@ -103754,7 +103800,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     targetState,
     meleeProofKey = null
   } = {}) {
-    const decision = decideFreePress({ gate, attackerId, defenderId, round: round7, timelineId, sourceSignature, meleeProofKey });
+    const decision = decideFreePress({ gate, attackerId, defenderId, round: round8, timelineId, sourceSignature, meleeProofKey });
     need30(decision.eligible, "HMK nedovoluje Free Press z tohoto Melee");
     need30(actor?.id === decision.ownerId && target?.id === decision.targetId, "Nesoulad skute\u010Dn\xFDch \xFA\u010Dastn\xEDk\u016F Free Press");
     need30(typeof eventId === "string" && eventId, "Chyb\xED ID Free Press");
@@ -103955,8 +104001,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var cpy5 = structuredClone;
   var signature2 = (x) => JSON.stringify(x);
   var ml = (c, k) => c?.hmk?.skills?.filter((s) => String(s.name || "").trim().toLowerCase() === k && int49(s.ml, 0, 200));
-  function createGuidedMountedControl({ id: id4, timelineId, round: round7, rider, mount, state, sourceSignature } = {}) {
-    assert27(typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature && int49(round7, 1, 9999), "Chyb\xED identita a kolo");
+  function createGuidedMountedControl({ id: id4, timelineId, round: round8, rider, mount, state, sourceSignature } = {}) {
+    assert27(typeof id4 === "string" && id4 && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature && int49(round8, 1, 9999), "Chyb\xED identita a kolo");
     assert27(rider?.id && mount?.id && rider.id !== mount.id, "Vyberte skute\u010Dn\xE9ho jezdce a zv\xED\u0159e");
     assert27(state && typeof state === "object", "Chyb\xED bojov\xFD stav jezdce");
     validateCombatState(state);
@@ -103969,7 +104015,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       format: "hmk-guided-mounted-control-v1",
       id: id4,
       timelineId,
-      round: round7,
+      round: round8,
       riderId: rider.id,
       mountId: mount.id,
       ridingML: riding[0].ml,
@@ -104105,19 +104151,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-turn-action.js?v=94.158
-  var assert28 = (ok16, message) => {
-    if (!ok16) throw Error(message);
+  var assert28 = (ok17, message) => {
+    if (!ok17) throw Error(message);
   };
   var clone17 = structuredClone;
   var stamp2 = (x) => JSON.stringify(x);
-  var safe5 = ["pass", "ready", "concentrate-start", "concentrate-hold", "concentrate-abandon", "incapacitated"];
+  var safe6 = ["pass", "ready", "concentrate-start", "concentrate-hold", "concentrate-abandon", "incapacitated"];
   function createGuidedTurnAction({ id: id4, sequence, states: states10 } = {}) {
     assert28(typeof id4 === "string" && id4, "Chyb\xED jednozna\u010Dn\xE9 ID hr\xE1\u010Dsk\xE9 volby");
     const s = validateEncounterSequence2(sequence);
     assert28(states10 && typeof states10 === "object", "Chyb\xED stav \xFA\u010Dastn\xEDk\u016F");
     const choices = guidedTurnChoices2(s, states10);
     assert28(choices.kind === "player-choice", "Tento tah je\u0161t\u011B nem\xE1 povolenou hr\xE1\u010Dskou volbu");
-    const offered = choices.choices.filter((x) => safe5.includes(x));
+    const offered = choices.choices.filter((x) => safe6.includes(x));
     assert28(offered.length, "\u017D\xE1dnou z t\u011Bchto akc\xED nelze pr\xE1v\u011B bezpe\u010Dn\u011B vykonat");
     return {
       format: "hmk-guided-turn-action-v1",
@@ -105774,12 +105820,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-chronicle-movement-556.js
   function projectChronicleMovement({ baseMove: baseMove2, load, fatigue: fatigue2, injury, shock: shock5 = "NONE", narcoticPenalty = 0 } = {}) {
-    const fail32 = (reason) => ({ ready: false, reason });
-    if (!Number.isSafeInteger(baseMove2) || baseMove2 < 0) return fail32("Chyb\xED pravidlov\xE9 z\xE1kladn\xED Move");
-    if (!load?.encReady || !Number.isSafeInteger(load.modifiedENC)) return fail32("ENC z nasazen\xE9 zbroje a nesen\xE9 v\xFDbavy nen\xED dolo\u017Eeno");
-    if (!Number.isSafeInteger(fatigue2) || fatigue2 < 0) return fail32("Fatigue nen\xED dolo\u017Eeno");
-    if (!injury?.ready || !Number.isSafeInteger(injury.impairment) || injury.impairment < 0) return fail32("Impairment nelze dolo\u017Eit: " + (injury?.reason || "neov\u011B\u0159en\xE9 zran\u011Bn\xED"));
-    if (!Number.isFinite(narcoticPenalty) || narcoticPenalty < 0) return fail32("Narcotic Move postih nen\xED dolo\u017Een");
+    const fail33 = (reason) => ({ ready: false, reason });
+    if (!Number.isSafeInteger(baseMove2) || baseMove2 < 0) return fail33("Chyb\xED pravidlov\xE9 z\xE1kladn\xED Move");
+    if (!load?.encReady || !Number.isSafeInteger(load.modifiedENC)) return fail33("ENC z nasazen\xE9 zbroje a nesen\xE9 v\xFDbavy nen\xED dolo\u017Eeno");
+    if (!Number.isSafeInteger(fatigue2) || fatigue2 < 0) return fail33("Fatigue nen\xED dolo\u017Eeno");
+    if (!injury?.ready || !Number.isSafeInteger(injury.impairment) || injury.impairment < 0) return fail33("Impairment nelze dolo\u017Eit: " + (injury?.reason || "neov\u011B\u0159en\xE9 zran\u011Bn\xED"));
+    if (!Number.isFinite(narcoticPenalty) || narcoticPenalty < 0) return fail33("Narcotic Move postih nen\xED dolo\u017Een");
     const enc = load.modifiedENC, raw = baseMove2 - enc - fatigue2 - injury.impairment;
     const effective = Math.floor(Math.max(0, raw - narcoticPenalty));
     const blocked2 = injury.blocked || ["INC", "UNC", "KIA"].includes(shock5) || effective < 5;
@@ -106094,7 +106140,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var integer50 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   function resolvePendingAsphyxiaComa({
     state,
-    round: round7,
+    round: round8,
     eventId,
     initialComaHR,
     firstCourseD10,
@@ -106102,14 +106148,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     assert29(
-      state && integer50(round7, 1, 9999) && typeof eventId === "string" && eventId.length > 0,
+      state && integer50(round8, 1, 9999) && typeof eventId === "string" && eventId.length > 0,
       "Chyb\xED aktu\xE1ln\xED stav, hern\xED kolo nebo ID potvrzen\xE9ho rozhodnut\xED"
     );
     validateCombatState(state);
     const s = structuredClone(state), pending = s.asphyxiaComaPending;
     assert29(pending?.active === true, "Nen\xED zaznamenan\xE9 \u017E\xE1dn\xE9 \u010Dekaj\xEDc\xED Asphyxia CF / Coma");
     assert29(
-      round7 >= s.lastRound && !s.events.some((e) => e.id === eventId),
+      round8 >= s.lastRound && !s.events.some((e) => e.id === eventId),
       "Nelze zm\u011Bnit minul\xE9 kolo ani dvakr\xE1t pou\u017E\xEDt stejn\xE9 rozhodnut\xED"
     );
     assert29(
@@ -106127,7 +106173,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } : {};
     s.coma = { active: true, hr: initialComaHR, elapsedDays: 0, nextCourseDays: firstCourseD10, ...dated };
     s.asphyxiaComaPending = null;
-    s.lastRound = round7;
+    s.lastRound = round8;
     const proof2 = {
       sourceEventId: pending.sourceEventId,
       sourceKind: pending.sourceKind,
@@ -106140,7 +106186,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       status: "GM-RULING-NOT-DEFINED-BY-PRINTED-HMK-INITIAL-HR-FORMULA",
       sourcePages: [169, 179, 183]
     };
-    s.events.push({ id: eventId, type: "asphyxia-coma-gm-adjudication", round: round7, details: proof2 });
+    s.events.push({ id: eventId, type: "asphyxia-coma-gm-adjudication", round: round8, details: proof2 });
     validateCombatState(s);
     return { state: s, report: proof2 };
   }
@@ -106252,7 +106298,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ["add", "resolve"].includes(action) && s.shock !== "KIA",
       "Tento GM z\xE1sah nen\xED pro vybran\xFD stav postavy povolen"
     );
-    const round7 = Math.max(1, s.lastRound);
+    const round8 = Math.max(1, s.lastRound);
     if (action === "add") {
       assert30(
         GM_HEALTH_LOCATIONS.includes(location2) && [null, "left", "right"].includes(side) && Number.isSafeInteger(level3) && level3 >= 1 && level3 <= 5 && ASPECTS5.has(aspect),
@@ -106273,7 +106319,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         aspect,
         bleeding: false,
         nextAdvanceRound: null,
-        recordedRound: round7,
+        recordedRound: round8,
         originEventId: eventId,
         originDomain: MEDICAL_ORIGIN9.GM,
         bodyKind: "human",
@@ -106282,7 +106328,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       s.events.push({
         id: eventId,
         type: "gm-health-wound-create",
-        round: round7,
+        round: round8,
         details: {
           woundId: newWoundId,
           location: location2,
@@ -106296,14 +106342,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           initialCare
         }
       });
-      s.lastRound = round7;
+      s.lastRound = round8;
       if (initialCare === "pending") {
         validateCombatState(s);
         return { state: s, action, woundId: newWoundId };
       }
       const r = applyConfirmedTreatment({
         state: s,
-        round: round7,
+        round: round8,
         eventId: eventId + ":untreated",
         woundId: newWoundId,
         daySinceInjury: 0,
@@ -106382,13 +106428,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (selectedShock === "clear") {
       s.shock = "NONE";
-      s.shockOriginRound = round7;
+      s.shockOriginRound = round8;
       s.shockOriginWoundId = null;
       autoRemoved.push("shock");
       if (s.concurrentShockProjection) {
         s.concurrentShockProjection.baseShock = "NONE";
         s.concurrentShockProjection.projectedShock = "NONE";
-        projectConcurrentShock(s, { round: round7 });
+        projectConcurrentShock(s, { round: round8 });
       }
     }
     if (attributedBP > 0) {
@@ -106427,7 +106473,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     s.events.push({
       id: eventId,
       type: "gm-health-wound-resolve",
-      round: round7,
+      round: round8,
       details: {
         woundId,
         reason: reason.trim(),
@@ -106457,7 +106503,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         gmOverride: true
       }
     });
-    s.lastRound = round7;
+    s.lastRound = round8;
     validateCombatState(s);
     return { state: s, action, woundId };
   }
@@ -106555,7 +106601,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.408";
+  var APP_VERSION = "94.409";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -107242,8 +107288,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const beforeMarkers = data.atlasMarkers, beforeCartography = data.atlasCartography;
       data.atlasMarkers = structuredClone(nextMarkers);
       data.atlasCartography = structuredClone(nextCartography);
-      const ok16 = save2();
-      if (!ok16) {
+      const ok17 = save2();
+      if (!ok17) {
         data.atlasMarkers = beforeMarkers;
         data.atlasCartography = beforeCartography;
         return false;
@@ -107259,8 +107305,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const before = data.atlasCartography;
       data.atlasCartography = structuredClone(next);
-      const ok16 = save2();
-      if (!ok16) {
+      const ok17 = save2();
+      if (!ok17) {
         data.atlasCartography = before;
         return false;
       }
@@ -107275,8 +107321,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const before = data.atlasMarkers;
       data.atlasMarkers = structuredClone(next);
-      const ok16 = save2();
-      if (!ok16) {
+      const ok17 = save2();
+      if (!ok17) {
         data.atlasMarkers = before;
         return false;
       }
@@ -110477,7 +110523,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  <p class="hc-hint" data-episode-vehicle-capacity role="status">Nosnost bude stanovena z dolo\u017Een\xE9 soupravy dle HMK str. 122. Nedolo\u017Een\xE9 v\xE1hy nebo vozidlo zabr\xE1n\xED potvrzen\xED.</p></div></div>
  <div data-episode-transport-mount-panel hidden class="panel"><strong>P\u0159evoz nepohybliv\xE9 postavy na koni (GM)</strong>
  <p class="hc-hint">Vyberte kon\u011B a osobu, kter\xE1 jej vede. Pr\u016Fvodce bu\u010F jde p\u011B\u0161ky vedle kon\u011B (jeho v\xE1ha se koni nep\u0159i\u010D\xEDt\xE1), nebo jede s pacientem (zapo\u010D\xEDtaj\xED se oba). T\u011Blo a nesen\xFD invent\xE1\u0159 se p\u0159epo\u010D\xEDtaj\xED automaticky podle aktu\xE1ln\xEDch postav. P\u0159et\xED\u017Een\xED se zobraz\xED s hodnotami ENC a Move.</p>
- <label>Konkr\xE9tn\xED k\u016F\u0148, kter\xFD poveze pacienta<select name="transportMountAnimalId"><option value="">\u2014 Vyberte kon\u011B ze St\xE1je \u2014</option>${stableTravelRoster.filter((a) => ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed)).map((a) => `<option value="${esc3(a.id)}">${esc3(a.name)} \xB7 ${esc3(a.spec.name)}</option>`).join("")}</select></label>
+ <label>Konkr\xE9tn\xED k\u016F\u0148, kter\xFD poveze pacienta<select name="transportMountAnimalId"><option value="">\u2014 Vyberte kon\u011B ze St\xE1je \u2014</option>${stableTravelRoster.filter((a) => isRidingAnimal93837(a) && ["palfrey", "courser", "charger", "destrier", "pony"].includes(a.spec.breed)).map((a) => `<option value="${esc3(a.id)}">${esc3(a.name)} \xB7 ${esc3(a.spec.name)}</option>`).join("")}</select></label>
  <label>Kdo vede kon\u011B<select name="transportMountHandlerId"><option value="">\u2014 Vybrat pr\u016Fvodce z t\xE9to skupiny \u2014</option>${participants.map((c) => `<option value="${esc3(c.id)}">${esc3(c.name)}</option>`).join("")}</select><small class="hc-hint" data-episode-mount-handler-status>Vyberte schopn\xE9ho \u010Dlena aktu\xE1ln\xED skupiny.</small></label>
  <label>Zp\u016Fsob p\u0159epravy<select name="transportMountHandlerPosition"><option value="leading">Pr\u016Fvodce jde p\u011B\u0161ky a vede kon\u011B za uzdu</option><option value="mounted">Pr\u016Fvodce jede na koni spole\u010Dn\u011B s pacientem</option></select></label>
  <p class="hc-hint">Pro pacienta je pot\u0159ebn\xE1 uzda a sedlo. Pokud chyb\xED, p\u0159idejte je p\u0159es St\xE1j (n\xE1kup nebo zdarma). Nen\xED nutn\xE9 p\u0159edem absolvovat zvl\xE1\u0161tn\xED nasednut\xED ve St\xE1ji.</p>
@@ -110561,7 +110607,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  <div data-episode-tracking><p class="hc-hint">Stalking je nen\xE1padn\xFD pohyb; <strong>Tracking je voliteln\xE9 sledov\xE1n\xED konkr\xE9tn\xED stopy</strong>. Samotn\xE9 p\u0159id\u011Blen\xED Stalking \u2605 \u017E\xE1dn\xFD Tracking hod nevytv\xE1\u0159\xED. Pro sledov\xE1n\xED a Spoor je nutn\xE1 osvojen\xE1 dovednost <strong>Tracking</strong> (HMK 147). Bez Tracking zvolte \u201EBez Tracking hodu\u201C. Samostatn\xFD Awareness \u010Di atributov\xFD Perception mohou podle HMK 87 odhalit jen zjevn\xE9 stopy, ale jejich test se nesm\xED p\u0159ipojit jako Tracking SV ani jako Spoor.</p><label>Chcete b\u011Bhem nen\xE1padn\xE9ho pohybu tak\xE9 sledovat stopu?<select name="trackingUse"><option value="none" selected>Ne \xB7 pouze Stalking, bez Tracking testu</option><option value="new">Ano \xB7 prov\xE9st nov\xFD Tracking Skill Test</option><option value="reuse">Pokra\u010Dovat bez nov\xE9ho hodu \xB7 pouze stejn\xE1 stopa a platn\xFD p\u016Fvodn\xED SV</option></select></label><p class="hc-hint" data-episode-tracking-choice-help>V\xFDchoz\xED je bez sledov\xE1n\xED stopy. Nov\xFD Tracking se v\u017Edy h\xE1z\xED ve Skill Tests; platn\xE9 pokra\u010Dov\xE1n\xED t\xE9\u017Ee stopy lze p\u0159evz\xEDt jen za podm\xEDnek HMK 147. \u017D\xE1dn\xFD d100, SV ani Spoor se nevytv\xE1\u0159\xED samotnou volbou.</p>
  <label>Skute\u010Dn\xFD stopa\u0159 ze stejn\xE9 dru\u017Einy (nemus\xED b\xFDt pr\u016Fvodce)<select name="trackingActorId"><option value="">\u2014 Vyberte postavu s Tracking ML &gt; 0 \u2014</option>${(clock.characterIds || []).map((id4) => {
       const actor = character(id4), known2 = availableMasteries2(actor).find((x) => x.name === "Tracking" && x.ml > 0);
-      return `<option value="${esc3(id4)}" ${known2 ? "" : "disabled"}>${esc3(actor?.name || id4)} \xB7 Tracking ${known2?.ml ?? 0}</option>`;
+      return `<option value="${esc3(id4)}" ${known2 ? "" : "disabled"}>${esc3(actor?.name || id4)} \xB7 Tracking ML ${known2?.ml ?? 0}</option>`;
     }).join("")}</select></label>
  <p class="hc-hint" data-episode-tracker-status role="status">Pro Tracking/Spoor vyberte \u010Dlena pr\xE1v\u011B cestuj\xEDc\xED dru\u017Einy s osvojen\xFDm Tracking. Pr\u016Fvodce m\u016F\u017Ee b\xFDt jin\xE1 postava.</p>
  <div class="hc-episode-trail-entry" data-episode-trail-fields><label>Identifikace stopy (stejn\xFD n\xE1zev p\u0159i pokra\u010Dov\xE1n\xED)<input name="trackingTrail" maxlength="120" placeholder="Nap\u0159. stopy zran\u011Bn\xE9ho vlka" autocomplete="off"></label>
@@ -115512,14 +115558,14 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     const completed = Math.max(0, ...Object.keys(creation?.completed || {}).filter((k) => creation.completed[k]).map(Number).filter(Number.isInteger));
     const terminal = ["auto-generated", "review-required", "complete"].includes(creation?.status) ? 14 : 1;
     const reached = Math.max(1, previous, Number(creation?.step) || 1, completed, terminal);
-    const safe6 = Math.min(14, reached);
-    if (safe6 > previous) {
+    const safe7 = Math.min(14, reached);
+    if (safe7 > previous) {
       try {
-        localStorage.setItem(key7, String(safe6));
+        localStorage.setItem(key7, String(safe7));
       } catch {
       }
     }
-    return safe6;
+    return safe7;
   }
   function folioChapterParts(body2, kind2 = "") {
     const nodes = folioHTMLNodes(body2);
@@ -119853,17 +119899,17 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
       contentsLb: i.waterContentsLb ?? 0
     }));
     const gearLb = items.reduce((sum, i) => sum + i.unitWeightLb * i.quantity + i.contentsLb, 0);
-    const round7 = (n) => Math.round(n * 1e3) / 1e3;
-    const totalLb = round7(bodyLb + gearLb);
+    const round8 = (n) => Math.round(n * 1e3) / 1e3;
+    const totalLb = round8(bodyLb + gearLb);
     if (!Number.isFinite(totalLb) || totalLb > 1e6) return { ready: false, reason: "Hmotnost jezdce je mimo povolen\xFD rozsah." };
-    return { ready: true, bodyLb: round7(bodyLb), gearLb: round7(gearLb), totalLb, items };
+    return { ready: true, bodyLb: round8(bodyLb), gearLb: round8(gearLb), totalLb, items };
   }
   function episodePassengerMass93816(v) {
     const ids4 = ["cart", "wagon"].includes(v.conveyance) ? travelWheeledOccupants93956(v) : v.memberIds || [], patients = v.transportedMemberIds || [];
     const extraText = String(v.transportExtraLb ?? "0").trim();
     if (!/^\d+(?:[.,]\d{1,3})?$/.test(extraText)) throw Error("P\u0159eprava: dodate\u010Dn\xFD n\xE1klad mus\xED b\xFDt skute\u010Dn\xE1 nez\xE1porn\xE1 hmotnost v lb.");
     const extra = Number(extraText.replace(",", "."));
-    return certifiedTransportMass93816({
+    return certifiedTransportMass938162({
       memberIds: ids4,
       transportedMemberIds: patients,
       additionalLb: extra,
@@ -119925,7 +119971,7 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     let peopleLb = 0, peopleGearLb = 0;
     try {
       if (ids4.length) {
-        const mass = certifiedTransportMass93816({
+        const mass = certifiedTransportMass938162({
           memberIds: ids4,
           readWeight: (id4) => character(id4) ? stableVehiclePlanStatus(character(id4)) : null
         });
@@ -120103,7 +120149,8 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     if (["Cart, 2-wheel", "Sled", "Wagon, 4-wheel", "Harness, ox", "Harness, horse", "Collar, horse"].includes(name6)) return "draft";
     if (["Pack harness", "Saddle bags, 15 lb"].includes(name6)) return "pack";
     if (name6 === "Horseshoes, 4") return "care";
-    if (name6 === "Bit & bridle" && ["Donkey", "Mule"].includes(beast?.name)) return "handling";
+    if (name6 === "Bit & bridle" && (["Donkey", "Mule"].includes(beast?.name) || isDraftPalfrey({ spec: beast }))) return "handling";
+    if (name6 === "Blanket, horse" && isDraftPalfrey({ spec: beast })) return "care";
     return "ride";
   }
   var STABLE_EQUIPMENT_USE_93839 = Object.freeze({
@@ -120135,8 +120182,8 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
       Elephant: ["Zvl\xE1\u0161tn\xED platforma s postrojem: 200 lb a 480d; drover + 3 archers (HMK 122).", "Slon\xED v\xFDstroj a ceny/hnotnosti se n\xE1sob\xED \xD75; speci\xE1ln\xED platforma se po\u0159izuje ve St\xE1ji", "Nesen\xED: 5 ENC za ka\u017Ed\xFDch 80 pln\xFDch lb; tah vozidel HMK 122 neuv\xE1d\xED"],
       "Hawk \u2022 Falcon": ["Sokolnictv\xED / v\xFDcvik.", "\u017D\xE1dn\xE1 b\u011B\u017En\xE1 jezdeck\xE1 \u010Di n\xE1kladn\xED v\xFDstroj.", "J\xEDzda / tah: ne"],
       Mule: ["Soumarsk\xE9 zv\xED\u0159e; pro j\xEDzdu vy\u017Eaduje uzdu, deku a sedlo (HMK 122).", "Pack harness / Saddle bags; pro j\xEDzdu Bit & bridle \xB7 Blanket, horse \xB7 Saddle, riding", "Tah k\xE1ry/vozu: HMK 122 neuv\xE1d\xED"],
-      "Palfrey, cart horse": ["Tah: k\xE1ra 2 000 lb / v\u016Fz (2 kon\u011B) 6 400 lb.", "Harness, horse; Collar, horse; p\u0159i j\xEDzd\u011B uzda + deka + sedlo", "J\xEDzda: jen s kompletn\xED v\xFDstroj\xED"],
-      "Palfrey, plough horse": ["Plu\u017En\xED / pracovn\xED k\u016F\u0148; pro j\xEDzdu vy\u017Eaduje kompletn\xED jezdeckou soupravu.", "Harness, horse / Collar, horse pro pr\xE1ci; Bit & bridle \xB7 Blanket, horse \xB7 Saddle, riding pro j\xEDzdu", "Tah k\xE1ry/vozu: HMK 122 v\xFDslovn\u011B uv\xE1d\xED cart horse, ne plough horse"],
+      "Palfrey, cart horse": ["Tah: k\xE1ra 2 000 lb / v\u016Fz (2 kon\u011B) 6 400 lb.", "Harness, horse \xB7 Collar, horse \xB7 uzda pro p\u011B\u0161\xED veden\xED", "V Cestov\xE1n\xED slou\u017E\xED k tahu a p\u011B\u0161\xEDmu veden\xED"],
+      "Palfrey, plough horse": ["Plu\u017En\xED / pracovn\xED k\u016F\u0148.", "Harness, horse \xB7 Collar, horse \xB7 uzda pro p\u011B\u0161\xED veden\xED", "Pro tah k\xE1ry \u010Di vozu uv\xE1d\xED HMK 122 cart horse"],
       "Palfrey, riding horse": ["Jezdeck\xFD k\u016F\u0148.", "Bit & bridle \xB7 Blanket, horse \xB7 Saddle, riding/war; Saddle bags", "Tah k\xE1ry/vozu: HMK 122 neuv\xE1d\xED"],
       "Warhorse, courser": ["J\xEDzda a bojov\xFD k\u016F\u0148.", "Uzda \xB7 deka \xB7 sedlo (v\xE1le\u010Dn\xE9 na m\xEDru) \xB7 bra\u0161ny", "Tah k\xE1ry/vozu: HMK 122 neuv\xE1d\xED"],
       "Warhorse, charger": ["J\xEDzda a bojov\xFD k\u016F\u0148.", "Uzda \xB7 deka \xB7 sedlo (v\xE1le\u010Dn\xE9 na m\xEDru) \xB7 bra\u0161ny", "Tah k\xE1ry/vozu: HMK 122 neuv\xE1d\xED"],
@@ -121464,16 +121511,16 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     const issues = [], lastByTarget = /* @__PURE__ */ new Map();
     let checked2 = 0;
     for (let i = 0; i < entries3.length; i++) {
-      const x = entries3[i], d = x.draft, t = d.target.id, round7 = x.chronology?.round;
+      const x = entries3[i], d = x.draft, t = d.target.id, round8 = x.chronology?.round;
       if (!knownIds.includes(t)) issues.push({ index: i + 1, kind: "missing-target", message: "C\xEDl nen\xED v aktu\xE1ln\xEDm registru postav." });
       if (x.chronology?.actorId && !knownIds.includes(x.chronology.actorId)) issues.push({ index: i + 1, kind: "missing-actor", message: "Jednaj\xEDc\xED postava nen\xED v aktu\xE1ln\xEDm registru." });
       const previous = lastByTarget.get(t);
-      if (previous && Number.isInteger(round7) && Number.isInteger(previous.round) && round7 < previous.round) issues.push({ index: i + 1, kind: "round-order", message: "Kolo je ni\u017E\u0161\xED ne\u017E u p\u0159edchoz\xED ud\xE1losti stejn\xE9ho c\xEDle." });
-      if (previous && round7 === previous.round) {
+      if (previous && Number.isInteger(round8) && Number.isInteger(previous.round) && round8 < previous.round) issues.push({ index: i + 1, kind: "round-order", message: "Kolo je ni\u017E\u0161\xED ne\u017E u p\u0159edchoz\xED ud\xE1losti stejn\xE9ho c\xEDle." });
+      if (previous && round8 === previous.round) {
         checked2++;
         if (d.inputs.previousState !== previous.state) issues.push({ index: i + 1, kind: "same-round-shock-mismatch", message: `V t\xE9m\u017Ee kole je p\u0159edchoz\xED stav ${d.inputs.previousState}, ale p\u0159edchoz\xED n\xE1vrh skon\u010Dil ${previous.state}. Mohla nastat samostatn\xE1 zm\u011Bna stavu; ov\u011B\u0159te ru\u010Dn\u011B.` });
       }
-      lastByTarget.set(t, { round: round7, state: d.carryover.state });
+      lastByTarget.set(t, { round: round8, state: d.carryover.state });
     }
     return { format: "hmk-combat-continuity-audit-v1", status: "advisory-only", mutatesCharacter: false, events: entries3.length, sameRoundComparisons: checked2, issues };
   }
@@ -124883,7 +124930,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const pending = missingStableHealth93861(data, cid);
       if (!pending.length) return;
       const originalMinute = data.campaignClock.minute;
-      const ok16 = mutate(() => {
+      const ok17 = mutate(() => {
         if (campaignKey4(data.campaignClock) !== cid || data.campaignClock.minute !== originalMinute)
           throw Error("Mezit\xEDm se zm\u011Bnil Kalend\xE1\u0159; obnovte zdravotn\xED vazby ze St\xE1je.");
         for (const record7 of pending) {
@@ -124909,7 +124956,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           });
         }
       });
-      if (!ok16) {
+      if (!ok17) {
         notice = "Automatick\xE9 dopln\u011Bn\xED zdravotn\xEDch profil\u016F star\u0161\xEDch zv\xED\u0159at nebylo mo\u017En\xE9 bezpe\u010Dn\u011B ulo\u017Eit. " + notice;
         render();
       }
@@ -128818,7 +128865,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         throw Error("Nejprve zadejte skute\u010Dnou v\xFD\u0161ku p\xE1du 6\u20131000 stop.");
       let state = persistentStateOf(actor);
       const shieldActions = [];
-      const round7 = Math.max(1, combatClock.round || 1, state.lastRound || 0), timelineId = "skill-falling:" + source4.id;
+      const round8 = Math.max(1, combatClock.round || 1, state.lastRound || 0), timelineId = "skill-falling:" + source4.id;
       for (const [i, node] of nodes.entries()) {
         const technique = node.querySelector('[name="technique"]');
         const passive = passiveRepeatFallAvailable(state, i > 0);
@@ -128842,7 +128889,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           updates.push("Dopad " + (i + 1) + ": postava je " + state.shock + ". GM m\u016F\u017Ee potvrdit pasivn\xED dopad bez zm\xEDrn\u011Bn\xED (+0 Impact), bez dal\u0161\xEDho testu d100.");
           break;
         }
-        const step = inspectClimbingFallingStep({ actor, inventory: data.inventory, state, fallHeightFt, surface: surface2, slope, direction, row, round: round7, timelineId, afterPriorImpact: i > 0 });
+        const step = inspectClimbingFallingStep({ actor, inventory: data.inventory, state, fallHeightFt, surface: surface2, slope, direction, row, round: round8, timelineId, afterPriorImpact: i > 0 });
         const landing = step.passive ? "pasivn\xED dopad \xB7 rozhodnut\xED GM" : row.technique + " EML " + step.eml + " \xB7 d100 (" + row.fallingD100 + ") \u2192 " + step.sl;
         updates.push("Dopad " + (i + 1) + " \xB7 " + landing + " \xB7 lokalita " + step.location + " \xB7 \xFA\u010Dinn\xFD Impact " + step.effectiveImpact + ".");
         if (step.needsCompound && row.compoundD10 === null) {
@@ -128862,7 +128909,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         const outcome2 = woundFromFall2({
           state,
           character: actor,
-          round: round7,
+          round: round8,
           timelineId,
           eventId: "fall-guide:" + source4.id + ":impact:" + i,
           bodyKind: "human",
@@ -129493,7 +129540,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           throw Error("N\xE1sledek Survival Hazard mus\xED zas\xE1hnout \xFA\u010Dastn\xEDka stejn\xE9 aktivn\xED kampan\u011B");
       }
       if (target.kind === "Animal" && !target.hmk?.verifiedMountedBreed) throw Error("Neov\u011B\u0159en\xE9 zv\xED\u0159e nelze zranit lidskou tabulkou; nejprve zalo\u017Ete ov\u011B\u0159en\xFD zv\xED\u0159ec\xED profil.");
-      const round7 = Math.max(1, combatClock.round || 1, persistentStateOf(target).lastRound || 0);
+      const round8 = Math.max(1, combatClock.round || 1, persistentStateOf(target).lastRound || 0);
       let acceptedAgilityProof = null;
       if (accident) {
         const candidate2 = hskAccidentAgilityContext93864(target, sourceId, optional2("agilityD100"));
@@ -129535,7 +129582,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           fateAgilityProof: accident ? acceptedAgilityProof?.fateAgilityProof || null : null,
           state: persistentStateOf(target),
           sourceId,
-          round: round7,
+          round: round8,
           gmConfirmed: true,
           impactDie: optional2("impactDie"),
           zoneD10: optional2("zoneD10"),
@@ -130126,7 +130173,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const actor = currentMedicalPatient952(form), clock = data.campaignClock;
       if (!actor || !clock || combatInitiativeSequence) throw Error("Weather Injury vy\u017Eaduje postavu a skute\u010Dn\xFD Kalend\xE1\u0159 mimo Combat");
       if (!calendarMemberIds(clock, data.characters).some((c) => c.id === actor.id)) throw Error("Postava nen\xED \u010Dlenem t\xE9to kampan\u011B");
-      const state = persistentStateOf(actor), round7 = Math.max(1, combatClock.round || 1, state.lastRound || 0), eventId = uuid();
+      const state = persistentStateOf(actor), round8 = Math.max(1, combatClock.round || 1, state.lastRound || 0), eventId = uuid();
       let result4, sourceWound2;
       if (form.matches("[data-weather-injury-mishap]")) {
         const mishapId = form.elements.namedItem("mishapId").value, m = unresolvedInjuryMishaps2(state).find((x) => x.id === mishapId);
@@ -130143,13 +130190,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           const anchor = getCampaignAnchor3(clock, "wound", actor.id, physicalWound.id);
           if (anchor) campaignElapsedMinutesByWound.set(physicalWound.id, clock.minute - anchor.minute);
         }
-        const injury = automatic ? { impairment: 0, ready: true } : projectLiveInjuries2({ state, round: round7, test: test5, usedArms, campaignElapsedMinutesByWound });
+        const injury = automatic ? { impairment: 0, ready: true } : projectLiveInjuries2({ state, round: round8, test: test5, usedArms, campaignElapsedMinutesByWound });
         if (!injury.ready) throw Error("Cestovn\xED Injury impairment nelze vyhodnotit: " + injury.reason);
         const rollStr = form.elements.namedItem("roll")?.value || "";
         if (!automatic && (!/^[0-9]+$/.test(rollStr) || Number(rollStr) < 1 || Number(rollStr) > 100)) throw Error("Chyb\xED jedin\xFD skute\u010Dn\xFD d100");
         result4 = applyConfirmedInjuryMishap2({
           state,
-          round: round7,
+          round: round8,
           eventId,
           mishapId: m.id,
           baseML: automatic ? null : ability,
@@ -130174,7 +130221,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         }
         const roll3 = Number(rollValue2), abe = Number(abeValue);
         if (!Number.isSafeInteger(init) || !Number.isSafeInteger(roll3) || roll3 < 1 || roll3 > 100 || !Number.isSafeInteger(abe) || abe < 0 || abe > 200) throw Error("Chyb\xED skute\u010Dn\xFD Initiative ML, Aberrance nebo d100");
-        result4 = applyConfirmedInjuryMorale2({ state, round: round7, eventId, woundId, initiativeML: init, roll: roll3, aberrance: abe, timelineId: null, gmConfirmed: true });
+        result4 = applyConfirmedInjuryMorale2({ state, round: round8, eventId, woundId, initiativeML: init, roll: roll3, aberrance: abe, timelineId: null, gmConfirmed: true });
         sourceWound2 = woundId;
       }
       const kind2 = form.matches("[data-weather-injury-mishap]") ? "injury-mishap" : "injury-morale";
@@ -130232,12 +130279,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         return n;
       };
       const roll3 = number8("roll", 1, 100), arcaneBonus = number8("arcaneBonus", 0, 100);
-      const round7 = Math.max(1, s.lastRound || 1), eventId = uuid();
+      const round8 = Math.max(1, s.lastRound || 1), eventId = uuid();
       const aid = !historical && kind2 === "extended-shock" ? extendedShockAidContext965(actor).best : null;
       const physicianStars = kind2 === "extended-shock" ? Math.max(aid?.skillTestProof.a.svTier.stars || 0, number8("physicianStars", 0, 10)) : null;
       const result4 = kind2 === "extended-shock" ? applyExtendedShockCourse3({
         state: s,
-        round: round7,
+        round: round8,
         eventId,
         healingBase: base3,
         roll: roll3,
@@ -130248,7 +130295,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         gmConfirmed: true
       }) : applyComaCourse3({
         state: s,
-        round: round7,
+        round: round8,
         eventId,
         healingBase: base3,
         roll: roll3,
@@ -130546,7 +130593,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         if (val2(name6) === "" || !Number.isSafeInteger(n) || n < min2 || n > max) throw Error("Neplatn\xFD skute\u010Dn\xFD " + name6);
         return n;
       };
-      const id4 = uuid(), round7 = Math.max(1, state.lastRound || 1), minute9 = clock.minute;
+      const id4 = uuid(), round8 = Math.max(1, state.lastRound || 1), minute9 = clock.minute;
       const kind2 = f.matches("[data-parallel-cold-reroll]") ? "shock-reroll" : val2("kind");
       let result4, historical = null;
       if (kind2 === "shock-reroll") {
@@ -130556,7 +130603,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         result4 = resolveParallelColdReroll({
           state,
           sourceId,
-          round: round7,
+          round: round8,
           eventId: id4,
           minute: historical?.dueMinute ?? minute9,
           shockML,
@@ -130579,7 +130626,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           actor,
           sourceId,
           kind: kind2,
-          round: round7,
+          round: round8,
           eventId: id4,
           minute: due2,
           historicalFatigue: historical?.fatigue,
@@ -131538,11 +131585,11 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const out = form.querySelector("output");
     try {
       if (combatActorLocked93725(selected)) throw Error("Poison \xFA\u010Dastn\xEDka boje mus\xED v\xE9st Combat");
-      const actor = character(selected), state = persistentStateOf(actor), f = (n) => form.elements.namedItem(n), round7 = Math.max(1, combatClock.round || 1, state.lastRound || 0);
+      const actor = character(selected), state = persistentStateOf(actor), f = (n) => form.elements.namedItem(n), round8 = Math.max(1, combatClock.round || 1, state.lastRound || 0);
       const result4 = preparePoisonStart2({
         actor,
         state,
-        round: round7,
+        round: round8,
         sourceId: f("sourceId").value.trim(),
         transmission: f("transmission").value,
         initialHR: Number(f("initialHR").value),
@@ -131697,8 +131744,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const actor = character(selected);
       if (!actor) throw Error("Chyb\xED postava");
       const original = persistentStateOf(actor), f = (n) => form.elements.namedItem(n);
-      const round7 = Math.max(1, combatClock.round || 1, original.lastRound || 0);
-      const result4 = build({ actor, state: original, round: round7, f });
+      const round8 = Math.max(1, combatClock.round || 1, original.lastRound || 0);
+      const result4 = build({ actor, state: original, round: round8, f });
       result4._baseline = structuredClone(original);
       if (kind2 === "disease-onset" || kind2 === "disease-course")
         confirmCalendarEpisodeElapsed("disease", actor.id, result4.episode.id, result4.report.elapsedMinutes);
@@ -131716,10 +131763,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     e.stopImmediatePropagation();
     hskDiseaseTransaction(
       form,
-      ({ actor, state, round: round7, f }) => prepareDiseaseExposure({
+      ({ actor, state, round: round8, f }) => prepareDiseaseExposure({
         actor,
         state,
-        round: round7,
+        round: round8,
         sourceId: f("sourceId").value.trim(),
         diseaseKey: f("diseaseKey").value.trim(),
         transmission: f("transmission").value,
@@ -131746,10 +131793,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     e.stopImmediatePropagation();
     hskDiseaseTransaction(
       form,
-      ({ actor, state, round: round7, f }) => prepareDiseaseProfile2({
+      ({ actor, state, round: round8, f }) => prepareDiseaseProfile2({
         actor,
         state,
-        round: round7,
+        round: round8,
         sourceId: f("sourceId").value.trim(),
         onsetD6: Number(f("onsetD6").value),
         symptomD10s: [1, 2, 3, 4].map((n) => Number(f("symptom" + n).value)),
@@ -131769,10 +131816,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     e.stopImmediatePropagation();
     hskDiseaseTransaction(
       form,
-      ({ actor, state, round: round7, f }) => prepareDiseaseOnset2({
+      ({ actor, state, round: round8, f }) => prepareDiseaseOnset2({
         actor,
         state,
-        round: round7,
+        round: round8,
         sourceId: f("sourceId").value.trim(),
         elapsedMinutes: Number(f("elapsedMinutes").value),
         gmConfirmed: f("gmConfirmed").checked
@@ -131789,10 +131836,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     e.stopImmediatePropagation();
     hskDiseaseTransaction(
       form,
-      ({ actor, state, round: round7, f }) => prepareDiseaseCourse2({
+      ({ actor, state, round: round8, f }) => prepareDiseaseCourse2({
         actor,
         state,
-        round: round7,
+        round: round8,
         sourceId: f("sourceId").value.trim(),
         elapsedMinutes: Number(f("elapsedMinutes").value),
         courseD100: Number(f("courseD100").value),
@@ -132076,16 +132123,16 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         throw Error("Vyberte postavu aktivn\xED kampan\u011B a nastavte Kalend\xE1\u0159 na konec \u010Dinnosti.");
       if (combatActorLocked93725(actor.id)) throw Error("\xDAnavu \xFA\u010Dastn\xEDka b\u011Bhem Initiative \u0159e\u0161\xED Combat.");
       const sprint = routine.id === "fatigue-sprint";
-      const round7 = sprint ? Number(form.elements.namedItem("physicalFatigueRound").value) : null;
+      const round8 = sprint ? Number(form.elements.namedItem("physicalFatigueRound").value) : null;
       if (sprint) {
-        if (!Number.isInteger(round7) || round7 < 1 || round7 > ROUNDS_PER_MINUTE) throw Error("Vyberte p\u011Btisekundov\xE9 kolo sprintu.");
-        witnesses.physicalFatigueRound = round7;
+        if (!Number.isInteger(round8) || round8 < 1 || round8 > ROUNDS_PER_MINUTE) throw Error("Vyberte p\u011Btisekundov\xE9 kolo sprintu.");
+        witnesses.physicalFatigueRound = round8;
       } else {
         if (clock.minute < 480 || !form.elements.namedItem("unbeddedSleep").checked)
           throw Error("Potvr\u010Fte dokon\u010Den\xFDch osm hodin skute\u010Dn\xE9ho sp\xE1nku bez pou\u017Eit\xE9ho bedrollu.");
         validateUnbeddedSleepPeriod({ document: data, actor, minute: clock.minute });
       }
-      if (data.journal.some((row) => row.characterId === actor.id && row.calendarCampaignId === campaignId3 && row.campaignMinute === clock.minute && row.skillTestProof?.routineId === routine.id && (!sprint || row.skillTestProof.physicalFatigueRound == null || row.skillTestProof.physicalFatigueRound === round7)))
+      if (data.journal.some((row) => row.characterId === actor.id && row.calendarCampaignId === campaignId3 && row.campaignMinute === clock.minute && row.skillTestProof?.routineId === routine.id && (!sprint || row.skillTestProof.physicalFatigueRound == null || row.skillTestProof.physicalFatigueRound === round8)))
         throw Error("Pro tuto \u010Dinnost u\u017E je v tomto \u010Dase ulo\u017Een\xFD Endurance hod.");
     }
     if (kind2 === "fatigue") {
@@ -135832,14 +135879,14 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     try {
       const clock = data.campaignClock, fd = new FormData(f), id4 = String(fd.get("applicationId")), targetId = String(fd.get("targetId")), p = pendingParalyticChecks(data.journal, campaignKey4(clock)).find((t) => t.applicationId === id4 && t.targetId === targetId);
       if (!p) throw Error("Chyb\xED \u010Dekaj\xEDc\xED pod\xE1n\xED");
-      const patient = character(targetId), endurance = patient?.hmk?.attributes?.end, seq = combatInitiativeSequence, round7 = p.potency === 3 ? seq?.round ?? null : null, timelineId = p.potency === 3 ? seq?.timelineId ?? null : null, eventId = uuid();
+      const patient = character(targetId), endurance = patient?.hmk?.attributes?.end, seq = combatInitiativeSequence, round8 = p.potency === 3 ? seq?.round ?? null : null, timelineId = p.potency === 3 ? seq?.timelineId ?? null : null, eventId = uuid();
       const result4 = applyConfirmedParalyticEndurance({
         journal: data.journal,
         campaignId: campaignKey4(clock),
         applicationId: id4,
         targetId,
         minute: clock.minute,
-        round: round7,
+        round: round8,
         timelineId,
         state: patient?.hmk?.healthState,
         endurance,
@@ -135862,8 +135909,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           calendarHerbParalyticEndurance: result4.proof
         });
       };
-      const ok16 = seq && p.potency === 3 ? (commitGuidedTransition(seq, saveParalytic), true) : mutate(saveParalytic);
-      if (ok16) {
+      const ok17 = seq && p.potency === 3 ? (commitGuidedTransition(seq, saveParalytic), true) : mutate(saveParalytic);
+      if (ok17) {
         notice = "Paralytic END " + result4.proof.sl + (result4.proof.paralyzed ? " \u2192 PARALYSIS do " + displayCampaignMinute2(result4.proof.untilMinute) : " \u2192 odol\xE1no");
         render();
       }
@@ -135916,8 +135963,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           calendarHerbSoporificEnd: result4.proof
         });
       };
-      const ok16 = seq && p.potency === 3 ? (commitGuidedTransition(seq, store), true) : mutate(store);
-      if (ok16) {
+      const ok17 = seq && p.potency === 3 ? (commitGuidedTransition(seq, store), true) : mutate(store);
+      if (ok17) {
         notice = "Soporific END SV " + result4.proof.endSV + (result4.proof.nonpositiveSVRequiresGM ? " \u2013 GM mus\xED rozhodnout o nepou\u017Eiteln\xE9m SV." : " \u2013 splatn\xE9 \xFA\u010Dinky jsou zaps\xE1ny v kalend\xE1\u0159i.");
         render();
       }
@@ -135963,8 +136010,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           calendarHerbSoporificEffect: result4.proof
         });
       };
-      const ok16 = t.phase === "unconsciousness" && seq ? (commitGuidedTransition(seq, store), true) : mutate(store);
-      if (ok16) {
+      const ok17 = t.phase === "unconsciousness" && seq ? (commitGuidedTransition(seq, store), true) : mutate(store);
+      if (ok17) {
         notice = "Soporific " + phase + " \u2192 " + result4.proof.inducedState + " / Weariness +" + result4.proof.wearinessAmount;
         render();
       }
@@ -136206,7 +136253,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       let herbalPoison = null;
       if (type === "poison" && potionRow?.calendarHerbPotionComplete?.potency !== 3) {
         if (combatActorLocked93725(actorId, targetId)) throw Error("Poison \xFA\u010Dastn\xEDka Initiative mus\xED GM v\xE9st v bojov\xE9 procedu\u0159e.");
-        const poisonState = persistentStateOf(target), round7 = Math.max(1, combatClock.round || 1, poisonState.lastRound || 0);
+        const poisonState = persistentStateOf(target), round8 = Math.max(1, combatClock.round || 1, poisonState.lastRound || 0);
         herbalPoison = prepareHerbalPoisonExposure({
           journal: [...data.journal, applicationRow],
           campaignId: campaignKey4(clock),
@@ -136214,7 +136261,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           minute: clock.minute,
           actor: target,
           state: poisonState,
-          round: round7,
+          round: round8,
           periodMinutes: Number(fd.get("poisonPeriodMinutes")),
           symptomD10s: [1, 2, 3, 4].map((i) => Number(fd.get("poisonSymptom" + i))),
           actualExposureConfirmed: !!fd.get("poisonStandardConfirmed"),
@@ -140531,12 +140578,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const anchor = getCampaignEpisodeAnchor3(clock, event.kind, actor.id, course.id);
       if (!anchor || event.minute !== anchor.minute + course.onsetMinutes)
         throw Error("N\xE1stup nem\xE1 jednozna\u010Dn\xFD dolo\u017Een\xFD \u010Das " + event.kind);
-      const round7 = Math.max(1, combatClock.round || 1, state.lastRound || 0);
+      const round8 = Math.max(1, combatClock.round || 1, state.lastRound || 0);
       const args = {
         actor,
         state,
         sourceId: course.sourceId,
-        round: round7,
+        round: round8,
         elapsedMinutes: course.onsetMinutes,
         gmConfirmed: true
       };
@@ -142197,14 +142244,14 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   document.addEventListener("change", (e) => {
     const condition = e.target;
     if (!condition.matches?.('form[data-calendar-morale-reaction] select[name="condition"]')) return;
-    const form = condition.form, safe6 = condition.value === "safe";
+    const form = condition.form, safe7 = condition.value === "safe";
     const roll3 = form.elements.namedItem("roll"), reason = form.elements.namedItem("reason");
-    hmkSyncConditionalRollField(roll3, safe6);
-    roll3.closest("label").hidden = !safe6;
-    reason.disabled = safe6;
-    reason.required = !safe6;
-    reason.closest("label").hidden = safe6;
-    form.querySelector("[data-calendar-morale-submit]").textContent = safe6 ? "Vyhodnotit Morale Reaction" : "Zapsat nespln\u011Bn\xE9 podm\xEDnky bez hodu";
+    hmkSyncConditionalRollField(roll3, safe7);
+    roll3.closest("label").hidden = !safe7;
+    reason.disabled = safe7;
+    reason.required = !safe7;
+    reason.closest("label").hidden = safe7;
+    form.querySelector("[data-calendar-morale-submit]").textContent = safe7 ? "Vyhodnotit Morale Reaction" : "Zapsat nespln\u011Bn\xE9 podm\xEDnky bez hodu";
   }, true);
   document.addEventListener("submit", (e) => {
     const f = e.target;
@@ -142266,13 +142313,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const catatonicSeconds = catatonic ? Number(v.catatonicSeconds) : null;
       const roll3 = Number(v.roll), software = f.elements.namedItem("roll")?.dataset.hmkAutoDice === String(v.roll);
       if (!Number.isSafeInteger(roll3) || roll3 < 1 || roll3 > 100) throw Error("Zadejte jeden skute\u010Dn\xFD d100 1\u2013100");
-      const state = persistentStateOf(patient), baseRound = Math.max(1, state.lastRound || 0), timelineId = "calendar-morale:" + campaignKey4(clock), lastSame = state.morale?.lastReactionTimelineId === timelineId, round7 = catatonic ? baseRound : Math.max(baseRound + 1, lastSame ? state.morale.lastReactionRound + due2.duration * 12 : 1);
-      if (round7 > 9999) throw Error("Morale dos\xE1hlo limitu bojov\xFDch kol: nep\u0159ev\xE1d\u011Bt minuty na fiktivn\xED kola; vy\u017Eaduje GM nov\xFD \u010Dasov\xFD kontext");
+      const state = persistentStateOf(patient), baseRound = Math.max(1, state.lastRound || 0), timelineId = "calendar-morale:" + campaignKey4(clock), lastSame = state.morale?.lastReactionTimelineId === timelineId, round8 = catatonic ? baseRound : Math.max(baseRound + 1, lastSame ? state.morale.lastReactionRound + due2.duration * 12 : 1);
+      if (round8 > 9999) throw Error("Morale dos\xE1hlo limitu bojov\xFDch kol: nep\u0159ev\xE1d\u011Bt minuty na fiktivn\xED kola; vy\u017Eaduje GM nov\xFD \u010Dasov\xFD kontext");
       const ml2 = hskVerifiedNoncombatInitiativeML93874(patient);
       if (!Number.isSafeInteger(ml2) || ml2 < 0 || ml2 > 200) throw Error("Chyb\xED dolo\u017Een\xFD Initiative ML");
       const eventId = uuid(), result4 = applyConfirmedMoraleReaction2({
         state,
-        round: round7,
+        round: round8,
         eventId,
         characterId: id4,
         initiativeML: ml2,
@@ -142318,7 +142365,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           combatProof: {
             sourceEventId: eventId,
             timelineId,
-            round: round7,
+            round: round8,
             actorId: id4,
             actionKind: "calendar-morale-reaction",
             physicalDice: structuredClone(result4.state.events.at(-1).details.physicalDice),
@@ -142989,7 +143036,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         };
         const proof2 = prepareAnimalHit567({ attacker: a, defender: b, inputs: input, previous, attackerPrevious, minute: data.campaignClock.minute, eventId });
         if (!ask("Zapsat skute\u010Dn\xE9 " + (proof2.injury ? "zran\u011Bn\xED " + proof2.injury.severity + proof2.injury.level : "Glancing Blow") + " a Shock " + proof2.shock.after + " pro " + b.name + "?")) return;
-        const ok16 = mutate(() => {
+        const ok17 = mutate(() => {
           if (campaignKey4(data.campaignClock) !== cid || data.campaignClock.minute !== proof2.minute) throw Error("Mezit\xEDm se zm\u011Bnil hern\xED \u010Das.");
           data.journal.push({
             id: eventId,
@@ -143002,7 +143049,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
             bestiaryTrauma: proof2
           });
         });
-        if (out) out.textContent = ok16 ? "Zran\u011Bn\xED a Shock zaps\xE1ny v jedin\xE9m autoritativn\xEDm dokladu." : "Z\xE1pis nebyl p\u0159ijat.";
+        if (out) out.textContent = ok17 ? "Zran\u011Bn\xED a Shock zaps\xE1ny v jedin\xE9m autoritativn\xEDm dokladu." : "Z\xE1pis nebyl p\u0159ijat.";
         return;
       }
       assertAnimalAttackCapability572({
@@ -144966,8 +145013,8 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
           const outcome2 = offerGuidedMissilePreparation(seq, states10, currentEncounterActor(seq));
           if (outcome2 === "handled" || outcome2 === "cancelled") return;
         }
-        const safe6 = ["pass", "ready", "concentrate-start", "concentrate-hold", "concentrate-abandon", "incapacitated"];
-        if (!safe6.includes(v.action)) throw Error("Tuto akci lze uzav\u0159\xEDt jen v jednotn\xE9m HMK Combat pr\u016Fvodci v\u010Detn\u011B v\u0161ech fyzick\xFDch hod\u016F a v\xFDsledk\u016F.");
+        const safe7 = ["pass", "ready", "concentrate-start", "concentrate-hold", "concentrate-abandon", "incapacitated"];
+        if (!safe7.includes(v.action)) throw Error("Tuto akci lze uzav\u0159\xEDt jen v jednotn\xE9m HMK Combat pr\u016Fvodci v\u010Detn\u011B v\u0161ech fyzick\xFDch hod\u016F a v\xFDsledk\u016F.");
         let session = createGuidedTurnAction({ id: uuid(), sequence: seq, states: states10 });
         if (session.phase === "choose-action") session = chooseGuidedTurnAction(session, v.action);
         else if (session.action !== v.action) throw Error("Pravidla v tomto tahu vy\u017Eaduj\xED " + session.action + ", nikoli " + v.action);
@@ -145062,11 +145109,11 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
     if (!["combat-encounter-start-form", "confirm-combat-hit-form", "combat-blood-loss-form", "combat-blood-stoppage-form", "combat-recovery-persistent-form", "combat-extended-course-form", "combat-coma-course-form", "combat-fatigue-persistent-form", "combat-wound-context-form", "combat-injury-mishap-form", "combat-injury-morale-form", "combat-special-aftermath-form", "combat-morale-reaction-form", "combat-brave-expiry-form"].includes(f.id)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const v = Object.fromEntries(new FormData(f)), round7 = combatClock.round, eventId = uuid();
+    const v = Object.fromEntries(new FormData(f)), round8 = combatClock.round, eventId = uuid();
     if (f.id === "combat-encounter-start-form") {
       try {
         if (combatInitiativeSequence) throw Error("Prob\xEDhaj\xEDc\xED Initiative nelze p\u0159epsat op\u011Btovn\xFDm zah\xE1jen\xEDm st\u0159etnut\xED; nejprve je bezpe\u010Dn\u011B uzav\u0159ete");
-        if (v.gmConfirmed !== "yes" || round7 !== 1) throw Error("GM mus\xED potvrdit za\u010D\xE1tek a ru\u010Dn\u011B nastavit kolo 1");
+        if (v.gmConfirmed !== "yes" || round8 !== 1) throw Error("GM mus\xED potvrdit za\u010D\xE1tek a ru\u010Dn\u011B nastavit kolo 1");
         const chars = selectedEncounterCharacters();
         if (!chars.length) throw Error("Vyberte \xFA\u010Dastn\xEDky nov\xE9ho st\u0159etnut\xED");
         const planned = chars.map((c2) => ({ id: c2.id, after: beginConfirmedEncounter({ state: persistentStateOf(c2), eventId: `encounter:${combatInjuryTimelineId}:${c2.id}`, timelineId: combatInjuryTimelineId, gmConfirmed: true }).state }));
@@ -145101,7 +145148,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
           state: persistentStateOf(c),
           characterId: c.id,
           draft: draft2,
-          round: round7,
+          round: round8,
           eventId,
           adjudication: { gmReviewed: v.gmReviewed === "yes", compoundReviewed: v.compoundReviewed === "yes", compoundD10: v.compoundD10 === "" ? null : Number(v.compoundD10), bleeding: v.bleeding === "yes" ? true : v.bleeding === "no" ? false : null, side: v.injuredSide || null, timelineId: combatInjuryTimelineId, amputationStrengthML: v.amputationStrengthML === "" ? null : Number(v.amputationStrengthML), amputationRoll: v.amputationRoll === "" ? null : Number(v.amputationRoll), amputationIsFolk: v.amputationBeast !== "yes", shockML: v.shockML === "" ? null : Number(v.shockML), shockRoll: v.shockRoll === "" ? null : Number(v.shockRoll), arrowOrBolt: v.arrowOrBolt === "yes" }
         });
@@ -145129,11 +145176,11 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
           }
           const wound5 = s.wounds.find((w) => w.id === m.woundId);
           const usedArms = dexTest && wound5 && ["sh", "ua", "el", "fo", "ha", "shoulder", "upper arm", "elbow", "forearm", "hand"].includes(String(wound5.location).toLowerCase()) && ["left", "right"].includes(wound5.side) ? [wound5.side] : null;
-          const injury = projectLiveInjuries2({ state: s, round: round7, test: test5, usedArms, timelineId: combatInjuryTimelineId });
+          const injury = projectLiveInjuries2({ state: s, round: round8, test: test5, usedArms, timelineId: combatInjuryTimelineId });
           if (!injury.ready) throw Error("Mishap Impairment: " + injury.reason);
           transition = applyConfirmedInjuryMishap2({
             state: s,
-            round: round7,
+            round: round8,
             eventId,
             mishapId: reference,
             baseML: supplied,
@@ -145144,21 +145191,21 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             injuryImpairment: injury.impairment,
             gmConfirmed: v.gmConfirmed === "yes"
           });
-        } else transition = applyConfirmedInjuryMorale2({ state: s, round: round7, eventId, woundId: reference, initiativeML: Number(v.initiativeML), roll: Number(v.roll), aberrance: Number(v.aberrance), timelineId: combatInjuryTimelineId, gmConfirmed: v.gmConfirmed === "yes" });
+        } else transition = applyConfirmedInjuryMorale2({ state: s, round: round8, eventId, woundId: reference, initiativeML: Number(v.initiativeML), roll: Number(v.roll), aberrance: Number(v.aberrance), timelineId: combatInjuryTimelineId, gmConfirmed: v.gmConfirmed === "yes" });
       } else if (f.id === "combat-special-aftermath-form") {
         c = character(v.characterId);
         if (!c || !encounterSelection.has(c.id)) throw Error("Postava nen\xED ve st\u0159etnut\xED");
-        transition = applyConfirmedSpecialAftermath2({ state: persistentStateOf(c), round: round7, eventId, kind: v.kind, gmConfirmed: v.gmConfirmed === "yes", actualEndOfTurn: v.actualEndOfTurn === "yes", threatened: v.threatened === "yes", meleeML: v.meleeML === "" ? null : Number(v.meleeML), meleeRoll: v.meleeRoll === "" ? null : Number(v.meleeRoll) });
+        transition = applyConfirmedSpecialAftermath2({ state: persistentStateOf(c), round: round8, eventId, kind: v.kind, gmConfirmed: v.gmConfirmed === "yes", actualEndOfTurn: v.actualEndOfTurn === "yes", threatened: v.threatened === "yes", meleeML: v.meleeML === "" ? null : Number(v.meleeML), meleeRoll: v.meleeRoll === "" ? null : Number(v.meleeRoll) });
       } else if (f.id === "combat-morale-reaction-form" || f.id === "combat-brave-expiry-form") {
         c = character(v.characterId);
         if (!c || !encounterSelection.has(c.id)) throw Error("Postava nen\xED ve st\u0159etnut\xED");
-        transition = f.id === "combat-morale-reaction-form" ? applyConfirmedMoraleReaction2({ state: persistentStateOf(c), round: round7, eventId, characterId: c.id, actorId: combatClock.actorId, turnEnded: v.turnEnded === "yes", initiativeML: Number(v.initiativeML), roll: Number(v.roll), elapsedSafeMinutes: v.elapsedSafeMinutes === "" ? null : Number(v.elapsedSafeMinutes), safeOutOfLOS: v.safeOutOfLOS === "yes", unthreatened: v.unthreatened === "yes", timelineId: combatInjuryTimelineId, gmConfirmed: v.gmConfirmed === "yes" }) : applyConfirmedBraveExpiry({ state: persistentStateOf(c), round: round7, eventId, gmConfirmed: v.gmConfirmed === "yes", elapsedMinutes: v.elapsedMinutes === "" ? null : Number(v.elapsedMinutes), timelineId: combatInjuryTimelineId });
+        transition = f.id === "combat-morale-reaction-form" ? applyConfirmedMoraleReaction2({ state: persistentStateOf(c), round: round8, eventId, characterId: c.id, actorId: combatClock.actorId, turnEnded: v.turnEnded === "yes", initiativeML: Number(v.initiativeML), roll: Number(v.roll), elapsedSafeMinutes: v.elapsedSafeMinutes === "" ? null : Number(v.elapsedSafeMinutes), safeOutOfLOS: v.safeOutOfLOS === "yes", unthreatened: v.unthreatened === "yes", timelineId: combatInjuryTimelineId, gmConfirmed: v.gmConfirmed === "yes" }) : applyConfirmedBraveExpiry({ state: persistentStateOf(c), round: round8, eventId, gmConfirmed: v.gmConfirmed === "yes", elapsedMinutes: v.elapsedMinutes === "" ? null : Number(v.elapsedMinutes), timelineId: combatInjuryTimelineId });
       } else if (f.id === "combat-wound-context-form") {
         const raw = String(v.wound || ""), separator = raw.indexOf("::");
         if (separator < 1) throw Error("Neplatn\xE9 ID r\xE1ny");
         c = character(raw.slice(0, separator));
         if (!c || !encounterSelection.has(c.id)) throw Error("Postava nen\xED v tomto st\u0159etnut\xED");
-        transition = applyConfirmedWoundContext({ state: persistentStateOf(c), round: round7, eventId, woundId: raw.slice(separator + 2), side: v.side || null, shockSL: v.shockSL || null, minorOnsetGM: v.minorOnsetGM === "yes", gmReviewed: v.gmReviewed === "yes" });
+        transition = applyConfirmedWoundContext({ state: persistentStateOf(c), round: round8, eventId, woundId: raw.slice(separator + 2), side: v.side || null, shockSL: v.shockSL || null, minorOnsetGM: v.minorOnsetGM === "yes", gmReviewed: v.gmReviewed === "yes" });
       } else if (f.id === "combat-blood-loss-form" || f.id === "combat-blood-stoppage-form") {
         const raw = String(v.wound || "");
         const separator = raw.indexOf("::");
@@ -145171,12 +145218,12 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             ...activeCoagulantContext(),
             targetId: c.id,
             woundId,
-            combatRound: round7,
+            combatRound: round8,
             timelineId: combatInjuryTimelineId
           });
           if (hp.bonus > 0) throw Error("Coagulant: pou\u017Eijte povinn\xFD pr\u016Fvodce se skute\u010Dn\xFDm Strength d100, nikoli ru\u010Dn\xED SL.");
         }
-        transition = f.id === "combat-blood-loss-form" ? applyConfirmedBloodLoss2({ state: persistentStateOf(c), round: round7, eventId, woundId, sl: v.sl }) : applyConfirmedBloodStoppage2({ state: persistentStateOf(c), round: round7, eventId, woundId, sl: v.sl, advanceSL: v.advanceSL || null });
+        transition = f.id === "combat-blood-loss-form" ? applyConfirmedBloodLoss2({ state: persistentStateOf(c), round: round8, eventId, woundId, sl: v.sl }) : applyConfirmedBloodStoppage2({ state: persistentStateOf(c), round: round8, eventId, woundId, sl: v.sl, advanceSL: v.advanceSL || null });
       } else {
         c = character(v.characterId);
         if (!c || !encounterSelection.has(c.id)) throw Error("Postava nen\xED \xFA\u010Dastn\xEDkem st\u0159etnut\xED");
@@ -145188,16 +145235,16 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             minute: data.campaignClock?.minute ?? 0,
             targetId: c.id
           });
-          transition = applyConfirmedShockRecovery2({ state: persistentStateOf(c), round: round7, eventId, sl: v.sl, timingConfirmed: v.timingConfirmed === "yes", characterId: c.id, actorId: combatClock.actorId, turnEnded: v.turnEnded === "yes", timelineId: combatInjuryTimelineId, elapsedMinutesSinceOriginal: v.elapsedMinutes === "" ? null : Number(v.elapsedMinutes), comaLocationShock: v.comaLocationShock === "" ? null : Number(v.comaLocationShock), comaInjuryLevel: v.comaInjuryLevel === "" ? null : Number(v.comaInjuryLevel), initialComaD10: v.initialComaD10 === "" ? null : Number(v.initialComaD10), shockML: Number(v.shockML), roll: Number(v.roll), herbalBonus: narcotic.bonus, herbalProof: narcotic });
+          transition = applyConfirmedShockRecovery2({ state: persistentStateOf(c), round: round8, eventId, sl: v.sl, timingConfirmed: v.timingConfirmed === "yes", characterId: c.id, actorId: combatClock.actorId, turnEnded: v.turnEnded === "yes", timelineId: combatInjuryTimelineId, elapsedMinutesSinceOriginal: v.elapsedMinutes === "" ? null : Number(v.elapsedMinutes), comaLocationShock: v.comaLocationShock === "" ? null : Number(v.comaLocationShock), comaInjuryLevel: v.comaInjuryLevel === "" ? null : Number(v.comaInjuryLevel), initialComaD10: v.initialComaD10 === "" ? null : Number(v.initialComaD10), shockML: Number(v.shockML), roll: Number(v.roll), herbalBonus: narcotic.bonus, herbalProof: narcotic });
         } else if (f.id === "combat-extended-course-form") {
           confirmCalendarElapsed(c.id, "extended-shock", Number(v.elapsedHoursSinceOnset) * 60);
-          transition = applyExtendedShockCourse3({ state: persistentStateOf(c), round: round7, eventId, healingBase: Number(v.healingBase), roll: Number(v.roll), physicianStars: physicianCourseStars965(c, Number(v.physicianStars)), arcaneBonus: Number(v.arcaneBonus), elapsedHoursSinceOnset: Number(v.elapsedHoursSinceOnset), gmConfirmed: v.gmConfirmed === "yes" });
+          transition = applyExtendedShockCourse3({ state: persistentStateOf(c), round: round8, eventId, healingBase: Number(v.healingBase), roll: Number(v.roll), physicianStars: physicianCourseStars965(c, Number(v.physicianStars)), arcaneBonus: Number(v.arcaneBonus), elapsedHoursSinceOnset: Number(v.elapsedHoursSinceOnset), gmConfirmed: v.gmConfirmed === "yes" });
         } else if (f.id === "combat-coma-course-form") {
           confirmCalendarElapsed(c.id, "coma", (persistentStateOf(c).coma?.elapsedDays + Number(v.daysElapsed)) * DAY_MINUTES3);
-          transition = applyComaCourse3({ state: persistentStateOf(c), round: round7, eventId, healingBase: Number(v.healingBase), roll: Number(v.roll), periodD10: Number(v.periodD10), daysElapsed: Number(v.daysElapsed), restfulShelter: v.restfulShelter === "yes", arcaneBonus: Number(v.arcaneBonus), gmConfirmed: v.gmConfirmed === "yes" });
-        } else transition = applyConfirmedFatigue2({ state: persistentStateOf(c), round: round7, eventId, kind: v.kind, delta: Number(v.delta) });
+          transition = applyComaCourse3({ state: persistentStateOf(c), round: round8, eventId, healingBase: Number(v.healingBase), roll: Number(v.roll), periodD10: Number(v.periodD10), daysElapsed: Number(v.daysElapsed), restfulShelter: v.restfulShelter === "yes", arcaneBonus: Number(v.arcaneBonus), gmConfirmed: v.gmConfirmed === "yes" });
+        } else transition = applyConfirmedFatigue2({ state: persistentStateOf(c), round: round8, eventId, kind: v.kind, delta: Number(v.delta) });
       }
-      if (!uiConfirm(`Opravdu trvale zapsat ${f.id === "confirm-combat-hit-form" ? "z\xE1sah" : f.id === "combat-blood-loss-form" ? "ztr\xE1tu krve" : f.id === "combat-blood-stoppage-form" ? "o\u0161et\u0159en\xED" : f.id === "combat-recovery-persistent-form" ? "zotaven\xED" : f.id === "combat-extended-course-form" ? "Extended Shock Course" : f.id === "combat-coma-course-form" ? "Coma Course" : "\xFAnavu"} postav\u011B ${c.name} v kole ${round7}?`)) return;
+      if (!uiConfirm(`Opravdu trvale zapsat ${f.id === "confirm-combat-hit-form" ? "z\xE1sah" : f.id === "combat-blood-loss-form" ? "ztr\xE1tu krve" : f.id === "combat-blood-stoppage-form" ? "o\u0161et\u0159en\xED" : f.id === "combat-recovery-persistent-form" ? "zotaven\xED" : f.id === "combat-extended-course-form" ? "Extended Shock Course" : f.id === "combat-coma-course-form" ? "Coma Course" : "\xFAnavu"} postav\u011B ${c.name} v kole ${round8}?`)) return;
       const freePressMatches = f.id === "confirm-combat-hit-form" && !!pendingAutomaticFreePress && pendingAutomaticFreePress.proposalId === lastCombatEvent?.proposalId;
       let atomicHitTALedger = null;
       if (f.id === "confirm-combat-hit-form" && lastCombatEvent?.setupTAProof) {
@@ -145231,12 +145278,12 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             id: "morale-source:" + ev.id,
             characterId: c.id,
             createdAt: stamp3(),
-            title: `HMK Injury Morale \u2192 Psyche \xB7 kolo ${round7}`,
+            title: `HMK Injury Morale \u2192 Psyche \xB7 kolo ${round8}`,
             body: `Fyzick\xFD Morale d100 ${ev.details.roll}, PSY +${ev.details.result.psycheStress}; povinn\xE1 volba Traitu z\u016Fst\xE1v\xE1 otev\u0159en\xE1.`,
             combatProof: {
               actionKind: "injury-morale",
               sourceEventId: ev.id,
-              round: round7,
+              round: round8,
               timelineId: combatInjuryTimelineId,
               transition: structuredClone(ev),
               physicalDice: [{ faces: 100, value: ev.details.roll, source: "GM-entered-physical-die" }]
@@ -145281,7 +145328,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         throw Error("Zm\u011Bnil se skute\u010Dn\xFD po\u0159adn\xEDk povinn\xFDch n\xE1sledk\u016F");
       const c = character(v.characterId), seq = liveInitiativeSequence();
       if (!c || !seq) throw Error("Chyb\xED potvrzen\xE1 postava nebo Initiative");
-      const eventId = uuid(), round7 = seq.round;
+      const eventId = uuid(), round8 = seq.round;
       if (v.eventType === "confused-end-turn-reaction") {
         if (!/^\d+$/.test(String(v.roll || "")) || Number(v.roll) < 1 || Number(v.roll) > 100)
           throw Error("Reaction vy\u017Eaduje skute\u010Dn\xFD d100");
@@ -145298,11 +145345,11 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             id: uuid(),
             characterId: c.id,
             createdAt: stamp3(),
-            title: `HMK Reaction \xB7 kolo ${round7}`,
+            title: `HMK Reaction \xB7 kolo ${round8}`,
             body: `${c.name}: Confused Reaction`,
             combatProof: {
               sourceEventId: eventId,
-              round: round7,
+              round: round8,
               timelineId: combatInjuryTimelineId,
               actorId: c.id,
               actionKind: "alertness-reaction",
@@ -145316,7 +145363,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         if (v.eventType === "brave-expiry") {
           result4 = applyConfirmedBraveExpiry({
             state: persistentStateOf(c),
-            round: round7,
+            round: round8,
             eventId,
             gmConfirmed: true,
             timelineId: combatInjuryTimelineId
@@ -145340,7 +145387,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             throw Error("Nen\xED dolo\u017Een\xE9 jedin\xE9 Initiative ML postavy");
           result4 = applyConfirmedMoraleReaction2({
             state: persistentStateOf(c),
-            round: round7,
+            round: round8,
             eventId,
             characterId: c.id,
             actorId: currentEncounterActor(seq),
@@ -145360,11 +145407,11 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             id: uuid(),
             characterId: c.id,
             createdAt: stamp3(),
-            title: `HMK povinn\xFD stav \xB7 kolo ${round7}`,
+            title: `HMK povinn\xFD stav \xB7 kolo ${round8}`,
             body: `${c.name}: ${v.eventType}`,
             combatProof: {
               sourceEventId: eventId,
-              round: round7,
+              round: round8,
               timelineId: combatInjuryTimelineId,
               actorId: c.id,
               actionKind: v.eventType,
@@ -145859,7 +145906,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         guidedInProgress: !!(guidedAttackSession || guidedMountedSession || guidedTurnSession || guidedDeclaredSession || guidedSpatialSession || guidedTraumaSession || guidedBloodSession || guidedRecoverySession)
       });
       if (v.gmConfirmed !== "yes") throw Error("Chyb\xED v\xFDslovn\xE9 potvrzen\xED GM");
-      const round7 = combatClock.round, id4 = uuid();
+      const round8 = combatClock.round, id4 = uuid();
       let msg = "";
       if (f.id === "hmk-wq-form") {
         const item6 = data.inventory.find((x) => x.id === v.itemId);
@@ -145869,8 +145916,8 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         if (!mutate(() => {
           data.inventory = r.inventory;
           const c = character(item6.characterId), s = structuredClone(persistentStateOf(c));
-          s.events.push({ id: id4, type: "weapon-damage", round: round7, details: { itemId: v.itemId, before: r.before, after: r.after, destroyed: r.destroyed, effectiveImpact: r.effectiveImpact } });
-          s.lastRound = Math.max(s.lastRound, round7);
+          s.events.push({ id: id4, type: "weapon-damage", round: round8, details: { itemId: v.itemId, before: r.before, after: r.after, destroyed: r.destroyed, effectiveImpact: r.effectiveImpact } });
+          s.lastRound = Math.max(s.lastRound, round8);
           validateCombatState5(s);
           synchronizeCombatInjuries(c, s);
         })) return;
@@ -145880,9 +145927,9 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         if (!target || !encounterSelection.has(target.id)) throw Error("Postava nen\xED \xFA\u010Dastn\xEDkem st\u0159etnut\xED");
         const state = persistentStateOf(target);
         let r;
-        const a = { state, round: round7, eventId: id4, gmConfirmed: true };
+        const a = { state, round: round8, eventId: id4, gmConfirmed: true };
         if (f.id === "hmk-maneuver-consequence-form") {
-          const ctx = verifiedManeuverConsequence({ state, character: target, round: round7, timelineId: combatInjuryTimelineId });
+          const ctx = verifiedManeuverConsequence({ state, character: target, round: round8, timelineId: combatInjuryTimelineId });
           if (ctx.forcedCF) throw Error("Nepot\u0159ebn\xFD fyzick\xFD d100: Stumble je automatick\xE9 CF; pou\u017Eijte jednotn\xE9ho pr\u016Fvodce");
           r = applyConfirmedManeuverConsequence({ ...a, kind: v.kind, ml: ctx.ml, roll: n("roll"), hasLegs: ctx.hasLegs });
         } else if (f.id === "hmk-grab-take-form") r = applyConfirmedGrabTakeTransfer({ ...a, inventory: data.inventory, attackerId: state.pendingGrabTake?.toActorId, targetId: target.id, itemId: v.itemId, targetHandedness: target.hmk?.handedness });
@@ -146948,9 +146995,9 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
       }
       let attackerSetup = 0, defenderSetup = 0;
       try {
-        const round7 = combatClock.round, ir = integerField("setupCurrentIR");
-        const a = prepareSetupSpend(taLedger, { ids: parseSetupTASelection(v.attackerSetupCreditIds || ""), ownerId: attacker.id, round: round7, ir });
-        const d = prepareSetupSpend(a.next, { ids: parseSetupTASelection(v.defenderSetupCreditIds || ""), ownerId: target.id, round: round7, ir });
+        const round8 = combatClock.round, ir = integerField("setupCurrentIR");
+        const a = prepareSetupSpend(taLedger, { ids: parseSetupTASelection(v.attackerSetupCreditIds || ""), ownerId: attacker.id, round: round8, ir });
+        const d = prepareSetupSpend(a.next, { ids: parseSetupTASelection(v.defenderSetupCreditIds || ""), ownerId: target.id, round: round8, ir });
         if (v.defence === "ignore" && d.count) throw Error("Ignore nem\xE1 obrann\xFD test pro Setup TA");
         attackerSetup = a.count;
         defenderSetup = d.count;
@@ -147372,7 +147419,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
     } catch (err2) {
       return alert(err2.message);
     }
-    const ok16 = mutate(() => {
+    const ok17 = mutate(() => {
       const live3 = character(selected);
       if (!live3 || live3.id !== c.id) throw Error("Postava se zm\u011Bnila");
       live3.name = revisedName;
@@ -147427,11 +147474,11 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
       }
       if (fatigueChanges.length) {
         const fatigueReason = "Ru\u010Dn\xED \xFAprava Fatigue v den\xEDku postavy.";
-        const previous = persistentStateOf(live3), round7 = Math.max(1, previous.lastRound), ids4 = [], adjustments = [];
+        const previous = persistentStateOf(live3), round8 = Math.max(1, previous.lastRound), ids4 = [], adjustments = [];
         let current2 = previous;
         for (const { kind: kind2, delta } of fatigueChanges) {
           const eventId = uuid();
-          const changed = applyConfirmedFatigue2({ state: current2, round: round7, eventId, kind: kind2, delta });
+          const changed = applyConfirmedFatigue2({ state: current2, round: round8, eventId, kind: kind2, delta });
           changed.state.events.at(-1).details = {
             ...changed.state.events.at(-1).details,
             reason: fatigueReason,
@@ -147469,7 +147516,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
       }
       if (!cashForCharacter(live3).ok && coinChange !== null) throw Error("Nov\xE1 hotovost nesouhlas\xED s \xFA\u010Detn\xED histori\xED.");
     });
-    if (ok16) {
+    if (ok17) {
       sheetEditingId = null;
       render();
     }
@@ -148372,8 +148419,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
   }
   function safeCSVCell(value2) {
     const raw = String(value2 ?? "");
-    const safe6 = /^[\s\u0000-\u001f]*[=+\-@]/u.test(raw) ? "'" + raw : raw;
-    return '"' + safe6.replace(/"/g, '""') + '"';
+    const safe7 = /^[\s\u0000-\u001f]*[=+\-@]/u.test(raw) ? "'" + raw : raw;
+    return '"' + safe7.replace(/"/g, '""') + '"';
   }
   function catalogAuditCSV() {
     const rows2 = [["ID", "N\xE1zev", "Kategorie", "Zdroj HMK", "Stav evidence", "Chyb\u011Bj\xEDc\xED \xFAdaje"]];
@@ -148479,7 +148526,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" aria-labelledby="chest-move-title"><h2 id="chest-move-title">${stored ? "Vyzvednout z Truhlice" : "Ulo\u017Eit do Truhlice"} \xB7 ${esc3(x.snapshot?.name || "P\u0159edm\u011Bt")}</h2><p class="muted">Majetek z\u016Fstane postav\u011B. Truhlice nepat\u0159\xED do nesen\xE9 hmotnosti ani ENC. Po vyzvednut\xED bude p\u0159edm\u011Bt nesen\xFD, nikoli rovnou vybaven\xFD.</p><form id="chest-move-form"><input type="hidden" name="itemId" value="${esc3(x.id)}"><input type="hidden" name="actorId" value="${esc3(x.characterId)}"><label>Po\u010Det kus\u016F (max. ${x.quantity})<input type="number" name="quantity" min="1" max="${x.quantity}" step="1" value="${x.quantity}" required></label><label>Skute\u010Dn\xE9 m\xEDsto Truhlice<input name="location" maxlength="160" value="${esc3(place2)}" placeholder="Nap\u0159. vlastn\xED d\u016Fm v Tash\xE1lu" required ${stored ? "readonly" : ""}></label><label><input name="accessConfirmed" type="checkbox" value="yes" required> GM potvrzuje, \u017Ee postava m\xE1 v tomto okam\u017Eiku k m\xEDstu skute\u010Dn\xFD p\u0159\xEDstup</label><div class="actions"><button type="submit">${stored ? "Vyzvednout" : "Ulo\u017Eit"}</button><button type="button" class="secondary" data-action="cancel-editor">Zru\u0161it</button></div></form></section></div>`;
   }
   function inventoryEditForm(x) {
-    return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-inv-title"><h2 id="edit-inv-title">Upravit vybaven\xED: ${esc3(x.snapshot.name)}</h2><p class="muted">${esc3(x.snapshot.category)} \xB7 Zm\u011Bny se projev\xED a\u017E po ulo\u017Een\xED.</p><form id="inventory-edit-form"><input type="hidden" name="inventoryId" value="${esc3(x.id)}"><input type="hidden" name="ownerId" value="${esc3(x.characterId)}">${numericField("quantity", "Po\u010Det kus\u016F", x.quantity)}${field2("condition", "Stav / pozn\xE1mka", visibleInventoryNote(x.condition))}${equipmentUnusable(x) || legacyEquipmentRepairCandidate(x) ? `<label>Stav po rozhodnut\xED GM<select name="gmEquipmentState"><option value="keep">Ponechat po\u0161kozen\xFD</option><option value="usable">Potvrdit opravu p\u0159edm\u011Btu (GM; bez automatick\xE9ho \u010Dasu)</option></select></label>` : ""}${numericField("currentWQ", "Aktu\xE1ln\xED WQ (u rozbit\xE9ho p\u0159edm\u011Btu 0; po oprav\u011B dle GM)", x.currentWQ ?? "")}${slotSelect("slot", x.slot || "none")}${coldCatalogRule(x.snapshot)?.kind === "cloak" && x.snapshot.category === "other" ? `<label class="hc-check"><input type="checkbox" name="coldWorn" value="yes" ${x.coldWorn ? "checked" : ""}> Cestovn\xED pl\xE1\u0161\u0165 je skute\u010Dn\u011B oble\u010Den (Cold Hazard +${coldCatalogRule(x.snapshot).av}; potvrdit ulo\u017Een\xEDm)</label>` : ""}<label>Zp\u016Fsob nesen\xED (pro v\xFDbavu mimo zbroj na t\u011Ble)<select name="gearStowage">${[["normal", "B\u011B\u017En\u011B"], ["awkward", "Nepohodln\u011B (dvojn\xE1sobn\xE1 hmotnost)"], ["backpack", "Uvnit\u0159 spr\xE1vn\u011B sbalen\xE9ho batohu (polovi\u010Dn\xED hmotnost)"]].map(([k, v]) => `<option value="${k}" ${x.gearStowage === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>${x.snapshot.category === "armor" ? `${field2("layerOrder", "Po\u0159ad\xED vrstvy zevnit\u0159 ven (0\u201399, pouze pro vlastn\xED sestavy)", x.layerOrder ?? "", "number")}${field2("bulkExceptionZones", "GM Bulk v\xFDjimka: head,arms,torso,legs (pouze dolo\u017Een\xE1 v\xFDjimka HMK)", (x.bulkExceptionZones || []).join(","))}<label>Sloupec vrstvy podle HMK p.117 (voliteln\xFD)<select name="layerSlot">${[["", "Neur\u010Den"], ["underFar", "Under far"], ["underNear", "Under near"], ["base", "Base"], ["overNear", "Over near"], ["overFar", "Over far"]].map(([k, v]) => `<option value="${k}" ${x.layerSlot === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>` : ""}<div class="actions"><button type="submit">Ulo\u017Eit zm\u011Bny</button><button type="button" class="secondary" data-action="cancel-editor">Zru\u0161it</button></div></form></section></div>`;
+    return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-inv-title"><h2 id="edit-inv-title">Upravit vybaven\xED: ${esc3(x.snapshot.name)}</h2><p class="muted">${esc3(x.snapshot.category)} \xB7 Zm\u011Bny se projev\xED a\u017E po ulo\u017Een\xED.</p><form id="inventory-edit-form"><input type="hidden" name="inventoryId" value="${esc3(x.id)}"><input type="hidden" name="ownerId" value="${esc3(x.characterId)}">${numericField("quantity", "Po\u010Det kus\u016F", x.quantity)}${field2("condition", "Stav / pozn\xE1mka", visibleInventoryNote(x.condition))}${x.hmkEquipmentRepair?.status === "irreparable" ? '<p class="hc-hint">Neopraviteln\xFD p\u0159edm\u011Bt. Vy\u0159azen\xED prove\u010Fte v Invent\xE1\u0159i vlastn\xEDka.</p>' : equipmentUnusable(x) || legacyEquipmentRepairCandidate(x) ? `<label>Stav po rozhodnut\xED GM<select name="gmEquipmentState"><option value="keep">Ponechat po\u0161kozen\xFD</option><option value="usable">Potvrdit opravu p\u0159edm\u011Btu (GM; bez automatick\xE9ho \u010Dasu)</option></select></label>` : ""}${numericField("currentWQ", "Aktu\xE1ln\xED WQ (u rozbit\xE9ho p\u0159edm\u011Btu 0; po oprav\u011B dle GM)", x.currentWQ ?? "")}${slotSelect("slot", x.slot || "none")}${coldCatalogRule(x.snapshot)?.kind === "cloak" && x.snapshot.category === "other" ? `<label class="hc-check"><input type="checkbox" name="coldWorn" value="yes" ${x.coldWorn ? "checked" : ""}> Cestovn\xED pl\xE1\u0161\u0165 je skute\u010Dn\u011B oble\u010Den (Cold Hazard +${coldCatalogRule(x.snapshot).av}; potvrdit ulo\u017Een\xEDm)</label>` : ""}<label>Zp\u016Fsob nesen\xED (pro v\xFDbavu mimo zbroj na t\u011Ble)<select name="gearStowage">${[["normal", "B\u011B\u017En\u011B"], ["awkward", "Nepohodln\u011B (dvojn\xE1sobn\xE1 hmotnost)"], ["backpack", "Uvnit\u0159 spr\xE1vn\u011B sbalen\xE9ho batohu (polovi\u010Dn\xED hmotnost)"]].map(([k, v]) => `<option value="${k}" ${x.gearStowage === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>${x.snapshot.category === "armor" ? `${field2("layerOrder", "Po\u0159ad\xED vrstvy zevnit\u0159 ven (0\u201399, pouze pro vlastn\xED sestavy)", x.layerOrder ?? "", "number")}${field2("bulkExceptionZones", "GM Bulk v\xFDjimka: head,arms,torso,legs (pouze dolo\u017Een\xE1 v\xFDjimka HMK)", (x.bulkExceptionZones || []).join(","))}<label>Sloupec vrstvy podle HMK p.117 (voliteln\xFD)<select name="layerSlot">${[["", "Neur\u010Den"], ["underFar", "Under far"], ["underNear", "Under near"], ["base", "Base"], ["overNear", "Over near"], ["overFar", "Over far"]].map(([k, v]) => `<option value="${k}" ${x.layerSlot === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>` : ""}<div class="actions"><button type="submit">Ulo\u017Eit zm\u011Bny</button><button type="button" class="secondary" data-action="cancel-editor">Zru\u0161it</button></div></form></section></div>`;
   }
   document.addEventListener("click", (e) => {
     const button2 = e.target?.closest?.("[data-outfit-action]");
@@ -149473,7 +149520,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       setStatus(form, "Jazyk kroniky je ji\u017E ulo\u017Een.");
       return;
     }
-    const ok16 = mutate(() => {
+    const ok17 = mutate(() => {
       const current2 = character(ownerId);
       if (!current2 || animal && !(current2.hmk?.livestock || []).some((row) => row.id === animal)) throw Error("Postava nebo zv\xED\u0159e ji\u017E nen\xED dostupn\xE9.");
       current2.hmk ??= {};
@@ -149482,7 +149529,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     });
     const panel = [...document.querySelectorAll("[data-chronicle-language-form]")].find((p) => p.elements.namedItem("ownerId")?.value === ownerId && p.elements.namedItem("animalId")?.value === animal);
     if (!panel) return;
-    if (!ok16) {
+    if (!ok17) {
       for (const key7 of ["sex", ...chronicleCases]) {
         const field3 = panel.elements.namedItem(key7);
         if (field3) field3.value = String(values3[key7] ?? "");
@@ -151482,8 +151529,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     try {
       const updated = structuredClone(original);
       persistAppearanceStep(original, updated, step, form);
-      const ok16 = mutate(() => Object.assign(character(selected), updated));
-      if (ok16) {
+      const ok17 = mutate(() => Object.assign(character(selected), updated));
+      if (ok17) {
         notice = "Voliteln\xFD Appearance ulo\u017Een. \u010Ctrn\xE1ct krok\u016F pravidlov\xE9 tvorby z\u016Fstalo beze zm\u011Bny.";
         render();
       }
@@ -152270,9 +152317,9 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const linked = actual2 && link?.field === "hazardEvidenceId" && link.skill === rule.skill && link.actorId === workerId && link.episodeEpoch === episodeDraftEpoch;
     const repairEffects93843 = {
       CS: "CS \xB7 oprava bez \u010Dasov\xE9ho zdr\u017Een\xED.",
-      S: "S \xB7 HMK p\u0159edepisuje Slow Mode v n\xE1sleduj\xEDc\xEDm cestovn\xEDm intervalu.",
-      F: "F \xB7 HMK p\u0159edepisuje opravu b\u011Bhem cel\xE9ho n\xE1sleduj\xEDc\xEDho cestovn\xEDho intervalu. Automatick\xE9 odpracov\xE1n\xED tohoto \u010Dasu v aplikaci zat\xEDm nen\xED dokon\u010Deno.",
-      CF: "CF \xB7 neopraviteln\xE9; HMK nav\xEDc p\u0159edepisuje ztracen\xFD n\xE1sleduj\xEDc\xED cestovn\xED interval. Automatick\xE9 nav\xE1z\xE1n\xED tohoto zdr\u017Een\xED zat\xEDm nen\xED dokon\u010Deno."
+      S: "S \xB7 p\u0159edm\u011Bt je opraven\xFD. P\u0159i dal\u0161\xEDm pochodu GM zohledn\xED jeden Slow Mode podle HMK 148.",
+      F: "F \xB7 p\u0159edm\u011Bt po potvrzen\xED intervalu z\u016Fstane rozbit\xFD. GM ur\u010D\xED \u010Das opravy podle HMK 148 a po dokon\u010Den\xED ji potvrd\xED v Invent\xE1\u0159i vlastn\xEDka u tohoto p\u0159edm\u011Btu.",
+      CF: "CF \xB7 p\u0159edm\u011Bt po potvrzen\xED intervalu z\u016Fstane neopraviteln\xFD. GM zohledn\xED ztr\xE1tu n\xE1sleduj\xEDc\xEDho intervalu podle HMK 148 a vy\u0159ad\xED p\u0159edm\u011Bt v Invent\xE1\u0159i vlastn\xEDka."
     };
     if (p) p.textContent = disposition !== "repair" ? "Oprav\xE1\u0159sk\xFD hod nen\xED pot\u0159eba." : linked ? "Dokon\u010Den\xFD Skill Test: " + (character(workerId)?.name || workerId) + " \xB7 " + rule.skill + " \u2192 " + actual2.level + ". " + (repairEffects93843[actual2.level] || "\u010Casov\xFD n\xE1sledek ur\u010D\xED HMK 148.") : "Tla\u010D\xEDtkem potvr\u010Fte v\xFDb\u011Br a otev\u0159ete skute\u010Dn\xFD test " + (rule.skill || "p\u0159\xEDslu\u0161n\xE9 dovednosti") + " postavou " + (character(workerId)?.name || "vybran\xFDm oprav\xE1\u0159em") + ". V\xFDsledek S/F/CS/CF p\u0159evezme aplikace automaticky.";
     const btn2 = field3.querySelector("[data-hazard-repair-start]");
@@ -152377,12 +152424,27 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const roll3 = Number(form.elements.namedItem("survivalD10")?.value);
     const worker = form.elements.namedItem("hazardWorkerId");
     if (worker && roll3 >= 7) {
-      const memberIds2 = new Set([...form.querySelectorAll('[name="memberIds"]:checked')].map((x) => x.value));
+      const members = new Set([...form.querySelectorAll('[name="memberIds"]:checked')].map((x) => x.value));
+      const skill6 = form.elements.namedItem("hazardComplicationSkill")?.value;
+      const singleTest = form.elements.namedItem("hazardComplicationDecision")?.value === "test" && form.elements.namedItem("hazardComplicationScope")?.value === "single";
+      worker.closest("[data-hazard-worker]").hidden = !singleTest;
       for (const option of worker.options) if (option.value) {
-        option.disabled = !memberIds2.has(option.value);
-        option.hidden = option.disabled;
+        const member = members.has(option.value);
+        const eligibility = member ? episodeTravelRoleEligibility93865(option.value) : null;
+        const ml2 = skill6 ? episodeTransportSkillML(option.value, skill6) : 0;
+        option.textContent = (character(option.value)?.name || option.value) + (skill6 ? " \xB7 " + skill6 + " ML " + ml2 : "");
+        option.hidden = !member;
+        option.disabled = !eligibility?.eligible || !!skill6 && ml2 <= 0;
+        option.title = eligibility?.reason || (skill6 && ml2 <= 0 ? "Postava nem\xE1 osvojenou dovednost " + skill6 + "." : "");
       }
       if (worker.selectedOptions[0]?.disabled) worker.value = "";
+      for (const row of form.querySelectorAll("[data-episode-complication-actor]")) {
+        const id4 = row.dataset.episodeComplicationActor;
+        const select = row.querySelector("select");
+        const name6 = character(id4)?.name || id4;
+        const heading = name6 + (skill6 ? " \xB7 " + skill6 + " ML " + episodeTransportSkillML(id4, skill6) : "") + " \xB7 skute\u010Dn\xFD doklad Skill Testu";
+        if (select?.previousSibling?.nodeType === Node.TEXT_NODE) select.previousSibling.textContent = heading;
+      }
     }
     const pending = episodeHazardPending93840(form);
     if (required6 && pending) {
@@ -153117,8 +153179,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     if (field3 === "trackingProofId" && form && episodeDeferredTrackingTrailAllowed(form)) {
       const chosen = episodeFormSnapshot(form), trail = String(chosen.trackingTrail || "").trim();
       const trackerId = String(chosen.trackingActorId || "");
-      const ok16 = trail && chosen.trackingUse !== "none" && chosen.memberIds.includes(trackerId) && actorId === trackerId && availableMasteries2(character(trackerId)).some((x) => x.name === "Tracking" && x.ml > 0);
-      if (!ok16) {
+      const ok17 = trail && chosen.trackingUse !== "none" && chosen.memberIds.includes(trackerId) && actorId === trackerId && availableMasteries2(character(trackerId)).some((x) => x.name === "Tracking" && x.ml > 0);
+      if (!ok17) {
         episodeMarkField(form, !trail ? "trackingTrail" : "trackingActorId", { focus: true });
         alert("Tracking vy\u017Eaduje cel\xFD n\xE1zev stopy a skute\u010Dn\xE9ho stopa\u0159e ze skupiny s Tracking ML > 0. Dopl\u0148te \xFAdaj a znovu klikn\u011Bte na \u201EOtev\u0159\xEDt Tracking Skill Test\u201C.");
         return false;
@@ -155542,15 +155604,22 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const groupNumber = r.groupNumber ?? index + 1;
       const reserved = new Set(sharedTimeWindowPlans.filter((q) => q.id !== r.id).flatMap((q) => q.memberIds || []));
       const eligible3 = actors.filter((c) => !reserved.has(c.id));
-      const actorChoices = eligible3.map((actor) => ({ actor, check: sharedActiveActorEligibility93867(actor.id, r.kind) }));
+      const testedSkill = { travel: "Survival", forage: "Survival", tracking: "Tracking", watch: "Awareness" }[r.kind];
+      const actorSkillLabel = (actorId) => testedSkill ? " \xB7 " + testedSkill + " ML " + episodeTransportSkillML(actorId, testedSkill) : "";
+      const actorChoices = eligible3.map((actor) => {
+        const check86 = sharedActiveActorEligibility93867(actor.id, r.kind);
+        if (check86.eligible && r.kind === "tracking" && !episodeHasTracking93833(actor.id))
+          return { actor, check: { eligible: false, reason: "chyb\xED osvojen\xFD Tracking" } };
+        return { actor, check: check86 };
+      });
       const blockedActors = actorChoices.filter(({ check: check86 }) => !check86.eligible);
       const actorHelp = !locked && !r.actorId && actorChoices.length && blockedActors.length === actorChoices.length ? blockedActors.map(({ actor, check: check86 }) => actor.name + ": " + check86.reason + ".").join(" ") + (blockedActors.some(({ actor, check: check86 }) => check86.reasons?.length === 1 && persistentStateOf(actor).posture?.prone) ? " Ve Zdrav\xED & Expozici otev\u0159ete \u201ERu\u010Dn\u011B nastavit Shock stav postavy (GM)\u201C a potvr\u010Fte skute\u010Dn\xE9 vst\xE1n\xED." : "") : "";
       const members = r.memberIds || [];
       const groupChoices = Array.from({ length: Math.max(groupLimit, groupNumber) }, (_, i) => i + 1);
-      const memberHTML = `<details class="hc-episode-group-members" ${!members.length ? 'data-hmk-travel-invalid="yes"' : ""} ${sharedPlanMembersOpen93806 === r.id ? "open" : ""}><summary>${members.length} ${members.length === 1 ? "\u010Dlen" : "\u010Dlenov\xE9"} \xB7 ${esc3(members.map((id4) => character(id4)?.name || id4).join(", ") || "vybrat")}</summary><div class="hc-episode-group-member-list">${actors.map((c) => `<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc3(r.id)}" value="${esc3(c.id)}" ${members.includes(c.id) ? "checked" : ""} ${locked || reserved.has(c.id) || !(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? "disabled" : ""} title="${esc3((r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).reason || "")}">${esc3(c.name)}${!(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? " \xB7 NEZP\u016ESOBIL\xDD" : ""}${c.id === r.actorId ? " \xB7 hlavn\xED vykonavatel" : ""}${r.kind === "tracking" ? " \xB7 Tracking ML " + (availableMasteries2(character(c.id)).find((m) => m.name === "Tracking")?.ml || 0) : r.kind === "forage" ? " \xB7 Survival ML " + (availableMasteries2(character(c.id)).find((m) => m.name === "Survival")?.ml || 0) : r.kind === "watch" ? " \xB7 Awareness ML " + (availableMasteries2(character(c.id)).find((m) => m.name === "Awareness")?.ml || 0) : ""}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc3(r.id)}" data-shared-plan-guide="${esc3(r.id)}" value="${esc3(c.id)}" ${c.id === r.actorId ? "checked" : ""} ${locked || !members.includes(c.id) || !sharedActiveActorEligibility93867(c.id, r.kind).eligible || r.kind === "tracking" && !episodeHasTracking93833(c.id) ? "disabled" : ""} title="${esc3(sharedActiveActorEligibility93867(c.id, r.kind).reason || "Hlavn\xED vykonavatel")}">Hlavn\xED</label>`).join("")}</div><p class="hc-hint">Ka\u017Ed\xE1 skupina m\xE1 jednoho hlavn\xEDho vykonavatele. P\u0159\xEDtomn\xED \u010Dlenov\xE9 jsou evidov\xE1ni spole\u010Dn\u011B; jejich Assistance se neposkytuje automaticky, ale a\u017E na v\xFDslovn\u011B potvrzen\xE9m Skill Testu s vlastn\xEDm ML.</p></details>`;
+      const memberHTML = `<details class="hc-episode-group-members" ${!members.length ? 'data-hmk-travel-invalid="yes"' : ""} ${sharedPlanMembersOpen93806 === r.id ? "open" : ""}><summary>${members.length} ${members.length === 1 ? "\u010Dlen" : "\u010Dlenov\xE9"} \xB7 ${esc3(members.map((id4) => character(id4)?.name || id4).join(", ") || "vybrat")}</summary><div class="hc-episode-group-member-list">${actors.map((c) => `<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc3(r.id)}" value="${esc3(c.id)}" ${members.includes(c.id) ? "checked" : ""} ${locked || reserved.has(c.id) || !(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? "disabled" : ""} title="${esc3((r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).reason || "")}">${esc3(c.name)}${!(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? " \xB7 NEZP\u016ESOBIL\xDD" : ""}${c.id === r.actorId ? " \xB7 hlavn\xED vykonavatel" : ""}${esc3(actorSkillLabel(c.id))}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc3(r.id)}" data-shared-plan-guide="${esc3(r.id)}" value="${esc3(c.id)}" ${c.id === r.actorId ? "checked" : ""} ${locked || !members.includes(c.id) || !sharedActiveActorEligibility93867(c.id, r.kind).eligible || r.kind === "tracking" && !episodeHasTracking93833(c.id) ? "disabled" : ""} title="${esc3(sharedActiveActorEligibility93867(c.id, r.kind).reason || "Hlavn\xED vykonavatel")}">Hlavn\xED</label>`).join("")}</div><p class="hc-hint">Ka\u017Ed\xE1 skupina m\xE1 jednoho hlavn\xEDho vykonavatele. P\u0159\xEDtomn\xED \u010Dlenov\xE9 jsou evidov\xE1ni spole\u010Dn\u011B; jejich Assistance se neposkytuje automaticky, ale a\u017E na v\xFDslovn\u011B potvrzen\xE9m Skill Testu s vlastn\xEDm ML.</p></details>`;
       return `<tr data-shared-plan-card="${esc3(r.id)}" class="${r.done ? "hc-shared-plan-done" : ""} ${active3 ? "hc-shared-plan-active" : ""}">
   <td><select aria-label="Skupina \u0159\xE1dku ${index + 1}" data-shared-plan-group="${esc3(r.id)}" ${locked ? "disabled" : ""}>${groupChoices.map((n) => `<option value="${n}" ${n === groupNumber ? "selected" : ""} ${n !== groupNumber && usedNumbers.has(n) ? "disabled" : ""}>Skupina ${n}</option>`).join("")}</select></td>
-  <td><select aria-label="${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} skupiny ${groupNumber}" data-shared-row-actor="${esc3(r.id)}" ${!r.actorId || !members.includes(r.actorId) ? 'aria-invalid="true"' : ""} ${locked ? "disabled" : ""}><option value="">\u2014 ${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} \u2014</option>${actorChoices.map(({ actor, check: check86 }) => `<option value="${esc3(actor.id)}" ${r.actorId === actor.id ? "selected" : ""} ${check86.eligible ? "" : "disabled"} title="${esc3(check86.reason)}">${esc3(actor.name + (check86.eligible ? "" : " \xB7 " + check86.reason))}</option>`).join("")}</select>${actorHelp ? `<small class="hc-shared-plan-error" role="status">${esc3(actorHelp)}</small>` : ""}</td>
+  <td><select aria-label="${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} skupiny ${groupNumber}" data-shared-row-actor="${esc3(r.id)}" ${!r.actorId || !members.includes(r.actorId) ? 'aria-invalid="true"' : ""} ${locked ? "disabled" : ""}><option value="">\u2014 ${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} \u2014</option>${actorChoices.map(({ actor, check: check86 }) => `<option value="${esc3(actor.id)}" ${r.actorId === actor.id ? "selected" : ""} ${check86.eligible ? "" : "disabled"} title="${esc3(check86.reason)}">${esc3(actor.name + actorSkillLabel(actor.id) + (check86.eligible ? "" : " \xB7 " + check86.reason))}</option>`).join("")}</select>${actorHelp ? `<small class="hc-shared-plan-error" role="status">${esc3(actorHelp)}</small>` : ""}</td>
   <td>${memberHTML}</td>
   <td><select aria-label="\u010Cinnost skupiny ${groupNumber}" data-shared-plan-kind="${esc3(r.id)}" ${locked ? "disabled" : ""}>${SHARED_PLAN_KINDS_93771.map(([key7, name6]) => episodeTrackingOption93833(r.actorId, key7, name6, r.kind === key7)).join("")}</select></td>
   <td>${sharedFixedMode93773() ? `<strong>${sharedTimeWindowDraft.minutes} min</strong><small>Cel\xFD interval</small>` : `<input aria-label="D\xE9lka \u010Dinnosti ${index + 1}" type="number" min="1" max="${max}" value="${r.minutes || ""}" data-shared-plan-minutes="${esc3(r.id)}" ${locked ? "disabled" : ""}>`}</td>

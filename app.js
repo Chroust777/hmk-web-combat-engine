@@ -204,12 +204,12 @@ import {fateEligibility93866,fateEML93866,fateRoll93866,fateSkillResult93866} fr
 import {animalBaselineFromStable93861,missingStableHealth93861,validateStableAutoHealth93861} from './src/integration/hmk-stable-auto-health-93861.js';
 import {equipmentHazardSkill93843} from './src/integration/hmk-equipment-hazard-skill-93843.js?v=94.380';
 import {verifiedLivestock,travellingLivestock,livestockOffer,livestockTravelActors,validateLivestockEvidence,assertLivestockAppendOnly} from './src/integration/hmk-livestock-562.js?v=94.300';
-import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.300';
-import {stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.395';
+import {planTravelEquipment93812,resolveTravelMount93837,isRidingAnimal93837} from './src/integration/hmk-travel-equipment-guide-93812.js?v=94.409';
+import {isDraftPalfrey,stableHubProjection,stableCargoCapacity,stableBurden,validateStableHub,assertStableHubAppendOnly,stableGearFit93838,STABLE_HUB_FORMAT_574} from './src/integration/hmk-stable-hub-574.js?v=94.409';
 import {stableAnimalZones575,stableTraining575,effectiveStableBeast575,stableHauling575,validateStableTravel575} from './src/integration/hmk-stable-operations-575.js';
 import {availableTransportVehicles93756,transportVehicleReceipt93756,validateTransportVehicleHistory93756} from './src/integration/hmk-travel-vehicle-93756.js?v=94.300';
 import {loadedStableAnimalIds93879} from './src/integration/hmk-transport-animal-cargo-93879.js';
-import {certifiedTransportMass93816,securedMountedPassenger93816,validateTransportMassEvidence93816} from './src/integration/hmk-transport-passengers-93816.js?v=94.300';
+import {certifiedTransportMass93816,securedMountedPassenger93816,validateTransportMassEvidence93816} from './src/integration/hmk-transport-passengers-93816.js?v=94.409';
 import {validateTravelPositions93764} from './src/integration/hmk-trek-positions-93764.js';
 import {releaseCalendarMembers93765} from './src/integration/hmk-calendar-member-release-93765.js';
 import {BESTIARY_ANIMALS_563,livestockMatcher,newEncounterBeastProof,encounterBeastHistory,validateLivestockTrainingRefs,assertBestiaryAppendOnly} from './src/integration/hmk-bestiary-563.js';
@@ -445,7 +445,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.408';
+const APP_VERSION='94.409';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -4018,7 +4018,7 @@ function timeEpisodePageHTML(clock,participants){
  <p class="hc-hint" data-episode-vehicle-capacity role="status">Nosnost bude stanovena z doložené soupravy dle HMK str. 122. Nedoložené váhy nebo vozidlo zabrání potvrzení.</p></div></div>
  <div data-episode-transport-mount-panel hidden class="panel"><strong>Převoz nepohyblivé postavy na koni (GM)</strong>
  <p class="hc-hint">Vyberte koně a osobu, která jej vede. Průvodce buď jde pěšky vedle koně (jeho váha se koni nepřičítá), nebo jede s pacientem (započítají se oba). Tělo a nesený inventář se přepočítají automaticky podle aktuálních postav. Přetížení se zobrazí s hodnotami ENC a Move.</p>
- <label>Konkrétní kůň, který poveze pacienta<select name="transportMountAnimalId"><option value="">— Vyberte koně ze Stáje —</option>${stableTravelRoster.filter(a=>['palfrey','courser','charger','destrier','pony'].includes(a.spec.breed)).map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.spec.name)}</option>`).join('')}</select></label>
+ <label>Konkrétní kůň, který poveze pacienta<select name="transportMountAnimalId"><option value="">— Vyberte koně ze Stáje —</option>${stableTravelRoster.filter(a=>isRidingAnimal93837(a)&&['palfrey','courser','charger','destrier','pony'].includes(a.spec.breed)).map(a=>`<option value="${esc(a.id)}">${esc(a.name)} · ${esc(a.spec.name)}</option>`).join('')}</select></label>
  <label>Kdo vede koně<select name="transportMountHandlerId"><option value="">— Vybrat průvodce z této skupiny —</option>${participants.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><small class="hc-hint" data-episode-mount-handler-status>Vyberte schopného člena aktuální skupiny.</small></label>
  <label>Způsob přepravy<select name="transportMountHandlerPosition"><option value="leading">Průvodce jde pěšky a vede koně za uzdu</option><option value="mounted">Průvodce jede na koni společně s pacientem</option></select></label>
  <p class="hc-hint">Pro pacienta je potřebná uzda a sedlo. Pokud chybí, přidejte je přes Stáj (nákup nebo zdarma). Není nutné předem absolvovat zvláštní nasednutí ve Stáji.</p>
@@ -4086,7 +4086,7 @@ function timeEpisodePageHTML(clock,participants){
  <label data-episode-drover>Hlavní Drover skupiny (jezdec nebo doložený pěší vodič)<select name="droverActorId"><option value="">— podle skutečných členů —</option>${participants.map(c=>{const m=availableMasteries(c),ride=m.find(x=>x.name==='Riding')?.ml||0,craft=m.find(x=>x.name==='Animalcraft')?.ml||0;return option(c.id,c.name+' · Riding ML '+ride+' / Animalcraft ML '+craft);}).join('')}</select><small data-episode-drover-requirement>Po výběru dopravy a zvířat se určí Riding / Animalcraft (HMK 141).</small></label><label data-episode-drover-proof class="hc-episode-dependent-proof">Drover · doložený Skill Test<select name="droverProofId" disabled title="Zpřístupní se až při vyhodnocování skupiny se zvířetem."><option value="">— Vyberte skutečný hod —</option>${skillOptions('Riding')}${skillOptions('Animalcraft')}</select></label>
  </div>
  <div data-episode-tracking><p class="hc-hint">Stalking je nenápadný pohyb; <strong>Tracking je volitelné sledování konkrétní stopy</strong>. Samotné přidělení Stalking ★ žádný Tracking hod nevytváří. Pro sledování a Spoor je nutná osvojená dovednost <strong>Tracking</strong> (HMK 147). Bez Tracking zvolte „Bez Tracking hodu“. Samostatný Awareness či atributový Perception mohou podle HMK 87 odhalit jen zjevné stopy, ale jejich test se nesmí připojit jako Tracking SV ani jako Spoor.</p><label>Chcete během nenápadného pohybu také sledovat stopu?<select name="trackingUse"><option value="none" selected>Ne · pouze Stalking, bez Tracking testu</option><option value="new">Ano · provést nový Tracking Skill Test</option><option value="reuse">Pokračovat bez nového hodu · pouze stejná stopa a platný původní SV</option></select></label><p class="hc-hint" data-episode-tracking-choice-help>Výchozí je bez sledování stopy. Nový Tracking se vždy hází ve Skill Tests; platné pokračování téže stopy lze převzít jen za podmínek HMK 147. Žádný d100, SV ani Spoor se nevytváří samotnou volbou.</p>
- <label>Skutečný stopař ze stejné družiny (nemusí být průvodce)<select name="trackingActorId"><option value="">— Vyberte postavu s Tracking ML &gt; 0 —</option>${(clock.characterIds||[]).map(id=>{const actor=character(id),known=availableMasteries(actor).find(x=>x.name==='Tracking'&&x.ml>0);return `<option value="${esc(id)}" ${known?'':'disabled'}>${esc(actor?.name||id)} · Tracking ${known?.ml??0}</option>`}).join('')}</select></label>
+ <label>Skutečný stopař ze stejné družiny (nemusí být průvodce)<select name="trackingActorId"><option value="">— Vyberte postavu s Tracking ML &gt; 0 —</option>${(clock.characterIds||[]).map(id=>{const actor=character(id),known=availableMasteries(actor).find(x=>x.name==='Tracking'&&x.ml>0);return `<option value="${esc(id)}" ${known?'':'disabled'}>${esc(actor?.name||id)} · Tracking ML ${known?.ml??0}</option>`}).join('')}</select></label>
  <p class="hc-hint" data-episode-tracker-status role="status">Pro Tracking/Spoor vyberte člena právě cestující družiny s osvojeným Tracking. Průvodce může být jiná postava.</p>
  <div class="hc-episode-trail-entry" data-episode-trail-fields><label>Identifikace stopy (stejný název při pokračování)<input name="trackingTrail" maxlength="120" placeholder="Např. stopy zraněného vlka" autocomplete="off"></label>
  <p class="hc-hint" data-episode-trail-status role="status">Zadejte celý název stopy. Identitu potvrzuje tlačítko „Vyhodnotit epizodu“; po zahájení Tracking Skill Testu ji nelze měnit.</p></div>
@@ -12892,7 +12892,8 @@ function stableEquipmentPurpose93839(gear,beast){
  if(['Cart, 2-wheel','Sled','Wagon, 4-wheel','Harness, ox','Harness, horse','Collar, horse'].includes(name))return 'draft';
  if(['Pack harness','Saddle bags, 15 lb'].includes(name))return 'pack';
  if(name==='Horseshoes, 4')return 'care';
- if(name==='Bit & bridle'&&['Donkey','Mule'].includes(beast?.name))return 'handling';
+ if(name==='Bit & bridle'&&(['Donkey','Mule'].includes(beast?.name)||isDraftPalfrey({spec:beast})))return 'handling';
+ if(name==='Blanket, horse'&&isDraftPalfrey({spec:beast}))return 'care';
  return 'ride';
 }
 const STABLE_EQUIPMENT_USE_93839=Object.freeze({
@@ -12924,8 +12925,8 @@ function stableEquipmentReference93839(ownerId){
   Elephant:['Zvláštní platforma s postrojem: 200 lb a 480d; drover + 3 archers (HMK 122).','Sloní výstroj a ceny/hnotnosti se násobí ×5; speciální platforma se pořizuje ve Stáji','Nesení: 5 ENC za každých 80 plných lb; tah vozidel HMK 122 neuvádí'],
   'Hawk • Falcon':['Sokolnictví / výcvik.','Žádná běžná jezdecká či nákladní výstroj.','Jízda / tah: ne'],
   Mule:['Soumarské zvíře; pro jízdu vyžaduje uzdu, deku a sedlo (HMK 122).','Pack harness / Saddle bags; pro jízdu Bit & bridle · Blanket, horse · Saddle, riding','Tah káry/vozu: HMK 122 neuvádí'],
-  'Palfrey, cart horse':['Tah: kára 2 000 lb / vůz (2 koně) 6 400 lb.','Harness, horse; Collar, horse; při jízdě uzda + deka + sedlo','Jízda: jen s kompletní výstrojí'],
-  'Palfrey, plough horse':['Plužní / pracovní kůň; pro jízdu vyžaduje kompletní jezdeckou soupravu.','Harness, horse / Collar, horse pro práci; Bit & bridle · Blanket, horse · Saddle, riding pro jízdu','Tah káry/vozu: HMK 122 výslovně uvádí cart horse, ne plough horse'],
+  'Palfrey, cart horse':['Tah: kára 2 000 lb / vůz (2 koně) 6 400 lb.','Harness, horse · Collar, horse · uzda pro pěší vedení','V Cestování slouží k tahu a pěšímu vedení'],
+  'Palfrey, plough horse':['Plužní / pracovní kůň.','Harness, horse · Collar, horse · uzda pro pěší vedení','Pro tah káry či vozu uvádí HMK 122 cart horse'],
   'Palfrey, riding horse':['Jezdecký kůň.','Bit & bridle · Blanket, horse · Saddle, riding/war; Saddle bags','Tah káry/vozu: HMK 122 neuvádí'],
   'Warhorse, courser':['Jízda a bojový kůň.','Uzda · deka · sedlo (válečné na míru) · brašny','Tah káry/vozu: HMK 122 neuvádí'],
   'Warhorse, charger':['Jízda a bojový kůň.','Uzda · deka · sedlo (válečné na míru) · brašny','Tah káry/vozu: HMK 122 neuvádí'],
@@ -33276,7 +33277,7 @@ function chestMoveForm(x){
  const stored=x.slot==='chest';const place=stored?x.chestLocation||'':'';
  return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" aria-labelledby="chest-move-title"><h2 id="chest-move-title">${stored?'Vyzvednout z Truhlice':'Uložit do Truhlice'} · ${esc(x.snapshot?.name||'Předmět')}</h2><p class="muted">Majetek zůstane postavě. Truhlice nepatří do nesené hmotnosti ani ENC. Po vyzvednutí bude předmět nesený, nikoli rovnou vybavený.</p><form id="chest-move-form"><input type="hidden" name="itemId" value="${esc(x.id)}"><input type="hidden" name="actorId" value="${esc(x.characterId)}"><label>Počet kusů (max. ${x.quantity})<input type="number" name="quantity" min="1" max="${x.quantity}" step="1" value="${x.quantity}" required></label><label>Skutečné místo Truhlice<input name="location" maxlength="160" value="${esc(place)}" placeholder="Např. vlastní dům v Tashálu" required ${stored?'readonly':''}></label><label><input name="accessConfirmed" type="checkbox" value="yes" required> GM potvrzuje, že postava má v tomto okamžiku k místu skutečný přístup</label><div class="actions"><button type="submit">${stored?'Vyzvednout':'Uložit'}</button><button type="button" class="secondary" data-action="cancel-editor">Zrušit</button></div></form></section></div>`;
 }
-function inventoryEditForm(x){return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-inv-title"><h2 id="edit-inv-title">Upravit vybavení: ${esc(x.snapshot.name)}</h2><p class="muted">${esc(x.snapshot.category)} · Změny se projeví až po uložení.</p><form id="inventory-edit-form"><input type="hidden" name="inventoryId" value="${esc(x.id)}"><input type="hidden" name="ownerId" value="${esc(x.characterId)}">${numericField('quantity','Počet kusů',x.quantity)}${field('condition','Stav / poznámka',visibleInventoryNote(x.condition))}${equipmentUnusable(x)||legacyEquipmentRepairCandidate(x)?`<label>Stav po rozhodnutí GM<select name="gmEquipmentState"><option value="keep">Ponechat poškozený</option><option value="usable">Potvrdit opravu předmětu (GM; bez automatického času)</option></select></label>`:''}${numericField('currentWQ','Aktuální WQ (u rozbitého předmětu 0; po opravě dle GM)',x.currentWQ??'')}${slotSelect('slot',x.slot||'none')}${coldCatalogRule(x.snapshot)?.kind==='cloak'&&x.snapshot.category==='other'?`<label class="hc-check"><input type="checkbox" name="coldWorn" value="yes" ${x.coldWorn?'checked':''}> Cestovní plášť je skutečně oblečen (Cold Hazard +${coldCatalogRule(x.snapshot).av}; potvrdit uložením)</label>`:''}<label>Způsob nesení (pro výbavu mimo zbroj na těle)<select name="gearStowage">${[['normal','Běžně'],['awkward','Nepohodlně (dvojnásobná hmotnost)'],['backpack','Uvnitř správně sbaleného batohu (poloviční hmotnost)']].map(([k,v])=>`<option value="${k}" ${x.gearStowage===k?'selected':''}>${v}</option>`).join('')}</select></label>${x.snapshot.category==='armor'?`${field('layerOrder','Pořadí vrstvy zevnitř ven (0–99, pouze pro vlastní sestavy)',x.layerOrder??'','number')}${field('bulkExceptionZones','GM Bulk výjimka: head,arms,torso,legs (pouze doložená výjimka HMK)',(x.bulkExceptionZones||[]).join(','))}<label>Sloupec vrstvy podle HMK p.117 (volitelný)<select name="layerSlot">${[['','Neurčen'],['underFar','Under far'],['underNear','Under near'],['base','Base'],['overNear','Over near'],['overFar','Over far']].map(([k,v])=>`<option value="${k}" ${x.layerSlot===k?'selected':''}>${v}</option>`).join('')}</select></label>`:''}<div class="actions"><button type="submit">Uložit změny</button><button type="button" class="secondary" data-action="cancel-editor">Zrušit</button></div></form></section></div>`}
+function inventoryEditForm(x){return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-inv-title"><h2 id="edit-inv-title">Upravit vybavení: ${esc(x.snapshot.name)}</h2><p class="muted">${esc(x.snapshot.category)} · Změny se projeví až po uložení.</p><form id="inventory-edit-form"><input type="hidden" name="inventoryId" value="${esc(x.id)}"><input type="hidden" name="ownerId" value="${esc(x.characterId)}">${numericField('quantity','Počet kusů',x.quantity)}${field('condition','Stav / poznámka',visibleInventoryNote(x.condition))}${x.hmkEquipmentRepair?.status==='irreparable'?'<p class="hc-hint">Neopravitelný předmět. Vyřazení proveďte v Inventáři vlastníka.</p>':equipmentUnusable(x)||legacyEquipmentRepairCandidate(x)?`<label>Stav po rozhodnutí GM<select name="gmEquipmentState"><option value="keep">Ponechat poškozený</option><option value="usable">Potvrdit opravu předmětu (GM; bez automatického času)</option></select></label>`:''}${numericField('currentWQ','Aktuální WQ (u rozbitého předmětu 0; po opravě dle GM)',x.currentWQ??'')}${slotSelect('slot',x.slot||'none')}${coldCatalogRule(x.snapshot)?.kind==='cloak'&&x.snapshot.category==='other'?`<label class="hc-check"><input type="checkbox" name="coldWorn" value="yes" ${x.coldWorn?'checked':''}> Cestovní plášť je skutečně oblečen (Cold Hazard +${coldCatalogRule(x.snapshot).av}; potvrdit uložením)</label>`:''}<label>Způsob nesení (pro výbavu mimo zbroj na těle)<select name="gearStowage">${[['normal','Běžně'],['awkward','Nepohodlně (dvojnásobná hmotnost)'],['backpack','Uvnitř správně sbaleného batohu (poloviční hmotnost)']].map(([k,v])=>`<option value="${k}" ${x.gearStowage===k?'selected':''}>${v}</option>`).join('')}</select></label>${x.snapshot.category==='armor'?`${field('layerOrder','Pořadí vrstvy zevnitř ven (0–99, pouze pro vlastní sestavy)',x.layerOrder??'','number')}${field('bulkExceptionZones','GM Bulk výjimka: head,arms,torso,legs (pouze doložená výjimka HMK)',(x.bulkExceptionZones||[]).join(','))}<label>Sloupec vrstvy podle HMK p.117 (volitelný)<select name="layerSlot">${[['','Neurčen'],['underFar','Under far'],['underNear','Under near'],['base','Base'],['overNear','Over near'],['overFar','Over far']].map(([k,v])=>`<option value="${k}" ${x.layerSlot===k?'selected':''}>${v}</option>`).join('')}</select></label>`:''}<div class="actions"><button type="submit">Uložit změny</button><button type="button" class="secondary" data-action="cancel-editor">Zrušit</button></div></form></section></div>`}
 
 // HMK v93.521: one atomic owner-bound outfit change; never overwrite hands,
 // other characters, inventory records, or an in-progress combat Initiative.
@@ -35922,9 +35923,9 @@ function episodeEquipmentSync93843(form){
   link.actorId===workerId&&link.episodeEpoch===episodeDraftEpoch;
  const repairEffects93843={
   CS:'CS · oprava bez časového zdržení.',
-  S:'S · HMK předepisuje Slow Mode v následujícím cestovním intervalu.',
-  F:'F · HMK předepisuje opravu během celého následujícího cestovního intervalu. Automatické odpracování tohoto času v aplikaci zatím není dokončeno.',
-  CF:'CF · neopravitelné; HMK navíc předepisuje ztracený následující cestovní interval. Automatické navázání tohoto zdržení zatím není dokončeno.'
+  S:'S · předmět je opravený. Při dalším pochodu GM zohlední jeden Slow Mode podle HMK 148.',
+  F:'F · předmět po potvrzení intervalu zůstane rozbitý. GM určí čas opravy podle HMK 148 a po dokončení ji potvrdí v Inventáři vlastníka u tohoto předmětu.',
+  CF:'CF · předmět po potvrzení intervalu zůstane neopravitelný. GM zohlední ztrátu následujícího intervalu podle HMK 148 a vyřadí předmět v Inventáři vlastníka.'
  };
  if(p)p.textContent=disposition!=='repair'?'Opravářský hod není potřeba.':linked?
   'Dokončený Skill Test: '+(character(workerId)?.name||workerId)+' · '+rule.skill+' → '+actual.level+
@@ -36020,12 +36021,28 @@ function episodeHazardSelectionUI93840(form,required){
  const roll=Number(form.elements.namedItem('survivalD10')?.value);
  const worker=form.elements.namedItem('hazardWorkerId');
  if(worker&&roll>=7){
-  const memberIds=new Set([...form.querySelectorAll('[name="memberIds"]:checked')].map(x=>x.value));
+  const members=new Set([...form.querySelectorAll('[name="memberIds"]:checked')].map(x=>x.value));
+  const skill=form.elements.namedItem('hazardComplicationSkill')?.value;
+  const singleTest=form.elements.namedItem('hazardComplicationDecision')?.value==='test'&&
+   form.elements.namedItem('hazardComplicationScope')?.value==='single';
+  worker.closest('[data-hazard-worker]').hidden=!singleTest;
   for(const option of worker.options)if(option.value){
-   option.disabled=!memberIds.has(option.value);
-   option.hidden=option.disabled;
+   const member=members.has(option.value);
+   const eligibility=member?episodeTravelRoleEligibility93865(option.value):null;
+   const ml=skill?episodeTransportSkillML(option.value,skill):0;
+   option.textContent=(character(option.value)?.name||option.value)+(skill?' · '+skill+' ML '+ml:'');
+   option.hidden=!member;
+   option.disabled=!eligibility?.eligible||!!skill&&ml<=0;
+   option.title=eligibility?.reason||(skill&&ml<=0?'Postava nemá osvojenou dovednost '+skill+'.':'');
   }
   if(worker.selectedOptions[0]?.disabled)worker.value='';
+  for(const row of form.querySelectorAll('[data-episode-complication-actor]')){
+   const id=row.dataset.episodeComplicationActor;
+   const select=row.querySelector('select');
+   const name=character(id)?.name||id;
+   const heading=name+(skill?' · '+skill+' ML '+episodeTransportSkillML(id,skill):'')+' · skutečný doklad Skill Testu';
+   if(select?.previousSibling?.nodeType===Node.TEXT_NODE)select.previousSibling.textContent=heading;
+  }
  }
  const pending=episodeHazardPending93840(form);
  // Keep the real confirmation reachable after the exact minute was edited.
@@ -39072,7 +39089,14 @@ function sharedEpisodeRowsHTML93772(){
   const groupNumber=r.groupNumber??index+1;
   const reserved=new Set(sharedTimeWindowPlans.filter(q=>q.id!==r.id).flatMap(q=>q.memberIds||[]));
   const eligible=actors.filter(c=>!reserved.has(c.id));
-  const actorChoices=eligible.map(actor=>({actor,check:sharedActiveActorEligibility93867(actor.id,r.kind)}));
+  const testedSkill={travel:'Survival',forage:'Survival',tracking:'Tracking',watch:'Awareness'}[r.kind];
+  const actorSkillLabel=actorId=>testedSkill?' · '+testedSkill+' ML '+episodeTransportSkillML(actorId,testedSkill):'';
+  const actorChoices=eligible.map(actor=>{
+   const check=sharedActiveActorEligibility93867(actor.id,r.kind);
+   if(check.eligible&&r.kind==='tracking'&&!episodeHasTracking93833(actor.id))
+    return {actor,check:{eligible:false,reason:'chybí osvojený Tracking'}};
+   return {actor,check};
+  });
   const blockedActors=actorChoices.filter(({check})=>!check.eligible);
   const actorHelp=!locked&&!r.actorId&&actorChoices.length&&blockedActors.length===actorChoices.length
    ?blockedActors.map(({actor,check})=>actor.name+': '+check.reason+'.').join(' ')+
@@ -39081,10 +39105,10 @@ function sharedEpisodeRowsHTML93772(){
    :'';
   const members=r.memberIds||[];
   const groupChoices=Array.from({length:Math.max(groupLimit,groupNumber)},(_,i)=>i+1);
-  const memberHTML=`<details class="hc-episode-group-members" ${!members.length?'data-hmk-travel-invalid="yes"':''} ${sharedPlanMembersOpen93806===r.id?'open':''}><summary>${members.length} ${members.length===1?'člen':'členové'} · ${esc(members.map(id=>character(id)?.name||id).join(', ')||'vybrat')}</summary><div class="hc-episode-group-member-list">${actors.map(c=>`<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc(r.id)}" value="${esc(c.id)}" ${members.includes(c.id)?'checked':''} ${locked||reserved.has(c.id)||!(r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).eligible?'disabled':''} title="${esc((r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).reason||'')}">${esc(c.name)}${!(r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).eligible?' · NEZPŮSOBILÝ':''}${c.id===r.actorId?' · hlavní vykonavatel':''}${r.kind==='tracking'?' · Tracking ML '+(availableMasteries(character(c.id)).find(m=>m.name==='Tracking')?.ml||0):r.kind==='forage'?' · Survival ML '+(availableMasteries(character(c.id)).find(m=>m.name==='Survival')?.ml||0):r.kind==='watch'?' · Awareness ML '+(availableMasteries(character(c.id)).find(m=>m.name==='Awareness')?.ml||0):''}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc(r.id)}" data-shared-plan-guide="${esc(r.id)}" value="${esc(c.id)}" ${c.id===r.actorId?'checked':''} ${locked||!members.includes(c.id)||!sharedActiveActorEligibility93867(c.id,r.kind).eligible||r.kind==='tracking'&&!episodeHasTracking93833(c.id)?'disabled':''} title="${esc(sharedActiveActorEligibility93867(c.id,r.kind).reason||'Hlavní vykonavatel')}">Hlavní</label>`).join('')}</div><p class="hc-hint">Každá skupina má jednoho hlavního vykonavatele. Přítomní členové jsou evidováni společně; jejich Assistance se neposkytuje automaticky, ale až na výslovně potvrzeném Skill Testu s vlastním ML.</p></details>`;
+  const memberHTML=`<details class="hc-episode-group-members" ${!members.length?'data-hmk-travel-invalid="yes"':''} ${sharedPlanMembersOpen93806===r.id?'open':''}><summary>${members.length} ${members.length===1?'člen':'členové'} · ${esc(members.map(id=>character(id)?.name||id).join(', ')||'vybrat')}</summary><div class="hc-episode-group-member-list">${actors.map(c=>`<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc(r.id)}" value="${esc(c.id)}" ${members.includes(c.id)?'checked':''} ${locked||reserved.has(c.id)||!(r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).eligible?'disabled':''} title="${esc((r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).reason||'')}">${esc(c.name)}${!(r.kind==='travel'?sharedPassengerEligibility93867(c.id,r):sharedActiveActorEligibility93867(c.id,r.kind)).eligible?' · NEZPŮSOBILÝ':''}${c.id===r.actorId?' · hlavní vykonavatel':''}${esc(actorSkillLabel(c.id))}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc(r.id)}" data-shared-plan-guide="${esc(r.id)}" value="${esc(c.id)}" ${c.id===r.actorId?'checked':''} ${locked||!members.includes(c.id)||!sharedActiveActorEligibility93867(c.id,r.kind).eligible||r.kind==='tracking'&&!episodeHasTracking93833(c.id)?'disabled':''} title="${esc(sharedActiveActorEligibility93867(c.id,r.kind).reason||'Hlavní vykonavatel')}">Hlavní</label>`).join('')}</div><p class="hc-hint">Každá skupina má jednoho hlavního vykonavatele. Přítomní členové jsou evidováni společně; jejich Assistance se neposkytuje automaticky, ale až na výslovně potvrzeném Skill Testu s vlastním ML.</p></details>`;
   return `<tr data-shared-plan-card="${esc(r.id)}" class="${r.done?'hc-shared-plan-done':''} ${active?'hc-shared-plan-active':''}">
   <td><select aria-label="Skupina řádku ${index+1}" data-shared-plan-group="${esc(r.id)}" ${locked?'disabled':''}>${groupChoices.map(n=>`<option value="${n}" ${n===groupNumber?'selected':''} ${n!==groupNumber&&usedNumbers.has(n)?'disabled':''}>Skupina ${n}</option>`).join('')}</select></td>
-  <td><select aria-label="${r.kind==='travel'?'Průvodce':'Postava'} skupiny ${groupNumber}" data-shared-row-actor="${esc(r.id)}" ${!r.actorId||!members.includes(r.actorId)?'aria-invalid="true"':''} ${locked?'disabled':''}><option value="">— ${r.kind==='travel'?'Průvodce':'Postava'} —</option>${actorChoices.map(({actor,check})=>`<option value="${esc(actor.id)}" ${r.actorId===actor.id?'selected':''} ${check.eligible?'':'disabled'} title="${esc(check.reason)}">${esc(actor.name+(check.eligible?'':' · '+check.reason))}</option>`).join('')}</select>${actorHelp?`<small class="hc-shared-plan-error" role="status">${esc(actorHelp)}</small>`:''}</td>
+  <td><select aria-label="${r.kind==='travel'?'Průvodce':'Postava'} skupiny ${groupNumber}" data-shared-row-actor="${esc(r.id)}" ${!r.actorId||!members.includes(r.actorId)?'aria-invalid="true"':''} ${locked?'disabled':''}><option value="">— ${r.kind==='travel'?'Průvodce':'Postava'} —</option>${actorChoices.map(({actor,check})=>`<option value="${esc(actor.id)}" ${r.actorId===actor.id?'selected':''} ${check.eligible?'':'disabled'} title="${esc(check.reason)}">${esc(actor.name+actorSkillLabel(actor.id)+(check.eligible?'':' · '+check.reason))}</option>`).join('')}</select>${actorHelp?`<small class="hc-shared-plan-error" role="status">${esc(actorHelp)}</small>`:''}</td>
   <td>${memberHTML}</td>
   <td><select aria-label="Činnost skupiny ${groupNumber}" data-shared-plan-kind="${esc(r.id)}" ${locked?'disabled':''}>${SHARED_PLAN_KINDS_93771.map(([key,name])=>episodeTrackingOption93833(r.actorId,key,name,r.kind===key)).join('')}</select></td>
   <td>${sharedFixedMode93773()?`<strong>${sharedTimeWindowDraft.minutes} min</strong><small>Celý interval</small>`:`<input aria-label="Délka činnosti ${index+1}" type="number" min="1" max="${max}" value="${r.minutes||''}" data-shared-plan-minutes="${esc(r.id)}" ${locked?'disabled':''}>`}</td>
