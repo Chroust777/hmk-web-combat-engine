@@ -1321,7 +1321,15 @@
     if (event?.kind === "trek-encounter") return "calendar";
     if (event?.kind === "morale-reaction") return "calendar";
     if (noncombatHealthDestination(event)) return "hazards";
-    if (woundCareKinds.has(event?.kind) || shockKinds.has(event?.kind)) return "hazards";
+    if (woundCareKinds.has(event?.kind) || shockKinds.has(event?.kind) || [
+      "poison",
+      "disease",
+      "asphyxia",
+      "sleep-deprivation",
+      "blood-loss",
+      "coma",
+      "extended-shock"
+    ].includes(event?.kind)) return "hazards";
     if (event?.route && ["hazards", "skills", "inventory", "calendar"].includes(event.route)) return event.route;
     switch (event?.kind) {
       case "herbal-paralytic":
@@ -1330,23 +1338,6 @@
       case "herbal-potion":
       case "malnutrition-course":
         return "calendar";
-      case "poison":
-      case "disease":
-      case "asphyxia":
-      case "sleep-deprivation":
-      case "weather-course":
-      case "weather-skin":
-      case "weather-onset":
-      case "weather-shock":
-        return "hazards";
-      case "healing":
-      case "infection":
-      case "grim":
-      case "treatment":
-      case "blood-loss":
-      case "coma":
-      case "extended-shock":
-        return "hazards";
       case "trek-survival":
       case "trek-drover-test":
       case "trek-direction-hazard":
@@ -27017,7 +27008,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (s?.format === "hmk-character-health-v1") {
         for (const m of unresolvedInjuryMishaps(s)) {
           const wound5 = s.wounds.find((w) => w.id === m.woundId), weather = isNoncombatMedicalOrigin(medicalOriginOfWound(wound5, s.events));
-          push5(c, "injury-mishap", m.id, weather ? medicalOriginOfWound(wound5, s.events) === "skill-fall" ? "Injury Mishap po p\xE1du (HMK 170)" : "Cestovn\xED Injury Mishap \u2013 povinn\xE1 zdravotn\xED n\xE1slednost (HMK 170)" : "Nevy\u0159\xEDzen\xFD Injury Mishap \u2013 p\u016Fvodn\xED Combat pr\u016Fvodce (HMK 161,170)", clock.minute, "hazards", { woundId: m.woundId });
+          push5(c, "injury-mishap", m.id, weather ? medicalOriginOfWound(wound5, s.events) === "skill-fall" ? "Injury Mishap po p\xE1du (HMK 170)" : "Cestovn\xED Injury Mishap \u2013 povinn\xE1 zdravotn\xED n\xE1slednost (HMK 170)" : "Nevy\u0159\xEDzen\xFD Injury Mishap ze star\u0161\xED evidence (HMK 161, 170)", clock.minute, "hazards", { woundId: m.woundId });
         }
         for (const m of dueInjuryMorale(s)) {
           const wound5 = s.wounds.find((w) => w.id === m.woundId), weather = isNoncombatMedicalOrigin(medicalOriginOfWound(wound5, s.events));
@@ -45810,6 +45801,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     untreated = false,
     area: area2 = false,
     broadhead = false,
+    frozenCompress = false,
     procedureTime = null,
     gmConfirmed = false
   } = {}) {
@@ -45826,6 +45818,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireRule3(!w.healing?.treated || !untreated, "Ji\u017E o\u0161et\u0159en\xE1 r\xE1na nem\u016F\u017Ee b\xFDt zp\u011Btn\u011B ozna\u010Dena jako neo\u0161et\u0159en\xE1");
     const aspect = w.projectileArrowOrBolt === true || w.impaled ? "projectile" : aspectKey3(w);
     const c = treatmentContract({ aspect, injuryLevel: w.level, broadhead });
+    requireRule3(
+      typeof frozenCompress === "boolean" && (!frozenCompress || !untreated && c.treatment === "cmp"),
+      "Zmrazen\xFD obklad je p\u0159\xEDpustn\xFD pouze u o\u0161et\u0159en\xED metodou Compress."
+    );
+    const frozenCompressBonus = frozenCompress ? TREATMENTS.cmp.frozenBonus : 0;
+    const compressEvidence = frozenCompress ? { frozenCompressBonus } : {};
     if (!untreated) {
       requireRule3(Array.isArray(available2), "Mus\xED b\xFDt uvedeno skute\u010Dn\u011B dostupn\xE9 vybaven\xED");
       const equipment = canPerformTreatment({ treatment: c.treatment, injuryLevel: w.level, aspect, available: available2 });
@@ -45854,7 +45852,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         daysSinceInjury: daySinceInjury,
         dexSecondaryModifier,
         broadhead,
-        area: area2
+        area: area2,
+        otherModifiers: frozenCompressBonus
       }) + (veterinaryModifier ?? 0);
       const veterinaryEvidence = veterinaryModifier === null ? {} : { veterinaryModifier };
       const sl = successLevel(physicianRoll, eml2);
@@ -45879,6 +45878,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         sl,
         ...healerId ? { healerId } : {},
         ...veterinaryEvidence,
+        ...compressEvidence,
         slName: Object.keys(SL).find((k) => SL[k] === sl),
         result: result5.result,
         day: daySinceInjury,
@@ -45926,6 +45926,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         sl: attempt.slName,
         treatmentMethod: c.treatment,
         ...veterinaryEvidence,
+        ...compressEvidence,
         procedureMinutes,
         procedureTime: procedureTime ? { ...procedureTime } : null,
         projectileExtracted,
@@ -50916,7 +50917,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       validateCombatState(actor.hmk.healthState);
       return { actor, state: actor.hmk.healthState, source: "saved-combat-state" };
     }
-    if ((actor.hmk.injuries?.length ?? 0) > 0) throw Error("Star\u0161\xED evidovan\xE1 zran\u011Bn\xED nejsou p\u0159evedena do Combat State; dokon\u010Dete je v Character Sheet / Combat.");
+    if ((actor.hmk.injuries?.length ?? 0) > 0) throw Error("Star\u0161\xED pozn\xE1mky o zran\u011Bn\xED je\u0161t\u011B nemaj\xED potvrzenou zdravotn\xED evidenci. V \u010D\xE1sti Zdrav\xED & Expozice zkontrolujte skute\u010Dn\xE9 r\xE1ny a zapi\u0161te chyb\u011Bj\xEDc\xED \xFAdaje.");
     const state = initialCombatState();
     return { actor: { ...actor, hmk: { ...actor.hmk, healthState: state } }, state, source: "ledger-clean-baseline" };
   }
@@ -50929,10 +50930,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!sides.has(dominant)) throw Error("Zran\u011Bn\xE1 pa\u017Ee: chyb\xED ov\u011B\u0159en\xE1 dominantn\xED ruka postavy; dopl\u0148te Character Sheet.");
     if (name6 === "Melee" || name6 === "Throwing") {
       const own8 = inventory.filter((x) => x.characterId === actor.id && x.snapshot?.category === "weapon" && equipmentUsable(x) && ["main_hand", "off_hand"].includes(x.slot));
-      if (own8.length !== 1) throw Error("Zran\u011Bn\xE1 pa\u017Ee: u Melee/Throwing nen\xED jednozna\u010Dn\u011B ur\u010Dena pou\u017Eit\xE1 zbra\u0148 v ruce; zm\u011B\u0148te vybaven\xED nebo pou\u017Eijte Combat s konkr\xE9tn\xED akc\xED.");
+      if (own8.length !== 1) throw Error("Zran\u011Bn\xE1 pa\u017Ee: u Melee/Throwing nen\xED jednozna\u010Dn\u011B ur\u010Dena pou\u017Eit\xE1 zbra\u0148 v ruce; V invent\xE1\u0159i jednozna\u010Dn\u011B ur\u010Dete zbra\u0148 a ruku pou\u017Eitou pro tuto \u010Dinnost.");
       return { usedArms: [own8[0].slot === "main_hand" ? dominant : dominant === "left" ? "right" : "left"], source: "equipped-" + own8[0].slot, weaponId: own8[0].id };
     }
-    throw Error("Zran\u011Bn\xED pa\u017Ee a \u010Dinnost " + name6 + " neumo\u017E\u0148uj\xED dolo\u017Eit pou\u017Eitou ruku ze samotn\xE9ho n\xE1zvu skillu. Pou\u017Eijte konkr\xE9tn\xED akci v Combat; postih nelze odhadnout.");
+    throw Error("Zran\u011Bn\xED pa\u017Ee a \u010Dinnost " + name6 + " neumo\u017E\u0148uj\xED dolo\u017Eit pou\u017Eitou ruku ze samotn\xE9ho n\xE1zvu skillu. Skute\u010Dn\xE9 pou\u017Eit\xED poran\u011Bn\xE9 ruky a odpov\xEDdaj\xEDc\xED postih mus\xED GM ur\u010Dit podle prov\xE1d\u011Bn\xE9 \u010Dinnosti.");
   }
   function automaticSkillContext({ actor, inventory = [], name: name6, combatRound = null, combatTimelineId = null, gearPolicy = "advisory", manualENC = null, manualBulk = null, manualPerception = null, sensoryBasis = null, blindnessDecision = null, visionBasis = null } = {}) {
     if (!Array.isArray(inventory)) throw Error("Chyb\xED potvrzen\xFD invent\xE1\u0159");
@@ -51045,10 +51046,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } else {
       if (!impaired) throw Error("Zran\u011Bn\xED: \u010Dinnost " + name6 + " nem\xE1 v HMK p.170 dolo\u017Eenou kategorii Impaired Tests. Nepou\u017Eijeme vymy\u0161len\xFD postih.");
       const round8 = Number.isSafeInteger(combatRound) && combatRound >= 1 ? combatRound : state.lastRound;
-      if (!Number.isSafeInteger(round8) || round8 < 1) throw Error("Zran\u011Bn\xED: chyb\xED potvrzen\xE9 bojov\xE9 kolo / st\xE1\u0159\xED ran v Combat.");
+      if (!Number.isSafeInteger(round8) || round8 < 1) throw Error("Zran\u011Bn\xED: chyb\xED dolo\u017Een\xE9 st\xE1\u0159\xED r\xE1ny. Zkontrolujte po\u010D\xE1tek r\xE1ny ve Zdrav\xED & Expozici a v Kalend\xE1\u0159i.");
       const timeline = typeof combatTimelineId === "string" && combatTimelineId ? combatTimelineId : state.encounterTimelineId ?? null;
       if (state.wounds.some((w) => !w.healed && w.severity === "M" && !(w.healing?.treated && Number.isInteger(w.healing.healingRate) && w.healing.healingRate > 0) && (!timeline || w.timelineId !== timeline || !Number.isSafeInteger(w.recordedRound) || round8 < w.recordedRound)))
-        throw Error("Minor Injury: nen\xED dolo\u017Eeno, zda ji\u017E uplynulo 10 minut od poran\u011Bn\xED; aktualizujte \u010Dasovou osu v Combat/Kalend\xE1\u0159i.");
+        throw Error("Minor Injury: nen\xED dolo\u017Eeno, zda ji\u017E uplynulo 10 minut od poran\u011Bn\xED; ov\u011B\u0159te skute\u010Dn\xFD po\u010D\xE1tek r\xE1ny v Kalend\xE1\u0159i.");
       const projected = projectLiveInjuries({ state, round: round8, test: impaired, usedArms: arm.usedArms, timelineId: timeline });
       if (!projected.ready) throw Error("Zran\u011Bn\xED: " + projected.reason);
       trauma = resolveSkillTrauma({ actor: base3.actor, inventory, name: name6, shockMode: "auto", injuryMode: "auto", bulkMode: bk.mode, manualBulk: bk.value, perceptionMode: pe.mode, manualPerception: pe.value, currentRound: round8, usedArm: arm.usedArms.length === 2 ? "both" : arm.usedArms[0] ?? "none" });
@@ -76576,7 +76577,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (!Number.isSafeInteger(n) || n < lo || n > hi) throw Error("Hod mimo rozsah d" + hi);
     return n;
   };
-  var real2 = (x) => {
+  var real = (x) => {
     const s = String(x ?? "");
     if (!/^-?\d+(?:\.\d+)?$/.test(s)) throw Error("Chyb\xED ov\u011B\u0159en\xE1 sou\u0159adnice nebo vzd\xE1lenost");
     return Number(s);
@@ -77137,7 +77138,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             const points = String(v.route).split(";").map((text2) => {
               const pair = text2.split(",");
               if (pair.length !== 2) throw Error("Trasa Move vy\u017Eaduje x,y");
-              return { x: real2(pair[0]), y: real2(pair[1]) };
+              return { x: real(pair[0]), y: real(pair[1]) };
             });
             const due2 = awaitingPelahnBonus(seq), start = seq.spatialUnits.find((x) => x.id === due2.actorId);
             const flags = ["foe", "threatens", "aware", "helpless", "concentrating", "reachImpeded"];
@@ -77148,7 +77149,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
                 if (!["yes", "no"].includes(input)) throw Error("Chyb\xED GM \xFAdaj " + u.id + "/" + name6);
                 facts[name6] = input === "yes";
               }
-              return { ...u, reachFt: real2(v["map_" + u.id + "_reach"]), ...facts };
+              return { ...u, reachFt: real(v["map_" + u.id + "_reach"]), ...facts };
             });
             const battlefield = { units: units2, barriers: seq.spatialBarriers ?? [] };
             out = persistPelahnExtraMove({
@@ -77171,15 +77172,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             sequence: seq,
             campaignId: campaignKey3(document2.campaignClock),
             fromId: v.casterId,
-            toPoint: { x: real2(v.centerX), y: real2(v.centerY) }
+            toPoint: { x: real(v.centerX), y: real(v.centerY) }
           });
           const stage = prepareDoomFlameSource2({
             id: newId(),
             sequence: seq,
             document: document2,
             casterId: v.casterId,
-            center: { x: real2(v.centerX), y: real2(v.centerY) },
-            seedFire: { x: real2(v.seedX), y: real2(v.seedY) },
+            center: { x: real(v.centerX), y: real(v.centerY) },
+            seedFire: { x: real(v.seedX), y: real(v.seedY) },
             conditionsConfirmed: v.conditions === "yes",
             gmConfirmed: true
           });
@@ -77191,7 +77192,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const pts = String(v.route).split(";").map((x) => {
             const p = x.split(",");
             if (p.length !== 2) throw Error("Trasa mus\xED pou\u017E\xEDvat x,y");
-            return { x: real2(p[0]), y: real2(p[1]) };
+            return { x: real(p[0]), y: real(p[1]) };
           });
           const rider = document2.characters.find((c) => c.id === v.riderId), mount = document2.characters.find((c) => c.id === v.mountId);
           const riderUnit = seq.spatialUnits?.find((x) => x.id === v.riderId);
@@ -77204,7 +77205,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               if (!["yes", "no"].includes(answer)) throw Error("Chyb\xED ov\u011B\u0159en\xE9 " + name6 + " pro " + u.id);
               facts[name6] = answer === "yes";
             }
-            return { id: u.id, x: u.x, y: u.y, reachFt: real2(v["map_" + u.id + "_reach"]), ...facts };
+            return { id: u.id, x: u.x, y: u.y, reachFt: real(v["map_" + u.id + "_reach"]), ...facts };
           }), barriers: seq.spatialBarriers ?? [] };
           const states10 = Object.fromEntries(document2.characters.filter((c) => seq.order.includes(c.id)).map((c) => [c.id, c.hmk?.healthState]));
           const control = rider.hmk?.healthState?.events?.filter((e) => e.type === "hmk-mounted-control" && e.round === seq.round && e.details?.mountId === mount.id && e.details?.result?.controlled).at(-1);
@@ -77214,7 +77215,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const optionalDie = (key7, max) => String(v[key7] ?? "").trim() === "" ? null : positive2(v[key7], 1, max);
           const fallProof = fallEntered ? {
             gmConfirmed: true,
-            mountFallPosition: { x: real2(v.mountFallX), y: real2(v.mountFallY) },
+            mountFallPosition: { x: real(v.mountFallX), y: real(v.mountFallY) },
             mountImpactD10: positive2(v.mountImpactD10, 1, 10),
             mountZoneDie: positive2(v.mountZoneDie, 1, 10),
             mountLocationDie: positive2(v.mountLocationDie, 1, 10),
@@ -77223,10 +77224,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             riderImpactD10: positive2(v.riderImpactD10, 1, 10),
             riderZoneD10: positive2(v.riderZoneD10, 1, 10),
             riderLocationD10: positive2(v.riderLocationD10, 1, 10),
-            riderFallingTest: { technique: v.riderFallTechnique, EML: real2(v.riderFallEML), d100: positive2(v.riderFallD100, 1, 100) },
+            riderFallingTest: { technique: v.riderFallTechnique, EML: real(v.riderFallEML), d100: positive2(v.riderFallD100, 1, 100) },
             riderSurface: v.riderSurface,
-            riderFallHeightFt: real2(v.riderFallHeightFt),
-            riderLandingPosition: { x: real2(v.riderLandingX), y: real2(v.riderLandingY) },
+            riderFallHeightFt: real(v.riderFallHeightFt),
+            riderLandingPosition: { x: real(v.riderLandingX), y: real(v.riderLandingY) },
             riderLandingDirection: v.riderLandingDirection,
             riderShockD100: optionalDie("riderShockD100", 100),
             riderCompoundD10: optionalDie("riderCompoundD10", 10),
@@ -77244,7 +77245,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             mount,
             battlefield: bf,
             path: [{ x: riderUnit.x, y: riderUnit.y }, ...pts],
-            declaredDistanceFt: real2(v.distance),
+            declaredDistanceFt: real(v.distance),
             previousRate: v.previousRate,
             newRate: v.newRate,
             effectiveMountMove: mount.hmk.verifiedMountedMove,
@@ -77278,7 +77279,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const pts = String(v.route).split(";").map((x) => {
             const p = x.split(",");
             if (p.length !== 2) throw Error("Trasa mus\xED pou\u017E\xEDvat x,y");
-            return { x: real2(p[0]), y: real2(p[1]) };
+            return { x: real(p[0]), y: real(p[1]) };
           });
           const riderUnit = seq.spatialUnits.find((x) => x.id === v.riderId);
           if (!riderUnit) throw Error("Chyb\xED po\u010D\xE1te\u010Dn\xED poloha jezdce");
@@ -77291,7 +77292,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               if (!["yes", "no"].includes(answer)) throw Error("Chyb\xED explicitn\xED GM potvrzen\xED " + name6 + " pro " + u.id);
               facts[name6] = answer === "yes";
             }
-            return { id: u.id, x: u.x, y: u.y, reachFt: real2(v["map_" + u.id + "_reach"]), ...facts };
+            return { id: u.id, x: u.x, y: u.y, reachFt: real(v["map_" + u.id + "_reach"]), ...facts };
           }), barriers: seq.spatialBarriers ?? [] };
           if (bf.units.find((u) => u.id === v.targetId)?.foe !== true) throw Error("Skute\u010Dn\xFD protivn\xEDk mus\xED b\xFDt v\xFDslovn\u011B ozna\u010Den jako foe");
           const rider = document2.characters.find((c) => c.id === v.riderId);
@@ -77305,7 +77306,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             targetId: v.targetId,
             battlefield: bf,
             path,
-            declaredDistanceFt: real2(v.distance),
+            declaredDistanceFt: real(v.distance),
             previousRate: v.previousRate,
             newRate: v.newRate,
             controlEventId: control.id,
@@ -77356,7 +77357,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             const id4 = proactiveIds[0], path = String(v["path_" + id4] ?? "").split(";").map((t) => {
               const xy3 = t.split(",");
               if (xy3.length !== 2) throw Error("Evade trasa mus\xED pou\u017E\xEDvat x,y");
-              return { x: real2(xy3[0]), y: real2(xy3[1]) };
+              return { x: real(xy3[0]), y: real(xy3[1]) };
             });
             const flags = ["foe", "threatens", "aware", "helpless", "concentrating", "reachImpeded"];
             const units2 = seq.spatialUnits.map((u) => {
@@ -82692,6 +82693,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     untreated = false,
     area: area2 = false,
     broadhead = false,
+    frozenCompress = false,
     procedureTime = null,
     gmConfirmed = false
   } = {}) {
@@ -82708,6 +82710,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireRule4(!w.healing?.treated || !untreated, "Ji\u017E o\u0161et\u0159en\xE1 r\xE1na nem\u016F\u017Ee b\xFDt zp\u011Btn\u011B ozna\u010Dena jako neo\u0161et\u0159en\xE1");
     const aspect = w.projectileArrowOrBolt === true || w.impaled ? "projectile" : aspectKey4(w);
     const c = treatmentContract({ aspect, injuryLevel: w.level, broadhead });
+    requireRule4(
+      typeof frozenCompress === "boolean" && (!frozenCompress || !untreated && c.treatment === "cmp"),
+      "Zmrazen\xFD obklad je p\u0159\xEDpustn\xFD pouze u o\u0161et\u0159en\xED metodou Compress."
+    );
+    const frozenCompressBonus = frozenCompress ? TREATMENTS.cmp.frozenBonus : 0;
+    const compressEvidence = frozenCompress ? { frozenCompressBonus } : {};
     if (!untreated) {
       requireRule4(Array.isArray(available2), "Mus\xED b\xFDt uvedeno skute\u010Dn\u011B dostupn\xE9 vybaven\xED");
       const equipment = canPerformTreatment({ treatment: c.treatment, injuryLevel: w.level, aspect, available: available2 });
@@ -82736,7 +82744,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         daysSinceInjury: daySinceInjury,
         dexSecondaryModifier,
         broadhead,
-        area: area2
+        area: area2,
+        otherModifiers: frozenCompressBonus
       }) + (veterinaryModifier ?? 0);
       const veterinaryEvidence = veterinaryModifier === null ? {} : { veterinaryModifier };
       const sl = successLevel(physicianRoll, eml2);
@@ -82761,6 +82770,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         sl,
         ...healerId ? { healerId } : {},
         ...veterinaryEvidence,
+        ...compressEvidence,
         slName: Object.keys(SL).find((k) => SL[k] === sl),
         result: result5.result,
         day: daySinceInjury,
@@ -82808,6 +82818,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         sl: attempt.slName,
         treatmentMethod: c.treatment,
         ...veterinaryEvidence,
+        ...compressEvidence,
         procedureMinutes,
         procedureTime: procedureTime ? { ...procedureTime } : null,
         projectileExtracted,
@@ -84195,7 +84206,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (event?.kind === "trek-encounter") return "calendar";
     if (event?.kind === "morale-reaction") return "calendar";
     if (noncombatHealthDestination2(event)) return "hazards";
-    if (woundCareKinds2.has(event?.kind) || shockKinds2.has(event?.kind)) return "hazards";
+    if (woundCareKinds2.has(event?.kind) || shockKinds2.has(event?.kind) || [
+      "poison",
+      "disease",
+      "asphyxia",
+      "sleep-deprivation",
+      "blood-loss",
+      "coma",
+      "extended-shock"
+    ].includes(event?.kind)) return "hazards";
     if (event?.route && ["hazards", "skills", "inventory", "calendar"].includes(event.route)) return event.route;
     switch (event?.kind) {
       case "herbal-paralytic":
@@ -84204,23 +84223,6 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       case "herbal-potion":
       case "malnutrition-course":
         return "calendar";
-      case "poison":
-      case "disease":
-      case "asphyxia":
-      case "sleep-deprivation":
-      case "weather-course":
-      case "weather-skin":
-      case "weather-onset":
-      case "weather-shock":
-        return "hazards";
-      case "healing":
-      case "infection":
-      case "grim":
-      case "treatment":
-      case "blood-loss":
-      case "coma":
-      case "extended-shock":
-        return "hazards";
       case "trek-survival":
       case "trek-drover-test":
       case "trek-direction-hazard":
@@ -106605,7 +106607,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.410";
+  var APP_VERSION = "94.411";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -108281,7 +108283,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const bandageCount = required6.includes("bandages") ? wound5.level : 0;
     if (bandageCount && bandages >= bandageCount) verified2.push("bandages");
     const available2 = [.../* @__PURE__ */ new Set([...verified2, ...dataForm.getAll("available").filter((key7) => key7 !== "bandages")])];
-    return { required: required6, verified: verified2, available: available2, bandageCount, missing: required6.filter((key7) => !available2.includes(key7)) };
+    return { treatment, required: required6, verified: verified2, available: available2, bandageCount, missing: required6.filter((key7) => !available2.includes(key7)) };
   }
   function refreshTreatmentEquipment(form, { focus = false } = {}) {
     const panel = form?.querySelector("[data-treatment-equipment]");
@@ -108291,7 +108293,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const wound5 = actor ? persistentStateOf(actor).wounds.find((w) => w.id === woundId) : null;
     const context2 = JSON.stringify([raw, fd.get("healerId"), fd.get("broadhead"), fd.get("untreated")]);
     if (panel.dataset.context !== context2) {
-      for (const field3 of panel.querySelectorAll('input[name="available"]')) field3.checked = false;
+      for (const field3 of panel.querySelectorAll("input[type=checkbox]")) field3.checked = false;
       panel.dataset.context = context2;
     }
     let evidence3;
@@ -108300,7 +108302,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } catch (_) {
       evidence3 = { required: [], verified: [], missing: [] };
     }
-    panel.hidden = !evidence3.required.length;
+    const frozen = panel.querySelector('[name="frozenCompress"]');
+    frozen.disabled = evidence3.treatment !== "cmp" || !fd.get("healerId");
+    frozen.closest("label").hidden = evidence3.treatment !== "cmp";
+    if (frozen.disabled) frozen.checked = false;
+    panel.hidden = !evidence3.required.length && evidence3.treatment !== "cmp";
     for (const row of panel.querySelectorAll("[data-treatment-resource]")) {
       const key7 = row.dataset.treatmentResource;
       const field3 = row.querySelector("input");
@@ -108338,6 +108344,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
  <legend>Dostupn\xE9 pom\u016Fcky k o\u0161et\u0159en\xED</legend>
  <p class="hc-hint">Vodu v napln\u011Bn\xE9 n\xE1dob\u011B a pou\u017Eiteln\xE9 chirurgick\xE9 n\xE1stroje aplikace ov\u011B\u0159\xED u vybran\xE9ho l\xE9\u010Ditele. Pokud pot\u0159ebnou pom\u016Fcku m\xE1te p\u0159\xEDmo na m\xEDst\u011B, ozna\u010Dte ji zde. Pom\u016Fcky s +0 EML jsou podm\xEDnkou z\xE1kroku. Modifik\xE1tor samotn\xE9ho z\xE1kroku je uveden u jeho n\xE1zvu.</p>
  <div class="field-grid">${Object.entries(treatmentEquipmentLabels).map(([key7, label4]) => `<label data-treatment-resource="${key7}">${key7 === "bandages" ? "" : `<input type="checkbox" name="available" value="${key7}"> `}${label4} ${treatmentModifierLabel(0)}<small></small></label>`).join("")}</div>
+ <label hidden><input type="checkbox" name="frozenCompress" value="yes" disabled> Zmrazen\xFD obklad ${treatmentModifierLabel(TREATMENTS.cmp.frozenBonus)}</label>
  <p class="hc-hint" data-treatment-equipment-status role="status"></p>
  <button type="button" class="secondary hc-small" data-treatment-select-untreated hidden>Pokra\u010Dovat bez o\u0161et\u0159en\xED</button>
 </fieldset>`;
@@ -109914,14 +109921,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     const selected2 = form.elements.namedItem("transportVehicleKey");
     const eligible3 = cars.filter((x) => x.conveyance === desired);
-    if (["cart", "wagon"].includes(desired)) {
-      const real3 = travellingLivestock(data, cid).filter((a) => isDraughtAnimal(a) && !!form.querySelector('[name="stableAnimalIds"][value="' + CSS.escape(a.id) + '"]'));
+    const wheeled = ["cart", "wagon"].includes(desired);
+    const real2 = wheeled ? travellingLivestock(data, cid).filter((a) => isDraughtAnimal(a) && !!form.querySelector('[name="stableAnimalIds"][value="' + CSS.escape(a.id) + '"]')) : [];
+    if (wheeled) {
       let chosenAnimalIds = [];
       const carOwner = eligible3.find((x) => x.key === selected2?.value)?.ownerAnimalId;
       if (carOwner) chosenAnimalIds = [carOwner];
-      else if (desired === "cart" && real3.length === 1) chosenAnimalIds = [real3[0].id];
-      else if (desired === "wagon" && real3.length === 2 && real3[0].spec.breed === real3[1].spec.breed)
-        chosenAnimalIds = real3.map((a) => a.id);
+      else if (desired === "cart" && real2.length === 1) chosenAnimalIds = [real2[0].id];
+      else if (desired === "wagon" && real2.length === 2 && real2[0].spec.breed === real2[1].spec.breed)
+        chosenAnimalIds = real2.map((a) => a.id);
       for (const id4 of chosenAnimalIds) {
         const stable = form.querySelector('[name="stableAnimalIds"][value="' + CSS.escape(id4) + '"]');
         if (stable) stable.checked = true;
@@ -109957,7 +109965,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           target.checked = true;
         }
         if (desired === "wagon") {
-          const available2 = [...form.querySelectorAll('[name="stableAnimalIds"]:checked')].map((box) => real.find((animal) => animal.id === box.value)).filter((animal) => animal && animal.id !== car.ownerAnimalId && animal.spec.breed === real.find((a) => a.id === car.ownerAnimalId)?.spec.breed).map((animal) => animal.id);
+          const available2 = [...form.querySelectorAll('[name="stableAnimalIds"]:checked')].map((box) => real2.find((animal) => animal.id === box.value)).filter((animal) => animal && animal.id !== car.ownerAnimalId && animal.spec.breed === real2.find((a) => a.id === car.ownerAnimalId)?.spec.breed).map((animal) => animal.id);
           if (available2.length === 1) {
             const second = form.querySelector('[name="transportTeamIds"][value="' + CSS.escape(available2[0]) + '"]');
             if (second) {
@@ -111466,7 +111474,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
    CF je kritick\xFD ne\xFAsp\u011Bch, AV je hodnota ochrany, HR je m\xEDra hojen\xED a HP interval mezi hody na zotaven\xED.
    Skladovan\xE9 d\xE1vky podl\xE9haj\xED Decay po 30 dnech. Jedna d\xE1vka se pou\u017Eije cel\xE1 do konce jedin\xE9ho kola.</p>
   <details><summary>Kritick\xFD ne\xFAsp\u011Bch a Dissolution</summary>
-   <p>P\u0159i kritick\xE9m ne\xFAsp\u011Bchu prove\u010Fte Will SR d10. Pokud neusp\u011Bje, n\xE1sleduje Dissolution d100, kter\xE9 ur\u010D\xED Aural Shock a Weakness. P\u0159i Crucial Dissolution (posledn\xED \u010D\xEDslice 5 nebo 0) pokra\u010Dujte hodem na Shock se z\xE1kladn\xEDm SHK 8. P\u0159\xEDpadn\xE9 zotaven\xED se \u0159e\u0161\xED v Combat.</p>
+   <p>P\u0159i kritick\xE9m ne\xFAsp\u011Bchu prove\u010Fte Will SR d10. Pokud neusp\u011Bje, n\xE1sleduje Dissolution d100, kter\xE9 ur\u010D\xED Aural Shock a Weakness. P\u0159i Crucial Dissolution (posledn\xED \u010D\xEDslice 5 nebo 0) pokra\u010Dujte hodem na Shock se z\xE1kladn\xEDm SHK 8. P\u0159\xEDpadn\xFD navazuj\xEDc\xED Shock a zotaven\xED vy\u0159e\u0161te ve Zdrav\xED & Expozici.</p>
   </details>
  </details>
  ${onlyMaker.map((c) => {
@@ -112599,7 +112607,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     return `<section class="panel wide" id="hmk-fire-smoke"><h3>Mundane Fire / Smoke \xB7 HMK str. 121, 133, 167\u2013170, 183</h3>
  <p class="muted">Samostatn\xE1 nebezpe\u010D\xED potvrzen\xE1 GM, nikoli n\xE1sledek ka\u017Ed\xE9ho ne\xFAsp\u011B\u0161n\xE9ho Skill Testu. Ka\u017Ed\xFD fyzick\xFD hod se zad\xE1v\xE1 p\u0159esn\u011B; p\u0159i ne\xFApln\xE9 procedu\u0159e se nic nezap\xED\u0161e.</p>
  <details class="hsk-climb-fall"><summary>Ohe\u0148 \xB7 skute\u010Dn\xFD Fire Impact a Injury Sequence</summary>
- <form data-hmk-mundane-fire><p>FS0\u20132 zasahuj\xED lokaci (v\u010Detn\u011B automaticky zasa\u017Een\xE9 ruky p\u0159i dotyku); FS3\u20134 zasahuj\xED Area. Impact je d4 + 2 + FS, p\u0159i kontaktu krat\u0161\xEDm ne\u017E cel\xE9 kolo \u22123. Cel\xE9 kolo vy\u017Eaduje skute\u010Dn\xFD Grab and hold. Area Evade prov\xE1d\xED Combat; zde lze bezpe\u010Dn\u011B zapsat pouze p\u0159\xEDpad bez Evade. Compound, Shock a Morale navazuj\xED na ulo\u017Een\xFD Combat State.</p>
+ <form data-hmk-mundane-fire><p>FS0\u20132 zasahuj\xED lokaci (v\u010Detn\u011B automaticky zasa\u017Een\xE9 ruky p\u0159i dotyku); FS3\u20134 zasahuj\xED Area. Impact je d4 + 2 + FS, p\u0159i kontaktu krat\u0161\xEDm ne\u017E cel\xE9 kolo \u22123. Cel\xE9 kolo vy\u017Eaduje skute\u010Dn\xFD Grab and hold. Area Evade prov\xE1d\xED Combat; zde lze bezpe\u010Dn\u011B zapsat pouze p\u0159\xEDpad bez Evade. Navazuj\xEDc\xED zdravotn\xED kontroly se zapisuj\xED do Zdrav\xED & Expozice.</p>
  <div class="field-grid"><label>Jedine\u010Dn\xFD kl\xED\u010D konkr\xE9tn\xEDho kontaktu s ohn\u011Bm<input name="sourceId" maxlength="120" minlength="3" placeholder="nap\u0159. pochoden-hala-kolo-12" required></label>
  <label>Velikost ohn\u011B<select name="fireSize"><option value="0">FS0 \xB7 match \xB7 Location</option><option value="1">FS1 \xB7 torch \xB7 Location</option><option value="2">FS2 \xB7 campfire \xB7 Location</option><option value="3">FS3 \xB7 large fire \xB7 Area</option><option value="4">FS4 \xB7 bonfire \xB7 Area</option></select></label>
  <label>Skute\u010Dn\xFD Fire Impact d4<input name="impactD4" type="number" min="1" max="4" step="1" required></label>
@@ -112679,7 +112687,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
    <form data-hmk-disease-onset><input type="hidden" name="sourceId" value="${esc3(t.sourceId)}"><p><strong>Krok 3/4.</strong> Za ${t.onsetMinutes / 1440} dne/dn\u016F od n\xE1kazy se projev\xED ${esc3(t.symptoms.join(", "))}; tehdy se aplikuje HR${t.initialHR}. Bez potvrzen\xE9ho \u010Dasu se stav postavy nem\u011Bn\xED.</p>
    <label>Uplynul\xE9 minuty od expozice<input name="elapsedMinutes" type="number" min="${t.onsetMinutes}" step="1" value="${t.onsetMinutes}" required></label>
    <label><input name="gmConfirmed" type="checkbox" required> GM potvrzuje skute\u010Dn\xFD n\xE1stup po ${t.onsetMinutes} minut\xE1ch</label>
-   <button type="submit">Zapsat onset do Combat State</button><output role="status" aria-live="polite"></output></form></details>`;
+   <button type="submit">Zapsat n\xE1stup nemoci</button><output role="status" aria-live="polite"></output></form></details>`;
       return `<details class="hsk-climb-fall"><summary>Nemoc ${esc3(t.diseaseKey)} \xB7 HR${t.hr} \xB7 p\u0159\xED\u0161t\xED Course za ${t.elapsedMinutes / 1440 + 1} dne od expozice</summary>
    <form data-hmk-disease-course><input type="hidden" name="sourceId" value="${esc3(t.sourceId)}">
    <p><strong>Krok 4/4, opakovan\xFD.</strong> Ka\u017Ed\xFDch 24 hodin od n\xE1stupu: <strong>1\xD7 d100 Course</strong> proti HB \xD7 aktu\xE1ln\xED HR + dolo\u017Een\xFD Physician SV. CF \u22122, F \u22121, S +1, CS +2 HR. HR6 znamen\xE1 uzdraven\xED; HR0 smrt jen pro standardn\xED fat\xE1ln\xED variantu. ${t.floorHR ? `GM stanovil <strong>nelet\xE1ln\xED minimum HR${t.floorHR}</strong>; v\xFDsledn\xE9 HR pod touto mez\xED se zastav\xED na HR${t.floorHR}.` : ["deafness", "blindness", "paralysis"].includes(t.zeroOutcome) ? "Nefat\xE1ln\xED HR0 vytvo\u0159\xED trval\xFD n\xE1sledek (" + (t.zeroOutcome === "deafness" ? "hluchota" : t.zeroOutcome === "blindness" ? "slepota" : "paral\xFDza " + t.zeroParalysisLimb) + "). Nen\xED p\u0159edeps\xE1na automatick\xE1 doba uzdraven\xED." : "Standardn\xED HR0 znamen\xE1 smrt."}} V\xFDsledek <strong>nahrazuje</strong> p\u0159edchoz\xED nemocn\xFD stav.</p>
@@ -114430,7 +114438,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     const inProgress = people.length - completed;
     const pcPeople = people.filter((c) => c.kind !== "NPC"), pcCompleted = pcPeople.filter((c) => characterJournalReadiness(c).ready).length;
     const visibleCount = (all, pc) => `<strong data-hmk-gm-only>${all}</strong><strong data-hmk-player-only>${pc}</strong>`;
-    return `<section class="view-hero hero-characters"><div class="view-hero__stats registry-stats"><div><span>Aktivn\xED postavy</span>${visibleCount(people.length, pcPeople.length)}</div><div><span>Hotov\xE9 den\xEDky</span>${visibleCount(completed, pcCompleted)}</div><div><span>Rozpracovan\xE1 tvorba</span>${visibleCount(inProgress, pcPeople.length - pcCompleted)}</div></div><p class="hc-hint">Zv\xED\u0159ata maj\xED vlastn\xED evidenci ve St\xE1ji majitele a v Besti\xE1\u0159i / Combat. Do PC/NPC a rozpracovan\xE9 Character Creation se nezapo\u010D\xEDt\xE1vaj\xED. ${registryCounts93813(data.characters).animals ? `Aktivn\xEDch veterin\xE1rn\xEDch profil\u016F: ${registryCounts93813(data.characters).animals}.` : ""}</p></section><div class="registry-actions" role="group" aria-label="Vytvo\u0159en\xED nov\xE9 postavy">${button("+ Vytvo\u0159it postavu krok za krokem", "new-character")}<button type="button" data-action="auto-random-character">\u2684 \u010Cist\u011B vygenerovan\xE1 postava</button><button type="button" data-action="open-generator-config">\u2726 Vygenerovan\xE1 postava podle rys\u016F</button></div><div class="toolbar"><input id="search" placeholder="Hledat postavu\u2026" value="${esc3(query)}"></div>${list3.length ? `<div class="cards character-gallery">${["PC", "NPC"].map((kind2) => {
+    return `<section class="view-hero hero-characters"><div class="view-hero__stats registry-stats"><div><span>Aktivn\xED postavy</span>${visibleCount(people.length, pcPeople.length)}</div><div><span>Hotov\xE9 den\xEDky</span>${visibleCount(completed, pcCompleted)}</div><div><span>Rozpracovan\xE1 tvorba</span>${visibleCount(inProgress, pcPeople.length - pcCompleted)}</div></div><p class="hc-hint">Zv\xED\u0159ata maj\xED vlastn\xED evidenci ve St\xE1ji majitele. Do PC/NPC a rozpracovan\xE9 Character Creation se nezapo\u010D\xEDt\xE1vaj\xED. ${registryCounts93813(data.characters).animals ? `Aktivn\xEDch veterin\xE1rn\xEDch profil\u016F: ${registryCounts93813(data.characters).animals}.` : ""}</p></section><div class="registry-actions" role="group" aria-label="Vytvo\u0159en\xED nov\xE9 postavy">${button("+ Vytvo\u0159it postavu krok za krokem", "new-character")}<button type="button" data-action="auto-random-character">\u2684 \u010Cist\u011B vygenerovan\xE1 postava</button><button type="button" data-action="open-generator-config">\u2726 Vygenerovan\xE1 postava podle rys\u016F</button></div><div class="toolbar"><input id="search" placeholder="Hledat postavu\u2026" value="${esc3(query)}"></div>${list3.length ? `<div class="cards character-gallery">${["PC", "NPC"].map((kind2) => {
       const group = list3.filter((c) => (c.kind || "PC") === kind2);
       return `<section class="character-registry-group" data-character-kind="${kind2}" ${kind2 === "NPC" ? "data-hmk-gm-only" : ""}><h3 class="character-group-heading">${kind2} <small>(${group.length})</small></h3><div class="folio-character-list">${group.map((c) => `<article class="card character-card"><button type="button" class="character-delete" data-delete-character="${esc3(c.id)}" aria-label="Smazat postavu ${esc3(c.name)}" title="Smazat postavu ${esc3(c.name)}">\xD7</button><div class="character-card__crest" aria-hidden="true">${esc3((c.name || "?").trim().slice(0, 1).toUpperCase())}</div><div class="character-card__body"><div class="character-card__tags"><span class="pill">${esc3(c.kind)}</span>${c.hmk?.folk ? `<span class="pill">${esc3(c.hmk.folk)}</span>` : ""}${c.hmk?.ageGroup ? `<span class="pill">${esc3(c.hmk.ageGroup)}</span>` : ""}</div><h3>${esc3(c.name)}</h3><div class="muted character-card__occupation">${esc3(c.occupation || "Bez povol\xE1n\xED")}</div><div class="muted character-card__description" title="${esc3(c.hmk?.creation?.status === "auto-generated" ? "" : c.description || "")}">${esc3(c.hmk?.creation?.status === "auto-generated" ? c.hmk?.creation?.values?.autoGeneration?.semantic ? "Vygenerovan\xE1 postava podle rys\u016F" : "\u010Cist\u011B vygenerovan\xE1 postava" : c.description || "")}</div>${c.hmk?.creation ? `<div class="muted character-card__progress">Character Creation \xB7 ${esc3(characterJournalReadiness(c).ready ? c.hmk.creation.status === "auto-generated" ? "Automaticky dokon\u010Deno" : "14/14 \xB7 ke kontrole GM" : "nedokon\u010Deno \xB7 krok " + c.hmk.creation.step + "/14")}</div>` : ""}<div class="character-card__controls">${characterJournalReadiness(c).ready ? `<button type="button" class="character-card__open" data-open="${esc3(c.id)}">Otev\u0159\xEDt den\xEDk</button>${creationCardAction(c)}` : `<button type="button" class="character-card__continue" data-resume-creation="${esc3(c.id)}">Pokra\u010Dovat v tvorb\u011B</button><button type="button" class="character-card__locked" disabled title="Nejprve dokon\u010Dete v\u0161ech 14 krok\u016F a revizi">Den\xEDk zat\xEDm uzam\u010Den</button>`}<details class="character-card__more"><summary>Dal\u0161\xED mo\u017Enosti</summary><div class="character-card__more-actions"><button type="button" class="secondary" data-copy="${esc3(c.id)}">Kop\xEDrovat</button><button type="button" class="secondary" data-export-character="${esc3(c.id)}">Z\xE1loha postavy</button><button type="button" class="danger" data-archive="${esc3(c.id)}">Archivovat</button></div></details></div></div></article>`).join("")}</div></section>`;
     }).join("")}</div>` : '<div class="empty">\u017D\xE1dn\xE9 odpov\xEDdaj\xEDc\xED postavy.</div>'}`;
@@ -120368,7 +120376,7 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
  <p>Animalcraft (HMK 65): z\xE1kladn\xED ML zv\xED\u0159ete neznamen\xE1 automaticky z\xEDskan\xFD MB. V\xFDcvik vy\u017Eaduje p\u016Fvodn\xED SV, skute\u010Dn\xE9 hody a pravidlov\xFD \u010Das. ${training.length ? `Potvrzen\xE9 doklady: ${training.map((t) => esc3(t.title)).join(" \xB7 ")}` : "V\xFDcvik zat\xEDm nen\xED pro tuto identitu dolo\u017Een."}</p>
  <p><strong>Skute\u010Dn\u011B aktivovan\xFD v\xFDcvik:</strong> ${trainingState.boosts} MB \xB7 ${trainingState.sourceId ? "ov\u011B\u0159en\xFD kalend\xE1\u0159n\xED doklad" : "\u017E\xE1dn\xFD \xFApln\xFD kalend\xE1\u0159n\xED doklad"}. Zvl\xE1\u0161\u0165 se ov\u011B\u0159uje uplynut\xED alespo\u0148 ${training.length ? "p\u0159\xEDslu\u0161n\xE9ho po\u010Dtu" : "\u0161esti"} m\u011Bs\xEDc\u016F; a\u017E pak se MB pou\u017E\xEDvaj\xED v bojov\xFDch n\xE1hledech.</p>
  ${!dead && training.length ? `<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc3(a.id)}"><input type="hidden" name="type" value="training-activate"><label>Dokon\u010Den\xFD v\xFDcvik<select name="trainingProofId">${training.map((t, i) => `<option value="${esc3(t.id)}">V\xFDcvik ${i + 1} \xB7 ${t.skillTestProof?.finalBoosts ?? 0} MB \xB7 ${t.skillTestProof?.months ?? 6} m\u011Bs.</option>`).join("")}</select></label><p class="hc-hint">\u010Cas se p\u0159evezme ze skute\u010Dn\xE9ho za\u010D\xE1tku a dokon\u010Den\xED v\xFDcviku v kalend\xE1\u0159i; nelze jej ru\u010Dn\u011B zm\u011Bnit.</p><label>Dolo\u017Een\xFD kalend\xE1\u0159n\xED podklad<input name="reason" minlength="3" maxlength="240" required></label><button type="submit">Aktivovat ji\u017E dokon\u010Den\xFD v\xFDcvik v boji</button></form>` : ""}
- <p>Veterin\xE1rn\xED r\xE1ny, Shock, l\xE9\u010Den\xED, Frostbite a amputace se nezdvojuj\xED: jsou propojen\xE9 s origin\xE1ln\xEDmi doklady v Combat \xB7 Besti\xE1\u0159.</p>
+ <p>Veterin\xE1rn\xED r\xE1ny, Shock, l\xE9\u010Den\xED, Frostbite a amputace se vyhodnocuj\xED v \u010D\xE1sti St\xE1j \u2192 Zdrav\xED.</p>
  ${!dead ? `<form data-hmk-stable-event class="hc-fields"><input type="hidden" name="animalId" value="${esc3(a.id)}"><label>Vy\u0159adit ze st\xE1je<select name="type"><option value="sale">Prodat</option><option value="release">Opustit / darovat (bez hotovosti)</option></select></label><label>Skute\u010Dn\u011B sjednan\xE1 prodejn\xED cena (d; nulov\xE1 mo\u017En\xE1)<input name="priceD" type="number" min="0" max="1000000" value="0" step="1"></label><button type="submit" class="secondary">Potvrdit trval\xE9 vy\u0159azen\xED z vlastnictv\xED</button></form>` : `<p>Vy\u0159azeno v \u010Dase ${p.exit.minute} \xB7 ${esc3(p.exit.reason)}. Star\xE1 identita a v\u0161echny zdravotn\xED a finan\u010Dn\xED doklady z\u016Fst\xE1vaj\xED \u010Diteln\xE9.</p>`}
  </section></div></details>`;
   }
@@ -120519,9 +120527,9 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
   function libraryItemPurpose(i) {
     const p = i?.properties || {}, n = String(i?.name || ""), low = n.toLowerCase();
     if (p.stableTackId) return stableGearDescription580(VEHICLES_TACK_P122.find((t) => t.id === p.stableTackId));
-    const real3 = String(i?.description || "").trim();
-    const generic = /^Tištěná položka vybavení HMK, str\./.test(real3);
-    if (real3 && !generic) return real3;
+    const real2 = String(i?.description || "").trim();
+    const generic = /^Tištěná položka vybavení HMK, str\./.test(real2);
+    if (real2 && !generic) return real2;
     const purposes = [
       [/^rations?\b/i, "Potravinov\xE9 p\u0159\xEDd\u011Bly pro cestov\xE1n\xED a z\xE1sobov\xE1n\xED; skute\u010Dn\xE1 spot\u0159eba se vede v evidenci potravin."],
       [/waterskin/i, "M\u011Bch na vodu; teprve evidovan\xE9 napln\u011Bn\xED ur\u010Duje skute\u010Dn\xFD objem vody a z\xE1t\u011B\u017E."],
@@ -127704,7 +127712,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const bloodShock = q.phase === "after-all-bleeding-stopped", fireShock = q.sourceId.startsWith("mundane-fire:");
     const pages = bloodShock ? "169, 178" : fireShock ? "121, 169" : alchemy ? "169, 267" : shout ? "169, 274" : asphyxia ? "169, 183" : fishing ? "71, 169" : "169, 185";
     return `<section class="panel wide hmk-weather-shock-followup"><h3>${bloodShock ? "Blood Loss" : fireShock ? "Fire" : fishing ? "Fishing" : asphyxia ? "Asphyxia" : shout ? "Shout" : alchemy ? "Alchemy" : grim ? "Grim Wound" : immersionComa ? "Cold Water" : q.domain === "gm-health" ? "GM" : q.domain === "skill-fall" ? "Falling" : q.domain === "travel-accident" ? "Accident" : "Weather"} Shock \xB7 ${esc3(actor.name)} \xB7 ${esc3(q.kind)}</h3>
- <p class="hc-hint">Samostatn\xFD Shock Reroll po ${bloodShock ? "zastaven\xED v\u0161ech krv\xE1cen\xED" : fireShock ? "zran\u011Bn\xED ohn\u011Bm" : fishing ? "zran\u011Bn\xED p\u0159i rybolovu" : asphyxia ? "du\u0161en\xED" : shout ? "v\xFDk\u0159iku Shout" : alchemy ? "Crucial Dissolution (HMK 267)" : grim ? "denn\xEDm Grim Wound Shock" : immersionComa ? "pono\u0159en\xED do studen\xE9 vody" : q.domain === "gm-health" ? "dolo\u017Een\xE9m rozhodnut\xED GM" : q.domain === "skill-fall" ? "p\xE1du" : "cestovn\xED ud\xE1losti"}. P\u016Fvod ${originValid ? esc3(displayCampaignMinute2(q.originMinute)) : "nen\xED \u010Dasov\u011B dolo\u017Een; GM mus\xED nejprve v Kalend\xE1\u0159i potvrdit v\xFDchoz\xED minutu"}. ${q.phase === "after-all-bleeding-stopped" ? "Okam\u017Eit\xFD Shock Reroll po zastaven\xED v\u0161ech Bleeder\u016F" : q.kind === "UNC" ? "Po\u010Dkat skute\u010Dn\xFDch 10 minut" : alchemyInc ? "Po\u010Dkat na okam\u017Eik odpov\xEDdaj\xEDc\xED konci p\u0159\xED\u0161t\xEDho tahu" : "Po dal\u0161\xED skute\u010Dn\xE9 akci mimo boj vyhodno\u0165 tento hod"}. Kalend\xE1\u0159 je autoritou pro minuty; tento hod jej s\xE1m neposune. Combat pouze \u010Dte \xFA\u010Dinky na postavu (HMK ${pages}).</p>
+ <p class="hc-hint">Samostatn\xFD Shock Reroll po ${bloodShock ? "zastaven\xED v\u0161ech krv\xE1cen\xED" : fireShock ? "zran\u011Bn\xED ohn\u011Bm" : fishing ? "zran\u011Bn\xED p\u0159i rybolovu" : asphyxia ? "du\u0161en\xED" : shout ? "v\xFDk\u0159iku Shout" : alchemy ? "Crucial Dissolution (HMK 267)" : grim ? "denn\xEDm Grim Wound Shock" : immersionComa ? "pono\u0159en\xED do studen\xE9 vody" : q.domain === "gm-health" ? "dolo\u017Een\xE9m rozhodnut\xED GM" : q.domain === "skill-fall" ? "p\xE1du" : "cestovn\xED ud\xE1losti"}. P\u016Fvod ${originValid ? esc3(displayCampaignMinute2(q.originMinute)) : "nen\xED \u010Dasov\u011B dolo\u017Een; GM mus\xED nejprve v Kalend\xE1\u0159i potvrdit v\xFDchoz\xED minutu"}. ${q.phase === "after-all-bleeding-stopped" ? "Okam\u017Eit\xFD Shock Reroll po zastaven\xED v\u0161ech Bleeder\u016F" : q.kind === "UNC" ? "Po\u010Dkat skute\u010Dn\xFDch 10 minut" : alchemyInc ? "Po\u010Dkat na okam\u017Eik odpov\xEDdaj\xEDc\xED konci p\u0159\xED\u0161t\xEDho tahu" : "Po dal\u0161\xED skute\u010Dn\xE9 akci mimo boj vyhodno\u0165 tento hod"}. Kalend\xE1\u0159 je autoritou pro minuty; tento hod jej s\xE1m neposune. HMK ${pages}.</p>
  ${historical ? "" : `<p>Shock ML ${esc3(String(shockML ?? "nedolo\u017Eeno"))} \xB7 Fatigue ${fatigue2} \xB7 ${q.kind === "STN" ? "bez dal\u0161\xEDho \u221220" : "\u221220 p\u0159i INC/UNC"} \xB7 EML ${esc3(String(Number.isInteger(shockML) ? effectiveMasteryLevel(eml2) : "nedolo\u017Eeno"))}</p>`}
  <form data-weather-shock-followup ${historical ? `data-historical-shock="${q.kind === "STN" ? 0 : 20}"` : ""} data-shock-eml="${esc3(String(Number.isFinite(eml2) ? eml2 : ""))}" data-shock-coma-ready="${(comaCause.ready || immersionComa || alchemyComa) && canRoll ? "yes" : "no"}" data-shock-coma-mode="${immersionComa ? "immersion" : alchemyComa ? "alchemy" : "injury"}"><input type="hidden" name="sourceId" value="${esc3(q.sourceId)}">
  ${historical ? historicalShockFields(dueMinute) : ""}
@@ -127810,7 +127818,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   function hskMainNoncombatCourseHTML(actor, clock, state, kind2) {
     const course = kind2 === "coma" ? state.coma : state.extendedShock;
     const anchor = getCampaignAnchor3(clock, kind2, actor.id);
-    if (!anchor) return '<p class="notice error">Weather ' + esc3(kind2) + ": chyb\xED p\u016Fvodn\xED \u010Dasov\xE1 kotva. Nep\u0159esouvejte tuto ud\xE1lost do Combatu.</p>";
+    if (!anchor) return '<p class="notice error">Weather ' + esc3(kind2) + ": chyb\xED p\u016Fvodn\xED \u010Dasov\xE1 kotva. V Kalend\xE1\u0159i nejprve potvr\u010Fte skute\u010Dn\xFD za\u010D\xE1tek zdravotn\xEDho stavu.</p>";
     const expected = traumaCourseMinute(kind2, course, anchor.minute);
     const heading = kind2 === "coma" ? "Coma" : "Extended Shock";
     const card = `<section class="panel wide hmk-weather-trauma-course" data-health-course-kind="${esc3(kind2)}"><h3>${heading} \xB7 ${esc3(actor.name)}</h3>`;
@@ -130597,7 +130605,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     try {
       const actor = currentMedicalPatient952(f), clock = data.campaignClock;
       if (!actor || !clock || combatInitiativeSequence || !calendarMemberIds(clock, data.characters).some((c) => c.id === actor.id))
-        throw Error("Samostatn\xFD Cold Shock Course vy\u017Eaduje aktu\xE1ln\xED zdravotn\xED Kalend\xE1\u0159 mimo Combat");
+        throw Error("Samostatn\xFD Cold Shock Course vy\u017Eaduje aktivn\xED Kalend\xE1\u0159 kampan\u011B.");
       const state = persistentStateOf(actor), sourceId = f.elements.namedItem("sourceId")?.value;
       const source4 = state.parallelColdShocks?.find((x) => x.sourceId === sourceId);
       if (!source4) throw Error("Zdroj Cold Shock ji\u017E nen\xED otev\u0159en\xFD");
@@ -140105,7 +140113,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         data.journal.push(...proofs);
         finishInterruptedHMKTravel(data, { idFactory: uuid, stamp: stamp3 });
       })) {
-        notice = proofs.length + " \u010Dinnost\xED p\u0159eru\u0161eno v aktu\xE1ln\xED minut\u011B; dokon\u010Den\xE1 \u010D\xE1st cesty z\u016Fst\xE1v\xE1 v Combat State.";
+        notice = proofs.length + " \u010Dinnost\xED p\u0159eru\u0161eno v aktu\xE1ln\xED minut\u011B; ulo\u017Een\xE9 n\xE1sledky dokon\u010Den\xE9 \u010D\xE1sti cesty z\u016Fst\xE1vaj\xED v evidenci.";
       }
     } catch (err2) {
       alert("\u010Cinnost nebyla p\u0159eru\u0161ena: " + err2.message);
@@ -140171,7 +140179,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const future = Number.isSafeInteger(event.minute) && event.minute > clock?.minute;
     const noncombat = noncombatHealthDestination(event, state);
     const woundId = event.woundId || (kind2 === "injury-mishap" ? state.mishaps?.find((m) => m.id === source4)?.woundId : source4);
-    const wound5 = state.wounds.find((w) => w.id === woundId && !w.healed) || state.wounds.find((w) => w.id === actionWoundId && !w.healed);
+    const wound5 = state.wounds?.find((w) => w.id === woundId && !w.healed) || state.wounds?.find((w) => w.id === actionWoundId && !w.healed);
     if (!noncombat && !wound5 && calendarEventDestination(event) !== "hazards") return false;
     if (clock && kind2 === "weather-onset" && pendingFreezingWaterReroll(state, source4)) {
       const reroll = campaignCalendarAgenda3(clock, data.characters, data.journal, data.inventory).due.find((t) => t.characterId === actor.id && t.kind === "weather-shock" && t.sourceId === source4);
@@ -141101,17 +141109,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       if (out) out.textContent = "Weather Hazard nelze ulo\u017Eit: " + error.message;
     }
   }, true);
-  function matchingLegacyInjuryForm(actor, kind2, sourceId) {
-    const form = document.getElementById("hmk-guided-mandatory-form");
-    return form?.elements.namedItem("characterId")?.value === actor.id && form.elements.namedItem("dueKind")?.value === kind2 && (!sourceId || form.elements.namedItem("dueId")?.value === sourceId) ? form : null;
-  }
   function focusCalendarRuleAction(actor, kind2, sourceId, elapsedText, { healerId, deferFrost = false } = {}) {
     if (kind2 === "morale-reaction") return openCalendarMoraleReaction(actor);
     const health = persistentStateOf(actor);
-    const outsideCombat = noncombatHealthDestination({ kind: kind2, sourceId }, health);
-    const stableMedical = outsideCombat && isStableAnimalProfile93813(actor);
-    if (outsideCombat && (stableMedical ? !stableMedicalContext952(actor) : view !== "sheet" || activeSheetSection !== "hazards" || selected !== actor.id)) openHealthPatient952(actor);
-    if (outsideCombat && ["blood-shock", "shock-followup"].includes(kind2)) {
+    const healthDestination = calendarEventDestination({ kind: kind2, sourceId }) === "hazards" || noncombatHealthDestination({ kind: kind2, sourceId }, health);
+    const stableMedical = healthDestination && isStableAnimalProfile93813(actor);
+    if (healthDestination && (stableMedical ? !stableMedicalContext952(actor) : view !== "sheet" || activeSheetSection !== "hazards" || selected !== actor.id)) openHealthPatient952(actor);
+    if (["blood-shock", "shock-followup"].includes(kind2)) {
       kind2 = "weather-shock";
       sourceId = health.shockFollowup?.sourceId || sourceId;
     }
@@ -141139,39 +141143,14 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       case "asphyxia":
         form = document.querySelector("form[data-hmk-asphyxia-coma-ruling]");
         break;
-      case "injury-morale": {
-        if (hskIsEnvironmentalWound(actor, sourceId)) {
-          form = q("form[data-weather-injury-morale]").find((f) => f.elements.namedItem("woundId")?.value === sourceId) || null;
-          break;
-        }
-        const guided = document.getElementById("hmk-guided-mandatory-form");
-        form = guided?.elements.namedItem("dueKind")?.value === "injury-morale" && guided.elements.namedItem("dueId")?.value === sourceId && guided.elements.namedItem("characterId")?.value === actor.id ? guided : null;
+      case "injury-morale":
+        form = q("form[data-weather-injury-morale]").find((f) => f.elements.namedItem("woundId")?.value === sourceId) || null;
         break;
-      }
       case "injury-mishap":
-        if (unresolvedInjuryMishaps2(persistentStateOf(actor)).some((m) => m.id === sourceId && hskIsEnvironmentalWound(actor, m.woundId))) {
-          form = q("form[data-weather-injury-mishap]").find((f) => f.elements.namedItem("mishapId")?.value === sourceId) || null;
-          break;
-        }
-        form = matchingLegacyInjuryForm(actor, "injury-mishap", sourceId);
+        form = q("form[data-weather-injury-mishap]").find((f) => f.elements.namedItem("mishapId")?.value === sourceId) || null;
         break;
-      case "bleeding": {
-        if (hskIsEnvironmentalWound(actor, sourceId)) {
-          form = [...document.querySelectorAll("form[data-weather-blood-start],form[data-weather-blood-complete]")].find((f) => f.elements.namedItem("woundId")?.value === sourceId) || null;
-        } else form = matchingLegacyInjuryForm(actor, "blood-loss", sourceId);
-        break;
-      }
-      case "shock-followup": {
-        const q2 = persistentStateOf(actor).shockFollowup;
-        if (isNoncombatMedicalOrigin2(q2?.domain)) {
-          form = byHidden("form[data-weather-shock-followup]");
-          break;
-        }
-        form = matchingLegacyInjuryForm(actor, "shock-recovery");
-        break;
-      }
-      case "blood-shock":
-        form = matchingLegacyInjuryForm(actor, "shock-recovery");
+      case "bleeding":
+        form = q("form[data-weather-blood-start],form[data-weather-blood-complete]").find((f) => f.elements.namedItem("woundId")?.value === sourceId) || null;
         break;
       case "frost-amputation": {
         weatherCareActiveSection = "frost";
@@ -141201,15 +141180,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       }
       case "coma":
       case "extended-shock": {
-        if (outsideCombat || anchoredHealthTraumaCourse(actor, health, kind2)) {
-          form = [...document.querySelectorAll("form[data-parallel-cold-course]")].find((f) => f.elements.namedItem("kind")?.value === kind2 && f.elements.namedItem("sourceId")?.value === sourceId) || null;
-          if (!form) form = [...document.querySelectorAll("form[data-weather-trauma-course]")].find((f) => f.elements.namedItem("kind")?.value === kind2 && (!sourceId || f.elements.namedItem("sourceId")?.value === sourceId)) || null;
-          break;
-        }
-        form = document.getElementById("hmk-guided-hit-start-form");
-        choose3(form, "kind", "trauma-course");
-        choose3(form, "attackerId", actor.id);
-        choose3(form, "traumaCourseKind", kind2);
+        const matchKind = (f) => f.elements.namedItem("kind")?.value === kind2;
+        const matchSource = (f) => f.elements.namedItem("sourceId")?.value === sourceId;
+        form = (sourceId ? q("form[data-parallel-cold-course]").find((f) => matchKind(f) && matchSource(f)) : null) || q("form[data-weather-trauma-course]").find((f) => matchKind(f) && (!sourceId || matchSource(f))) || null;
         break;
       }
       case "blood-loss":
@@ -141478,7 +141451,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       }
       rollInput?.scrollIntoView({ block: "center", behavior: "instant" });
       rollInput?.focus({ preventScroll: true });
-      return !outsideCombat || !!rollInput && !rollInput.disabled;
+      return !healthDestination || !!rollInput && !rollInput.disabled;
     } else if (["trek-weather-hazard", "trek-direction-hazard", "trek-encounter", "trek-survival", "trek-survival-test", "trek-drover-test"].includes(kind2)) {
       const hazard = kind2 === "trek-weather-hazard" ? "weather" : kind2 === "trek-direction-hazard" ? "direction" : kind2 === "trek-encounter" ? "encounter" : kind2 === "trek-drover-test" ? "drover" : "survival";
       const source4 = data.journal.find((j) => j.id === sourceId && (j.characterId === actor.id || hazard === "weather" && (j.calendarTrekProof?.partyModes?.memberIds ?? [j.characterId]).includes(actor.id) || hazard === "drover" && j.calendarTrekProof?.orienteeringContext?.droverId === actor.id) && j.calendarCampaignId === campaignKey4(data.campaignClock));
@@ -146242,6 +146215,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         healerId: op.healerId,
         available: op.args.available,
         broadhead: false,
+        frozenCompress: op.args.frozenCompress === true,
         veterinaryModifier: op.args.veterinaryModifier ?? null
       });
       else {
@@ -146289,7 +146263,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
       const c = character(raw.slice(0, split)), woundId = raw.slice(split + 2);
       const environmentalCare = view === "sheet" && currentMedicalPatient952(f)?.id === c?.id && (activeSheetSection === "hazards" || stableMedicalContext952(c));
       if (c && hskIsEnvironmentalWound(c, woundId) && !environmentalCare)
-        throw Error("Weather r\xE1na se l\xE9\u010D\xED v\xFDhradn\u011B ve Zdrav\xED & Expozice, ne v Combat.");
+        throw Error("O\u0161et\u0159en\xED t\xE9to r\xE1ny otev\u0159ete ve Zdrav\xED & Expozici.");
       if (!c || !(encounterSelection.has(c.id) || environmentalCare))
         throw Error("Postava nen\xED v aktu\xE1ln\xEDm st\u0159etnut\xED ani v dolo\u017Een\xE9m zdravotn\xEDm vyhodnocen\xED");
       const weatherHealer = environmentalCare && ["hmk-treatment-form", "hmk-frost-amputation-form"].includes(f.id) && v.untreated !== "yes" ? (() => {
@@ -146396,6 +146370,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
         broadhead: environmentalCare ? false : v.broadhead === "yes",
         available: verifiedAvailable,
         procedureTime,
+        frozenCompress: v.frozenCompress === "yes",
         veterinaryModifier: weatherHealer?.veterinaryModifier ?? null
       });
       else if (f.id === "hmk-frost-amputation-form") {
@@ -146529,6 +146504,7 @@ Smaz\xE1n\xED nejde vr\xE1tit.`)) return;
             dexSecondaryModifier: actualDexSecondary,
             available: verifiedAvailable,
             bandagesUsedAtStart: bandageCount,
+            ...f.id === "hmk-treatment-form" && v.frozenCompress === "yes" ? { frozenCompress: true } : {},
             ...f.id === "hmk-treatment-form" && weatherHealer.veterinaryModifier !== null ? { veterinaryModifier: weatherHealer.veterinaryModifier } : {},
             procedureTime,
             locationShock: optionalCareInteger("locationShock"),
@@ -147933,7 +147909,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const h = c.hmk || {};
     const authoritative = new Set(persistentStateOf(c).wounds.map((wound5) => wound5.id));
     return `<section class="panel wide"><h3>Star\u0161\xED pozn\xE1mky o zran\u011Bn\xED</h3>
- <details><summary>Star\u0161\xED ru\u010Dn\xED eviden\u010Dn\xED z\xE1znamy \xB7 odd\u011Blen\xE9 od Combat State</summary>
+ <details><summary>Star\u0161\xED ru\u010Dn\xED z\xE1pisy bez vlivu na zdravotn\xED stav</summary>
  ${(h.injuries || []).filter((x) => !authoritative.has(x.id)).map((x) => `<div class="list-row"><div><b>${esc3(x.location)}</b> \xB7 ${esc3(x.description)} <span class="muted">${esc3(x.severity)}</span></div><div class="actions"><button class="secondary" data-edit-injury="${esc3(x.id)}">Upravit</button><button class="danger" data-remove-injury="${esc3(x.id)}">Odstranit</button></div></div>`).join("") || "<p>\u017D\xE1dn\xE9.</p>"}</details>
  <details><summary>Star\u0161\xED pozn\xE1mka o zran\u011Bn\xED (nem\u011Bn\xED zdravotn\xED stav)</summary><form id="hmk-injury-form"><div class="field-grid">${field2("location", "Lokalita z\xE1sahu")}${field2("severity", "Z\xE1va\u017Enost / ozna\u010Den\xED")}${field2("description", "Popis poran\u011Bn\xED")}</div><button type="submit">Zapsat pouze pozn\xE1mku</button></form></details>
 </section>`;
@@ -159760,7 +159736,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
         },
         { gmClockAdvance: true, episodeCommit: true }
       )) {
-        notice = "Epizoda dokon\u010Dena \xB7 " + result4.minutes + " minut, " + result4.distanceMeters + " metr\u016F." + (result4.hazardDetails?.some((h) => h.externalMedicalPending) ? " NEHODA: vyhodno\u0165te ji v p\u016Fvodn\xEDch Skill Tests / Combat." : "") + (result4.weatherExposure?.some((w) => w.exposed) ? " WEATHER HAZARD: zdravotn\xED n\xE1sledky vyhodno\u0165te v p\u016Fvodn\xEDch Skill Tests; dal\u0161\xED \u010Das \u010Dek\xE1 na potvrzen\xED." : "") + " Kronika a stav byly aktualizov\xE1ny.";
+        notice = "Epizoda dokon\u010Dena \xB7 " + result4.minutes + " minut, " + result4.distanceMeters + " metr\u016F." + (result4.hazardDetails?.some((h) => h.externalMedicalPending) ? " NEHODA: otev\u0159ete vyhodnocen\xED nehody. Navazuj\xEDc\xED zdravotn\xED kontroly najdete ve Zdrav\xED & Expozici nebo ve St\xE1ji." : "") + (result4.weatherExposure?.some((w) => w.exposed) ? " WEATHER HAZARD: otev\u0159ete navazuj\xEDc\xED kontrolu expozice v Kalend\xE1\u0159i." : "") + " Kronika a stav byly aktualizov\xE1ny.";
         episodePendingSkillRequest = null;
         episodeActiveSkillRequestId = null;
         episodeSkillReturnPending = false;
