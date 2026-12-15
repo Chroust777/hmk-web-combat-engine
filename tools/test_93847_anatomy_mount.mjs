@@ -3,7 +3,7 @@ import {BEASTS_P122} from '../src/rules/conveyance-printed-p122.js';
 import {livestockOffer} from '../src/integration/hmk-livestock-562.js';
 import {bestiaryProfile,livestockMatcher} from '../src/integration/hmk-bestiary-563.js';
 import {animalAnatomyTable566} from '../src/integration/hmk-bestiary-anatomy-566.js';
-import {isRidingAnimal93837,resolveTravelMount93837} from '../src/integration/hmk-travel-equipment-guide-93812.js';
+import {isDraughtAnimal,isRidingAnimal93837,resolveTravelMount93837} from '../src/integration/hmk-travel-equipment-guide-93812.js';
 import {resolveTrekAnimalReadiness93815} from '../src/integration/hmk-trekking-animal-health.js';
 import {stableGearFit93838} from '../src/integration/hmk-stable-hub-574.js';
 import {stableHauling575} from '../src/integration/hmk-stable-operations-575.js';
@@ -18,6 +18,9 @@ for(const beast of BEASTS_P122){
  check(['b','c','d','e','i','j'].includes(anatomy.id),'Unanticipated anatomy: '+beast.name);
  const animal={id:beast.id,name:beast.name,spec};
  const riding=isRidingAnimal93837(animal);
+ const draught=isDraughtAnimal(animal);
+ check(draught===['Bovine (Oxen)','Palfrey, cart horse'].includes(beast.name),'Draft team role: '+beast.name);
+ check(!(draught&&riding),'Draft-only animal offered as a mount: '+beast.name);
  check(!riding||!!spec.str,'Unsafe riding breed without strength: '+beast.name);
  if(riding)check(resolveTravelMount93837([animal],[animal.id],'').animal?.id===animal.id,'Mount auto selection: '+beast.name);
  records.push({name:beast.name,profile:profile.id,anatomy:anatomy.id,maxZN:anatomy.maxZN,ride:riding,breed:spec.breed||null,bodyWeightLb:spec.bodyWeightLb});
