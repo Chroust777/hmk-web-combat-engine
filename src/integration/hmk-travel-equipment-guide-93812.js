@@ -4,7 +4,7 @@ import {travelCompanionAssignment93956} from './hmk-mixed-transport-93859.js';
  * a mounted item: only inventory/stable immutable receipts count as ownership.
  */
 import {travellingLivestock} from './hmk-livestock-562.js?v=94.300';
-import {stableHubProjection} from './hmk-stable-hub-574.js';
+import {isDraftPalfrey,stableHubProjection} from './hmk-stable-hub-574.js?v=94.409';
 import {availableTransportVehicles93756} from './hmk-travel-vehicle-93756.js?v=94.300';
 import {VEHICLES_TACK_P122, BEASTS_P122} from '../rules/conveyance-printed-p122.js';
 const tack=name=>VEHICLES_TACK_P122.find(x=>x.name===name);
@@ -16,7 +16,7 @@ const canPull=a=>isCartHorse(a)||isOx(a);
 // current rider's animal. Other, independently selected pack/draft animals
 // may accompany the group without becoming riding candidates.
 const rideBreeds=new Set(['palfrey','courser','charger','destrier','pony','camel','donkey','mule']);
-export const isRidingAnimal93837=a=>!!a&&rideBreeds.has(a.spec?.breed);
+export const isRidingAnimal93837=a=>rideBreeds.has(a?.spec?.breed)&&!isDraftPalfrey(a);
 /** Never reinterpret an explicit mount ID or silently switch to another one.
  * The empty choice is the documented auto-selection of the first ELIGIBLE
  * animal among checked Stable IDs, not the first animal of any species.
@@ -31,7 +31,7 @@ export function resolveTravelMount93837(animals,selectedIds=[],requestedId=''){
  }
  const animal=selected.find(isRidingAnimal93837)||null;
  return {animal,reason:animal?null:selected.length?
-  'Vybraná zvířata nejsou jezdecká. Vůl (Bovine/Oxen) používá Harness, ox pro tah; pro jízdu vyberte skutečné jezdecké zvíře (kůň, osel, mezek nebo velbloud) a doložte uzdu, deku a sedlo.':
+  'Vybraná zvířata nejsou jezdecká. Tažná zvířata mohou být zapřažena nebo vedena; pro jízdu vyberte skutečné jezdecké zvíře (kůň, osel, mezek nebo velbloud) a doložte uzdu, deku a sedlo.':
   'Zaškrtněte alespoň jedno skutečné jezdecké zvíře (kůň, osel, mezek nebo velbloud) v seznamu Stáje.'};
 }
 

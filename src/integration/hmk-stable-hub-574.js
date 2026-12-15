@@ -23,6 +23,9 @@ const requireValid=(condition,message)=>{if(!condition)fail(message)};
  * The p.122 table does not prescribe a complete species/equipment matrix;
  * restrictions here are conservative app-supported mechanics, NOT new HMK law.
  */
+export function isDraftPalfrey(animal){
+ return ['Palfrey, cart horse','Palfrey, plough horse'].includes(animal?.spec?.name);
+}
 export function stableGearFit93838(gear,animal){
  const breed=animal?.spec?.breed, name=gear?.name||'', species=animal?.spec?.name||'';
  if(!name||!animal)return {ok:false,reason:'Chybí předmět nebo druh zvířete.'};
@@ -34,6 +37,8 @@ export function stableGearFit93838(gear,animal){
  if(name==='Harness, ox')return {ok:ox,reason:'Harness, ox patří volovi.'};
  if(['Harness, horse','Collar, horse'].includes(name))return {ok:horse,reason:'Koňský tažný postroj/chomout patří koni; tah v Pochodu se ověřuje zvlášť.'};
  if(name==='Horseshoes, 4')return {ok:equine,reason:'Podkovy vyžadují koňský typ kopyta.'};
+ if(['Saddle, riding','Saddle, war'].includes(name)&&isDraftPalfrey(animal))return {
+  ok:false,reason:'Tažnému Palfrey ve Stáji přidělte výstroj pro práci nebo vedení za uzdu.'};
  if(['Bit & bridle','Blanket, horse','Saddle, riding','Saddle, war'].includes(name))return {
   ok:equine||camel,
   reason:'Jezdecká souprava podle HMK 122 patří jezdeckému equidovi nebo velbloudovi. Pro jiné druhy nelze automaticky potvrdit jezdeckou funkci.'};

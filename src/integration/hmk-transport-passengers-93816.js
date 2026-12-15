@@ -4,6 +4,7 @@
  */
 import {stableBurden,stableHubProjection} from './hmk-stable-hub-574.js';
 import {travellingLivestock} from './hmk-livestock-562.js?v=94.300';
+import {isRidingAnimal93837} from './hmk-travel-equipment-guide-93812.js?v=94.409';
 import {mountLoadENC} from '../rules/gear-load.js';
 import {strengthEncumbranceModifier} from '../rules/encumbrance.js';
 import {VEHICLES_TACK_P122} from '../rules/conveyance-printed-p122.js';
@@ -59,7 +60,7 @@ export function securedMountedPassenger93816({data,campaignId,minute,mountId,pat
     mass.patientLoadLb[patientId]>0&&Object.keys(mass.patientLoadLb).length===1,
     'zvolte jednoho pacienta na tomto koni; pro více pacientů použijte další zvíře nebo vozidlo.');
  const animal=travellingLivestock(data,campaignId).find(a=>a.id===mountId);
- ok(animal&&['palfrey','courser','charger','destrier','pony'].includes(animal.spec.breed),'vyberte koně ze Stáje.');
+ ok(isRidingAnimal93837(animal)&&['palfrey','courser','charger','destrier','pony'].includes(animal.spec.breed),'vyberte jezdeckého koně ze Stáje.');
  ok(['mounted','leading'].includes(handlerPosition),'vyberte zda průvodce jede, nebo vede koně pěšky.');
  const chosenHandler=handlerId||memberIds.find(id=>id!==patientId);
  ok(chosenHandler&&chosenHandler!==patientId&&memberIds.includes(chosenHandler),
