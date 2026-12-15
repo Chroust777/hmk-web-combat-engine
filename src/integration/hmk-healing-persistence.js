@@ -210,8 +210,8 @@ export function applyConfirmedInjuryHealing({state,round,eventId,woundId,daySinc
  if(historicalEvidence!==null){
   const {dueMinute,recordedAtMinute,woundOnsetMinute,recordedAtDay}=historicalEvidence;
   const timed=[dueMinute,recordedAtMinute,woundOnsetMinute].some(value=>value!==undefined);
-  const overdue=timed?int(woundOnsetMinute,0,1e9)&&int(dueMinute,0,1e9)&&
-   dueMinute===woundCourseMinute(woundOnsetMinute,daySinceInjury,h.courseMinuteOffset)&&int(recordedAtMinute,dueMinute+1,1e9)&&
+  const overdue=timed?int(woundOnsetMinute,-1e9,1e9)&&int(dueMinute,-1e9,1e9)&&
+   dueMinute===woundCourseMinute(woundOnsetMinute,daySinceInjury,h.courseMinuteOffset)&&int(recordedAtMinute,Math.max(0,dueMinute+1),1e9)&&
    recordedAtDay===Math.floor((recordedAtMinute-woundOnsetMinute)/1440):
    int(recordedAtDay,daySinceInjury+1,100000);
   requireRule(gmConfirmed===true&&historicalEvidence.gmConfirmed===true&&overdue&&
@@ -289,8 +289,8 @@ function resumeOtherInjuryHealing(s,woundId,otherWoundDays,minuteOffsets={}){
  return resumed;
 }
 function verifyHistoricalCourse(evidence,day,offset=0){
- requireRule(int(evidence.onsetMinute,0,1e9)&&evidence.dueMinute===woundCourseMinute(evidence.onsetMinute,day,offset)&&
-  int(evidence.recordedAtMinute,evidence.dueMinute+1,1e9)&&typeof evidence.origin==='string'&&
+ requireRule(int(evidence.onsetMinute,-1e9,1e9)&&evidence.dueMinute===woundCourseMinute(evidence.onsetMinute,day,offset)&&
+  int(evidence.recordedAtMinute,Math.max(0,evidence.dueMinute+1),1e9)&&typeof evidence.origin==='string'&&
   evidence.origin.trim().length>=6&&evidence.origin.trim().length<=500,
   'Historický zdravotní hod vyžaduje původní doklad a přesnou překročenou minutu.');
 }
@@ -392,9 +392,9 @@ export function applyConfirmedGrimWoundShock({state,round,eventId,woundId,daySin
   const {woundOnsetMinute,recordedAtMinute,recordedAtDay}=historicalEvidence;
   const overdue=woundOnsetMinute===undefined?
    int(recordedAtMinute,originMinute+1440,1e9)&&int(recordedAtDay,due+1,100000):
-   int(woundOnsetMinute,0,1e9)&&originMinute===woundOnsetMinute+due*1440&&
-   int(recordedAtMinute,originMinute+1,1e9)&&recordedAtDay===Math.floor((recordedAtMinute-woundOnsetMinute)/1440);
-  requireRule(historicalEvidence.gmConfirmed===true&&int(originMinute,0,1e9)&&overdue&&
+   int(woundOnsetMinute,-1e9,1e9)&&originMinute===woundOnsetMinute+due*1440&&
+   int(recordedAtMinute,Math.max(0,originMinute+1),1e9)&&recordedAtDay===Math.floor((recordedAtMinute-woundOnsetMinute)/1440);
+  requireRule(historicalEvidence.gmConfirmed===true&&int(originMinute,woundOnsetMinute===undefined?0:-1e9,1e9)&&overdue&&
    typeof historicalEvidence.origin==='string'&&historicalEvidence.origin.trim().length>=6&&
    historicalEvidence.origin.trim().length<=500,
    'Historický Grim Shock vyžaduje původní doklad a potvrzený zmeškaný termín');

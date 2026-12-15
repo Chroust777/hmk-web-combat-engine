@@ -10,7 +10,8 @@ export function mandatoryCalendarWindow({minute,agenda,gmAgenda=[],maxMinutes=MA
   throw Error('Neplatný čas nebo limit cestovní epizody.');
  const candidates=[];
  for(const item of agenda?.all||[]){
-  if(!integer(item.minute))continue;
+  // A transferred or historically attested obligation may predate Day 1.
+  if(!Number.isSafeInteger(item.minute))continue;
   if(item.status==='preparation'||item.informational===true||item.requiresAction===false)continue;
   candidates.push({...item,at:item.minute,origin:'rule'});
  }
@@ -29,7 +30,7 @@ export function mandatoryCalendarWindow({minute,agenda,gmAgenda=[],maxMinutes=MA
 export function groupConcurrentObligations(events=[]){
  const groups=new Map();
  for(const item of events){
-  if(!integer(item.minute)||!item.characterId)continue;
+  if(!Number.isSafeInteger(item.minute)||!item.characterId)continue;
   const key=JSON.stringify([item.minute,item.characterId]);
   if(!groups.has(key))groups.set(key,{minute:item.minute,characterId:item.characterId,items:[]});
   groups.get(key).items.push(item);
