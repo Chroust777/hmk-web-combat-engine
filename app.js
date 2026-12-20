@@ -1,3 +1,4 @@
+import {encyclopediaView,mountEncyclopedia} from './src/encyclopedia/view.js';
 import {inheritedFolk} from './src/integration/hmk-creation-folk-rules.js?v=94.217';
 import {ROUNDS_PER_MINUTE} from './src/state/scheduler.js';
 import {persistSpellPsycheTraitChoice,SPELL_PSYCHE_TRAITS} from './src/integration/hmk-spell-psyche-trait-choice.js';
@@ -445,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.411';
+const APP_VERSION='94.412';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -1524,11 +1525,12 @@ function main(){
  if(view==='calendar')body=campaignCalendarView();
  if(view==='atlas')body=atlasView();
  if(view==='skills')body=skillWorkbenchView();
+ if(view==='encyclopedia')body=journalShell(encyclopediaView(),'journal-book--encyclopedia',false);
  if(view==='encounter')body=encounterView();
  const scene=activeVisualScene();
  const gmPage=gmPageAttribute(view)||(['sheet','creation'].includes(view)&&character(selected)?.kind==='NPC'?'data-hmk-gm-page':'');
  const gmChapter=(view==='sheet'&&['hazards','provisions'].includes(activeSheetSection))||(view==='library'&&['bestiary','rules'].includes(libraryTab));
- const navLinks=[['characters','◈','Postavy'],['calendar','◷','Kalendář'],['atlas','▧','Atlas'],['chat','✉','Chat'],['library','⚔','Knihovna vybavení'],['skills','⚄','Skill Tests'],['encounter','♜','Combat'],['gmhistory','▤','GM · Historie činností'],['backup','☁','Cloud a zálohy'],['trash','♧','Archiv']];
+ const navLinks=[['characters','◈','Postavy'],['calendar','◷','Kalendář'],['atlas','▧','Atlas'],['chat','✉','Chat'],['library','⚔','Knihovna vybavení'],['skills','⚄','Skill Tests'],['encyclopedia','▤','Encyklopedie'],['encounter','♜','Combat'],['gmhistory','▤','GM · Historie činností'],['backup','☁','Cloud a zálohy'],['trash','♧','Archiv']];
  const registryPeople=registryCharacters93813(data.characters);
  const characterButtons=registryPeople.map(c=>{const ready=characterJournalReadiness(c).ready;return `<button type="button" ${c.kind==='NPC'?'data-hmk-gm-only':''} class="castle-character ${c.id===selected?'active':''} ${ready?'':'castle-character--draft'}" ${ready?'data-open':'data-resume-creation'}="${esc(c.id)}" title="${ready?'Otevřít deník':'Pokračovat v pravidlové tvorbě'}"><span class="castle-char-portrait">${typeof c.portrait==='string'&&c.portrait?`<img src="${esc(c.portrait)}" alt="">`:esc((c.name||'?').slice(0,1).toUpperCase())}</span><span class="castle-char-name">${esc(c.name)}</span><span class="castle-char-spacer" aria-hidden="true"></span></button>`;}).join('');
  return `<div class="shell shell-${view}" data-scene="${scene}">
@@ -1542,7 +1544,7 @@ function main(){
   <div class="castle-character-list">${characterButtons||'<p class="nav-empty">Nejsou vytvořeny žádné postavy.</p>'}</div>
   <button type="button" class="castle-create" data-action="new-character"><span class="castle-create-symbol" aria-hidden="true">✣</span><span class="castle-create-label">Vytvořit postavu</span><span class="castle-create-plus" aria-hidden="true">＋</span></button>
   <div class="castle-sidebar-footer"><button type="button" data-nav="backup" class="hmk-cloud-sidebar" data-cloud-sidebar title="Stav synchronizace">${esc(cloudStatusLabel())}</button><br>⚜ &nbsp; THE KEEPER’S LEDGER <span>v${APP_VERSION}</span></div>
- </nav><main ${gmPage} ${gmChapter?'data-hmk-gm-chapter':''} class="content content-${view}${['characters','sheet','creation','calendar','skills','library','encounter','backup','trash','gmhistory'].includes(view)?' content-sheet':''}">${cloudSync?.enabled&&!cloudSync.canWrite()?`<div class="notice error" data-cloud-block-banner>⚠ ${esc(cloudStatusLabel())}: herní zápisy jsou do připojení zablokované. <button type="button" data-nav="backup">Přejít k připojení</button></div>`:''}${notice?`<div class="notice error">${esc(notice)}</div>`:''}${body}${gmPage||gmChapter?'<p class="notice hmk-gm-page-notice" data-hmk-gm-page-notice>Pro zobrazení této části se přihlaste jako GameMaster.</p>':''}</main></div>
+ </nav><main ${gmPage} ${gmChapter?'data-hmk-gm-chapter':''} class="content content-${view}${['characters','sheet','creation','calendar','skills','library','encyclopedia','encounter','backup','trash','gmhistory'].includes(view)?' content-sheet':''}">${cloudSync?.enabled&&!cloudSync.canWrite()?`<div class="notice error" data-cloud-block-banner>⚠ ${esc(cloudStatusLabel())}: herní zápisy jsou do připojení zablokované. <button type="button" data-nav="backup">Přejít k připojení</button></div>`:''}${notice?`<div class="notice error">${esc(notice)}</div>`:''}${body}${gmPage||gmChapter?'<p class="notice hmk-gm-page-notice" data-hmk-gm-page-notice>Pro zobrazení této části se přihlaste jako GameMaster.</p>':''}</main></div>
  <footer class="footer">HârnMaster Keeper’s Ledger · v${APP_VERSION} · aplikace pro GitHub Pages · volitelná GitHub cloud synchronizace</footer></div>`;
 }
 
@@ -17102,6 +17104,7 @@ function render(){
  app.innerHTML=main()+(overlay||'');
  replaceProjectConfirmations(app);
  if(view==='atlas')mountAtlasView(app,atlasPersistence);
+ if(view==='encyclopedia')mountEncyclopedia(app);
  const returnRoute=characterProjectReturn;
  if(returnRoute&&(view===returnRoute.view||(returnRoute.view==='stable'&&view==='sheet'&&activeSheetSection==='stable'))&&returnRoute.actorId===selected&&returnRoute.campaignId===campaignKey(data.campaignClock)){
   app.querySelector('main.content')?.insertAdjacentHTML('afterbegin','<div class="hmk-project-return"><button type="button" class="secondary" data-character-project-return>‹ Zpět k projektu postavy</button></div>');

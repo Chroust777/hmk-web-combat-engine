@@ -684,3 +684,11 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - Živě ověřen i Cold Water Shock CF, samostatný Extended Shock a Coma, souběžná kontrola z jiného zranění, zdrojově správné hody a zotavení.
 - Souběžné Extended Shock kontroly ve stejné minutě prošly v obou pořadích. Každý hod se uložil právě ke svému zdroji.
 - Další kombinace a konkrétní staré záznamy bez ověřeného původu zůstávají mimo rozsah tohoto živého průchodu.
+
+## Encyklopedie pravidel · v94.412
+
+- Hlavní menu má samostatnou Encyklopedii s obsahem, odkazy mezi kapitolami a šesticí témat. Tvorba postavy má 14 kroků a tabulky k atributům a DP. Další kapitoly pokrývají dovednosti, Skill Checky, Cestování, Zranění a zdraví a Obory a projekty.
+- Katalog zahrnuje 69 základních dovedností z registru aplikace, pět odvozených dovedností a tři atributy uvedené kvůli protihodům. U doložených protihodů je uvedena konkrétní situace, důvod a strana HMK 1.2. Tracking proti zakryté stopě je označen jako srovnání v rámci cestovního postupu.
+- České výklady, ukázkové výpočty a vlastní HTML tabulky čerpají z HMK 1.2. Obsah používá pergamen a typografii aplikace. Texty a vyhledávání jsou samostatná prezentační vrstva s vlastními daty, nezávislá na postavách, hodech a kampani.
+- Ověřeno v Chromium na ploše 1510 × 960 a 390 × 844 po aplikaci ZIPu na v94.411. Prošly cíle obsahu, vnitřní odkazy, návrat, hledání s diakritikou i bez ní, průnik hledání a skupin, zobrazení pro GM a hráče a shoda uložené kampaně před a po práci s příručkou.
+- Bojové postupy zůstávají mimo rozsah tohoto vydání. Katalog přitom obsahuje názvy bojových dovedností, které patří do základního seznamu HMK, a obecný příklad z pravidla pro protihody.
