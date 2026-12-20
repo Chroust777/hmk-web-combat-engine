@@ -1,3 +1,5 @@
+import {religionChoices} from './hmk-skill-instances.js';
+
 /** Rule-backed, deliberately scoped chapter 2 tables; HMK v1.2 pp.24–33,42–49,51–55.
  * Partial datasets MUST NOT silently validate unsupported realms or occupations. Pure, no RNG. */
 export const SOCIETY_TABLES=Object.freeze({
@@ -926,7 +928,17 @@ const CHIEFTAIN_PROFILES=Object.fromEntries(Object.entries(CHIEFTAIN_TRADES).map
 ]));
 /** Verified occupational DP excerpts from printed pp.42–44; unsupported professions = GM review. */
 const GLADIATOR_SKILLS=Object.freeze({Melee:2,Weaponcraft:2,Archery:2,Initiative:1,Throwing:2,Physician:1,Riding:2});
+// HMK p.43 provides the same Occupational profile for Patrician and
+// Clanhead. Society table labels still distinguish the family titles.
+const CLANHEAD_PROFILE=Object.freeze({die:24,skills:Object.freeze({
+ Law:3,Command:2,Heraldry:2,Discourse:2,Melee:2,Initiative:1,Intrigue:2,Language:4,
+})});
+const CLANHEAD_OCCUPATIONS=Object.freeze(Object.fromEntries(
+ ['Patrician (Minor)','Patrician (Major)','Clanhead (Minor)','Clanhead (Major)','Clanhead (Royal)']
+  .map(name=>[name,CLANHEAD_PROFILE])
+));
 export const OCCUPATIONS=Object.freeze({
+ ...CLANHEAD_OCCUPATIONS,
  ...CHIEFTAIN_PROFILES,
  ...TENANT_OFFICER_PROFILES,
  ...SLAVE_PROFILES,
@@ -1116,6 +1128,9 @@ export function familyOccupationProfile(familyOccupation, specialty=null, martia
 
  if(occupationVariantNames(familyOccupation).length){
   const profession=occupationVariantNames(familyOccupation).includes(familyVariant)?occupationProfile(character,familyVariant):null;
+  if(familyOccupation==='Shaman'&&profession&&character&&!religionChoices(character).length){
+   return withoutRitual(profession);
+  }
   return familyOccupation==='Gentry: Priest'?nobleFamilyFromGentryTrade(profession):profession;
  }
  if(familyOccupation==='Man-at-arms (Archer)'){
@@ -1158,7 +1173,7 @@ export function validateFamilySkillAllocation(profile,points){
  }
  return true;
 }
-export const OCCUPATION_PAGES=Object.freeze({...Object.fromEntries(Object.keys(TENANT_OFFICER_PROFILES).map(n=>[n,44])),...Object.fromEntries(CHIEFTAIN_VARIANTS.map(n=>[n,42])),Forester:42,...Object.fromEntries(PVAR_VARIANTS.map(n=>[n,44])),...Object.fromEntries(PRIEST_VARIANTS.map(n=>[n,43])),...Object.fromEntries(SHAMAN_VARIANTS.map(n=>[n,44])),...Object.fromEntries(TRIBAL_INVOKER_VARIANTS.map(n=>[n,42])),...Object.fromEntries(occupationVariantNames("Chandler").map(x=>[x,42])),...Object.fromEntries(occupationVariantNames("Lìa-Kaváir").map(x=>[x,43])),...Object.fromEntries(occupationVariantNames("Thespian").map(x=>[x,44])),Gladiator:42,"Servant, Domestic":44,'Cartographer/Artist':42,'Man-at-arms (Archer)':43,'Man-at-arms (Archer, Slings)':43,'Man-at-arms (Cavalry, Melee)':43,...Object.fromEntries(['Archery','Slings','Throwing'].map(n=>[`Man-at-arms (Cavalry, Missile: ${n})`,43])),'Yeoman (Archer)':44,'Yeoman (Foot)':44,'Yeoman (Horse)':44,'Knight Bachelor':43,'Lexigrapher':43,'Scholar':44,'Scribe':44,'Pilot':43,'Legionnaire':43,'Runemaster':44,'Seaman':44,'Swordmaster':44,'Astrologer':42,'Harper/Skald':42,'Harper':42,'Herald':42,'Innkeeper':42,'Litigant':43,'Mercantyler':43,'Labourer, Farm':42,'Labourer, Semi-skilled':42,'Labourer, Unskilled':42,'Weaponcrafter (Armourer)':44,'Weaponcrafter (Bowyer)':44,'Man-at-arms':43,'Mercenary':43,'Miller':43,'Physician':43,'Potter':43,'Timberwright':44,'Locksmith':43,'Longshoreman':43,'Metalsmith':43,'Miner':43,'Mason':43,'Ostler':43,'Perfumer':43,'Man-at-arms (Sapper)':43,"Courtesan":42,"Hideworker":42,"Huscarl":42,"Jester":42,"Prostitute":44,"Ratter":44,"Salter":44,"Shipwright":44,"Teamster":44,"Tentmaker":44,"Thatcher":44,"Toymaker":44,"Trapper":44,"Woodcrafter":44,"Woodcutter":44});
+export const OCCUPATION_PAGES=Object.freeze({...Object.fromEntries(Object.keys(CLANHEAD_OCCUPATIONS).map(name=>[name,43])),...Object.fromEntries(Object.keys(TENANT_OFFICER_PROFILES).map(n=>[n,44])),...Object.fromEntries(CHIEFTAIN_VARIANTS.map(n=>[n,42])),Forester:42,...Object.fromEntries(PVAR_VARIANTS.map(n=>[n,44])),...Object.fromEntries(PRIEST_VARIANTS.map(n=>[n,43])),...Object.fromEntries(SHAMAN_VARIANTS.map(n=>[n,44])),...Object.fromEntries(TRIBAL_INVOKER_VARIANTS.map(n=>[n,42])),...Object.fromEntries(occupationVariantNames("Chandler").map(x=>[x,42])),...Object.fromEntries(occupationVariantNames("Lìa-Kaváir").map(x=>[x,43])),...Object.fromEntries(occupationVariantNames("Thespian").map(x=>[x,44])),Gladiator:42,"Servant, Domestic":44,'Cartographer/Artist':42,'Man-at-arms (Archer)':43,'Man-at-arms (Archer, Slings)':43,'Man-at-arms (Cavalry, Melee)':43,...Object.fromEntries(['Archery','Slings','Throwing'].map(n=>[`Man-at-arms (Cavalry, Missile: ${n})`,43])),'Yeoman (Archer)':44,'Yeoman (Foot)':44,'Yeoman (Horse)':44,'Knight Bachelor':43,'Lexigrapher':43,'Scholar':44,'Scribe':44,'Pilot':43,'Legionnaire':43,'Runemaster':44,'Seaman':44,'Swordmaster':44,'Astrologer':42,'Harper/Skald':42,'Harper':42,'Herald':42,'Innkeeper':42,'Litigant':43,'Mercantyler':43,'Labourer, Farm':42,'Labourer, Semi-skilled':42,'Labourer, Unskilled':42,'Weaponcrafter (Armourer)':44,'Weaponcrafter (Bowyer)':44,'Man-at-arms':43,'Mercenary':43,'Miller':43,'Physician':43,'Potter':43,'Timberwright':44,'Locksmith':43,'Longshoreman':43,'Metalsmith':43,'Miner':43,'Mason':43,'Ostler':43,'Perfumer':43,'Man-at-arms (Sapper)':43,"Courtesan":42,"Hideworker":42,"Huscarl":42,"Jester":42,"Prostitute":44,"Ratter":44,"Salter":44,"Shipwright":44,"Teamster":44,"Tentmaker":44,"Thatcher":44,"Toymaker":44,"Trapper":44,"Woodcrafter":44,"Woodcutter":44});
 export const WEALTH_CLASSES=Object.freeze([[1,'Poor'],[4,'Poor'],[9,'Meagre'],[19,'Comfortable'],[49,'Affluent'],[149,'Ostentatious']]);
 // Appendix I p.423 lists Mizúni Shaman but no personal religion or pantheon.
 export function isMizuniShaman(character, name){
@@ -1166,12 +1181,15 @@ export function isMizuniShaman(character, name){
  return h?.folk==='Nâdi'&&h.society==='Mizúni'&&
   (name==='Shaman'||String(name??'').startsWith('Shaman ('));
 }
-export function occupationProfile(character, name=character?.occupation){
- const profile=OCCUPATIONS[name];
- if(!profile||!isMizuniShaman(character,name))return profile;
+function withoutRitual(profile){
+ if(!Object.hasOwn(profile.skills,'Ritual'))return profile;
  const skills={...profile.skills};
  delete skills.Ritual;
  return {...profile,skills};
+}
+export function occupationProfile(character, name=character?.occupation){
+ const profile=OCCUPATIONS[name];
+ return profile&&isMizuniShaman(character,name)?withoutRitual(profile):profile;
 }
 export function standingFromWealth(amount){if(!Number.isInteger(amount)||amount<0)throw Error('Wealth musí být celé nezáporné');
  const bracket=WEALTH_CLASSES.find(([max])=>amount<=max);return {wealth:amount,lifestyle:bracket?.[1]??'Beyond standing table (GM review)',possessionsPence:amount*100,coinsPence:amount*10,sourcePage:52};}

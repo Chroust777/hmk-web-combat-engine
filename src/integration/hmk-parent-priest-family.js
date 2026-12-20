@@ -5,6 +5,8 @@
 import {PRIEST_VARIANTS,priestReligionOf} from './hmk-creation-tables.js';
 import {religionChoices,instanceKey} from './hmk-skill-instances.js';
 export function allowedParentPriestVariants(character){
+ const h=character?.hmk;
+ if(h?.folk==='Kúzhai'&&h.society==='Kúzhan')return ['Priest (Siém: Runecraft)'];
  const religions=religionChoices(character);
  return PRIEST_VARIANTS.filter(name=>religions.includes(priestReligionOf(name)));
 }

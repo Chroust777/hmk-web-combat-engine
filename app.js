@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.413';
+const APP_VERSION='94.414';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5771,7 +5771,7 @@ async function generateCharacterFullyAutomatically(mode='random',traitProfile='r
      if(automaticGenerationDebug&&target.hmk.creation.step===12&&[2,3,5,6,7].includes(stage)&&action==='next')console.warn('SKILL STAGE FORCED NEXT',stage,JSON.stringify(target.hmk.creation.skillDP),Array.from(form.querySelectorAll('select[name="skillName"] option')).map(x=>x.value),[...(rejected.get(key)||[])]);
      const btn=form.querySelector(`button[name="action"][value="${action}"]`);
      if(!btn)throw Error(`Chybí potvrzovací prvek pro krok ${key}: ${action}`);
-     if(!form.checkValidity()){
+     if(!btn.formNoValidate&&!form.checkValidity()){
       const bad=[...form.elements].filter(e=>!e.checkValidity?.()).map(e=>e.name).filter(Boolean);
       throw Error(`Nevyplněné povinné údaje ${key}: ${bad.join(', ')}`);
      }

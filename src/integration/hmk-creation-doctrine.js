@@ -51,6 +51,8 @@ export function validateStartingReligion({religion,morality,ritualML,occupation=
  const ceremony=clergy&&circle>=3?'High':fightingOrder?'Mid':clergy&&circle===2?'Mid':'Low';
  const maxPiety=Math.max(0,circle+1-penalty),bonus=Math.floor(ritualML/10)+1;
  const available=doctrineChoices(religion,ceremony);
- if(!Array.isArray(subjects)||subjects.length!==maxPiety||new Set(subjects).size!==subjects.length||subjects.some(x=>!available.includes(x)))throw Error(`HMK p.55: vyberte právě ${maxPiety} různých Doctrine Subjects v rozsahu ${ceremony} Ceremony`);
+ // A ceremony cannot confer a subject outside its printed list.
+ const subjectCount=Math.min(maxPiety,available.length);
+ if(!Array.isArray(subjects)||subjects.length!==subjectCount||new Set(subjects).size!==subjects.length||subjects.some(x=>!available.includes(x)))throw Error(`HMK p.55: vyberte právě ${subjectCount} různých Doctrine Subjects v rozsahu ${ceremony} Ceremony`);
  return {religion,morality,orthodoxyPenalty:penalty,ritualML,clergy,fightingOrder,circle,ceremony,maxPiety,blessingBonus:bonus,subjects:[...subjects],sourcePages:[55,VERIFIED_WEST_DOCTRINES[religion].sourcePage]};
 }

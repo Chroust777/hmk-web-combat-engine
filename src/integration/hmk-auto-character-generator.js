@@ -237,7 +237,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   else choice(form,'familyVariantChoice',die);
   choice(form,'familyRitualChoice',die);
   choice(form,'familyMartialChoice',die);choice(form,'familyWeaponcrafterType',die);
-  const familyProof=familyOccupationProfile(selection,val(form,'familyWeaponcrafterType'),val(form,'familyMartialChoice'),val(form,'familyVariantChoice'),c.values.regionProof?.subsistence||val(form,'subsistence')||null,character);
+  const familyProof=familyOccupationProfile(selection,val(form,'familyWeaponcrafterType'),val(form,'familyMartialChoice'),val(form,'familyVariantChoice'),c.values.regionProof?.subsistence??c.values.subsistence??(val(form,'subsistence')||null),character);
   const familyAuto=form.elements.namedItem('familyAuto');
   // Partial unit-test forms can omit this derived hidden validation field.
   // The actual wizard always provides it and its CAS verifies the result.
@@ -396,7 +396,13 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   choice(form,'pvarChantryId',die);choice(form,'pvarGuildRank',die);put(form,'pvarAttunedObject','Generated focus');
   choice(form,'ritualSkill',die);if(form.elements.namedItem('moralityChoice'))put(form,'moralityChoice',h.morality??c.values.moralityChoice??preferences.semantic?.moralityPreference??die(20));
   for(let i=0;i<10;i++)choice(form,'startingElixir'+i,die);
-  for(let i=0;i<5;i++)choice(form,'doctrineSubject'+i,die);
+  const selectedSubjects=new Set();
+  for(let i=0;i<5;i++){
+   const name='doctrineSubject'+i;
+   if(form.elements.namedItem(name)?.disabled)continue;
+   const subject=pick(opts(form,name).filter(value=>!selectedSubjects.has(value)),die);
+   if(subject&&put(form,name,subject))selectedSubjects.add(subject);
+  }
   return 'next';
  }
  throw Error('Neznámý krok automatické tvorby');

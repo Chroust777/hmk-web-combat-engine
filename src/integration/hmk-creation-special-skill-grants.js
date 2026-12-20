@@ -4,7 +4,8 @@
  */
 export function isTribalEmhle(character){
  const h=character?.hmk??{};
- return h.folk==='Human'&&h.society==='Tribal'&&h.nativeLanguage==='Émhlèn'&&
+ const humanRules=h.folk==='Human'||h.folk==='Ænarin'&&h.creation?.values?.emhleRulesVersion===1;
+ return humanRules&&h.society==='Tribal'&&h.nativeLanguage==='Émhlèn'&&
   ['Covenant','Kuélrhyn'].includes(h.pantheon);
 }
 /** p.344 dagger: SM1; double dagger: SM2 AFTER the fifth skill stage.

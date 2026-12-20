@@ -29,6 +29,11 @@ export const CHARACTER_STEPS=Object.freeze([
  ['Characteristics',38],['Occupation',41],['Skills',45],['Standing',51],['The Mysteries',53]
 ]);
 export const SKILL_STAGES=Object.freeze(['Folk Skills','Arcane Talent Skills','Family Skills','Background Skills','Occupation Skills','Optional Skills','Veteran Skills','Sunsign Skills']);
+const OCCUPATION_SPECIALIZATION_FIELDS=[
+ 'occupationScriptChoice','occupationLanguageChoice','occupationRitualChoice',
+ 'occupationLanguageDistribution','occupationScriptsDistribution',
+ 'occupationSecondScriptChoice','occupationThirdScriptChoice',
+];
 export const FOLKS=Object.freeze(['Human','Kúzhai','Ænarin','Sinái','Sidhé','Malákta','Nâdi']);
 export const AGE_GROUPS=Object.freeze(['Young','Mature','Old']);
 export const SIGNS=Object.freeze(['Ùlándus','Arálius','Fenéri','Áhnù','Angberélius','Nadái','Hîrin','Táræl','Tai','Skôrus','Masâra','Ládo']);
@@ -645,7 +650,10 @@ export function applyCreationPatch(character,patch){
  const invalidateStage=(name)=>{
   delete c.skillDP?.[name];
   if(name==='Arcane Talent Skills')delete c.values.arcaneTalentProof;
-  if(name==='Occupation Skills')delete c.values.occupationProof;
+  if(name==='Occupation Skills'){
+   delete c.values.occupationProof;
+   delete c.completed[11];
+  }
   if(name==='Veteran Skills')delete c.values.veteranRoundProof;
   delete c.completed[12];c.status='in-progress';
   invalidateSkillMysteries();
@@ -689,10 +697,14 @@ export function applyCreationPatch(character,patch){
     (patch.step===10&&(patch.attribute||patch.voice)))invalidateSkillMysteries();
  const invalidateOccupationIfNotAllowed=()=>{
   if(clone.occupation&&!eligibleOccupations(clone).includes(clone.occupation)){
-   clone.occupation='';delete c.values.occupation;delete c.values.occupationProof;
+   const specializations=Object.fromEntries(OCCUPATION_SPECIALIZATION_FIELDS
+    .filter(field=>c.values[field]).map(field=>[field,c.values[field]]));
+   c.auditEvents.push({sequence:c.auditEvents.length+1,type:'creation-occupation-deactivated',
+    occupation:clone.occupation,specializations,reason:'Occupation prerequisites changed'});
+   clone.occupation='';
+   for(const key of ['occupation','occupationAuto',...OCCUPATION_SPECIALIZATION_FIELDS])delete c.values[key];
    invalidateLaterSkills('Occupation Skills');
-   for(let n=11;n<=14;n++)delete c.completed[n];
-   delete c.values.wealthProof;delete c.completed[13];
+   invalidateWealthInputs();
   }
  };
  const deactivateDependent=(step,fields)=>{for(const field of fields){if(c.values[field]!==undefined&&String(c.values[field]).trim()!=='')c.auditEvents.push({sequence:c.auditEvents.length+1,type:'roll-deactivated',step,field});delete c.values[field];}};
@@ -791,9 +803,7 @@ export function applyCreationPatch(character,patch){
     'parentOccupationProof','parentTitleProof','urbanChance','background','backgroundAuto',
     'backgroundCityLanguageDistribution','nativeRitualChoice','nativeRitualChoice2',
     'nativeRitualChoice3','nativeSkillsMode','occupation','occupationAuto',
-    'occupationProof','occupationScriptChoice','occupationLanguageChoice',
-    'occupationRitualChoice','occupationLanguageDistribution','occupationScriptsDistribution',
-    'occupationSecondScriptChoice','occupationThirdScriptChoice'
+    'occupationProof',...OCCUPATION_SPECIALIZATION_FIELDS
    ])delete c.values[key];
    for(const key of ['birthRegion','birthplace','society','pantheon','nativeLanguage',
     'regionalLanguages','harnTribe','alticTribe','socialClass','familyOccupation',
@@ -874,6 +884,10 @@ export function applyCreationPatch(character,patch){
   }else{delete c.values.regionProof;delete h.birthRegion;delete h.pantheon;delete h.nativeLanguage;delete h.regionalLanguages;delete h.harnTribe;delete h.alticTribe;}
   if(!String(c.values.birthplace??'').trim()||!SOCIETIES.includes(c.values.society))throw Error('Vyberte známou Society a Birthplace Realm nebo doložený Region d100');
   h.birthplace=c.values.birthplace;h.society=c.values.society;
+  // HMK p.20 extends Human creation rules to Ænarin. Keep already
+  // completed legacy native grants until the birthplace is revised.
+  if(h.folk==='Ænarin'&&(!c.completed[12]||changed('birthRegion')||changed('birthplace')||changed('society')))
+   c.values.emhleRulesVersion=1;
   if(h.society==='Mizúni')c.values.subsistence='Herding'; // p.423 settled, herding tribe; Chieftain p.42
   if(h.society==='Tribal-Settled')c.values.tribalUnsettled='no';
   else if(h.society==='Tribal')c.values.tribalUnsettled='yes';
@@ -1041,7 +1055,7 @@ export function applyCreationPatch(character,patch){
    h.creation=c;clone.hmk=h;return clone;
   }
 
-  if(changed('occupation'))for(const key of ['occupationScriptChoice','occupationLanguageChoice','occupationRitualChoice','occupationLanguageDistribution','occupationScriptsDistribution','occupationSecondScriptChoice','occupationThirdScriptChoice'])if(!Object.hasOwn(patch.values??{},key))delete c.values[key];
+  if(changed('occupation'))for(const key of OCCUPATION_SPECIALIZATION_FIELDS)if(!Object.hasOwn(patch.values??{},key))delete c.values[key];
   const prospective={...clone,occupation:c.values.occupation,hmk:{...h,creation:c}};
   const chosenJob=occupationProfile(prospective,c.values.occupation);
   // HMK pp.42–44,48: a verified occupational table is compulsory, not
@@ -1114,6 +1128,7 @@ export function applyCreationPatch(character,patch){
     delete c.completed[12];c.status='in-progress';
    }
    const stage=SKILL_STAGES[c.skillStage];
+   if(stage==='Folk Skills'&&h.folk==='Kúzhai'&&!c.completed[12])c.values.kuzhaiNativeRitualVersion=1;
    if(stage==='Folk Skills'&&['Sidhé','Ænarin'].includes(h.folk)&&usesNativeInheritance(character))
     c.values.nativeProficienciesVersion=2;
    const withNativeChoices={...clone,hmk:{...h,creation:c}};
@@ -1442,7 +1457,11 @@ export function applyCreationPatch(character,patch){
   }
   if(patch.step===10&&(ATTRIBUTES.some(key=>!c.attributeProof[key])||!c.voiceProof))throw Error('Chybí 12 fyzických atributů nebo Voice pro Singing (p.49)');
   if(patch.step===12&&c.skillStage<7)c.skillStage++;
-  else {c.completed[patch.step]=true;c.step=Math.min(15,patch.step+1)}
+  else {
+   c.completed[patch.step]=true;
+   c.step=Math.min(15,patch.step+1);
+   if(c.step===12&&!c.completed[12])c.skillStage=0;
+  }
  }
  if(patch.advance&&c.values.autoGeneration)c.values.manuallyRevised=true;
  if(c.step===15){c.step=14;c.completed[14]=true;c.status='review-required';}
@@ -1514,6 +1533,11 @@ export function assertCreationInvariants(character){
    if(!e.proof||JSON.stringify(creationPsycheFromPhysical({folk:e.proof.folk,ageGroup:e.proof.ageGroup,d20s:e.proof.d20s,d10s:e.proof.traits.map(t=>t.roll),choices:e.proof.traits.map(t=>t.trait)}))!==JSON.stringify(e.proof))throw Error('Poškozený audit počáteční Psyche');
   }else if(e.type==='creation-psyche-deactivated'){
    if(e.reason!=='Changed creation prerequisites')throw Error('Neplatné zneplatnění Psyche');
+  }else if(e.type==='creation-occupation-deactivated'){
+   if(e.reason!=='Occupation prerequisites changed'||typeof e.occupation!=='string'||!e.occupation.trim()||
+      !e.specializations||typeof e.specializations!=='object'||Array.isArray(e.specializations)||
+      Object.entries(e.specializations).some(([field,value])=>!OCCUPATION_SPECIALIZATION_FIELDS.includes(field)||typeof value!=='string'||!value.trim()))
+    throw Error('Neplatné zneplatnění profesních specializací');
   }else if(e.type==='creation-mysteries-derived-deactivated'){
    if(e.reason!=='Changed Skills / Attributes')throw Error('Neplatné zneplatnění Mysteries výpočtů');
   }else if(e.type==='starting-elixirs-choice'){

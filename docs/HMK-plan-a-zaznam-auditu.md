@@ -719,3 +719,13 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 | 14 · The Mysteries | Povinný Divine Aspect při daném Grace, potvrzení Psyche, dokončení a deník po obnovení. |
 
 Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích uloženích. Pokrytí zahrnuje všech 14 kroků a uvedené podmíněné větve. Kombinace všech domovin, profesí, podtypů a každé zvláštní Mysteries větve nejsou tímto průchodem vyčerpány.
+
+## Živá matice kombinací tvorby postavy · v94.414
+
+- V Chromium proběhlo 125 úplných průchodů od Folku po otevření deníku a Oborů a projektů. Každý má potvrzených všech 14 kroků a ověřené uložení po obnově stránky. Počet podle původu je Human 35, Ænarin 32, Kúzhai 29, Sinái 9, Sidhé 9, Malákta 5, Nâdi 6. Jednotlivé scénáře jsou v [auditním přehledu](HMK-audit-kombinaci-tvorby-v94.414.md).
+- Pokrytí zahrnuje čtyři domoviny a sedm tříd Kúzhai, dvě domoviny a čtyři třídy Sinái i Sidhé, tři třídy Mizúni a obě povolání Malákta ve věku Young i Mature. Human a Ænarin mají kombinace více společností, panteonů, šlechtických větví a kastovního omezení. Ověřen je také výběr mimo běžnou domovinu, pokud jej průvodce nabízí.
+- Změna domoviny po kroku 13 nyní společně odpojí neplatné povolání, Ritual, Script a jazykové specializace i odvozený Wealth. Historie ponechá původní hody i odpojené volby. Následuje znovu krok 11 a potřebné přidělení Skills od prvního stadia. Živý přechod z Hârnu a Peóni na Émhlè a Shamana prošel až do deníku po obnově stránky.
+- Přidán tištěný profesní profil Patrician/Clanhead s d24 podle HMK 43. Prošel také Clanhead (Royal) ve všech domovinách Kúzhai. U Nâdi Noble průvodce a automatická příprava shodně přebírají obživu Herding pro Chieftain. Přechod mezi Spirit a skutečně získaným Talent u rodičovského Shamana byl ověřen po návratu z kroku 11.
+- Kúzhai mají u doloženého Siém kněžského profilu variantu Runecraft a rodné 2 DP v Seréniel. Tribal Ænarin z Émhlè dědí lidský rodinný Ritual SM2 podle HMK 20 a 343. U starších dokončených postav se původní příděly načítají podle dosavadního režimu.
+- Chybějící kmenový panteon už nevyvolá povinný výběr z prázdné nabídky rodného či rodičovského Ritualu. Neznámá víra zůstává uvedena k doložení a bez ML. Ověřena i trojice rodných Ritualů v Karéjii. Doctrine nabídky nově vylučují opakovaný výběr stejného Doctrine Subjectu.
+- Strojová kontrola rozlišila 412 regionálních výstupů, 1 440 možných hodnot třídních hodů, 4 515 zkoušek rodičovských hodů a podhodů a 21 304 odlišných kontextů nabídek vlastního povolání. Úplná prohlížečová sada je uvedena zvlášť. Neúplné prameny a nevyzkoušené permutace zůstávají otevřené.

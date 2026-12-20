@@ -18,6 +18,9 @@ export function verifyParentShamanChoice(character,variant,faith){
   if(faith)throw Error('Mizúni Shaman: rodičovský Ritual se nepřiděluje (HMK str. 423).');
   return {variant,ritual:null};
  }
+ // Some Appendix I tribal entries give no usable pantheon. Preserve the
+ // printed non-Ritual skills until a concrete local faith is sourced.
+ if(!religionChoices(character).length&&!faith)return {variant,ritual:null};
  const ritual=parentShamanRitual(character,faith);
  if(!ritual)throw Error('Parent Shaman: Ritual musí odpovídat doloženému panteonu (p.44)');
  return {variant,ritual};
