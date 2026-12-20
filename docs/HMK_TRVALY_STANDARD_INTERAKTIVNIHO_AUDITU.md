@@ -161,7 +161,7 @@ I03. Ostatní historické NEOVĚŘENO / FAIL z cílených auditů nejsou tímto 
 
 ---
 
-**Zásada před každým novým vývojem:** (1) ověřit aktuální skutečný FULL; (2) identifikovat pravidlo z HMK v1.2; (3) reprodukovat problém přes UI; (4) minimálně opravit; (5) provést skutečné klikací testy i regresi; (6) vydat transparentní důkazy a FULL/PATCH nebo po nalezení dalšího BLOCKED přesně popsat nezbývající kroky. Tento postup nemá výjimku pro „drobné“ opravy.
+**Zásada před každým novým vývojem:** (1) ověřit aktuální skutečný FULL; (2) identifikovat pravidlo z HMK v1.2; (3) reprodukovat problém přes UI; (4) minimálně opravit; (5) provést skutečné klikací testy i regresi; (6) vydat transparentní důkazy a FULL/PATCH nebo po nalezení dalšího BLOCKED přesně popsat nezbývající kroky. Rozsah kontrol se řídí oddílem J; ani drobná oprava nesmí vynechat relevantní ověření.
 
 
 ## Závazná výjimka v93.845 · Equipment Hazard / opravy řídí GM
@@ -216,3 +216,52 @@ I03. Ostatní historické NEOVĚŘENO / FAIL z cílených auditů nejsou tímto 
 - Interní pomocná značka `trackingConfirmed` není uživatelské pole identity. Nesmí způsobovat mazání rozepsané stopy nebo zamykat formulář. Nová stopa se uzamkne až po příslušném explicitním potvrzení.
 - U Stalking → Tracking je jediným potvrzovacím tlačítkem existující „Otevřít Tracking Skill Test“. Zadaná identita stopy a skutečný stopař musí být před otevřením zkontrolováni; červené označení chybějícího údaje musí být viditelné a oprava hodnoty musí být dosažitelná.
 - Kompletní klikací regresi odlišovat od pouhé kontroly výpočtu. Větve bez dokončeného zápisu (zejména nepohyblivý pacient) nesmějí mít stav PASS.
+
+
+## J. Závazné řízení rozsahu auditu a spotřeby AI (20. 12. 2026)
+
+Tento oddíl má nejvyšší prioritu při určování rozsahu kontrol; neruší požadavky na správnost, důkazy, bezpečnost a vydání.
+
+**J01 – Povinné upřesnění rozsahu.** Výrazy „všechno“, „celé“, „kompletně“, „dokonale“, „všechny možnosti“ a „všechny kombinace“ samy o sobě neopravňují k rozsáhlému auditu. Před rozsáhlou kontrolou se vždy dotázat vlastníka, zda myslí aktuální blok, celou sekci, sekci včetně návazností, nebo celou aplikaci. Potvrdit také, zda chce pouze audit, nebo i opravy. Do potvrzení nespouštět rozsáhlé testování. U jednoznačné drobné opravy se zbytečně neptat.
+
+**J02 – Úrovně kontroly.**
+
+- A: lokální vzhled, text, CSS a dotčené UI; bez nesouvisejících pravidlových testů.
+- B: funkční oprava, reprodukce, příčina, všechny dotčené výskyty a přímé i nepřímé závislosti, cílená regrese.
+- C: systémová oprava, všechny dotčené větve, výpočty, CF/Fate, čas, zdraví, persistence, pravidla a integrační i UI testy podle dopadu.
+- D: kompletní audit pouze v předem potvrzeném rozsahu, podle J04 a J05.
+
+Před prací určit úroveň. Při zjištění širšího dopadu rozšířit cílenou kontrolu; před přechodem na D vyžádat souhlas. Nejasný rozsah C rovněž upřesnit. Nelze-li bezpečně určit dopad, uvést nejistotu. Pravidlovou stránku vyžadovat tam, kde změna závisí na pravidlu, nikoli u čistě kosmetické změny. Povinnosti H platí při skutečném vydání.
+
+**J03 – Hospodárnost.** Neopakovat nedotčené a již doložené kontroly bez důvodu. Využívat deterministické automatizované regrese, existující důkazy a auditní registr. Nezaměňovat úsporu kapacity za vynechání skutečných závislostí. Pokračování auditu znamená navázat na registr, nikoli začínat znovu. Nejvýkonnější dostupný model preferovat pro složité pravidlové a systémové analýzy a nezávislou kontrolu; rutinní testy automatizovat. Model ani tarif nenahrazuje důkazy.
+
+### J04 – Protokol úplného auditu (pouze úroveň D)
+
+1. Prostudovat relevantní HMK v1.2 včetně tabulek, poznámek, výjimek a návazností.
+2. Zmapovat přímé i nepřímé závislosti JS, HTML, dat a modulů.
+3. Před opravami vytvořit registr mechanik, dosažitelných větví, stavů, přechodů a kombinací.
+4. Prověřit všechny přípustné relevantní kombinace činností, dopravy, postav, zvířat, skupin, vybavení, prostředí, zdravotních stavů, intervalů a výsledků CS/MS/MF/CF podle pravidel.
+5. Prověřit řetězící se následky, Fate, další hody, léčení, splatnosti, trvalé následky a smrt.
+6. Ověřit výpočty, modifikátory, zaokrouhlení a hranice.
+7. Ověřit skutečná tlačítka, odkazy, formuláře, potvrzení, červené navedení a návraty.
+8. Testovat deadlocky, smyčky, duplicity, ztrátu dat a nedokončitelné procesy.
+9. Ověřit persistence, reload, načtení kampaně, skupiny a čas.
+10. Identifikovat příčinu každé chyby a všechny související výskyty v repozitáři.
+11. Opravit všechny dotčené větve, pokud byly opravy schváleny.
+12. Vytvořit či aktualizovat unit, integrační, UI a regresní testy s očekáváním nezávisle odvozeným z pravidel.
+13. Testovat skutečné produkční UI v izolované kampani; automatizované browser testy musí ověřovat skutečné uživatelské interakce.
+14. Po opravě zregresovat všechny dotčené a závislé mechaniky.
+15. Evidovat ID, pravidlový zdroj, soubory, vstupy, očekávání, skutečnost, důkaz a status F09.
+16. Statickou kontrolu nevydávat za funkční či UI test.
+17. Redukci kombinací připustit pouze při doložené ekvivalenci a pokrytí hranic a přechodů.
+18. Provést nezávislou závěrečnou kontrolu registru a změn; nedostupnost nezávislé relace uvést.
+19. Při přerušení uložit verzi, registr, důkazy, zbývající scénáře a další krok.
+20. Úplnost tvrdit pouze v doloženém rozsahu; uvést SKIP/BLOCKED/NEOVĚŘENO a nevyřešené chyby. Úplnost známého registru není matematickou zárukou bezchybnosti.
+
+### J05 – Pramenný audit prvotního převodu PDF (zásadní priorita)
+
+Při úplném auditu potvrzeného bloku nejprve nezávisle ověřit jeho prvotní převod z originálního HMK v1.2 do JS/JSON/HTML. Stávající kód ani testy nejsou autoritou pravidel. Porovnat každou relevantní buňku tabulky, názvy, diakritiku, jednotky, znaménka, rozsahy, modifikátory, vzorce, poznámky, výjimky a odkazy. Tabulky kontrolovat vizuálně na originální stránce PDF, nikoli pouze extrahovaný text. Odhalovat i chybějící pravidla. Oddělit GM adaptace od tištěných pravidel. Evidovat přesnou stránku, originální a implementovanou hodnotu, soubor/funkci, závislosti, test a stav ověření v registru pravidel (`docs/HMK_RULES_TRACEABILITY.md` nebo jeho strukturovaném ekvivalentu). Při běžné opravě ověřovat pouze dotčená pravidla a jejich návaznosti. Nedostupný originál označit BLOCKED, nikoli PASS.
+
+### J06 – Příklady rozsahu
+
+„Všechny kombinace Kúzhai“ neznamená všechny folk. „Všechno u CF Survival Hazard“ neznamená celé Cestování. „Celé Cestování“ neznamená kompletní audit všech nesouvisejících zdravotních mechanik; znamená však ověření všech zdravotních následků vyvolaných potvrzeným rozsahem. U rozsáhlého zadání potvrdit hranice před prací. Výslovné potvrzení rozsahu není nutné znovu vyžadovat při pokračování stejného auditu. Nové rozšíření mimo potvrzený rozsah vyžaduje souhlas.
