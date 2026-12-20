@@ -5,7 +5,7 @@ import {parentPriestRitual} from './hmk-parent-priest-family.js';
  * the creation UI and the domain mutation. Pure: no DOM, storage or dice.
  * Unknown / not-yet-transcribed rule branches NEVER acquire invented choices.
  */
-import {SOCIETY_TABLES,VERIFIED_REGIONS,regionRealmRows,regionAllowedForFolk,OCCUPATIONS,occupationVariantNames,SLAVE_VARIANTS,chieftainVariantForSubsistence,CHIEFTAIN_VARIANTS,priestReligionOf,isArcaneOccupationEligible,TRIBAL_INVOKER_VARIANTS,familyOccupationProfile,availableBackgroundSkills} from './hmk-creation-tables.js';
+import {SOCIETY_TABLES,VERIFIED_REGIONS,regionRealmRows,regionAllowedForFolk,OCCUPATIONS,occupationProfile,occupationVariantNames,SLAVE_VARIANTS,chieftainVariantForSubsistence,CHIEFTAIN_VARIANTS,priestReligionOf,isArcaneOccupationEligible,TRIBAL_INVOKER_VARIANTS,familyOccupationProfile,availableBackgroundSkills} from './hmk-creation-tables.js';
 import {PARENT_OCCUPATION_TABLES} from './hmk-parent-occupation-tables.js';
 import {parentShamanRitual,verifiedParentShamanVariants} from './hmk-parent-shaman-family.js';
 import {SKILL_STAGES,SKILL_DEFINITIONS} from './hmk-character-creation.js?v=94.221';
@@ -110,7 +110,7 @@ export function eligibleOccupations(character){
   (!priestReligionOf(n)||religionChoices(character).includes(priestReligionOf(n))||(n==='Priest (Siém: Runecraft)'&&h.folk==='Kúzhai')) &&
   // Some Shaman/Invoker entries require a named Ritual. A society with no
   // verified local pantheon cannot complete such a profile unattended.
-  (!OCCUPATIONS[n].skills.Ritual||religionChoices(character).length>0) &&
+  (!occupationProfile(character,n).skills.Ritual||religionChoices(character).length>0) &&
   isArcaneOccupationEligible(character,n) &&
   (!TRIBAL_INVOKER_VARIANTS.includes(n)||['Tribal','Tribal-Settled'].includes(society)) &&
   (n!=='Priest (Siém: Runecraft)'||h.folk==='Kúzhai') &&
@@ -122,7 +122,7 @@ export function eligibleSkills(character,stageName=null){
  const v=c.values??{},dp=c.skillDP??{},selected=dp[stage]??{};
  let pool=[];
  if(stage==='Family Skills'){
-  const parent=familyOccupationProfile(h.familyOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence);
+  const parent=familyOccupationProfile(h.familyOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence,character);
   const priest=['Priest','Gentry: Priest'].includes(h.familyOccupation)?parentPriestRitual(character,v.familyVariantChoice):null;
   const shaman=h.familyOccupation==='Shaman'&&verifiedParentShamanVariants(character).includes(v.familyVariantChoice)?parentShamanRitual(character,v.familyRitualChoice):null;
   pool=parent?Object.keys(parent.skills).filter(name=>Math.floor(parent.skills[name]/2)>0).flatMap(name=>
@@ -137,7 +137,7 @@ export function eligibleSkills(character,stageName=null){
   if(pool.includes('Script'))pool.push(...SCRIPTS.map(n=>instanceKey('Script',n)));
   if(pool.includes('Ritual')){pool=pool.filter(n=>n!=='Ritual');pool.push(...religionChoices(character).map(n=>instanceKey('Ritual',n)));}
  }else if(stage==='Occupation Skills'){
-  pool=Object.keys(OCCUPATIONS[character.occupation]?.skills??{});
+  pool=Object.keys(occupationProfile(character)?.skills??{});
  }else if(stage==='Optional Skills'||stage==='Veteran Skills'){
   const preceding=stage==='Optional Skills'?SKILL_STAGES.slice(0,5):SKILL_STAGES.slice(0,6);
   pool=SKILL_DEFINITIONS.filter(def=>{

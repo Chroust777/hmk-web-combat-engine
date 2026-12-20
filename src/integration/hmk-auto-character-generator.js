@@ -10,7 +10,7 @@ import {matchingPreliminaryClassRoll,chooseMatchingTrial} from './hmk-occupation
 import {parentOccupationFromRoll as verifyParentSelection} from './hmk-parent-occupation-tables.js';
 import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js?v=94.217';
 import {folkFromDie,ageFromDie,skillDefinition} from './hmk-character-creation.js?v=94.221';
-import {OCCUPATIONS,priestReligionOf,familyOccupationProfile,wealthDiceCounts} from './hmk-creation-tables.js';
+import {OCCUPATIONS,occupationProfile,priestReligionOf,familyOccupationProfile,wealthDiceCounts} from './hmk-creation-tables.js';
 import {SCRIPTS} from './hmk-skill-instances.js';
 import {regionHarnTribeDieRequired,regionSubDieRequired,regionDialectDieRequired,regionFromD1000,classFromRoll,tribalFreeOccupation} from './hmk-creation-tables.js';
 import {PARENT_OCCUPATION_TABLES,parentOccupationFromRoll} from './hmk-parent-occupation-tables.js';
@@ -237,7 +237,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   else choice(form,'familyVariantChoice',die);
   choice(form,'familyRitualChoice',die);
   choice(form,'familyMartialChoice',die);choice(form,'familyWeaponcrafterType',die);
-  const familyProof=familyOccupationProfile(selection,val(form,'familyWeaponcrafterType'),val(form,'familyMartialChoice'),val(form,'familyVariantChoice'),c.values.regionProof?.subsistence||val(form,'subsistence')||null);
+  const familyProof=familyOccupationProfile(selection,val(form,'familyWeaponcrafterType'),val(form,'familyMartialChoice'),val(form,'familyVariantChoice'),c.values.regionProof?.subsistence||val(form,'subsistence')||null,character);
   const familyAuto=form.elements.namedItem('familyAuto');
   // Partial unit-test forms can omit this derived hidden validation field.
   // The actual wizard always provides it and its CAS verifies the result.
@@ -277,7 +277,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   if(!job)throw Error('Pro vzniklou společnost nejsou dostupná doložená povolání');
   if(!Object.hasOwn(OCCUPATIONS,job))throw Error('Profese nemá doložená Occupational DP: '+job);
   if(!put(form,'occupation',job))throw Error('Nelze vybrat profesi '+job);
-  const printed=OCCUPATIONS[job].skills;
+  const printed=occupationProfile(character,job).skills;
   // Singular Script / 2nd Script / 3rd Script are independent fixed grants;
   // plural Scripts is ONE divisible pool (HMK p.47). Never combine both.
   if(printed.Script||printed['2nd Script']||printed['3rd Script']){

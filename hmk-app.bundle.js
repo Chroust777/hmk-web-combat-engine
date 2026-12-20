@@ -456,6 +456,169 @@
     ["Writing, Scribing a Reading", "Psan\xED, opis, \u010Dten\xED a pr\xE1ce s pramenem", "U textu rozli\u0161 jazyk, p\xEDsmo a p\u016Fvodn\xED dokument. Vizu\xE1ln\xED opis m\u016F\u017Ee pou\u017E\xEDvat Drawing.", "83, 132"]
   ];
 
+  // src/encyclopedia/reference-tables.js
+  var AGE = [
+    ["Young", "01\u201335", "20\u201329 let", "Sin\xE1i a Sidh\xE9 jsou Young (100\u2013299 let). Mal\xE1kta jsou obvykle Young."],
+    ["Mature", "36\u201385", "30\u201349 let", "K\xFAzhai jsou Mature (75\u2013125 let). U Mal\xE1kta je Mature v\xFDjime\u010Dn\xE9."],
+    ["Old", "86\u2013100", "50\u201369 let", "\xC6narin maj\xED horn\xED hranici Old o 20 let vy\u0161\u0161\xED. Mal\xE1kta nemaj\xED Old."]
+  ];
+  var SUNSIGNS = [
+    ["\xD9l\xE1ndus", "4. N\xFAzy\xE6l \u2013 3. Pe\xF3nu", "Nature 3, Social 1, Craft 1"],
+    ["Ar\xE1lius", "4. Pe\xF3nu \u2013 2. Kel\xE9n", "Nature 2, Craft 2"],
+    ["Fen\xE9ri", "3. Kel\xE9n \u2013 3. N\xF3lus", "Craft 3, Nature 1, Combat 1"],
+    ["\xC1hn\xF9", "4. N\xF3lus \u2013 4. Lar\xE1n\xE8", "Craft 2, Combat 2"],
+    ["Angber\xE9lius", "5. Lar\xE1n\xE8 \u2013 6. \xC1grazh\xE2r", "Combat 3, Craft 1, Physical 1"],
+    ["Nad\xE1i", "7. \xC1grazh\xE2r \u2013 5. Az\xFAra", "Combat 2, Physical 2"],
+    ["H\xEErin", "6. Az\xFAra \u2013 4. Hal\xE1n\xE8", "Physical 3, Combat 1, Lore 1"],
+    ["T\xE1r\xE6l", "5. Hal\xE1n\xE8 \u2013 3. Sav\xF4r", "Physical 2, Lore 2"],
+    ["Tai", "4. Sav\xF4r \u2013 2. Ilv\xEDn", "Lore 3, Physical 1, Social 1"],
+    ["Sk\xF4rus", "3. Ilv\xEDn \u2013 2. N\xE1vek", "Lore 2, Social 2"],
+    ["Mas\xE2ra", "3. N\xE1vek \u2013 1. Morg\xE1t", "Social 3, Lore 1, Nature 1"],
+    ["L\xE1do", "2. Morg\xE1t \u2013 3. N\xFAzy\xE6l", "Social 2, Nature 2"]
+  ];
+  var MASTERY_BOOSTS = [
+    ["39 a m\xE9n\u011B", "+10"],
+    ["40\u201344", "+9"],
+    ["45\u201349", "+8"],
+    ["50\u201359", "+7"],
+    ["60\u201369", "+6"],
+    ["70\u201379", "+5"],
+    ["80\u201399", "+4"],
+    ["100 a v\xEDce", "+3"]
+  ];
+  var FATE_ML = [
+    ["4\u20135", "35", "14\u201315", "60"],
+    ["6\u20137", "40", "16\u201317", "65"],
+    ["8\u20139", "45", "18\u201319", "70"],
+    ["10\u201311", "50", "20\u201321", "75"],
+    ["12\u201313", "55", "22\u201323", "80"]
+  ];
+  var TERRAIN = [
+    ["Rovina", [
+      ["Dl\xE1\u017Ed\u011Bn\xE1 silnice", 5, 10, 5, 5, "\u2014"],
+      ["Nedl\xE1\u017Ed\u011Bn\xE1 silnice", 5, 9, 5, 4, "\u2014"],
+      ["Venkovsk\xE1 cesta", 5, 9, 4, 3, "1 p\u0159i trval\xFDch sr\xE1\u017Ek\xE1ch"],
+      ["Stezka v divo\u010Din\u011B", 5, 8, 3, 2, "1 p\u0159i trval\xFDch sr\xE1\u017Ek\xE1ch"],
+      ["Pole a traviny", 4, 6, 2, 1, 1],
+      ["\u0158\xEDdk\xFD sm\xED\u0161en\xFD les", 4, 6, 2, 1, 1],
+      ["V\u0159esovi\u0161t\u011B", 4, 6, "0,5", "0,5", 1],
+      ["Jehli\u010Dnat\xFD les", 4, 5, 1, "0,5", 1],
+      ["Sm\xED\u0161en\xFD les", 3, 4, "0,5", "0,5", 1],
+      ["Duny", 3, 4, "0,5", "0,5", 2],
+      ["Mok\u0159ady", 1, 1, "\u2014", "\u2014", 2]
+    ]],
+    ["\u010Clenit\xE1 a kopcovit\xE1 krajina", [
+      ["Dl\xE1\u017Ed\u011Bn\xE1 silnice", 4, 9, 4, 4, "\u2014"],
+      ["Nedl\xE1\u017Ed\u011Bn\xE1 silnice", 4, 8, 4, 3, "\u2014"],
+      ["Venkovsk\xE1 cesta", 4, 7, 2, 1, "1 p\u0159i trval\xFDch sr\xE1\u017Ek\xE1ch"],
+      ["Stezka v divo\u010Din\u011B", 4, 6, 1, "0,5", "1 p\u0159i trval\xFDch sr\xE1\u017Ek\xE1ch"],
+      ["Pole a traviny", 3, 5, 1, "0,5", 1],
+      ["\u0158\xEDdk\xFD sm\xED\u0161en\xFD les", 3, 5, 1, "0,5", 1],
+      ["V\u0159esovi\u0161t\u011B", 3, 5, "0,5", "0,5", 1],
+      ["Jehli\u010Dnat\xFD les", 3, 3, "0,5", "\u2014", 1],
+      ["Sm\xED\u0161en\xFD les", 2, 2, "0,5", "\u2014", 1]
+    ]],
+    ["Hory", [
+      ["Dl\xE1\u017Ed\u011Bn\xE1 silnice", 3, 6, 3, 2, "\u2014"],
+      ["Nedl\xE1\u017Ed\u011Bn\xE1 silnice", 3, 6, 2, 1, "\u2014"],
+      ["Venkovsk\xE1 cesta", 3, 5, 1, "0,5", "1 p\u0159i trval\xFDch sr\xE1\u017Ek\xE1ch"],
+      ["Stezka v divo\u010Din\u011B", 3, 4, "0,5", 0, "1 p\u0159i trval\xFDch sr\xE1\u017Ek\xE1ch"],
+      ["\u0158\xEDdk\xFD chladn\xFD les", 2, 4, 0, 0, 1],
+      ["Horsk\xE1 vegetace", 2, 4, 0, 0, 1],
+      ["Jehli\u010Dnat\xFD les", 2, 2, 0, 0, 1],
+      ["Led, sn\xEDh nebo su\u0165", 1, 2, 0, 0, 1],
+      ["Sm\xED\u0161en\xFD les", 1, 1, 0, 0, 1]
+    ]]
+  ];
+  var FORAGE_SEASONS = [
+    ["Horsk\xE1 vegetace", "Slab\xE9", "P\u0159ijateln\xE9", "Slab\xE9", "Stopov\xE9"],
+    ["Pole a pastviny", "P\u0159ijateln\xE9", "Dobr\xE9", "V\xFDborn\xE9", "Slab\xE9"],
+    ["Pou\u0161\u0165", "Slab\xE9", "Stopov\xE9", "Stopov\xE9", "Stopov\xE9"],
+    ["Traviny a v\u0159esovi\u0161t\u011B", "Slab\xE9", "P\u0159ijateln\xE9", "P\u0159ijateln\xE9", "Slab\xE9"],
+    ["Led, sn\xEDh nebo su\u0165", "Stopov\xE9", "Slab\xE9", "Stopov\xE9", "Stopov\xE9"],
+    ["Sm\xED\u0161en\xFD les", "P\u0159ijateln\xE9", "Dobr\xE9", "Pr\u016Fm\u011Brn\xE9", "Slab\xE9"],
+    ["\u0158\xEDdk\xFD sm\xED\u0161en\xFD nebo chladn\xFD les", "P\u0159ijateln\xE9", "Pr\u016Fm\u011Brn\xE9", "Pr\u016Fm\u011Brn\xE9", "Slab\xE9"],
+    ["Jehli\u010Dnat\xFD les", "P\u0159ijateln\xE9", "Pr\u016Fm\u011Brn\xE9", "P\u0159ijateln\xE9", "Slab\xE9"],
+    ["Mok\u0159ady", "Podle p\u0159eva\u017Euj\xEDc\xEDho okol\xED", "Podle okol\xED", "Podle okol\xED", "Podle okol\xED"]
+  ];
+  var FORAGE_RESULTS = [
+    ["1\u20132", "\u2014", "\u2014", "\u2014", 0, 1, 1],
+    ["3\u20134", "\u2014", "\u2014", 0, 0, 1, 1],
+    ["5\u20137", "\u2014", 0, 1, 1, 1, 2],
+    ["8\u20139", 0, 1, 1, 2, 2, 3],
+    ["10", 1, 2, 2, 3, 3, 4]
+  ];
+  var TRACKING = [
+    ["2 a m\xE9n\u011B", "Stopu v tomto intervalu nelze sledovat."],
+    ["3\u20134", "\xDAsp\u011B\u0161n\xE9 Awareness dovol\xED sledovat stopu n\xE1ro\u010Dnosti 1."],
+    ["5\u20139+", "V\xFDsledek 1\u20135 hv\u011Bzd dovol\xED sledovat stopu se stejnou nebo ni\u017E\u0161\xED n\xE1ro\u010Dnost\xED. Hv\u011Bzdy lze pou\u017E\xEDt i ke zt\xED\u017Een\xED vlastn\xED stopy."],
+    ["CF", "P\u0159id\xE1 po\u017Eadavek na Bearing v n\xE1sleduj\xEDc\xEDm intervalu."]
+  ];
+  var TRAVEL_FATIGUE = [
+    ["Pochod p\u011B\u0161ky", "+5 weariness za 4 h, \xFAsp\u011Bch v END SR p\u0159\xEDr\u016Fstek sn\xED\u017E\xED o 5."],
+    ["J\xEDzda na zv\xED\u0159eti \u010Di veden\xED vozu", "+5 weariness za 4 h, +2 k c\xEDli END SR."],
+    ["Ignorovan\xE9 Loaded", "P\u011B\u0161ky +10 weariness za ka\u017Ed\xFDch pln\xFDch 10 ENC, p\u0159i veden\xED zv\xED\u0159at za ka\u017Ed\xFDch pln\xFDch 20 ENC."],
+    ["Double Time", "P\u011B\u0161ky +10 weariness za hodinu, p\u0159i veden\xED zv\xED\u0159at +5. Hodinov\xFD \xFAsp\u011Bch v END SR sni\u017Euje p\u0159\xEDr\u016Fstek o 5."],
+    ["Odpo\u010Dinek", "Po 4 h \u22125 weariness, nejv\xFD\u0161e jednou b\u011Bhem 24 h."],
+    ["Sp\xE1nek", "Po 8 h \u221215 weariness, nejv\xFD\u0161e jednou b\u011Bhem 24 h."]
+  ];
+  var BLEEDING = [
+    ["CF", "Krv\xE1cen\xED trv\xE1, po kontrole lze znovu zkusit zastavit krv\xE1cen\xED.", "+3 BP"],
+    ["F", "Jako CF, stejn\xFD l\xE9\u010Ditel m\xE1 p\u0159i p\u0159\xED\u0161t\xEDm Staunch na t\xE9\u017Ee r\xE1n\u011B +10 EML.", "+2 BP"],
+    ["S", "R\xE1na p\u0159estane krv\xE1cet po jednom posledn\xEDm hodu na ztr\xE1tu krve.", "+1 BP"],
+    ["CS", "R\xE1na p\u0159estane krv\xE1cet okam\u017Eit\u011B.", "0 BP"]
+  ];
+  var HLTH_TREATMENT = [
+    ["Cauterisation", "5 min", "+30 EML k zastaven\xED krv\xE1cen\xED, potom vy\u0161\u0161\xED riziko infekce r\xE1ny."],
+    ["Clean & Dress", "5 min za IL", "Voda a obvaz. V\xE1\u017En\xE9 se\u010Dn\xE9 a bodn\xE9 r\xE1ny vy\u017Eaduj\xED i jehlu a nit."],
+    ["Compress", "15 min", "Chladn\xFD mokr\xFD obklad, p\u0159i pou\u017Eit\xED zmrazen\xE9ho obkladu +10 EML."],
+    ["Extraction", "30 min", "P\u0159edepsan\xFD n\xE1stroj na \u0161\xEDpy a \u0161ipky. U G r\xE1ny F nebo CF vyvol\xE1 krv\xE1cen\xED."],
+    ["Set & Splint", "15 min", "U jednoduch\xE9 zlomeniny je pot\u0159eba dlaha nebo jej\xED pou\u017Eiteln\xE1 n\xE1hrada."],
+    ["Staunch", "5 min", "Zahrnuje Clean & Dress. \u0160krtidlo na krv\xE1cej\xEDc\xED kon\u010Detin\u011B p\u0159id\xE1 +20 EML."],
+    ["Surgery", "30 min", "Chirurgick\xE9 n\xE1stroje. F nebo CF zp\u016Fsob\xED nov\xFD Bleeder."],
+    ["Warming", "2 h", "Pozvoln\xE9 zah\u0159\xE1t\xED posti\u017Een\xE9ho."]
+  ];
+  var COLD = [
+    ["Sucho", 5, "4 h", "\u2014"],
+    ["D\xE9\u0161\u0165 a vlhko", 4, "4 h", "\u2014"],
+    ["Chladn\xE1 voda", 4, "2 h", 5],
+    ["Studen\xE1 voda", 3, "1 h", 6],
+    ["Ledov\xE1 voda", 2, "30 min", 7]
+  ];
+  var ALCHEMY_WORKSHOP = [
+    ["10\u201312", 1],
+    ["13\u201316", 2],
+    ["17\u201319", 3],
+    ["20\u201329", 4],
+    ["30+", 5]
+  ];
+  var ALCHEMY_PREPARATION = [
+    ["SV 2 a m\xE9n\u011B", "P\u0159\xEDprava sel\u017Ee a p\u0159\xEDpadn\xFD dal\u0161\xED pokus za\u010D\xEDn\xE1 od za\u010D\xE1tku."],
+    ["SV 3\u20134", "Hotov\xE1 d\xE1vka m\xE1 AS 6."],
+    ["SV 5\u20139+", "Za ka\u017Edou hv\u011Bzdu 1d10 proti kvalit\u011B d\xEDlny (1\u20135). Ka\u017Ed\xFD \xFAsp\u011Bch zv\xFD\u0161\xED AS o 1."],
+    ["CF", "Posledn\xED den ov\u011B\u0159 Will SR. P\u0159i selh\xE1n\xED nastane Alchemical Dissolution a d\xE1vka se zni\u010D\xED."]
+  ];
+  var IMBIBING = [
+    ["CF", "\u22122", "Projev\xED se vedlej\u0161\xED \xFA\u010Dinky v\u0161ech aktivn\xEDch elix\xEDr\u016F v\u010Detn\u011B pr\xE1v\u011B po\u017Eit\xE9ho."],
+    ["F", "\u22121", "Podle popisu elix\xEDru."],
+    ["S", "0", "Podle popisu elix\xEDru."],
+    ["CS", "+1", "Podle popisu elix\xEDru."]
+  ];
+  var PROJECT_PROCEDURES = [
+    ["Animalcraft \xB7 v\xFDcvik", "6 m\u011Bs\xEDc\u016F, asi 1 h denn\u011B", "Animalcraft SV", "Ode\u010Dti 1 SV za star\u0161\xED zv\xED\u0159e a 1 SV za divok\xE9. Za ka\u017Edou hv\u011Bzdu h\xE1zej d10 proti Reasoning zv\xED\u0159ete. \xDAsp\u011Bch p\u0159id\xE1 Mastery Boost, celkov\xFD strop je polovina Creativity zaokrouhlen\xE1 nahoru. CF prodlou\u017E\xED v\xFDcvik o d3 m\u011Bs\xEDce.", "65"],
+    ["Brewing \xB7 jedna v\xE1rka", "5 gal. O dob\xE1ch pr\xE1ce a zr\xE1n\xED rozhoduje n\xE1poj.", "Brewing SV", "V\xFDsledn\xFD SV ur\u010Duje kvalitu. U v\xEDna h\xE1zej za ka\u017Edou hv\u011Bzdu d10 proti kvalit\u011B d\xEDlny. Za ka\u017Ed\xFD \xFAsp\u011Bch p\u0159idej 5 d k cen\u011B v\xE1rky.", "66"],
+    ["Ceramics \xB7 keramika", "Po vytvarov\xE1n\xED 1 den na ka\u017Ed\xFDch 6 d prodejn\xED ceny. Materi\xE1l stoj\xED 3 d za den.", "Ceramics SV", "Su\u0161en\xED, v\xFDpal a glazov\xE1n\xED lze d\u011Blat u v\xEDce kus\u016F soub\u011B\u017En\u011B. Kvalitu ur\u010Di samostatn\u011B pro ka\u017Ed\xFD v\xFDrobek.", "66"],
+    ["Herblore \xB7 skladov\xE1n\xED", "P\u0159irozen\xFD \xFAbytek \xFA\u010Dinnosti o stupe\u0148 za 2d6 dn\xED", "Herblore SV", "Pro byliny ulo\u017Een\xE9 v such\xE9 temn\xE9 d\xEDln\u011B pou\u017E\xEDvej dobu 30 + 10 \xD7 SV dn\xED na jeden stupe\u0148. P\u0159i ztr\xE1t\u011B stupn\u011B Mild bylinu u\u017E nelze pou\u017E\xEDt na lektvar.", "74"],
+    ["Herblore \xB7 p\u0159\xEDprava lektvaru", "P\u0159ibli\u017En\u011B 10 min. Lze p\u0159ipravit a\u017E polovinu Indexu d\xE1vek stejn\xE9ho typu i s\xEDly najednou.", "Herblore SV", "\xDA\u010Dinek ur\u010Duje recept. Hotov\xFD nepou\u017Eit\xFD lektvar vydr\u017E\xED d6 + Index v\xFDrobce dn\xED. Bu\u010F se po\u017Eije, nebo se aplikuje na posti\u017Een\xE9 m\xEDsto podle receptu.", "74\u201375"],
+    ["Shipwright \xB7 stavba lod\u011B", "Po\u010D\xEDtej v pracovn\xEDch m\u011Bs\xEDc\xEDch po 24 dnech. Z\xE1klad ur\u010Duje plavidlo.", "Shipwright SV s Woodworking", "Vezmi Shipwright stavitele a vypo\u010Dti Secondary Modifier z pr\u016Fm\u011Bru Woodworking pracovn\xEDk\u016F. Ciz\xED stavebn\xED styl m\xE1 postih \u221240, u stavitel\u016F z Pal\xEDthan\xE8 a Tr\xEDerz\xF2nu \u221220.", "84"]
+  ];
+  var BREWING = [
+    ["Ale", "2 d", "20 h", "2d2 dn\xED", "8 d"],
+    ["Mead", "10 d", "10 h", "24 + 6d6 dn\xED", "15 d"],
+    ["Spirits", "92 d", "20 h", "4 + 2d2 dn\xED", "120 d"],
+    ["Wine", "18 d", "30 h", "76 + 4d10 dn\xED", "20 d"]
+  ];
+
   // src/encyclopedia/view.js
   var GROUPS = {
     Social: "Spole\u010Densk\xE9",
@@ -478,12 +641,12 @@
     Eloquence: ["40, 61", "Atribut v\xFD\u0159e\u010Dnosti. Pou\u017E\xEDv\xE1 se p\u0159\xEDmo p\u0159i n\u011Bkter\xFDch mluven\xFDch projevech a jako z\xE1klad n\u011Bkolika spole\u010Densk\xFDch dovednost\xED."]
   };
   var CHAPTERS = [
-    ["postava", "Tvorba postavy", [["rozvoj", "Rozvoj dovednost\xED"]]],
+    ["postava", "Tvorba postavy", [["vek", "V\u011Bk a narozen\xED"], ["rozvoj", "Rozvoj dovednost\xED"], ["majetek", "Majetek a Fate"]]],
     ["skilly", "Dovednosti a protihody"],
     ["testy", "Skill Checky", [["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["fate", "Fate"]]],
-    ["cesty", "Cestov\xE1n\xED", [["mody", "Hv\u011Bzdy a re\u017Eimy"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"]]],
-    ["zdravi", "Zran\u011Bn\xED a zdrav\xED", [["lecba", "O\u0161et\u0159en\xED"], ["expozice", "Expozice a z\xE1soby"]]],
-    ["obory", "Obory a projekty", [["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
+    ["cesty", "Cestov\xE1n\xED", [["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"]]],
+    ["zdravi", "Zran\u011Bn\xED a zdrav\xED", [["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["expozice", "Expozice a z\xE1soby"]]],
+    ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
   ];
   var escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = (value2) => String(value2).replace(/[&<>"']/g, (character2) => escapes[character2]);
@@ -505,6 +668,11 @@
     <p>\u010Ctrn\xE1ct krok\u016F vede od p\u016Fvodu k hotov\xE9 postav\u011B. Stejnou posloupnost lze pou\u017E\xEDt p\u0159i ru\u010Dn\xED tvorb\u011B i p\u0159i \u010Dten\xED hotov\xE9 PC nebo NPC.</p>
     <ol class="hmk-ency-steps">${CREATION.map(([name6, label4, detail2, page]) => `<li><strong>${esc(label4)}</strong> <span class="hmk-ency-term">${esc(name6)}</span><p>${esc(detail2)} ${source(page)}</p></li>`).join("")}</ol>
     <p>P\u0159ehled zahrnuje sedm p\u016Fvod\u016F dostupn\xFDch p\u0159i tvorb\u011B v Keeper\u2019s Ledgeru. Pat\u0159\xED sem Human, K\xFAzhai, \xC6narin, Sin\xE1i, Sidh\xE9, Mal\xE1kta a N\xE2di. \u0158i\u010F se omezen\xEDmi dan\xE9ho p\u016Fvodu a m\xEDsta narozen\xED. ${source("20\u201325, 416\u2013423")}</p>
+    ${heading("vek", "V\u011Bk, narozen\xED a atributy")}
+    <p>Human, \xC6narin a N\xE2di mohou v\u011Bkovou skupinu zvolit nebo hodit d100. P\u0159esn\xFD v\u011Bk je sou\u010D\xE1st\xED osobn\xEDho p\u0159\xEDb\u011Bhu. U \xC6narin sah\xE1 skupina Old o dvacet let d\xE1l. ${source("21")}</p>
+    ${table("V\u011Bkov\xE9 skupiny", ["Skupina", "d100", "B\u011B\u017En\xFD lidsk\xFD v\u011Bk", "V\xFDjimky"], AGE)}
+    <p>Narozeniny ur\u010D\xED d12 pro m\u011Bs\xEDc a d30 pro den. Prvn\xED a posledn\xED dva dny obdob\xED tvo\u0159\xED hranici znamen\xED (cusp). Postava m\xE1 jeden rys z ka\u017Ed\xE9 strany hranice. Pro \xFApravu i DP ber v\xFDhodn\u011Bj\u0161\xED hodnotu v ka\u017Ed\xE9 skupin\u011B samostatn\u011B. ${source("22\u201323")}</p>
+    ${table("Znamen\xED a rozvojov\xE9 body", ["Znamen\xED", "Narozeniny", "DP podle skupiny"], SUNSIGNS)}
     ${table("Hody na t\u011Blesn\xE9 atributy", ["V\u011Bk", "PC", "NPC"], [
       ["Young", "5d6, odlo\u017E dv\u011B nejni\u017E\u0161\xED", "4d6, odlo\u017E nejni\u017E\u0161\xED"],
       ["Mature", "4d6, odlo\u017E nejni\u017E\u0161\xED", "3d6"],
@@ -515,7 +683,18 @@
     <p><strong>Skill Base (SB)</strong> je pr\u016Fm\u011Br dvou atribut\u016F. P\u0159i p\u016Flbodu zaokrouhli nahoru, je-li prvn\xED atribut vy\u0161\u0161\xED, jinak dol\u016F. Nap\u0159\xEDklad 13 a 10 d\xE1vaj\xED SB 12, v opa\u010Dn\xE9m po\u0159ad\xED SB 11.</p>
     <p><strong>Skill Multiple (SM)</strong> ur\u010Duje n\xE1sobek SB. P\u0159i tvorb\u011B p\u0159id\xE1 1 Development Point (DP) obvykle jeden SM. Dovednost se SM 0 z\xEDsk\xE1 prvn\xED ML teprve otev\u0159en\xEDm. Nad SM 5 se dal\u0161\xED DP p\u0159ev\xE1d\u011Bj\xED na Mastery Boosts podle aktu\xE1ln\xEDho ML. ${source("45\u201349")}</p>
     ${table("Etapy rozd\u011Blov\xE1n\xED DP", ["Etapa", "Co se zapo\u010D\xEDt\xE1v\xE1"], DEVELOPMENT)}
+    ${table("Mastery Boost podle sou\u010Dasn\xE9ho ML \xB7 HMK 46", ["ML p\u0159ed nav\xFD\u0161en\xEDm", "Nav\xFD\u0161en\xED"], MASTERY_BOOSTS)}
+    <p>P\u0159\xEDklad. P\u0159i SB 14 a SM 5 je ML 70. Prvn\xED Mastery Boost je +5 na 75, druh\xFD je dal\u0161\xEDch +5 na 80. Kdy\u017E p\u0159ijde t\u0159et\xED, vych\xE1z\xED u\u017E z ML 80 a p\u0159id\xE1 +4. ${source("46\u201347")}</p>
+    <p>N\xE2di z Miz\xFAny mohou m\xEDt za rodi\u010De Shamana nebo se j\xEDm st\xE1t. Rodov\xE9 a profesn\xED body p\u0159id\u011Bluj podle dovednost\xED zvolen\xE9 varianty. M\xEDstn\xED Miz\xFAni Shaman nedost\xE1v\xE1 Ritual konkr\xE9tn\xED v\xEDry. ${source("44, 47, 423")}</p>
     <p>B\u011Bhem hry se rozhodni podle pravidel kampan\u011B pro Skill Development Rolls (SDR), Experience Points (XP) nebo povolenou kombinaci. U SDR p\u0159i\u010Dti k d100 Skill Base a p\u0159ekonej sou\u010Dasn\xE9 ML. Zv\xFD\u0161en\xED o 1 ML pomoc\xED XP obvykle stoj\xED sou\u010Dasn\xFD Index, minim\xE1ln\u011B 1 XP. Horn\xED mez je SB \xD7 7. Neosvojen\xE1 dovednost m\xE1 vlastn\xED podm\xEDnky v\xFDcviku. ${source("413")}</p>
+    ${heading("majetek", "Majetek a Fate p\u0159i tvorb\u011B")}
+    ${table("Od \u010Deho se odvozuje po\u010D\xE1te\u010Dn\xED Wealth \xB7 HMK 51\u201352", ["Zdroj", "Po\u010Det kostek", "Velikost kostky"], [
+      ["Rodina", "Outcast 1, Unpopular 2, Accepted 3, Popular 4, Favourite 5", "Podle rodi\u010Dovsk\xE9ho povol\xE1n\xED"],
+      ["Vlastn\xED povol\xE1n\xED", "Young 1, Mature 2, Old 3. Pro tento hod maj\xED K\xFAzhai a Sin\xE1i (tak\xE9 Sidh\xE9) 3.", "Podle vlastn\xEDho povol\xE1n\xED"],
+      ["PC Wealth Advantage", "P\u0159idej jednu kostku do ka\u017Ed\xE9 pou\u017Eiteln\xE9 skupiny a z ka\u017Ed\xE9 pak odeber jej\xED nejni\u017E\u0161\xED hod.", "Stejn\xE1 jako v p\u0159\xEDslu\u0161n\xE9 skupin\u011B"]
+    ])}
+    <p>Se\u010Dti ponechan\xE9 kostky. Wealth \xD7 100 d je hodnota po\u010D\xE1te\u010Dn\xEDch v\u011Bc\xED a Wealth \xD7 10 d jsou mince. Za\u010D\xEDnaj\xEDc\xED PC m\xE1 5 Fate Points. B\u011B\u017En\xE9 hodnoty Fate Roll ML ur\u010Duje AUR. ${source("51\u201353")}</p>
+    ${table("B\u011B\u017En\xE9 Fate Roll ML p\u0159i tvorb\u011B PC \xB7 HMK 53", ["AUR", "Fate ML", "AUR", "Fate ML"], FATE_ML)}
   `;
   }
   function oppositionText(name6) {
@@ -577,6 +756,11 @@
       ["5\u20139+", "Jedna a\u017E p\u011Bt hv\u011Bzd nav\xEDc"]
     ])}
     <p>Secondary Modifier se po\u010D\xEDt\xE1 po p\u011Bti bodech od Indexu 5. Index 3 d\xE1v\xE1 \u221210, Index 5 d\xE1v\xE1 0 a Index 7 d\xE1v\xE1 +10. P\u0159edepsan\xFD Secondary Modifier m\u016F\u017Ee v n\u011Bkter\xFDch \u0159emeslech dodat spolupracuj\xEDc\xED odborn\xEDk nebo dolo\u017Een\xFD v\xFDrobek. Asistence p\u0159i hlavn\xED dovednosti je jin\xE1 mo\u017Enost. Pomocn\xEDk pot\u0159ebuje alespo\u0148 polovinu ML hlavn\xED postavy a p\u0159id\xE1 sv\u016Fj Index. Celkov\xFD bonus asistence m\xE1 strop +10. ${source("60\u201362")}</p>
+    ${table(
+      "Secondary Modifier \xB7 HMK 62",
+      ["Index", "\xDAprava hlavn\xED EML"],
+      Array.from({ length: 11 }, (_, index) => [index, new Intl.NumberFormat("cs", { signDisplay: "exceptZero" }).format((index - 5) * 5)])
+    )}
     ${heading("fate", "Fate")}
     <p>Osobn\xED Fate Roll vy\u017Eaduje alespo\u0148 1 Fate Point. Hod CF utrat\xED 1 FP bez zm\u011Bny. F je bez zm\u011Bny. S zlep\u0161\xED v\xFDsledek o stupe\u0148 za 1 FP. P\u0159i CS se v\xFDsledek zlep\u0161\xED o jeden stupe\u0148 bez ztr\xE1ty FP nebo o dva za 1 FP. P\u0159\xEDslu\u0161n\xFD d10 SR m\u016F\u017Ee p\u0159i \xFAsp\u011B\u0161n\xE9m Fate p\u0159ej\xEDt na \xFAsp\u011Bch spole\u010Dn\u011B se sv\xFDm hlavn\xEDm testem. Samostatn\xFD SR, n\xE1hodn\xFD hod a test zahrnuj\xEDc\xED Aura jsou pro Fate vylou\u010Deny. ${source("276")}</p>
   `;
@@ -589,8 +773,27 @@
     <p>Orienteering SV 0 a m\xE9n\u011B p\u0159in\xE1\u0161\xED Lax i Slow, SV 1\u20132 jednu z t\u011Bchto nev\xFDhod. SV 3\u20134 dovoluje z\xE1kladn\xED pohyb. Od SV 5 se podle po\u010Dtu hv\u011Bzd p\u0159id\u011Bluj\xED v\xFDhody. Survival CF vyvol\xE1 p\u0159\xEDslu\u0161n\xFD Survival Hazard. ${source("145\u2013146, 148")}</p>
     ${referenceList(TRAVEL_MODES)}
     <p>P\u0159\xEDklad. Sazba 4 league za \u010Dty\u0159hodinov\xFD z\xE1klad po jednom zb\xFDvaj\xEDc\xEDm Slow klesne na 2 league. Za jednu hodinu skute\u010Dn\xE9ho pohybu to odpov\xEDd\xE1 0,5 league, tedy p\u0159ibli\u017En\u011B 2 km.</p>
+    ${heading("teren", "Rychlost v ter\xE9nu")}
+    <p>Sazby uv\xE1d\u011Bj\xED league za \u010Dty\u0159hodinov\xFD interval p\u0159ed \xFApravami re\u017Eim\u016F. Sloupec Bearing \u0159\xEDk\xE1, kolik takov\xFDch re\u017Eim\u016F pr\u016Fvodce pot\u0159ebuje proti ztr\xE1t\u011B sm\u011Bru. Poml\u010Dka ve sloupci dopravy ozna\u010Duje chyb\u011Bj\xEDc\xED sazbu. Nula je v pravidlech uveden\xE1 jako nulov\xE1 z\xE1kladn\xED sazba. ${source("146")}</p>
+    ${TERRAIN.map(([name6, rows2]) => table(name6, ["Ter\xE9n", "P\u011B\u0161ky", "Na zv\xED\u0159eti", "K\xE1ra", "V\u016Fz", "Bearing"], rows2)).join("")}
     ${heading("cestovni-vetve", "\u010Cinnosti a n\xE1sledky")}
     ${referenceList(TRAVEL_BRANCHES)}
+    ${table("Hody na nebezpe\u010D\xED \xB7 HMK 148", ["Druh", "d10", "N\xE1sledek"], [
+      ["Direction", "1\u20134", "Lost Time p\u0159id\xE1 Slow v aktu\xE1ln\xEDm intervalu. Voln\xFD Progress ho m\u016F\u017Ee vyrovnat."],
+      ["Direction", "5\u20139", "Misdirection vede mimo trasu. Pr\u016Fvodce m\u016F\u017Ee p\u0159i vstupu do ka\u017Ed\xE9ho dal\u0161\xEDho hexu zkusit Awareness."],
+      ["Direction", "10", "Lost trv\xE1 do z\xEDsk\xE1n\xED zvl\xE1\u0161tn\xEDho Bearing. Awareness ze samotn\xE9 odchylky se neh\xE1z\xED."],
+      ["Survival", "1\u20133", "Porucha, ztr\xE1ta \u010Di po\u0161kozen\xED vybaven\xED."],
+      ["Survival", "4\u20136", "Nehoda postavy, zv\xED\u0159ete \u010Di soupravy."],
+      ["Survival", "7\u201310", "Dal\u0161\xED komplikace podle okolnost\xED."]
+    ])}
+    <p>M\u016F\u017Ee-li dru\u017Eina improvizovan\u011B opravovat v\xFDstroj, vyber dovednost podle po\u0161kozen\xED. Hideworking pat\u0159\xED k postroji \u010Di m\u011Bchu, Metalcraft k podkov\u011B, Textilecraft k lanu a Woodworking ke kolu \u010Di n\xE1prav\u011B. ${source("148")}</p>
+    ${heading("foraging", "Foraging a stopy")}
+    <p>Na ka\u017Ed\xFD z\xEDskan\xFD Foraging p\u0159ed hodem d10 rozhodni, jestli dru\u017Eina hled\xE1 j\xEDdlo s vodou, nebo ur\u010Dit\xFD druh byliny. Kladn\xE9 \u010D\xEDslo ud\xE1v\xE1 po\u010Det osobodn\u016F j\xEDdla i vody, p\u0159\xEDpadn\u011B po\u010Det d\xE1vek bylin. P\u0159i 0 lze naj\xEDt jeden osoboden vody, ale \u017E\xE1dn\xE9 j\xEDdlo ani byliny. Poml\u010Dka znamen\xE1 nulov\xFD n\xE1lez. ${source("147")}</p>
+    ${table("Podm\xEDnky hled\xE1n\xED podle sez\xF3ny", ["Ter\xE9n", "Jaro", "L\xE9to", "Podzim", "Zima"], FORAGE_SEASONS)}
+    <div class="hmk-ency-grid-table">${table("V\xFDsledky hled\xE1n\xED", ["d10", "Stop.", "Slab\xE9", "P\u0159ij.", "Pr\u016Fm.", "Dobr\xE9", "V\xFDb."], FORAGE_RESULTS)}</div>
+    ${table("Sledov\xE1n\xED stopy \xB7 HMK 147", ["V\xFDsledek", "\u010Cten\xED stopy"], TRACKING)}
+    ${heading("unava", "\xDAnava a zotaven\xED")}
+    ${table("\xDAnava na cest\u011B a zotaven\xED \xB7 HMK 150", ["\u010Cinnost", "Weariness"], TRAVEL_FATIGUE)}
     <p><strong>Plavba podle HMK.</strong> Voyage Routine m\xE1 denn\xED krok. Nejprve ur\u010Di lo\u010F, vodn\xED plochu, podm\xEDnky a kvalitu pos\xE1dky. Seamanship popisuje pr\xE1ci pos\xE1dky, Piloting znalost navigace. Denn\xED odhad plavby vyu\u017E\xEDv\xE1 vlastn\xED tabulky prost\u0159ed\xED a trasy. ${source("82\u201384, 151\u2013153")}</p>
     <p>Pro zdravotn\xED v\xFDsledek nehody nebo expozice navazuje kapitola ${link("zdravi", "Zran\u011Bn\xED a zdrav\xED")}. Obecn\xFD zp\u016Fsob po\u010D\xEDt\xE1n\xED hv\u011Bzd je v kapitole ${link("testy", "Skill Checky")}.</p>
   `;
@@ -608,7 +811,21 @@
       ["CS", "+2", "Ov\u011B\u0159 hranici zotaven\xED a dal\u0161\xED aktu\xE1ln\xED zdravotn\xED povinnosti."]
     ])}
     <p>Tato stupnice plat\xED nap\u0159\xEDklad pro Extended Shock, Coma a Infection Course. U t\u011Bchto stav\u016F znamen\xE1 HR 0 \u010Di m\xE9n\u011B smrt a HR 6 \u010Di v\xEDce ukon\u010Den\xED dan\xE9ho stavu. Samostatn\xFD Injury Healing Roll m\u011Bn\xED IL r\xE1ny. ${source("179, 181")}</p>
+    ${table("Term\xEDny a podm\xEDnky l\xE9\u010Dby \xB7 HMK 179, 181", ["Kontrola", "P\u0159\xED\u0161t\xED hod", "D\u016Fle\u017Eit\xE1 okolnost"], [
+      ["Extended Shock", "Za 4 h", "P\u0159i Physician SV m\u016F\u017Ee nejvy\u0161\u0161\xED dosa\u017Een\xFD bonus p\u0159idat 5 EML za hv\u011Bzdu. Po\u010D\xEDtej \xFAnavu."],
+      ["Coma", "Za d10 dn\xED", "V\xFDchoz\xED HR u r\xE1ny je 12 \u2212 Location Shock \u2212 IL. Nechr\xE1n\u011Bn\xE9 nebo neklidn\xE9 prost\u0159ed\xED p\u0159id\xE1v\xE1 postih 20 EML."],
+      ["Infekce", "Za 1 den", "Po\u010D\xE1te\u010Dn\xED HR je HR r\xE1ny +1, nejv\xFD\u0161 5. B\u011Bhem infekce se p\u0159eru\u0161\xED Healing Rolls v\u0161ech ran."],
+      ["Injury Healing", "Za 5 dn\xED", "S ubere 1 IL, CS ubere 2 IL. P\u0159i IL 0 je r\xE1na vyhojen\xE1. U r\xE1ny n\xE1chyln\xE9 k infekci ji m\u016F\u017Ee spustit CF."],
+      ["Blood Loss Healing", "Za 10 dn\xED", "Endurance na obnoven\xED krevn\xEDch bod\u016F. Zapo\u010Dti weakness z jin\xFDch p\u0159\xED\u010Din ne\u017E z an\xE9mie."]
+    ])}
+    ${table("Doby a podm\xEDnky o\u0161et\u0159en\xED \xB7 HMK 178", ["Postup", "Doba", "Podm\xEDnka nebo \xFA\u010Dinek"], HLTH_TREATMENT)}
+    ${heading("krvaceni", "Krv\xE1cen\xED")}
+    <p>Blood Stoppage pou\u017E\xEDv\xE1 Physician. Blood Loss Advance pou\u017E\xEDv\xE1 Strength bez \xFAnavy a impairmentu. Ov\u011B\u0159 ho u ka\u017Ed\xE9 trvaj\xEDc\xED krv\xE1civ\xE9 r\xE1ny jednou za 5 minut, po p\u0159\xEDpadn\xE9m hodu l\xE9\u010Ditele. V\xEDce ran o\u0161et\u0159ovan\xFDch jedn\xEDm l\xE9\u010Ditelem v t\xE9\u017Ee p\u011Btiminutovce znamen\xE1 postih 10 EML za ka\u017Edou r\xE1nu nad prvn\xED. ${source("178")}</p>
+    ${table("Zastaven\xED a ztr\xE1ta krve", ["V\xFDsledek", "Physician \xB7 zastaven\xED krv\xE1cen\xED", "Strength \xB7 ztr\xE1ta krve"], BLEEDING)}
+    <p>P\u0159i sou\u010Dtu 1 BP nast\xE1v\xE1 STN, p\u0159i 2 BP INC, p\u0159i 3 BP UNC a p\u0159i 4 BP KIA. Za ka\u017Ed\xFD BP se p\u0159id\xE1 5 weakness do obnoven\xED krve. Po zastaven\xED v\u0161ech krv\xE1cen\xED odezn\xED STN. Pro INC a UNC se provede Shock Reroll. ${source("169, 178")}</p>
     ${heading("expozice", "Expozice, z\xE1soby a sp\xE1nek")}
+    ${table("Chlad \xB7 v\xFDchoz\xED podm\xEDnky \xB7 HMK 185", ["Prost\u0159ed\xED", "Po\u010D\xE1te\u010Dn\xED HR", "Interval Advance", "V\xFDchoz\xED Cold Shock"], COLD)}
+    <p>Po pono\u0159en\xED vyhodno\u0165 jako prvn\xED Cold Shock. Jednor\xE1zov\xFD END test uprav\xED jeho hodnotu o +2 za CF, +1 za F, 0 p\u0159i S a \u22121 za CS. P\u0159i pozd\u011Bj\u0161\xEDm Exposure Advance se proti HB \xD7 HR m\u011Bn\xED HR o \u22122 za CF \u010Di \u22121 za F. S HR zachov\xE1, CS nav\xEDc p\u0159esko\u010D\xED p\u0159\xED\u0161t\xED Advance. ${source("185")}</p>
     ${table("Po\u010D\xE1tek stavu a kontrola", ["Stav", "Po\u010D\xE1tek a dal\u0161\xED kontroly", "HMK"], [
       ["Starvation", "Po dni bez j\xEDdla \u010Di dvou dnech s p\u016Fld\xE1vkami za\u010D\xEDn\xE1 HR 5. Advance je po 3 dnech bez j\xEDdla nebo po 6 dnech na p\u016Fld\xE1vk\xE1ch. \xDApln\xFD klid prodlou\u017E\xED interval na dvojn\xE1sobek.", "186"],
       ["Thirst", "Po dni bez pot\u0159ebn\xE9 vody \u010Di dvou dnech s p\u016Fld\xE1vkami za\u010D\xEDn\xE1 HR 4. Advance je po dni nebo po 2 dnech na p\u016Fld\xE1vk\xE1ch. \xDApln\xFD klid prodlou\u017E\xED interval na dvojn\xE1sobek.", "186"],
@@ -626,8 +843,17 @@
     <li>P\u0159iprav materi\xE1l, vybaven\xED a odpov\xEDdaj\xEDc\xED d\xEDlnu. Pokud p\u0159isp\xEDv\xE1 jin\xFD \u0159emesln\xEDk, uve\u010F jeho v\xFDrobek nebo pomoc.</li>
     <li>Zapo\u010D\xEDtej pr\xE1ci do skute\u010Dn\xFDch term\xEDn\u016F. Kvalitu, mno\u017Estv\xED a n\xE1sledky \u010Dti z tabulky konkr\xE9tn\xED \u010Dinnosti po p\u0159edepsan\xE9m hodu.</li></ol>
     ${table("P\u0159ehled obor\u016F a projekt\u016F", ["Obor", "Typ pr\xE1ce", "Podm\xEDnky a podklady", "HMK"], PROJECTS)}
+    ${heading("vyroba", "V\xFDrobn\xED postupy s \u010Dasem")}
+    ${table("D\xEDlensk\xE9 a ter\xE9nn\xED projekty", ["Projekt", "\u010Cas a rozsah", "Hod", "Dokon\u010Den\xED", "HMK"], PROJECT_PROCEDURES)}
+    ${table("Brewing \xB7 n\xE1klady a \u010Das na v\xE1rku o 5 galonech \xB7 HMK 66", ["N\xE1poj", "N\xE1klady", "Pr\xE1ce", "\u010Cas do pou\u017Eit\xED", "Z\xE1kladn\xED cena"], BREWING)}
+    <p>Lihoviny lze b\u011B\u017En\u011B nechat d\xE1le zr\xE1t 3\u20136 m\u011Bs\xEDc\u016F. P\u0159i sb\u011Bru bylin ur\u010D\xED d10 \xFA\u010Dinnost nov\u011B z\xEDskan\xE9 d\xE1vky. 1\u20136 d\xE1v\xE1 Mild, 7\u20139 Strong a 10 Great. Strong p\u0159id\xE1 +1 SV p\u0159i pou\u017Eit\xED v b\u011B\u017En\xE9m receptu, Great +2 SV. ${source("66, 74")}</p>
     ${heading("elixiry", "P\u0159\xEDprava elix\xEDru")}
     <p>B\u011B\u017En\xE1 p\u0159\xEDprava vy\u017Eaduje Alchemy ML 60+, zn\xE1mou nebo dostupnou recepturu, odpov\xEDdaj\xEDc\xED d\xEDlnu a 10 + 3d6 dn\xED. Pou\u017Eij Alchemy SV s Herblore a Mineralogy jako Secondary Modifiers. Mathematics SR m\u016F\u017Ee v\xFDsledek podpo\u0159it. U nov\xE9 receptury vy\u017Eaduje vlastn\xED vyn\xE1lez ML 100+. \xDAsp\u011B\u0161nou d\xE1vku posuzuj podle jej\xED Alchemical Strength, konkr\xE9tn\xEDho pou\u017Eit\xED a n\xE1sledn\xE9ho Decay. ${source("265\u2013269")}</p>
+    ${table("Kvalita soukrom\xE9 alchymistick\xE9 d\xEDlny \xB7 HMK 268", ["Wealth", "Hv\u011Bzdy d\xEDlny"], ALCHEMY_WORKSHOP)}
+    ${table("V\xFDsledek p\u0159\xEDpravy \xB7 HMK 268", ["Hod", "V\xFDsledek d\xE1vky"], ALCHEMY_PREPARATION)}
+    <p>P\u0159i S nebo CS v hlavn\xEDm hodu p\u0159id\xE1 \xFAsp\u011Bch v Mathematics SR +1 SV. U nov\xE9 receptury m\xE1 vyn\xE1lezce \u22123 SV do prvn\xED \xFAsp\u011B\u0161n\xE9 d\xE1vky. Zasv\u011Bcen\xFD n\xE1sledovn\xEDk m\xE1 \u22121 SV do vlastn\xED prvn\xED \xFAsp\u011B\u0161n\xE9 d\xE1vky. Skladovan\xE1 d\xE1vka m\xE1 po ka\u017Ed\xFDch 30 dnech Decay d10 proti aktu\xE1ln\xED AS. \xDAsp\u011Bch ubere 1 AS, ne\xFAsp\u011Bch 2 AS. ${source("268")}</p>
+    ${table("Po\u017Eit\xED elix\xEDru \xB7 HMK 269", ["Aura nebo Alchemy", "\xDAprava AS", "Dal\u0161\xED \xFA\u010Dinek"], IMBIBING)}
+    <p>P\u0159i po\u017Eit\xED se do hodu nebere \xFAnava ani impairment. P\u0159i AS 0 \u010Di ni\u017E\u0161\xED \xFA\u010Dinek zanik\xE1. D\xE9lka se \u0159\xEDd\xED jednotliv\xFDm elix\xEDrem. ${source("269\u2013274")}</p>
     <p>P\u0159\xEDklad. Alchemy ML 72 m\xE1 Index 7. Herblore ML 43 d\xE1v\xE1 \u22125 a Mineralogy ML 65 d\xE1v\xE1 +5, proto vych\xE1z\xED EML 72 p\u0159ed ostatn\xEDmi podm\xEDnkami. Hod 40 je CS a samotn\xFD z\xE1klad SV je 8. Mathematics se vyhodnot\xED zvl\xE1\u0161\u0165. ${source("62, 268")}</p>
   `;
   }
@@ -636,8 +862,10 @@
     return `<div class="journal-book-page hmk-ency-page" id="${id("uvod")}" tabindex="-1">
     <header class="folio-chapter-heading hmk-ency-title"><h1>Encyklopedie</h1><p>Pravidlov\xE1 p\u0159\xEDru\u010Dka k H\xE2rnMaster K\xE8th\xEEra 1.2</p></header>
     <div class="hmk-ency-layout">
-      <nav class="hmk-ency-contents" aria-label="Obsah Encyklopedie"><h2>Obsah</h2>
-        <ol>${CHAPTERS.map(([key7, title2, sections2]) => `<li>
+      <nav class="hmk-ency-contents" aria-label="Obsah Encyklopedie">
+        <h2>Obsah</h2>
+        <button type="button" class="hmk-ency-toggle" aria-expanded="false" aria-controls="${id("obsah")}">Obsah</button>
+        <ol id="${id("obsah")}">${CHAPTERS.map(([key7, title2, sections2]) => `<li>
           ${link(key7, title2)}${sections2 ? `<ul>${sections2.map(([subkey, subtitle]) => `<li>${link(subkey, subtitle)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>
       </nav>
       <div class="hmk-ency-chapters">
@@ -655,6 +883,18 @@
     const search = page.querySelector("[data-ency-search]");
     const group = page.querySelector("[data-ency-group]");
     const count = page.querySelector("[data-ency-count]");
+    const contents = page.querySelector(".hmk-ency-contents");
+    const toggle = contents.querySelector(".hmk-ency-toggle");
+    const expanded = () => toggle.getAttribute("aria-expanded") === "true";
+    const setExpanded = (open) => toggle.setAttribute("aria-expanded", String(open));
+    toggle.addEventListener("click", () => setExpanded(!expanded()));
+    contents.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && expanded()) {
+        event.preventDefault();
+        setExpanded(false);
+        toggle.focus();
+      }
+    });
     const rows2 = [...page.querySelectorAll("[data-ency-skill]")].map((element) => ({
       element,
       group: element.dataset.encySkill,
@@ -678,6 +918,7 @@
       const target = page.querySelector(anchor.getAttribute("href"));
       if (!target) return;
       event.preventDefault();
+      if (contents.contains(anchor)) setExpanded(false);
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
     });
@@ -2245,7 +2486,7 @@
   var TR_MONTHS = Object.freeze(["N\xFAzy\xE6l", "Pe\xF3nu", "Kel\xE9n", "N\xF3lus", "Lar\xE1n\xE8", "\xC1grazh\xE2r", "Az\xFAra", "Hal\xE1n\xE8", "Sav\xF4r", "Ilv\xEDn", "N\xE1vek", "Morg\xE1t"]);
   var CALENDAR_DAY_MINUTES = 1440;
   var SUNSIGN_STARTS = Object.freeze([3, 33, 62, 93, 124, 156, 185, 214, 243, 272, 302, 331]);
-  var SUNSIGNS = Object.freeze(["\xD9l\xE1ndus", "Ar\xE1lius", "Fen\xE9ri", "\xC1hn\xF9", "Angber\xE9lius", "Nad\xE1i", "H\xEErin", "T\xE1r\xE6l", "Tai", "Sk\xF4rus", "Mas\xE2ra", "L\xE1do"]);
+  var SUNSIGNS2 = Object.freeze(["\xD9l\xE1ndus", "Ar\xE1lius", "Fen\xE9ri", "\xC1hn\xF9", "Angber\xE9lius", "Nad\xE1i", "H\xEErin", "T\xE1r\xE6l", "Tai", "Sk\xF4rus", "Mas\xE2ra", "L\xE1do"]);
   function campaignSunsignForDate(date2) {
     if (!date2) return null;
     test(integer2(date2.month, 1, 12) && integer2(date2.day, 1, 30), "Neplatn\xE9 datum pro Sunsign");
@@ -2255,8 +2496,8 @@
     const start = SUNSIGN_STARTS[i], next = SUNSIGN_STARTS[(i + 1) % 12] + (i === 11 ? 360 : 0);
     const effective = ordinal < start ? ordinal + 360 : ordinal;
     const offset = effective - start, length = next - start;
-    const previous = SUNSIGNS[(i + 11) % 12], following = SUNSIGNS[(i + 1) % 12];
-    return { name: SUNSIGNS[i], cusp: offset < 2 ? previous : offset >= length - 2 ? following : null };
+    const previous = SUNSIGNS2[(i + 11) % 12], following = SUNSIGNS2[(i + 1) % 12];
+    return { name: SUNSIGNS2[i], cusp: offset < 2 ? previous : offset >= length - 2 ? following : null };
   }
   var test = (condition, message) => {
     if (!condition) throw Error(message);
@@ -8630,7 +8871,7 @@
     if (!star) return null;
     return { die: null, skills: { ...NOBLE_COMMON_FAMILY_SKILLS, ...star }, nobleFamily: true };
   }
-  function familyOccupationProfile(familyOccupation, specialty = null, martialType = null, familyVariant = null, subsistence = null) {
+  function familyOccupationProfile(familyOccupation, specialty = null, martialType = null, familyVariant = null, subsistence = null, character2 = null) {
     if (familyOccupation === "Chieftain") return OCCUPATIONS[chieftainVariantForSubsistence(subsistence)] ?? null;
     if (familyOccupation === "Farmer (Thrall)") return OCCUPATIONS.Farmer;
     const nobility = nobleFamilyFromStarred(familyOccupation);
@@ -8662,7 +8903,7 @@
       return familyOccupation.startsWith("Gentry:") ? nobleFamilyFromGentryTrade(profession) : profession ?? null;
     }
     if (occupationVariantNames(familyOccupation).length) {
-      const profession = occupationVariantNames(familyOccupation).includes(familyVariant) ? OCCUPATIONS[familyVariant] : null;
+      const profession = occupationVariantNames(familyOccupation).includes(familyVariant) ? occupationProfile(character2, familyVariant) : null;
       return familyOccupation === "Gentry: Priest" ? nobleFamilyFromGentryTrade(profession) : profession;
     }
     if (familyOccupation === "Man-at-arms (Archer)") {
@@ -8678,7 +8919,7 @@
       if (!["Armourer", "Bowyer"].includes(specialty)) return null;
       return OCCUPATIONS[`Weaponcrafter (${specialty})`];
     }
-    return OCCUPATIONS[familyOccupation] ?? null;
+    return occupationProfile(character2, familyOccupation) ?? null;
   }
   function familySkillCap(profile6, skillName) {
     if (!profile6?.skills) return 0;
@@ -8700,6 +8941,17 @@
   }
   var OCCUPATION_PAGES = Object.freeze({ ...Object.fromEntries(Object.keys(TENANT_OFFICER_PROFILES).map((n) => [n, 44])), ...Object.fromEntries(CHIEFTAIN_VARIANTS.map((n) => [n, 42])), Forester: 42, ...Object.fromEntries(PVAR_VARIANTS.map((n) => [n, 44])), ...Object.fromEntries(PRIEST_VARIANTS.map((n) => [n, 43])), ...Object.fromEntries(SHAMAN_VARIANTS.map((n) => [n, 44])), ...Object.fromEntries(TRIBAL_INVOKER_VARIANTS.map((n) => [n, 42])), ...Object.fromEntries(occupationVariantNames("Chandler").map((x) => [x, 42])), ...Object.fromEntries(occupationVariantNames("L\xECa-Kav\xE1ir").map((x) => [x, 43])), ...Object.fromEntries(occupationVariantNames("Thespian").map((x) => [x, 44])), Gladiator: 42, "Servant, Domestic": 44, "Cartographer/Artist": 42, "Man-at-arms (Archer)": 43, "Man-at-arms (Archer, Slings)": 43, "Man-at-arms (Cavalry, Melee)": 43, ...Object.fromEntries(["Archery", "Slings", "Throwing"].map((n) => [`Man-at-arms (Cavalry, Missile: ${n})`, 43])), "Yeoman (Archer)": 44, "Yeoman (Foot)": 44, "Yeoman (Horse)": 44, "Knight Bachelor": 43, "Lexigrapher": 43, "Scholar": 44, "Scribe": 44, "Pilot": 43, "Legionnaire": 43, "Runemaster": 44, "Seaman": 44, "Swordmaster": 44, "Astrologer": 42, "Harper/Skald": 42, "Harper": 42, "Herald": 42, "Innkeeper": 42, "Litigant": 43, "Mercantyler": 43, "Labourer, Farm": 42, "Labourer, Semi-skilled": 42, "Labourer, Unskilled": 42, "Weaponcrafter (Armourer)": 44, "Weaponcrafter (Bowyer)": 44, "Man-at-arms": 43, "Mercenary": 43, "Miller": 43, "Physician": 43, "Potter": 43, "Timberwright": 44, "Locksmith": 43, "Longshoreman": 43, "Metalsmith": 43, "Miner": 43, "Mason": 43, "Ostler": 43, "Perfumer": 43, "Man-at-arms (Sapper)": 43, "Courtesan": 42, "Hideworker": 42, "Huscarl": 42, "Jester": 42, "Prostitute": 44, "Ratter": 44, "Salter": 44, "Shipwright": 44, "Teamster": 44, "Tentmaker": 44, "Thatcher": 44, "Toymaker": 44, "Trapper": 44, "Woodcrafter": 44, "Woodcutter": 44 });
   var WEALTH_CLASSES = Object.freeze([[1, "Poor"], [4, "Poor"], [9, "Meagre"], [19, "Comfortable"], [49, "Affluent"], [149, "Ostentatious"]]);
+  function isMizuniShaman(character2, name6) {
+    const h = character2?.hmk;
+    return h?.folk === "N\xE2di" && h.society === "Miz\xFAni" && (name6 === "Shaman" || String(name6 ?? "").startsWith("Shaman ("));
+  }
+  function occupationProfile(character2, name6 = character2?.occupation) {
+    const profile6 = OCCUPATIONS[name6];
+    if (!profile6 || !isMizuniShaman(character2, name6)) return profile6;
+    const skills3 = { ...profile6.skills };
+    delete skills3.Ritual;
+    return { ...profile6, skills: skills3 };
+  }
   function standingFromWealth(amount) {
     if (!Number.isInteger(amount) || amount < 0) throw Error("Wealth mus\xED b\xFDt cel\xE9 nez\xE1porn\xE9");
     const bracket = WEALTH_CLASSES.find(([max]) => amount <= max);
@@ -9032,6 +9284,10 @@
   function verifyParentShamanChoice(character2, variant2, faith) {
     const options = verifiedParentShamanVariants(character2);
     if (!options.includes(variant2)) throw Error("Parent Shaman: Talent mus\xED b\xFDt skute\u010Dn\u011B z\xEDsk\xE1n fyzick\xFDmi hody (p.40,44)");
+    if (isMizuniShaman(character2, variant2)) {
+      if (faith) throw Error("Miz\xFAni Shaman: rodi\u010Dovsk\xFD Ritual se nep\u0159id\u011Bluje (HMK str. 423).");
+      return { variant: variant2, ritual: null };
+    }
     const ritual = parentShamanRitual(character2, faith);
     if (!ritual) throw Error("Parent Shaman: Ritual mus\xED odpov\xEDdat dolo\u017Een\xE9mu panteonu (p.44)");
     return { variant: variant2, ritual };
@@ -9710,7 +9966,7 @@
         // Never expose such titles as fully automatic or silently invent DP/Wealth.
         Object.hasOwn(OCCUPATIONS, n) && (!CHIEFTAIN_VARIANTS.includes(n) || n === allowedChief) && (!priestReligionOf(n) || religionChoices(character2).includes(priestReligionOf(n)) || n === "Priest (Si\xE9m: Runecraft)" && h.folk === "K\xFAzhai") && // Some Shaman/Invoker entries require a named Ritual. A society with no
         // verified local pantheon cannot complete such a profile unattended.
-        (!OCCUPATIONS[n].skills.Ritual || religionChoices(character2).length > 0) && isArcaneOccupationEligible(character2, n) && (!TRIBAL_INVOKER_VARIANTS.includes(n) || ["Tribal", "Tribal-Settled"].includes(society)) && (n !== "Priest (Si\xE9m: Runecraft)" || h.folk === "K\xFAzhai") && (n !== "Priest (Si\xE9m: Astrology)" || h.folk !== "K\xFAzhai")
+        (!occupationProfile(character2, n).skills.Ritual || religionChoices(character2).length > 0) && isArcaneOccupationEligible(character2, n) && (!TRIBAL_INVOKER_VARIANTS.includes(n) || ["Tribal", "Tribal-Settled"].includes(society)) && (n !== "Priest (Si\xE9m: Runecraft)" || h.folk === "K\xFAzhai") && (n !== "Priest (Si\xE9m: Astrology)" || h.folk !== "K\xFAzhai")
       )
     ).sort((a, b) => a.localeCompare(b, "en"));
   }
@@ -9719,7 +9975,7 @@
     const v = c.values ?? {}, dp = c.skillDP ?? {}, selected2 = dp[stage] ?? {};
     let pool = [];
     if (stage === "Family Skills") {
-      const parent = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence);
+      const parent = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2);
       const priest = ["Priest", "Gentry: Priest"].includes(h.familyOccupation) ? parentPriestRitual(character2, v.familyVariantChoice) : null;
       const shaman = h.familyOccupation === "Shaman" && verifiedParentShamanVariants(character2).includes(v.familyVariantChoice) ? parentShamanRitual(character2, v.familyRitualChoice) : null;
       pool = parent ? Object.keys(parent.skills).filter((name6) => Math.floor(parent.skills[name6] / 2) > 0).flatMap((name6) => name6 === "Ritual" && (priest || shaman) ? [(priest || shaman).skill] : name6 === "Scripts" ? SCRIPTS.map((script) => instanceKey("Script", script)) : name6 === "Language" ? languageChoices(character2).map((lang) => instanceKey("Language", lang)) : [name6]) : [];
@@ -9736,7 +9992,7 @@
         pool.push(...religionChoices(character2).map((n) => instanceKey("Ritual", n)));
       }
     } else if (stage === "Occupation Skills") {
-      pool = Object.keys(OCCUPATIONS[character2.occupation]?.skills ?? {});
+      pool = Object.keys(occupationProfile(character2)?.skills ?? {});
     } else if (stage === "Optional Skills" || stage === "Veteran Skills") {
       const preceding = stage === "Optional Skills" ? SKILL_STAGES.slice(0, 5) : SKILL_STAGES.slice(0, 6);
       pool = SKILL_DEFINITIONS.filter((def) => {
@@ -11587,7 +11843,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         delete c.values.familyVariantChoice;
       }
       h.familyOccupation = c.values.familyOccupation;
-      if (familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence) && c.values.familyAuto !== "yes")
+      if (familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, clone18) && c.values.familyAuto !== "yes")
         throw Error("Dolo\u017Een\xE9 Parent Occupation vy\u017Eaduje Family Skills podle pravidel; re\u017Eim voln\xE9ho GM v\xFDb\u011Bru nelze pou\u017E\xEDt");
       if (previousValues.familyOccupation === "Invoker" !== (h.familyOccupation === "Invoker") && c.values.arcaneTalentProof) {
         c.auditEvents.push({
@@ -11712,7 +11968,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         for (const key7 of ["occupationScriptChoice", "occupationLanguageChoice", "occupationRitualChoice", "occupationLanguageDistribution", "occupationScriptsDistribution", "occupationSecondScriptChoice", "occupationThirdScriptChoice"]) if (!Object.hasOwn(patch.values ?? {}, key7)) delete c.values[key7];
       }
       const prospective = { ...clone18, occupation: c.values.occupation, hmk: { ...h, creation: c } };
-      const chosenJob = OCCUPATIONS[c.values.occupation];
+      const chosenJob = occupationProfile(prospective, c.values.occupation);
       if (chosenJob && c.values.occupationAuto !== "yes")
         throw Error("Dolo\u017Een\xE9 Occupation vy\u017Eaduje automatick\xE9 Occupational DP z ti\u0161t\u011Bn\xE9 tabulky (p.48)");
       const priestReligion = priestReligionOf(c.values.occupation);
@@ -11721,7 +11977,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         if (!c.values.occupationScriptChoice) throw Error("Priest: vyberte konkr\xE9tn\xED Script");
         if (priestReligion === "M\xF4rgath" && c.values.occupationScriptChoice === "N\xF9ves\xE2rl") throw Error("M\xF4rgath: z\xE1kladn\xED Script se nesm\xED zam\u011Bnit s p\u0159\xEDdavn\xFDm N\xF9ves\xE2rl");
       }
-      if (c.values.occupationAuto === "yes" && (c.values.occupation?.startsWith("Shaman (") || c.values.occupation?.startsWith("Invoker (Tribal: "))) {
+      if (c.values.occupationAuto === "yes" && chosenJob?.skills.Ritual && (c.values.occupation?.startsWith("Shaman (") || c.values.occupation?.startsWith("Invoker (Tribal: "))) {
         if (!c.values.occupationRitualChoice || !religionChoices2(prospective).includes(c.values.occupationRitualChoice)) throw Error("Shaman/Tribal Invoker: konkr\xE9tn\xED Ritual mus\xED b\xFDt dolo\u017Een\xFD v Pantheonu");
       }
       if (c.values.occupationAuto === "yes" && !isArcaneOccupationEligible(prospective, c.values.occupation)) throw Error("Profese vy\u017Eaduje dolo\u017Een\xE9 fyzicky z\xEDskan\xE9 Arcane Talenty a subsistenci");
@@ -11761,7 +12017,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       clone18.occupation = c.values.occupation;
       if (changed("occupation") || changed("occupationAuto")) invalidateLaterSkills("Occupation Skills");
       if (c.values.occupationAuto === "yes") {
-        const o = OCCUPATIONS[clone18.occupation];
+        const o = occupationProfile(prospective);
         if (!o) throw Error("Toto povol\xE1n\xED zat\xEDm nem\xE1 \xFAplnou ov\u011B\u0159enou Occupational Skills tabulku");
         c.skillDP["Occupation Skills"] = { ...o.skills };
         c.values.occupationProof = { name: clone18.occupation, die: o.die, skills: { ...o.skills }, sourcePage: OCCUPATION_PAGES[clone18.occupation] ?? 42 };
@@ -11825,13 +12081,13 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         if (stage === "Folk Skills" && c.values.folkAuto === "yes" && ["K\xFAzhai", "Sin\xE1i"].includes(inheritedFolk(clone18))) throw Error("Folk Skills jsou ur\u010Deny fyzick\xFDmi d10, nelze ru\u010Dn\u011B m\u011Bnit");
         if (stage === "Family Skills" && ["2nd Script", "3rd Script"].includes(skillName)) {
           const fld2 = skillName === "2nd Script" ? "familySecondScriptChoice" : "familyThirdScriptChoice";
-          const choice2 = c.values[fld2], parent = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence);
+          const choice2 = c.values[fld2], parent = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, clone18);
           if (dp > 0 && (!parent?.skills?.[skillName] || !SCRIPTS2.includes(choice2))) throw Error("Rodinn\xFD druh\xFD/t\u0159et\xED Script vy\u017Eaduje konkr\xE9tn\xED p\xEDsmo");
           const selected2 = [c.values.familyScriptChoice, c.values.familySecondScriptChoice, c.values.familyThirdScriptChoice].filter(Boolean);
           if (new Set(selected2).size !== selected2.length) throw Error("Rodinn\xE1 p\xEDsma mus\xED b\xFDt navz\xE1jem odli\u0161n\xE1");
         }
         if (stage === "Family Skills" && c.values.familyAuto === "yes") {
-          const parent = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence);
+          const parent = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, clone18);
           if (!parent) throw Error("Parent Occupation nem\xE1 ov\u011B\u0159en\xFD profesn\xED podtyp (p.44)");
           if (["Priest", "Gentry: Priest", "Shaman"].includes(h.familyOccupation)) {
             const ritual = ["Priest", "Gentry: Priest"].includes(h.familyOccupation) ? parentPriestRitual(clone18, c.values.familyVariantChoice) : parentShamanRitual(clone18, c.values.familyRitualChoice);
@@ -11865,7 +12121,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
           const nextStage = { ...c.skillDP[stage] ?? {}, [skillName]: dp };
           const total = Object.values(nextStage).reduce((n, x) => n + x, 0);
           if (stage === "Family Skills" && c.values.familyAuto === "yes" && total > 5) throw Error("Family Skills maj\xED rozpo\u010Det 5 DP (p.47)");
-          if (stage === "Family Skills" && c.values.familyAuto === "yes" && !validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence), nextStage)) throw Error("Family DP p\u0159ekra\u010Duj\xED sd\xEDlenou p\u016Flku profesn\xEDch Languages/Scripts nebo jin\xFD limit (p.47)");
+          if (stage === "Family Skills" && c.values.familyAuto === "yes" && !validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, clone18), nextStage)) throw Error("Family DP p\u0159ekra\u010Duj\xED sd\xEDlenou p\u016Flku profesn\xEDch Languages/Scripts nebo jin\xFD limit (p.47)");
           if (["Background Skills", "Optional Skills"].includes(stage) && total > 5) throw Error("Toto stadium m\xE1 nejv\xFD\u0161e 5 DP");
           if (stage === "Background Skills" && !availableBackgroundSkills(h.background, { folk: h.folk, viking: c.values.viking === "yes" || h.society === "Viking", emhle: isTribalEmhle(clone18) }).includes(parseInstance2(skillName)?.type ?? skillName)) throw Error("Background DP mimo ov\u011B\u0159enou tabulku");
           if (stage === "Background Skills" && dp > 2) throw Error("Background Skill m\u016F\u017Ee dostat nejv\xFD\u0161e 2 DP (p.48)");
@@ -12316,9 +12572,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (h.background !== "City" || !Number.isInteger(paid) || paid < 1 || paid > 2) throw Error("Neplatn\xFD ulo\u017Een\xFD City Background Languages pool");
       parseOccupationDistribution2(character2, c.values.backgroundCityLanguageDistribution, "Language", 3 * paid);
     }
-    if (c.values.familyScriptChoice && (h.familyOccupation === void 0 || !familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence)?.skills?.Script || !SCRIPTS2.includes(c.values.familyScriptChoice))) throw Error("Neplatn\xE1 rodi\u010Dovsk\xE1 Script specializace");
+    if (c.values.familyScriptChoice && (h.familyOccupation === void 0 || !familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, character2)?.skills?.Script || !SCRIPTS2.includes(c.values.familyScriptChoice))) throw Error("Neplatn\xE1 rodi\u010Dovsk\xE1 Script specializace");
     for (const [printed, fld2] of [["2nd Script", "familySecondScriptChoice"], ["3rd Script", "familyThirdScriptChoice"]]) {
-      const choice2 = c.values[fld2], parent = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence);
+      const choice2 = c.values[fld2], parent = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, character2);
       if (choice2 && (!parent?.skills?.[printed] || !SCRIPTS2.includes(choice2))) throw Error("Neplatn\xE1 ulo\u017Een\xE1 rodinn\xE1 specializace " + printed);
       if ((c.skillDP["Family Skills"]?.[printed] ?? 0) > 0 && !SCRIPTS2.includes(choice2)) throw Error("Chyb\xED konkr\xE9tn\xED rodi\u010Dovsk\xFD " + printed);
     }
@@ -12331,7 +12587,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (!Number.isSafeInteger(budget) || c.values[choice2]) throw Error("Neplatn\xE9 ulo\u017Een\xE9 rozd\u011Blen\xED " + field3);
       parseOccupationDistribution2(character2, raw, type, budget);
     }
-    const currentJob = OCCUPATIONS[character2.occupation];
+    const currentJob = occupationProfile(character2);
     for (const [printed, field3] of [["2nd Script", "occupationSecondScriptChoice"], ["3rd Script", "occupationThirdScriptChoice"]]) {
       const name6 = c.values[field3];
       if (name6 && (!currentJob?.skills?.[printed] || !SCRIPTS2.includes(name6))) throw Error("Neplatn\xE1 ulo\u017Een\xE1 specializace " + printed);
@@ -12350,7 +12606,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const circle = ritualFollowerFromML(row.ml, { clergy: true }).circle;
       if (c.values.wealthProof.occupationDie !== circle * 2) throw Error("Priest Wealth mus\xED b\xFDt d(Circle \xD7 2), HMK str.51");
     }
-    const selectedProfession = OCCUPATIONS[character2.occupation];
+    const selectedProfession = occupationProfile(character2);
     for (const [field3, baseName] of [["occupationScriptChoice", "Script"], ["occupationLanguageChoice", "Language"], ["occupationRitualChoice", "Ritual"]]) {
       if (c.values[field3] && !Object.hasOwn(selectedProfession?.skills ?? {}, baseName)) throw Error("Specializace ji\u017E nepat\u0159\xED k vybran\xE9mu povol\xE1n\xED");
     }
@@ -12467,10 +12723,10 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const allowed3 = h.familyOccupation === "Man-at-arms (Archer)" ? ["Archery", "Slings"] : h.familyOccupation === "Man-at-arms (Cavalry)" ? ["Melee", "Archery", "Slings", "Throwing"] : [];
       if (!allowed3.includes(c.values.familyMartialChoice)) throw Error("Po\u0161kozen\xFD rodi\u010Dovsk\xFD vojensk\xFD podtyp");
     }
-    if (c.values.familyAuto === "yes" && c.skillDP["Family Skills"] && ["Man-at-arms (Archer)", "Man-at-arms (Cavalry)"].includes(h.familyOccupation) && !familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence)) throw Error("Parent Man-at-arms nem\xE1 dolo\u017Eenou variantu");
-    if (h.familyOccupation === "Weaponcrafter" && c.completed[7] && c.values.familyAuto === "yes" && c.skillDP["Family Skills"] && !familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence)) throw Error("Family Weaponcrafter DP vy\u017Eaduj\xED podtyp z HMK p.44");
+    if (c.values.familyAuto === "yes" && c.skillDP["Family Skills"] && ["Man-at-arms (Archer)", "Man-at-arms (Cavalry)"].includes(h.familyOccupation) && !familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, character2)) throw Error("Parent Man-at-arms nem\xE1 dolo\u017Eenou variantu");
+    if (h.familyOccupation === "Weaponcrafter" && c.completed[7] && c.values.familyAuto === "yes" && c.skillDP["Family Skills"] && !familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, character2)) throw Error("Family Weaponcrafter DP vy\u017Eaduj\xED podtyp z HMK p.44");
     if (c.values.familyAuto === "yes" && c.skillDP["Family Skills"]) {
-      const spec3 = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence);
+      const spec3 = familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, character2);
       if (spec3) {
         const family = c.skillDP["Family Skills"];
         if (!validateFamilySkillAllocation(spec3, family)) throw Error("Family Skills p\u0159ekra\u010Duj\xED profesn\xED sd\xEDlenou skupinu (p.47)");
@@ -12485,9 +12741,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       const subsistence = c.values.regionProof?.subsistence ?? c.values.subsistence;
       if (character2.occupation !== chieftainVariantForSubsistence(subsistence)) throw Error("Chieftain nesouhlas\xED s prim\xE1rn\xED kmenovou ob\u017Eivou (p.42)");
     }
-    if (c.values.familyAuto === "yes" && h.familyOccupation === "Chieftain" && c.skillDP["Family Skills"] && !familyOccupationProfile(h.familyOccupation, null, null, null, c.values.regionProof?.subsistence ?? c.values.subsistence)) throw Error("Chieftain Family Skills vy\u017Eaduj\xED ov\u011B\u0159enou kmenovou ob\u017Eivu");
+    if (c.values.familyAuto === "yes" && h.familyOccupation === "Chieftain" && c.skillDP["Family Skills"] && !familyOccupationProfile(h.familyOccupation, null, null, null, c.values.regionProof?.subsistence ?? c.values.subsistence, character2)) throw Error("Chieftain Family Skills vy\u017Eaduj\xED ov\u011B\u0159enou kmenovou ob\u017Eivu");
     if (c.values.occupationProof) {
-      const spec3 = OCCUPATIONS[character2.occupation];
+      const spec3 = occupationProfile(character2);
       if (!spec3 || JSON.stringify(c.values.occupationProof) !== JSON.stringify({ name: character2.occupation, die: spec3.die, skills: { ...spec3.skills }, sourcePage: OCCUPATION_PAGES[character2.occupation] ?? 42 }) || JSON.stringify(c.skillDP["Occupation Skills"] ?? {}) !== JSON.stringify(spec3.skills)) throw Error("Nesoulad Occupational DP se zdrojovou tabulkou");
     }
     if (c.values.wealthProof) {
@@ -12616,7 +12872,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
           const priest = ["Priest", "Gentry: Priest"].includes(h.familyOccupation) && c.values.familyRitualChoice ? parentPriestRitual(character2, c.values.familyVariantChoice) : h.familyOccupation === "Shaman" && c.values.familyRitualChoice ? parentShamanRitual(character2, c.values.familyRitualChoice) : null;
           const printed = priest && name6 === priest.skill ? "Ritual" : name6;
           if (priest && (name6 === "Ritual" || parseInstance2(name6)?.type === "Ritual" && name6 !== priest.skill)) throw Error("Family Ritual nen\xED z vlastn\xEDho n\xE1bo\u017Eenstv\xED rodi\u010D\u016F");
-          if (dp > familySkillCap(familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence), printed === "Ritual" ? printed : name6)) throw Error("Family DP mimo p\u016Flku Parent Occupation");
+          if (dp > familySkillCap(familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, character2), printed === "Ritual" ? printed : name6)) throw Error("Family DP mimo p\u016Flku Parent Occupation");
         }
         if (stage === "Background Skills" && name6 === "Ritual") throw Error("HMK p.343: Background Ritual mus\xED m\xEDt konkr\xE9tn\xED n\xE1bo\u017Eenstv\xED");
         if (stage === "Background Skills" && c.values.backgroundAuto === "yes" && !availableBackgroundSkills(h.background, { folk: h.folk, viking: c.values.viking === "yes" || h.society === "Viking", emhle: isTribalEmhle(character2) }).includes(parseInstance2(name6)?.type ?? name6)) throw Error("Background DP mimo ov\u011B\u0159enou tabulku");
@@ -12627,7 +12883,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
           throw Error("Esoterica Skill bez d\u0159\xEDv\u011Bj\u0161\xEDho v\xFDcviku");
         if (stage === "Sunsign Skills" && def.group === "Esoterica") throw Error("Neplatn\xE1 Sunsign Esoterica DP");
       }
-      if (stage === "Family Skills" && c.values.familyAuto === "yes" && !validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence), allocations)) throw Error("Family DP p\u0159esahuj\xED sd\xEDlen\xFD profesn\xED limit");
+      if (stage === "Family Skills" && c.values.familyAuto === "yes" && !validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation, c.values.familyWeaponcrafterType, c.values.familyMartialChoice, c.values.familyVariantChoice, c.values.regionProof?.subsistence ?? c.values.subsistence, character2), allocations)) throw Error("Family DP p\u0159esahuj\xED sd\xEDlen\xFD profesn\xED limit");
       if (["Background Skills", "Optional Skills"].includes(stage) && sum > 5) throw Error("Neplatn\xFD sou\u010Det p\u011Bti DP");
       if (stage === "Veteran Skills") {
         const budget = ["K\xFAzhai", "Sin\xE1i"].includes(inheritedFolk(character2)) || h.ageGroup === "Old" ? 10 : h.ageGroup === "Mature" ? 5 : 0;
@@ -48702,7 +48958,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         // Never expose such titles as fully automatic or silently invent DP/Wealth.
         Object.hasOwn(OCCUPATIONS, n) && (!CHIEFTAIN_VARIANTS.includes(n) || n === allowedChief) && (!priestReligionOf(n) || religionChoices(character2).includes(priestReligionOf(n)) || n === "Priest (Si\xE9m: Runecraft)" && h.folk === "K\xFAzhai") && // Some Shaman/Invoker entries require a named Ritual. A society with no
         // verified local pantheon cannot complete such a profile unattended.
-        (!OCCUPATIONS[n].skills.Ritual || religionChoices(character2).length > 0) && isArcaneOccupationEligible(character2, n) && (!TRIBAL_INVOKER_VARIANTS.includes(n) || ["Tribal", "Tribal-Settled"].includes(society)) && (n !== "Priest (Si\xE9m: Runecraft)" || h.folk === "K\xFAzhai") && (n !== "Priest (Si\xE9m: Astrology)" || h.folk !== "K\xFAzhai")
+        (!occupationProfile(character2, n).skills.Ritual || religionChoices(character2).length > 0) && isArcaneOccupationEligible(character2, n) && (!TRIBAL_INVOKER_VARIANTS.includes(n) || ["Tribal", "Tribal-Settled"].includes(society)) && (n !== "Priest (Si\xE9m: Runecraft)" || h.folk === "K\xFAzhai") && (n !== "Priest (Si\xE9m: Astrology)" || h.folk !== "K\xFAzhai")
       )
     ).sort((a, b) => a.localeCompare(b, "en"));
   }
@@ -49079,7 +49335,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       choice(form, "familyRitualChoice", die15);
       choice(form, "familyMartialChoice", die15);
       choice(form, "familyWeaponcrafterType", die15);
-      const familyProof = familyOccupationProfile(selection2, val(form, "familyWeaponcrafterType"), val(form, "familyMartialChoice"), val(form, "familyVariantChoice"), c.values.regionProof?.subsistence || val(form, "subsistence") || null);
+      const familyProof = familyOccupationProfile(selection2, val(form, "familyWeaponcrafterType"), val(form, "familyMartialChoice"), val(form, "familyVariantChoice"), c.values.regionProof?.subsistence || val(form, "subsistence") || null, character2);
       const familyAuto = form.elements.namedItem("familyAuto");
       if (familyAuto) familyAuto.value = familyProof ? "yes" : "no";
       return "next";
@@ -49117,7 +49373,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!job) throw Error("Pro vzniklou spole\u010Dnost nejsou dostupn\xE1 dolo\u017Een\xE1 povol\xE1n\xED");
       if (!Object.hasOwn(OCCUPATIONS, job)) throw Error("Profese nem\xE1 dolo\u017Een\xE1 Occupational DP: " + job);
       if (!put(form, "occupation", job)) throw Error("Nelze vybrat profesi " + job);
-      const printed = OCCUPATIONS[job].skills;
+      const printed = occupationProfile(character2, job).skills;
       if (printed.Script || printed["2nd Script"] || printed["3rd Script"]) {
         const chosen = [];
         for (const field3 of ["occupationScriptChoice", "occupationSecondScriptChoice", "occupationThirdScriptChoice"]) {
@@ -65111,7 +65367,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     let extra = `Dovednost: ${selectedName}. Aktu\xE1ln\u011B p\u0159id\u011Bleno v tomto stadiu: ${dp} DP.`;
     if (spec3?.type === "Language") extra += " Jazyk je v\xFDslovn\xE1 v\xFDjimka z limitu DP z jednoho zdroje (p.48).";
     if (stage === "Family Skills") {
-      const v = c.values ?? {}, profile6 = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence);
+      const v = c.values ?? {}, profile6 = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2);
       extra += ` Rodi\u010D: ${h.familyOccupation || "dosud neur\u010Den"}.`;
       if (profile6) extra += ` Maximum Family DP pro tuto dovednost: ${familySkillCap(profile6, selectedName)}.`;
     }
@@ -65151,7 +65407,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     const selectedOccupation = name6 === "occupation" ? selected2 || character2?.occupation : name6 === "familyOccupation" ? selected2 || h.familyOccupation : null;
     if (selectedOccupation) {
-      const profile6 = name6 === "occupation" ? OCCUPATIONS[selectedOccupation] : familyOccupationProfile(selectedOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence);
+      const profile6 = name6 === "occupation" ? occupationProfile(character2, selectedOccupation) : familyOccupationProfile(selectedOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2);
       if (profile6) {
         const skills3 = Object.entries(profile6.skills ?? {}).map(([skill6, dp]) => `${skill6} ${dp}`).join(" \xB7 ");
         contextText += ` | Dolo\u017Een\xFD profesn\xED profil: ${skills3 || "bez profilu dovednost\xED"}`;
@@ -65178,7 +65434,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const specialization = name6 === "familyWeaponcrafterType" ? selected2 : v.familyWeaponcrafterType;
       const martial = name6 === "familyMartialChoice" ? selected2 : v.familyMartialChoice;
       const variant2 = name6 === "familyVariantChoice" ? selected2 : v.familyVariantChoice;
-      const variantProfile = familyOccupationProfile(h.familyOccupation, specialization, martial, variant2, v.regionProof?.subsistence ?? v.subsistence);
+      const variantProfile = familyOccupationProfile(h.familyOccupation, specialization, martial, variant2, v.regionProof?.subsistence ?? v.subsistence, character2);
       if (variantProfile) {
         contextText += " | V\xFDsledek pr\xE1v\u011B zvolen\xE9 rodi\u010Dovsk\xE9 varianty: " + Object.entries(variantProfile.skills).map(([skill6, points]) => skill6 + " " + points + " profesn\xEDch DP").join(" \xB7 ");
         const original = printedOccupationProse(variant2) || printedOccupationProse(h.familyOccupation);
@@ -65191,7 +65447,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (name6 === "occupationAuto" && character2?.occupation && OCCUPATIONS[character2.occupation]) rule += " Konkr\xE9tn\xED p\u0159\xEDd\u011Bly jsou uvedeny v profesn\xEDm profilu.";
     if (name6 === "familyAuto" && h.familyOccupation) {
-      const profile6 = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence);
+      const profile6 = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2);
       if (profile6) contextText += ` | Family maxima: ${Object.entries(profile6.skills).map(([skill6, dp]) => `${skill6} ${Math.floor(dp / 2)}`).join(" \xB7 ")}`;
     }
     if (name6 === "nativeRitualChoice" && h.birthRegion === "Kar\xE9jia") contextText += " | Kar\xE9jia: t\u0159i r\u016Fzn\xE1 n\xE1bo\u017Eenstv\xED, ka\u017Ed\xE9 1 DP (p.419).";
@@ -65361,9 +65617,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       case 7: {
         const tribal = ["Tribal", "Tribal-Settled"].includes(h.society) && h.socialClass === "Free";
         const controls = parentRollControls(character2, v);
+        const mizuniShaman = isMizuniShaman(character2, "Shaman");
+        const needsFamilyRitual = (v.familyOccupation || h.familyOccupation) === "Shaman" && !mizuniShaman;
         const choices = eligibleFamilyOccupationNames(h.society, h.socialClass, { subsistence: v.subsistence || "Foraging", classRoll: v.classRoll, classDie: v.classDie });
         const familyVariants = (name6) => ["Priest", "Gentry: Priest"].includes(name6) ? allowedParentPriestVariants(character2) : name6 === "Shaman" ? verifiedParentShamanVariants(character2) : occupationVariantNames(name6);
-        return `<p>HMK str.26\u201332: Parent Occupation. <strong>Feudal, Imperial, City-State, Tribal, Tribal-Settled, Tributary, Viking, Ch\xE9lemby, K\xFAzhan a Sin\xE1in</strong> maj\xED ov\u011B\u0159en\xE9 hlavn\xED automatick\xE9 d100 tabulky. U Slave a Feudal Tenant Officer se vy\u017Eaduje dal\u0161\xED fyzick\xFD d20; zvl\xE1\u0161tn\xED \u0161lechtick\xFD titul se ur\u010Duje a\u017E v\xFDsledkem Background d100.</p>${tribal ? `${sel("subsistence", "P\u0159eva\u017Euj\xEDc\xED ob\u017Eiva", v.regionProof?.subsistence ? [v.regionProof.subsistence] : ["Farming", "Fishing", "Foraging", "Herding"], v.subsistence || v.regionProof?.subsistence || "Foraging")}` : ""}${tribal || ["Feudal", "Imperial", "City-State", "Feudal/Imperial", "Tribal", "Tribal-Settled", "Tributary", "Viking", "Ch\xE9lemby", "K\xFAzhan", "Sin\xE1in"].includes(h.society) ? `${optNum("parentOccupationRoll", "Fyzick\xFD Parent Occupation d100 (automaticky)", v.parentOccupationRoll ?? "", 1, 100)}${!tribal ? parentExtraDie("parentOccupationSubRoll", "Slave / Tenant Officer: dopl\u0148uj\xEDc\xED fyzick\xFD d20", v, controls, 20) + parentExtraDie("parentOccupationSpecialRoll", "Arcanist: fyzick\xFD d20 pro profesn\xED podtyp", v, controls, 20) + parentExtraDie("parentOccupationConvocationRoll", "Sh\xE8k-Pv\xE2r: fyzick\xFD d6 pro Primary Convocation", v, controls, 6) : ""}` : ""}${choices.length ? sel("familyOccupation", "Parent Occupation (z\xFA\u017Eeno podle Society / Class)", choices, v.familyOccupation || h.familyOccupation).replace(" required", "") : txt2("familyOccupation", "GM ov\u011B\u0159en\xE9 Parent Occupation (tabulka nedostupn\xE1)", v.familyOccupation || h.familyOccupation, false)}${`<div data-family-weaponcrafter-container ${(v.familyOccupation || h.familyOccupation) === "Weaponcrafter" ? "" : "hidden"}>${sel("familyWeaponcrafterType", "Parent Weaponcrafter: vyberte specializaci (HMK p.44)", ["Armourer", "Bowyer"], v.familyWeaponcrafterType).replace(' name="familyWeaponcrafterType"', ` name="familyWeaponcrafterType" ${(v.familyOccupation || h.familyOccupation) === "Weaponcrafter" ? "" : "disabled"}`)}</div>`}${`<div data-family-variant-container ${familyVariants(v.familyOccupation || h.familyOccupation).length ? "" : "hidden"}>${sel("familyVariantChoice", "Rodi\u010Dovsk\xFD profesn\xED podtyp (vyberte z nab\xEDdky; bez hodu)", familyVariants(v.familyOccupation || h.familyOccupation), v.familyVariantChoice).replace(' name="familyVariantChoice"', ` name="familyVariantChoice" ${familyVariants(v.familyOccupation || h.familyOccupation).length ? "" : "disabled"}`).replace(" required", "")}</div>`}${`<div data-family-shaman-ritual-container ${(v.familyOccupation || h.familyOccupation) === "Shaman" ? "" : "hidden"}>${sel("familyRitualChoice", "Parent Shaman: konkr\xE9tn\xED Ritual podle dolo\u017Een\xE9ho Pantheonu (p.44)", religionChoices2(character2), v.familyRitualChoice).replace(' name="familyRitualChoice"', ` name="familyRitualChoice" ${(v.familyOccupation || h.familyOccupation) === "Shaman" ? "" : "disabled"}`).replace(" required", "")}</div>`}${`<div data-family-martial-container ${["Man-at-arms (Archer)", "Man-at-arms (Cavalry)"].includes(v.familyOccupation || h.familyOccupation) ? "" : "hidden"}>${sel("familyMartialChoice", (v.familyOccupation || h.familyOccupation) === "Man-at-arms (Archer)" ? "Parent Man-at-arms (Archer): vyberte Archery nebo kulturn\u011B p\u0159\xEDpustn\xE9 Slings" : "Parent Man-at-arms (Cavalry): vyberte Melee nebo konkr\xE9tn\xED Missile Skill (Archery / Slings / Throwing)", (v.familyOccupation || h.familyOccupation) === "Man-at-arms (Archer)" ? ["Archery", "Slings"] : ["Melee", "Archery", "Slings", "Throwing"], v.familyMartialChoice).replace(' name="familyMartialChoice"', ` name="familyMartialChoice" ${["Man-at-arms (Archer)", "Man-at-arms (Cavalry)"].includes(v.familyOccupation || h.familyOccupation) ? "" : "disabled"}`)}</div>`}${`<input type="hidden" name="familyAuto" value="${familyOccupationProfile(v.familyOccupation || h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence) ? "yes" : "no"}">`}<p class="tiny">Dolo\u017Een\xE9 Family DP a jejich limity plat\xED povinn\u011B; podtyp se vol\xED konkr\xE9tn\u011B v\xFD\u0161e.</p>${(v.familyOccupation || h.familyOccupation) === "Invoker" ? '<p class="tiny">HMK str.42: rodi\u010Dovsk\xFD Invoker m\u011Bn\xED Talent Possession na \u010Dty\u0159i fyzick\xE9 d20. Vyhodnot\xED se nejvy\u0161\u0161\xED a\u017E po ur\u010Den\xED AUR v kroku 10; nepotvrzujte jej jako jednu kostku.</p>' : ""}${(v.familyOccupation || h.familyOccupation) === "Shaman" ? '<p class="tiny">Parent Shaman: Spirit 2 nebo d\u0159\xEDve fyzicky z\xEDskan\xFD Talent 2; Ritual 3 mus\xED b\xFDt konkr\xE9tn\xED v\xEDra podle panteonu. Pro Talent se lze po vyhodnocen\xED Arcane Talent vr\xE1tit do kroku 7 (HMK p.44).</p>' : ""}${["Priest", "Gentry: Priest"].includes(v.familyOccupation || h.familyOccupation) ? '<p class="tiny">Parent Priest: Vyberte pouze n\xE1bo\u017Eenstv\xED dolo\u017Een\xE9 m\xEDstn\xEDm panteonem (HMK p.27,43); nezn\xE1m\xE9 panteony ponechte na GM review.</p>' : ""}${String(v.familyOccupation || h.familyOccupation || "").startsWith("Gentry:") || ["Knight Bachelor", "Manor Lord, Appointed", "Manor Lord, Enfeoffed", "Tenant-in-chief", "Patrician (Minor)", "Patrician (Major)", "Clanhead (Minor)", "Clanhead (Major)", "Clanhead (Royal)"].includes(v.familyOccupation || h.familyOccupation) ? '<p class="tiny">HMK p.43: Noble Family Skills maj\xED \u0161est spole\u010Dn\xFDch mo\u017Enost\xED (Melee, Dancing, Riding, Heraldry, Intrigue, Script), ka\u017Ed\xE1 max. 1 DP; nav\xEDc se zapo\u010D\xEDt\xE1 pouze prvn\xED profesn\xED Skill Gentry nebo ozna\u010Den\xE9 (*) dovednosti jin\xE9 \u0161lechty.</p>' : ""}${String(v.familyOccupation || h.familyOccupation || "").startsWith("Slave (") ? '<p class="tiny">HMK p.44: Slave m\xE1 dv\u011B R\u016EZN\xC9 Physical Skills, ka\u017Edou 2 DP; vyberte povolenou dvojici z nab\xEDdky. Typ Craft / Domestic / Farming / Fishing / Herding ur\u010Duje povinn\xFD d20 (pokud ho spole\u010Densk\xE1 tabulka vy\u017Eaduje).</p>' : ""}<p class="tiny">Jen povol\xE1n\xED obsa\u017Een\xE1 v dolo\u017Een\xE9m katalogu maj\xED automaticky kontrolovan\xE9 Family DP.</p>`;
+        return `<p>HMK str.26\u201332: Parent Occupation. <strong>Feudal, Imperial, City-State, Tribal, Tribal-Settled, Tributary, Viking, Ch\xE9lemby, K\xFAzhan a Sin\xE1in</strong> maj\xED ov\u011B\u0159en\xE9 hlavn\xED automatick\xE9 d100 tabulky. U Slave a Feudal Tenant Officer se vy\u017Eaduje dal\u0161\xED fyzick\xFD d20; zvl\xE1\u0161tn\xED \u0161lechtick\xFD titul se ur\u010Duje a\u017E v\xFDsledkem Background d100.</p>${tribal ? `${sel("subsistence", "P\u0159eva\u017Euj\xEDc\xED ob\u017Eiva", v.regionProof?.subsistence ? [v.regionProof.subsistence] : ["Farming", "Fishing", "Foraging", "Herding"], v.subsistence || v.regionProof?.subsistence || "Foraging")}` : ""}${tribal || ["Feudal", "Imperial", "City-State", "Feudal/Imperial", "Tribal", "Tribal-Settled", "Tributary", "Viking", "Ch\xE9lemby", "K\xFAzhan", "Sin\xE1in"].includes(h.society) ? `${optNum("parentOccupationRoll", "Fyzick\xFD Parent Occupation d100 (automaticky)", v.parentOccupationRoll ?? "", 1, 100)}${!tribal ? parentExtraDie("parentOccupationSubRoll", "Slave / Tenant Officer: dopl\u0148uj\xEDc\xED fyzick\xFD d20", v, controls, 20) + parentExtraDie("parentOccupationSpecialRoll", "Arcanist: fyzick\xFD d20 pro profesn\xED podtyp", v, controls, 20) + parentExtraDie("parentOccupationConvocationRoll", "Sh\xE8k-Pv\xE2r: fyzick\xFD d6 pro Primary Convocation", v, controls, 6) : ""}` : ""}${choices.length ? sel("familyOccupation", "Parent Occupation (z\xFA\u017Eeno podle Society / Class)", choices, v.familyOccupation || h.familyOccupation).replace(" required", "") : txt2("familyOccupation", "GM ov\u011B\u0159en\xE9 Parent Occupation (tabulka nedostupn\xE1)", v.familyOccupation || h.familyOccupation, false)}${`<div data-family-weaponcrafter-container ${(v.familyOccupation || h.familyOccupation) === "Weaponcrafter" ? "" : "hidden"}>${sel("familyWeaponcrafterType", "Parent Weaponcrafter: vyberte specializaci (HMK p.44)", ["Armourer", "Bowyer"], v.familyWeaponcrafterType).replace(' name="familyWeaponcrafterType"', ` name="familyWeaponcrafterType" ${(v.familyOccupation || h.familyOccupation) === "Weaponcrafter" ? "" : "disabled"}`)}</div>`}${`<div data-family-variant-container ${familyVariants(v.familyOccupation || h.familyOccupation).length ? "" : "hidden"}>${sel("familyVariantChoice", "Rodi\u010Dovsk\xFD profesn\xED podtyp (vyberte z nab\xEDdky; bez hodu)", familyVariants(v.familyOccupation || h.familyOccupation), v.familyVariantChoice).replace(' name="familyVariantChoice"', ` name="familyVariantChoice" ${familyVariants(v.familyOccupation || h.familyOccupation).length ? "" : "disabled"}`).replace(" required", "")}</div>`}${`<div data-family-shaman-ritual-container ${needsFamilyRitual ? "" : "hidden"}>${sel("familyRitualChoice", "Parent Shaman: konkr\xE9tn\xED Ritual podle dolo\u017Een\xE9ho Pantheonu (p.44)", religionChoices2(character2), v.familyRitualChoice).replace(' name="familyRitualChoice"', ` name="familyRitualChoice" ${needsFamilyRitual ? "" : "disabled"}`).replace(" required", "")}</div>`}${`<div data-family-martial-container ${["Man-at-arms (Archer)", "Man-at-arms (Cavalry)"].includes(v.familyOccupation || h.familyOccupation) ? "" : "hidden"}>${sel("familyMartialChoice", (v.familyOccupation || h.familyOccupation) === "Man-at-arms (Archer)" ? "Parent Man-at-arms (Archer): vyberte Archery nebo kulturn\u011B p\u0159\xEDpustn\xE9 Slings" : "Parent Man-at-arms (Cavalry): vyberte Melee nebo konkr\xE9tn\xED Missile Skill (Archery / Slings / Throwing)", (v.familyOccupation || h.familyOccupation) === "Man-at-arms (Archer)" ? ["Archery", "Slings"] : ["Melee", "Archery", "Slings", "Throwing"], v.familyMartialChoice).replace(' name="familyMartialChoice"', ` name="familyMartialChoice" ${["Man-at-arms (Archer)", "Man-at-arms (Cavalry)"].includes(v.familyOccupation || h.familyOccupation) ? "" : "disabled"}`)}</div>`}${`<input type="hidden" name="familyAuto" value="${familyOccupationProfile(v.familyOccupation || h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2) ? "yes" : "no"}">`}<p class="tiny">Dolo\u017Een\xE9 Family DP a jejich limity plat\xED povinn\u011B; podtyp se vol\xED konkr\xE9tn\u011B v\xFD\u0161e.</p>${(v.familyOccupation || h.familyOccupation) === "Invoker" ? '<p class="tiny">HMK str.42: rodi\u010Dovsk\xFD Invoker m\u011Bn\xED Talent Possession na \u010Dty\u0159i fyzick\xE9 d20. Vyhodnot\xED se nejvy\u0161\u0161\xED a\u017E po ur\u010Den\xED AUR v kroku 10; nepotvrzujte jej jako jednu kostku.</p>' : ""}${(v.familyOccupation || h.familyOccupation) === "Shaman" ? `<p class="tiny">Parent Shaman: Spirit 2 nebo d\u0159\xEDve fyzicky z\xEDskan\xFD Talent 2. ${mizuniShaman ? "Miz\xFAni Shaman nem\xE1 p\u0159id\u011Blen\xFD Ritual (str. 423)." : "Ritual 3 vy\u017Eaduje konkr\xE9tn\xED v\xEDru podle panteonu."} Pro Talent se lze po vyhodnocen\xED Arcane Talent vr\xE1tit do kroku 7 (HMK p.44).</p>` : ""}${["Priest", "Gentry: Priest"].includes(v.familyOccupation || h.familyOccupation) ? '<p class="tiny">Parent Priest: Vyberte pouze n\xE1bo\u017Eenstv\xED dolo\u017Een\xE9 m\xEDstn\xEDm panteonem (HMK p.27,43); nezn\xE1m\xE9 panteony ponechte na GM review.</p>' : ""}${String(v.familyOccupation || h.familyOccupation || "").startsWith("Gentry:") || ["Knight Bachelor", "Manor Lord, Appointed", "Manor Lord, Enfeoffed", "Tenant-in-chief", "Patrician (Minor)", "Patrician (Major)", "Clanhead (Minor)", "Clanhead (Major)", "Clanhead (Royal)"].includes(v.familyOccupation || h.familyOccupation) ? '<p class="tiny">HMK p.43: Noble Family Skills maj\xED \u0161est spole\u010Dn\xFDch mo\u017Enost\xED (Melee, Dancing, Riding, Heraldry, Intrigue, Script), ka\u017Ed\xE1 max. 1 DP; nav\xEDc se zapo\u010D\xEDt\xE1 pouze prvn\xED profesn\xED Skill Gentry nebo ozna\u010Den\xE9 (*) dovednosti jin\xE9 \u0161lechty.</p>' : ""}${String(v.familyOccupation || h.familyOccupation || "").startsWith("Slave (") ? '<p class="tiny">HMK p.44: Slave m\xE1 dv\u011B R\u016EZN\xC9 Physical Skills, ka\u017Edou 2 DP; vyberte povolenou dvojici z nab\xEDdky. Typ Craft / Domestic / Farming / Fishing / Herding ur\u010Duje povinn\xFD d20 (pokud ho spole\u010Densk\xE1 tabulka vy\u017Eaduje).</p>' : ""}<p class="tiny">Jen povol\xE1n\xED obsa\u017Een\xE1 v dolo\u017Een\xE9m katalogu maj\xED automaticky kontrolovan\xE9 Family DP.</p>`;
       }
       case 8:
         return `<p>HMK str.33: p\u016Fvodn\xED Background ur\u010Duje skupinu rozvojov\xFDch Skills v pozd\u011Bj\u0161\xEDm kroku.</p>${sel("background", "Background (automaticky z hodu)", eligibleBackgrounds(character2), v.background || h.background).replace(" required", "")}${sel("tribalUnsettled", "Non-settled Tribal (automaticky Wilderness)", h.society === "Tribal" ? ["yes"] : ["no"], h.society === "Tribal" ? "yes" : "no")}${v.parentOccupationProof ? `<p class="notice">Urban chance ur\u010Dena z Parent Occupation: ${E2(v.parentOccupationProof.urbanChance)}%. Hodnota se automaticky p\u0159ed\xE1 do Background.</p>` : optNum("urbanChance", "Urban chance z GM-ov\u011B\u0159en\xE9 tabulky (0\u2013100)", v.urbanChance ?? "", 0, 100)}${h.society === "Tribal" || ["Mal\xE1kta", "N\xE2di"].includes(h.folk) ? "" : optNum("backgroundRoll", "Fyzick\xFD d100 pro Background", v.backgroundRoll ?? "", 1, 100)}${h.society === "City-State" ? optNum("backgroundTensRoll", "City-State: druh\xFD fyzick\xFD d10 (des\xEDtkov\xE1 kostka)", v.backgroundTensRoll ?? "", 1, 10) : ""}<p class="tiny">Mal\xE1kta/N\xE2di: Wilderness je v\u017Edy automaticky podle p.423. Jinak se p\u0159i zad\xE1n\xED d100 a Urban chance Urban/City/Rural/Wilderness ov\u011B\u0159\xED podle p.33; City-State pou\u017E\xEDv\xE1 druh\xFD fyzick\xFD d10 na des\xEDtky (p.28). U non-settled Tribal se neh\xE1\u017Ee.</p>`;
@@ -65388,17 +65646,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         return `<p>HMK str.38: dal\u0161\xED atribut <strong>${E2(attributesLabels[next])}</strong>. Fyzicky ho\u010Fte ${req4.count}\xD7 d6 ${req4.drop ? `a vy\u0159a\u010Fte ${req4.drop} ${req4.dropHighest ? "nejvy\u0161\u0161\xED" : "nejni\u017E\u0161\xED"} hodnoty` : ""}. Min. 5 se uplatn\xED p\u0159ed Folk modifik\xE1torem.</p><div class="field-grid">${Array.from({ length: req4.count }, (_, i) => num2("die" + i, `Fyzick\xFD d6 \u010D. ${i + 1}`, "", 1, 6)).join("")}</div><button type="submit" name="action" value="attribute" class="secondary">Zapsat fyzick\xE9 hody tohoto atributu</button><p class="tiny">${rows2}</p>`;
       }
       case 11: {
-        const jobs = eligibleOccupations(character2);
+        const jobs = eligibleOccupations(character2), profile6 = occupationProfile(character2, v.occupation || character2.occupation);
         const talentPrereq = `<details><summary>Invoker/Shaman: fyzick\xFD Arcane Talent p\u0159ed volbou povol\xE1n\xED</summary><p class="tiny">HMK str.40,42: pro Invoker jsou povinn\xE9 dva skute\u010Dn\u011B z\xEDskan\xE9 Talenty. B\u011B\u017En\xE1 postava h\xE1z\xED fyzick\xFD d20. Potomek rodi\u010Dovsk\xE9ho Invokera h\xE1z\xED \u010Dty\u0159i fyzick\xE9 d20 a vyhodnot\xED pouze nejvy\u0161\u0161\xED (str.42). Podle tohoto v\xFDsledku a ov\u011B\u0159en\xE9 AUR se pak p\u0159\xEDpadn\u011B zad\xE1 p\u0159edepsan\xFD po\u010Det fyzick\xFDch d100. GM zapisuje skute\u010Dn\xE9 hody, nic se negeneruje automaticky. Po potvrzen\xED se nov\xE9 profese objev\xED ve filtrovan\xE9 nab\xEDdce.</p>${h.familyOccupation === "Invoker" ? txt2("arcaneTalentD20s", "Parent Invoker: p\u0159esn\u011B \u010Dty\u0159i fyzick\xE9 d20 odd\u011Blen\xE9 \u010D\xE1rkami (ponechte nejvy\u0161\u0161\xED; HMK p.42)", v.arcaneTalentProof?.d20s?.join(",") ?? "", false) : optNum("arcaneTalentD20", "Fyzick\xFD Talent Possession d20 (AUR " + (h.attributes?.aur ?? "?") + ")", v.arcaneTalentProof?.d20 ?? "", 1, 20)}${txt2("arcaneTalentD100s", "P\u0159edepsan\xE9 fyzick\xE9 d100 odd\u011Blen\xE9 \u010D\xE1rkami", v.arcaneTalentProof?.d100s?.join(",") ?? "", false)}<button type="submit" class="secondary" name="action" value="talent-prereq">Ov\u011B\u0159it fyzick\xE9 Talenty pro v\xFDb\u011Br povol\xE1n\xED</button></details>`;
-        return `<p>HMK str.41\u201344: vyberte povol\xE1n\xED. Pro <strong>${Object.keys(OCCUPATIONS).length} ov\u011B\u0159en\xFDch profes\xED</strong> se Occupational DP p\u0159i v\xFDb\u011Bru automaticky p\u0159id\u011Bl\xED p\u0159esn\u011B; ostatn\xED profese z\u016Fst\xE1vaj\xED v re\u017Eimu GM review. Archer m\xE1 kulturn\xED variantu Slings; Cavalry Missile vy\u017Eaduje v\xFDb\u011Br skute\u010Dn\xE9ho Missile Skill z nab\xEDdky (Archery, Slings nebo Throwing), proto\u017Ee Missile nen\xED samostatnou dovednost\xED na str.46. Specializace (Ritual, Script, Languages aj.) je nutn\xE9 d\xE1le vy\u0159e\u0161it.</p>${h.birthRegion === "Dalk\xE9sh" ? '<p class="tiny">Dalk\xE9sh (Appendix I, str.417): kastovn\xED pravidlo omezuje vlastn\xED Occupation na Parent Occupation. V\xFDjimky adopce/s\u0148atku dosud vy\u017Eaduj\xED samostatnou GM kontrolu.</p>' : ""}${talentPrereq}${religionChoices2(character2).some((r) => Object.hasOwn(VERIFIED_COVENANT_DOCTRINES, r)) ? `<p class="notice"><strong>Kn\u011B\u017Esk\xE1 dr\xE1ha Covenant \u2013 HMK p.343:</strong> v rodi\u010Dovsk\xE9 tabulce \xC9mhl\xE8 neexistuje samostatn\xE9 povol\xE1n\xED Priest. Postava m\u016F\u017Ee postupovat k kn\u011B\u017Estv\xED rozvojem konkr\xE9tn\xEDho Ritualu: 1\u201329 ML Laity, 30\u201359 ML Fighting Order, od 60 ML Clergy (kn\u011Bz). Profesn\xED DP se nevym\xFD\u0161lej\xED; zde vyberte skute\u010Dn\u011B dovolen\xE9 zam\u011Bstn\xE1n\xED, Ritual rozv\xEDjejte v dal\u0161\xEDch stadi\xEDch.</p>` : ""}${jobs.length ? sel("occupation", "Occupation (povolen\xE9 podle Parent Class a Society)", jobs, v.occupation || character2.occupation).replace(" required", "") : txt2("occupation", "GM ov\u011B\u0159en\xE9 Occupation (tabulka zat\xEDm nedostupn\xE1)", v.occupation || character2.occupation)}${`<input type="hidden" name="occupationAuto" value="${OCCUPATIONS[v.occupation || character2.occupation] ? "yes" : "no"}">`}<p class="tiny">Dolo\u017Een\xE9 Occupational DP jsou automatick\xE9; p\u0159i nezn\xE1m\xE9 profesi nen\xED mo\u017En\xE9 vyd\xE1vat neov\u011B\u0159en\xFD profil za \xFApln\xFD.</p>
-   <div data-occupation-script ${OCCUPATIONS[v.occupation || character2.occupation]?.skills.Script ? "" : "hidden"}>${sel("occupationScriptChoice", "Konkr\xE9tn\xED Script (p.47, Appendix II)", SCRIPTS2, v.occupationScriptChoice).replace(" required", "")}</div>
-   <div data-occupation-second-script ${OCCUPATIONS[v.occupation || character2.occupation]?.skills["2nd Script"] ? "" : "hidden"}>${sel("occupationSecondScriptChoice", "2nd Script: jin\xE9 p\xEDsmo (HMK p.47)", SCRIPTS2, v.occupationSecondScriptChoice).replace(" required", "")}</div>
-   <div data-occupation-third-script ${OCCUPATIONS[v.occupation || character2.occupation]?.skills["3rd Script"] ? "" : "hidden"}>${sel("occupationThirdScriptChoice", "3rd Script: t\u0159et\xED odli\u0161n\xE9 p\xEDsmo (HMK p.47)", SCRIPTS2, v.occupationThirdScriptChoice).replace(" required", "")}</div>
-   <div data-occupation-language ${OCCUPATIONS[v.occupation || character2.occupation]?.skills.Language ? "" : "hidden"}>${sel("occupationLanguageChoice", "Jazyk pro profesn\xED Language DP (p.47)", languageChoices2(character2), v.occupationLanguageChoice).replace(" required", "")}</div>
-   <div data-occupation-language-distribution ${OCCUPATIONS[v.occupation || character2.occupation]?.skills.Language ? "" : "hidden"}>${poolChoices("occupationLanguageDistribution", "Occupation Languages", languageChoices2(character2), 6, OCCUPATIONS[v.occupation || character2.occupation]?.skills.Language ?? 0, v.occupationLanguageDistribution)}<p class="tiny">Pro rozd\u011Blen\xED v\xEDce jazyky vyberte jeden jazyk u ka\u017Ed\xE9ho DP. Sou\u010Det se provede automaticky, bez ru\u010Dn\u011B psan\xFDch v\xFDraz\u016F. Volba jednoho samostatn\xE9ho jazyka mus\xED z\u016Fstat pr\xE1zdn\xE1.</p></div>
-   <div data-occupation-scripts-distribution ${OCCUPATIONS[v.occupation || character2.occupation]?.skills.Scripts ? "" : "hidden"}>${poolChoices("occupationScriptsDistribution", "Occupation Scripts", SCRIPTS2, 5, OCCUPATIONS[v.occupation || character2.occupation]?.skills.Scripts ?? 0, v.occupationScriptsDistribution)}</div>
-   <div data-occupation-ritual ${OCCUPATIONS[v.occupation || character2.occupation]?.skills.Ritual ? "" : "hidden"}>${sel("occupationRitualChoice", "Ritual podle povolen\xE9ho Pantheonu", h.folk === "K\xFAzhai" ? [.../* @__PURE__ */ new Set([...religionChoices2(character2), "Si\xE9m"])] : religionChoices2(character2), v.occupationRitualChoice).replace(" required", "")}</div>
-   <p class="tiny">HMK p.47\u201348: Languages lze rozd\u011Blit mezi v\xEDce jazyk\u016F; ti\u0161t\u011Bn\xE9 Script (jednotn\xE9 \u010D\xEDslo) je v\u017Edy jedno konkr\xE9tn\xED p\xEDsmo. V\u0161echna profesn\xED DP poch\xE1zej\xED z t\xE9\u017Ee tabulky, \u017E\xE1dn\xE9 dal\u0161\xED nevznikaj\xED.</p><p class="tiny" data-occupation-preview>${OCCUPATIONS[v.occupation || character2.occupation] ? E2("HMK p." + (OCCUPATION_PAGES[v.occupation || character2.occupation] ?? 42) + " \xB7 " + Object.entries(OCCUPATIONS[v.occupation || character2.occupation].skills).map(([skill6, dp]) => skill6 + " " + dp + " DP").join(" \xB7 ")) : "Profese bez dokon\u010Den\xE9 Occupational tabulky: povinn\xE9 GM review."}</p>`;
+        return `<p>HMK str.41\u201344: vyberte povol\xE1n\xED. Pro <strong>${Object.keys(OCCUPATIONS).length} ov\u011B\u0159en\xFDch profes\xED</strong> se Occupational DP p\u0159i v\xFDb\u011Bru automaticky p\u0159id\u011Bl\xED p\u0159esn\u011B; ostatn\xED profese z\u016Fst\xE1vaj\xED v re\u017Eimu GM review. Archer m\xE1 kulturn\xED variantu Slings; Cavalry Missile vy\u017Eaduje v\xFDb\u011Br skute\u010Dn\xE9ho Missile Skill z nab\xEDdky (Archery, Slings nebo Throwing), proto\u017Ee Missile nen\xED samostatnou dovednost\xED na str.46. Specializace (Ritual, Script, Languages aj.) je nutn\xE9 d\xE1le vy\u0159e\u0161it.</p>${h.birthRegion === "Dalk\xE9sh" ? '<p class="tiny">Dalk\xE9sh (Appendix I, str.417): kastovn\xED pravidlo omezuje vlastn\xED Occupation na Parent Occupation. V\xFDjimky adopce/s\u0148atku dosud vy\u017Eaduj\xED samostatnou GM kontrolu.</p>' : ""}${talentPrereq}${religionChoices2(character2).some((r) => Object.hasOwn(VERIFIED_COVENANT_DOCTRINES, r)) ? `<p class="notice"><strong>Kn\u011B\u017Esk\xE1 dr\xE1ha Covenant \u2013 HMK p.343:</strong> v rodi\u010Dovsk\xE9 tabulce \xC9mhl\xE8 neexistuje samostatn\xE9 povol\xE1n\xED Priest. Postava m\u016F\u017Ee postupovat k kn\u011B\u017Estv\xED rozvojem konkr\xE9tn\xEDho Ritualu: 1\u201329 ML Laity, 30\u201359 ML Fighting Order, od 60 ML Clergy (kn\u011Bz). Profesn\xED DP se nevym\xFD\u0161lej\xED; zde vyberte skute\u010Dn\u011B dovolen\xE9 zam\u011Bstn\xE1n\xED, Ritual rozv\xEDjejte v dal\u0161\xEDch stadi\xEDch.</p>` : ""}${jobs.length ? sel("occupation", "Occupation (povolen\xE9 podle Parent Class a Society)", jobs, v.occupation || character2.occupation).replace(" required", "") : txt2("occupation", "GM ov\u011B\u0159en\xE9 Occupation (tabulka zat\xEDm nedostupn\xE1)", v.occupation || character2.occupation)}${`<input type="hidden" name="occupationAuto" value="${profile6 ? "yes" : "no"}">`}<p class="tiny">Dolo\u017Een\xE9 Occupational DP jsou automatick\xE9; p\u0159i nezn\xE1m\xE9 profesi nen\xED mo\u017En\xE9 vyd\xE1vat neov\u011B\u0159en\xFD profil za \xFApln\xFD.</p>
+   <div data-occupation-script ${profile6?.skills.Script ? "" : "hidden"}>${sel("occupationScriptChoice", "Konkr\xE9tn\xED Script (p.47, Appendix II)", SCRIPTS2, v.occupationScriptChoice).replace(" required", "")}</div>
+   <div data-occupation-second-script ${profile6?.skills["2nd Script"] ? "" : "hidden"}>${sel("occupationSecondScriptChoice", "2nd Script: jin\xE9 p\xEDsmo (HMK p.47)", SCRIPTS2, v.occupationSecondScriptChoice).replace(" required", "")}</div>
+   <div data-occupation-third-script ${profile6?.skills["3rd Script"] ? "" : "hidden"}>${sel("occupationThirdScriptChoice", "3rd Script: t\u0159et\xED odli\u0161n\xE9 p\xEDsmo (HMK p.47)", SCRIPTS2, v.occupationThirdScriptChoice).replace(" required", "")}</div>
+   <div data-occupation-language ${profile6?.skills.Language ? "" : "hidden"}>${sel("occupationLanguageChoice", "Jazyk pro profesn\xED Language DP (p.47)", languageChoices2(character2), v.occupationLanguageChoice).replace(" required", "")}</div>
+   <div data-occupation-language-distribution ${profile6?.skills.Language ? "" : "hidden"}>${poolChoices("occupationLanguageDistribution", "Occupation Languages", languageChoices2(character2), 6, profile6?.skills.Language ?? 0, v.occupationLanguageDistribution)}<p class="tiny">Pro rozd\u011Blen\xED v\xEDce jazyky vyberte jeden jazyk u ka\u017Ed\xE9ho DP. Sou\u010Det se provede automaticky, bez ru\u010Dn\u011B psan\xFDch v\xFDraz\u016F. Volba jednoho samostatn\xE9ho jazyka mus\xED z\u016Fstat pr\xE1zdn\xE1.</p></div>
+   <div data-occupation-scripts-distribution ${profile6?.skills.Scripts ? "" : "hidden"}>${poolChoices("occupationScriptsDistribution", "Occupation Scripts", SCRIPTS2, 5, profile6?.skills.Scripts ?? 0, v.occupationScriptsDistribution)}</div>
+   <div data-occupation-ritual ${profile6?.skills.Ritual ? "" : "hidden"}>${sel("occupationRitualChoice", "Ritual podle povolen\xE9ho Pantheonu", h.folk === "K\xFAzhai" ? [.../* @__PURE__ */ new Set([...religionChoices2(character2), "Si\xE9m"])] : religionChoices2(character2), v.occupationRitualChoice).replace(" required", "")}</div>
+   <p class="tiny">HMK p.47\u201348: Languages lze rozd\u011Blit mezi v\xEDce jazyk\u016F; ti\u0161t\u011Bn\xE9 Script (jednotn\xE9 \u010D\xEDslo) je v\u017Edy jedno konkr\xE9tn\xED p\xEDsmo. V\u0161echna profesn\xED DP poch\xE1zej\xED z t\xE9\u017Ee tabulky, \u017E\xE1dn\xE9 dal\u0161\xED nevznikaj\xED.</p><p class="tiny" data-occupation-preview>${profile6 ? E2("HMK p." + (OCCUPATION_PAGES[v.occupation || character2.occupation] ?? 42) + " \xB7 " + Object.entries(OCCUPATIONS[v.occupation || character2.occupation].skills).map(([skill6, dp]) => skill6 + " " + dp + " DP").join(" \xB7 ")) : "Profese bez dokon\u010Den\xE9 Occupational tabulky: povinn\xE9 GM review."}</p>`;
       }
       case 12: {
         const selected2 = c.skillDP?.[stage] ?? {}, used = Object.values(selected2).reduce((a, b) => a + b, 0);
@@ -65414,10 +65672,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const skills3 = eligibleSkills(character2, stage);
         return `${gmSensePanelHTML(character2)}<p>HMK str.45\u201349 \u2014 <strong>stadium ${c.skillStage + 1}/8: ${E2(stage)}</strong>. ${fixed ? "P\u0159\xEDd\u011Bly automaticky odpov\xEDdaj\xED ov\u011B\u0159en\xE9 Occupational tabulce." : "Ka\u017Edou hodnotu DP lze zkontrolovat v Character Sheet."} ${stage === "Family Skills" ? "Family Skills maj\xED rozpo\u010Det 5 DP a p\u0159i dolo\u017Een\xE9 profesi limit poloviny uveden\xE9ho Occupational DP." : ""}</p><p>${allowed3 !== null ? `P\u0159\xEDd\u011Bl stadia: ${allowed3} DP, zad\xE1no ${used}.` : `DP nyn\xED: ${used}.`}</p>${folkDice}${arcane}${veteran}${gmBonus}${stage === "Folk Skills" ? `<input type="hidden" name="nativeSkillsMode" value="yes"><p class="tiny">Native DP se p\u0159id\u011Bl\xED automaticky; skute\u010Dn\xE9 n\xE1bo\u017Eenstv\xED vyberte z nab\xEDdky.</p>
     <p class="tiny">Native Language: ${E2(h.nativeLanguage || "nezji\u0161t\u011Bna")} \xB7 ${nativeLanguageDP(character2)} DP. Native Religion: ${usesKarejiaNativeTriad(character2) ? "3 \xD7 1 DP (Kar\xE9jia p.419)" : isTribalEmhle(character2) ? "SM2 jako zvl\xE1\u0161tn\xED Family Skill (p.343)" : nativeRitualDP(character2) + " DP"}; hr\xE1\u010D vyb\xEDr\xE1 konkr\xE9tn\xED v\xEDru z m\xEDstn\xEDho panteonu, bez nov\xE9 kostky. Z\xE2kimladal se vypo\u010D\xEDt\xE1 p\u0159i spln\u011Bn\xED podm\xEDnek.</p>
-    ${nativeRitualDP(character2) === 0 ? '<p class="tiny">Tento Folk nem\xE1 rodn\xE9 Ritual DP (HMK p.47).</p>' : religionChoices2(character2).length ? usesKarejiaNativeTriad(character2) ? ["nativeRitualChoice", "nativeRitualChoice2", "nativeRitualChoice3"].map((field3, i) => sel(field3, "Kar\xE9jia: rodn\xE9 n\xE1bo\u017Eenstv\xED " + (i + 1) + "/3 \u2013 1 DP", religionChoices2(character2), v[field3])).join("") : sel("nativeRitualChoice", isTribalEmhle(character2) ? "\xC9mhl\xE8 Family Ritual SM2 \u2013 vyberte v\xEDru (p.343)" : "Native Ritual \u2013 jedno n\xE1bo\u017Eenstv\xED z panteonu", religionChoices2(character2), v.nativeRitualChoice) : '<p class="tiny">Pantheon nem\xE1 v Appendix I / p.314 jednozna\u010Dn\u011B uveden\xFD v\xFD\u010Det: Ritual vy\u017Eaduje dolo\u017Een\xED, nelze jej generovat n\xE1hodn\u011B.</p>'}` : ""}${stage === "Family Skills" && isTribalEmhle(character2) ? '<p class="tiny">\xC9mhl\xE8 (p.343): po\u010D\xE1te\u010Dn\xED Ritual SM2 je zvl\xE1\u0161tn\xED pevn\xFD Family p\u0159\xEDd\u011Bl NAD R\xC1MEC p\u011Bti b\u011B\u017En\xFDch Parent Occupation Family DP; zvolen\xE1 v\xEDra je uvedena ve Folk Skills. V Background Skills lze t\xE9\u017E rozv\xEDjet konkr\xE9tn\xED Ritual (max 2 DP).</p>' : ""}${stage === "Family Skills" && h.familyOccupation === "Shaman" && parentShamanRitual(character2, v.familyRitualChoice) ? `<p class="tiny">Family Shaman: jen ${E2(parentShamanRitual(character2, v.familyRitualChoice).skill)}; Spirit v\u017Edy, Talent pouze po fyzick\xE9m zisku (p.40,44,47). Chcete-li Talent nam\xEDsto Spirit, po Arcane Talent se vra\u0165te do kroku 7 a vyberte dolo\u017Een\xFD podtyp.</p>` : ""}${stage === "Family Skills" && ["Priest", "Gentry: Priest"].includes(h.familyOccupation) && parentPriestRitual(character2, v.familyVariantChoice) ? `<p class="tiny">Family Priest \xB7 ${E2(parentPriestRitual(character2, v.familyVariantChoice).religion)}: Family Ritual DP pat\u0159\xED konkr\xE9tn\xEDmu ${E2(parentPriestRitual(character2, v.familyVariantChoice).skill)}. Rozpo\u010Det 5 DP a limit poloviny profese z\u016Fst\xE1vaj\xED stejn\xE9 (p.43,47).</p>` : ""}${stage === "Family Skills" && familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence)?.skills.Script ? sel("familyScriptChoice", "Konkr\xE9tn\xED rodi\u010Dovsk\xFD Script (p.47)", SCRIPTS2, v.familyScriptChoice).replace(" required", "") : ""}${stage === "Family Skills" && familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence)?.skills["2nd Script"] ? sel("familySecondScriptChoice", "Family Skills: konkr\xE9tn\xED 2nd Script", SCRIPTS2, v.familySecondScriptChoice).replace(" required", "") : ""}${stage === "Family Skills" && familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence)?.skills["3rd Script"] ? sel("familyThirdScriptChoice", "Family Skills: konkr\xE9tn\xED 3rd Script", SCRIPTS2, v.familyThirdScriptChoice).replace(" required", "") : ""}${stage === "Background Skills" ? '<input type="hidden" name="backgroundAuto" value="yes">' + (h.background === "City" ? poolChoices("backgroundCityLanguageDistribution", "City Background Languages", languageChoices2(character2), 6, 3 * (c.skillDP["Background Skills"]?.Language ?? 0), v.backgroundCityLanguageDistribution) + '<p class="tiny">HMK p.46,48: z p\u011Bti Background DP spot\u0159ebujete jen 1 \u010Di 2 na Language; v\xFDsledn\xE9 3\xD7 konkr\xE9tn\xED jazykov\xE9 DP se zapo\u010D\xEDtaj\xED do Character Sheetu zvl\xE1\u0161\u0165.</p>' : "") : ""}${fixed ? "" : skills3.length ? `<div class="field-grid">${sel("skillName", "Dovednost pro vybran\xE9 stadium", skills3, "").replace(" required", "")}${num2("skillDP", "DP v t\xE9to f\xE1zi", 0, 0, 20).replace(" required", "")}</div><button type="submit" name="action" value="skill" class="secondary">Zapsat DP t\xE9to dovednosti</button>` : '<p class="tiny">V t\xE9to f\xE1zi nejsou podle dosud dolo\u017Een\xFDch p\u0159edpoklad\u016F dostupn\xE9 \u017E\xE1dn\xE9 voliteln\xE9 Skills. Nep\u0159epsan\xE9 tabulky vy\u017Eaduj\xED samostatn\xE9 dopln\u011Bn\xED.</p>'}<p class="muted">${Object.keys(selected2).length ? Object.entries(selected2).map(([name6, dp]) => `${E2(name6)}: ${E2(dp)} DP`).join(" \xB7 ") : "Zat\xEDm bez alokace v t\xE9to f\xE1zi."}</p>`;
+    ${nativeRitualDP(character2) === 0 ? '<p class="tiny">Tento Folk nem\xE1 rodn\xE9 Ritual DP (HMK p.47).</p>' : religionChoices2(character2).length ? usesKarejiaNativeTriad(character2) ? ["nativeRitualChoice", "nativeRitualChoice2", "nativeRitualChoice3"].map((field3, i) => sel(field3, "Kar\xE9jia: rodn\xE9 n\xE1bo\u017Eenstv\xED " + (i + 1) + "/3 \u2013 1 DP", religionChoices2(character2), v[field3])).join("") : sel("nativeRitualChoice", isTribalEmhle(character2) ? "\xC9mhl\xE8 Family Ritual SM2 \u2013 vyberte v\xEDru (p.343)" : "Native Ritual \u2013 jedno n\xE1bo\u017Eenstv\xED z panteonu", religionChoices2(character2), v.nativeRitualChoice) : '<p class="tiny">Pantheon nem\xE1 v Appendix I / p.314 jednozna\u010Dn\u011B uveden\xFD v\xFD\u010Det: Ritual vy\u017Eaduje dolo\u017Een\xED, nelze jej generovat n\xE1hodn\u011B.</p>'}` : ""}${stage === "Family Skills" && isTribalEmhle(character2) ? '<p class="tiny">\xC9mhl\xE8 (p.343): po\u010D\xE1te\u010Dn\xED Ritual SM2 je zvl\xE1\u0161tn\xED pevn\xFD Family p\u0159\xEDd\u011Bl NAD R\xC1MEC p\u011Bti b\u011B\u017En\xFDch Parent Occupation Family DP; zvolen\xE1 v\xEDra je uvedena ve Folk Skills. V Background Skills lze t\xE9\u017E rozv\xEDjet konkr\xE9tn\xED Ritual (max 2 DP).</p>' : ""}${stage === "Family Skills" && h.familyOccupation === "Shaman" && parentShamanRitual(character2, v.familyRitualChoice) ? `<p class="tiny">Family Shaman: jen ${E2(parentShamanRitual(character2, v.familyRitualChoice).skill)}; Spirit v\u017Edy, Talent pouze po fyzick\xE9m zisku (p.40,44,47). Chcete-li Talent nam\xEDsto Spirit, po Arcane Talent se vra\u0165te do kroku 7 a vyberte dolo\u017Een\xFD podtyp.</p>` : ""}${stage === "Family Skills" && ["Priest", "Gentry: Priest"].includes(h.familyOccupation) && parentPriestRitual(character2, v.familyVariantChoice) ? `<p class="tiny">Family Priest \xB7 ${E2(parentPriestRitual(character2, v.familyVariantChoice).religion)}: Family Ritual DP pat\u0159\xED konkr\xE9tn\xEDmu ${E2(parentPriestRitual(character2, v.familyVariantChoice).skill)}. Rozpo\u010Det 5 DP a limit poloviny profese z\u016Fst\xE1vaj\xED stejn\xE9 (p.43,47).</p>` : ""}${stage === "Family Skills" && familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2)?.skills.Script ? sel("familyScriptChoice", "Konkr\xE9tn\xED rodi\u010Dovsk\xFD Script (p.47)", SCRIPTS2, v.familyScriptChoice).replace(" required", "") : ""}${stage === "Family Skills" && familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2)?.skills["2nd Script"] ? sel("familySecondScriptChoice", "Family Skills: konkr\xE9tn\xED 2nd Script", SCRIPTS2, v.familySecondScriptChoice).replace(" required", "") : ""}${stage === "Family Skills" && familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2)?.skills["3rd Script"] ? sel("familyThirdScriptChoice", "Family Skills: konkr\xE9tn\xED 3rd Script", SCRIPTS2, v.familyThirdScriptChoice).replace(" required", "") : ""}${stage === "Background Skills" ? '<input type="hidden" name="backgroundAuto" value="yes">' + (h.background === "City" ? poolChoices("backgroundCityLanguageDistribution", "City Background Languages", languageChoices2(character2), 6, 3 * (c.skillDP["Background Skills"]?.Language ?? 0), v.backgroundCityLanguageDistribution) + '<p class="tiny">HMK p.46,48: z p\u011Bti Background DP spot\u0159ebujete jen 1 \u010Di 2 na Language; v\xFDsledn\xE9 3\xD7 konkr\xE9tn\xED jazykov\xE9 DP se zapo\u010D\xEDtaj\xED do Character Sheetu zvl\xE1\u0161\u0165.</p>' : "") : ""}${fixed ? "" : skills3.length ? `<div class="field-grid">${sel("skillName", "Dovednost pro vybran\xE9 stadium", skills3, "").replace(" required", "")}${num2("skillDP", "DP v t\xE9to f\xE1zi", 0, 0, 20).replace(" required", "")}</div><button type="submit" name="action" value="skill" class="secondary">Zapsat DP t\xE9to dovednosti</button>` : '<p class="tiny">V t\xE9to f\xE1zi nejsou podle dosud dolo\u017Een\xFDch p\u0159edpoklad\u016F dostupn\xE9 \u017E\xE1dn\xE9 voliteln\xE9 Skills. Nep\u0159epsan\xE9 tabulky vy\u017Eaduj\xED samostatn\xE9 dopln\u011Bn\xED.</p>'}<p class="muted">${Object.keys(selected2).length ? Object.entries(selected2).map(([name6, dp]) => `${E2(name6)}: ${E2(dp)} DP`).join(" \xB7 ") : "Zat\xEDm bez alokace v t\xE9to f\xE1zi."}</p>`;
       }
       case 13: {
-        const estr = String(h.estrangement ?? "").split(" ")[0], spec3 = OCCUPATIONS[character2.occupation], parent = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence);
+        const estr = String(h.estrangement ?? "").split(" ")[0], spec3 = OCCUPATIONS[character2.occupation], parent = familyOccupationProfile(h.familyOccupation, v.familyWeaponcrafterType, v.familyMartialChoice, v.familyVariantChoice, v.regionProof?.subsistence ?? v.subsistence, character2);
         let count = null;
         try {
           count = wealthDiceCounts(estr, h.ageGroup, inheritedFolk(character2));
@@ -65903,17 +66161,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const shamanRitualBox = form.querySelector("[data-family-shaman-ritual-container]");
       if (shamanRitualBox) {
-        shamanRitualBox.hidden = selectedJob !== "Shaman";
+        const required6 = selectedJob === "Shaman" && !isMizuniShaman(character2, selectedJob);
+        shamanRitualBox.hidden = !required6;
         const picker = shamanRitualBox.querySelector('[name="familyRitualChoice"]');
-        picker.disabled = selectedJob !== "Shaman";
-        if (selectedJob === "Shaman") update("familyRitualChoice", religionChoices2(character2), v.familyRitualChoice);
+        picker.disabled = !required6;
+        if (required6) update("familyRitualChoice", religionChoices2(character2), v.familyRitualChoice);
         else picker.value = "";
       }
       const variantType = form.elements.namedItem("familyVariantChoice")?.value ?? "";
       const martialType = form.elements.namedItem("familyMartialChoice")?.value ?? "";
       const identity = selectedJob + "|" + selectedType + "|" + martialType + "|" + variantType;
       const familyMode = form.elements.namedItem("familyAuto");
-      if (familyMode) familyMode.value = familyOccupationProfile(selectedJob, selectedType, martialType, variantType, v.regionProof?.subsistence ?? v.subsistence) ? "yes" : "no";
+      if (familyMode) familyMode.value = familyOccupationProfile(selectedJob, selectedType, martialType, variantType, v.regionProof?.subsistence ?? v.subsistence, character2) ? "yes" : "no";
       form.dataset.familyOccupationLast = identity;
     }
     if (c.step === 8) {
@@ -65924,12 +66183,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const mode2 = form.elements.namedItem("occupationAuto");
       const preview = form.querySelector("[data-occupation-preview]");
       const job = occupation?.value ?? "";
-      if (mode2) mode2.value = OCCUPATIONS[job] ? "yes" : "no";
+      const profile6 = occupationProfile(character2, job);
+      if (mode2) mode2.value = profile6 ? "yes" : "no";
       form.dataset.occupationPreviewLast = job;
       for (const [slot, skill6] of [["script", "Script"], ["second-script", "2nd Script"], ["third-script", "3rd Script"], ["language", "Language"], ["ritual", "Ritual"]]) {
         const wrap = form.querySelector("[data-occupation-" + slot + "]");
         if (!wrap) continue;
-        const enabled = !!OCCUPATIONS[job]?.skills[skill6];
+        const enabled = !!profile6?.skills[skill6];
         wrap.hidden = !enabled;
         const input = wrap.querySelector("select");
         if (input) {
@@ -65940,7 +66200,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const [slot, printed] of [["language-distribution", "Language"], ["scripts-distribution", "Scripts"]]) {
         const wrap = form.querySelector("[data-occupation-" + slot + "]");
         if (!wrap) continue;
-        const enabled = !!OCCUPATIONS[job]?.skills[printed];
+        const enabled = !!profile6?.skills[printed];
         wrap.hidden = !enabled;
         const input = wrap.querySelector("input");
         if (input) input.disabled = !enabled;
@@ -65951,7 +66211,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const box of form.querySelectorAll("[data-hmk-dp-pool]")) {
         const field3 = box.dataset.hmkDpPool;
         const isOccupation = field3.startsWith("occupation");
-        const nextBudget = isOccupation ? OCCUPATIONS[job]?.skills[field3 === "occupationLanguageDistribution" ? "Language" : "Scripts"] ?? 0 : Number(box.dataset.poolBudget);
+        const nextBudget = isOccupation ? profile6?.skills[field3 === "occupationLanguageDistribution" ? "Language" : "Scripts"] ?? 0 : Number(box.dataset.poolBudget);
         const oldJob = box.dataset.poolOccupation;
         if (isOccupation && oldJob !== void 0 && oldJob !== job) {
           for (const select of box.querySelectorAll("[data-pool-choice]")) select.value = "";
@@ -65977,7 +66237,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           if (languageSelect) languageSelect.required = false;
         }
       }
-      if (preview) preview.textContent = OCCUPATIONS[job] ? `HMK p.${OCCUPATION_PAGES[job] ?? 42} \xB7 ` + Object.entries(OCCUPATIONS[job].skills).map(([skill6, dp]) => `${skill6} ${dp} DP`).join(" \xB7 ") : "Profese bez dokon\u010Den\xE9 Occupational tabulky: povinn\xE9 GM review.";
+      if (preview) preview.textContent = profile6 ? `HMK p.${OCCUPATION_PAGES[job] ?? 42} \xB7 ` + Object.entries(profile6.skills).map(([skill6, dp]) => `${skill6} ${dp} DP`).join(" \xB7 ") : "Profese bez dokon\u010Den\xE9 Occupational tabulky: povinn\xE9 GM review.";
     }
     if (c.step === 12) {
       for (const box of form.querySelectorAll("[data-hmk-dp-pool]")) {
@@ -88284,7 +88544,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var TR_MONTHS2 = Object.freeze(["N\xFAzy\xE6l", "Pe\xF3nu", "Kel\xE9n", "N\xF3lus", "Lar\xE1n\xE8", "\xC1grazh\xE2r", "Az\xFAra", "Hal\xE1n\xE8", "Sav\xF4r", "Ilv\xEDn", "N\xE1vek", "Morg\xE1t"]);
   var CALENDAR_DAY_MINUTES2 = 1440;
   var SUNSIGN_STARTS2 = Object.freeze([3, 33, 62, 93, 124, 156, 185, 214, 243, 272, 302, 331]);
-  var SUNSIGNS2 = Object.freeze(["\xD9l\xE1ndus", "Ar\xE1lius", "Fen\xE9ri", "\xC1hn\xF9", "Angber\xE9lius", "Nad\xE1i", "H\xEErin", "T\xE1r\xE6l", "Tai", "Sk\xF4rus", "Mas\xE2ra", "L\xE1do"]);
+  var SUNSIGNS3 = Object.freeze(["\xD9l\xE1ndus", "Ar\xE1lius", "Fen\xE9ri", "\xC1hn\xF9", "Angber\xE9lius", "Nad\xE1i", "H\xEErin", "T\xE1r\xE6l", "Tai", "Sk\xF4rus", "Mas\xE2ra", "L\xE1do"]);
   var test4 = (condition, message) => {
     if (!condition) throw Error(message);
   };
@@ -91835,7 +92095,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var PRINCIPLES2 = ["Metal", "Air", "Water", "Light", "Dimension", "Artefact", "Kelestia", "Knowledge", "Mineral", "Dryness", "Fire", "Silence", "Incantation", "Smoke", "Incorporeality", "Life", "Cold", "Artifice", "Growth", "Mind", "Substance", "Emotion", "Identity", "Toxicity", "Stasis", "Darkness", "Sound", "Aura", "Defence", "Earth", "Death", "Illusion", "Action", "Heat", "Decay"];
   var CONVOCATIONS2 = ["Jmorvi", "Lyahvi", "Odivshe", "Lyahvi", "Neutral", "Neutral", "Savorya", "Savorya", "Jmorvi", "Peleahn", "Peleahn", "Odivshe", "Neutral", "Peleahn", "Lyahvi", "Fyvria", "Odivshe", "Jmorvi", "Fyvria", "Savorya", "Jmorvi", "Savorya", "Neutral", "Jmorvi", "Odivshe", "Odivshe", "Lyahvi", "Savorya", "Neutral", "Fyvria", "Fyvria", "Lyahvi", "Peleahn", "Peleahn", "Fyvria"];
   var CANONICAL_ALCHEMY_ELIXIRS2 = Object.freeze(STARTING_ELIXIR_NAMES.map((name6, i) => Object.freeze({ name: name6, principle: PRINCIPLES2[i], convocation: CONVOCATIONS2[i] })));
-  var SUNSIGNS3 = ["\xD9l\xE1ndus", "Ar\xE1lius", "Fen\xE9ri", "\xC1hn\xF9", "Angber\xE9lius", "Nad\xE1i", "H\xEErin", "T\xE1r\xE6l", "Tai", "Sk\xF4rus", "Mas\xE2ra", "L\xE1do"];
+  var SUNSIGNS4 = ["\xD9l\xE1ndus", "Ar\xE1lius", "Fen\xE9ri", "\xC1hn\xF9", "Angber\xE9lius", "Nad\xE1i", "H\xEErin", "T\xE1r\xE6l", "Tai", "Sk\xF4rus", "Mas\xE2ra", "L\xE1do"];
   var SUNSIGN_MODIFIERS = [[15, 5, -5, -15, -5, 5], [10, 10, 0, -10, -10, 0], [5, 15, 5, -5, -15, -5], [0, 10, 10, 0, -10, -10], [-5, 5, 15, 5, -5, -15], [-10, 0, 10, 10, 0, -10], [-15, -5, 5, 15, 5, -5], [-10, -10, 0, 10, 10, 0], [-5, -15, -5, 5, 15, 5], [0, -10, -10, 0, 10, 10], [5, -5, -15, -5, 5, 15], [10, 0, -10, -10, 0, 10]];
   var ORDER = ["Fyvria", "Jmorvi", "Peleahn", "Lyahvi", "Savorya", "Odivshe"];
   function alchemySunsignModifier(sunsign, convocation) {
@@ -91843,8 +92103,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const i = ORDER.indexOf(convocation);
     ok14(i >= 0, "Nezn\xE1m\xE1 konvokace elix\xEDru");
     const signs = String(sunsign || "").split(" / ").map((x) => x.trim());
-    ok14(signs.length >= 1 && signs.length <= 2 && signs.every((x) => SUNSIGNS3.includes(x)), "Postava nem\xE1 dolo\u017Een\xFD Sunsign; nejprve dokon\u010Dete identitu postavy");
-    return Math.max(...signs.map((x) => SUNSIGN_MODIFIERS[SUNSIGNS3.indexOf(x)][i]));
+    ok14(signs.length >= 1 && signs.length <= 2 && signs.every((x) => SUNSIGNS4.includes(x)), "Postava nem\xE1 dolo\u017Een\xFD Sunsign; nejprve dokon\u010Dete identitu postavy");
+    return Math.max(...signs.map((x) => SUNSIGN_MODIFIERS[SUNSIGNS4.indexOf(x)][i]));
   }
   var campaignRows2 = (journal, campaignId3) => journal.filter((r) => r.calendarCampaignId === campaignId3);
   var UNIQUE_NAME_LIMIT = 100;
@@ -107284,7 +107544,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.412";
+  var APP_VERSION = "94.413";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";

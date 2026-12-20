@@ -3,7 +3,7 @@
  * for unresolved printed exceptions. Every field gets one help affordance.
  */
 import {SKILL_STAGES,calculateSheetSkills} from './hmk-character-creation.js';
-import {OCCUPATIONS, OCCUPATION_PAGES, familyOccupationProfile, familySkillCap} from './hmk-creation-tables.js';
+import {OCCUPATIONS, occupationProfile, OCCUPATION_PAGES, familyOccupationProfile, familySkillCap} from './hmk-creation-tables.js';
 import {parseInstance} from './hmk-skill-instances.js';
 import {OCCUPATION_TABLE_PROSE} from './hmk-creation-occupation-excerpts.js';
 import {FIELD_LITERAL_QUOTES,STEP_LITERAL_QUOTES} from './hmk-creation-source-quotes.js';
@@ -233,7 +233,7 @@ function detailsForSkill(character,selected,stage){
  let extra=`Dovednost: ${selectedName}. Aktuálně přiděleno v tomto stadiu: ${dp} DP.`;
  if(spec?.type==='Language')extra+=' Jazyk je výslovná výjimka z limitu DP z jednoho zdroje (p.48).';
  if(stage==='Family Skills'){
-  const v=c.values??{},profile=familyOccupationProfile(h.familyOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence);
+  const v=c.values??{},profile=familyOccupationProfile(h.familyOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence,character);
   extra+=` Rodič: ${h.familyOccupation||'dosud neurčen'}.`;
   if(profile)extra+=` Maximum Family DP pro tuto dovednost: ${familySkillCap(profile,selectedName)}.`;
  }
@@ -278,7 +278,7 @@ export function fieldRuleNote(step,name,character=null,selected='',stageOverride
  }
  const selectedOccupation=(name==='occupation'?(selected||character?.occupation):name==='familyOccupation'?(selected||h.familyOccupation):null);
  if(selectedOccupation){
-  const profile=name==='occupation'?OCCUPATIONS[selectedOccupation]:familyOccupationProfile(selectedOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence);
+  const profile=name==='occupation'?occupationProfile(character,selectedOccupation):familyOccupationProfile(selectedOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence,character);
   if(profile){
    const skills=Object.entries(profile.skills??{}).map(([skill,dp])=>`${skill} ${dp}`).join(' · ');
    contextText+=` | Doložený profesní profil: ${skills||'bez profilu dovedností'}`;
@@ -302,7 +302,7 @@ export function fieldRuleNote(step,name,character=null,selected='',stageOverride
   const specialization=name==='familyWeaponcrafterType'?selected:v.familyWeaponcrafterType;
   const martial=name==='familyMartialChoice'?selected:v.familyMartialChoice;
   const variant=name==='familyVariantChoice'?selected:v.familyVariantChoice;
-  const variantProfile=familyOccupationProfile(h.familyOccupation,specialization,martial,variant,v.regionProof?.subsistence??v.subsistence);
+  const variantProfile=familyOccupationProfile(h.familyOccupation,specialization,martial,variant,v.regionProof?.subsistence??v.subsistence,character);
   if(variantProfile){
    contextText+=' | Výsledek právě zvolené rodičovské varianty: '+Object.entries(variantProfile.skills).map(([skill,points])=>skill+' '+points+' profesních DP').join(' · ');
    const original=printedOccupationProse(variant)||printedOccupationProse(h.familyOccupation);
@@ -310,7 +310,7 @@ export function fieldRuleNote(step,name,character=null,selected='',stageOverride
   }
  }
  if(name==='occupationAuto'&&character?.occupation&&OCCUPATIONS[character.occupation])rule+=' Konkrétní příděly jsou uvedeny v profesním profilu.';
- if(name==='familyAuto'&&h.familyOccupation){const profile=familyOccupationProfile(h.familyOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence);if(profile)contextText+=` | Family maxima: ${Object.entries(profile.skills).map(([skill,dp])=>`${skill} ${Math.floor(dp/2)}`).join(' · ')}`;}
+ if(name==='familyAuto'&&h.familyOccupation){const profile=familyOccupationProfile(h.familyOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence,character);if(profile)contextText+=` | Family maxima: ${Object.entries(profile.skills).map(([skill,dp])=>`${skill} ${Math.floor(dp/2)}`).join(' · ')}`;}
  if(name==='nativeRitualChoice'&&h.birthRegion==='Karéjia')contextText+=' | Karéjia: tři různá náboženství, každé 1 DP (p.419).';
  if(name==='graceAspect'&&v.graceDie)contextText+=` | Divine Grace d20: ${v.graceDie}; Aspect pouze při výsledku 15–20.`;
  if(name==='wealthAdvantage'&&character?.kind==='PC')contextText+=' | PC Wealth Advantage platí povinně.';

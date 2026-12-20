@@ -1,3 +1,9 @@
+/* Keep the decorative frame clipped without making it the sticky scroll ancestor. */
+#app .shell-encyclopedia,
+#app .content-encyclopedia .journal-book-frame {
+  overflow: clip !important;
+}
+
 #app .content-encyclopedia .journal-book-frame::after {
   display: none !important;
 }
@@ -9,8 +15,10 @@
   padding: clamp(16px, 3vw, 36px) !important;
   color: var(--script-ink, #251b14);
   font-family: var(--hmk-font-body, Georgia, serif);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: var(--hmk-ui-body, 13px);
+  line-height: 1.48;
+  --hmk-ency-sticky-top: .75rem;
+  --hmk-ency-anchor-offset: 1rem;
 }
 
 .hmk-ency-title {
@@ -21,7 +29,7 @@
 .hmk-ency-title h1 {
   margin: 0 0 .25rem;
   color: var(--book-blue, #122640);
-  font-size: clamp(2rem, 3.2vw, 3.3rem);
+  font-size: var(--hmk-ui-page-heading, 1.75rem);
   line-height: 1.1;
 }
 
@@ -29,8 +37,13 @@
 
 #app .hmk-ency-page :is(.hmk-ency-chapter p, .hmk-ency-chapter li, .hmk-ency-contents li,
                        .hmk-ency-table td, .hmk-ency-table th, .hmk-ency-defs dd) {
-  font-size: 1rem !important;
-  line-height: 1.48;
+  font-size: var(--hmk-ui-body, 13px) !important;
+  line-height: 1.42;
+}
+
+#app .hmk-ency-page .hmk-ency-table :is(td, th, p, li) {
+  font-size: var(--hmk-ui-small, 12px) !important;
+  line-height: 1.32;
 }
 
 
@@ -43,16 +56,23 @@
 
 .hmk-ency-contents {
   position: sticky;
-  top: 1rem;
-  padding: .3rem .85rem .75rem;
+  top: var(--hmk-ency-sticky-top);
+  z-index: 3;
+  max-height: calc(100dvh - 2 * var(--hmk-ency-sticky-top));
+  overflow: auto;
+  padding: .3rem .65rem .65rem;
   border: 1px solid #a87d45;
-  background: #e6cca04d;
+  border-radius: .2rem;
+  background: #e9d3a9;
+  box-shadow: 0 2px 6px #50301933;
 }
 
 .hmk-ency-contents h2 {
   margin: .35rem 0;
   font-size: 1.1rem;
 }
+
+#app .hmk-ency-contents .hmk-ency-toggle { display: none; }
 
 .hmk-ency-contents ol { margin: 0; padding-left: 1.35rem; }
 .hmk-ency-contents li { padding: .25rem 0; }
@@ -73,11 +93,11 @@
   padding-bottom: .4rem;
   border-bottom: 1px solid #9c783e;
   color: var(--book-blue, #122640);
-  font-size: clamp(1.45rem, 2.2vw, 2.05rem);
+  font-size: var(--hmk-ui-panel-heading, 1.35rem);
 }
 .hmk-ency-chapter h3 { margin: 1.5rem 0 .65rem; font-size: 1.23rem; }
 
-.hmk-ency-page [id] { scroll-margin-block-start: 1rem; }
+.hmk-ency-page [id] { scroll-margin-block-start: var(--hmk-ency-anchor-offset); }
 .hmk-ency-chapter p { margin-block: .45rem .85rem; }
 .hmk-ency-chapter ol { padding-left: 1.5rem; }
 .hmk-ency-up { font-size: .88rem; }
@@ -99,23 +119,23 @@
 .hmk-ency-defs dt { font-weight: bold; }
 .hmk-ency-defs dd { margin: 0; }
 
-.hmk-ency-table-wrap { overflow-x: auto; margin: .85rem 0 1.35rem; }
+.hmk-ency-table-wrap { overflow-x: auto; margin: .65rem 0 1rem; }
 .hmk-ency-table {
   width: 100%;
   border-collapse: collapse;
   border: 1px solid #a47d4d;
   background: #fff3d737;
-  font-size: .95em;
-  line-height: 1.46;
+  font-size: var(--hmk-ui-small, 12px);
+  line-height: 1.32;
 }
 .hmk-ency-table caption {
-  padding-bottom: .4rem;
-  font-size: 1.04em;
+  padding-bottom: .26rem;
+  font-size: var(--hmk-ui-body, 13px);
   font-weight: bold;
   text-align: left;
 }
 .hmk-ency-table th, .hmk-ency-table td {
-  padding: .58rem .65rem;
+  padding: .29rem .46rem;
   border-bottom: 1px solid #a47d4d68;
   vertical-align: top;
   text-align: left;
@@ -131,7 +151,7 @@
 .hmk-ency-skills th[scope="row"] { width: 17%; }
 .hmk-ency-skills tbody td:nth-child(2) { width: 36%; }
 .hmk-ency-skills ul { padding-left: 1.05rem; margin: 0; }
-.hmk-ency-skills li + li { margin-top: .6rem; }
+.hmk-ency-skills li + li { margin-top: .28rem; }
 .hmk-ency-skills td p { margin: .3rem 0 0; }
 .hmk-ency-cell-label { display: none; }
 .hmk-ency-page [hidden] { display: none !important; }
@@ -161,14 +181,32 @@
 
 @media (max-width: 1220px) {
   .hmk-ency-layout { grid-template-columns: minmax(0, 1fr); }
-  .hmk-ency-contents { position: static; }
-  .hmk-ency-contents ol { columns: 2; column-gap: 1.7rem; }
+  #app .hmk-ency-page { --hmk-ency-anchor-offset: 4.5rem; }
+  .hmk-ency-contents { padding: .2rem; }
+  .hmk-ency-contents h2 { display: none; }
+  #app .hmk-ency-contents .hmk-ency-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: .42rem .65rem;
+    color: #fff1d2;
+    background: var(--book-blue, #122640);
+  }
+  .hmk-ency-toggle::after { content: '▸'; }
+  .hmk-ency-toggle[aria-expanded="true"]::after { content: '▾'; }
+  .hmk-ency-toggle[aria-expanded="false"] + ol { display: none; }
+  .hmk-ency-contents ol { columns: 2; column-gap: 1.7rem; padding: .4rem .8rem .35rem 1.75rem; }
   .hmk-ency-contents li { break-inside: avoid; }
 }
 
 @media (max-width: 650px) {
   .hmk-ency-contents ol { columns: 1; }
-  .hmk-ency-table th, .hmk-ency-table td { padding: .45rem .38rem; }
+  .hmk-ency-table th, .hmk-ency-table td { padding: .26rem .3rem; }
+  .hmk-ency-grid-table .hmk-ency-table { min-width: 20rem; }
   .hmk-ency-skills, .hmk-ency-skills caption, .hmk-ency-skills tbody { display: block; }
   .hmk-ency-skills caption { padding: .4rem .55rem; }
   .hmk-ency-skills thead {
@@ -184,7 +222,7 @@
     display: block;
     width: auto;
     border: 0;
-    padding: .37rem .55rem;
+    padding: .25rem .46rem;
   }
   .hmk-ency-skills th[scope="row"] { color: var(--book-blue, #122640); font-size: 1.1em; }
   .hmk-ency-cell-label {

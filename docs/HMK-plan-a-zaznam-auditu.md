@@ -692,3 +692,30 @@ Po v94.368 evidujeme **tři cílené kontroly a dva závěrečné audity**. Poč
 - České výklady, ukázkové výpočty a vlastní HTML tabulky čerpají z HMK 1.2. Obsah používá pergamen a typografii aplikace. Texty a vyhledávání jsou samostatná prezentační vrstva s vlastními daty, nezávislá na postavách, hodech a kampani.
 - Ověřeno v Chromium na ploše 1510 × 960 a 390 × 844 po aplikaci ZIPu na v94.411. Prošly cíle obsahu, vnitřní odkazy, návrat, hledání s diakritikou i bez ní, průnik hledání a skupin, zobrazení pro GM a hráče a shoda uložené kampaně před a po práci s příručkou.
 - Bojové postupy zůstávají mimo rozsah tohoto vydání. Katalog přitom obsahuje názvy bojových dovedností, které patří do základního seznamu HMK, a obecný příklad z pravidla pro protihody.
+
+## Encyklopedie a živá regrese tvorby postavy · v94.413
+
+- Příručka má 22 cílů v obsahu. Při posouvání zůstává obsah nahoře. Na menší šířce se otevírá tlačítkem a po přechodu na kapitolu se sbalí. Tabulky používají písmo 12 px, těsnější mezery, pergamen a styly aplikace.
+- Nové tabulky pokrývají věk, kalendář znamení, Sunsign DP, Mastery Boost, výchozí majetek a Fate ML, Secondary Modifier, rychlosti ve 29 typech terénu, hod na nebezpečí, sezónu a výsledky Foraging, Tracking, cestovní únavu, doby ošetření a zdravotních kontrol, krvácení, chlad, výcvik zvířat a výrobu včetně Brewing, Herblore, stavby lodí a alchymistické přípravy. České postupy vycházejí z HMK 1.2 a používají tabulky vytvořené v aplikaci. Jde o výklad se samostatnými daty.
+- Živý test Encyklopedie ověřil všech 22 odkazů, fokus na cílovém nadpisu, připnutí obsahu, zavření pomocí Escape v užší verzi, katalog 77 řádků, vyhledávání a zachování uloženého stavu. Chromium, šířky 1510, 1024, 390 a 320 px.
+- Podle HMK 1.2 a dosavadního zápisu v94.371 jsem znovu prošel všech 14 kroků ruční tvorby Human PC od kompletně prázdného deníku. Formuláře dostaly předem známé hody pro porovnání s pravidly. U všech sedmi původů proběhla i druhá sada skutečných prohlížečových průchodů tlačítky průvodce, s doplněním hodnot pomocí přípravy generátoru. Ověřeny návrat na předchozí krok, skok na rozpracovaný krok, odchod, obnovení stránky, výsledek v deníku i vstup do Oborů a projektů. U Folk, Age a Region prošlo i kliknutí na modrou kostku. Hod vyplnil pole a bez potvrzení se nezapsal. Pravidlová nápověda u pole se otevřela fokusem a zavřela Escape.
+- Mizúni Nâdi: v94.412 mohla volba rodičovského Shamana vyžadovat Ritual z prázdné nabídky. Vlastní povolání Shaman bylo z téhož důvodu vyřazeno. Pravidla HMK 44, 47 a 423 uvádějí Shamana v Mizúně bez místního náboženství. Formulář, rozdělení DP, generátor i kontrola uložené postavy používají stejný profesní výpis podle kontextu. V prohlížeči prošly obě šamanské volby, 5 rodinných DP a navazující dokončení. Kontrola současně potvrdila, že údaje pro Shamana s doloženým panteonem zůstávají povinné.
+
+| Krok | Živě ověřený průchod nebo podmínka |
+| --- | --- |
+| 1 · Folk | Nabídka původů, odmítnutí prázdné volby a ruční Folk d100. |
+| 2 · Age | Určení věkové skupiny, která vstupuje do hodů na atributy a rozpočtů DP. |
+| 3 · Sunsign | Datum a odpovídající znamení, včetně Angberélius–Nadái na rozhraní. |
+| 4 · Sunsign Traits | Odmítnutí potvrzení bez druhého rysu na rozhraní znamení. |
+| 5 · Birthplace | Výběr Hârnu, navazující územní hod a skrytí i deaktivace nepotřebného kmenového pole. |
+| 6 · Parent Social Class | Hody na třídu a změna dostupných rodinných povolání. |
+| 7 · Parent Occupation | Doplňkový d20 pro Slave, smazání staré hodnoty při přepnutí, povolání Shaman u Nâdi. |
+| 8 · Background | Potvrzení prostředí a navazující rozpočet Background DP. |
+| 9 · Estrangement | Zapsaný vztah k rodině jako vstup do rodinné části Wealth. |
+| 10 · Characteristics | Dvanáct atributů, samostatný Voice a fyzický Morality 4d6 s uloženým výběrem kostek. |
+| 11 · Occupation | Filtrovaná profese, doklad profesních DP a Shaman (Spirit) v Mizúně. |
+| 12 · Skills | Osm fází. Kontrola blokace bez přidělení rodinných DP a výpočtu ML po uložení. |
+| 13 · Standing | Wealth 9, hodnota věcí 900 d a mince 90 d. |
+| 14 · The Mysteries | Povinný Divine Aspect při daném Grace, potvrzení Psyche, dokončení a deník po obnovení. |
+
+Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích uloženích. Pokrytí zahrnuje všech 14 kroků a uvedené podmíněné větve. Kombinace všech domovin, profesí, podtypů a každé zvláštní Mysteries větve nejsou tímto průchodem vyčerpány.

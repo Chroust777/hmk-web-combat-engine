@@ -17,7 +17,7 @@ import {validateStartingElixirs} from './hmk-creation-starting-elixirs.js';
 import {validateStartingPvarSpells} from './hmk-creation-starting-pvar.js?v=94.131';
 import {VERIFIED_WEST_DOCTRINES,VERIFIED_COVENANT_DOCTRINES,moralityOrthodoxyPenalty,validateStartingReligion} from './hmk-creation-doctrine.js';
 import {isTribalEmhle,covenantPostOccupationGrants} from './hmk-creation-special-skill-grants.js';
-import {SOCIETIES,classFromRoll,VERIFIED_REGIONS,regionAllowedForFolk,realmFromRegionRoll,realmFromRegionSelection,OCCUPATIONS,occupationVariantNames,priestReligionOf,isArcaneOccupationEligible,CHIEFTAIN_VARIANTS,chieftainVariantForSubsistence,familyOccupationProfile,familySkillCap,validateFamilySkillAllocation,OCCUPATION_PAGES,availableBackgroundSkills,tribalFreeOccupation,standingFromWealth,printedParentWealthDie,occupationWealthDie,evaluateWealthDice,wealthDiceCounts,ritualFollowerFromML,folkSkillsFromDice,graceFromDie,arcaneStartingResearch,REGION_D1000,ELDER_FOLK_REGIONS,regionFromD1000} from './hmk-creation-tables.js';
+import {SOCIETIES,classFromRoll,VERIFIED_REGIONS,regionAllowedForFolk,realmFromRegionRoll,realmFromRegionSelection,OCCUPATIONS,occupationProfile,occupationVariantNames,priestReligionOf,isArcaneOccupationEligible,CHIEFTAIN_VARIANTS,chieftainVariantForSubsistence,familyOccupationProfile,familySkillCap,validateFamilySkillAllocation,OCCUPATION_PAGES,availableBackgroundSkills,tribalFreeOccupation,standingFromWealth,printedParentWealthDie,occupationWealthDie,evaluateWealthDice,wealthDiceCounts,ritualFollowerFromML,folkSkillsFromDice,graceFromDie,arcaneStartingResearch,REGION_D1000,ELDER_FOLK_REGIONS,regionFromD1000} from './hmk-creation-tables.js';
 /** HMK v1.2 Character Generation, PDF pp. 19–56, Skill System pp. 45–49.
  * The wizard is a persistent guided draft. Tables not yet transcribed in full
  * are explicitly marked GM-verified rather than silently invented.
@@ -938,7 +938,7 @@ export function applyCreationPatch(character,patch){
   h.familyOccupation=c.values.familyOccupation;
   // p.43/47: source-backed Family lists are never an optional GM override.
   // Unknown profiles remain explicitly separate for later source review.
-  if(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence)&&c.values.familyAuto!=='yes')
+  if(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,clone)&&c.values.familyAuto!=='yes')
    throw Error('Doložené Parent Occupation vyžaduje Family Skills podle pravidel; režim volného GM výběru nelze použít');
   // An Invoker parent changes the ORIGINAL Talent Possession roll method.
   // Never silently reuse a normal d20 as one of the required four (or vice versa).
@@ -1043,7 +1043,7 @@ export function applyCreationPatch(character,patch){
 
   if(changed('occupation'))for(const key of ['occupationScriptChoice','occupationLanguageChoice','occupationRitualChoice','occupationLanguageDistribution','occupationScriptsDistribution','occupationSecondScriptChoice','occupationThirdScriptChoice'])if(!Object.hasOwn(patch.values??{},key))delete c.values[key];
   const prospective={...clone,occupation:c.values.occupation,hmk:{...h,creation:c}};
-  const chosenJob=OCCUPATIONS[c.values.occupation];
+  const chosenJob=occupationProfile(prospective,c.values.occupation);
   // HMK pp.42–44,48: a verified occupational table is compulsory, not
   // a user-selectable GM override. Untranscribed jobs retain review mode.
   if(chosenJob&&c.values.occupationAuto!=='yes')
@@ -1054,7 +1054,8 @@ export function applyCreationPatch(character,patch){
    if(!c.values.occupationScriptChoice)throw Error('Priest: vyberte konkrétní Script');
    if(priestReligion==='Môrgath'&&c.values.occupationScriptChoice==='Nùvesârl')throw Error('Môrgath: základní Script se nesmí zaměnit s přídavným Nùvesârl');
   }
-  if(c.values.occupationAuto==='yes'&&(c.values.occupation?.startsWith('Shaman (')||c.values.occupation?.startsWith('Invoker (Tribal: '))){
+  if(c.values.occupationAuto==='yes'&&chosenJob?.skills.Ritual&&
+     (c.values.occupation?.startsWith('Shaman (')||c.values.occupation?.startsWith('Invoker (Tribal: '))){
    if(!c.values.occupationRitualChoice||!religionChoices(prospective).includes(c.values.occupationRitualChoice))throw Error('Shaman/Tribal Invoker: konkrétní Ritual musí být doložený v Pantheonu');
   }
   if(c.values.occupationAuto==='yes'&&!isArcaneOccupationEligible(prospective,c.values.occupation))throw Error('Profese vyžaduje doložené fyzicky získané Arcane Talenty a subsistenci');
@@ -1100,7 +1101,7 @@ export function applyCreationPatch(character,patch){
   clone.occupation=c.values.occupation;
   if(changed('occupation')||changed('occupationAuto'))invalidateLaterSkills('Occupation Skills');
   if(c.values.occupationAuto==='yes'){
-   const o=OCCUPATIONS[clone.occupation];if(!o)throw Error('Toto povolání zatím nemá úplnou ověřenou Occupational Skills tabulku');
+   const o=occupationProfile(prospective);if(!o)throw Error('Toto povolání zatím nemá úplnou ověřenou Occupational Skills tabulku');
    c.skillDP['Occupation Skills']={...o.skills};c.values.occupationProof={name:clone.occupation,die:o.die,skills:{...o.skills},sourcePage:OCCUPATION_PAGES[clone.occupation]??42};
   }else delete c.values.occupationProof;
  }
@@ -1161,13 +1162,13 @@ export function applyCreationPatch(character,patch){
     if(stage==='Folk Skills'&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(inheritedFolk(clone)))throw Error('Folk Skills jsou určeny fyzickými d10, nelze ručně měnit');
     if(stage==='Family Skills'&&['2nd Script','3rd Script'].includes(skillName)){
      const fld=skillName==='2nd Script'?'familySecondScriptChoice':'familyThirdScriptChoice';
-     const choice=c.values[fld],parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence);
+     const choice=c.values[fld],parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,clone);
      if(dp>0&&(!parent?.skills?.[skillName]||!SCRIPTS.includes(choice)))throw Error('Rodinný druhý/třetí Script vyžaduje konkrétní písmo');
      const selected=[c.values.familyScriptChoice,c.values.familySecondScriptChoice,c.values.familyThirdScriptChoice].filter(Boolean);
      if(new Set(selected).size!==selected.length)throw Error('Rodinná písma musí být navzájem odlišná');
     }
     if(stage==='Family Skills'&&c.values.familyAuto==='yes'){
-     const parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence);if(!parent)throw Error('Parent Occupation nemá ověřený profesní podtyp (p.44)');
+     const parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,clone);if(!parent)throw Error('Parent Occupation nemá ověřený profesní podtyp (p.44)');
      if(['Priest','Gentry: Priest','Shaman'].includes(h.familyOccupation)){const ritual=['Priest','Gentry: Priest'].includes(h.familyOccupation)?parentPriestRitual(clone,c.values.familyVariantChoice):parentShamanRitual(clone,c.values.familyRitualChoice);if(ritual&&(skillName==='Ritual'||parseInstance(skillName)?.type==='Ritual'&&skillName!==ritual.skill))throw Error('Parent Priest/Shaman: Family Ritual musí odpovídat vybranému náboženství');}
      const kind=parseInstance(skillName)?.type;const printed=(kind==='Ritual'||kind==='Script'||kind==='Language')?kind:skillName;
      if(dp>familySkillCap(parent,skillName)&&!(skillName===printed&&dp===0))throw Error('Family DP nesmí překročit polovinu Parent Occupation DP (p.47)');
@@ -1193,7 +1194,7 @@ export function applyCreationPatch(character,patch){
     const nextStage={...(c.skillDP[stage]??{}),[skillName]:dp};
     const total=Object.values(nextStage).reduce((n,x)=>n+x,0);
     if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&total>5)throw Error('Family Skills mají rozpočet 5 DP (p.47)');
-    if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&!validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence),nextStage))throw Error('Family DP překračují sdílenou půlku profesních Languages/Scripts nebo jiný limit (p.47)');
+    if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&!validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,clone),nextStage))throw Error('Family DP překračují sdílenou půlku profesních Languages/Scripts nebo jiný limit (p.47)');
     if(['Background Skills','Optional Skills'].includes(stage)&&total>5)throw Error('Toto stadium má nejvýše 5 DP');
    if(stage==='Background Skills'&&!availableBackgroundSkills(h.background,{folk:h.folk,viking:c.values.viking==='yes'||h.society==='Viking',emhle:isTribalEmhle(clone)}).includes(parseInstance(skillName)?.type??skillName))throw Error('Background DP mimo ověřenou tabulku');
    if(stage==='Background Skills'&&dp>2)throw Error('Background Skill může dostat nejvýše 2 DP (p.48)');
@@ -1588,9 +1589,9 @@ export function assertCreationInvariants(character){
   if(h.background!=='City'||!Number.isInteger(paid)||paid<1||paid>2)throw Error('Neplatný uložený City Background Languages pool');
   parseOccupationDistribution(character,c.values.backgroundCityLanguageDistribution,'Language',3*paid);
  }
- if(c.values.familyScriptChoice&&(h.familyOccupation===undefined||!familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence)?.skills?.Script||!SCRIPTS.includes(c.values.familyScriptChoice)))throw Error('Neplatná rodičovská Script specializace');
+ if(c.values.familyScriptChoice&&(h.familyOccupation===undefined||!familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,character)?.skills?.Script||!SCRIPTS.includes(c.values.familyScriptChoice)))throw Error('Neplatná rodičovská Script specializace');
  for(const [printed,fld] of [['2nd Script','familySecondScriptChoice'],['3rd Script','familyThirdScriptChoice']]){
-  const choice=c.values[fld],parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence);
+  const choice=c.values[fld],parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,character);
   if(choice&&(!parent?.skills?.[printed]||!SCRIPTS.includes(choice)))throw Error('Neplatná uložená rodinná specializace '+printed);
   if((c.skillDP['Family Skills']?.[printed]??0)>0&&!SCRIPTS.includes(choice))throw Error('Chybí konkrétní rodičovský '+printed);
  }
@@ -1604,7 +1605,7 @@ export function assertCreationInvariants(character){
   parseOccupationDistribution(character,raw,type,budget);
  }
 
- const currentJob=OCCUPATIONS[character.occupation];
+ const currentJob=occupationProfile(character);
  for(const [printed,field] of [['2nd Script','occupationSecondScriptChoice'],['3rd Script','occupationThirdScriptChoice']]){
   const name=c.values[field];
   if(name&&(!currentJob?.skills?.[printed]||!SCRIPTS.includes(name)))throw Error('Neplatná uložená specializace '+printed);
@@ -1624,7 +1625,7 @@ export function assertCreationInvariants(character){
   if(c.values.wealthProof.occupationDie!==circle*2)throw Error('Priest Wealth musí být d(Circle × 2), HMK str.51');
  }
 
- const selectedProfession=OCCUPATIONS[character.occupation];
+ const selectedProfession=occupationProfile(character);
  for(const [field,baseName] of [['occupationScriptChoice','Script'],['occupationLanguageChoice','Language'],['occupationRitualChoice','Ritual']]){
   if(c.values[field]&&!Object.hasOwn(selectedProfession?.skills??{},baseName))throw Error('Specializace již nepatří k vybranému povolání');
  }
@@ -1739,11 +1740,11 @@ export function assertCreationInvariants(character){
   const allowed=h.familyOccupation==='Man-at-arms (Archer)'?['Archery','Slings']:h.familyOccupation==='Man-at-arms (Cavalry)'?['Melee','Archery','Slings','Throwing']:[];
   if(!allowed.includes(c.values.familyMartialChoice))throw Error('Poškozený rodičovský vojenský podtyp');
  }
- if(c.values.familyAuto==='yes'&&c.skillDP['Family Skills']&&['Man-at-arms (Archer)','Man-at-arms (Cavalry)'].includes(h.familyOccupation)&&!familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence))throw Error('Parent Man-at-arms nemá doloženou variantu');
+ if(c.values.familyAuto==='yes'&&c.skillDP['Family Skills']&&['Man-at-arms (Archer)','Man-at-arms (Cavalry)'].includes(h.familyOccupation)&&!familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,character))throw Error('Parent Man-at-arms nemá doloženou variantu');
  if(h.familyOccupation==='Weaponcrafter'&&c.completed[7]&&c.values.familyAuto==='yes'&&c.skillDP['Family Skills']&&
-    !familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence))throw Error('Family Weaponcrafter DP vyžadují podtyp z HMK p.44');
+    !familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,character))throw Error('Family Weaponcrafter DP vyžadují podtyp z HMK p.44');
  if(c.values.familyAuto==='yes'&&c.skillDP['Family Skills']){
-  const spec=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence);
+  const spec=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,character);
   if(spec){const family=c.skillDP['Family Skills'];
    if(!validateFamilySkillAllocation(spec,family))throw Error('Family Skills překračují profesní sdílenou skupinu (p.47)');
    const expectedRitual=['Priest','Gentry: Priest'].includes(h.familyOccupation)&&c.values.familyRitualChoice?parentPriestRitual(character,c.values.familyVariantChoice):h.familyOccupation==='Shaman'&&c.values.familyRitualChoice?parentShamanRitual(character,c.values.familyRitualChoice):null;
@@ -1757,9 +1758,9 @@ export function assertCreationInvariants(character){
   const subsistence=c.values.regionProof?.subsistence??c.values.subsistence;
   if(character.occupation!==chieftainVariantForSubsistence(subsistence))throw Error('Chieftain nesouhlasí s primární kmenovou obživou (p.42)');
  }
- if(c.values.familyAuto==='yes'&&h.familyOccupation==='Chieftain'&&c.skillDP['Family Skills']&&!familyOccupationProfile(h.familyOccupation,null,null,null,c.values.regionProof?.subsistence??c.values.subsistence))throw Error('Chieftain Family Skills vyžadují ověřenou kmenovou obživu');
+ if(c.values.familyAuto==='yes'&&h.familyOccupation==='Chieftain'&&c.skillDP['Family Skills']&&!familyOccupationProfile(h.familyOccupation,null,null,null,c.values.regionProof?.subsistence??c.values.subsistence,character))throw Error('Chieftain Family Skills vyžadují ověřenou kmenovou obživu');
  if(c.values.occupationProof){
-  const spec=OCCUPATIONS[character.occupation];
+  const spec=occupationProfile(character);
   if(!spec||JSON.stringify(c.values.occupationProof)!==JSON.stringify({name:character.occupation,die:spec.die,skills:{...spec.skills},sourcePage:OCCUPATION_PAGES[character.occupation]??42})||
    JSON.stringify(c.skillDP['Occupation Skills']??{})!==JSON.stringify(spec.skills))throw Error('Nesoulad Occupational DP se zdrojovou tabulkou');
  }
@@ -1884,7 +1885,7 @@ export function assertCreationInvariants(character){
     const priest=['Priest','Gentry: Priest'].includes(h.familyOccupation)&&c.values.familyRitualChoice?parentPriestRitual(character,c.values.familyVariantChoice):h.familyOccupation==='Shaman'&&c.values.familyRitualChoice?parentShamanRitual(character,c.values.familyRitualChoice):null;
     const printed=priest&&name===priest.skill?'Ritual':name;
     if(priest&&(name==='Ritual'||parseInstance(name)?.type==='Ritual'&&name!==priest.skill))throw Error('Family Ritual není z vlastního náboženství rodičů');
-    if(dp>familySkillCap(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence),printed==='Ritual'?printed:name))throw Error('Family DP mimo půlku Parent Occupation');
+    if(dp>familySkillCap(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,character),printed==='Ritual'?printed:name))throw Error('Family DP mimo půlku Parent Occupation');
    }
    if(stage==='Background Skills'&&name==='Ritual')throw Error('HMK p.343: Background Ritual musí mít konkrétní náboženství');
    if(stage==='Background Skills'&&c.values.backgroundAuto==='yes'&&!availableBackgroundSkills(h.background,{folk:h.folk,viking:c.values.viking==='yes'||h.society==='Viking',emhle:isTribalEmhle(character)}).includes(parseInstance(name)?.type??name))throw Error('Background DP mimo ověřenou tabulku');
@@ -1895,7 +1896,7 @@ export function assertCreationInvariants(character){
     throw Error('Esoterica Skill bez dřívějšího výcviku');
    if(stage==='Sunsign Skills'&&def.group==='Esoterica')throw Error('Neplatná Sunsign Esoterica DP');
   }
-  if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&!validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence),allocations))throw Error('Family DP přesahují sdílený profesní limit');
+  if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&!validateFamilySkillAllocation(familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,character),allocations))throw Error('Family DP přesahují sdílený profesní limit');
   if(['Background Skills','Optional Skills'].includes(stage)&&sum>5)throw Error('Neplatný součet pěti DP');
   if(stage==='Veteran Skills'){
    const budget=['Kúzhai','Sinái'].includes(inheritedFolk(character))||h.ageGroup==='Old'?10:h.ageGroup==='Mature'?5:0;
