@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "region": 100,
+  "class": 120,
+  "parent": 700,
+  "background": 4600,
+  "folkDice": 100,
+  "occupationContexts": 3720,
+  "wealth": 38640,
+  "options": {
+    "Larkuz": [
+      "Labourer, Semi-skilled",
+      "Labourer, Unskilled",
+      "Miner"
+    ],
+    "Tolkuz": [
+      "Chandler (Ceramics)",
+      "Chandler (Drawing)",
+      "Chandler (Fletching)",
+      "Chandler (Glassworking)",
+      "Chandler (Hideworking)",
+      "Chandler (Jewelcraft)",
+      "Chandler (Lockcraft)",
+      "Chandler (Masonry)",
+      "Chandler (Metalcraft)",
+      "Chandler (Milling)",
+      "Chandler (Musician)",
+      "Chandler (Textilecraft)",
+      "Chandler (Weaponcraft)",
+      "Chandler (Woodworking)",
+      "Charcoaler",
+      "Mason",
+      "Woodcrafter"
+    ],
+    "Azkuz": [
+      "Clothier",
+      "Hideworker",
+      "Jeweller",
+      "Locksmith",
+      "Metalsmith",
+      "Potter"
+    ],
+    "Erkuz": [
+      "Alchemist",
+      "Apothecary",
+      "Cook",
+      "Hunter",
+      "Miller",
+      "Physician",
+      "Salter",
+      "Servant, Domestic",
+      "Teamster",
+      "Tentmaker",
+      "Timberwright"
+    ],
+    "Zerkuz": [
+      "Astrologer",
+      "Embalmer",
+      "Glassworker",
+      "Harper/Skald",
+      "Herald",
+      "Innkeeper",
+      "Lexigrapher",
+      "Litigant",
+      "Mercantyler",
+      "Priest (Siém: Runecraft)",
+      "Runemaster",
+      "Scholar",
+      "Scribe",
+      "Shèk-Pvâr (Fývria: Animalcraft + Herblore)",
+      "Shèk-Pvâr (Fývria: Animalcraft + Physician)",
+      "Shèk-Pvâr (Fývria: Animalcraft + Timbercraft)",
+      "Shèk-Pvâr (Fývria: Animalcraft + Tracking)",
+      "Shèk-Pvâr (Fývria: Herblore + Physician)",
+      "Shèk-Pvâr (Fývria: Herblore + Timbercraft)",
+      "Shèk-Pvâr (Fývria: Herblore + Tracking)",
+      "Shèk-Pvâr (Fývria: Physician + Timbercraft)",
+      "Shèk-Pvâr (Fývria: Physician + Tracking)",
+      "Shèk-Pvâr (Fývria: Timbercraft + Tracking)",
+      "Shèk-Pvâr (Jmôrvi)",
+      "Thespian (Acrobatics 4, Legerdemain 3)",
+      "Thespian (Acrobatics 4, Musician 3)",
+      "Thespian (Legerdemain 4, Acrobatics 3)",
+      "Thespian (Legerdemain 4, Musician 3)",
+      "Thespian (Musician 4, Acrobatics 3)",
+      "Thespian (Musician 4, Legerdemain 3)"
+    ],
+    "Konkuz": [
+      "Man-at-arms",
+      "Man-at-arms (Sapper)",
+      "Mercenary",
+      "Swordmaster",
+      "Weaponcrafter (Armourer)",
+      "Weaponcrafter (Bowyer)"
+    ],
+    "Yankuz": [
+      "Clanhead (Royal)"
+    ]
+  }
+}
