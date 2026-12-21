@@ -659,6 +659,25 @@ export function applyCreationPatch(character,patch){
   delete c.values.regionTribeRoll;
  }
  const changed=(key)=>Object.hasOwn(resolvedValues,key)&&(resolvedValues[key]??'')!==(previousValues[key]??'');
+ // The printed Kúzhan tables have no additional branch tied to a
+ // different die face once the same realm, class or family was resolved.
+ const sameNativeRealm=h.society==='Kúzhan'&&h.birthRegion==='Kúzhai (Elder Folk)'&&
+  c.values.birthRegion===h.birthRegion&&c.values.birthplace===h.birthplace;
+ const birthplaceChanged=patch.step===5&&!sameNativeRealm&&(
+  tribalLegacy||['birthplace','society','birthRegion','regionRoll','venariveRoll','nativeLanguageRoll','regionSubRoll',
+   'regionDialectRoll','regionDialectChoice','regionAzeriDialectChoice','regionCommunityChoice','regionTribeRoll',
+   'nativeLanguageChoice'].some(changed));
+ const classChanged=patch.step===6&&(changed('socialClass')||
+  (h.society!=='Kúzhan'&&['classRoll','classDie'].some(changed)));
+ const familyChanged=patch.step===7&&(
+  ['familyOccupation','familyWeaponcrafterType','familyMartialChoice','familyVariantChoice','familyAuto','subsistence','urbanChance'].some(changed)||
+  (h.society!=='Kúzhan'&&['parentOccupationRoll','parentOccupationSubRoll','parentOccupationSpecialRoll','parentOccupationConvocationRoll'].some(changed)));
+ const nextSign=patch.step===3?signFromBirthday(c.values.birthMonth,c.values.birthDay):null;
+ const signChanged=nextSign&&(nextSign.primary!==previousValues.sunsignProof?.primary||
+  nextSign.secondary!==previousValues.sunsignProof?.secondary);
+ const estrangementRoll=patch.step===9?normalizeRoll(c.values.estrangementRoll,100):null;
+ const estrangement=estrangementRoll===null?null:estrangementRoll<=10?'Outcast':
+  estrangementRoll<=40?'Unpopular':estrangementRoll<=60?'Accepted':estrangementRoll<=95?'Popular':'Favourite';
  const invalidateGmLanguage=()=>{if(c.values.gmBonusLanguageProof){c.auditEvents.push({sequence:c.auditEvents.length+1,type:'gm-bonus-language-deactivated',reason:'changed Folk/Age/Birthplace'});delete c.values.gmBonusLanguageProof;}};
  // A changed skill stage changes the Character Sheet projection. All finished
  // Mysteries (Ritual/Doctrine, Alchemy, Pvârism/ARP, Spirit) depend on that
@@ -719,7 +738,7 @@ export function applyCreationPatch(character,patch){
   delete c.completed[14];c.status='in-progress';
  };
  const invalidateOccupationIfNotAllowed=()=>{
-  if(clone.occupation&&!eligibleOccupations(clone).includes(clone.occupation)){
+  if(clone.occupation&&!eligibleOccupations({...clone,hmk:{...h,creation:c}}).includes(clone.occupation)){
    const specializations=Object.fromEntries(OCCUPATION_SPECIALIZATION_FIELDS
     .filter(field=>c.values[field]).map(field=>[field,c.values[field]]));
    c.auditEvents.push({sequence:c.auditEvents.length+1,type:'creation-occupation-deactivated',
@@ -730,6 +749,20 @@ export function applyCreationPatch(character,patch){
    invalidateWealthInputs();
   }
  };
+ const reconcileTalentDependencies=()=>{
+  const prior=new Set(previousValues.arcaneTalentProof?.generated??[]);
+  for(const name of c.values.arcaneTalentProof?.generated??[])prior.delete(name);
+  if(!prior.size)return;
+  // A replaced Talent Possession proof can remove the basis of Optional
+  // or Veteran DP. Leave all other selections intact for reallocation.
+  for(const name of prior){
+   const skill=instanceKey('Talent',name);
+   for(const stage of ['Optional Skills','Veteran Skills'])delete c.skillDP[stage]?.[skill];
+   for(const round of c.values.veteranRoundProof??[])delete round[skill];
+  }
+  delete c.completed[12];c.status='in-progress';
+  invalidateOccupationIfNotAllowed();
+ };
  const deactivateDependent=(step,fields)=>{for(const field of fields){if(c.values[field]!==undefined&&String(c.values[field]).trim()!=='')c.auditEvents.push({sequence:c.auditEvents.length+1,type:'roll-deactivated',step,field});delete c.values[field];}};
  // A changed Wealth prerequisite must not leave the previous score/rolls active.
  // Physical results remain in append-only auditEvents and can be reviewed there.
@@ -738,9 +771,8 @@ export function applyCreationPatch(character,patch){
  // Edit: stale Wealth is never valid after changing a source of dice
  // (Folk/Age/Birthplace/Estrangement) even when later steps are unfinished.
  if(patch.step===1&&changed('folk')||patch.step===2&&changed('ageGroup'))invalidateCreationMysteries();
- if(patch.step===1&&changed('folk')||patch.step===2&&changed('ageGroup')||
-    patch.step===5&&['birthRegion','birthplace','society','regionRoll','venariveRoll','nativeLanguageRoll','regionSubRoll','regionTribeRoll','regionCommunityChoice','nativeLanguageChoice','regionDialectRoll','regionDialectChoice','regionAzeriDialectChoice','subsistence'].some(changed)||
-    patch.step===9&&changed('estrangementRoll'))invalidateWealthInputs();
+ if(patch.step===1&&changed('folk')||patch.step===2&&changed('ageGroup')||birthplaceChanged||
+    (estrangement!==null&&estrangement!==String(h.estrangement??'').split(' ')[0]))invalidateWealthInputs();
  // HMK p.57: an earlier optional perception roll must not silently
  // survive changed Folk/Age roll requirements. Keep historical dice, switch
  // explicitly to standard and require three fresh dice to reactivate.
@@ -749,14 +781,14 @@ export function applyCreationPatch(character,patch){
   for(const name of PERCEPTION_SENSES)delete (h.attributes??={})[name];
   c.auditEvents.push({sequence:c.auditEvents.length+1,type:'perception-mode-choice',previous:'subattributes',mode:'standard',sourcePage:57});
  }
- if(patch.step===1&&changed('folk')||patch.step===2&&changed('ageGroup')||patch.step===5&&['birthRegion','birthplace','regionRoll','venariveRoll','nativeLanguageRoll','nativeLanguageChoice','regionTribeRoll'].some(changed))invalidateGmLanguage();
- if((patch.step===1&&changed('folk'))||(patch.step===5&&['birthRegion','birthplace','regionRoll'].some(changed))){
+ if(patch.step===1&&changed('folk')||patch.step===2&&changed('ageGroup')||birthplaceChanged)invalidateGmLanguage();
+ if((patch.step===1&&changed('folk'))||birthplaceChanged){
   if(c.values.folkLanguageDistribution){
    c.auditEvents.push({sequence:c.auditEvents.length+1,type:'folk-languages-deactivated',distribution:c.values.folkLanguageDistribution});
    delete c.values.folkLanguageDistribution;
   }
  }
- if(patch.step===3&&(changed('birthMonth')||changed('birthDay'))){
+ if(signChanged){
   for(const field of ['traitRoll','traitRollSecondary']){
    if(c.values[field]!==undefined&&String(c.values[field]).trim()!=='')c.auditEvents.push({sequence:c.auditEvents.length+1,type:'roll-deactivated',step:4,field});
   }
@@ -764,7 +796,7 @@ export function applyCreationPatch(character,patch){
   // Do not display a trait of the old Sunsign on the Character Sheet during Edit.
   delete h.sunsignTraits;delete h.sunsignTraitSecondary;
   delete c.completed[4];invalidateStage('Sunsign Skills')}
- if(patch.step===5&&(tribalLegacy||changed('birthplace')||changed('society')||changed('birthRegion')||changed('regionRoll')||changed('venariveRoll')||changed('regionTribeRoll'))){
+ if(birthplaceChanged){
   if(!Object.hasOwn(patch.values??{},'nativeLanguageRoll'))deactivateDependent(5,['nativeLanguageRoll']);
   if(!Object.hasOwn(patch.values??{},'regionSubRoll'))deactivateDependent(5,['regionSubRoll']);
   if(!Object.hasOwn(patch.values??{},'regionDialectRoll'))deactivateDependent(5,['regionDialectRoll']);
@@ -773,13 +805,13 @@ export function applyCreationPatch(character,patch){
   if(!Object.hasOwn(patch.values??{},'regionAzeriDialectChoice'))delete c.values.regionAzeriDialectChoice;
   if(!Object.hasOwn(patch.values??{},'regionCommunityChoice'))delete c.values.regionCommunityChoice;
  }
- if(patch.step===5&&(tribalLegacy||changed('birthplace')||changed('society')||changed('birthRegion')||changed('regionRoll')||changed('venariveRoll')||changed('nativeLanguageRoll')||changed('regionSubRoll')||changed('regionDialectRoll')||changed('regionDialectChoice')||changed('regionAzeriDialectChoice')||changed('regionCommunityChoice')||changed('regionTribeRoll')||changed('nativeLanguageChoice'))){deactivateDependent(6,['classRoll']);deactivateDependent(7,['parentOccupationRoll','parentOccupationSubRoll','parentOccupationSpecialRoll','parentOccupationConvocationRoll']);deactivateDependent(8,['backgroundRoll','backgroundTensRoll']);delete c.values.socialClass;delete c.values.familyOccupation;delete c.values.familyWeaponcrafterType;delete c.values.familyMartialChoice;delete c.values.familyVariantChoice;delete c.values.familyRitualChoice;
+ if(birthplaceChanged){deactivateDependent(6,['classRoll']);deactivateDependent(7,['parentOccupationRoll','parentOccupationSubRoll','parentOccupationSpecialRoll','parentOccupationConvocationRoll']);deactivateDependent(8,['backgroundRoll','backgroundTensRoll']);delete c.values.socialClass;delete c.values.familyOccupation;delete c.values.familyWeaponcrafterType;delete c.values.familyMartialChoice;delete c.values.familyVariantChoice;delete c.values.familyRitualChoice;
   delete c.values.familyScriptChoice;delete c.values.familySecondScriptChoice;delete c.values.familyThirdScriptChoice;delete c.values.familyAuto;
   delete c.values.parentOccupationProof;delete c.values.parentTitleProof;delete c.values.urbanChance;delete c.values.regionProof;delete h.socialClass;delete h.familyOccupation;delete h.background;delete h.parentTitle;for(const k of [6,7,8])delete c.completed[k];invalidateStage('Family Skills');invalidateStage('Background Skills');delete c.values.nativeRitualChoice;delete c.values.nativeRitualChoice2;delete c.values.nativeRitualChoice3;delete c.values.nativeSkillsMode}
- if(patch.step===6&&(changed('socialClass')||changed('classRoll')||changed('classDie'))){invalidateWealthInputs();invalidateStage('Family Skills');invalidateStage('Background Skills');deactivateDependent(7,['parentOccupationRoll','parentOccupationSubRoll','parentOccupationSpecialRoll','parentOccupationConvocationRoll']);deactivateDependent(8,['backgroundRoll','backgroundTensRoll']);delete c.values.familyOccupation;delete c.values.familyWeaponcrafterType;delete c.values.familyMartialChoice;delete c.values.familyVariantChoice;delete c.values.familyRitualChoice;
+ if(classChanged){invalidateWealthInputs();invalidateStage('Family Skills');invalidateStage('Background Skills');deactivateDependent(7,['parentOccupationRoll','parentOccupationSubRoll','parentOccupationSpecialRoll','parentOccupationConvocationRoll']);deactivateDependent(8,['backgroundRoll','backgroundTensRoll']);delete c.values.familyOccupation;delete c.values.familyWeaponcrafterType;delete c.values.familyMartialChoice;delete c.values.familyVariantChoice;delete c.values.familyRitualChoice;
   delete c.values.familyScriptChoice;delete c.values.familySecondScriptChoice;delete c.values.familyThirdScriptChoice;delete c.values.familyAuto;
   delete c.values.parentOccupationProof;delete c.values.parentTitleProof;delete c.values.urbanChance;delete h.familyOccupation;delete h.background;delete h.parentTitle;delete c.completed[7];delete c.completed[8];delete c.completed[13];}
- if(patch.step===7&&(changed('familyOccupation')||changed('familyWeaponcrafterType')||changed('familyMartialChoice')||changed('familyVariantChoice')||changed('familyAuto')||changed('subsistence')||changed('parentOccupationRoll')||changed('parentOccupationSubRoll')||changed('parentOccupationSpecialRoll')||changed('parentOccupationConvocationRoll'))){invalidateWealthInputs();invalidateStage('Family Skills');invalidateStage('Background Skills');deactivateDependent(8,['backgroundRoll','backgroundTensRoll']);delete c.values.urbanChance;delete c.values.parentTitleProof;delete h.parentTitle;delete h.background;delete c.completed[8];delete c.values.wealthProof;delete c.completed[13]}
+ if(familyChanged){invalidateWealthInputs();invalidateStage('Family Skills');invalidateStage('Background Skills');deactivateDependent(8,['backgroundRoll','backgroundTensRoll']);delete c.values.urbanChance;delete c.values.parentTitleProof;delete h.parentTitle;delete h.background;delete c.completed[8];delete c.values.wealthProof;delete c.completed[13]}
  if(patch.step===11&&(changed('occupation')||changed('occupationAuto'))){invalidateWealthInputs();invalidateStage('Occupation Skills');delete c.values.wealthProof;delete c.completed[13]}
  if(patch.step===8&&changed('background'))invalidateLaterSkills('Background Skills');
  if(patch.step===11&&changed('occupation'))invalidateStage('Occupation Skills');
@@ -848,7 +880,7 @@ export function applyCreationPatch(character,patch){
    delete c.values.wealthProof;delete c.completed[13];
   }
  }
- if(patch.step===3){const sign=signFromBirthday(c.values.birthMonth,c.values.birthDay);h.sunsign=sign.primary+(sign.secondary?' / '+sign.secondary:'');h.birthdate=`${sign.day} ${sign.month}`;c.values.sunsignProof=sign;}
+ if(nextSign){h.sunsign=nextSign.primary+(nextSign.secondary?' / '+nextSign.secondary:'');h.birthdate=`${nextSign.day} ${nextSign.month}`;c.values.sunsignProof=nextSign;}
  if(patch.step===4){
   const sources=h.sunsign?.split(' / ')??[];
   if(!sources[0]||!SIGN_TRAITS[sources[0]]?.includes(c.values.sunsignTraits))throw Error('Vyberte první Trait odpovídající primárnímu Sunsign (p.23)');
@@ -913,14 +945,14 @@ export function applyCreationPatch(character,patch){
   if(h.society==='Tribal-Settled')c.values.tribalUnsettled='no';
   else if(h.society==='Tribal')c.values.tribalUnsettled='yes';
   else delete c.values.tribalUnsettled;
-  if(changed('birthRegion')||changed('birthplace')||changed('society')||changed('nativeLanguageRoll')||changed('regionSubRoll')||changed('regionDialectRoll')||changed('regionDialectChoice')||changed('regionAzeriDialectChoice')||changed('regionCommunityChoice')||changed('regionTribeRoll')||changed('nativeLanguageChoice')){
+  if(birthplaceChanged){
    invalidateLaterSkills('Family Skills');invalidateOccupationIfNotAllowed();
   }
  }
  if(patch.step===6){if(!eligibleParentClasses(h.society,Number(c.values.classDie||100)).includes(c.values.socialClass))throw Error('Parent Social Class nepatří mezi povolené volby Society a typu kostky (pp.26–32)');
   if(c.values.classRoll!==undefined&&c.values.classRoll!==''&&classFromRoll(h.society,c.values.classRoll,Number(c.values.classDie||100))!==c.values.socialClass)throw Error('Parent Class neodpovídá fyzickému d20/d100 pro Society (pp.26–32)');
   h.socialClass=c.values.socialClass;
-  if(changed('socialClass')||changed('classDie')||changed('classRoll')){
+  if(classChanged){
    invalidateLaterSkills('Family Skills');invalidateOccupationIfNotAllowed();
   }
  }
@@ -987,7 +1019,7 @@ export function applyCreationPatch(character,patch){
   if(['Priest','Gentry: Priest'].includes(h.familyOccupation)&&parentPriestRitual(clone,c.values.familyVariantChoice))c.values.familyRitualChoice=parentPriestRitual(clone,c.values.familyVariantChoice).religion;
   if(h.familyOccupation==='Shaman'&&c.values.familyAuto==='yes')verifyParentShamanChoice(clone,c.values.familyVariantChoice,c.values.familyRitualChoice);
   if(changed('familyOccupation'))for(const fld of ['familySecondScriptChoice','familyThirdScriptChoice','familyScriptChoice'])if(!Object.hasOwn(patch.values??{},fld))delete c.values[fld];
-  if(changed('familyOccupation')||changed('familyWeaponcrafterType')||changed('familyMartialChoice')||changed('familyVariantChoice')||changed('familyAuto')||changed('subsistence')||changed('parentOccupationRoll')){invalidateLaterSkills('Family Skills');invalidateOccupationIfNotAllowed();}
+  if(familyChanged){invalidateLaterSkills('Family Skills');invalidateOccupationIfNotAllowed();}
  }
  if(patch.step===8){
   if(['Malákta','Nâdi'].includes(h.folk)){
@@ -1011,7 +1043,7 @@ export function applyCreationPatch(character,patch){
   // Only a changed noble title feeds a different Family Wealth die.
   if(h.parentTitle!==character.hmk?.parentTitle)invalidateWealthInputs();
  }
- if(patch.step===9){const r=normalizeRoll(c.values.estrangementRoll,100);h.estrangement=(r<=10?'Outcast':r<=40?'Unpopular':r<=60?'Accepted':r<=95?'Popular':'Favourite')+' '+r;}
+ if(estrangement!==null)h.estrangement=`${estrangement} ${estrangementRoll}`;
  if(patch.step===10){if(patch.attribute){const x=patch.attribute,proof=evaluateAttributeDice({name:x.name,ageGroup:h.ageGroup,folk:h.folk,kind:clone.kind||'PC',dice:x.dice});
    c.auditEvents??=[];
    const event={sequence:c.auditEvents.length+1,type:'attribute-dice',name:x.name,rolls:[...proof.rolls],score:proof.score};
@@ -1021,6 +1053,7 @@ export function applyCreationPatch(character,patch){
     delete c.values.arcaneTalentProof;invalidateStage('Arcane Talent Skills');
    }
    c.attributeProof[x.name]=proof;h.attributes={...(h.attributes||{}),[x.name]:proof.score};
+   if(x.name==='aur')reconcileTalentDependencies();
    if(x.name==='aur'&&h.fateML!==undefined&&h.fateML!==fateML(proof.score)){
     c.auditEvents.push({sequence:c.auditEvents.length+1,type:'creation-fate-ml-deactivated',reason:'Aura physical dice changed'});
     delete h.fateML;
@@ -1070,6 +1103,7 @@ export function applyCreationPatch(character,patch){
    c.values.arcaneTalentMode='yes';c.values.arcaneTalentProof=proof;c.skillDP['Arcane Talent Skills']={...proof.grants};
    c.auditEvents.push({sequence:c.auditEvents.length+1,type:'arcane-talent-physical',d20:proof.d20,d20s:proof.familyInvoker?[...proof.d20s]:undefined,d100s:[...proof.d100s],aura:proof.aura,folk:proof.folk,ageGroup:proof.ageGroup,result:proof.result,grants:{...proof.grants}});
    delete c.completed[12];
+   reconcileTalentDependencies();
   }
   // HMK p.40/42: acquiring prerequisite Arcane Talents must be possible
   // BEFORE any Occupation is selected. This is a valid, audited, non-advance
@@ -1182,6 +1216,7 @@ export function applyCreationPatch(character,patch){
     const proof=arcaneProofForCharacter({...clone,hmk:{...h,creation:c}},input);
     c.values.arcaneTalentMode='yes';c.values.arcaneTalentProof=proof;
     c.skillDP[stage]={...proof.grants};
+    reconcileTalentDependencies();
     c.auditEvents.push({sequence:c.auditEvents.length+1,type:'arcane-talent-physical',d20:proof.d20,d20s:proof.familyInvoker?[...proof.d20s]:undefined,d100s:[...proof.d100s],aura:proof.aura,folk:proof.folk,ageGroup:proof.ageGroup,result:proof.result,grants:{...proof.grants}});
    }
    if(stage==='Folk Skills'&&patch.folkSkillDice){
@@ -1256,6 +1291,13 @@ export function applyCreationPatch(character,patch){
       const groupTotal=Object.entries(nextStage).reduce((n,[skill,points])=>n+(skillDefinition(clone,skill)?.group===def.group?points:0),0);
       if(groupTotal>allowed)throw Error(`${def.group}: Sunsign dovoluje jen ${allowed} DP (p.23)`);
       if(def.group==='Esoterica')throw Error('Sunsign Skill DP patří do mundane Skill Groups (p.23)');
+    }
+    if((c.skillDP[stage]?.[skillName]??0)!==dp){
+     delete c.completed[12];c.status='in-progress';
+     // The values entered for a City pool of three cannot stand as a
+     // distribution of six, or vice versa. Keep the rest of the stage.
+     if(stage==='Background Skills'&&skillName==='Language')
+      delete c.values.backgroundCityLanguageDistribution;
     }
     c.skillDP[stage]=nextStage;
     }
@@ -1375,6 +1417,10 @@ export function applyCreationPatch(character,patch){
   // Starting Psyche is deliberately separate from spell/morale Psyche Stress.
   if(m.psyche){
    const proof=creationPsycheFromPhysical({folk:h.folk,ageGroup:h.ageGroup,...m.psyche});
+   for(let i=proof.traits.length+1;i<=2;i++){
+    delete c.values['psycheTraitChoice'+i];
+    delete c.values['psycheTraitDie'+i];
+   }
    c.values.psycheProof=proof;h.psyche=proof.traits.length?proof.traits.map(x=>x.intensity+': '+x.trait).join('; '):'None';
    c.auditEvents.push({sequence:c.auditEvents.length+1,type:'creation-psyche',proof:structuredClone(proof)});
   }
