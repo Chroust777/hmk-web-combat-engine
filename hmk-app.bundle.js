@@ -11438,6 +11438,28 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       delete c.values.regionTribeRoll;
     }
     const changed = (key7) => Object.hasOwn(resolvedValues, key7) && (resolvedValues[key7] ?? "") !== (previousValues[key7] ?? "");
+    const sameNativeRealm = h.society === "K\xFAzhan" && h.birthRegion === "K\xFAzhai (Elder Folk)" && c.values.birthRegion === h.birthRegion && c.values.birthplace === h.birthplace;
+    const birthplaceChanged = patch.step === 5 && !sameNativeRealm && (tribalLegacy || [
+      "birthplace",
+      "society",
+      "birthRegion",
+      "regionRoll",
+      "venariveRoll",
+      "nativeLanguageRoll",
+      "regionSubRoll",
+      "regionDialectRoll",
+      "regionDialectChoice",
+      "regionAzeriDialectChoice",
+      "regionCommunityChoice",
+      "regionTribeRoll",
+      "nativeLanguageChoice"
+    ].some(changed));
+    const classChanged = patch.step === 6 && (changed("socialClass") || h.society !== "K\xFAzhan" && ["classRoll", "classDie"].some(changed));
+    const familyChanged = patch.step === 7 && (["familyOccupation", "familyWeaponcrafterType", "familyMartialChoice", "familyVariantChoice", "familyAuto", "subsistence", "urbanChance"].some(changed) || h.society !== "K\xFAzhan" && ["parentOccupationRoll", "parentOccupationSubRoll", "parentOccupationSpecialRoll", "parentOccupationConvocationRoll"].some(changed));
+    const nextSign = patch.step === 3 ? signFromBirthday(c.values.birthMonth, c.values.birthDay) : null;
+    const signChanged = nextSign && (nextSign.primary !== previousValues.sunsignProof?.primary || nextSign.secondary !== previousValues.sunsignProof?.secondary);
+    const estrangementRoll = patch.step === 9 ? normalizeRoll(c.values.estrangementRoll, 100) : null;
+    const estrangement = estrangementRoll === null ? null : estrangementRoll <= 10 ? "Outcast" : estrangementRoll <= 40 ? "Unpopular" : estrangementRoll <= 60 ? "Accepted" : estrangementRoll <= 95 ? "Popular" : "Favourite";
     const invalidateGmLanguage = () => {
       if (c.values.gmBonusLanguageProof) {
         c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "gm-bonus-language-deactivated", reason: "changed Folk/Age/Birthplace" });
@@ -11521,7 +11543,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       c.status = "in-progress";
     };
     const invalidateOccupationIfNotAllowed = () => {
-      if (clone18.occupation && !eligibleOccupations(clone18).includes(clone18.occupation)) {
+      if (clone18.occupation && !eligibleOccupations({ ...clone18, hmk: { ...h, creation: c } }).includes(clone18.occupation)) {
         const specializations = Object.fromEntries(OCCUPATION_SPECIALIZATION_FIELDS.filter((field3) => c.values[field3]).map((field3) => [field3, c.values[field3]]));
         c.auditEvents.push({
           sequence: c.auditEvents.length + 1,
@@ -11536,6 +11558,19 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         invalidateWealthInputs();
       }
     };
+    const reconcileTalentDependencies = () => {
+      const prior = new Set(previousValues.arcaneTalentProof?.generated ?? []);
+      for (const name6 of c.values.arcaneTalentProof?.generated ?? []) prior.delete(name6);
+      if (!prior.size) return;
+      for (const name6 of prior) {
+        const skill6 = instanceKey2("Talent", name6);
+        for (const stage of ["Optional Skills", "Veteran Skills"]) delete c.skillDP[stage]?.[skill6];
+        for (const round8 of c.values.veteranRoundProof ?? []) delete round8[skill6];
+      }
+      delete c.completed[12];
+      c.status = "in-progress";
+      invalidateOccupationIfNotAllowed();
+    };
     const deactivateDependent = (step, fields2) => {
       for (const field3 of fields2) {
         if (c.values[field3] !== void 0 && String(c.values[field3]).trim() !== "") c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "roll-deactivated", step, field: field3 });
@@ -11548,20 +11583,20 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       delete c.completed[13];
     };
     if (patch.step === 1 && changed("folk") || patch.step === 2 && changed("ageGroup")) invalidateCreationMysteries();
-    if (patch.step === 1 && changed("folk") || patch.step === 2 && changed("ageGroup") || patch.step === 5 && ["birthRegion", "birthplace", "society", "regionRoll", "venariveRoll", "nativeLanguageRoll", "regionSubRoll", "regionTribeRoll", "regionCommunityChoice", "nativeLanguageChoice", "regionDialectRoll", "regionDialectChoice", "regionAzeriDialectChoice", "subsistence"].some(changed) || patch.step === 9 && changed("estrangementRoll")) invalidateWealthInputs();
+    if (patch.step === 1 && changed("folk") || patch.step === 2 && changed("ageGroup") || birthplaceChanged || estrangement !== null && estrangement !== String(h.estrangement ?? "").split(" ")[0]) invalidateWealthInputs();
     if ((patch.step === 1 && changed("folk") || patch.step === 2 && changed("ageGroup")) && c.values.perceptionMode === "subattributes") {
       c.values.perceptionMode = "standard";
       for (const name6 of PERCEPTION_SENSES) delete (h.attributes ??= {})[name6];
       c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "perception-mode-choice", previous: "subattributes", mode: "standard", sourcePage: 57 });
     }
-    if (patch.step === 1 && changed("folk") || patch.step === 2 && changed("ageGroup") || patch.step === 5 && ["birthRegion", "birthplace", "regionRoll", "venariveRoll", "nativeLanguageRoll", "nativeLanguageChoice", "regionTribeRoll"].some(changed)) invalidateGmLanguage();
-    if (patch.step === 1 && changed("folk") || patch.step === 5 && ["birthRegion", "birthplace", "regionRoll"].some(changed)) {
+    if (patch.step === 1 && changed("folk") || patch.step === 2 && changed("ageGroup") || birthplaceChanged) invalidateGmLanguage();
+    if (patch.step === 1 && changed("folk") || birthplaceChanged) {
       if (c.values.folkLanguageDistribution) {
         c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "folk-languages-deactivated", distribution: c.values.folkLanguageDistribution });
         delete c.values.folkLanguageDistribution;
       }
     }
-    if (patch.step === 3 && (changed("birthMonth") || changed("birthDay"))) {
+    if (signChanged) {
       for (const field3 of ["traitRoll", "traitRollSecondary"]) {
         if (c.values[field3] !== void 0 && String(c.values[field3]).trim() !== "") c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "roll-deactivated", step: 4, field: field3 });
       }
@@ -11574,7 +11609,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       delete c.completed[4];
       invalidateStage("Sunsign Skills");
     }
-    if (patch.step === 5 && (tribalLegacy || changed("birthplace") || changed("society") || changed("birthRegion") || changed("regionRoll") || changed("venariveRoll") || changed("regionTribeRoll"))) {
+    if (birthplaceChanged) {
       if (!Object.hasOwn(patch.values ?? {}, "nativeLanguageRoll")) deactivateDependent(5, ["nativeLanguageRoll"]);
       if (!Object.hasOwn(patch.values ?? {}, "regionSubRoll")) deactivateDependent(5, ["regionSubRoll"]);
       if (!Object.hasOwn(patch.values ?? {}, "regionDialectRoll")) deactivateDependent(5, ["regionDialectRoll"]);
@@ -11583,7 +11618,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (!Object.hasOwn(patch.values ?? {}, "regionAzeriDialectChoice")) delete c.values.regionAzeriDialectChoice;
       if (!Object.hasOwn(patch.values ?? {}, "regionCommunityChoice")) delete c.values.regionCommunityChoice;
     }
-    if (patch.step === 5 && (tribalLegacy || changed("birthplace") || changed("society") || changed("birthRegion") || changed("regionRoll") || changed("venariveRoll") || changed("nativeLanguageRoll") || changed("regionSubRoll") || changed("regionDialectRoll") || changed("regionDialectChoice") || changed("regionAzeriDialectChoice") || changed("regionCommunityChoice") || changed("regionTribeRoll") || changed("nativeLanguageChoice"))) {
+    if (birthplaceChanged) {
       deactivateDependent(6, ["classRoll"]);
       deactivateDependent(7, ["parentOccupationRoll", "parentOccupationSubRoll", "parentOccupationSpecialRoll", "parentOccupationConvocationRoll"]);
       deactivateDependent(8, ["backgroundRoll", "backgroundTensRoll"]);
@@ -11613,7 +11648,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       delete c.values.nativeRitualChoice3;
       delete c.values.nativeSkillsMode;
     }
-    if (patch.step === 6 && (changed("socialClass") || changed("classRoll") || changed("classDie"))) {
+    if (classChanged) {
       invalidateWealthInputs();
       invalidateStage("Family Skills");
       invalidateStage("Background Skills");
@@ -11638,7 +11673,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       delete c.completed[8];
       delete c.completed[13];
     }
-    if (patch.step === 7 && (changed("familyOccupation") || changed("familyWeaponcrafterType") || changed("familyMartialChoice") || changed("familyVariantChoice") || changed("familyAuto") || changed("subsistence") || changed("parentOccupationRoll") || changed("parentOccupationSubRoll") || changed("parentOccupationSpecialRoll") || changed("parentOccupationConvocationRoll"))) {
+    if (familyChanged) {
       invalidateWealthInputs();
       invalidateStage("Family Skills");
       invalidateStage("Background Skills");
@@ -11770,11 +11805,10 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         delete c.completed[13];
       }
     }
-    if (patch.step === 3) {
-      const sign = signFromBirthday(c.values.birthMonth, c.values.birthDay);
-      h.sunsign = sign.primary + (sign.secondary ? " / " + sign.secondary : "");
-      h.birthdate = `${sign.day} ${sign.month}`;
-      c.values.sunsignProof = sign;
+    if (nextSign) {
+      h.sunsign = nextSign.primary + (nextSign.secondary ? " / " + nextSign.secondary : "");
+      h.birthdate = `${nextSign.day} ${nextSign.month}`;
+      c.values.sunsignProof = nextSign;
     }
     if (patch.step === 4) {
       const sources = h.sunsign?.split(" / ") ?? [];
@@ -11863,7 +11897,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (h.society === "Tribal-Settled") c.values.tribalUnsettled = "no";
       else if (h.society === "Tribal") c.values.tribalUnsettled = "yes";
       else delete c.values.tribalUnsettled;
-      if (changed("birthRegion") || changed("birthplace") || changed("society") || changed("nativeLanguageRoll") || changed("regionSubRoll") || changed("regionDialectRoll") || changed("regionDialectChoice") || changed("regionAzeriDialectChoice") || changed("regionCommunityChoice") || changed("regionTribeRoll") || changed("nativeLanguageChoice")) {
+      if (birthplaceChanged) {
         invalidateLaterSkills("Family Skills");
         invalidateOccupationIfNotAllowed();
       }
@@ -11872,7 +11906,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (!eligibleParentClasses(h.society, Number(c.values.classDie || 100)).includes(c.values.socialClass)) throw Error("Parent Social Class nepat\u0159\xED mezi povolen\xE9 volby Society a typu kostky (pp.26\u201332)");
       if (c.values.classRoll !== void 0 && c.values.classRoll !== "" && classFromRoll(h.society, c.values.classRoll, Number(c.values.classDie || 100)) !== c.values.socialClass) throw Error("Parent Class neodpov\xEDd\xE1 fyzick\xE9mu d20/d100 pro Society (pp.26\u201332)");
       h.socialClass = c.values.socialClass;
-      if (changed("socialClass") || changed("classDie") || changed("classRoll")) {
+      if (classChanged) {
         invalidateLaterSkills("Family Skills");
         invalidateOccupationIfNotAllowed();
       }
@@ -11941,7 +11975,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (changed("familyOccupation")) {
         for (const fld2 of ["familySecondScriptChoice", "familyThirdScriptChoice", "familyScriptChoice"]) if (!Object.hasOwn(patch.values ?? {}, fld2)) delete c.values[fld2];
       }
-      if (changed("familyOccupation") || changed("familyWeaponcrafterType") || changed("familyMartialChoice") || changed("familyVariantChoice") || changed("familyAuto") || changed("subsistence") || changed("parentOccupationRoll")) {
+      if (familyChanged) {
         invalidateLaterSkills("Family Skills");
         invalidateOccupationIfNotAllowed();
       }
@@ -11972,10 +12006,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       }
       if (h.parentTitle !== character2.hmk?.parentTitle) invalidateWealthInputs();
     }
-    if (patch.step === 9) {
-      const r = normalizeRoll(c.values.estrangementRoll, 100);
-      h.estrangement = (r <= 10 ? "Outcast" : r <= 40 ? "Unpopular" : r <= 60 ? "Accepted" : r <= 95 ? "Popular" : "Favourite") + " " + r;
-    }
+    if (estrangement !== null) h.estrangement = `${estrangement} ${estrangementRoll}`;
     if (patch.step === 10) {
       if (patch.attribute) {
         const x = patch.attribute, proof2 = evaluateAttributeDice({ name: x.name, ageGroup: h.ageGroup, folk: h.folk, kind: clone18.kind || "PC", dice: x.dice });
@@ -11989,6 +12020,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         }
         c.attributeProof[x.name] = proof2;
         h.attributes = { ...h.attributes || {}, [x.name]: proof2.score };
+        if (x.name === "aur") reconcileTalentDependencies();
         if (x.name === "aur" && h.fateML !== void 0 && h.fateML !== fateML(proof2.score)) {
           c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "creation-fate-ml-deactivated", reason: "Aura physical dice changed" });
           delete h.fateML;
@@ -12038,6 +12070,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         c.skillDP["Arcane Talent Skills"] = { ...proof2.grants };
         c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "arcane-talent-physical", d20: proof2.d20, d20s: proof2.familyInvoker ? [...proof2.d20s] : void 0, d100s: [...proof2.d100s], aura: proof2.aura, folk: proof2.folk, ageGroup: proof2.ageGroup, result: proof2.result, grants: { ...proof2.grants } });
         delete c.completed[12];
+        reconcileTalentDependencies();
       }
       if (patch.arcaneTalentDice && !patch.advance && !String(c.values.occupation ?? "").trim()) {
         h.creation = c;
@@ -12142,6 +12175,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         c.values.arcaneTalentMode = "yes";
         c.values.arcaneTalentProof = proof2;
         c.skillDP[stage] = { ...proof2.grants };
+        reconcileTalentDependencies();
         c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "arcane-talent-physical", d20: proof2.d20, d20s: proof2.familyInvoker ? [...proof2.d20s] : void 0, d100s: [...proof2.d100s], aura: proof2.aura, folk: proof2.folk, ageGroup: proof2.ageGroup, result: proof2.result, grants: { ...proof2.grants } });
       }
       if (stage === "Folk Skills" && patch.folkSkillDice) {
@@ -12225,6 +12259,12 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
             const groupTotal = Object.entries(nextStage).reduce((n, [skill6, points]) => n + (skillDefinition(clone18, skill6)?.group === def.group ? points : 0), 0);
             if (groupTotal > allowed3) throw Error(`${def.group}: Sunsign dovoluje jen ${allowed3} DP (p.23)`);
             if (def.group === "Esoterica") throw Error("Sunsign Skill DP pat\u0159\xED do mundane Skill Groups (p.23)");
+          }
+          if ((c.skillDP[stage]?.[skillName] ?? 0) !== dp) {
+            delete c.completed[12];
+            c.status = "in-progress";
+            if (stage === "Background Skills" && skillName === "Language")
+              delete c.values.backgroundCityLanguageDistribution;
           }
           c.skillDP[stage] = nextStage;
         }
@@ -12378,6 +12418,10 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (patch.advance && (clone18.kind ?? "PC") === "PC" && !c.values.graceProof) throw Error("HMK p.40: p\u0159ed dokon\u010Den\xEDm je povinn\xFD fyzick\xFD Grace d20");
       if (m.psyche) {
         const proof2 = creationPsycheFromPhysical({ folk: h.folk, ageGroup: h.ageGroup, ...m.psyche });
+        for (let i = proof2.traits.length + 1; i <= 2; i++) {
+          delete c.values["psycheTraitChoice" + i];
+          delete c.values["psycheTraitDie" + i];
+        }
         c.values.psycheProof = proof2;
         h.psyche = proof2.traits.length ? proof2.traits.map((x) => x.intensity + ": " + x.trait).join("; ") : "None";
         c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "creation-psyche", proof: structuredClone(proof2) });
@@ -65794,8 +65838,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       case 6: {
         const society = h.society || v.society || "Feudal", table5 = SOCIETY_TABLES[society === "Feudal/Imperial" ? "Feudal" : society];
-        const choices = eligibleParentClasses(society, Number(v.classDie || 100));
-        return `<p>HMK str.26\u201332: spole\u010Dnost <strong>${E2(society)}</strong> ur\u010Duje Social Class. V\u0161ech deset spole\u010Densk\xFDch tabulek v\u010Detn\u011B Viking, Ch\xE9lemby, K\xFAzhan a Sin\xE1in je p\u0159eps\xE1no pro fyzick\xFD d100 nebo v\xFDhodn\u011Bj\u0161\xED d20. Feudal/Imperial m\xE1 zvl\xE1\u0161tn\xED pravidlo pro Noble Occupation.</p>${sel("socialClass", "Parent Social Class (automaticky z hodu)", choices, v.socialClass || h.socialClass).replace(" required", "")}${sel("classDie", "Fyzick\xE1 kostka", ["100", "20"], v.classDie || "100")}${optNum("classRoll", "Fyzick\xFD Class hod (volba bez hodu GM je mo\u017En\xE1)", v.classRoll ?? "", 1, 100)}`;
+        const faces = Number(v.classDie || 100), choices = eligibleParentClasses(society, faces);
+        return `<p>HMK str.26\u201332: spole\u010Dnost <strong>${E2(society)}</strong> ur\u010Duje Social Class. V\u0161ech deset spole\u010Densk\xFDch tabulek v\u010Detn\u011B Viking, Ch\xE9lemby, K\xFAzhan a Sin\xE1in je p\u0159eps\xE1no pro fyzick\xFD d100 nebo v\xFDhodn\u011Bj\u0161\xED d20. Feudal/Imperial m\xE1 zvl\xE1\u0161tn\xED pravidlo pro Noble Occupation.</p>${sel("socialClass", "Parent Social Class (automaticky z hodu)", choices, v.socialClass || h.socialClass).replace(" required", "")}${sel("classDie", "Fyzick\xE1 kostka", ["100", "20"], v.classDie || "100")}${optNum("classRoll", `Parent Social Class \xB7 fyzick\xFD d${faces} (GM m\u016F\u017Ee zvolit t\u0159\xEDdu p\u0159\xEDmo)`, v.classRoll ?? "", 1, faces)}`;
       }
       case 7: {
         const tribal = ["Tribal", "Tribal-Settled"].includes(h.society) && h.socialClass === "Free";
@@ -65969,12 +66013,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const choices = prior.length ? `V p\u0159edchoz\xEDch kroc\xEDch ji\u017E m\xE1te: ${prior.join(" \xB7 ")}. Podle nich se zobrazuj\xED pouze p\u0159\xEDslu\u0161n\xE9 nab\xEDdky a pravidlov\xE9 v\xFDjimky.` : "P\u0159\xEDslu\u0161n\xE9 volby se v dal\u0161\xEDch kroc\xEDch pr\u016Fb\u011B\u017En\u011B up\u0159es\u0148uj\xED.";
     return `<div class="notice" data-creation-step-intro="${step}"><strong>Co v tomto kroku vytv\xE1\u0159\xEDte:</strong> ${E2((STEP_INTROS[step - 1] || "Tvorba postavy podle HMK.") + folkDetail)} <span>${E2(choices)}</span></div>`;
   }
-  function creationWizardHTML(character2, { editAttribute = null } = {}) {
+  function creationWizardHTML(character2, { editAttribute = null, reachableStep = creationOf(character2).step } = {}) {
     const c = creationOf(character2), step = c.step, title2 = CHARACTER_STEPS[step - 1], complete = Object.keys(c.completed ?? {}).length;
     const enrichedBody = withCreationDieButtons(withCreationRuleHelp(body(character2, editAttribute), step)) + withCreationDieButtons(appearanceStepHTML(character2));
     const invokerLegacyNotice = legacyParentInvokerNeedsReview(character2) ? '<p class="notice">Star\u0161\xED rodi\u010Dovsk\xFD Invoker: \u010Dty\u0159i fyzick\xE9 Talent d20 nebyly dolo\u017Eeny. Je nutn\xE9 p\u0159es Edit znovu zadat fyzick\xE9 hody v kroku 11/12 nebo opravit rodi\u010Dovsk\xE9 povol\xE1n\xED v kroku 7 (HMK str.42). P\u016Fvodn\xED hody jsou v historii.</p>' : "";
     const legacyNotice = legacyTribalRegionNeedsReview(character2) ? '<p class="notice">Pravidla Tribal/Settled byla up\u0159esn\u011Bna podle HMK str. 29. Historick\xFD profil nen\xED smaz\xE1n; p\u0159ed dal\u0161\xEDmi zm\u011Bnami potvr\u010Fte <strong>Birthplace (krok 5)</strong> p\u0159es Edit. P\u016Fvodn\xED fyzick\xE9 hody z\u016Fst\xE1vaj\xED zachovan\xE9.</p>' : "";
-    return `<section class="panel wide creation-flow" aria-labelledby="cc-title"><div class="topline"><h2 id="cc-title">Character Creation \xB7 ${E2(character2.name)}</h2><button type="button" class="secondary" data-creation-leave>\u2190 Character Sheet</button></div><div class="notice">Pr\u016Fvodce podle HMK v1.2, krok ${step}/14 \xB7 ${E2(title2[0])} \xB7 ti\u0161t\u011Bn\xE1 str. ${title2[1]}. ${c.status === "auto-generated" ? "Hody provedl software automaticky." : "Ru\u010Dn\xED pr\u016Fvodce pou\u017E\xEDv\xE1 fyzick\xE9 kostky."} Data ukl\xE1d\xE1 st\xE1vaj\xEDc\xED \xFAlo\u017Ei\u0161t\u011B postav. <strong>Stav: ${c.status === "auto-generated" ? "automaticky dokon\u010Deno (softwarov\xE9 hody)" : c.status === "review-required" ? "GM review required" : "rozpracov\xE1no"}</strong>.</div>${legacyNotice}${creationStepIntroduction(character2)}<progress value="${complete}" max="14" aria-label="Dokon\u010Den\xE9 kroky"></progress><form id="creation-step-form"><div class="field-grid creation-inputs">${enrichedBody}<output data-creation-roll-preview aria-live="polite" class="notice tiny">Zadejte fyzick\xFD hod; p\u0159i zn\xE1m\xE9 tabulce se v\xFDsledek dopln\xED automaticky.</output></div><div class="actions">${step > 1 ? '<button type="button" class="secondary" data-creation-back>\u2190 P\u0159edchoz\xED krok</button>' : ""}<button type="button" class="secondary" data-creation-leave title="Zahod\xED neulo\u017Een\xE9 zm\u011Bny aktu\xE1ln\xEDho formul\xE1\u0159e, d\u0159\xEDve ulo\u017Een\xE9 kroky ponech\xE1">\u2715 Zru\u0161it a odej\xEDt</button><button type="submit" name="action" value="next">${step === 14 ? "Ulo\u017Eit a p\u0159edat GM kontrole" : step === 12 && c.skillStage < 7 ? "Dal\u0161\xED stadium Skill\u016F \u2192" : "Ulo\u017Eit a pokra\u010Dovat \u2192"}</button></div></form><p class="muted">Mo\u017Enost n\xE1vratu a pozd\u011Bj\u0161\xEDho Edit z\u016Fst\xE1v\xE1 dostupn\xE1. Zm\u011Bny z\xE1kladn\xEDch atribut\u016F mohou vy\u017Eadovat znovu ov\u011B\u0159it navazuj\xEDc\xED Skill DP a bojov\xE9 parametry.</p>${complete ? `<details><summary>Edit: p\u0159ej\xEDt na ji\u017E vypln\u011Bn\xFD krok</summary><div class="field-grid"><select id="creation-jump-select">${CHARACTER_STEPS.map(([label4, page], i) => `<option value="${i + 1}" ${step === i + 1 ? "selected" : ""}>${i + 1}. ${E2(label4)} (str. ${page})</option>`).join("")}</select><button type="button" data-creation-jump>Otev\u0159\xEDt vybran\xFD krok</button></div></details>` : ""}<dialog class="hmk-rule-dialog" id="hmk-rule-dialog" aria-labelledby="hmk-rule-dialog-title"><header><h3 id="hmk-rule-dialog-title">HMK \xB7 pravidlov\xE1 n\xE1pov\u011Bda</h3><p id="hmk-rule-dialog-page" class="tiny"></p></header><p id="hmk-rule-dialog-effect"></p><p id="hmk-rule-dialog-dice" class="tiny"></p><p id="hmk-rule-dialog-original"></p><p id="hmk-rule-dialog-context" class="tiny"></p><p id="hmk-rule-dialog-status" class="tiny"></p><form method="dialog"><button type="submit" class="secondary">Zav\u0159\xEDt</button></form></dialog></section>`;
+    return `<section class="panel wide creation-flow" aria-labelledby="cc-title"><div class="topline"><h2 id="cc-title">Character Creation \xB7 ${E2(character2.name)}</h2><button type="button" class="secondary" data-creation-leave>\u2190 Character Sheet</button></div><div class="notice">Pr\u016Fvodce podle HMK v1.2, krok ${step}/14 \xB7 ${E2(title2[0])} \xB7 ti\u0161t\u011Bn\xE1 str. ${title2[1]}. ${c.status === "auto-generated" ? "Hody provedl software automaticky." : "Ru\u010Dn\xED pr\u016Fvodce pou\u017E\xEDv\xE1 fyzick\xE9 kostky."} Data ukl\xE1d\xE1 st\xE1vaj\xEDc\xED \xFAlo\u017Ei\u0161t\u011B postav. <strong>Stav: ${c.status === "auto-generated" ? "automaticky dokon\u010Deno (softwarov\xE9 hody)" : c.status === "review-required" ? "GM review required" : "rozpracov\xE1no"}</strong>.</div>${legacyNotice}${creationStepIntroduction(character2)}<progress value="${complete}" max="14" aria-label="Dokon\u010Den\xE9 kroky"></progress><form id="creation-step-form" data-creation-character-id="${E2(character2.id)}" data-creation-current-step="${step}" data-creation-skill-stage="${step === 12 ? c.skillStage : "-"}"><div class="field-grid creation-inputs">${enrichedBody}<output data-creation-roll-preview aria-live="polite" class="notice tiny">Zadejte fyzick\xFD hod; p\u0159i zn\xE1m\xE9 tabulce se v\xFDsledek dopln\xED automaticky.</output></div><div class="actions">${step > 1 ? '<button type="button" class="secondary" data-creation-back>\u2190 P\u0159edchoz\xED krok</button>' : ""}<button type="button" class="secondary" data-creation-leave title="Zahod\xED neulo\u017Een\xE9 zm\u011Bny aktu\xE1ln\xEDho formul\xE1\u0159e, d\u0159\xEDve ulo\u017Een\xE9 kroky ponech\xE1">\u2715 Zru\u0161it a odej\xEDt</button><button type="submit" name="action" value="next">${step === 14 ? "Ulo\u017Eit a p\u0159edat GM kontrole" : step === 12 && c.skillStage < 7 ? "Dal\u0161\xED stadium Skill\u016F \u2192" : "Ulo\u017Eit a pokra\u010Dovat \u2192"}</button></div></form><p class="muted">Mo\u017Enost n\xE1vratu a pozd\u011Bj\u0161\xEDho Edit z\u016Fst\xE1v\xE1 dostupn\xE1. Zm\u011Bny z\xE1kladn\xEDch atribut\u016F mohou vy\u017Eadovat znovu ov\u011B\u0159it navazuj\xEDc\xED Skill DP a bojov\xE9 parametry.</p>${complete ? `<details><summary>Edit: p\u0159ej\xEDt na ji\u017E vypln\u011Bn\xFD krok</summary><div class="field-grid"><select id="creation-jump-select">${CHARACTER_STEPS.slice(0, reachableStep).map(([label4, page], i) => `<option value="${i + 1}" ${step === i + 1 ? "selected" : ""}>${i + 1}. ${E2(label4)} (str. ${page})</option>`).join("")}</select><button type="button" data-creation-jump>Otev\u0159\xEDt vybran\xFD krok</button></div></details>` : ""}<dialog class="hmk-rule-dialog" id="hmk-rule-dialog" aria-labelledby="hmk-rule-dialog-title"><header><h3 id="hmk-rule-dialog-title">HMK \xB7 pravidlov\xE1 n\xE1pov\u011Bda</h3><p id="hmk-rule-dialog-page" class="tiny"></p></header><p id="hmk-rule-dialog-effect"></p><p id="hmk-rule-dialog-dice" class="tiny"></p><p id="hmk-rule-dialog-original"></p><p id="hmk-rule-dialog-context" class="tiny"></p><p id="hmk-rule-dialog-status" class="tiny"></p><form method="dialog"><button type="submit" class="secondary">Zav\u0159\xEDt</button></form></dialog></section>`;
   }
   var GROUPED_SKILLS = Object.freeze(["Combat", "Physical", "Nature", "Lore", "Craft", "Social", "Esoterica"]);
   var DP_COLUMNS = Object.freeze([
@@ -66144,6 +66188,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (el.innerHTML !== markup) el.innerHTML = markup;
       el.value = allowed3.includes(old) ? old : "";
     };
+    if (c.step === 6) {
+      const faces = v.classDie === "20" ? 20 : 100;
+      const roll3 = form.elements.namedItem("classRoll");
+      const die15 = form.querySelector('button[data-hmk-creation-die="classRoll"]');
+      if (roll3) roll3.max = String(faces);
+      if (die15) {
+        die15.dataset.hmkDieFaces = String(faces);
+        die15.textContent = "\u2684 d" + faces;
+      }
+      const label4 = roll3?.closest("label")?.querySelector(".hmk-creation-field-heading");
+      if (label4) {
+        for (const node of label4.childNodes) if (node.nodeType === 3 && node.textContent.includes("fyzick\xFD d"))
+          node.textContent = node.textContent.replace(/fyzický d(?:20|100)/, "fyzick\xFD d" + faces);
+      }
+    }
     if (c.step === 14) {
       const chantry = majorChantryById(v.pvarChantryId);
       const named2 = chantry?.pvaric === true;
@@ -107746,7 +107805,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.416";
+  var APP_VERSION = "94.417";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -113692,7 +113751,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       sessionStorage.setItem(CREATION_LAST_ID, c.id);
     } catch {
     }
-    return creationWizardHTML(c, { editAttribute: creationAttributeChoice });
+    return creationWizardHTML(c, { editAttribute: creationAttributeChoice, reachableStep: creationReachableStep(c, creationOf(c)) });
   }
   function generatorConfigDialog() {
     const option = (v) => `<option value="${esc4(v)}">${esc4(v)}</option>`;
@@ -126209,6 +126268,11 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (!uiNavigationRestoring) uiNavigation.visit(nextRoute, { scrollY: window.scrollY });
     writeGuidedDraft();
     app2.innerHTML = main() + (overlay || "");
+    const creationForm = app2.querySelector("#creation-step-form");
+    if (creationForm) {
+      updateCreationPsycheGuidance(creationForm);
+      refreshCreationGraceAspect(creationForm);
+    }
     replaceProjectConfirmations(app2);
     if (view === "atlas") mountAtlasView(app2, atlasPersistence);
     if (view === "encyclopedia") mountEncyclopedia(app2);
@@ -152548,25 +152612,22 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     10: ["heightChoice", "buildD100", "weightExtraChoice", "weightDice"]
   };
   function persistAppearanceStep(original, updated, step, form) {
-    const keys = APPEARANCE_FORM_KEYS[step];
-    if (!keys) return;
-    const oldPrefs = original.hmk?.creation?.values?.appearancePreferences || {};
+    const keys = APPEARANCE_FORM_KEYS[step] ?? [];
+    const oldH = original.hmk || {}, newH = updated.hmk || {};
+    const folkChanged = oldH.folk !== newH.folk;
+    const regionChanged = oldH.birthRegion !== newH.birthRegion && appearanceOptions({ folk: oldH.folk, region: oldH.birthRegion }).latitude !== appearanceOptions({ folk: newH.folk, region: newH.birthRegion }).latitude;
+    if (!keys.length && !regionChanged) return;
+    const oldPrefs = oldH.creation?.values?.appearancePreferences ?? {};
     const next = { ...oldPrefs };
     for (const key7 of keys) next[key7] = String(form.elements.namedItem(key7)?.value || "").trim();
-    const oldH = original.hmk || {}, newH = updated.hmk || {};
-    const folkChanged = String(oldH.folk || "") !== String(newH.folk || "");
-    const regionChanged = String(oldH.birthRegion || "") !== String(newH.birthRegion || "");
     const oldStr = oldH.creation?.attributeProof?.str?.adultMinimum;
     const newStr = newH.creation?.attributeProof?.str?.adultMinimum;
     const strChanged = oldStr !== newStr;
     if (folkChanged) {
       for (const key7 of Object.keys(next)) if (!["handednessChoice", "handD100"].includes(key7)) delete next[key7];
     } else {
-      if (regionChanged) for (const key7 of APPEARANCE_FORM_KEYS[5]) delete next[key7];
+      if (regionChanged) for (const key7 of APPEARANCE_FORM_KEYS[14]) delete next[key7];
       if (strChanged) for (const key7 of APPEARANCE_FORM_KEYS[10]) delete next[key7];
-    }
-    if (step === 14 && regionChanged || step === 10 && strChanged) {
-      for (const key7 of keys) next[key7] = String(form.elements.namedItem(key7)?.value || "").trim();
     }
     const oldProof = original.hmk?.appearanceProof;
     const touched = new Set(keys.filter((key7) => String(next[key7] || "") !== String(oldPrefs[key7] || "")));
@@ -152727,6 +152788,12 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     }
     return [...form.querySelectorAll("select,input,textarea")].find((el) => el.required && !el.disabled && !String(el.value || "").trim()) || null;
   }
+  function refreshCreationGraceAspect(form) {
+    const aspect = form.elements.namedItem("graceAspect"), die15 = form.elements.namedItem("graceDie");
+    if (!aspect || !die15) return;
+    const roll3 = Number(die15.value);
+    aspect.disabled = !Number.isInteger(roll3) || roll3 < 15 || roll3 > 20;
+  }
   function updateCreationPsycheGuidance(form) {
     const output = form.querySelector("[data-psyche-guidance]");
     if (!output) return;
@@ -152736,13 +152803,20 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const count = actor ? creationPsycheCount(actor.hmk?.folk, actor.hmk?.ageGroup) : null;
     if (count === null) return;
     const parts = String(dice5.value || "").split(",").map((x) => x.trim()).filter(Boolean);
-    if (parts.length !== count || parts.some((x) => !/^(?:[1-9]|1\d|20)$/.test(x))) {
+    const valid22 = parts.length === count && parts.every((x) => /^(?:[1-9]|1\d|20)$/.test(x));
+    const sum = valid22 ? parts.map(Number).reduce((total, n) => total + Math.max(0, n - 17), 0) : 0;
+    const intensities = psycheIntensity(sum);
+    for (let i = 1; i <= 2; i++) {
+      for (const name6 of ["psycheTraitChoice" + i, "psycheTraitDie" + i]) {
+        const field3 = form.elements.namedItem(name6);
+        if (field3) field3.disabled = i > intensities.length;
+      }
+    }
+    if (!valid22) {
       output.textContent = `Nejd\u0159\xEDv vypl\u0148te ${count}\xD7 Psyche d20; bez nich nelze ur\u010Dit, zda Trait vznik\xE1. Samotn\xFD v\xFDb\u011Br n\xE1zvu nesta\u010D\xED.`;
       return;
     }
-    const sum = parts.map(Number).reduce((total, n) => total + (n === 20 ? 3 : n === 19 ? 2 : n === 18 ? 1 : 0), 0);
-    const intensities = psycheIntensity(sum);
-    output.textContent = `Psyche d20 potvrzuj\xED sou\u010Det ${sum}: ${intensities.length ? intensities.join(" + ") : "\u017E\xE1dn\xFD po\u010D\xE1te\u010Dn\xED Trait"}. ${intensities.length ? "Nyn\xED vyberte odpov\xEDdaj\xEDc\xED n\xE1zvy nebo zadejte Trait d10." : "Ob\u011B pole Psyche Trait musej\xED z\u016Fstat pr\xE1zdn\xE1."}`;
+    output.textContent = `Psyche d20 potvrzuj\xED sou\u010Det ${sum}: ${intensities.length ? intensities.join(" + ") : "\u017E\xE1dn\xFD po\u010D\xE1te\u010Dn\xED Trait"}. ${intensities.length ? "Nyn\xED vyberte odpov\xEDdaj\xEDc\xED n\xE1zvy nebo zadejte Trait d10." : "Pole Psyche Trait se pro tento v\xFDsledek nepou\u017Eij\xED."}`;
   }
   function showCreationProblem(form, message, preferred = null) {
     const actor = selected ? character(selected) : null;
@@ -152798,11 +152872,17 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
   document.addEventListener("change", clearCreationProblem, true);
   document.addEventListener("input", (event) => {
     const f = event.target?.closest?.("#creation-step-form");
-    if (f) updateCreationPsycheGuidance(f);
+    if (f) {
+      updateCreationPsycheGuidance(f);
+      refreshCreationGraceAspect(f);
+    }
   }, true);
   document.addEventListener("change", (event) => {
     const f = event.target?.closest?.("#creation-step-form");
-    if (f) updateCreationPsycheGuidance(f);
+    if (f) {
+      updateCreationPsycheGuidance(f);
+      refreshCreationGraceAspect(f);
+    }
   }, true);
   document.addEventListener("invalid", (event) => {
     const form = event.target?.closest?.("#creation-step-form");
@@ -153035,9 +153115,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     if (!original) return;
     const c = creationOf(original);
     const direct = t.hasAttribute("data-creation-step") ? Number(t.dataset.creationStep) : null;
-    if (direct !== null && (!Number.isInteger(direct) || direct < 1 || direct > creationReachableStep(original, c))) return;
-    if (direct === c.step) return;
     const target = direct ?? (t.hasAttribute("data-creation-jump") ? Number(document.getElementById("creation-jump-select")?.value) : null);
+    if (target !== null && (!Number.isInteger(target) || target < 1 || target > creationReachableStep(original, c) || target === c.step)) return;
     let patched;
     try {
       patched = applyCreationPatch(original, { step: c.step, jump: target, back: t.hasAttribute("data-creation-back") });

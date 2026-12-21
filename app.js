@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.416';
+const APP_VERSION='94.417';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5818,7 +5818,7 @@ function creationCardAction(c){
  const progress=status==='in-progress'?` · krok ${esc(c.hmk.creation.step)}/14`:'';
  return `<button type="button" class="secondary" ${label==='Upravit tvorbu'?'data-hmk-gm-only':''} data-resume-creation="${esc(c.id)}" aria-label="${esc(label+' postavy '+c.name+progress)}">${esc(label)}</button>`;
 }
-function creationWizardView(){const c=character(selected);if(!c){view='characters';return charactersView()}try{sessionStorage.setItem(CREATION_LAST_ID,c.id)}catch{}return creationWizardHTML(c,{editAttribute:creationAttributeChoice})}
+function creationWizardView(){const c=character(selected);if(!c){view='characters';return charactersView()}try{sessionStorage.setItem(CREATION_LAST_ID,c.id)}catch{}return creationWizardHTML(c,{editAttribute:creationAttributeChoice,reachableStep:creationReachableStep(c,creationOf(c))})}
 function generatorConfigDialog(){
  const option=(v)=>`<option value="${esc(v)}">${esc(v)}</option>`;
  return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" style="max-width:790px;max-height:90vh;overflow:auto"><h2>Generátor · původ, povolání a osobnost</h2>
@@ -17102,6 +17102,11 @@ function render(){
  if(!uiNavigationRestoring)uiNavigation.visit(nextRoute,{scrollY:window.scrollY});
  writeGuidedDraft();
  app.innerHTML=main()+(overlay||'');
+ const creationForm=app.querySelector('#creation-step-form');
+ if(creationForm){
+  updateCreationPsycheGuidance(creationForm);
+  refreshCreationGraceAspect(creationForm);
+ }
  replaceProjectConfirmations(app);
  if(view==='atlas')mountAtlasView(app,atlasPersistence);
  if(view==='encyclopedia')mountEncyclopedia(app);
@@ -35152,13 +35157,16 @@ const APPEARANCE_FORM_KEYS={
  10:['heightChoice','buildD100','weightExtraChoice','weightDice']
 };
 function persistAppearanceStep(original,updated,step,form){
- const keys=APPEARANCE_FORM_KEYS[step];if(!keys)return;
- const oldPrefs=original.hmk?.creation?.values?.appearancePreferences||{};
+ const keys=APPEARANCE_FORM_KEYS[step]??[];
+ const oldH=original.hmk||{},newH=updated.hmk||{};
+ const folkChanged=oldH.folk!==newH.folk;
+ const regionChanged=oldH.birthRegion!==newH.birthRegion&&
+  appearanceOptions({folk:oldH.folk,region:oldH.birthRegion}).latitude!==
+  appearanceOptions({folk:newH.folk,region:newH.birthRegion}).latitude;
+ if(!keys.length&&!regionChanged)return;
+ const oldPrefs=oldH.creation?.values?.appearancePreferences??{};
  const next={...oldPrefs};
  for(const key of keys)next[key]=String(form.elements.namedItem(key)?.value||'').trim();
- const oldH=original.hmk||{},newH=updated.hmk||{};
- const folkChanged=String(oldH.folk||'')!==String(newH.folk||'');
- const regionChanged=String(oldH.birthRegion||'')!==String(newH.birthRegion||'');
  const oldStr=oldH.creation?.attributeProof?.str?.adultMinimum;
  const newStr=newH.creation?.attributeProof?.str?.adultMinimum;
  const strChanged=oldStr!==newStr;
@@ -35166,13 +35174,8 @@ function persistAppearanceStep(original,updated,step,form){
  // hair and eyes; STR controls height and weight. Clear only affected inputs.
  if(folkChanged){for(const key of Object.keys(next))if(!['handednessChoice','handD100'].includes(key))delete next[key];}
  else{
-  if(regionChanged)for(const key of APPEARANCE_FORM_KEYS[5])delete next[key];
+  if(regionChanged)for(const key of APPEARANCE_FORM_KEYS[14])delete next[key];
   if(strChanged)for(const key of APPEARANCE_FORM_KEYS[10])delete next[key];
- }
- // The currently submitted choices override invalidation only if they are
- // deliberate NEW choices from this very step, not an old archived field.
- if((step===14&&regionChanged)||(step===10&&strChanged)){
-  for(const key of keys)next[key]=String(form.elements.namedItem(key)?.value||'').trim();
  }
  const oldProof=original.hmk?.appearanceProof;
  const touched=new Set(keys.filter(key=>String(next[key]||'')!==String(oldPrefs[key]||'')));
@@ -35338,6 +35341,12 @@ function creationProblemField(form,message){
  // Prefer a genuinely empty editable field over arbitrarily marking a valid one.
  return [...form.querySelectorAll('select,input,textarea')].find(el=>el.required&&!el.disabled&&!String(el.value||'').trim())||null;
 }
+function refreshCreationGraceAspect(form){
+ const aspect=form.elements.namedItem('graceAspect'),die=form.elements.namedItem('graceDie');
+ if(!aspect||!die)return;
+ const roll=Number(die.value);
+ aspect.disabled=!Number.isInteger(roll)||roll<15||roll>20;
+}
 function updateCreationPsycheGuidance(form){
  const output=form.querySelector('[data-psyche-guidance]');if(!output)return;
  const dice=form.elements.namedItem('psycheDice');if(!dice)return;
@@ -35345,13 +35354,20 @@ function updateCreationPsycheGuidance(form){
  const count=actor?creationPsycheCount(actor.hmk?.folk,actor.hmk?.ageGroup):null;
  if(count===null)return;
  const parts=String(dice.value||'').split(',').map(x=>x.trim()).filter(Boolean);
- if(parts.length!==count||parts.some(x=>!/^(?:[1-9]|1\d|20)$/.test(x))){
+ const valid=parts.length===count&&parts.every(x=>/^(?:[1-9]|1\d|20)$/.test(x));
+ const sum=valid?parts.map(Number).reduce((total,n)=>total+Math.max(0,n-17),0):0;
+ const intensities=psycheIntensity(sum);
+ for(let i=1;i<=2;i++){
+  for(const name of ['psycheTraitChoice'+i,'psycheTraitDie'+i]){
+   const field=form.elements.namedItem(name);
+   if(field)field.disabled=i>intensities.length;
+  }
+ }
+ if(!valid){
   output.textContent=`Nejdřív vyplňte ${count}× Psyche d20; bez nich nelze určit, zda Trait vzniká. Samotný výběr názvu nestačí.`;
   return;
  }
- const sum=parts.map(Number).reduce((total,n)=>total+(n===20?3:n===19?2:n===18?1:0),0);
- const intensities=psycheIntensity(sum);
- output.textContent=`Psyche d20 potvrzují součet ${sum}: ${intensities.length?intensities.join(' + '):'žádný počáteční Trait'}. ${intensities.length?'Nyní vyberte odpovídající názvy nebo zadejte Trait d10.':'Obě pole Psyche Trait musejí zůstat prázdná.'}`;
+ output.textContent=`Psyche d20 potvrzují součet ${sum}: ${intensities.length?intensities.join(' + '):'žádný počáteční Trait'}. ${intensities.length?'Nyní vyberte odpovídající názvy nebo zadejte Trait d10.':'Pole Psyche Trait se pro tento výsledek nepoužijí.'}`;
 }
 function showCreationProblem(form,message,preferred=null){
  const actor=selected?character(selected):null;
@@ -35392,8 +35408,8 @@ document.addEventListener('input',markCreationFormEditing,true);
 document.addEventListener('change',markCreationFormEditing,true);
 document.addEventListener('input',clearCreationProblem,true);
 document.addEventListener('change',clearCreationProblem,true);
-document.addEventListener('input',event=>{const f=event.target?.closest?.('#creation-step-form');if(f)updateCreationPsycheGuidance(f);},true);
-document.addEventListener('change',event=>{const f=event.target?.closest?.('#creation-step-form');if(f)updateCreationPsycheGuidance(f);},true);
+document.addEventListener('input',event=>{const f=event.target?.closest?.('#creation-step-form');if(f){updateCreationPsycheGuidance(f);refreshCreationGraceAspect(f);}},true);
+document.addEventListener('change',event=>{const f=event.target?.closest?.('#creation-step-form');if(f){updateCreationPsycheGuidance(f);refreshCreationGraceAspect(f);}},true);
 document.addEventListener('invalid',event=>{
  const form=event.target?.closest?.('#creation-step-form');if(!form||automaticGenerationBusy)return;
  const actor=selected?character(selected):null;
@@ -35565,9 +35581,8 @@ document.addEventListener('click',event=>{
  const original=character(selected);if(!original)return;
  const c=creationOf(original);
  const direct=t.hasAttribute('data-creation-step')?Number(t.dataset.creationStep):null;
- if(direct!==null&&(!Number.isInteger(direct)||direct<1||direct>creationReachableStep(original,c)))return;
- if(direct===c.step)return;
  const target=direct??(t.hasAttribute('data-creation-jump')?Number(document.getElementById('creation-jump-select')?.value):null);
+ if(target!==null&&(!Number.isInteger(target)||target<1||target>creationReachableStep(original,c)||target===c.step))return;
  let patched;try{patched=applyCreationPatch(original,{step:c.step,jump:target,back:t.hasAttribute('data-creation-back')});syncCreationSkills(patched.hmk,uuid)}catch(err){return alert(err.message)}
  mutate(()=>Object.assign(character(selected),patched));
 },true);
