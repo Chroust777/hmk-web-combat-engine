@@ -741,3 +741,11 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - V Chromium prošlo 25 návratů s dokončením a kontrolou uloženého deníku a sedm kontrol nové tvorby.
 - Opraveny změny Aura a Fate, odvozená kostka Wealth u kněze, změna Morality navázaná na Doctrine, zrušení jazykového bonusu GM, nepotřebné rušení Mysteries po stejných volbách a návaznosti Background s City Language.
 - Důkazy a zbývající hranice pokrytí obsahuje [Audit návratů Kúzhai](HMK-audit-Kuzhai-navraty-v94.416.md).
+
+## Zbývající návraty a závislosti tvorby Kúzhai · v94.417
+
+- V Chromium prošlo 42 navazujících scénářů, včetně všech 182 směrů navigace mezi navštívenými kroky, dvanácti změn mezi čtyřmi domovinami a přechodu Ázadmêre–Káldôr oběma směry. Ověřen mobilní výběr kroku při šířce 390 px, červené navedení na chybějící údaje a dokončení po jejich opravě.
+- Stejný pravidlový výsledek zachovává platné navazující volby. Skutečná změna znovu vyžádá dotčené kroky. Opraveny změny STR a Appearance, deaktivace neplatného Aspect a Psyche Traits, rozsah d20/d100 u třídy a návrat dříve rozepsaného Wealth. Pomocný seznam se řídí stejnými pravidly přístupu jako hlavní navigace.
+- Dokončené rozdělení Skills lze znovu otevřít a přerozdělit body. City Language automaticky ukáže rozpočet podle aktuálních DP. Odebrání Talentu ponechá ostatní příděly a navede na uvolněné body. Ověřeno uložení a deník po obnově stránky.
+- Regrese zahrnula dřívějších 25 návratů, sedm úplně nových průchodů a jeden průchod generátorem podle rysů. Pravidlová matice přidala 5 482 vstupů k dříve testovaným kontextům. Cloud a další diasporové varianty zůstávají mimo tento živý průchod.
+- [Audit návazností Kúzhai](HMK-audit-Kuzhai-navaznosti-v94.417.md) obsahuje rozsah po jednotlivých krocích, stránky HMK 1.2, chyby před opravou a odkazy na reprodukci.
