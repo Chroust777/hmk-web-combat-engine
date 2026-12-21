@@ -1,0 +1,8 @@
+[
+{"seed":301,"region":1,"cls":1,"parent":11,"job":"Miner","kind":"PC","snapshot":"kuz-revisions/fixtures/miner.json"},
+{"seed":302,"region":31,"cls":81,"parent":41,"job":"Weaponcrafter (Armourer)","kind":"PC","snapshot":"kuz-revisions/fixtures/armourer.json"},
+{"seed":303,"region":1,"cls":51,"parent":75,"job":"Priest (Siém: Runecraft)","kind":"PC","snapshot":"kuz-revisions/fixtures/priest.json"},
+{"seed":304,"region":1,"cls":46,"parent":1,"job":"Alchemist","kind":"PC","optional":true,"snapshot":"kuz-revisions/fixtures/alchemist.json"},
+{"seed":305,"region":31,"cls":51,"parent":99,"job":"Shèk-Pvâr (Fývria: Animalcraft + Physician)","kind":"PC","startingSpell":true,"snapshot":"kuz-revisions/fixtures/mage.json"},
+{"seed":306,"region":81,"cls":26,"parent":1,"job":"Jeweller","kind":"NPC","snapshot":"kuz-revisions/fixtures/npc.json"}
+]

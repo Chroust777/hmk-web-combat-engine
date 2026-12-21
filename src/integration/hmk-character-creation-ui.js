@@ -17,7 +17,7 @@ import {gmLanguageBudget} from './hmk-gm-bonus-language.js?v=94.217';
 import {veteranRoundCount,sumRound} from './hmk-veteran-rounds.js?v=94.217';
 import {SOCIETIES,SOCIETY_TABLES,VERIFIED_REGIONS,realmFromRegionRoll,realmFromRegionSelection,familyOccupationProfile,regionSubDieRequired,regionDialectDieRequired,isMizuniShaman,occupationProfile,regionRealmRows,regionAllowedForFolk,regionNativeLanguageChoices,regionTrierzonDialectChoices,regionAzeriDialectChoices,regionHepekeriaCommunityChoices,regionHarnTribeDieRequired,regionHarnCommunityChoices,OCCUPATIONS,occupationVariantNames,priestReligionOf,ritualFollowerFromML,OCCUPATION_PAGES,availableBackgroundSkills,wealthDiceCounts,standingFromWealth,printedParentWealthDie,occupationWealthDie,REGION_D1000,ELDER_FOLK_REGIONS} from './hmk-creation-tables.js';
 import {CHARACTER_STEPS,SKILL_STAGES,FOLKS,AGE_GROUPS,SIGNS,MONTHS,SKILL_DEFINITIONS,ATTRIBUTES,
- SKILL_GROUPS,SIGN_TRAITS,creationOf,legacyTribalRegionNeedsReview,legacyParentInvokerNeedsReview,calculateSheetSkills,gmSenseRows,perceptionMode,physicalDiceRequirement,voiceDiceRequirement,signFromBirthday,calculateSkill} from './hmk-character-creation.js?v=94.221';
+ SKILL_GROUPS,SIGN_TRAITS,creationOf,legacyTribalRegionNeedsReview,legacyParentInvokerNeedsReview,calculateSheetSkills,priestCreationWealthDie,gmSenseRows,perceptionMode,physicalDiceRequirement,voiceDiceRequirement,signFromBirthday,calculateSkill} from './hmk-character-creation.js?v=94.221';
 import {eligibleAges,eligibleRealms,eligibleSocietiesForRealm,eligibleParentClasses,eligibleFamilyOccupationNames,eligibleOccupations,eligibleSkills,eligibleBackgrounds} from './hmk-creation-eligibility.js?v=94.221';
 import {creationChoicesFromPhysicalDice} from './hmk-creation-roll-choices.js?v=94.217';
 import {SCRIPTS,languageChoices,religionChoices,nativeReligionChoices,nativeLanguageDP,nativeRitualDP,usesKarejiaNativeTriad} from './hmk-skill-instances.js?v=94.221';
@@ -55,14 +55,14 @@ function moralityChoices(folk,current){
  if(Number.isInteger(Number(current))&&Number(current)>limit&&Number(current)<=30)choices.push(String(current));
  return choices;
 }
-function poolChoices(name,label,options,maxSlots,budget,raw=''){
+function poolChoices(name,label,options,maxSlots,budget,raw='',visible=true){
  const tokens=[];
  for(const part of String(raw??'').split(';')){
   const m=/^\s*([^=;]+?)\s*=\s*(\d+)\s*$/.exec(part);
   if(m&&options.includes(m[1].trim()))for(let i=0;i<Math.min(Number(m[2]),maxSlots);i++)tokens.push(m[1].trim());
  }
- const rows=Array.from({length:maxSlots},(_,i)=>`<label data-hmk-rule-field="${E(name)}" data-pool-row ${i>=budget?'hidden style="display:none"':''}>${E(label)} – DP ${i+1}/${budget||'…'}<select data-pool-choice ${i>=budget?'disabled':''}><option value="">Vyberte…</option>${opt(options,tokens[i])}</select></label>`).join('');
- return `<div data-hmk-dp-pool="${E(name)}" data-pool-budget="${budget}" data-pool-max="${maxSlots}"><input type="hidden" name="${E(name)}" value="${E(raw)}">${rows}</div>`;
+ const rows=Array.from({length:maxSlots},(_,i)=>`<label data-hmk-rule-field="${E(name)}" data-pool-row ${i>=budget?'hidden style="display:none"':''}>${E(label)} – DP ${i+1}/${budget||'…'}<select data-pool-choice ${i>=budget||!visible?'disabled':''}><option value="">Vyberte…</option>${opt(options,tokens[i])}</select></label>`).join('');
+ return `<div data-hmk-dp-pool="${E(name)}" data-pool-budget="${budget}" data-pool-max="${maxSlots}" ${visible?'':'hidden'}><input type="hidden" name="${E(name)}" value="${E(raw)}">${rows}</div>`;
 }
 /** Appendix III is an optional detail integrated at the points where its
  * dependencies exist; it never adds a mandatory fifteenth HMK step. */
@@ -173,7 +173,7 @@ function body(character,editAttribute=null){
    const veteran=stage==='Veteran Skills'?`<input type="hidden" name="veteranRoundsMode" value="yes">${veteranCount?sel('veteranRound','Zapisovat do Veteran kola',Array.from({length:veteranCount},(_,i)=>String(i+1)),v.veteranRound||'1'):''}<p class="tiny">HMK str.49: ${veteranCount} × 5 DP; každé kolo má vlastní limit (1 DP dříve rozvinutému Skill, nejvýše 2 DP úplně novému).</p>${v.veteranRoundProof?.map((round,i)=>`<p class="tiny">Kolo ${i+1}: ${E(sumRound(round))}/5 DP · ${E(Object.entries(round).filter(([,x])=>x).map(([n,x])=>n+' '+x).join(' · '))}</p>`).join('')||''}`:'';
    const bonusBudget=gmLanguageBudget(inheritedFolk(character),h.ageGroup);
    const bonusProof=v.gmBonusLanguageProof;
-   const gmBonus=`<fieldset><legend>Volitelné GM Bonus Language DP (HMK str.48, mimo 8 povinných stadií)</legend><p class="tiny">GM může bonus výslovně udělit nebo odmítnout; nejde o náhodný hod ani o Script DP. Tištěný budget: ${bonusBudget===null?'GM review (Folk není v tabulce)':bonusBudget+' DP'}.</p>${sel('gmBonusDecision','Rozhodnutí GM',['declined','granted'],bonusProof?.decision||'declined')}${poolChoices('gmBonusDistribution','GM Bonus Languages',languageChoices(character),4,bonusBudget??0,bonusProof?.distribution||'')}<button type="submit" name="action" value="gmbonus" ${stage==='Folk Skills'&&h.folk==='Kúzhai'?'formnovalidate':''} class="secondary">Potvrdit GM Bonus Languages</button>${bonusProof?`<p class="tiny">Uloženo: ${E(bonusProof.decision)} · ${E(Object.entries(bonusProof.allocations).map(([n,dp])=>n+' '+dp+' DP').join(', ')||'bez bonusu')}</p>`:''}</fieldset>`;
+   const gmBonus=`<fieldset><legend>Volitelné GM Bonus Language DP (HMK str.48, mimo 8 povinných stadií)</legend><p class="tiny">GM může bonus výslovně udělit nebo odmítnout; nejde o náhodný hod ani o Script DP. Tištěný budget: ${bonusBudget===null?'GM review (Folk není v tabulce)':bonusBudget+' DP'}.</p>${sel('gmBonusDecision','Rozhodnutí GM',['declined','granted'],bonusProof?.decision||'declined')}${poolChoices('gmBonusDistribution','GM Bonus Languages',languageChoices(character),4,bonusBudget??0,bonusProof?.distribution||'',bonusProof?.decision==='granted')}<button type="submit" name="action" value="gmbonus" ${stage==='Folk Skills'&&h.folk==='Kúzhai'?'formnovalidate':''} class="secondary">Potvrdit GM Bonus Languages</button>${bonusProof?`<p class="tiny">Uloženo: ${E(bonusProof.decision)} · ${E(Object.entries(bonusProof.allocations).map(([n,dp])=>n+' '+dp+' DP').join(', ')||'bez bonusu')}</p>`:''}</fieldset>`;
    const skills=eligibleSkills(character,stage);
    return `${gmSensePanelHTML(character)}<p>HMK str.45–49 — <strong>stadium ${c.skillStage+1}/8: ${E(stage)}</strong>. ${fixed&&stage==='Occupation Skills'?'Příděly automaticky odpovídají ověřené Occupational tabulce.':'Každou hodnotu DP lze zkontrolovat v Character Sheet.'} ${stage==='Family Skills'?'Family Skills mají rozpočet 5 DP a při doložené profesi limit poloviny uvedeného Occupational DP.':''}</p><p>${allowed!==null?`Příděl stadia: ${allowed} DP, zadáno ${used}.`:`DP nyní: ${used}.`}</p>${folkDice}${folkLanguages}${arcane}${veteran}${gmBonus}${stage==='Folk Skills'?`<input type="hidden" name="nativeSkillsMode" value="yes"><p class="tiny">Native DP se přidělí automaticky; skutečné náboženství vyberte z nabídky.</p>
     <p class="tiny">Native Language: ${E(h.nativeLanguage||'nezjištěna')} · ${nativeLanguageDP(character)} DP. Native Religion: ${usesKarejiaNativeTriad(character)?'3 × 1 DP (Karéjia p.419)':isTribalEmhle(character)?'SM2 jako zvláštní Family Skill (p.343)':nativeRitualDP(character)+' DP'}; hráč vybírá konkrétní víru z místního panteonu, bez nové kostky. Zâkimladal se vypočítá při splnění podmínek.</p>
@@ -181,8 +181,7 @@ function body(character,editAttribute=null){
   case 13:{const estr=String(h.estrangement??'').split(' ')[0],spec=OCCUPATIONS[character.occupation],parent=familyOccupationProfile(h.familyOccupation,v.familyWeaponcrafterType,v.familyMartialChoice,v.familyVariantChoice,v.regionProof?.subsistence??v.subsistence,character);let count=null;try{count=wealthDiceCounts(estr,h.ageGroup,inheritedFolk(character))}catch{}
    const parentDie=printedParentWealthDie(h.familyOccupation,h.parentTitle,h.socialClass);
    const faith=priestReligionOf(character.occupation);
-   let priestDie=null;
-   if(faith){const r=calculateSheetSkills(character).find(x=>x.name==='Ritual ('+faith+')');if(r?.ml>=20)priestDie=2*ritualFollowerFromML(r.ml,{clergy:true}).circle;}
+   const priestDie=faith?priestCreationWealthDie(character):null;
    const ownDie=faith?priestDie:occupationWealthDie(character.occupation,h.socialClass);const pc=(character.kind??'PC')==='PC';
    const label=(n,sides)=>sides===0?'d0 (bez hodu)':`${n}${pc?'+1':''} hodů d${sides??'GM'}`;
    const rollLabel=count?`Family: ${label(count.family,parentDie)}. Occupation: ${label(count.occupation,ownDie)}.`:'Vyplňte předchozí kroky.';
@@ -679,6 +678,13 @@ export function refreshCreationChoiceUI(form,character){
   for(const box of form.querySelectorAll('[data-hmk-dp-pool]')){
    const field=box.dataset.hmkDpPool;
    const hidden=box.querySelector('input[type="hidden"]');
+   if(field==='gmBonusDistribution'){
+    const granted=v.gmBonusDecision==='granted';
+    const budget=Number(box.dataset.poolBudget);
+    box.hidden=!granted;
+    for(const [index,slot] of [...box.querySelectorAll('[data-pool-choice]')].entries())
+     slot.disabled=!granted||index>=budget;
+   }
    if(field==='folkLanguageDistribution'){
     for(const slot of box.querySelectorAll('[data-pool-choice]'))slot.required=!slot.disabled;
    }

@@ -735,3 +735,9 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - V Chromium dokončeno 115 scénářů se všemi 14 kroky a osmi stadii Skills, včetně všech 28 dvojic domovina × třída. Ověřen deník a stav po obnovení. Samostatně prošel generátor podle rysů pro Kúzhai NPC a načtení dvou starších postav.
 - Rodové 3 DP se promítají do jmenovaných jazyků. Voice NPC používá 3d6. Rodinná příprava Clothier zahrnuje přidělení do konkrétního písma. Chandler a Thespian mají správnou kostku Family Wealth. Morality má volbu vynechané kostky a ruční rozsah Kúzhai 1–20.
 - Zapsáno 3 720 strojově ověřených kontextů nabídek povolání a 38 640 kontrol Wealth. Podrobné pokrytí, případné nedokončené scénáře a příkazy jsou ve zprávě [Audit Kúzhai](HMK-audit-Kuzhai-v94.415.md).
+
+## Návraty k dřívějším krokům tvorby Kúzhai · v94.416
+
+- V Chromium prošlo 25 návratů s dokončením a kontrolou uloženého deníku a sedm kontrol nové tvorby.
+- Opraveny změny Aura a Fate, odvozená kostka Wealth u kněze, změna Morality navázaná na Doctrine, zrušení jazykového bonusu GM, nepotřebné rušení Mysteries po stejných volbách a návaznosti Background s City Language.
+- Důkazy a zbývající hranice pokrytí obsahuje [Audit návratů Kúzhai](HMK-audit-Kuzhai-navraty-v94.416.md).

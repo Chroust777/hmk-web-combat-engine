@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.415';
+const APP_VERSION='94.416';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -35535,7 +35535,7 @@ document.addEventListener('submit',event=>{
  clearCreationStepUI(original.id,step);
  const success=mutate(()=>{const entry=character(selected);if(!entry)throw Error('Postava neexistuje');Object.assign(entry,updated)});
  if(!success&&beforeUI)creationStepUIState.set(creationStepUIKey(original.id,step),beforeUI);
- if(success&&updated.hmk?.creation?.status==='review-required'&&action==='next'){
+ if(success&&step===14&&updated.hmk?.creation?.status==='review-required'&&action==='next'){
   if(characterJournalReadiness(character(selected)).ready){view='sheet';notice='';render();}
   else{view='creation';render();}
  }

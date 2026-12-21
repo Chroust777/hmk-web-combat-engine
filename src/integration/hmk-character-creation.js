@@ -658,8 +658,7 @@ export function applyCreationPatch(character,patch){
   if(previousValues.regionTribeRoll!==undefined&&String(previousValues.regionTribeRoll).trim()!=='')c.auditEvents.push({sequence:c.auditEvents.length+1,type:'roll-deactivated',step:5,field:'regionTribeRoll'});
   delete c.values.regionTribeRoll;
  }
- if(patch.step<14&&Object.keys(patch.values??{}).length){c.status='in-progress';}
- const changed=(key)=>Object.prototype.hasOwnProperty.call(resolvedValues,key)&&resolvedValues[key]!==previousValues[key];
+ const changed=(key)=>Object.hasOwn(resolvedValues,key)&&(resolvedValues[key]??'')!==(previousValues[key]??'');
  const invalidateGmLanguage=()=>{if(c.values.gmBonusLanguageProof){c.auditEvents.push({sequence:c.auditEvents.length+1,type:'gm-bonus-language-deactivated',reason:'changed Folk/Age/Birthplace'});delete c.values.gmBonusLanguageProof;}};
  // A changed skill stage changes the Character Sheet projection. All finished
  // Mysteries (Ritual/Doctrine, Alchemy, Pvârism/ARP, Spirit) depend on that
@@ -668,6 +667,7 @@ export function applyCreationPatch(character,patch){
  const invalidateStage=(name)=>{
   delete c.skillDP?.[name];
   if(name==='Arcane Talent Skills')delete c.values.arcaneTalentProof;
+  if(name==='Background Skills')delete c.values.backgroundCityLanguageDistribution;
   if(name==='Occupation Skills'){
    delete c.values.occupationProof;
    delete c.completed[11];
@@ -710,9 +710,14 @@ export function applyCreationPatch(character,patch){
   delete h.startingArcaneResearch;
   delete c.completed[14];c.status='in-progress';
  };
- if((patch.step===11&&(Object.keys(patch.values??{}).length||patch.advance))||
-    (patch.step===12&&(patch.skillAllocation||patch.arcaneTalentDice||patch.gmBonusLanguageUpdate||patch.advance||Object.keys(patch.values??{}).length))||
-    (patch.step===10&&(patch.attribute||patch.voice)))invalidateSkillMysteries();
+ const invalidateReligiousStanding=()=>{
+  if(!c.values.startingDoctrineProof)return;
+  delete c.values.startingDoctrineProof;
+  delete c.values.mysteriesProof;
+  delete h.startingDoctrine;
+  delete h.religiousStatus;
+  delete c.completed[14];c.status='in-progress';
+ };
  const invalidateOccupationIfNotAllowed=()=>{
   if(clone.occupation&&!eligibleOccupations(clone).includes(clone.occupation)){
    const specializations=Object.fromEntries(OCCUPATION_SPECIALIZATION_FIELDS
@@ -776,15 +781,7 @@ export function applyCreationPatch(character,patch){
   delete c.values.parentOccupationProof;delete c.values.parentTitleProof;delete c.values.urbanChance;delete h.familyOccupation;delete h.background;delete h.parentTitle;delete c.completed[7];delete c.completed[8];delete c.completed[13];}
  if(patch.step===7&&(changed('familyOccupation')||changed('familyWeaponcrafterType')||changed('familyMartialChoice')||changed('familyVariantChoice')||changed('familyAuto')||changed('subsistence')||changed('parentOccupationRoll')||changed('parentOccupationSubRoll')||changed('parentOccupationSpecialRoll')||changed('parentOccupationConvocationRoll'))){invalidateWealthInputs();invalidateStage('Family Skills');invalidateStage('Background Skills');deactivateDependent(8,['backgroundRoll','backgroundTensRoll']);delete c.values.urbanChance;delete c.values.parentTitleProof;delete h.parentTitle;delete h.background;delete c.completed[8];delete c.values.wealthProof;delete c.completed[13]}
  if(patch.step===11&&(changed('occupation')||changed('occupationAuto'))){invalidateWealthInputs();invalidateStage('Occupation Skills');delete c.values.wealthProof;delete c.completed[13]}
- if(patch.step===8&&['background','backgroundRoll','backgroundTensRoll','urbanChance'].some(changed)){
-  // One background d100 can change a Noble title even if Urban/Rural
-  // remains identical. Title changes Family d8/d10/d12/d20/d30 (p.27,51).
-  invalidateWealthInputs();
-  if(changed('background')){
-   invalidateLaterSkills('Background Skills');
-   delete c.values.backgroundCityLanguageDistribution;
-  }
- }
+ if(patch.step===8&&changed('background'))invalidateLaterSkills('Background Skills');
  if(patch.step===11&&changed('occupation'))invalidateStage('Occupation Skills');
 
 
@@ -1007,11 +1004,12 @@ export function applyCreationPatch(character,patch){
   if(c.values.parentOccupationProof&&Number(c.values.urbanChance)!==c.values.parentOccupationProof.urbanChance)throw Error('Urban chance nelze změnit mimo pravidlovou Parent Occupation tabulku');
   if(c.values.backgroundRoll!==undefined&&c.values.backgroundRoll!==''&&backgroundFromRoll(c.values.backgroundRoll,c.values.urbanChance,{unsettledTribal:c.values.tribalUnsettled==='yes',society:h.society,cityStateTens:c.values.backgroundTensRoll,folk:h.folk})!==c.values.background)throw Error('Background neodpovídá fyzickému d100 a Urban chance (p.33)');
   h.background=c.values.background;
-  if(changed('background')||changed('backgroundRoll'))invalidateLaterSkills('Background Skills');
   if(c.values.parentOccupationProof?.secondaryRollRequired&&c.values.backgroundRoll){
    const title=parentTitleFromBackground(c.values.parentOccupationProof.name,h.society==='City-State'?cityStateBackgroundDie(c.values.backgroundRoll,c.values.backgroundTensRoll).effectiveRoll:c.values.backgroundRoll,{society:h.society});
    c.values.parentTitleProof={name:c.values.parentOccupationProof.name,backgroundRoll:Number(c.values.backgroundRoll),effectiveBackgroundRoll:h.society==='City-State'?cityStateBackgroundDie(c.values.backgroundRoll,c.values.backgroundTensRoll).effectiveRoll:Number(c.values.backgroundRoll),title};h.parentTitle=title;
   }else {delete c.values.parentTitleProof;delete h.parentTitle;}
+  // Only a changed noble title feeds a different Family Wealth die.
+  if(h.parentTitle!==character.hmk?.parentTitle)invalidateWealthInputs();
  }
  if(patch.step===9){const r=normalizeRoll(c.values.estrangementRoll,100);h.estrangement=(r<=10?'Outcast':r<=40?'Unpopular':r<=60?'Accepted':r<=95?'Popular':'Favourite')+' '+r;}
  if(patch.step===10){if(patch.attribute){const x=patch.attribute,proof=evaluateAttributeDice({name:x.name,ageGroup:h.ageGroup,folk:h.folk,kind:clone.kind||'PC',dice:x.dice});
@@ -1045,7 +1043,8 @@ export function applyCreationPatch(character,patch){
       c.auditEvents.push({sequence:c.auditEvents.length+1,type:'morality-dice',...proof});
      }
      c.values.moralityProof={method:'dice',...proof};
-     c.values.moralityChoice=proof.score;h.morality=proof.score;
+     if(h.morality!==proof.score)invalidateReligiousStanding();
+    c.values.moralityChoice=proof.score;h.morality=proof.score;
     }else{
      const score=Number(c.values.moralityChoice??c.values.moralityProof?.score);
      if(!validMoralityChoice(score,h.folk,c.values.moralityProof?.score))
@@ -1054,7 +1053,8 @@ export function applyCreationPatch(character,patch){
       c.values.moralityProof={method:'chosen',score,sourcePage:39};
       c.auditEvents.push({sequence:c.auditEvents.length+1,type:'morality-selected',score,sourcePage:39});
      }
-     c.values.moralityChoice=score;h.morality=score;
+     if(h.morality!==score)invalidateReligiousStanding();
+    c.values.moralityChoice=score;h.morality=score;
     }
    }
  }
@@ -1302,6 +1302,21 @@ export function applyCreationPatch(character,patch){
       }
    }
  }
+ const previousCreation=character.hmk?.creation;
+ if((patch.step===10&&patch.attribute&&h.attributes?.[patch.attribute.name]!==character.hmk?.attributes?.[patch.attribute.name])||
+    ([11,12].includes(patch.step)&&(
+      JSON.stringify(c.skillDP)!==JSON.stringify(previousCreation?.skillDP)||
+      ['folkLanguageDistribution','backgroundCityLanguageDistribution','nativeSkillsMode','nativeRitualChoice','nativeRitualChoice2',
+       'nativeRitualChoice3','familyScriptChoice','familySecondScriptChoice','familyThirdScriptChoice'].some(key=>(c.values[key]??'')!==(previousValues[key]??''))||
+      JSON.stringify(c.values.arcaneTalentProof)!==JSON.stringify(previousValues.arcaneTalentProof)||
+      JSON.stringify(c.values.gmBonusLanguageProof)!==JSON.stringify(previousValues.gmBonusLanguageProof)
+    ))){
+  invalidateSkillMysteries();
+ }
+ if(patch.step<13&&c.values.wealthProof&&priestReligionOf(clone.occupation)){
+  const current={...clone,hmk:{...h,creation:c}};
+  if(c.values.wealthProof.occupationDie!==priestCreationWealthDie(current))invalidateWealthInputs();
+ }
  if(patch.step===13){
   // A verified PC has no GM-only Wealth shortcut; p.51 requires physical
   // dice. Manual review remains only when a printed die is unavailable.
@@ -1320,10 +1335,9 @@ export function applyCreationPatch(character,patch){
    const parentPrintedDie=printedParentWealthDie(h.familyOccupation,h.parentTitle,h.socialClass);
    if(parentPrintedDie!==null&&Number(r.parentDie)!==parentPrintedDie)throw Error('Family Wealth musí mít tištěnou velikost kostky Parent Occupation / Noble title (p.51)');
    if(priestReligionOf(clone.occupation)){
-    const rel=priestReligionOf(clone.occupation),row=calculateSheetSkills(clone).find(x=>x.name===instanceKey('Ritual',rel));
-    if(!row||row.ml===null||row.ml<20)throw Error('Priest Wealth vyžaduje doložený Ritual ML20 pro Clergy (HMK str.55)');
-    const circle=ritualFollowerFromML(row.ml,{clergy:true}).circle;
-    if(Number(r.occupationDie)!==2*circle)throw Error('Priest Wealth: velikost d musí odpovídat Circle × 2 (str.51)');
+    const die=priestCreationWealthDie(clone);
+    if(die===null)throw Error('Priest Wealth vyžaduje doložený Ritual ML20 pro Clergy (HMK str.55)');
+    if(Number(r.occupationDie)!==die)throw Error('Priest Wealth: velikost d musí odpovídat Circle × 2 (str.51)');
    }
    const result=evaluateWealthDice({estrangement:estr,ageGroup:h.ageGroup,folk:inheritedFolk(clone),occupation:clone.occupation,
     occupationDie:r.occupationDie,parentDie:r.parentDie,familyRolls:r.familyRolls,occupationRolls:r.occupationRolls,advantage:wealthAdvantage,socialClass:h.socialClass});
@@ -1498,7 +1512,7 @@ export function applyCreationPatch(character,patch){
   else {
    c.completed[patch.step]=true;
    c.step=Math.min(15,patch.step+1);
-   if(c.step===12&&!c.completed[12])c.skillStage=0;
+   if(c.step===12)c.skillStage=0;
   }
  }
  if(patch.advance&&c.values.autoGeneration)c.values.manuallyRevised=true;
@@ -1520,6 +1534,19 @@ export function syncCreationSkills(h,idFactory){
  }))];
  return h;
 }
+/** HMK pp.51,55: use the starting Ritual, before in-game advancement. */
+export function priestCreationWealthDie(character){
+ const religion=priestReligionOf(character.occupation);
+ if(!religion)return null;
+ const h=character.hmk,attributes={...h.attributes};
+ for(const [name,proof] of Object.entries(h.creation?.attributeProof??{})){
+  if(Number.isSafeInteger(proof?.score))attributes[name]=proof.score;
+ }
+ const source={...character,hmk:{...h,attributes,advancement:undefined}};
+ const ritual=calculateSheetSkills(source).find(row=>row.name===instanceKey('Ritual',religion));
+ return ritual?.ml>=20?2*ritualFollowerFromML(ritual.ml,{clergy:true}).circle:null;
+}
+
 /** Audit a completed/draft profile before trusting it for any downstream use. */
 export function assertCreationInvariants(character){
  const h=character?.hmk,c=h?.creation;
@@ -1580,6 +1607,8 @@ export function assertCreationInvariants(character){
       !e.specializations||typeof e.specializations!=='object'||Array.isArray(e.specializations)||
       Object.entries(e.specializations).some(([field,value])=>!OCCUPATION_SPECIALIZATION_FIELDS.includes(field)||typeof value!=='string'||!value.trim()))
     throw Error('Neplatné zneplatnění profesních specializací');
+  }else if(e.type==='creation-fate-ml-deactivated'){
+   if(e.reason!=='Aura physical dice changed')throw Error('Neplatné zneplatnění Fate ML');
   }else if(e.type==='creation-mysteries-derived-deactivated'){
    if(e.reason!=='Changed Skills / Attributes')throw Error('Neplatné zneplatnění Mysteries výpočtů');
   }else if(e.type==='starting-elixirs-choice'){
@@ -1692,10 +1721,9 @@ export function assertCreationInvariants(character){
   if(!isArcaneOccupationEligible(character,character.occupation))throw Error('Uložené magické povolání bez doložených Talentů');
  }
  if(c.values.wealthProof&&priestReligionOf(character.occupation)){
-  const religion=priestReligionOf(character.occupation),row=calculateSheetSkills(creationSource).find(r=>r.name===instanceKey('Ritual',religion));
-  if(!row||row.ml===null||row.ml<20)throw Error('Priest Wealth: chybí Ritual ML20 pro Clergy');
-  const circle=ritualFollowerFromML(row.ml,{clergy:true}).circle;
-  if(c.values.wealthProof.occupationDie!==circle*2)throw Error('Priest Wealth musí být d(Circle × 2), HMK str.51');
+  const die=priestCreationWealthDie(character);
+  if(die===null)throw Error('Priest Wealth: chybí Ritual ML20 pro Clergy');
+  if(c.values.wealthProof.occupationDie!==die)throw Error('Priest Wealth musí být d(Circle × 2), HMK str.51');
  }
 
  const selectedProfession=occupationProfile(character);

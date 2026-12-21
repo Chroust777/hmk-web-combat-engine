@@ -11437,10 +11437,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (previousValues.regionTribeRoll !== void 0 && String(previousValues.regionTribeRoll).trim() !== "") c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "roll-deactivated", step: 5, field: "regionTribeRoll" });
       delete c.values.regionTribeRoll;
     }
-    if (patch.step < 14 && Object.keys(patch.values ?? {}).length) {
-      c.status = "in-progress";
-    }
-    const changed = (key7) => Object.prototype.hasOwnProperty.call(resolvedValues, key7) && resolvedValues[key7] !== previousValues[key7];
+    const changed = (key7) => Object.hasOwn(resolvedValues, key7) && (resolvedValues[key7] ?? "") !== (previousValues[key7] ?? "");
     const invalidateGmLanguage = () => {
       if (c.values.gmBonusLanguageProof) {
         c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "gm-bonus-language-deactivated", reason: "changed Folk/Age/Birthplace" });
@@ -11450,6 +11447,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     const invalidateStage = (name6) => {
       delete c.skillDP?.[name6];
       if (name6 === "Arcane Talent Skills") delete c.values.arcaneTalentProof;
+      if (name6 === "Background Skills") delete c.values.backgroundCityLanguageDistribution;
       if (name6 === "Occupation Skills") {
         delete c.values.occupationProof;
         delete c.completed[11];
@@ -11513,7 +11511,15 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       delete c.completed[14];
       c.status = "in-progress";
     };
-    if (patch.step === 11 && (Object.keys(patch.values ?? {}).length || patch.advance) || patch.step === 12 && (patch.skillAllocation || patch.arcaneTalentDice || patch.gmBonusLanguageUpdate || patch.advance || Object.keys(patch.values ?? {}).length) || patch.step === 10 && (patch.attribute || patch.voice)) invalidateSkillMysteries();
+    const invalidateReligiousStanding = () => {
+      if (!c.values.startingDoctrineProof) return;
+      delete c.values.startingDoctrineProof;
+      delete c.values.mysteriesProof;
+      delete h.startingDoctrine;
+      delete h.religiousStatus;
+      delete c.completed[14];
+      c.status = "in-progress";
+    };
     const invalidateOccupationIfNotAllowed = () => {
       if (clone18.occupation && !eligibleOccupations(clone18).includes(clone18.occupation)) {
         const specializations = Object.fromEntries(OCCUPATION_SPECIALIZATION_FIELDS.filter((field3) => c.values[field3]).map((field3) => [field3, c.values[field3]]));
@@ -11651,13 +11657,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       delete c.values.wealthProof;
       delete c.completed[13];
     }
-    if (patch.step === 8 && ["background", "backgroundRoll", "backgroundTensRoll", "urbanChance"].some(changed)) {
-      invalidateWealthInputs();
-      if (changed("background")) {
-        invalidateLaterSkills("Background Skills");
-        delete c.values.backgroundCityLanguageDistribution;
-      }
-    }
+    if (patch.step === 8 && changed("background")) invalidateLaterSkills("Background Skills");
     if (patch.step === 11 && changed("occupation")) invalidateStage("Occupation Skills");
     if (patch.step === 1 && c.values.folk && c.values.folk !== h.folk || patch.step === 2 && c.values.ageGroup && c.values.ageGroup !== h.ageGroup) {
       c.attributeProof = {};
@@ -11962,7 +11962,6 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (c.values.parentOccupationProof && Number(c.values.urbanChance) !== c.values.parentOccupationProof.urbanChance) throw Error("Urban chance nelze zm\u011Bnit mimo pravidlovou Parent Occupation tabulku");
       if (c.values.backgroundRoll !== void 0 && c.values.backgroundRoll !== "" && backgroundFromRoll(c.values.backgroundRoll, c.values.urbanChance, { unsettledTribal: c.values.tribalUnsettled === "yes", society: h.society, cityStateTens: c.values.backgroundTensRoll, folk: h.folk }) !== c.values.background) throw Error("Background neodpov\xEDd\xE1 fyzick\xE9mu d100 a Urban chance (p.33)");
       h.background = c.values.background;
-      if (changed("background") || changed("backgroundRoll")) invalidateLaterSkills("Background Skills");
       if (c.values.parentOccupationProof?.secondaryRollRequired && c.values.backgroundRoll) {
         const title2 = parentTitleFromBackground(c.values.parentOccupationProof.name, h.society === "City-State" ? cityStateBackgroundDie(c.values.backgroundRoll, c.values.backgroundTensRoll).effectiveRoll : c.values.backgroundRoll, { society: h.society });
         c.values.parentTitleProof = { name: c.values.parentOccupationProof.name, backgroundRoll: Number(c.values.backgroundRoll), effectiveBackgroundRoll: h.society === "City-State" ? cityStateBackgroundDie(c.values.backgroundRoll, c.values.backgroundTensRoll).effectiveRoll : Number(c.values.backgroundRoll), title: title2 };
@@ -11971,6 +11970,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         delete c.values.parentTitleProof;
         delete h.parentTitle;
       }
+      if (h.parentTitle !== character2.hmk?.parentTitle) invalidateWealthInputs();
     }
     if (patch.step === 9) {
       const r = normalizeRoll(c.values.estrangementRoll, 100);
@@ -12011,6 +12011,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
             c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "morality-dice", ...proof2 });
           }
           c.values.moralityProof = { method: "dice", ...proof2 };
+          if (h.morality !== proof2.score) invalidateReligiousStanding();
           c.values.moralityChoice = proof2.score;
           h.morality = proof2.score;
         } else {
@@ -12021,6 +12022,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
             c.values.moralityProof = { method: "chosen", score: score2, sourcePage: 39 };
             c.auditEvents.push({ sequence: c.auditEvents.length + 1, type: "morality-selected", score: score2, sourcePage: 39 });
           }
+          if (h.morality !== score2) invalidateReligiousStanding();
           c.values.moralityChoice = score2;
           h.morality = score2;
         }
@@ -12272,6 +12274,24 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         }
       }
     }
+    const previousCreation = character2.hmk?.creation;
+    if (patch.step === 10 && patch.attribute && h.attributes?.[patch.attribute.name] !== character2.hmk?.attributes?.[patch.attribute.name] || [11, 12].includes(patch.step) && (JSON.stringify(c.skillDP) !== JSON.stringify(previousCreation?.skillDP) || [
+      "folkLanguageDistribution",
+      "backgroundCityLanguageDistribution",
+      "nativeSkillsMode",
+      "nativeRitualChoice",
+      "nativeRitualChoice2",
+      "nativeRitualChoice3",
+      "familyScriptChoice",
+      "familySecondScriptChoice",
+      "familyThirdScriptChoice"
+    ].some((key7) => (c.values[key7] ?? "") !== (previousValues[key7] ?? "")) || JSON.stringify(c.values.arcaneTalentProof) !== JSON.stringify(previousValues.arcaneTalentProof) || JSON.stringify(c.values.gmBonusLanguageProof) !== JSON.stringify(previousValues.gmBonusLanguageProof))) {
+      invalidateSkillMysteries();
+    }
+    if (patch.step < 13 && c.values.wealthProof && priestReligionOf(clone18.occupation)) {
+      const current2 = { ...clone18, hmk: { ...h, creation: c } };
+      if (c.values.wealthProof.occupationDie !== priestCreationWealthDie(current2)) invalidateWealthInputs();
+    }
     if (patch.step === 13) {
       const printedParent = printedParentWealthDie(h.familyOccupation, h.parentTitle, h.socialClass);
       const printedOwn = priestReligionOf(clone18.occupation) ? null : occupationWealthDie(clone18.occupation, h.socialClass);
@@ -12289,10 +12309,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         const parentPrintedDie = printedParentWealthDie(h.familyOccupation, h.parentTitle, h.socialClass);
         if (parentPrintedDie !== null && Number(r.parentDie) !== parentPrintedDie) throw Error("Family Wealth mus\xED m\xEDt ti\u0161t\u011Bnou velikost kostky Parent Occupation / Noble title (p.51)");
         if (priestReligionOf(clone18.occupation)) {
-          const rel = priestReligionOf(clone18.occupation), row = calculateSheetSkills(clone18).find((x) => x.name === instanceKey2("Ritual", rel));
-          if (!row || row.ml === null || row.ml < 20) throw Error("Priest Wealth vy\u017Eaduje dolo\u017Een\xFD Ritual ML20 pro Clergy (HMK str.55)");
-          const circle = ritualFollowerFromML(row.ml, { clergy: true }).circle;
-          if (Number(r.occupationDie) !== 2 * circle) throw Error("Priest Wealth: velikost d mus\xED odpov\xEDdat Circle \xD7 2 (str.51)");
+          const die15 = priestCreationWealthDie(clone18);
+          if (die15 === null) throw Error("Priest Wealth vy\u017Eaduje dolo\u017Een\xFD Ritual ML20 pro Clergy (HMK str.55)");
+          if (Number(r.occupationDie) !== die15) throw Error("Priest Wealth: velikost d mus\xED odpov\xEDdat Circle \xD7 2 (str.51)");
         }
         const result4 = evaluateWealthDice({
           estrangement: estr,
@@ -12511,7 +12530,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       else {
         c.completed[patch.step] = true;
         c.step = Math.min(15, patch.step + 1);
-        if (c.step === 12 && !c.completed[12]) c.skillStage = 0;
+        if (c.step === 12) c.skillStage = 0;
       }
     }
     if (patch.advance && c.values.autoGeneration) c.values.manuallyRevised = true;
@@ -12550,6 +12569,17 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       }
     }))];
     return h;
+  }
+  function priestCreationWealthDie(character2) {
+    const religion = priestReligionOf(character2.occupation);
+    if (!religion) return null;
+    const h = character2.hmk, attributes = { ...h.attributes };
+    for (const [name6, proof2] of Object.entries(h.creation?.attributeProof ?? {})) {
+      if (Number.isSafeInteger(proof2?.score)) attributes[name6] = proof2.score;
+    }
+    const source5 = { ...character2, hmk: { ...h, attributes, advancement: void 0 } };
+    const ritual = calculateSheetSkills(source5).find((row) => row.name === instanceKey2("Ritual", religion));
+    return ritual?.ml >= 20 ? 2 * ritualFollowerFromML(ritual.ml, { clergy: true }).circle : null;
   }
   function assertCreationInvariants(character2) {
     const h = character2?.hmk, c = h?.creation;
@@ -12599,6 +12629,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       } else if (e.type === "creation-occupation-deactivated") {
         if (e.reason !== "Occupation prerequisites changed" || typeof e.occupation !== "string" || !e.occupation.trim() || !e.specializations || typeof e.specializations !== "object" || Array.isArray(e.specializations) || Object.entries(e.specializations).some(([field3, value2]) => !OCCUPATION_SPECIALIZATION_FIELDS.includes(field3) || typeof value2 !== "string" || !value2.trim()))
           throw Error("Neplatn\xE9 zneplatn\u011Bn\xED profesn\xEDch specializac\xED");
+      } else if (e.type === "creation-fate-ml-deactivated") {
+        if (e.reason !== "Aura physical dice changed") throw Error("Neplatn\xE9 zneplatn\u011Bn\xED Fate ML");
       } else if (e.type === "creation-mysteries-derived-deactivated") {
         if (e.reason !== "Changed Skills / Attributes") throw Error("Neplatn\xE9 zneplatn\u011Bn\xED Mysteries v\xFDpo\u010Dt\u016F");
       } else if (e.type === "starting-elixirs-choice") {
@@ -12711,10 +12743,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       if (!isArcaneOccupationEligible(character2, character2.occupation)) throw Error("Ulo\u017Een\xE9 magick\xE9 povol\xE1n\xED bez dolo\u017Een\xFDch Talent\u016F");
     }
     if (c.values.wealthProof && priestReligionOf(character2.occupation)) {
-      const religion = priestReligionOf(character2.occupation), row = calculateSheetSkills(creationSource).find((r) => r.name === instanceKey2("Ritual", religion));
-      if (!row || row.ml === null || row.ml < 20) throw Error("Priest Wealth: chyb\xED Ritual ML20 pro Clergy");
-      const circle = ritualFollowerFromML(row.ml, { clergy: true }).circle;
-      if (c.values.wealthProof.occupationDie !== circle * 2) throw Error("Priest Wealth mus\xED b\xFDt d(Circle \xD7 2), HMK str.51");
+      const die15 = priestCreationWealthDie(character2);
+      if (die15 === null) throw Error("Priest Wealth: chyb\xED Ritual ML20 pro Clergy");
+      if (c.values.wealthProof.occupationDie !== die15) throw Error("Priest Wealth mus\xED b\xFDt d(Circle \xD7 2), HMK str.51");
     }
     const selectedProfession = occupationProfile(character2);
     for (const [field3, baseName] of [["occupationScriptChoice", "Script"], ["occupationLanguageChoice", "Language"], ["occupationRitualChoice", "Ritual"]]) {
@@ -65651,14 +65682,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (Number.isInteger(Number(current2)) && Number(current2) > limit2 && Number(current2) <= 30) choices.push(String(current2));
     return choices;
   }
-  function poolChoices(name6, label4, options, maxSlots, budget, raw = "") {
+  function poolChoices(name6, label4, options, maxSlots, budget, raw = "", visible3 = true) {
     const tokens = [];
     for (const part of String(raw ?? "").split(";")) {
       const m = /^\s*([^=;]+?)\s*=\s*(\d+)\s*$/.exec(part);
       if (m && options.includes(m[1].trim())) for (let i = 0; i < Math.min(Number(m[2]), maxSlots); i++) tokens.push(m[1].trim());
     }
-    const rows2 = Array.from({ length: maxSlots }, (_, i) => `<label data-hmk-rule-field="${E2(name6)}" data-pool-row ${i >= budget ? 'hidden style="display:none"' : ""}>${E2(label4)} \u2013 DP ${i + 1}/${budget || "\u2026"}<select data-pool-choice ${i >= budget ? "disabled" : ""}><option value="">Vyberte\u2026</option>${opt(options, tokens[i])}</select></label>`).join("");
-    return `<div data-hmk-dp-pool="${E2(name6)}" data-pool-budget="${budget}" data-pool-max="${maxSlots}"><input type="hidden" name="${E2(name6)}" value="${E2(raw)}">${rows2}</div>`;
+    const rows2 = Array.from({ length: maxSlots }, (_, i) => `<label data-hmk-rule-field="${E2(name6)}" data-pool-row ${i >= budget ? 'hidden style="display:none"' : ""}>${E2(label4)} \u2013 DP ${i + 1}/${budget || "\u2026"}<select data-pool-choice ${i >= budget || !visible3 ? "disabled" : ""}><option value="">Vyberte\u2026</option>${opt(options, tokens[i])}</select></label>`).join("");
+    return `<div data-hmk-dp-pool="${E2(name6)}" data-pool-budget="${budget}" data-pool-max="${maxSlots}" ${visible3 ? "" : "hidden"}><input type="hidden" name="${E2(name6)}" value="${E2(raw)}">${rows2}</div>`;
   }
   function appearanceStepHTML(character2) {
     const h = character2.hmk || {}, c = creationOf(character2), v = c.values || {}, step = c.step, pref = v.appearancePreferences || {}, proof2 = h.appearanceProof || {};
@@ -65823,7 +65854,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const veteran = stage === "Veteran Skills" ? `<input type="hidden" name="veteranRoundsMode" value="yes">${veteranCount ? sel("veteranRound", "Zapisovat do Veteran kola", Array.from({ length: veteranCount }, (_, i) => String(i + 1)), v.veteranRound || "1") : ""}<p class="tiny">HMK str.49: ${veteranCount} \xD7 5 DP; ka\u017Ed\xE9 kolo m\xE1 vlastn\xED limit (1 DP d\u0159\xEDve rozvinut\xE9mu Skill, nejv\xFD\u0161e 2 DP \xFApln\u011B nov\xE9mu).</p>${v.veteranRoundProof?.map((round8, i) => `<p class="tiny">Kolo ${i + 1}: ${E2(sumRound(round8))}/5 DP \xB7 ${E2(Object.entries(round8).filter(([, x]) => x).map(([n, x]) => n + " " + x).join(" \xB7 "))}</p>`).join("") || ""}` : "";
         const bonusBudget = gmLanguageBudget(inheritedFolk(character2), h.ageGroup);
         const bonusProof = v.gmBonusLanguageProof;
-        const gmBonus = `<fieldset><legend>Voliteln\xE9 GM Bonus Language DP (HMK str.48, mimo 8 povinn\xFDch stadi\xED)</legend><p class="tiny">GM m\u016F\u017Ee bonus v\xFDslovn\u011B ud\u011Blit nebo odm\xEDtnout; nejde o n\xE1hodn\xFD hod ani o Script DP. Ti\u0161t\u011Bn\xFD budget: ${bonusBudget === null ? "GM review (Folk nen\xED v tabulce)" : bonusBudget + " DP"}.</p>${sel("gmBonusDecision", "Rozhodnut\xED GM", ["declined", "granted"], bonusProof?.decision || "declined")}${poolChoices("gmBonusDistribution", "GM Bonus Languages", languageChoices2(character2), 4, bonusBudget ?? 0, bonusProof?.distribution || "")}<button type="submit" name="action" value="gmbonus" ${stage === "Folk Skills" && h.folk === "K\xFAzhai" ? "formnovalidate" : ""} class="secondary">Potvrdit GM Bonus Languages</button>${bonusProof ? `<p class="tiny">Ulo\u017Eeno: ${E2(bonusProof.decision)} \xB7 ${E2(Object.entries(bonusProof.allocations).map(([n, dp]) => n + " " + dp + " DP").join(", ") || "bez bonusu")}</p>` : ""}</fieldset>`;
+        const gmBonus = `<fieldset><legend>Voliteln\xE9 GM Bonus Language DP (HMK str.48, mimo 8 povinn\xFDch stadi\xED)</legend><p class="tiny">GM m\u016F\u017Ee bonus v\xFDslovn\u011B ud\u011Blit nebo odm\xEDtnout; nejde o n\xE1hodn\xFD hod ani o Script DP. Ti\u0161t\u011Bn\xFD budget: ${bonusBudget === null ? "GM review (Folk nen\xED v tabulce)" : bonusBudget + " DP"}.</p>${sel("gmBonusDecision", "Rozhodnut\xED GM", ["declined", "granted"], bonusProof?.decision || "declined")}${poolChoices("gmBonusDistribution", "GM Bonus Languages", languageChoices2(character2), 4, bonusBudget ?? 0, bonusProof?.distribution || "", bonusProof?.decision === "granted")}<button type="submit" name="action" value="gmbonus" ${stage === "Folk Skills" && h.folk === "K\xFAzhai" ? "formnovalidate" : ""} class="secondary">Potvrdit GM Bonus Languages</button>${bonusProof ? `<p class="tiny">Ulo\u017Eeno: ${E2(bonusProof.decision)} \xB7 ${E2(Object.entries(bonusProof.allocations).map(([n, dp]) => n + " " + dp + " DP").join(", ") || "bez bonusu")}</p>` : ""}</fieldset>`;
         const skills3 = eligibleSkills(character2, stage);
         return `${gmSensePanelHTML(character2)}<p>HMK str.45\u201349 \u2014 <strong>stadium ${c.skillStage + 1}/8: ${E2(stage)}</strong>. ${fixed && stage === "Occupation Skills" ? "P\u0159\xEDd\u011Bly automaticky odpov\xEDdaj\xED ov\u011B\u0159en\xE9 Occupational tabulce." : "Ka\u017Edou hodnotu DP lze zkontrolovat v Character Sheet."} ${stage === "Family Skills" ? "Family Skills maj\xED rozpo\u010Det 5 DP a p\u0159i dolo\u017Een\xE9 profesi limit poloviny uveden\xE9ho Occupational DP." : ""}</p><p>${allowed3 !== null ? `P\u0159\xEDd\u011Bl stadia: ${allowed3} DP, zad\xE1no ${used}.` : `DP nyn\xED: ${used}.`}</p>${folkDice}${folkLanguages}${arcane}${veteran}${gmBonus}${stage === "Folk Skills" ? `<input type="hidden" name="nativeSkillsMode" value="yes"><p class="tiny">Native DP se p\u0159id\u011Bl\xED automaticky; skute\u010Dn\xE9 n\xE1bo\u017Eenstv\xED vyberte z nab\xEDdky.</p>
     <p class="tiny">Native Language: ${E2(h.nativeLanguage || "nezji\u0161t\u011Bna")} \xB7 ${nativeLanguageDP(character2)} DP. Native Religion: ${usesKarejiaNativeTriad(character2) ? "3 \xD7 1 DP (Kar\xE9jia p.419)" : isTribalEmhle(character2) ? "SM2 jako zvl\xE1\u0161tn\xED Family Skill (p.343)" : nativeRitualDP(character2) + " DP"}; hr\xE1\u010D vyb\xEDr\xE1 konkr\xE9tn\xED v\xEDru z m\xEDstn\xEDho panteonu, bez nov\xE9 kostky. Z\xE2kimladal se vypo\u010D\xEDt\xE1 p\u0159i spln\u011Bn\xED podm\xEDnek.</p>
@@ -65838,11 +65869,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
         const parentDie = printedParentWealthDie(h.familyOccupation, h.parentTitle, h.socialClass);
         const faith = priestReligionOf(character2.occupation);
-        let priestDie = null;
-        if (faith) {
-          const r = calculateSheetSkills(character2).find((x) => x.name === "Ritual (" + faith + ")");
-          if (r?.ml >= 20) priestDie = 2 * ritualFollowerFromML(r.ml, { clergy: true }).circle;
-        }
+        const priestDie = faith ? priestCreationWealthDie(character2) : null;
         const ownDie = faith ? priestDie : occupationWealthDie(character2.occupation, h.socialClass);
         const pc = (character2.kind ?? "PC") === "PC";
         const label4 = (n, sides2) => sides2 === 0 ? "d0 (bez hodu)" : `${n}${pc ? "+1" : ""} hod\u016F d${sides2 ?? "GM"}`;
@@ -66408,6 +66435,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const box of form.querySelectorAll("[data-hmk-dp-pool]")) {
         const field3 = box.dataset.hmkDpPool;
         const hidden = box.querySelector('input[type="hidden"]');
+        if (field3 === "gmBonusDistribution") {
+          const granted = v.gmBonusDecision === "granted";
+          const budget = Number(box.dataset.poolBudget);
+          box.hidden = !granted;
+          for (const [index, slot] of [...box.querySelectorAll("[data-pool-choice]")].entries())
+            slot.disabled = !granted || index >= budget;
+        }
         if (field3 === "folkLanguageDistribution") {
           for (const slot of box.querySelectorAll("[data-pool-choice]")) slot.required = !slot.disabled;
         }
@@ -107712,7 +107746,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.415";
+  var APP_VERSION = "94.416";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -152947,7 +152981,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       Object.assign(entry5, updated);
     });
     if (!success && beforeUI) creationStepUIState.set(creationStepUIKey(original.id, step), beforeUI);
-    if (success && updated.hmk?.creation?.status === "review-required" && action === "next") {
+    if (success && step === 14 && updated.hmk?.creation?.status === "review-required" && action === "next") {
       if (characterJournalReadiness(character(selected)).ready) {
         view = "sheet";
         notice = "";
