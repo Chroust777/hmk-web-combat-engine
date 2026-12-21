@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.417';
+const APP_VERSION='94.418';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -603,7 +603,16 @@ cloudSync=createGitHubCloudSync({localStorage,sessionStorage,storageKey:STORAGE,
  readLocal:()=>campaignStorage.getItem(STORAGE)||JSON.stringify(data),
  applyRemote:acceptCloudSnapshot,
  approveReplace:()=>true,
- onStatus:()=>{const node=document.querySelector('[data-cloud-status]');if(node)node.textContent=cloudStatusLabel()+(cloudSync?.issue?' · '+cloudSync.issue:'');const side=document.querySelector('[data-cloud-sidebar]');if(side)side.textContent=cloudStatusLabel();const block=document.querySelector('[data-cloud-block-banner]');if(block)block.hidden=cloudSync?.canWrite()??true;}
+ onStatus:()=>{
+  const node=document.querySelector('[data-cloud-status]');
+  if(node)node.textContent=cloudStatusLabel()+(cloudSync?.issue?' · '+cloudSync.issue:'');
+  const side=document.querySelector('[data-cloud-sidebar]');
+  if(side)side.textContent=cloudStatusLabel();
+  const block=document.querySelector('[data-cloud-block-banner]');
+  if(block)block.hidden=cloudSync?.canWrite()??true;
+  const refresh=document.querySelector('[data-cloud-action="refresh"]');
+  if(refresh)refresh.disabled=cloudSync?.status!=='ready';
+ }
 });
 const chatUI=installChat({gameDate:()=>{const c=data.campaignClock;if(!c||!Number.isSafeInteger(c.minute)||c.minute<0)return null;const time=String(Math.floor(c.minute%1440/60)).padStart(2,'0')+':'+String(c.minute%60).padStart(2,'0');let date='Den kampaně '+(Math.floor(c.minute/1440)+1);try{const tr=campaignTRDate(c,c.minute);if(tr)date=formatTRDate(tr);}catch{}return date+' · '+time;},bookShell:inner=>journalShell(inner,'journal-book--chapter journal-book--chat',false),connection:()=>cloudSync.chatConnection()});
 let catalogStatus='all'; // presentation-only; never persisted
@@ -35121,6 +35130,9 @@ document.addEventListener('input',event=>{
  const name=event.target?.name;
  // Switching a prerequisite removes the active old roll in this form.
  if(name==='birthRegion'||name==='venariveRoll'){
+  if(name==='birthRegion'){
+   const previousRoll=form.elements.namedItem('venariveRoll');if(previousRoll)previousRoll.value='';
+  }
   for(const field of ['regionRoll','birthplace','society','nativeLanguageRoll','regionSubRoll','regionDialectRoll','nativeLanguageChoice','regionTribeRoll','regionCommunityChoice','regionDialectChoice','regionAzeriDialectChoice']){
    const el=form.elements.namedItem(field);if(el)el.value='';
   }
@@ -35442,7 +35454,11 @@ document.addEventListener('submit',event=>{
  }
  // A typed physical die is authoritative; HTML selects may be blank or
  // contain an older choice while the GM is editing the roll.
- try{patch.values=mergeCreationChoices(original,step,patch.values,c.values,{strict:false})}
+ // The Birthplace form already contains the full current selection.
+ // A disabled regional subroll is omitted from FormData and must not be
+ // reintroduced from the previous realm before the domain can deactivate it.
+ const previousChoices=step===5?{}:c.values;
+ try{patch.values=mergeCreationChoices(original,step,patch.values,previousChoices,{strict:false})}
  catch(err){if(automaticGenerationDebug)console.warn('Auto creation validation:',err.message,'step',step,'action',action);if(!automaticGenerationBusy){alert('HMK Character Creation: '+err.message);showCreationProblem(form,err.message)}return}
  if(step===14&&action==='next'&&!automaticGenerationBusy){
   const graceRoll=String(v.graceDie||c.values?.graceProof?.roll||'').trim();

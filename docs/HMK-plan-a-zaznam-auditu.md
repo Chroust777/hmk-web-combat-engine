@@ -749,3 +749,10 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - Dokončené rozdělení Skills lze znovu otevřít a přerozdělit body. City Language automaticky ukáže rozpočet podle aktuálních DP. Odebrání Talentu ponechá ostatní příděly a navede na uvolněné body. Ověřeno uložení a deník po obnově stránky.
 - Regrese zahrnula dřívějších 25 návratů, sedm úplně nových průchodů a jeden průchod generátorem podle rysů. Pravidlová matice přidala 5 482 vstupů k dříve testovaným kontextům. Cloud a další diasporové varianty zůstávají mimo tento živý průchod.
 - [Audit návazností Kúzhai](HMK-audit-Kuzhai-navaznosti-v94.417.md) obsahuje rozsah po jednotlivých krocích, stránky HMK 1.2, chyby před opravou a odkazy na reprodukci.
+
+## Okrajové větve Kúzhai mimo domovinu a cloud · v94.418
+
+- Ověřena přímá volba 298 dostupných Realm ve všech 22 obecných regionech a návrat do Ázadmêre. V každém regionu prošel vybraný scénář až do deníku po obnově. Ověřeny opakované změny rodinných údajů, Skills, Wealth a fyzické regionové podhody. Při změně regionu se do výběru už nevrací starý skrytý d10 z předchozí podtabulky a historie původní hod chrání. Ruční volbu regionu už nepřepíše předchozí d1000.
+- U Kúzhai narozených v Karéjii krok 5 správně informuje o 2 DP do Seréniel, podle HMK 47 a 419. Tlačítko načtení z cloudu nově po dokončení zápisu přejde rovnou do aktivního stavu.
+- Na nasazené v94.417 prošel skutečný zápis a opětovné načtení rozpracované QA postavy v soukromém GitHubu. Přenos mezi dvěma oddělenými profily, dokončení a opětovné načtení prošly se simulovaným GitHub Contents. Skutečné dva nezávislé profily jsou stále živě neověřené.
+- [Audit okrajových větví Kúzhai](HMK-audit-Kuzhai-okrajove-vetve-v94.418.md) obsahuje rozsah, reprodukce a hranice pokrytí.

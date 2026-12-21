@@ -1,0 +1,3948 @@
+[
+  {
+    "region": "Áltôr",
+    "low": 1,
+    "high": 7,
+    "places": [
+      {
+        "realm": "Amlácht town",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [
+          "Áltic-eastern",
+          "Ivínian"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lýbath town",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [
+          "Áltic-eastern",
+          "Ivínian"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "West Álti lands",
+        "societies": [
+          "Tribal",
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": 100
+      },
+      {
+        "realm": "East Álti lands",
+        "societies": [
+          "Tribal",
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": 100
+      }
+    ]
+  },
+  {
+    "region": "Ázeryàn",
+    "low": 8,
+    "high": 272,
+    "places": [
+      {
+        "realm": "Áshon Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "eastern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ázen Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "prime",
+          "eastern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Helén Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "western"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Îlis Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "prime"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kántreda Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "prime",
+          "southern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Læma Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "northern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lótmîr Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "central",
+          "western"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ménkrè Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "eastern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Mísonæ Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "prime"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nâliat Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "prime"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ontónas Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "southern",
+          "island"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Rámien Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "eastern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sásala Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "central",
+          "southern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Skôraz Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "prime"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Thonâru Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "prime",
+          "eastern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tonátra Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "northern",
+          "western"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Válenæ Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "western"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Vedóra Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "central",
+          "northern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Alám Garés Military Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "southern",
+          "western"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Alám Lóas Military Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "southern",
+          "Terâzin"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Berónium Military Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "western"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ìndâral Military Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "island"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sános Military Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "island"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Góthmîr Garés March",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Góthmîr Lóas March",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "eastern"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kàlinelâri March",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tonátri lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Principality of Gôris",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "Górik"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Grand Principality of Lánkor",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [
+          "Lánkori"
+        ],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lánkor Émhlè",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Býria",
+    "low": 273,
+    "high": 321,
+    "places": [
+      {
+        "realm": "Ârmala Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Aýen Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Bámen Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Dária Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Elónas Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ìnrítha Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ìnsúlana Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kàntránas Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kínis Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Láselàna Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Môrálas Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nâran Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nôrva Province",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Chogôro & Mafán",
+    "low": 322,
+    "high": 404,
+    "places": [
+      {
+        "realm": "Ámvâr Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Boliâfra League",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Chifâr League",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Delúma Republic",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Génjes Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lútra Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sérianàpi League",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Dalkésh",
+    "low": 405,
+    "high": 531,
+    "places": [
+      {
+        "realm": "Ádesh Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ákamar Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Anínis Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Déhar Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Donólash Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Galpûra Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hepónpura Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Khálik Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Khánesh Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Khédan Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nágran Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nálhaman Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nàthapúra Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Onripúra Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Résikhar Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sóbrash Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tíbelos Province",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Emélrenè",
+    "low": 532,
+    "high": 540,
+    "places": [
+      {
+        "realm": "Quándas Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Álgram Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Fándàlon Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Âlwìna Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Malád Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Beréma Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Úlamà Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Jerinála March",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Émhlè Range",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Hácherdad",
+    "low": 541,
+    "high": 566,
+    "places": [
+      {
+        "realm": "Bálshel Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Échrum Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hácherùl Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kûladith Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Mârshum Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Môrchad Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ócharim Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Shélum Principality",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Hârbáal",
+    "low": 567,
+    "high": 576,
+    "places": [
+      {
+        "realm": "Ánvâl",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ávastran",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gátenlund",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Elgósa & Gildwáal",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gávrios",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Géltheim",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ketánia",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lédenheim",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lýtheim",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Pádona",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sáliom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tónanby",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Chélemby Kingdom",
+        "societies": [
+          "Chélemby"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Yârla lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Hârn",
+    "low": 577,
+    "high": 587,
+    "places": [
+      {
+        "realm": "Chybísa Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Káldôr Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kandáy Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Mèlderýn Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Orbáal Kingdom",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [
+          "Ivínian rulers",
+          "Subjugated Járin"
+        ],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Réthem Kingdom",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Thârdic Republic",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tribal lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": 100
+      }
+    ]
+  },
+  {
+    "region": "Hèpekéria",
+    "low": 588,
+    "high": 627,
+    "places": [
+      {
+        "realm": "Air sub-nation",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Azúwirat lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Íwil sub-nation",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Dúrqa Âwrím lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lawâta sub-nation",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Naj'er sub-nation",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Údan sub-nation",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Charinátrè Kingdom",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Dýsor Kingdom",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [
+          "Coastal Kôrlic",
+          "Inland Númec"
+        ],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Geména Kingdom",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Isýnen area",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kôrlúa Kingdom",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [
+          "Ivínian rulers",
+          "Kôrlic common folk"
+        ],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Menêma Kingdom",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Vítho Kingdom",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Xêrium Kingdom",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Búqdin lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Dálani lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Bothísa area",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Silgôra area",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Thúbeliz area",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Falânian towns",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Falânian colonies",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tribal Faláni lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Huriséa",
+    "low": 628,
+    "high": 630,
+    "places": [
+      {
+        "realm": "Ántol Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Beldîra Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Chêgen Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [
+          "Shôrka",
+          "Huriséan"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Déchen Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ékedon Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Fîgend Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [
+          "Ivínian",
+          "Huriséan"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hélgen Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [
+          "Hârbáaler",
+          "Huriséan"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Jóndes Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ogéned Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [
+          "Shôrka",
+          "Huriséan"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Pónel Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Únten Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [
+          "Ivínian",
+          "Huriséan"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Minor Principalities",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Ivínia",
+    "low": 631,
+    "high": 641,
+    "places": [
+      {
+        "realm": "Balísheim",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gélemâr",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gílbenmark",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lókemheim",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Séldenbàal",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Beshéa Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Éldeskaal Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Govýna Grt. Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Íbanvaal Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Járenmark Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lókis Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Menglána Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Rógna Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tâvu Kingdom",
+        "societies": [
+          "Viking"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Yaríli lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Karéjia",
+    "low": 642,
+    "high": 735,
+    "places": [
+      {
+        "realm": "Ájygàl Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Arkéth Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Dúrien Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gílech Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Helás Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hóritar Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ìchényah Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kólomîr Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Livélis Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nárolis Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Phanósia Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Rykál Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Shélon Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tázach Military Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Ketârh & Béshakan",
+    "low": 736,
+    "high": 747,
+    "places": [
+      {
+        "realm": "Ánil Ketâri lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ketâri lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Bésha lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Namârdim lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Northern Anzelôria",
+    "low": 748,
+    "high": 765,
+    "places": [
+      {
+        "realm": "Neshái lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Pèchalâri lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sogôranélè City-State",
+        "societies": [
+          "Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tuvâran lands, Eastern",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tuvâran lands, Southern",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tuvâran lands, Western",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Palíthanè",
+    "low": 766,
+    "high": 779,
+    "places": [
+      {
+        "realm": "Áthamas Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Batána Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [
+          "Pálithàner",
+          "Triérzi"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gavás Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [
+          "Pálithàner",
+          "Triérzi"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": 100,
+        "tribe": null
+      },
+      {
+        "realm": "Ligúno Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [
+          "Pálithàner",
+          "Triérzi"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Luíndar Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [
+          "Pálithàner",
+          "Triérzi"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": 100,
+        "tribe": null
+      },
+      {
+        "realm": "Nórimar Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [
+          "Pálithàner",
+          "Triérzi"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Skagía Shire",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [
+          "Pálithàner",
+          "Triérzi"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": 100,
+        "tribe": null
+      },
+      {
+        "realm": "Tàmanías March",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [
+          "Pálithàner",
+          "Triérzi"
+        ],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": 100,
+        "tribe": null
+      },
+      {
+        "realm": "Luíndè Émhlè lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": 100,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Quârphor",
+    "low": 780,
+    "high": 791,
+    "places": [
+      {
+        "realm": "Aúlumon Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ékenon Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kvârfent Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Orlét town",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Vâben Principality",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Minor Quârphic States",
+        "societies": [
+          "Tributary"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Quârph lands, Eastern",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Quârph lands, Northern",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Quârph lands, Southern",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Quârph lands, Western",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Reksýna",
+    "low": 792,
+    "high": 810,
+    "places": [
+      {
+        "realm": "Eastern lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Northern lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Southern lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Western lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Mengólan lands",
+        "societies": [
+          "Tribal-Settled"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Shôrkýnè",
+    "low": 811,
+    "high": 839,
+    "places": [
+      {
+        "realm": "Bódoe County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Méloda County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Pélodia County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Aneóla County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ávan County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Dumâla County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hídel County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Istebínia County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kitálin County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nistónè County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Falímæ County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Chómu County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kolârè County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Loála County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Malpýnia County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Netéla County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Pilátha County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sâbinia County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sháplane County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kémol County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Montível County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Quáreld County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Elavóna County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Vádone County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Shôrkýnì Émhlè lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Thónia",
+    "low": 840,
+    "high": 849,
+    "places": [
+      {
+        "realm": "Inner lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Laker lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Mountain lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Northern lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Southern lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Western lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ârlanto Kingdom",
+        "societies": [
+          "Feudal/Imperial"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Elánasi lands (coastal)",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Elánasi lands (inland)",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hérei lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Tríerzòn",
+    "low": 850,
+    "high": 956,
+    "places": [
+      {
+        "realm": "Ágelos County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Treágelan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Àmesúma County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Jezálin"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Anfáldon County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Mélsa-fáldon"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Àreshómes County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Aresh´ymen"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Báldemè County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Shólin",
+          "Central"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Bodíma County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Cher´ykan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Bomédus County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "E. Zánori",
+          "Treágelan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Chímas County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Cher´ykan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Devái County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Treágelan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Dòválin County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Tengálin"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Enála County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "W. Zánori"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Fâldin County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Central"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Faléo County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gelâmo County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Alonádi"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hálmo County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Ilásomen",
+          "Cher´ykan",
+          "Aresh´ymen"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Hedámes County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Tamálan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Iláska County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Ilásomen",
+          "Cher´ykan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ílbra County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Ílbro"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ilóna County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Omégen"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Jaléda County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Alonádi"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Janôra County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Jezálin"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Kogámin County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "E. Zánori"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Korún County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Ilásomen",
+          "W. Zánori",
+          "Aresh´ymen"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Latíma County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Alonádi",
+          "W. Zánori"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Magália County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Málagos County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Central"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Mánas County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "W. Zánori",
+          "Ilásomen"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Mankónia County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Central"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Melesúma County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Mélsa-fáldon",
+          "Nadámin"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Nadámia County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Nadámin"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Omégen County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Omégen"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Paláma County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Tamálan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Peltáne County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Central",
+          "Treágelan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Pêrna County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Central"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ríndi County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Alonádi"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Sènedâlo County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Sénedâr",
+          "Gálishèn",
+          "S. Stálfi"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Stalfôrè County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "S. Stálfi",
+          "N. Stálfi"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tamála County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Tamálan",
+          "Cher´ykan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tashónès County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Tashín"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tengéla County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Tengálin"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Trabánt County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Cher´ykan"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Ubái County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Central"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Védin County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "Treágelan",
+          "Alonádi"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Zhôren County",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [
+          "E. Zánori",
+          "Tengálin"
+        ],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Tríerzi Émhlè lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Târkáin Principality",
+        "societies": [
+          "Feudal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  },
+  {
+    "region": "Ûmélria",
+    "low": 957,
+    "high": 1000,
+    "places": [
+      {
+        "realm": "Baráth Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Erk´ynè Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Fêgon Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Gêlon Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Genôro Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Lekûria Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Pârthias Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "R´ydaz Province",
+        "societies": [
+          "City-State"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      },
+      {
+        "realm": "Uméni lands",
+        "societies": [
+          "Tribal"
+        ],
+        "language": [],
+        "community": [],
+        "trierzi": [],
+        "azeri": [],
+        "dialect": null,
+        "tribe": null
+      }
+    ]
+  }
+]

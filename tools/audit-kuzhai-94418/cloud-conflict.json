@@ -1,0 +1,87 @@
+{
+  "test": "two-computers/cloud-SHA-conflict",
+  "result": "PASS",
+  "before": {
+    "statusA": "conflict",
+    "statusB": "ready",
+    "canWriteA": false,
+    "pendingA": true,
+    "remote": {
+      "characters": [
+        {
+          "id": "p",
+          "name": "player"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "sword",
+          "characterId": "p",
+          "slot": "main_hand"
+        }
+      ],
+      "clock": 0,
+      "journal": []
+    },
+    "localA": {
+      "characters": [
+        {
+          "id": "p",
+          "name": "player"
+        }
+      ],
+      "inventory": [],
+      "clock": 30,
+      "journal": [
+        {
+          "id": "travel-1"
+        }
+      ]
+    },
+    "localB": {
+      "characters": [
+        {
+          "id": "p",
+          "name": "player"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "sword",
+          "characterId": "p",
+          "slot": "main_hand"
+        }
+      ],
+      "clock": 0,
+      "journal": []
+    },
+    "writes": [
+      {
+        "method": "PUT",
+        "sha": "sha-2"
+      }
+    ],
+    "fetches": "stubbed HTTPS GitHub Contents API, no actual network"
+  },
+  "after": {
+    "statusA": "ready",
+    "campaign": {
+      "characters": [
+        {
+          "id": "p",
+          "name": "player"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "sword",
+          "characterId": "p",
+          "slot": "main_hand"
+        }
+      ],
+      "clock": 0,
+      "journal": []
+    }
+  },
+  "limitation": "isolated cloud adapter fake HTTP, not entire browser app or real GitHub"
+}
