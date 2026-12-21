@@ -125,13 +125,13 @@ export function nativeRitualGrants(character,values={}, {strict=false}={}){
  if(!valid||present.length!==fields.length||!available.length||expected===0)return {};
  return Object.fromEntries(present.map(religion=>[instanceKey('Ritual',religion),karejia?1:expected]));
 }
-export function languageChoices(character){
+export function languageChoices(character,{includeLiturgical=true}={}){
  const h=character?.hmk??{},v=h.creation?.values??{},jobs=[character?.occupation,v.occupation,v.familyVariantChoice,h.familyOccupation];
  const liturgical=[];
  if(jobs.some(n=>String(n??'').startsWith('Priest (Ágrik)')))liturgical.push('Surikal');
  if(jobs.some(n=>String(n??'').startsWith('Priest (Ilvîr:')))liturgical.push('Ivashi');
  if(jobs.some(n=>String(n??'').startsWith('Priest (Môrgath)')))liturgical.push('Ormauk');
- return [...new Set([h.nativeLanguage,...(h.regionalLanguages??[]),...LANGUAGES,...liturgical].filter(Boolean).map(canonicalLanguage))];
+ return [...new Set([h.nativeLanguage,...(h.regionalLanguages??[]),...LANGUAGES,...(includeLiturgical?liturgical:[])].filter(Boolean).map(canonicalLanguage))];
 }
 export function instanceKey(group,name){return `${group} (${name})`;}
 export function parseInstance(key){const match=/^(Language|Script|Ritual|Talent) \((.+)\)$/.exec(String(key));return match?{type:match[1],name:match[2]}:null;}
@@ -172,10 +172,10 @@ export function foreignLanguageBoost(character,lang,totalDP){
  * This is a pure projection of the original stage grant, not a new DP budget.
  * GM syntax: "Járin=2; Shôrka=1"; names must exactly match Appendix II.
  */
-export function parseOccupationDistribution(character,raw,type,printedDP){
+export function parseOccupationDistribution(character,raw,type,printedDP,languageOptions){
  if(typeof raw!=='string'||!raw.trim())throw Error('Rozdělení '+type+': vyplňte alespoň jeden konkrétní Skill');
  if(!['Language','Script'].includes(type)||!Number.isSafeInteger(printedDP)||printedDP<1)throw Error('Rozdělení mimo tištěný Languages/Scripts příděl');
- const available=type==='Language'?languageChoices(character):SCRIPTS;
+ const available=type==='Language'?languageChoices(character,languageOptions):SCRIPTS;
  const allocations={};let sum=0;
  for(const part of raw.split(';')){
   const match=/^\s*([^=;]+?)\s*=\s*(\d+)\s*$/.exec(part);

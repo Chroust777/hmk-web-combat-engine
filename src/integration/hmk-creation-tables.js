@@ -1212,7 +1212,6 @@ export function occupationWealthDie(occupation,socialClass=null){
  if(name==='Priest (Siém)')return null; // Priest is Circle based, no fictitious die
  if(name==='Chieftain')return 4;
  if(name==='Gladiator'||name==='Servant, Domestic')return socialClass==='Unfree'?0:(name==='Gladiator'?4:2);
- if(occupationVariantNames(name).length)return OCCUPATIONS[name]?.die??null;
  if(['Chandler','Lìa-Kaváir','Thespian'].includes(name))return ({Chandler:3,'Lìa-Kaváir':3,Thespian:2})[name];
  if(name==='Man-at-arms (Archer, Slings)'||name==='Man-at-arms (Archer)')return 3;
  if(name==='Man-at-arms (Cavalry)'||name==='Man-at-arms (Cavalry, Melee)'||/^Man-at-arms \(Cavalry, Missile: (?:Archery|Slings|Throwing)\)$/.test(name))return 4;

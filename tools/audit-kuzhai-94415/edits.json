@@ -1,0 +1,5 @@
+[
+  {"seed":201,"region":1,"cls":1,"parent":11,"job":"Miner","kind":"PC","editRegion":31,"background":95,"folkDice":2,"trusted":true},
+  {"seed":202,"region":81,"cls":16,"parent":1,"job":"Chandler (Masonry)","kind":"PC","baseline":true,"snapshot":"kuz-audit/legacy-pc.json"},
+  {"seed":203,"region":31,"cls":51,"parent":100,"job":"Thespian (Musician 4, Acrobatics 3)","kind":"NPC","baseline":true,"snapshot":"kuz-audit/legacy-npc.json"}
+]

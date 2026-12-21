@@ -100,16 +100,29 @@ export function evaluateAttributeDice({name,ageGroup,folk='Human',kind='PC',dice
  if(!Number.isInteger(modifier))throw Error('Nepodporovaný Folk modifier');
  return {attribute:name,rolls,kept,subtotal,adultMinimum,folkModifier:modifier,score:adultMinimum+modifier,sourcePage:38};
 }
-/** Voice is a separate physical trait for Singing, HMK p.49 (not a 13th core Attribute). */
-export function voiceDiceRequirement(folk='Human'){
+/** Voice is a separate physical trait for Singing, HMK pp.49 and 84. */
+export function voiceDiceRequirement(folk='Human',kind='PC'){
+ if(kind==='NPC')return {count:3,drop:0};
  return folk==='Sinái'?{count:5,drop:2}:{count:4,drop:1};
 }
-export function evaluateVoiceDice({folk='Human',dice}){
- const req=voiceDiceRequirement(folk);
+export function evaluateVoiceDice({folk='Human',kind='PC',dice}){
+ const req=voiceDiceRequirement(folk,kind);
  if(!Array.isArray(dice)||dice.length!==req.count)throw Error('Voice: nesprávný počet fyzických hodů d6 (p.49)');
  const rolls=dice.map(x=>normalizeRoll(x,6));
  const kept=rolls.slice().sort((a,b)=>a-b).slice(req.drop);
  return {attribute:'voi',rolls,kept,score:kept.reduce((a,b)=>a+b,0),sourcePage:49};
+}
+function moralityDiceProof(rolls,folkModifier,omittedDie=null){
+ if(rolls.length!==4||rolls.some(d=>!Number.isInteger(d)||d<1||d>6))
+  throw Error('HMK p.39: Morality vyžaduje čtyři d6 v rozsahu 1–6.');
+ if(omittedDie!==null&&(!Number.isInteger(omittedDie)||omittedDie<1||omittedDie>4))
+  throw Error('Morality: zvolte pořadí vynechané kostky 1–4.');
+ const kept=omittedDie===null?[...rolls].sort((a,b)=>b-a).slice(0,3):rolls.filter((_,index)=>index!==omittedDie-1);
+ return {rolls,kept,folkModifier,score:kept.reduce((a,b)=>a+b,0)+folkModifier,sourcePage:39,
+  ...(omittedDie===null?{}:{omittedDie})};
+}
+function validMoralityChoice(score,folk,confirmedScore){
+ return Number.isInteger(score)&&score>=1&&(score<=(folk==='Kúzhai'?20:30)||score===confirmedScore&&score<=30);
 }
 export function signFromBirthday(month,day){
  const m=normalizeRoll(month,12),d=normalizeRoll(day,30);const today=(m-1)*30+d;
@@ -310,6 +323,11 @@ export function calculateSheetSkills(character){
    // Only the original 1 or 2 City-background DP are *spent*; the resulting
    // language grants are 3x the paid DP by explicit printed rule p.48.
    delete spec.Language;Object.assign(spec,split);
+  }
+  if(stage==='Folk Skills'&&v.folkLanguageDistribution){
+   const split=parseOccupationDistribution(character,v.folkLanguageDistribution,'Language',3,{includeLiturgical:false});
+   delete spec.Language;
+   Object.assign(spec,split);
   }
   // Historical v93.224 instances may store an Appendix I dialect in the
   // language skill name. Reconcile ONLY in the derived projection, never
@@ -727,6 +745,12 @@ export function applyCreationPatch(character,patch){
   c.auditEvents.push({sequence:c.auditEvents.length+1,type:'perception-mode-choice',previous:'subattributes',mode:'standard',sourcePage:57});
  }
  if(patch.step===1&&changed('folk')||patch.step===2&&changed('ageGroup')||patch.step===5&&['birthRegion','birthplace','regionRoll','venariveRoll','nativeLanguageRoll','nativeLanguageChoice','regionTribeRoll'].some(changed))invalidateGmLanguage();
+ if((patch.step===1&&changed('folk'))||(patch.step===5&&['birthRegion','birthplace','regionRoll'].some(changed))){
+  if(c.values.folkLanguageDistribution){
+   c.auditEvents.push({sequence:c.auditEvents.length+1,type:'folk-languages-deactivated',distribution:c.values.folkLanguageDistribution});
+   delete c.values.folkLanguageDistribution;
+  }
+ }
  if(patch.step===3&&(changed('birthMonth')||changed('birthDay'))){
   for(const field of ['traitRoll','traitRollSecondary']){
    if(c.values[field]!==undefined&&String(c.values[field]).trim()!=='')c.auditEvents.push({sequence:c.auditEvents.length+1,type:'roll-deactivated',step:4,field});
@@ -1006,7 +1030,7 @@ export function applyCreationPatch(character,patch){
    }
    else if(ATTRIBUTES.some(key=>!c.attributeProof[key]))throw Error('Nejprve zadejte všech 12 fyzických souborů hodů d6');
    if(patch.voice){
-    const proof=evaluateVoiceDice({folk:inheritedFolk(clone),dice:patch.voice.dice});
+    const proof=evaluateVoiceDice({folk:inheritedFolk(clone),kind:clone.kind,dice:patch.voice.dice});
     c.auditEvents.push({sequence:c.auditEvents.length+1,type:'voice-dice',rolls:[...proof.rolls],score:proof.score});
     c.voiceProof=proof;h.attributes={...(h.attributes||{}),voi:proof.score};
    }
@@ -1014,19 +1038,18 @@ export function applyCreationPatch(character,patch){
     if(ATTRIBUTES.some(key=>!c.attributeProof?.[key])||!c.voiceProof)throw Error('Morality vyžaduje nejprve dvanáct atributů a Voice.');
     const rolls=patch.moralityDice??[];
     if(rolls.length){
-     if(rolls.length!==4||rolls.some(d=>!/^([1-6])$/.test(String(d))))throw Error('HMK p.39: Morality vyžaduje přesně čtyři d6 v rozsahu 1–6.');
-     const dice=rolls.map(Number), kept=[...dice].sort((a,b)=>b-a).slice(0,3);
-     const folkMod=h.folk==='Kúzhai'?2:inheritedFolk(clone)==='Sinái'?4:0;
-     const score=kept.reduce((a,b)=>a+b,0)+folkMod;
+     const folkModifier=h.folk==='Kúzhai'?2:inheritedFolk(clone)==='Sinái'?4:0;
+     const proof=moralityDiceProof(rolls.map(x=>String(x).trim()?Number(x):NaN),folkModifier,patch.moralityDropDie??null);
      const old=c.values.moralityProof;
-     if(!old||old.method!=='dice'||old.rolls.join(',')!==dice.join(',')){
-      c.auditEvents.push({sequence:c.auditEvents.length+1,type:'morality-dice',rolls:dice,kept,folkModifier:folkMod,score,sourcePage:39});
+     if(!old||old.method!=='dice'||old.rolls.join(',')!==proof.rolls.join(',')||old.omittedDie!==proof.omittedDie){
+      c.auditEvents.push({sequence:c.auditEvents.length+1,type:'morality-dice',...proof});
      }
-     c.values.moralityProof={method:'dice',rolls:dice,kept,folkModifier:folkMod,score,sourcePage:39};
-     c.values.moralityChoice=score;h.morality=score;
+     c.values.moralityProof={method:'dice',...proof};
+     c.values.moralityChoice=proof.score;h.morality=proof.score;
     }else{
      const score=Number(c.values.moralityChoice??c.values.moralityProof?.score);
-     if(!Number.isInteger(score)||score<1||score>30)throw Error('HMK p.39: vyberte Morality 1–30 nebo zadejte skutečný hod 4d6.');
+     if(!validMoralityChoice(score,h.folk,c.values.moralityProof?.score))
+      throw Error(`HMK p.39: vyberte Morality 1–${h.folk==='Kúzhai'?20:30} nebo zadejte skutečný hod 4d6.`);
      if(c.values.moralityProof?.score!==score||!c.values.moralityProof){
       c.values.moralityProof={method:'chosen',score,sourcePage:39};
       c.auditEvents.push({sequence:c.auditEvents.length+1,type:'morality-selected',score,sourcePage:39});
@@ -1175,6 +1198,8 @@ export function applyCreationPatch(character,patch){
     if(stage==='Optional Skills'&&dp>1&&parseInstance(skillName)?.type!=='Language'&&priorSkillDevelopment({...clone,hmk:{...h,creation:c}},skillName,stage)>0)throw Error('Optional Skills: již vyvinutý Skill (včetně konkrétního Script/Ritual) má limit 1 DP (p.48)');
     if(stage==='Optional Skills'&&def.group==='Esoterica'&&def.baseSM+SKILL_STAGES.slice(0,5).reduce((total,group)=>total+(c.skillDP[group]?.[skillName]??0),0)<1)throw Error('Esoterica Skill nesmí poprvé vzniknout v Optional Skills (p.48)');
     if(stage==='Folk Skills'&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(inheritedFolk(clone)))throw Error('Folk Skills jsou určeny fyzickými d10, nelze ručně měnit');
+    if(stage==='Family Skills'&&skillName==='Script'&&dp>0&&!SCRIPTS.includes(c.values.familyScriptChoice))
+     throw Error('Family Script: nejprve vyberte konkrétní rodičovské písmo (HMK str.47).');
     if(stage==='Family Skills'&&['2nd Script','3rd Script'].includes(skillName)){
      const fld=skillName==='2nd Script'?'familySecondScriptChoice':'familyThirdScriptChoice';
      const choice=c.values[fld],parent=familyOccupationProfile(h.familyOccupation,c.values.familyWeaponcrafterType,c.values.familyMartialChoice,c.values.familyVariantChoice,c.values.regionProof?.subsistence??c.values.subsistence,clone);
@@ -1244,6 +1269,18 @@ export function applyCreationPatch(character,patch){
       const sum=Object.values(c.skillDP[stage]??{}).reduce((n,x)=>n+x,0);
       if(stage==='Arcane Talent Skills'&&c.values.arcaneTalentMode==='yes'&&!c.values.arcaneTalentProof)throw Error('Arcane Talent: GM musí zadat fyzický d20 a případné d100 (p.40)');
       if(stage==='Folk Skills'&&c.values.folkAuto==='yes'&&['Kúzhai','Sinái'].includes(inheritedFolk(clone))&&!c.values.folkSkillProof)throw Error('Povinné fyzické d10 Folk Skill hody (p.45)');
+      if(stage==='Folk Skills'&&h.folk==='Kúzhai'){
+       const distribution=patch.folkLanguageDistribution??c.values.folkLanguageDistribution;
+       if(!distribution)throw Error('Rodové jazyky Kúzhai: rozdělte všechny 3 body mezi konkrétní jazyky (HMK str.45).');
+       parseOccupationDistribution(clone,distribution,'Language',3,{includeLiturgical:false});
+       if(distribution!==c.values.folkLanguageDistribution){
+        c.values.folkLanguageDistribution=distribution;
+        c.auditEvents.push({sequence:c.auditEvents.length+1,type:'folk-languages-confirmed',distribution,sourcePage:45});
+        invalidateSkillMysteries();
+       }
+      }
+      if(stage==='Family Skills'&&c.skillDP[stage]?.Script>0&&!SCRIPTS.includes(c.values.familyScriptChoice))
+       throw Error('Family Script: potvrďte konkrétní rodičovské písmo (HMK str.47).');
       if(stage==='Family Skills'&&c.values.familyAuto==='yes'&&sum!==5)throw Error('Family Skills musí přesně rozdělit 5 DP (p.47)');
       if(stage==='Optional Skills'&&sum!==5)throw Error('Optional Skills: přidělte přesně 5 DP (p.48)');
       if(stage==='Background Skills'&&h.background==='City'&&(c.skillDP[stage]?.Language??0)>0&&!c.values.backgroundCityLanguageDistribution)throw Error('City Background: rozdělte 3 DP na každé přidělené Language DP (p.48)');
@@ -1348,6 +1385,7 @@ export function applyCreationPatch(character,patch){
    const morality=m.morality!==undefined&&m.morality!==''?Number(m.morality):c.values.moralityChoice!==undefined?Number(c.values.moralityChoice):null;
    let orthodoxyPenalty=Number(m.orthodoxyPenalty??0);
    if(provenDoctrine&&morality!==null){
+    if(!validMoralityChoice(morality,h.folk,c.values.moralityProof?.score))throw Error('Morality je mimo rozsah ruční volby (HMK str.39).');
     orthodoxyPenalty=moralityOrthodoxyPenalty(religion,morality);
     if(m.orthodoxyPenalty!==undefined&&Number(m.orthodoxyPenalty)!==orthodoxyPenalty)throw Error('Morality a Orthodoxy musí být vypočtené z náboženského intervalu, ne ruční penalty');
     if(c.values.moralityProof?.score!==morality){
@@ -1513,10 +1551,14 @@ export function assertCreationInvariants(character){
     throw Error('Poškozený audit volby Perception');
   }else if(e.type==='voice-dice'){
    if(!Array.isArray(e.rolls)||!Number.isInteger(e.score))throw Error('Poškozený důkaz Voice');
+  }else if(e.type==='folk-languages-confirmed'||e.type==='folk-languages-deactivated'){
+   if(typeof e.distribution!=='string'||!e.distribution.trim()||
+      (e.type==='folk-languages-confirmed'&&e.sourcePage!==45))
+    throw Error('Poškozený záznam o rodových jazycích Kúzhai');
   }else if(e.type==='morality-dice'){
-   if(e.sourcePage!==39||!Array.isArray(e.rolls)||e.rolls.length!==4||e.rolls.some(d=>!Number.isInteger(d)||d<1||d>6)||
-      ![0,2,4].includes(e.folkModifier)||JSON.stringify([...e.rolls].sort((a,b)=>b-a).slice(0,3))!==JSON.stringify(e.kept)||
-      e.score!==e.kept.reduce((a,b)=>a+b,0)+e.folkModifier)throw Error('Poškozený hod Morality 4d6');
+   const proof=moralityDiceProof(e.rolls??[],e.folkModifier,e.omittedDie??null);
+   if(e.sourcePage!==39||![0,2,4].includes(e.folkModifier)||JSON.stringify(proof.kept)!==JSON.stringify(e.kept)||e.score!==proof.score)
+    throw Error('Poškozený hod Morality 4d6');
   }else if(e.type==='morality-selected'){
    if(e.sourcePage!==39||!Number.isInteger(e.score)||e.score<1||e.score>30)throw Error('Poškozená volba Morality');
   }else if(e.type==='morality-proof-deactivated'){
@@ -1593,6 +1635,13 @@ export function assertCreationInvariants(character){
    if(normalizeRoll(current,Number(latest.die.slice(1)))!==latest.roll)
     throw Error('Změněný fyzický důkaz pro '+field);
   }
+ }
+ if(c.values.folkLanguageDistribution!==undefined){
+  if(h.folk!=='Kúzhai'||c.skillDP['Folk Skills']?.Language!==3)throw Error('Rodové jazyky vyžadují původní příděl Kúzhai (HMK str.45)');
+  parseOccupationDistribution(character,c.values.folkLanguageDistribution,'Language',3,{includeLiturgical:false});
+  const last=c.auditEvents.filter(e=>e.type==='folk-languages-confirmed'||e.type==='folk-languages-deactivated').at(-1);
+  if(last?.type!=='folk-languages-confirmed'||last.sourcePage!==45||last.distribution!==c.values.folkLanguageDistribution)
+   throw Error('Nesoulad uloženého rozdělení rodových jazyků Kúzhai');
  }
  if(c.values.nativeSkillsMode!==undefined&&!['yes','no'].includes(c.values.nativeSkillsMode))throw Error('Neplatný režim Native Language/Ritual');
  if(usesKarejiaNativeTriad(character)&&c.completed[12]&&c.values.nativeSkillsMode!=='yes')throw Error('Karéjia p.419: rodné Ritualy nesmějí být vypnuté');
@@ -1878,7 +1927,10 @@ export function assertCreationInvariants(character){
    throw Error('Nesoulad uložených kostek a atributu '+name);
  }
  if(c.voiceProof){
-  const proof=evaluateVoiceDice({folk:inheritedFolk(character),dice:c.voiceProof.rolls});
+  // Older NPC proofs used the PC formula. Retain the recorded value until
+  // the user explicitly confirms a new roll.
+  const kind=character.kind==='NPC'&&c.voiceProof.rolls?.length>3?'PC':character.kind;
+  const proof=evaluateVoiceDice({folk:inheritedFolk(character),kind,dice:c.voiceProof.rolls});
   const last=c.auditEvents.filter(e=>e.type==='voice-dice').at(-1);
   if(!last||JSON.stringify(last.rolls)!==JSON.stringify(proof.rolls)||
     JSON.stringify(c.voiceProof)!==JSON.stringify(proof)||last.score!==proof.score||h.attributes?.voi!==proof.score)

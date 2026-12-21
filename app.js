@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.414';
+const APP_VERSION='94.415';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -35318,6 +35318,8 @@ function creationProblemField(form,message){
   [/psyche/i,['psycheDice']],
   [/doctrine/i,['doctrineSubject0','ritualSkill']],
   [/ritual/i,['ritualSkill','nativeRitualChoice']],
+  [/rodové jazyky|rozdělení language/i,['folkLanguageDistribution']],
+  [/family script/i,['familyScriptChoice']],
   [/folk/i,['folk','folkRoll']],
   [/age|v[eě]kov/i,['ageGroup','ageRoll']],
   [/sunsign.*trait/i,['sunsignTraits','traitRoll']],
@@ -35442,7 +35444,7 @@ document.addEventListener('submit',event=>{
   const req=physicalDiceRequirement(original.hmk?.ageGroup,original.kind,ATTRIBUTES.indexOf(attributeName)>=6);
   patch={...patch,advance:false,attribute:{name:attributeName,dice:Array.from({length:req.count},(_,i)=>v['die'+i])}};
  } else if(action==='voice'){
-  const req=voiceDiceRequirement(inheritedFolk(original));
+  const req=voiceDiceRequirement(inheritedFolk(original),original.kind);
   patch={...patch,advance:false,voice:{dice:Array.from({length:req.count},(_,i)=>v['die'+i])}};
  } else if(action==='folk'){
   patch={...patch,advance:false,folkSkillDice:String(v.folkDice||'').split(',').map(x=>x.trim()).filter(Boolean)};
@@ -35457,7 +35459,10 @@ document.addEventListener('submit',event=>{
  }
  if(step===10&&action==='next'&&String(v.moralityDice||'').trim()){
   patch.moralityDice=String(v.moralityDice).split(',').map(x=>x.trim());
+  if(v.moralityDropDie)patch.moralityDropDie=Number(v.moralityDropDie);
  }
+ if(step===12&&c.skillStage===0&&action==='next'&&v.folkLanguageDistribution!==undefined)
+  patch.folkLanguageDistribution=v.folkLanguageDistribution;
  if(step===13&&action==='next'&&v.wealthMethod==='dice'){
   patch.wealthDice={parentDie:Number(v.parentWealthDie),occupationDie:Number(v.occupationWealthDie),
    familyRolls:String(v.familyDice||'').split(',').map(x=>x.trim()).filter(Boolean),

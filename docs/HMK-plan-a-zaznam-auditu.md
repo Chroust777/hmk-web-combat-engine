@@ -729,3 +729,9 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - Kúzhai mají u doloženého Siém kněžského profilu variantu Runecraft a rodné 2 DP v Seréniel. Tribal Ænarin z Émhlè dědí lidský rodinný Ritual SM2 podle HMK 20 a 343. U starších dokončených postav se původní příděly načítají podle dosavadního režimu.
 - Chybějící kmenový panteon už nevyvolá povinný výběr z prázdné nabídky rodného či rodičovského Ritualu. Neznámá víra zůstává uvedena k doložení a bez ML. Ověřena i trojice rodných Ritualů v Karéjii. Doctrine nabídky nově vylučují opakovaný výběr stejného Doctrine Subjectu.
 - Strojová kontrola rozlišila 412 regionálních výstupů, 1 440 možných hodnot třídních hodů, 4 515 zkoušek rodičovských hodů a podhodů a 21 304 odlišných kontextů nabídek vlastního povolání. Úplná prohlížečová sada je uvedena zvlášť. Neúplné prameny a nevyzkoušené permutace zůstávají otevřené.
+
+## Tvorba Kúzhai · v94.415
+
+- V Chromium dokončeno 115 scénářů se všemi 14 kroky a osmi stadii Skills, včetně všech 28 dvojic domovina × třída. Ověřen deník a stav po obnovení. Samostatně prošel generátor podle rysů pro Kúzhai NPC a načtení dvou starších postav.
+- Rodové 3 DP se promítají do jmenovaných jazyků. Voice NPC používá 3d6. Rodinná příprava Clothier zahrnuje přidělení do konkrétního písma. Chandler a Thespian mají správnou kostku Family Wealth. Morality má volbu vynechané kostky a ruční rozsah Kúzhai 1–20.
+- Zapsáno 3 720 strojově ověřených kontextů nabídek povolání a 38 640 kontrol Wealth. Podrobné pokrytí, případné nedokončené scénáře a příkazy jsou ve zprávě [Audit Kúzhai](HMK-audit-Kuzhai-v94.415.md).

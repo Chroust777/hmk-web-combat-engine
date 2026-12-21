@@ -1,0 +1,58 @@
+[
+  {
+    "seed": 207,
+    "region": 3,
+    "regionName": "Hârn",
+    "realmName": "Káldôr Kingdom",
+    "class20": 11,
+    "cls": 1,
+    "parent": 30,
+    "job": "Jeweller",
+    "kind": "NPC"
+  },
+  {
+    "seed": 208,
+    "region": 1,
+    "realmName": "Ázadmêre Kingdom",
+    "cls": 1,
+    "parent": 11,
+    "job": "Miner",
+    "kind": "NPC"
+  },
+  {
+    "seed": 209,
+    "region": 31,
+    "realmName": "Êrdar Kingdom",
+    "cls": 1,
+    "parent": 11,
+    "job": "Miner",
+    "kind": "NPC"
+  },
+  {
+    "seed": 210,
+    "region": 81,
+    "realmName": "Hârhakeim city",
+    "cls": 1,
+    "parent": 11,
+    "job": "Miner",
+    "kind": "NPC"
+  },
+  {
+    "seed": 211,
+    "region": 88,
+    "realmName": "Kóndasgel city",
+    "cls": 1,
+    "parent": 11,
+    "job": "Miner",
+    "kind": "NPC"
+  },
+  {
+    "seed": 212,
+    "region": 31,
+    "cls": 51,
+    "parent": 99,
+    "job": "Shèk-Pvâr (Fývria: Animalcraft + Physician)",
+    "kind": "PC",
+    "startingSpell": true
+  }
+]

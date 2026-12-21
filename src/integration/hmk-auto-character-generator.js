@@ -331,6 +331,19 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
    if(['Kúzhai','Sinái'].includes(inheritedFolk(character))&&!c.values.folkSkillProof){
     put(form,'folkDice',Array.from({length:h.folk==='Kúzhai'?2:4},()=>die(10)).join(','));return 'folk';
    }
+   if(h.folk==='Kúzhai'){
+    const slots=[...form.querySelectorAll('[data-hmk-dp-pool="folkLanguageDistribution"] [data-pool-choice]')];
+    if(slots.length!==3)throw Error('Chybí tři volby rodových jazyků Kúzhai');
+    const regional=slots[0].querySelectorAll('option');
+    const available=[...regional].map(option=>option.value).filter(Boolean);
+    const language=pick(available.filter(name=>name!==h.nativeLanguage),die)??available[0];
+    for(const slot of slots){
+     if(slot.value)continue;
+     slot.value=language;
+     slot.dispatchEvent(new Event('input',{bubbles:true}));
+     slot.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+   }
    return 'next';
   }
   if(stage===1){
@@ -340,7 +353,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
     return action==='talent-prereq'?'talent':action;
   }
   if(stage===2){
-   const used=[];for(const name of ['familyScriptChoice','familySecondScriptChoice','familyThirdScriptChoice']){const choices=opts(form,name).filter(x=>!used.includes(x));if(choices.length){const v=pick(choices,die);put(form,name,v);used.push(v)}}
+   const used=[];for(const name of ['familyScriptChoice','familySecondScriptChoice','familyThirdScriptChoice']){const choices=opts(form,name).filter(x=>!used.includes(x));if(choices.length){const v=choices.includes(val(form,name))?val(form,name):pick(choices,die);put(form,name,v);used.push(v)}}
   }
   const skills=opts(form,'skillName');
   const stageName=['Folk Skills','Arcane Talent Skills','Family Skills','Background Skills','Occupation Skills','Optional Skills','Veteran Skills','Sunsign Skills'][stage];
@@ -360,7 +373,8 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   // Try a single DP, validated by the existing per-stage allocation handler.
   const cfg=AUTO_TRAIT_PROFILES[profile]||AUTO_TRAIT_PROFILES.random;
   const signGroups=stage===7?(c.values.sunsignProof?.dp||[]).filter(entry=>{const groupUsed=Object.entries(allocation).reduce((a,[n,points])=>a+(skillDefinition(character,n)?.group===entry.group?Number(points):0),0);return groupUsed<entry.value}).map(entry=>entry.group):null;
-  const entries=skills.filter(n=>n&&!['Language','Script','Ritual'].includes(n)&&!rejected.includes(n)&&(!signGroups||signGroups.includes(skillDefinition(character,n)?.group)));
+  const boundFamilyScript=stage===2&&val(form,'familyScriptChoice');
+  const entries=skills.filter(n=>n&&(!['Language','Script','Ritual'].includes(n)||n==='Script'&&boundFamilyScript)&&!rejected.includes(n)&&(!signGroups||signGroups.includes(skillDefinition(character,n)?.group)));
   if(!entries.length)return 'next';
   const affinities=[profile,...(preferences.semanticRanking||[])].filter((id,i,list)=>id!=='random'&&list.indexOf(id)===i);
   const semanticSkills=preferences.semantic?.skillPreferences||[];const weighted=entries.map(n=>({n,w:1+affinities.reduce((bonus,id,i)=>bonus+(AUTO_TRAIT_PROFILES[id]?.skills.some(s=>n.includes(s))?Math.max(2,7-i*2):0),0)+(semanticSkills.some(s=>n===s||n.startsWith(s+' ('))?24:0)}));
