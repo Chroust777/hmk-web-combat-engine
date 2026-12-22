@@ -945,8 +945,8 @@
   };
   var CHAPTERS = [
     ["postava", "Tvorba postavy", CREATION.map(([, label4], index) => [CREATION_ANCHORS[index], label4])],
-    ["skilly", "Dovednosti a protihody"],
-    ["testy", "Skill Checky", [["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["fate", "Fate"]]],
+    ["skilly", "Dovednosti a protihody", [["skupiny", "Skupiny a z\xE1klady"], ["protikatalog", "Katalog protihod\u016F"], ["specializace", "Specializace a odvozen\xE9 dovednosti"]]],
+    ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["fate", "Fate"]]],
     ["cesty", "Cestov\xE1n\xED", [["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"]]],
     ["zdravi", "Zran\u011Bn\xED a zdrav\xED", [["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["expozice", "Expozice a z\xE1soby"]]],
     ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
@@ -1000,7 +1000,7 @@
   }
   function oppositionText(name6) {
     const relevant6 = OPPOSITION.filter((entry5) => entry5.skills.includes(name6) || entry5.variants?.includes(name6));
-    if (!relevant6.length) return "<p>HMK pro b\u011B\u017En\xE9 pou\u017Eit\xED t\xE9to dovednosti neur\u010Duje pevn\xFD protihod. Pou\u017Eij postup dan\xE9 \u010Dinnosti.</p>";
+    if (!relevant6.length) return "<p>Protihod se \u0159\xEDd\xED konkr\xE9tn\xED \u010Dinnost\xED. GM p\u0159i p\u0159\xEDm\xE9m odporu ur\u010D\xED, jak protistrana p\u016Fsob\xED proti z\xE1m\u011Bru postavy.</p>";
     return `<ul>${relevant6.map(({ skills: skills3, situation, why, page, separate, reference }) => {
       const opponent = skills3[0] === name6 ? skills3[1] : skills3[0];
       const label4 = separate ? "Srovn\xE1n\xED podle postupu" : reference ? "P\u0159\xEDklad z obecn\xE9ho pravidla" : opponent;
@@ -1012,6 +1012,19 @@
     const columns = ["Dovednost", "Z\xE1klad a pou\u017Eit\xED", "Protihod a d\u016Fvod"];
     return `
     <p>Dovednost vyb\xEDrej podle toho, jak postava jedn\xE1. Ledacos se d\xE1 vy\u0159e\u0161it v\xEDce zp\u016Fsoby. Le\u017E m\u016F\u017Ee b\xFDt Guile, v\u011Bcn\xE1 argumentace Discourse a p\u0159evlek Theatrics. Pokud druh\xE1 strana aktivn\u011B odporuje, vyber protihod podle skute\u010Dn\xE9 obrany a ${link("opposed", "pravidla pro porovn\xE1n\xED hod\u016F")}.</p>
+    ${heading("skupiny", "Skupiny, Skill Base a v\xFDchoz\xED SM")}
+    ${table("Po\u010Det z\xE1kladn\xEDch dovednost\xED podle skupiny \xB7 HMK 46", ["Skupina", "Po\u010Det", "P\u0159\xEDklad"], [
+      ["Lore", 14, "Physician"],
+      ["Social", 8, "Discourse"],
+      ["Nature", 10, "Tracking"],
+      ["Physical", 9, "Awareness"],
+      ["Combat", 5, "Initiative"],
+      ["Craft", 14, "Woodworking"],
+      ["Esoterica", 9, "Spirit"]
+    ])}
+    <p>Katalog uv\xE1d\xED dvojici atribut\u016F v\u017Edy v pravidlov\xE9m po\u0159ad\xED. P\u0159i p\u016Flbodu zaokrouhli k prvn\xEDmu atributu. SM ur\u010Duje n\xE1sobek SB. Nap\u0159\xEDklad SB 12 se SM 3 d\xE1v\xE1 ML 36. V\xFDchoz\xED SM 0 se otev\xEDr\xE1 p\u0159id\u011Blen\xEDm DP nebo jin\xFDm dolo\u017Een\xFDm v\xFDcvikem. Mez v\xFDcviku je SB \xD7 7. ${source("45\u201346, 60, 413")}</p>
+    ${heading("protikatalog", "Katalog dovednost\xED a protihod\u016F")}
+    <p>Tabulka rozli\u0161uje p\u0159\xEDm\xE9 protihody z konkr\xE9tn\xEDch pravidel, obecn\xE9 p\u0159\xEDklady a srovn\xE1n\xED v samostatn\xFDch postupech. V obecn\xE9 situaci rozhoduje skute\u010Dn\xE1 obrana, nap\u0159\xEDklad v\u0161\xEDmavost, aktivn\xED p\xE1tr\xE1n\xED nebo vzdor. ${source("61, 93, 138, 147, 150")}</p>
     <div class="hmk-ency-filters">
       <label>Naj\xEDt dovednost nebo protihod <input type="search" data-ency-search placeholder="Nap\u0159. Stealth, p\u0159evlek nebo Physician" autocomplete="off"></label>
       <label>Skupina <select data-ency-group><option value="">V\u0161echny skupiny</option>${Object.entries(GROUPS).map(([key7, title2]) => `<option value="${key7}">${esc(title2)}</option>`).join("")}</select></label>
@@ -1028,6 +1041,14 @@
           <td role="cell"><span class="hmk-ency-cell-label">Protihod a d\u016Fvod</span>${oppositionText(name6)}</td></tr>`;
     }).join("")}</tbody>
     </table></div>
+    ${heading("specializace", "Specializace a odvozen\xE9 dovednosti")}
+    ${table("Rozvoj odvozen\xFDch dovednost\xED \xB7 HMK 49, 57, 82, 93", ["Dovednost", "Odkud bere rozvoj", "Vlastn\xED SB"], [
+      ["Shock", "Initiative", "STR a END"],
+      ["Dodge", "Melee", "AGL a PER"],
+      ["Sight", "Awareness p\u0159i re\u017Eimu samostatn\xFDch smysl\u016F", "EYE a WIL"],
+      ["Sound", "Awareness p\u0159i re\u017Eimu samostatn\xFDch smysl\u016F", "HRG a WIL"],
+      ["Odour", "Awareness p\u0159i re\u017Eimu samostatn\xFDch smysl\u016F", "SML a WIL"]
+    ])}
     <p><strong>Specializace.</strong> Language, Script a Ritual maj\xED samostatn\xE9 ML pro ka\u017Ed\xFD jazyk, ka\u017Ed\xE9 p\xEDsmo a ka\u017Edou v\xEDru. Talent se zaznamen\xE1v\xE1 po konkr\xE9tn\xED schopnosti. V re\u017Eimu rozd\u011Blen\xFDch smysl\u016F maj\xED Sight, Sound a Odour spole\u010Dn\xFD rozvoj z Awareness a vlastn\xED atributov\xE9 z\xE1klady. Shock p\u0159eb\xEDr\xE1 v\xFDvoj Initiative a Dodge v\xFDvoj Melee. ${source("47\u201349, 57, 82, 93")}</p>
     ${Object.entries(SPECIALIZATIONS).map(([name6, names10]) => `<details class="hmk-ency-details"><summary>${esc(name6)} \xB7 p\u0159\xEDklady specializac\xED v aplikaci</summary><p>${esc(names10.join(", "))}</p></details>`).join("")}
   `;
@@ -1035,6 +1056,15 @@
   function tests() {
     return `
     <p><strong>ML</strong> vyjad\u0159uje v\xFDcvik postavy. <strong>EML</strong> je c\xEDlov\xE1 hodnota po zapo\u010Dten\xED okolnost\xED. U v\u011Bt\u0161iny d100 test\u016F je EML mezi 5 a 95. <strong>Index</strong> je ML d\u011Blen\xE9 10 a zaokrouhlen\xE9 dol\u016F. Nap\u0159\xEDklad ML 67 m\xE1 Index 6 i tehdy, kdy\u017E se h\xE1z\xED proti EML 57. ${source("60\u201362")}</p>
+    ${heading("eml", "Z\xE1kladn\xED ML, EML a pomocn\xEDci")}
+    ${table("V\xFDpo\u010Det c\xEDle d100 \xB7 HMK 60\u201362", ["Krok", "Pou\u017Eit\xED"], [
+      ["ML", "Vezmi \xFArove\u0148 vlastn\xED dovednosti. U testu atributu je ML obvykle atribut \xD7 5."],
+      ["EML p\u0159ed omezen\xEDm", "P\u0159i\u010Dti dolo\u017Een\xE9 bonusy, postihy, povinn\xE9 Secondary Modifiers a zp\u016Fsobilou asistenci."],
+      ["B\u011B\u017En\xE9 EML", "P\u0159i v\xFDsledku pod 5 pou\u017Eij 5, nad 95 pou\u017Eij 95. Konkr\xE9tn\xED pravidlo m\u016F\u017Ee ur\u010Dit v\xFDjimku."],
+      ["Asistence", "Ka\u017Ed\xFD zp\u016Fsobil\xFD pomocn\xEDk m\xE1 alespo\u0148 polovinu ML hlavn\xED postavy a p\u0159isp\xEDv\xE1 sv\xFDm Indexem. Celkem nejv\xFD\u0161e +10 EML."],
+      ["V\xFDchoz\xED Index", "Po \xFAprav\xE1ch si ponech Index p\u016Fvodn\xEDho ML pro ur\u010Den\xED SV."]
+    ])}
+    <p>P\u0159\xEDklad. Tracking ML 72 a pomocn\xEDci s ML 43 a 16. Zapo\u010D\xEDt\xE1 se pouze ML 43, kter\xE9 d\xE1v\xE1 +4. EML p\u0159ed jin\xFDmi \xFApravami je 76 a z\xE1klad SV m\xE1 st\xE1le Index 7.</p>
     ${table("Jak\xFD hod vybrat", ["Druh testu", "Vyhodnocen\xED", "Kdy se pou\u017E\xEDv\xE1"], TEST_TYPES)}
     ${table("Stupn\u011B v\xFDsledku d100", ["V\xFDsledek", "Podm\xEDnka", "\xDAprava pro SV"], [
       ["CF \xB7 kritick\xFD ne\xFAsp\u011Bch", "Nad EML, kon\u010D\xED 5 nebo 0", "\u22122"],
@@ -1047,6 +1077,16 @@
     <li>Ka\u017Ed\xE9 stran\u011B spo\u010D\xEDtej vlastn\xED EML. Ob\u011B provedou sv\u016Fj d100.</li>
     <li>B\u011B\u017En\u011B v\xEDt\u011Bz\xED strana, kter\xE1 usp\u011Bla a m\xE1 vy\u0161\u0161\xED stupe\u0148. Ka\u017Ed\xFD rozd\xEDl stupn\u011B p\u0159id\xE1v\xE1 jednu hv\u011Bzdu v\xEDt\u011Bzstv\xED. S proti CF znamen\xE1 dv\u011B hv\u011Bzdy.</li>
     <li>Rem\xEDza b\u011B\u017En\u011B p\u0159in\xE1\u0161\xED nula hv\u011Bzd. Pokud postup vy\u017Eaduje rozsouzen\xED stejn\xE9ho \xFAsp\u011Bchu, rozhodne vy\u0161\u0161\xED skute\u010Dn\xFD d100, pak vy\u0161\u0161\xED ML a nakonec vy\u0161\u0161\xED d10. Persuasion na str. 138 m\xE1 v\xFDslovn\u011B rozsouzen\xED i p\u0159i shod\u011B ne\xFAsp\u011Bch\u016F.</li></ol>
+    ${table("P\u0159\xEDm\xE9 protihody p\u0159i Persuasion \xB7 HMK 138", ["Z\xE1m\u011Br", "Dovednost", "Protihod", "D\u016Fvod"], [
+      ["Sv\xE1d\u011Bn\xED", "Charm", "Will", "C\xEDl odol\xE1v\xE1 p\u0159esv\u011Bd\u010Dov\xE1n\xED p\u0159es emoce."],
+      ["P\u0159\xEDkaz", "Command", "Will", "C\xEDl odol\xE1v\xE1 autorit\u011B."],
+      ["Zastra\u0161ov\xE1n\xED", "Command", "Initiative", "C\xEDl se sna\u017E\xED zachovat pohotovost pod tlakem."],
+      ["Spor o argumenty", "Discourse", "Discourse", "Ob\u011B strany prosazuj\xED argumenty."],
+      ["Le\u017E nebo bluf", "Guile", "Intrigue", "C\xEDl zkoum\xE1 rozpory a motivaci."],
+      ["Hran\xE1 role", "Theatrics", "Intrigue", "C\xEDl posuzuje, jestli role odpov\xEDd\xE1 z\xE1m\u011Bru a situaci."],
+      ["P\u0159evlek \u010Di napodoben\xED", "Theatrics", "Awareness", "C\xEDl m\u016F\u017Ee post\u0159ehnout nesrovnalost ve vjemu."]
+    ])}
+    <p>U Persuasion rozsu\u010F i shodn\xE9 ne\xFAsp\u011Bchy. P\u0159i d\u016Fle\u017Eit\xE9 znalosti jazyka m\u016F\u017Ee GM pou\u017E\xEDt \u221210 za ka\u017Ed\xFD chyb\u011Bj\xEDc\xED stupe\u0148 plynulosti. Omezen\xFD m\xE1 Index 0\u20132, z\xE1kladn\xED 3\u20135, pokro\u010Dil\xFD 6\u20137 a nejvy\u0161\u0161\xED 8+. ${source("138")}</p>
     <p>P\u0159\xEDklad. Guile s hodem 37 proti EML 62 dos\xE1hne S. Intrigue s hodem 45 proti EML 48 dos\xE1hne CS. Protistrana le\u017E odhal\xED s n\xE1skokem jednoho stupn\u011B. ${source("61, 138")}</p>
     ${heading("sv", "Success Value a Secondary Mastery")}
     <p>Postava s ML 67 a EML 57 hod\xED 40. Vyjde CS, proto je SV 6 + 1 = 7. Podle obecn\xE9 tabulky SV jde o t\u0159i hv\u011Bzdy. U n\u011Bkter\xFDch \u010Dinnost\xED se stejn\xFD v\xFDsledek \u010Dte z vlastn\xED tabulky a CF m\u016F\u017Ee sou\u010Dasn\u011B vyvolat zvl\xE1\u0161tn\xED n\xE1sledek.</p>
@@ -1054,15 +1094,34 @@
       ["0 a m\xE9n\u011B", "Bez pou\u017Eiteln\xE9ho v\xFDsledku"],
       ["1\u20132", "Omezen\xFD nebo vadn\xFD v\xFDsledek"],
       ["3\u20134", "B\u011B\u017En\xFD v\xFDsledek"],
-      ["5\u20139+", "Jedna a\u017E p\u011Bt hv\u011Bzd nav\xEDc"]
+      ["5", "1 hv\u011Bzda nav\xEDc"],
+      ["6", "2 hv\u011Bzdy nav\xEDc"],
+      ["7", "3 hv\u011Bzdy nav\xEDc"],
+      ["8", "4 hv\u011Bzdy nav\xEDc"],
+      ["9 a v\xEDce", "5 hv\u011Bzd nav\xEDc"]
     ])}
+    ${heading("secondary", "Secondary Modifier a Secondary Roll")}
+    ${table("Sekund\xE1rn\xED odbornost \xB7 HMK 62", ["Typ", "P\u0159i dostupn\xE9m ML", "P\u0159i chyb\u011Bj\xEDc\xEDm ML"], [
+      ["Povinn\xFD Secondary Modifier", "(Index \u2212 5) \xD7 5 ke skute\u010Dn\xE9mu EML prim\xE1rn\xEDho d100", "Hlavn\xED test je blokovan\xFD, dokud nen\xED po\u017Eadovan\xFD zdroj dolo\u017Een."],
+      ["Secondary Roll", "d10 \u2264 TN. TN obvykle odpov\xEDd\xE1 Indexu a m\u016F\u017Ee m\xEDt vlastn\xED \xFApravu. Bez kritick\xFDch v\xFDsledk\u016F.", "Prim\xE1rn\xED d100 lze prov\xE9st. Vy\u017Eadovan\xE9 vyhodnocen\xED d10 m\xE1 ne\xFAsp\u011Bch."],
+      ["Proxy Secondary Modifier", "Pokud to postup dovoluje, pou\u017Eij Index odborn\xEDka \u010Di domluvenou evidenci vyroben\xE9ho d\xEDlu.", "Zvol p\u0159\xEDpustn\xFD zdroj podle konkr\xE9tn\xEDho postupu."]
+    ])}
+    <p>TN 0 a m\xE9n\u011B v\u017Edy sel\u017Ee, TN 10 a v\xEDce v\u017Edy usp\u011Bje. EML hlavn\xED dovednosti nem\u011Bn\xED Index pou\u017E\xEDvan\xFD pro TN. ${source("62")}</p>
     <p>Secondary Modifier se po\u010D\xEDt\xE1 po p\u011Bti bodech od Indexu 5. Index 3 d\xE1v\xE1 \u221210, Index 5 d\xE1v\xE1 0 a Index 7 d\xE1v\xE1 +10. P\u0159edepsan\xFD Secondary Modifier m\u016F\u017Ee v n\u011Bkter\xFDch \u0159emeslech dodat spolupracuj\xEDc\xED odborn\xEDk nebo dolo\u017Een\xFD v\xFDrobek. Asistence p\u0159i hlavn\xED dovednosti je jin\xE1 mo\u017Enost. Pomocn\xEDk pot\u0159ebuje alespo\u0148 polovinu ML hlavn\xED postavy a p\u0159id\xE1 sv\u016Fj Index. Celkov\xFD bonus asistence m\xE1 strop +10. ${source("60\u201362")}</p>
     ${table(
       "Secondary Modifier \xB7 HMK 62",
       ["Index", "\xDAprava hlavn\xED EML"],
-      Array.from({ length: 11 }, (_, index) => [index, new Intl.NumberFormat("cs", { signDisplay: "exceptZero" }).format((index - 5) * 5)])
+      [...Array.from({ length: 11 }, (_, index) => [index, new Intl.NumberFormat("cs", { signDisplay: "exceptZero" }).format((index - 5) * 5)]), ["Ka\u017Ed\xFD dal\u0161\xED Index nad 10", "dal\u0161\xEDch +5"]]
     )}
     ${heading("fate", "Fate")}
+    ${table("Fate Roll a spot\u0159eba FP \xB7 HMK 276", ["V\xFDsledek", "Zm\u011Bna p\u016Fvodn\xEDho v\xFDsledku", "Spot\u0159eba"], [
+      ["CF", "\u017D\xE1dn\xE1", "1 FP"],
+      ["F", "\u017D\xE1dn\xE1", "0 FP"],
+      ["S", "+1 stupe\u0148", "1 FP"],
+      ["CS", "+1 stupe\u0148 podle volby hr\xE1\u010De", "0 FP"],
+      ["CS", "+2 stupn\u011B podle volby hr\xE1\u010De", "1 FP"]
+    ])}
+    <p>P\u0159i shod\u011B stupn\u011B vyhr\xE1v\xE1 test zlep\u0161en\xFD \xFAsp\u011B\u0161n\xFDm Fate proti nezlep\u0161en\xE9mu. Fate Roll nezohled\u0148uje \xFAnavu, impairment ani b\u011B\u017En\xFD Shock; Aural Shock br\xE1n\xED osobn\xEDmu Fate. U atributu a Healing Rollu je modifik\xE1tor znamen\xED nulov\xFD. ${source("276")}</p>
     <p>Osobn\xED Fate Roll vy\u017Eaduje alespo\u0148 1 Fate Point. Hod CF utrat\xED 1 FP bez zm\u011Bny. F je bez zm\u011Bny. S zlep\u0161\xED v\xFDsledek o stupe\u0148 za 1 FP. P\u0159i CS se v\xFDsledek zlep\u0161\xED o jeden stupe\u0148 bez ztr\xE1ty FP nebo o dva za 1 FP. P\u0159\xEDslu\u0161n\xFD d10 SR m\u016F\u017Ee p\u0159i \xFAsp\u011B\u0161n\xE9m Fate p\u0159ej\xEDt na \xFAsp\u011Bch spole\u010Dn\u011B se sv\xFDm hlavn\xEDm testem. Samostatn\xFD SR, n\xE1hodn\xFD hod a test zahrnuj\xEDc\xED Aura jsou pro Fate vylou\u010Deny. ${source("276")}</p>
   `;
   }
@@ -108109,7 +108168,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.419";
+  var APP_VERSION = "94.420";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";

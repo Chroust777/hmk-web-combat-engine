@@ -762,3 +762,9 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - Čtrnáct samostatných oddílů s tabulkami, podmínkami volby a hodu, návaznostmi a odkazy na tištěné strany HMK 1.2. Zlepšen kontrast datových řádků a zvýraznění aktuálního odkazu. U NPC opraven zavádějící údaj o 5 Fate Points.
 - Prošlo 3 232 strojových porovnání a proklik všech 33 odkazů v obsahu při šířkách 1510, 390 a 320 px. Krok 14 prošel samostatně pro PC a NPC. Audit zachovává hranice starších průchodů a uvádí oblasti bez úplné nové kontroly katalogu.
 - [Audit kapitoly Tvorba postavy](HMK-audit-Encyklopedie-Tvorba-v94.419.md). Následuje Dovednosti a Skill Checky.
+
+## Encyklopedie · Dovednosti a Skill Checky · v94.420
+
+- Doplněny skupiny, odvozené dovednosti, tabulky ML/EML, asistence, Persuasion, SV, sekundární odbornost a Fate. Každý z 69 základních řádků porovnán s tištěným katalogem.
+- Prošlo 6 128 strojových kontrol. Chromium ověřilo všech 38 odkazů, uložení a reload skutečného Skill Testu a předepsaný Guile proti Intrigue.
+- [Audit kapitoly Dovednosti a Skill Checky](HMK-audit-Encyklopedie-Dovednosti-v94.420.md). Následuje Cestování.

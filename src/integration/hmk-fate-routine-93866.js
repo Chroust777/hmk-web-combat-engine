@@ -21,8 +21,7 @@ export function fateEML93866(actor,{skillGroup='',attributeTest=false,healingRol
 }
 export function fateRoll93866({originalLevel,eml,roll,csChoice=1,equipoise=null}={}){
  if(!LEVELS.includes(originalLevel)||!int(eml,0,400)||!int(roll,1,100)||![1,2].includes(csChoice))throw Error('Neplatný původní SL, EML, hod nebo CS volba.');
- // HMK standard level: doubles at/under EML are CS; 5/0-ending over EML are CF.
- // Use the original HMK p.60 convention in the client rule engine.
+ // HMK p.60: a 5/0 ending is critical on either side of EML.
  const level=LEVELS[successLevel(roll,eml)];
  let bonus=0;
  if(equipoise){

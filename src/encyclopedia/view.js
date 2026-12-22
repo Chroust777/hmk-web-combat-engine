@@ -22,8 +22,8 @@ const NOTES = {
 };
 const CHAPTERS = [
   ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
-  ['skilly','Dovednosti a protihody'],
-  ['testy','Skill Checky',[['opposed','Protihody a remízy'],['sv','Success Value'],['fate','Fate']]],
+  ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
+  ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['fate','Fate']]],
   ['cesty','Cestování',[['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení']]],
   ['zdravi','Zranění a zdraví',[['lecba','Ošetření'],['krvaceni','Krvácení'],['expozice','Expozice a zásoby']]],
   ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['elixiry','Příprava elixíru']]],
@@ -82,7 +82,7 @@ function creation() {
 
 function oppositionText(name) {
   const relevant = OPPOSITION.filter(entry=>entry.skills.includes(name)||entry.variants?.includes(name));
-  if(!relevant.length)return '<p>HMK pro běžné použití této dovednosti neurčuje pevný protihod. Použij postup dané činnosti.</p>';
+  if(!relevant.length)return '<p>Protihod se řídí konkrétní činností. GM při přímém odporu určí, jak protistrana působí proti záměru postavy.</p>';
   return `<ul>${relevant.map(({skills,situation,why,page,separate,reference})=>{
     const opponent = skills[0]===name?skills[1]:skills[0];
     const label = separate?'Srovnání podle postupu':reference?'Příklad z obecného pravidla':opponent;
@@ -95,6 +95,14 @@ function skills() {
   const columns = ['Dovednost','Základ a použití','Protihod a důvod'];
   return `
     <p>Dovednost vybírej podle toho, jak postava jedná. Ledacos se dá vyřešit více způsoby. Lež může být Guile, věcná argumentace Discourse a převlek Theatrics. Pokud druhá strana aktivně odporuje, vyber protihod podle skutečné obrany a ${link('opposed','pravidla pro porovnání hodů')}.</p>
+    ${heading('skupiny','Skupiny, Skill Base a výchozí SM')}
+    ${table('Počet základních dovedností podle skupiny · HMK 46', ['Skupina','Počet','Příklad'], [
+      ['Lore',14,'Physician'],['Social',8,'Discourse'],['Nature',10,'Tracking'],['Physical',9,'Awareness'],
+      ['Combat',5,'Initiative'],['Craft',14,'Woodworking'],['Esoterica',9,'Spirit'],
+    ])}
+    <p>Katalog uvádí dvojici atributů vždy v pravidlovém pořadí. Při půlbodu zaokrouhli k prvnímu atributu. SM určuje násobek SB. Například SB 12 se SM 3 dává ML 36. Výchozí SM 0 se otevírá přidělením DP nebo jiným doloženým výcvikem. Mez výcviku je SB × 7. ${source('45–46, 60, 413')}</p>
+    ${heading('protikatalog','Katalog dovedností a protihodů')}
+    <p>Tabulka rozlišuje přímé protihody z konkrétních pravidel, obecné příklady a srovnání v samostatných postupech. V obecné situaci rozhoduje skutečná obrana, například všímavost, aktivní pátrání nebo vzdor. ${source('61, 93, 138, 147, 150')}</p>
     <div class="hmk-ency-filters">
       <label>Najít dovednost nebo protihod <input type="search" data-ency-search placeholder="Např. Stealth, převlek nebo Physician" autocomplete="off"></label>
       <label>Skupina <select data-ency-group><option value="">Všechny skupiny</option>${Object.entries(GROUPS).map(([key,title])=>
@@ -112,6 +120,13 @@ function skills() {
           <td role="cell"><span class="hmk-ency-cell-label">Protihod a důvod</span>${oppositionText(name)}</td></tr>`;
       }).join('')}</tbody>
     </table></div>
+    ${heading('specializace','Specializace a odvozené dovednosti')}
+    ${table('Rozvoj odvozených dovedností · HMK 49, 57, 82, 93', ['Dovednost','Odkud bere rozvoj','Vlastní SB'], [
+      ['Shock','Initiative','STR a END'],['Dodge','Melee','AGL a PER'],
+      ['Sight','Awareness při režimu samostatných smyslů','EYE a WIL'],
+      ['Sound','Awareness při režimu samostatných smyslů','HRG a WIL'],
+      ['Odour','Awareness při režimu samostatných smyslů','SML a WIL'],
+    ])}
     <p><strong>Specializace.</strong> Language, Script a Ritual mají samostatné ML pro každý jazyk, každé písmo a každou víru. Talent se zaznamenává po konkrétní schopnosti. V režimu rozdělených smyslů mají Sight, Sound a Odour společný rozvoj z Awareness a vlastní atributové základy. Shock přebírá vývoj Initiative a Dodge vývoj Melee. ${source('47–49, 57, 82, 93')}</p>
     ${Object.entries(SPECIALIZATIONS).map(([name,names])=>
       `<details class="hmk-ency-details"><summary>${esc(name)} · příklady specializací v aplikaci</summary><p>${esc(names.join(', '))}</p></details>`).join('')}
@@ -121,6 +136,15 @@ function skills() {
 function tests() {
   return `
     <p><strong>ML</strong> vyjadřuje výcvik postavy. <strong>EML</strong> je cílová hodnota po započtení okolností. U většiny d100 testů je EML mezi 5 a 95. <strong>Index</strong> je ML dělené 10 a zaokrouhlené dolů. Například ML 67 má Index 6 i tehdy, když se hází proti EML 57. ${source('60–62')}</p>
+    ${heading('eml','Základní ML, EML a pomocníci')}
+    ${table('Výpočet cíle d100 · HMK 60–62', ['Krok','Použití'], [
+      ['ML','Vezmi úroveň vlastní dovednosti. U testu atributu je ML obvykle atribut × 5.'],
+      ['EML před omezením','Přičti doložené bonusy, postihy, povinné Secondary Modifiers a způsobilou asistenci.'],
+      ['Běžné EML','Při výsledku pod 5 použij 5, nad 95 použij 95. Konkrétní pravidlo může určit výjimku.'],
+      ['Asistence','Každý způsobilý pomocník má alespoň polovinu ML hlavní postavy a přispívá svým Indexem. Celkem nejvýše +10 EML.'],
+      ['Výchozí Index','Po úpravách si ponech Index původního ML pro určení SV.'],
+    ])}
+    <p>Příklad. Tracking ML 72 a pomocníci s ML 43 a 16. Započítá se pouze ML 43, které dává +4. EML před jinými úpravami je 76 a základ SV má stále Index 7.</p>
     ${table('Jaký hod vybrat', ['Druh testu','Vyhodnocení','Kdy se používá'], TEST_TYPES)}
     ${table('Stupně výsledku d100', ['Výsledek','Podmínka','Úprava pro SV'],[
       ['CF · kritický neúspěch','Nad EML, končí 5 nebo 0','−2'],
@@ -133,17 +157,39 @@ function tests() {
     <li>Každé straně spočítej vlastní EML. Obě provedou svůj d100.</li>
     <li>Běžně vítězí strana, která uspěla a má vyšší stupeň. Každý rozdíl stupně přidává jednu hvězdu vítězství. S proti CF znamená dvě hvězdy.</li>
     <li>Remíza běžně přináší nula hvězd. Pokud postup vyžaduje rozsouzení stejného úspěchu, rozhodne vyšší skutečný d100, pak vyšší ML a nakonec vyšší d10. Persuasion na str. 138 má výslovně rozsouzení i při shodě neúspěchů.</li></ol>
+    ${table('Přímé protihody při Persuasion · HMK 138', ['Záměr','Dovednost','Protihod','Důvod'], [
+      ['Svádění','Charm','Will','Cíl odolává přesvědčování přes emoce.'],
+      ['Příkaz','Command','Will','Cíl odolává autoritě.'],
+      ['Zastrašování','Command','Initiative','Cíl se snaží zachovat pohotovost pod tlakem.'],
+      ['Spor o argumenty','Discourse','Discourse','Obě strany prosazují argumenty.'],
+      ['Lež nebo bluf','Guile','Intrigue','Cíl zkoumá rozpory a motivaci.'],
+      ['Hraná role','Theatrics','Intrigue','Cíl posuzuje, jestli role odpovídá záměru a situaci.'],
+      ['Převlek či napodobení','Theatrics','Awareness','Cíl může postřehnout nesrovnalost ve vjemu.'],
+    ])}
+    <p>U Persuasion rozsuď i shodné neúspěchy. Při důležité znalosti jazyka může GM použít −10 za každý chybějící stupeň plynulosti. Omezený má Index 0–2, základní 3–5, pokročilý 6–7 a nejvyšší 8+. ${source('138')}</p>
     <p>Příklad. Guile s hodem 37 proti EML 62 dosáhne S. Intrigue s hodem 45 proti EML 48 dosáhne CS. Protistrana lež odhalí s náskokem jednoho stupně. ${source('61, 138')}</p>
     ${heading('sv','Success Value a Secondary Mastery')}
     <p>Postava s ML 67 a EML 57 hodí 40. Vyjde CS, proto je SV 6 + 1 = 7. Podle obecné tabulky SV jde o tři hvězdy. U některých činností se stejný výsledek čte z vlastní tabulky a CF může současně vyvolat zvláštní následek.</p>
     ${table('Obecná stupnice SV', ['SV','Výsledek'],[
       ['0 a méně','Bez použitelného výsledku'],['1–2','Omezený nebo vadný výsledek'],
-      ['3–4','Běžný výsledek'],['5–9+','Jedna až pět hvězd navíc'],
+      ['3–4','Běžný výsledek'],['5','1 hvězda navíc'],['6','2 hvězdy navíc'],['7','3 hvězdy navíc'],['8','4 hvězdy navíc'],['9 a více','5 hvězd navíc'],
     ])}
+    ${heading('secondary','Secondary Modifier a Secondary Roll')}
+    ${table('Sekundární odbornost · HMK 62', ['Typ','Při dostupném ML','Při chybějícím ML'], [
+      ['Povinný Secondary Modifier','(Index − 5) × 5 ke skutečnému EML primárního d100','Hlavní test je blokovaný, dokud není požadovaný zdroj doložen.'],
+      ['Secondary Roll','d10 ≤ TN. TN obvykle odpovídá Indexu a může mít vlastní úpravu. Bez kritických výsledků.','Primární d100 lze provést. Vyžadované vyhodnocení d10 má neúspěch.'],
+      ['Proxy Secondary Modifier','Pokud to postup dovoluje, použij Index odborníka či domluvenou evidenci vyrobeného dílu.','Zvol přípustný zdroj podle konkrétního postupu.'],
+    ])}
+    <p>TN 0 a méně vždy selže, TN 10 a více vždy uspěje. EML hlavní dovednosti nemění Index používaný pro TN. ${source('62')}</p>
     <p>Secondary Modifier se počítá po pěti bodech od Indexu 5. Index 3 dává −10, Index 5 dává 0 a Index 7 dává +10. Předepsaný Secondary Modifier může v některých řemeslech dodat spolupracující odborník nebo doložený výrobek. Asistence při hlavní dovednosti je jiná možnost. Pomocník potřebuje alespoň polovinu ML hlavní postavy a přidá svůj Index. Celkový bonus asistence má strop +10. ${source('60–62')}</p>
     ${table('Secondary Modifier · HMK 62', ['Index','Úprava hlavní EML'],
-      Array.from({length:11}, (_, index)=>[index, new Intl.NumberFormat('cs', {signDisplay:'exceptZero'}).format((index - 5) * 5)]))}
+      [...Array.from({length:11}, (_, index)=>[index, new Intl.NumberFormat('cs', {signDisplay:'exceptZero'}).format((index - 5) * 5)]),['Každý další Index nad 10','dalších +5']])}
     ${heading('fate','Fate')}
+    ${table('Fate Roll a spotřeba FP · HMK 276', ['Výsledek','Změna původního výsledku','Spotřeba'], [
+      ['CF','Žádná','1 FP'],['F','Žádná','0 FP'],['S','+1 stupeň','1 FP'],
+      ['CS','+1 stupeň podle volby hráče','0 FP'],['CS','+2 stupně podle volby hráče','1 FP'],
+    ])}
+    <p>Při shodě stupně vyhrává test zlepšený úspěšným Fate proti nezlepšenému. Fate Roll nezohledňuje únavu, impairment ani běžný Shock; Aural Shock brání osobnímu Fate. U atributu a Healing Rollu je modifikátor znamení nulový. ${source('276')}</p>
     <p>Osobní Fate Roll vyžaduje alespoň 1 Fate Point. Hod CF utratí 1 FP bez změny. F je bez změny. S zlepší výsledek o stupeň za 1 FP. Při CS se výsledek zlepší o jeden stupeň bez ztráty FP nebo o dva za 1 FP. Příslušný d10 SR může při úspěšném Fate přejít na úspěch společně se svým hlavním testem. Samostatný SR, náhodný hod a test zahrnující Aura jsou pro Fate vyloučeny. ${source('276')}</p>
   `;
 }
