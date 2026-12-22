@@ -231,7 +231,7 @@ function body(character,editAttribute=null){
     return `<div class="field-grid">${sel('spiritPower'+i,`Spirit Power ${i+1}/${spiritIndex}`,spiritChoices,value).replace(' required','')}${sel('spiritTalisman'+i,'Připravit Talisman (+1 anima; ne pro Energy)',['no','yes'],old?.talisman?'yes':'no')}</div>`;
    }).join(''):'';
 
-   return `<p>HMK str.40 a 53–56: Fate 5 je automatické; <strong>Divine Grace d20 je povinný fyzický hod</strong>, Psyche je součet předepsaných fyzických d20 a konkrétní Trait vznikne fyzickým d10 nebo volbou z tabulky. Náboženské i Pvârism ML se převezmou přímo z Character Sheet, bez volného čísla.</p><p>Aura: <strong>${E(h.attributes?.aur??'nezadána')}</strong>. Fate Points: <strong>5</strong>.</p>
+   return `<p>HMK str.40 a 53–56: Fate 5 je automatické pro PC; <strong>Divine Grace d20 je povinný fyzický hod</strong>, Psyche je součet předepsaných fyzických d20 a konkrétní Trait vznikne fyzickým d10 nebo volbou z tabulky. Náboženské i Pvârism ML se převezmou přímo z Character Sheet, bez volného čísla.</p><p>Aura: <strong>${E(h.attributes?.aur??'nezadána')}</strong>. Fate Points: <strong>${(character.kind??'PC')==='PC'?5:'— (NPC)'}</strong>.</p>
    ${optNum('graceDie','Povinný fyzický d20 Divine Grace · HMK p.40',v.graceDie??h.divineGrace?.roll??'',1,20)}
    <label>Divine Aspect · pouze při Marked (15–16) nebo Grace (17–20), HMK str.53,310–311
      <select name="graceAspect"><option value="">Nevzniká při d20 1–14 / vyberte…</option>${CREATION_DIVINE_ASPECTS.map(a=>`<option value="${E(a.id)}" ${(v.graceAspect??'')===a.id?'selected':''}>${E(a.id)} · ${E(a.role)} / ${E(a.element)} / ${E(a.domain)} / ${E(a.world)} / ${E(a.psyche)} / ${E(a.mode)}</option>`).join('')}</select></label>

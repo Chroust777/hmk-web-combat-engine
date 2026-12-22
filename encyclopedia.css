@@ -240,3 +240,34 @@
 }
 .hmk-ency-contents ul li { padding: .08rem 0; }
 .hmk-ency-contents ul a { font-size: .88em; }
+
+#app .hmk-ency-page {
+  --hmk-ency-ink: #1d1710;
+  color: var(--hmk-ency-ink);
+}
+
+#app .hmk-ency-page .hmk-ency-table :is(caption, tbody th, tbody td) {
+  color: var(--hmk-ency-ink);
+}
+
+#app .hmk-ency-page .hmk-ency-table thead th {
+  color: #fff1d2;
+  background: #24354d;
+}
+
+#app .hmk-ency-contents a[aria-current="location"] {
+  color: #192944;
+  background: #f8ecd0;
+  font-weight: bold;
+  outline: 1px solid #a87d45;
+  border-radius: .12rem;
+}
+
+.hmk-ency-creation-step {
+  border-top: 1px solid #ac85594a;
+  margin-top: 1rem;
+}
+
+.hmk-ency-creation-step .hmk-ency-table {
+  min-width: 22rem;
+}

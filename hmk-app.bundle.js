@@ -6,6 +6,309 @@
     throw Error('Dynamic require of "' + x + '" is not supported');
   });
 
+  // src/encyclopedia/creation-reference.js
+  var CREATION_ANCHORS = [
+    "puvod",
+    "vek",
+    "znameni",
+    "rysy",
+    "narozeni",
+    "trida",
+    "rodina",
+    "prostredi",
+    "vztah",
+    "atributy",
+    "povolani",
+    "rozvoj",
+    "majetek",
+    "mysteries"
+  ];
+  var chart = (caption, columns, rows2) => ({ caption, columns, rows: rows2 });
+  var CREATION_REFERENCE = {
+    puvod: {
+      text: [
+        "V z\xE1kladn\xEDm postupu hr\xE1\u010D m\u016F\u017Ee rovnou zvolit Human, nebo hodit d100. GM m\u016F\u017Ee pro svou kampa\u0148 schv\xE1lit jin\xFD p\u016Fvod \u010Di vlastn\xED tabulku. Keeper\u2019s Ledger umo\u017E\u0148uje p\u0159\xEDm\xFD v\xFDb\u011Br v\u0161ech sedmi uveden\xFDch p\u016Fvod\u016F.",
+        "\xC6narin p\u0159eb\xEDraj\xED lidsk\xE1 pravidla a Sidh\xE9 pravidla Sin\xE1i v\u0161ude, kde p\u0159\xEDru\u010Dka uv\xE1d\xED spole\u010Dn\xFD postup bez vlastn\xED v\xFDjimky. P\u016Fvod zapi\u0161 p\u0159ed v\u011Bkem a narozen\xEDm, proto\u017Ee ur\u010Duje p\u0159\xEDpustn\xE9 v\u011Bkov\xE9 skupiny i n\u011Bkter\xE9 rodov\xE9 bonusy."
+      ],
+      tables: [chart("P\u016Fvod a z\xE1kladn\xED d100 \xB7 HMK 20, 423", ["P\u016Fvod", "d100", "Co ovliv\u0148uje v dal\u0161\xEDch kroc\xEDch"], [
+        ["Human", "01\u201390", "Volba v\u011Bku nebo d100. Rodn\xFD jazyk a Ritual z\xE1visej\xED na prost\u0159ed\xED."],
+        ["K\xFAzhai", "91\u201395", "Mature. Vlastn\xED tabulka domovin. Rodov\xE9 d10, dv\u011B kola Veteran a Ritual Ser\xE9niel."],
+        ["\xC6narin", "96", "Lidsk\xE9 v\u011Bkov\xE9 skupiny s del\u0161\xEDm Old. Vlastn\xED \xFApravy atribut\u016F."],
+        ["Sin\xE1i", "97\u201399", "Young, tabulka \xC6lrhin, zvl\xE1\u0161tn\xED Voice a rodov\xE9 d10."],
+        ["Sidh\xE9", "00 (100)", "Young. Spole\u010Dn\xFD postup Sin\xE1i s odli\u0161n\xFDmi \xFApravami atribut\u016F."],
+        ["Mal\xE1kta", "Volba se souhlasem GM", "Obvykle Young, domovina Mal\xE1krhyn. Rodn\xFD Ritual nem\xE1 p\u0159\xEDd\u011Bl."],
+        ["N\xE2di", "Volba se souhlasem GM", "V\u011Bk se ur\u010Duje jako u Human, domovina Miz\xFAna. Rodn\xFD Ritual nem\xE1 p\u0159\xEDd\u011Bl."]
+      ])]
+    },
+    vek: {
+      text: ["Human, \xC6narin a N\xE2di vol\xED v\u011Bkovou skupinu nebo h\xE1zej\xED d100. P\u0159esn\xFD v\u011Bk je sou\u010D\xE1st\xED osobn\xEDho p\u0159\xEDb\u011Bhu. Skupina m\u011Bn\xED hody na t\u011Blesn\xE9 atributy, Veteran DP a po\u010Det kostek vlastn\xEDho Wealth. Zvl\xE1\u0161tn\xED p\u0159\xEDd\u011Bly podle p\u016Fvodu maj\xED p\u0159ednost v p\u0159\xEDslu\u0161n\xE9m kroku."]
+    },
+    znameni: {
+      text: [
+        "Ho\u010F d12 pro m\u011Bs\xEDc a d30 pro den. Prvn\xED a posledn\xED dva dny ka\u017Ed\xE9ho znamen\xED pat\u0159\xED na rozhran\xED (cusp). Z obou znamen\xED p\u0159i rozhran\xED vyber v\xFDhodn\u011Bj\u0161\xED modifik\xE1tor a vy\u0161\u0161\xED po\u010Det DP v\u017Edy pro ka\u017Edou skupinu samostatn\u011B.",
+        "Modifik\xE1tor znamen\xED se u b\u011B\u017En\xE9 dovednosti nep\u0159i\u010D\xEDt\xE1 p\u0159\xEDmo k jej\xEDmu ML. Pozd\u011Bji se vyu\u017E\xEDv\xE1 nap\u0159\xEDklad p\u0159i Fate. DP se p\u0159id\u011Bluj\xED a\u017E v osm\xE9m stadiu Skills."
+      ],
+      example: "6. \xC1grazh\xE2r n\xE1le\u017E\xED Angber\xE9liu a le\u017E\xED v jeho posledn\xEDch dvou dnech. Na rozhran\xED s Nad\xE1i vyjdou Combat 3 DP, Physical 2 DP a Craft 1 DP. DP z obou znamen\xED se v t\xE9\u017Ee skupin\u011B nes\u010D\xEDtaj\xED.",
+      tables: [chart("M\u011Bs\xEDce pro hod d12 \xB7 HMK 22", ["d12", "M\u011Bs\xEDc", "d12", "M\u011Bs\xEDc"], [
+        [1, "N\xFAzy\xE6l", 7, "Az\xFAra"],
+        [2, "Pe\xF3nu", 8, "Hal\xE1n\xE8"],
+        [3, "Kel\xE9n", 9, "Sav\xF4r"],
+        [4, "N\xF3lus", 10, "Ilv\xEDn"],
+        [5, "Lar\xE1n\xE8", 11, "N\xE1vek"],
+        [6, "\xC1grazh\xE2r", 12, "Morg\xE1t"]
+      ]), chart("Modifik\xE1tory znamen\xED \xB7 HMK 22", ["Znamen\xED", "Nature", "Craft", "Combat", "Physical", "Lore", "Social"], [
+        ["\xD9l\xE1ndus", "+15", "+5", "\u22125", "\u221215", "\u22125", "+5"],
+        ["Ar\xE1lius", "+10", "+10", 0, "\u221210", "\u221210", 0],
+        ["Fen\xE9ri", "+5", "+15", "+5", "\u22125", "\u221215", "\u22125"],
+        ["\xC1hn\xF9", 0, "+10", "+10", 0, "\u221210", "\u221210"],
+        ["Angber\xE9lius", "\u22125", "+5", "+15", "+5", "\u22125", "\u221215"],
+        ["Nad\xE1i", "\u221210", 0, "+10", "+10", 0, "\u221210"],
+        ["H\xEErin", "\u221215", "\u22125", "+5", "+15", "+5", "\u22125"],
+        ["T\xE1r\xE6l", "\u221210", "\u221210", 0, "+10", "+10", 0],
+        ["Tai", "\u22125", "\u221215", "\u22125", "+5", "+15", "+5"],
+        ["Sk\xF4rus", 0, "\u221210", "\u221210", 0, "+10", "+10"],
+        ["Mas\xE2ra", "+5", "\u22125", "\u221215", "\u22125", "+5", "+15"],
+        ["L\xE1do", "+10", 0, "\u221210", "\u221210", 0, "+10"]
+      ])]
+    },
+    rysy: {
+      text: ["Zvol jeden rys z \u0159\xE1dku sv\xE9ho znamen\xED, nebo pou\u017Eij d6. Na rozhran\xED zvol \u010Di vylosuj po jednom rysu z ka\u017Ed\xE9ho znamen\xED. Dva rysy popisuj\xED povahu postavy a jejich po\u0159ad\xED vych\xE1z\xED z prim\xE1rn\xEDho a sousedn\xEDho znamen\xED."],
+      tables: [chart("Povahov\xE9 rysy podle d6 \xB7 HMK 23", ["Znamen\xED", "1", "2", "3", "4", "5", "6"], [
+        ["\xD9l\xE1ndus", "trp\u011Bliv\xFD", "sebev\u011Bdom\xFD", "klidn\xFD", "odm\u011B\u0159en\xFD", "ne\xFAstupn\xFD", "tvrdohlav\xFD"],
+        ["Ar\xE1lius", "energick\xFD", "optimistick\xFD", "nad\u0161en\xFD", "impulzivn\xED", "n\xE1ro\u010Dn\xFD", "nest\xE1l\xFD"],
+        ["Fen\xE9ri", "pracovit\xFD", "produktivn\xED", "neklidn\xFD", "netrp\u011Bliv\xFD", "sv\xE1rliv\xFD", "posedl\xFD"],
+        ["\xC1hn\xF9", "cti\u017E\xE1dostiv\xFD", "experimentuj\xEDc\xED", "idealistick\xFD", "perfekcionistick\xFD", "kritick\xFD", "prchliv\xFD"],
+        ["Angber\xE9lius", "\u017Eiv\xFD", "v\xE1\u0161niv\xFD", "vytrval\xFD", "p\u0159\xEDmo\u010Dar\xFD", "agresivn\xED", "ni\u010Div\xFD"],
+        ["Nad\xE1i", "bujar\xFD", "n\xE1padit\xFD", "spont\xE1nn\xED", "nesoust\u0159ed\u011Bn\xFD", "vyh\xFDbav\xFD", "marnotratn\xFD"],
+        ["H\xEErin", "svobodomysln\xFD", "instinktivn\xED", "oportunistick\xFD", "vzpurn\xFD", "ne\u010Diteln\xFD", "nemilosrdn\xFD"],
+        ["T\xE1r\xE6l", "oddan\xFD", "hloubav\xFD", "nep\u0159\xEDm\xFD", "z\xE1hadn\xFD", "nerozhodn\xFD", "poslu\u0161n\xFD"],
+        ["Tai", "filozofick\xFD", "pravdomluvn\xFD", "zdr\u017Eenliv\xFD", "necitov\xFD", "bezohledn\xFD", "naivn\xED"],
+        ["Sk\xF4rus", "sympatick\xFD", "zv\xEDdav\xFD", "inspirativn\xED", "horliv\xFD", "vt\xEDrav\xFD", "dikt\xE1torsk\xFD"],
+        ["Mas\xE2ra", "l\xE1skypln\xFD", "hou\u017Eevnat\xFD", "citov\xFD", "n\xE1ladov\xFD", "z\xE1\u0161tipln\xFD", "panova\u010Dn\xFD"],
+        ["L\xE1do", "vyrovnan\xFD", "tolerantn\xED", "p\u0159izp\u016Fsobiv\xFD", "\xFAstupn\xFD", "po\u017Eitk\xE1\u0159sk\xFD", "bezstarostn\xFD"]
+      ])]
+    },
+    narozeni: {
+      text: [
+        "S GM ur\u010Di region a \xFAzem\xED (Realm) p\u0159\xEDmo. Pro n\xE1hodn\xFD v\xFDb\u011Br obecn\xE9ho regionu slou\u017E\xED d1000 z Appendix I a d100 z p\u0159\xEDslu\u0161n\xE9 tabulky regionu. K\xFAzhai, \xC6lrhin, Mal\xE1kta a N\xE2di maj\xED vlastn\xED tabulky domovin na str. 423.",
+        "V\xFDsledek ur\u010Duje Society pro krok 6, m\xEDstn\xED panteon a obvykle jeden rodn\xFD a dal\u0161\xED region\xE1ln\xED jazyky. U podtabulek, nap\u0159\xEDklad druh\xE9ho d10 pro n\u011Bkter\xE9 v\xFDsledky v Iv\xEDnia, nebo volby rodn\xE9 \u0159e\u010Di v Huris\xE9a, se \u0159i\u010F pozn\xE1mkou p\u0159\xEDslu\u0161n\xE9ho regionu."
+      ],
+      tables: [chart("Domoviny Elder Folk \xB7 HMK 423", ["P\u016Fvod", "d100", "\xDAzem\xED", "Society", "Rodn\xFD jazyk"], [
+        ["K\xFAzhai", "01\u201330", "\xC1zadm\xEAre Kingdom", "K\xFAzhan", "K\xFAzhan"],
+        ["K\xFAzhai", "31\u201380", "\xCArdar Kingdom", "K\xFAzhan", "K\xFAzhan"],
+        ["K\xFAzhai", "81\u201387", "H\xE2rhakeim city", "K\xFAzhan", "K\xFAzhan"],
+        ["K\xFAzhai", "88\u201300", "K\xF3ndasgel city", "K\xFAzhan", "K\xFAzhan"],
+        ["Sin\xE1i / Sidh\xE9", "01\u201345", "Ev\xE1el Kingdom", "Sin\xE1in", "Sin\xE1in"],
+        ["Sin\xE1i / Sidh\xE9", "46\u201300", "Hw\xE6th\xE2rwyn lands", "Sin\xE1in", "Sin\xE1in"],
+        ["Mal\xE1kta", "01\u201300", "Mal\xE1krhyn fort", "Mal\xE1k", "Mal\xE1nuk"],
+        ["N\xE2di", "01\u201300", "Miz\xFAna site", "Miz\xFAni", "Miz\xFAni"]
+      ]), chart("Kdy p\u0159idat dal\u0161\xED volbu nebo hod \xB7 HMK 416\u2013422", ["Region", "Dopl\u0148uj\xEDc\xED krok"], [
+        ["\xC1lt\xF4r", "West/East \xC1lti lands pou\u017E\xEDvaj\xED dal\u0161\xED d100 na skupinu a jej\xED zp\u016Fsob ob\u017Eivy. V Aml\xE1chtu a L\xFDbathu m\u016F\u017Ee rodn\xFD jazyk zvolit GM."],
+        ["\xC1zery\xE0n", "V\xFDsledky 98\u201300 maj\xED \xFAzemn\xED d10. N\u011Bkter\xE9 \u0159\xE1dky nab\xEDzej\xED volbu dialektu N\xE2sik Az\xE9ri."],
+        ["Dalk\xE9sh", "Tam, kde tabulka uv\xE1d\xED dv\u011B rodn\xE9 \u0159e\u010Di se stejnou pravd\u011Bpodobnost\xED, pou\u017Eij d2. Druh\xE1 \u0159e\u010D je region\xE1ln\xED."],
+        ["H\xE2rn", "Tribal lands maj\xED d100 na kmen. Lidsk\xFD v\xFDsledek Elder Realms pat\u0159\xED m\xEDstn\xEDm J\xE1rin."],
+        ["H\xE8pek\xE9ria / Huris\xE9a", "Podle konkr\xE9tn\xEDho \u0159\xE1dku vyber rodinnou komunitu nebo rodn\xFD jazyk."],
+        ["Iv\xEDnia / Tr\xEDerz\xF2n", "Iv\xEDnia m\xE1 d10 p\u0159i d100 80 nebo 97, Tr\xEDerz\xF2n p\u0159i d100 00."],
+        ["Pal\xEDthan\xE8", "Podle \xFAzem\xED m\u016F\u017Ee b\xFDt p\xE1lithansk\xE1 \u010Di tr\xEDerzsk\xE1 \u0159e\u010D ur\u010Dena hodem nebo volbou p\u0159i p\u0159\xEDm\xE9m v\xFDb\u011Bru \xFAzem\xED."]
+      ])]
+    },
+    trida: {
+      text: ["Pou\u017Eij tabulku Society z kroku 5. Z\xE1kladn\xED d100 odr\xE1\u017E\xED \u010Detnost t\u0159\xEDd, alternativn\xED d20 d\xE1v\xE1 p\u0159\xEDzniv\u011Bj\u0161\xED rozd\u011Blen\xED. Keeper\u2019s Ledger dovoluje tak\xE9 p\u0159\xEDm\xFD v\xFDb\u011Br p\u0159\xEDpustn\xE9 t\u0159\xEDdy. V\xFDsledek ur\u010D\xED, kterou rodi\u010Dovskou profesn\xED tabulku pou\u017Eije\u0161."],
+      tables: [chart("Feudal \xB7 HMK 26", ["T\u0159\xEDda", "d100", "d20"], [
+        ["Unfree", "01\u201365", "\u2014"],
+        ["Free", "66\u201380", "01\u201309"],
+        ["Guilded", "81\u201390", "10\u201314"],
+        ["Military", "91\u201395", "15\u201317"],
+        ["Priestly", "96", "18"],
+        ["Noble", "97\u201300", "19\u201320"]
+      ]), chart("K\xFAzhan a Miz\xFAni \xB7 HMK 31, 423", ["Society", "T\u0159\xEDda", "d100", "d20"], [
+        ["K\xFAzhan", "Larkuz", "01\u201315", "01"],
+        ["K\xFAzhan", "Tolkuz", "16\u201325", "02\u201303"],
+        ["K\xFAzhan", "Azkuz", "26\u201345", "04\u201307"],
+        ["K\xFAzhan", "Erkuz", "46\u201350", "08\u201309"],
+        ["K\xFAzhan", "Zerkuz", "51\u201380", "10\u201315"],
+        ["K\xFAzhan", "Konkuz", "81\u201399", "16\u201319"],
+        ["K\xFAzhan", "Yankuz", "00", "20"],
+        ["Miz\xFAni", "Free", "01\u201390", "01\u201316"],
+        ["Miz\xFAni", "Crafter", "91\u201399", "17\u201319"],
+        ["Miz\xFAni", "Noble", "00", "20"],
+        ["Mal\xE1k", "Military", "01\u201300", "01\u201320"]
+      ])]
+    },
+    rodina: {
+      text: [
+        "Ho\u010F d100 pro rodi\u010Dovsk\xE9 povol\xE1n\xED v tabulce odpov\xEDdaj\xEDc\xED Society a Parent Class. Zapi\u0161 tak\xE9 Urban Chance. N\u011Bkter\xE9 \u0159\xE1dky vy\u017Eaduj\xED podhod nebo konkr\xE9tn\xED variantu povol\xE1n\xED. V aplikaci je p\u0159\xEDm\xE1 volba dostupn\xE1 v kontextech, kde ji pr\u016Fvodce nab\xEDz\xED.",
+        "Kmenov\xE1 Free tabulka vych\xE1z\xED z ob\u017Eivy. P\u0159i variant\xE1ch Priest, Shaman nebo \u0159emesln\xEDka se rozhodni podle dostupn\xFDch mo\u017Enost\xED v\xEDry, ob\u017Eivy \u010Di odbornosti. V\xFDsledek p\u0159ejde do Family Skills a Family Wealth."
+      ],
+      tables: [chart("P\u0159\xEDklad \xFApln\xE9 rodi\u010Dovsk\xE9 skupiny Erkuz \xB7 HMK 31", ["d100", "Povol\xE1n\xED", "Urban Chance"], [
+        ["01\u201310", "Alchemist", "100 %"],
+        ["11\u201318", "Apothecary", "100 %"],
+        ["19\u201334", "Cook", "100 %"],
+        ["35\u201341", "Hunter", "25 %"],
+        ["42\u201343", "Miller", "25 %"],
+        ["44\u201358", "Physician", "100 %"],
+        ["59\u201369", "Salter", "90 %"],
+        ["70\u201391", "Servant", "100 %"],
+        ["92\u201396", "Teamster", "100 %"],
+        ["97\u201398", "Tentmaker", "100 %"],
+        ["99\u201300", "Timberwright", "25 %"]
+      ])]
+    },
+    prostredi: {
+      text: ["V b\u011B\u017En\xE9 Society ho\u010F d100 proti Urban Chance z kroku 7. P\u0159i City-State ur\u010Di druh\xFD d10 pro des\xEDtky a pou\u017Eij ni\u017E\u0161\xED des\xEDtkovou \u010D\xEDslici. Background ur\u010D\xED, ze kter\xFDch skupin lze rozd\u011Blit 5 DP."],
+      example: "Urban Chance 10 a hod 35 d\xE1vaj\xED Wilderness. Hod 36 v t\xE9\u017Ee situaci d\xE1v\xE1 Rural.",
+      tables: [chart("Vyhodnocen\xED prost\u0159ed\xED \xB7 HMK 28, 29, 31\u201333, 423", ["Podm\xEDnka", "Prost\u0159ed\xED"], [
+        ["d100 \u2264 Urban Chance", "Urban. P\u0159i \u010D\xEDslici 0 nebo 5 je City. U K\xFAzhai je ka\u017Ed\xFD Urban v\xFDsledek City, u \xC6lrhin z\u016Fst\xE1v\xE1 Urban."],
+        ["d100 > Urban Chance", "Rural. P\u0159i Urban Chance \u2264 10 a \u010D\xEDslici 0 nebo 5 je Wilderness."],
+        ["Tribal bez usedl\xE9ho typu", "Wilderness. U Tribal-Settled se pou\u017E\xEDv\xE1 hod."],
+        ["Mal\xE1kta a N\xE2di", "V domovsk\xFDch tabulk\xE1ch maj\xED Wilderness."]
+      ])]
+    },
+    vztah: {
+      text: ["Ho\u010F d100 a zapi\u0161 z\xE1rove\u0148 \u010D\xEDslo i slovn\xED v\xFDsledek. Z kategorie se pozd\u011Bji ur\u010D\xED po\u010Det Family Wealth kostek. \u010C\xEDslo lze b\u011Bhem hry pou\u017E\xEDt p\u0159i \u017E\xE1dosti o rodinnou pomoc jako c\xEDlovou hodnotu Kinship Roll podle pravidel kampan\u011B."],
+      tables: [chart("Estrangement \xB7 HMK 34, 51", ["d100", "Kategorie", "Family Wealth p\u0159ed v\xFDhodou PC"], [
+        ["01\u201310", "Outcast", 1],
+        ["11\u201340", "Unpopular", 2],
+        ["41\u201360", "Accepted", 3],
+        ["61\u201395", "Popular", 4],
+        ["96\u201300", "Favourite", 5]
+      ])]
+    },
+    atributy: {
+      text: [
+        "H\xE1zej zvl\xE1\u0161\u0165 za STR, END, DEX, AGL, PER, CML a za AUR, WIL, REA, CRE, EMP, ELO. Po v\xFDb\u011Bru kostek nejprve pou\u017Eij dosp\u011Bl\xE9 minimum 5, potom p\u0159i\u010Dti \xFApravu p\u016Fvodu. Voice pro Singing se h\xE1z\xED samostatn\u011B.",
+        "Morality zvol nebo ho\u010F 4d6 a ponech libovoln\xE9 t\u0159i. K hodu p\u0159i\u010Dti +2 u K\xFAzhai a +4 u Sin\xE1i a Sidh\xE9. Vzhled a dominantn\xED ruku lze ur\u010Dit samostatn\u011B podle Appendix III."
+      ],
+      example: "K\xFAzhai Mature PC hod\xED na STR 1, 2, 4, 5. Po odlo\u017Een\xED nejni\u017E\u0161\xED m\xE1 11 a Folk +2 d\xE1 STR 13.",
+      tables: [chart("Atributov\xE9 modifik\xE1tory podle p\u016Fvodu \xB7 HMK 38, 423", ["P\u016Fvod", "STR \xB7 END \xB7 DEX \xB7 AGL \xB7 PER \xB7 CML", "AUR \xB7 WIL \xB7 REA \xB7 CRE \xB7 EMP \xB7 ELO"], [
+        ["Human", "0 \xB7 0 \xB7 0 \xB7 0 \xB7 0 \xB7 0", "0 \xB7 0 \xB7 0 \xB7 0 \xB7 0 \xB7 0"],
+        ["\xC6narin", "0 \xB7 0 \xB7 +1 \xB7 +1 \xB7 +2 \xB7 +1", "+2 \xB7 +1 \xB7 0 \xB7 +1 \xB7 +3 \xB7 +1"],
+        ["K\xFAzhai", "+2 \xB7 +2 \xB7 +1 \xB7 0 \xB7 +1 \xB7 0", "\u22122 \xB7 +3 \xB7 0 \xB7 0 \xB7 \u22122 \xB7 0"],
+        ["Sin\xE1i", "0 \xB7 0 \xB7 +2 \xB7 +2 \xB7 +3 \xB7 +2", "+4 \xB7 +2 \xB7 0 \xB7 +2 \xB7 +2 \xB7 +3"],
+        ["Sidh\xE9", "0 \xB7 0 \xB7 +3 \xB7 +3 \xB7 +5 \xB7 +4", "+6 \xB7 +2 \xB7 0 \xB7 +3 \xB7 +1 \xB7 +4"],
+        ["Mal\xE1kta", "+2 \xB7 +3 \xB7 +4 \xB7 +6 \xB7 +2 \xB7 0", "\u22122 \xB7 +3 \xB7 \u22121 \xB7 \u22122 \xB7 \u22122 \xB7 0"],
+        ["N\xE2di", "0 \xB7 0 \xB7 +2 \xB7 0 \xB7 0 \xB7 \u22122", "0 \xB7 0 \xB7 0 \xB7 +1 \xB7 0 \xB7 0"]
+      ]), chart("Voliteln\xE1 samostatn\xE1 Perception \xB7 HMK 38, 57", ["P\u016Fvod", "EYE", "HRG", "SML"], [
+        ["Human", 0, 0, 0],
+        ["\xC6narin", "+2", "+1", "+1"],
+        ["K\xFAzhai", 0, "+2", 0],
+        ["Mal\xE1kta", "+3", 0, "+2"],
+        ["N\xE2di", "\u22122", "\u22122", "+2"],
+        ["Sidh\xE9", "+6", "+4", "+4"],
+        ["Sin\xE1i", "+4", "+3", "+3"]
+      ]), chart("Jak z\xEDskat Arcane Talent \xB7 HMK 40, 42, 47", ["V\xFDsledek z Aura \xD7 d20", "P\u0159\xEDd\u011Bl"], [
+        ["Bez p\u0159\xEDd\u011Blu", "Nevznikne Talent ani DP do Spirit z tohoto hodu."],
+        ["1 DP / 2 DP", "P\u0159idej p\u0159\xEDslu\u0161n\xE9 body do Spirit."],
+        ["1 (\u22121) / 1 (0)", "Ho\u010F jeden d100 na Talent, uplatni p\u0159\xEDslu\u0161n\xFD Dormancy a p\u0159idej 2 Spirit DP."],
+        ["1 a\u017E 8", "Ho\u010F uveden\xFD po\u010Det d100 na Talent, p\u0159idej 2 Spirit DP. Opakov\xE1n\xED p\u0159id\xE1v\xE1 DP do stejn\xE9ho Talentu."],
+        ["Rodi\u010D Invoker", "Pro ur\u010Den\xED Talent Possession ho\u010F \u010Dty\u0159i d20 a pou\u017Eij nejvy\u0161\u0161\xED."]
+      ]), chart("Hody na Voice \xB7 HMK 49", ["Postava", "Hod"], [
+        ["PC obecn\u011B", "4d6, odlo\u017E nejni\u017E\u0161\xED"],
+        ["Sin\xE1i a Sidh\xE9 PC", "5d6, odlo\u017E dv\u011B nejni\u017E\u0161\xED"],
+        ["NPC \xB7 volba aplikace", "3d6"]
+      ])]
+    },
+    povolani: {
+      text: [
+        "Vlastn\xED povol\xE1n\xED vyber. P\u0159\xEDru\u010Dka p\u0159ipou\u0161t\xED v\xFDjimku se souhlasem GM a oporou v p\u0159\xEDb\u011Bhu. Keeper\u2019s Ledger pou\u017E\xEDv\xE1 omezenou nab\xEDdku pro aktu\xE1ln\xED Society a Parent Class. V Dalk\xE9shi se standardn\u011B d\u011Bd\xED rodi\u010Dovsk\xE9 povol\xE1n\xED podle kastovn\xED pozn\xE1mky na str. 417.",
+        "U profese zvol pot\u0159ebnou specializaci. Doklad p\u0159\xEDslu\u0161n\xE9ho Talentu se po\u0159izuje p\u0159ed v\xFDb\u011Brem Invokera. P\u0159i p\u0159id\u011Blen\xED profesn\xEDch DP se p\u0159id\u011Bl\xED cel\xFD vyti\u0161t\u011Bn\xFD profil a p\u0159\xEDpadn\xE1 specializace."
+      ],
+      tables: [chart("Typick\xE9 n\xE1vaznosti povol\xE1n\xED \xB7 HMK 40\u201344, 51", ["Profese", "Dopl\u0148uj\xEDc\xED \xFAdaj", "Wealth"], [
+        ["Farmer", "Free / Unfree podle postaven\xED", "d2 / d1"],
+        ["Cook", "P\u0159id\u011Bl 3 DP do Herblore v profesn\xED f\xE1zi", "d2"],
+        ["Priest", "Vyber konkr\xE9tn\xED n\xE1bo\u017Eenstv\xED a odvo\u010F Circle ze skute\u010Dn\xE9ho Ritual ML", "Vlastn\xED d(Circle \xD7 2), rodi\u010Dovsk\xFD d6"],
+        ["Weaponcrafter", "Armourer nebo Bowyer", "d6"],
+        ["Sh\xE8k-Pv\xE2r", "Prim\xE1rn\xED konvokace", "d4"],
+        ["Invoker", "Dva dolo\u017Een\xE9 Arcane Talents", "Podle konkr\xE9tn\xEDho profilu"]
+      ])]
+    },
+    rozvoj: {
+      text: [
+        "K\xFAzhai maj\xED ve Folk Skills 1 DP do Melee a 3 DP do jazyk\u016F a provedou dva d10. Sin\xE1i a Sidh\xE9 maj\xED pevn\xE9 rodov\xE9 p\u0159\xEDd\u011Bly v\u010Detn\u011B 5 jazykov\xFDch DP a provedou \u010Dty\u0159i d10. Prvn\xED v\xFDsledek pro danou dovednost p\u0159id\xE1 2 DP, opakov\xE1n\xED p\u0159id\xE1 po 1 DP.",
+        "Osm stadi\xED m\xE1 vlastn\xED zdroje a limity. Konkr\xE9tn\xED Language, Script a Ritual se vyberou p\u0159i p\u0159id\u011Blen\xED p\u0159idru\u017Een\xFDch bod\u016F. Do Family Skills lze d\xE1t nejv\xFD\u0161e polovinu DP ti\u0161t\u011Bn\xE9ho profesn\xEDho profilu dan\xE9 dovednosti, zaokrouhlenou dol\u016F.",
+        "Na dosud nevyv\xEDjenou dovednost lze b\u011Bhem jedn\xE9 f\xE1ze Optional, Veteran \u010Di Sunsign d\xE1t a\u017E 2 DP. Na d\u0159\xEDve vyv\xEDjenou zpravidla 1. Pro specializovan\xE9 jazykov\xE9 p\u0159\xEDd\u011Bly plat\xED vlastn\xED pravidla. U esoterick\xFDch Optional a Veteran je t\u0159eba m\xEDt p\u0159inejmen\u0161\xEDm SM 1 po kroku Occupation Skills."
+      ],
+      tables: [chart("Zku\u0161enost a voliteln\xE9 jazykov\xE9 DP \xB7 HMK 48\u201349", ["Skupina", "Veteran", "Voliteln\xE9 jazyky se souhlasem GM"], [
+        ["Young", "0", "2 DP"],
+        ["Mature", "1 \xD7 5 DP", "3 DP"],
+        ["Old", "2 \xD7 5 DP", "4 DP"],
+        ["K\xFAzhai, Sin\xE1i a Sidh\xE9", "2 \xD7 5 DP", "4 DP"]
+      ]), chart("Rodov\xE9 hody d10 \xB7 HMK 45", ["d10", "K\xFAzhai", "Sin\xE1i a Sidh\xE9"], [
+        [1, "Engineering", "Ceramics"],
+        [2, "Engineering", "Glassworking"],
+        [3, "Jewelcraft", "Jewelcraft"],
+        [4, "Lockcraft", "Musician"],
+        [5, "Masonry", "Perfumery"],
+        [6, "Masonry", "Shipwright"],
+        [7, "Metalcraft", "Textilecraft"],
+        [8, "Metalcraft", "Timbercraft"],
+        [9, "Mineralogy", "Weaponcraft"],
+        [10, "Weaponcraft", "Woodworking"]
+      ]), chart("Rodn\xE9 p\u0159\xEDd\u011Bly \xB7 HMK 47, 419", ["Skupina", "Jazyk / v\xEDra"], [
+        ["K\xFAzhai", "5 DP rodn\xFD jazyk. 2 DP do Ritual Ser\xE9niel."],
+        ["Sin\xE1i / Sidh\xE9", "5 DP rodn\xFD jazyk. 3 DP do Ritual Si\xE9m."],
+        ["Mal\xE1kta / N\xE2di", "Jazyk dle b\u011B\u017En\xE9ho rozpo\u010Dtu. Rodn\xFD Ritual 0 DP."],
+        ["Human / \xC6narin", "Obvykle 4 DP jazyk, 5 v privilegovan\xFDch kontextech. Obvykle 1 DP do rodn\xE9ho Ritualu. Kar\xE9jsk\xE1 v\u011Btev podle str. 419 d\xE1v\xE1 po 1 DP do t\u0159\xED Ritual\u016F."]
+      ])]
+    },
+    majetek: {
+      text: [
+        "Ho\u010F dv\u011B skupiny kostek odd\u011Blen\u011B. Estrangement stanov\xED po\u010Det rodinn\xFDch kostek, v\u011Bk \u010Di zvl\xE1\u0161tn\xED pravidlo p\u016Fvodu po\u010Det vlastn\xEDch. Velikost kostky ur\u010Duje p\u0159\xEDslu\u0161n\xE9 povol\xE1n\xED \u010Di titul. U PC p\u0159idej jednu kostku do ka\u017Ed\xE9 pou\u017Eiteln\xE9 skupiny a nejni\u017E\u0161\xED v\xFDsledek ka\u017Ed\xE9 skupiny zvl\xE1\u0161\u0165 zahod\xED\u0161.",
+        "V\u011Bci maj\xED rozpo\u010Det Wealth \xD7 100 d. Mince maj\xED samostatn\xFD rozpo\u010Det Wealth \xD7 10 d. V\u011Bci nelze p\u0159i tvorb\u011B sm\u011Bnit za nevy\u010Derpan\xFD rozpo\u010Det v hotovosti."
+      ],
+      example: "Pokud m\xE1\u0161 ve skupin\u011B rodiny hody 1, 2, 3, 5 a ve skupin\u011B povol\xE1n\xED 2, 2, 4, po vy\u0159azen\xED nejni\u017E\u0161\xEDho z ka\u017Ed\xE9 skupiny je Wealth 16. Rozpo\u010Det v\u011Bc\xED \u010Din\xED 1 600 d a hotovost 160 d.",
+      tables: [chart("P\xE1sma \u017Eivotn\xED \xFArovn\u011B \xB7 HMK 52", ["Wealth", "Lifestyle"], [
+        ["0\u20134", "Poor"],
+        ["5\u20139", "Meagre"],
+        ["10\u201319", "Comfortable"],
+        ["20\u201349", "Affluent"],
+        ["50\u2013149", "Ostentatious"]
+      ])]
+    },
+    mysteries: {
+      text: [
+        "PC za\u010D\xEDn\xE1 s 5 Fate Points. Po\u010D\xE1te\u010Dn\xED ML pro Fate se odvod\xED z Aura. D20 na Divine Grace a p\u0159\xEDpadn\xE9 d20 na Psyche vypl\u0148 podle skute\u010Dn\xFDch hod\u016F. P\u0159i Marked nebo Grace zvol Divine Aspect.",
+        "Odvo\u010F n\xE1bo\u017Eensk\xE9 postaven\xED z ML konkr\xE9tn\xEDho Ritualu. P\u0159\xEDslu\u0161nost k Clergy nebo Fighting Order m\xE1 samostatn\xE1 pravidla. Pv\xE2rism, Spirit a Alchemy maj\xED startovn\xED volby jen p\u0159i spln\u011Bn\xFDch p\u0159edpokladech."
+      ],
+      example: "Dva hody Psyche 19 a 18 d\xE1vaj\xED 2 + 1 = 3. V\xFDsledek je jeden Impulse. Konkr\xE9tn\xED typ vyber nebo ho\u010F d10.",
+      tables: [
+        chart("Divine Grace \xB7 HMK 40, 310\u2013311", ["d20", "V\xFDsledek"], [
+          ["1\u201314", "0"],
+          ["15\u201316", "0, Marked"],
+          ["17\u201318", "1 Grace"],
+          ["19\u201320", "2 Grace"]
+        ]),
+        chart("Psyche p\u0159i tvorb\u011B \xB7 HMK 40", ["V\u011Bk \u010Di p\u016Fvod", "Po\u010Det d20"], [
+          ["Human, \xC6narin, N\xE2di", "Young 1, Mature 2, Old 3"],
+          ["K\xFAzhai, Mal\xE1kta", "1"],
+          ["Sin\xE1i, Sidh\xE9", "4"]
+        ]),
+        chart("Vyhodnocen\xED Psyche \xB7 HMK 40", ["Hod d20", "P\u0159\xEDsp\u011Bvek", "Sou\u010Det", "Intenzita"], [
+          ["1\u201317", 0, 0, "\u017D\xE1dn\xE1"],
+          [18, 1, "1\u20132", "Trait"],
+          [19, 2, "3\u20134", "Impulse"],
+          [20, 3, "5\u20136", "Disorder"],
+          ["\u2014", "\u2014", "7\u20138", "Disorder a Trait"],
+          ["\u2014", "\u2014", "9\u201310", "Disorder a Impulse"],
+          ["\u2014", "\u2014", "11+", "Dva Disorders"]
+        ]),
+        chart("Volba Psyche podle d10 \xB7 HMK 40", ["d10", "Rys", "d10", "Rys"], [
+          [1, "Angry", 6, "Hyperactive"],
+          [2, "Depressed", 7, "Nervous"],
+          [3, "Detached", 8, "Paranoid"],
+          [4, "Hallucinatory", 9, "Phobic"],
+          [5, "Haunted", 10, "Reckless"]
+        ]),
+        chart("Po\u010D\xE1te\u010Dn\xED podm\xEDn\u011Bn\xE9 \xFAdaje \xB7 HMK 54\u201356, 269", ["Dovednost", "\xDAdaj p\u0159i tvorb\u011B"], [
+          ["Pv\xE2rism", "Po\u010D\xE1te\u010Dn\xED ARP z ML a v\u011Bku. Od ML 40 jsou dostupn\xE1 uveden\xE1 t\u0159i neutral kouzla."],
+          ["Ritual", "Konkr\xE9tn\xED v\xEDra, Follower nebo p\u0159\xEDslu\u0161n\xFD kruh. Podle stavu vznikne odpov\xEDdaj\xEDc\xED Doctrine a Piety."],
+          ["Spirit", "U Shamana stanov\xED Spirit Index rozpo\u010Det po\u010D\xE1te\u010Dn\xEDch Spirit Powers."],
+          ["Alchemy", "Po\u010D\xE1te\u010Dn\xED po\u010Det elix\xEDr\u016F podle Indexu Alchemy. S\xEDla prvn\xEDho vych\xE1z\xED z Indexu, dal\u0161\xED kles\xE1 po jednom."]
+        ])
+      ]
+    }
+  };
+
   // src/encyclopedia/skill-index.js
   var SKILL_INDEX = [
     ["Physical", "Acrobatics", "agl", "end", 0],
@@ -641,7 +944,7 @@
     Eloquence: ["40, 61", "Atribut v\xFD\u0159e\u010Dnosti. Pou\u017E\xEDv\xE1 se p\u0159\xEDmo p\u0159i n\u011Bkter\xFDch mluven\xFDch projevech a jako z\xE1klad n\u011Bkolika spole\u010Densk\xFDch dovednost\xED."]
   };
   var CHAPTERS = [
-    ["postava", "Tvorba postavy", [["vek", "V\u011Bk a narozen\xED"], ["rozvoj", "Rozvoj dovednost\xED"], ["majetek", "Majetek a Fate"]]],
+    ["postava", "Tvorba postavy", CREATION.map(([, label4], index) => [CREATION_ANCHORS[index], label4])],
     ["skilly", "Dovednosti a protihody"],
     ["testy", "Skill Checky", [["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["fate", "Fate"]]],
     ["cesty", "Cestov\xE1n\xED", [["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"]]],
@@ -664,38 +967,36 @@
     return `<dl class="hmk-ency-defs">${rows2.map(([name6, detail2, pages]) => `<div><dt>${esc(name6)}</dt><dd>${esc(detail2)}${pages ? source(pages) : ""}</dd></div>`).join("")}</dl>`;
   }
   function creation() {
-    return `
-    <p>\u010Ctrn\xE1ct krok\u016F vede od p\u016Fvodu k hotov\xE9 postav\u011B. Stejnou posloupnost lze pou\u017E\xEDt p\u0159i ru\u010Dn\xED tvorb\u011B i p\u0159i \u010Dten\xED hotov\xE9 PC nebo NPC.</p>
-    <ol class="hmk-ency-steps">${CREATION.map(([name6, label4, detail2, page]) => `<li><strong>${esc(label4)}</strong> <span class="hmk-ency-term">${esc(name6)}</span><p>${esc(detail2)} ${source(page)}</p></li>`).join("")}</ol>
-    <p>P\u0159ehled zahrnuje sedm p\u016Fvod\u016F dostupn\xFDch p\u0159i tvorb\u011B v Keeper\u2019s Ledgeru. Pat\u0159\xED sem Human, K\xFAzhai, \xC6narin, Sin\xE1i, Sidh\xE9, Mal\xE1kta a N\xE2di. \u0158i\u010F se omezen\xEDmi dan\xE9ho p\u016Fvodu a m\xEDsta narozen\xED. ${source("20\u201325, 416\u2013423")}</p>
-    ${heading("vek", "V\u011Bk, narozen\xED a atributy")}
-    <p>Human, \xC6narin a N\xE2di mohou v\u011Bkovou skupinu zvolit nebo hodit d100. P\u0159esn\xFD v\u011Bk je sou\u010D\xE1st\xED osobn\xEDho p\u0159\xEDb\u011Bhu. U \xC6narin sah\xE1 skupina Old o dvacet let d\xE1l. ${source("21")}</p>
-    ${table("V\u011Bkov\xE9 skupiny", ["Skupina", "d100", "B\u011B\u017En\xFD lidsk\xFD v\u011Bk", "V\xFDjimky"], AGE)}
-    <p>Narozeniny ur\u010D\xED d12 pro m\u011Bs\xEDc a d30 pro den. Prvn\xED a posledn\xED dva dny obdob\xED tvo\u0159\xED hranici znamen\xED (cusp). Postava m\xE1 jeden rys z ka\u017Ed\xE9 strany hranice. Pro \xFApravu i DP ber v\xFDhodn\u011Bj\u0161\xED hodnotu v ka\u017Ed\xE9 skupin\u011B samostatn\u011B. ${source("22\u201323")}</p>
-    ${table("Znamen\xED a rozvojov\xE9 body", ["Znamen\xED", "Narozeniny", "DP podle skupiny"], SUNSIGNS)}
-    ${table("Hody na t\u011Blesn\xE9 atributy", ["V\u011Bk", "PC", "NPC"], [
-      ["Young", "5d6, odlo\u017E dv\u011B nejni\u017E\u0161\xED", "4d6, odlo\u017E nejni\u017E\u0161\xED"],
-      ["Mature", "4d6, odlo\u017E nejni\u017E\u0161\xED", "3d6"],
-      ["Old", "3d6", "4d6, odlo\u017E nejvy\u0161\u0161\xED"]
-    ])}
-    <p>Na ka\u017Ed\xFD du\u0161evn\xED atribut PC pou\u017Eij 4d6 a odlo\u017E nejni\u017E\u0161\xED kostku. NPC h\xE1z\xED 3d6. Po se\u010Dten\xED ponechan\xFDch kostek pou\u017Eij minimum 5 a pak p\u0159\xEDslu\u0161nou \xFApravu p\u016Fvodu. ${source("38\u201339")}</p>
-    ${heading("rozvoj", "Rozvoj dovednost\xED")}
-    <p><strong>Skill Base (SB)</strong> je pr\u016Fm\u011Br dvou atribut\u016F. P\u0159i p\u016Flbodu zaokrouhli nahoru, je-li prvn\xED atribut vy\u0161\u0161\xED, jinak dol\u016F. Nap\u0159\xEDklad 13 a 10 d\xE1vaj\xED SB 12, v opa\u010Dn\xE9m po\u0159ad\xED SB 11.</p>
-    <p><strong>Skill Multiple (SM)</strong> ur\u010Duje n\xE1sobek SB. P\u0159i tvorb\u011B p\u0159id\xE1 1 Development Point (DP) obvykle jeden SM. Dovednost se SM 0 z\xEDsk\xE1 prvn\xED ML teprve otev\u0159en\xEDm. Nad SM 5 se dal\u0161\xED DP p\u0159ev\xE1d\u011Bj\xED na Mastery Boosts podle aktu\xE1ln\xEDho ML. ${source("45\u201349")}</p>
-    ${table("Etapy rozd\u011Blov\xE1n\xED DP", ["Etapa", "Co se zapo\u010D\xEDt\xE1v\xE1"], DEVELOPMENT)}
-    ${table("Mastery Boost podle sou\u010Dasn\xE9ho ML \xB7 HMK 46", ["ML p\u0159ed nav\xFD\u0161en\xEDm", "Nav\xFD\u0161en\xED"], MASTERY_BOOSTS)}
-    <p>P\u0159\xEDklad. P\u0159i SB 14 a SM 5 je ML 70. Prvn\xED Mastery Boost je +5 na 75, druh\xFD je dal\u0161\xEDch +5 na 80. Kdy\u017E p\u0159ijde t\u0159et\xED, vych\xE1z\xED u\u017E z ML 80 a p\u0159id\xE1 +4. ${source("46\u201347")}</p>
-    <p>N\xE2di z Miz\xFAny mohou m\xEDt za rodi\u010De Shamana nebo se j\xEDm st\xE1t. Rodov\xE9 a profesn\xED body p\u0159id\u011Bluj podle dovednost\xED zvolen\xE9 varianty. M\xEDstn\xED Miz\xFAni Shaman nedost\xE1v\xE1 Ritual konkr\xE9tn\xED v\xEDry. ${source("44, 47, 423")}</p>
-    <p>B\u011Bhem hry se rozhodni podle pravidel kampan\u011B pro Skill Development Rolls (SDR), Experience Points (XP) nebo povolenou kombinaci. U SDR p\u0159i\u010Dti k d100 Skill Base a p\u0159ekonej sou\u010Dasn\xE9 ML. Zv\xFD\u0161en\xED o 1 ML pomoc\xED XP obvykle stoj\xED sou\u010Dasn\xFD Index, minim\xE1ln\u011B 1 XP. Horn\xED mez je SB \xD7 7. Neosvojen\xE1 dovednost m\xE1 vlastn\xED podm\xEDnky v\xFDcviku. ${source("413")}</p>
-    ${heading("majetek", "Majetek a Fate p\u0159i tvorb\u011B")}
-    ${table("Od \u010Deho se odvozuje po\u010D\xE1te\u010Dn\xED Wealth \xB7 HMK 51\u201352", ["Zdroj", "Po\u010Det kostek", "Velikost kostky"], [
-      ["Rodina", "Outcast 1, Unpopular 2, Accepted 3, Popular 4, Favourite 5", "Podle rodi\u010Dovsk\xE9ho povol\xE1n\xED"],
-      ["Vlastn\xED povol\xE1n\xED", "Young 1, Mature 2, Old 3. Pro tento hod maj\xED K\xFAzhai a Sin\xE1i (tak\xE9 Sidh\xE9) 3.", "Podle vlastn\xEDho povol\xE1n\xED"],
-      ["PC Wealth Advantage", "P\u0159idej jednu kostku do ka\u017Ed\xE9 pou\u017Eiteln\xE9 skupiny a z ka\u017Ed\xE9 pak odeber jej\xED nejni\u017E\u0161\xED hod.", "Stejn\xE1 jako v p\u0159\xEDslu\u0161n\xE9 skupin\u011B"]
-    ])}
-    <p>Se\u010Dti ponechan\xE9 kostky. Wealth \xD7 100 d je hodnota po\u010D\xE1te\u010Dn\xEDch v\u011Bc\xED a Wealth \xD7 10 d jsou mince. Za\u010D\xEDnaj\xEDc\xED PC m\xE1 5 Fate Points. B\u011B\u017En\xE9 hodnoty Fate Roll ML ur\u010Duje AUR. ${source("51\u201353")}</p>
-    ${table("B\u011B\u017En\xE9 Fate Roll ML p\u0159i tvorb\u011B PC \xB7 HMK 53", ["AUR", "Fate ML", "AUR", "Fate ML"], FATE_ML)}
-  `;
+    const extra = {
+      vek: table("V\u011Bkov\xE9 skupiny \xB7 HMK 21", ["Skupina", "d100", "B\u011B\u017En\xFD lidsk\xFD v\u011Bk", "V\xFDjimky"], AGE),
+      znameni: table("Znamen\xED a rozvojov\xE9 body \xB7 HMK 22\u201323", ["Znamen\xED", "Narozeniny", "DP podle skupiny"], SUNSIGNS),
+      atributy: table("Hody na atributy \xB7 HMK 38\u201339", ["Atributy a v\u011Bk", "PC", "NPC"], [
+        ["T\u011Blesn\xE9 \xB7 Young", "5d6, odlo\u017E dv\u011B nejni\u017E\u0161\xED", "4d6, odlo\u017E nejni\u017E\u0161\xED"],
+        ["T\u011Blesn\xE9 \xB7 Mature", "4d6, odlo\u017E nejni\u017E\u0161\xED", "3d6"],
+        ["T\u011Blesn\xE9 \xB7 Old", "3d6", "4d6, odlo\u017E nejvy\u0161\u0161\xED"],
+        ["Du\u0161evn\xED", "4d6, odlo\u017E nejni\u017E\u0161\xED", "3d6"]
+      ]),
+      rozvoj: table("Etapy rozd\u011Blov\xE1n\xED DP \xB7 HMK 45\u201349", ["Etapa", "Co se zapo\u010D\xEDt\xE1v\xE1"], DEVELOPMENT) + table("Mastery Boost podle sou\u010Dasn\xE9ho ML \xB7 HMK 46", ["ML p\u0159ed nav\xFD\u0161en\xEDm", "Nav\xFD\u0161en\xED"], MASTERY_BOOSTS) + `<p>Skill Base je pr\u016Fm\u011Br dvou atribut\u016F. P\u0159i p\u016Flbodu zaokrouhli k prvn\xEDmu atributu. Hodnoty 13 a 10 d\xE1vaj\xED SB 12, v opa\u010Dn\xE9m po\u0159ad\xED SB 11. P\u0159i SB 14 a SM 5 je ML 70. Dva dal\u0161\xED body daj\xED dva bonusy po +5 a ML 80, dal\u0161\xED bonus se u\u017E po\u010D\xEDt\xE1 z ML 80 a je +4. ${source("45\u201347")}</p>`,
+      majetek: table("Po\u010Det vlastn\xEDch kostek Wealth \xB7 HMK 51", ["V\u011Bk \u010Di p\u016Fvod", "Po\u010Det p\u0159ed v\xFDhodou PC"], [
+        ["Young", 1],
+        ["Mature", 2],
+        ["Old / K\xFAzhai / Sin\xE1i / Sidh\xE9", 3]
+      ]),
+      mysteries: table("B\u011B\u017En\xE9 Fate Roll ML p\u0159i tvorb\u011B PC \xB7 HMK 53", ["AUR", "Fate ML", "AUR", "Fate ML"], FATE_ML)
+    };
+    return `<p>\u010Ctrn\xE1ct krok\u016F tvorby od p\u016Fvodu k den\xEDku. V popisu ka\u017Ed\xE9ho kroku najde\u0161 zp\u016Fsob volby nebo hodu a jeho dopad na dal\u0161\xED rozhodnut\xED.</p>
+    ${CREATION.map(([name6, label4, , pages], index) => {
+      const key7 = CREATION_ANCHORS[index];
+      const { text: text2, tables: tables2 = [], example } = CREATION_REFERENCE[key7];
+      return `<div class="hmk-ency-creation-step">
+        ${heading(key7, `${index + 1}. ${label4}`)}
+        <p class="hmk-ency-term">${esc(name6)} ${source(pages)}</p>
+        ${text2.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
+        ${extra[key7] ?? ""}
+        ${tables2.map(({ caption, columns, rows: rows2 }) => table(caption, columns, rows2)).join("")}
+        ${example ? `<p><strong>P\u0159\xEDklad.</strong> ${esc(example)}</p>` : ""}
+      </div>`;
+    }).join("")}`;
   }
   function oppositionText(name6) {
     const relevant6 = OPPOSITION.filter((entry5) => entry5.skills.includes(name6) || entry5.variants?.includes(name6));
@@ -918,6 +1219,9 @@
       const target = page.querySelector(anchor.getAttribute("href"));
       if (!target) return;
       event.preventDefault();
+      for (const entry5 of contents.querySelectorAll("[aria-current]")) entry5.removeAttribute("aria-current");
+      const current2 = contents.querySelector(`a[href="${anchor.getAttribute("href")}"]`);
+      current2?.setAttribute("aria-current", "location");
       if (contents.contains(anchor)) setExpanded(false);
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
@@ -65967,7 +66271,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const old = priorPowers[i], value2 = old ? `${old.family}::${old.subject}::${old.anima}` : "";
           return `<div class="field-grid">${sel("spiritPower" + i, `Spirit Power ${i + 1}/${spiritIndex}`, spiritChoices, value2).replace(" required", "")}${sel("spiritTalisman" + i, "P\u0159ipravit Talisman (+1 anima; ne pro Energy)", ["no", "yes"], old?.talisman ? "yes" : "no")}</div>`;
         }).join("") : "";
-        return `<p>HMK str.40 a 53\u201356: Fate 5 je automatick\xE9; <strong>Divine Grace d20 je povinn\xFD fyzick\xFD hod</strong>, Psyche je sou\u010Det p\u0159edepsan\xFDch fyzick\xFDch d20 a konkr\xE9tn\xED Trait vznikne fyzick\xFDm d10 nebo volbou z tabulky. N\xE1bo\u017Eensk\xE9 i Pv\xE2rism ML se p\u0159evezmou p\u0159\xEDmo z Character Sheet, bez voln\xE9ho \u010D\xEDsla.</p><p>Aura: <strong>${E2(h.attributes?.aur ?? "nezad\xE1na")}</strong>. Fate Points: <strong>5</strong>.</p>
+        return `<p>HMK str.40 a 53\u201356: Fate 5 je automatick\xE9 pro PC; <strong>Divine Grace d20 je povinn\xFD fyzick\xFD hod</strong>, Psyche je sou\u010Det p\u0159edepsan\xFDch fyzick\xFDch d20 a konkr\xE9tn\xED Trait vznikne fyzick\xFDm d10 nebo volbou z tabulky. N\xE1bo\u017Eensk\xE9 i Pv\xE2rism ML se p\u0159evezmou p\u0159\xEDmo z Character Sheet, bez voln\xE9ho \u010D\xEDsla.</p><p>Aura: <strong>${E2(h.attributes?.aur ?? "nezad\xE1na")}</strong>. Fate Points: <strong>${(character2.kind ?? "PC") === "PC" ? 5 : "\u2014 (NPC)"}</strong>.</p>
    ${optNum("graceDie", "Povinn\xFD fyzick\xFD d20 Divine Grace \xB7 HMK p.40", v.graceDie ?? h.divineGrace?.roll ?? "", 1, 20)}
    <label>Divine Aspect \xB7 pouze p\u0159i Marked (15\u201316) nebo Grace (17\u201320), HMK str.53,310\u2013311
      <select name="graceAspect"><option value="">Nevznik\xE1 p\u0159i d20 1\u201314 / vyberte\u2026</option>${CREATION_DIVINE_ASPECTS.map((a) => `<option value="${E2(a.id)}" ${(v.graceAspect ?? "") === a.id ? "selected" : ""}>${E2(a.id)} \xB7 ${E2(a.role)} / ${E2(a.element)} / ${E2(a.domain)} / ${E2(a.world)} / ${E2(a.psyche)} / ${E2(a.mode)}</option>`).join("")}</select></label>
@@ -107805,7 +108109,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.418";
+  var APP_VERSION = "94.419";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";

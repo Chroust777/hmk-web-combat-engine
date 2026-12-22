@@ -1,3 +1,4 @@
+import {CREATION_ANCHORS, CREATION_REFERENCE} from './creation-reference.js';
 import {SKILL_INDEX, SPECIALIZATIONS} from './skill-index.js';
 import {SKILL_NOTES, OPPOSITION} from './skill-notes.js';
 import {CREATION, DEVELOPMENT, TEST_TYPES, TRAVEL_STEPS, TRAVEL_MODES, TRAVEL_BRANCHES, HEALTH, PROJECTS} from './chapters.js';
@@ -20,7 +21,7 @@ const NOTES = {
   Eloquence:['40, 61','Atribut výřečnosti. Používá se přímo při některých mluvených projevech a jako základ několika společenských dovedností.'],
 };
 const CHAPTERS = [
-  ['postava','Tvorba postavy',[['vek','Věk a narození'],['rozvoj','Rozvoj dovedností'],['majetek','Majetek a Fate']]],
+  ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
   ['skilly','Dovednosti a protihody'],
   ['testy','Skill Checky',[['opposed','Protihody a remízy'],['sv','Success Value'],['fate','Fate']]],
   ['cesty','Cestování',[['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení']]],
@@ -47,39 +48,36 @@ function referenceList(rows) {
 }
 
 function creation() {
-  return `
-    <p>Čtrnáct kroků vede od původu k hotové postavě. Stejnou posloupnost lze použít při ruční tvorbě i při čtení hotové PC nebo NPC.</p>
-    <ol class="hmk-ency-steps">${CREATION.map(([name,label,detail,page])=>
-      `<li><strong>${esc(label)}</strong> <span class="hmk-ency-term">${esc(name)}</span><p>${esc(detail)} ${source(page)}</p></li>`).join('')}</ol>
-    <p>Přehled zahrnuje sedm původů dostupných při tvorbě v Keeper’s Ledgeru. Patří sem Human, Kúzhai, Ænarin, Sinái, Sidhé, Malákta a Nâdi. Řiď se omezeními daného původu a místa narození. ${source('20–25, 416–423')}</p>
-    ${heading('vek','Věk, narození a atributy')}
-    <p>Human, Ænarin a Nâdi mohou věkovou skupinu zvolit nebo hodit d100. Přesný věk je součástí osobního příběhu. U Ænarin sahá skupina Old o dvacet let dál. ${source('21')}</p>
-    ${table('Věkové skupiny', ['Skupina','d100','Běžný lidský věk','Výjimky'], AGE)}
-    <p>Narozeniny určí d12 pro měsíc a d30 pro den. První a poslední dva dny období tvoří hranici znamení (cusp). Postava má jeden rys z každé strany hranice. Pro úpravu i DP ber výhodnější hodnotu v každé skupině samostatně. ${source('22–23')}</p>
-    ${table('Znamení a rozvojové body', ['Znamení','Narozeniny','DP podle skupiny'], SUNSIGNS)}
-    ${table('Hody na tělesné atributy', ['Věk','PC','NPC'],[
-      ['Young','5d6, odlož dvě nejnižší','4d6, odlož nejnižší'],
-      ['Mature','4d6, odlož nejnižší','3d6'],
-      ['Old','3d6','4d6, odlož nejvyšší'],
-    ])}
-    <p>Na každý duševní atribut PC použij 4d6 a odlož nejnižší kostku. NPC hází 3d6. Po sečtení ponechaných kostek použij minimum 5 a pak příslušnou úpravu původu. ${source('38–39')}</p>
-    ${heading('rozvoj','Rozvoj dovedností')}
-    <p><strong>Skill Base (SB)</strong> je průměr dvou atributů. Při půlbodu zaokrouhli nahoru, je-li první atribut vyšší, jinak dolů. Například 13 a 10 dávají SB 12, v opačném pořadí SB 11.</p>
-    <p><strong>Skill Multiple (SM)</strong> určuje násobek SB. Při tvorbě přidá 1 Development Point (DP) obvykle jeden SM. Dovednost se SM 0 získá první ML teprve otevřením. Nad SM 5 se další DP převádějí na Mastery Boosts podle aktuálního ML. ${source('45–49')}</p>
-    ${table('Etapy rozdělování DP', ['Etapa','Co se započítává'], DEVELOPMENT)}
-    ${table('Mastery Boost podle současného ML · HMK 46', ['ML před navýšením','Navýšení'], MASTERY_BOOSTS)}
-    <p>Příklad. Při SB 14 a SM 5 je ML 70. První Mastery Boost je +5 na 75, druhý je dalších +5 na 80. Když přijde třetí, vychází už z ML 80 a přidá +4. ${source('46–47')}</p>
-    <p>Nâdi z Mizúny mohou mít za rodiče Shamana nebo se jím stát. Rodové a profesní body přiděluj podle dovedností zvolené varianty. Místní Mizúni Shaman nedostává Ritual konkrétní víry. ${source('44, 47, 423')}</p>
-    <p>Během hry se rozhodni podle pravidel kampaně pro Skill Development Rolls (SDR), Experience Points (XP) nebo povolenou kombinaci. U SDR přičti k d100 Skill Base a překonej současné ML. Zvýšení o 1 ML pomocí XP obvykle stojí současný Index, minimálně 1 XP. Horní mez je SB × 7. Neosvojená dovednost má vlastní podmínky výcviku. ${source('413')}</p>
-    ${heading('majetek','Majetek a Fate při tvorbě')}
-    ${table('Od čeho se odvozuje počáteční Wealth · HMK 51–52', ['Zdroj','Počet kostek','Velikost kostky'], [
-      ['Rodina','Outcast 1, Unpopular 2, Accepted 3, Popular 4, Favourite 5','Podle rodičovského povolání'],
-      ['Vlastní povolání','Young 1, Mature 2, Old 3. Pro tento hod mají Kúzhai a Sinái (také Sidhé) 3.','Podle vlastního povolání'],
-      ['PC Wealth Advantage','Přidej jednu kostku do každé použitelné skupiny a z každé pak odeber její nejnižší hod.','Stejná jako v příslušné skupině'],
-    ])}
-    <p>Sečti ponechané kostky. Wealth × 100 d je hodnota počátečních věcí a Wealth × 10 d jsou mince. Začínající PC má 5 Fate Points. Běžné hodnoty Fate Roll ML určuje AUR. ${source('51–53')}</p>
-    ${table('Běžné Fate Roll ML při tvorbě PC · HMK 53', ['AUR','Fate ML','AUR','Fate ML'], FATE_ML)}
-  `;
+  const extra = {
+    vek: table('Věkové skupiny · HMK 21', ['Skupina','d100','Běžný lidský věk','Výjimky'], AGE),
+    znameni: table('Znamení a rozvojové body · HMK 22–23', ['Znamení','Narozeniny','DP podle skupiny'], SUNSIGNS),
+    atributy: table('Hody na atributy · HMK 38–39', ['Atributy a věk','PC','NPC'],[
+      ['Tělesné · Young','5d6, odlož dvě nejnižší','4d6, odlož nejnižší'],
+      ['Tělesné · Mature','4d6, odlož nejnižší','3d6'],
+      ['Tělesné · Old','3d6','4d6, odlož nejvyšší'],
+      ['Duševní','4d6, odlož nejnižší','3d6'],
+    ]),
+    rozvoj: table('Etapy rozdělování DP · HMK 45–49', ['Etapa','Co se započítává'], DEVELOPMENT)+
+      table('Mastery Boost podle současného ML · HMK 46', ['ML před navýšením','Navýšení'], MASTERY_BOOSTS)+
+      `<p>Skill Base je průměr dvou atributů. Při půlbodu zaokrouhli k prvnímu atributu. Hodnoty 13 a 10 dávají SB 12, v opačném pořadí SB 11. Při SB 14 a SM 5 je ML 70. Dva další body dají dva bonusy po +5 a ML 80, další bonus se už počítá z ML 80 a je +4. ${source('45–47')}</p>`,
+    majetek: table('Počet vlastních kostek Wealth · HMK 51', ['Věk či původ','Počet před výhodou PC'], [
+      ['Young',1],['Mature',2],['Old / Kúzhai / Sinái / Sidhé',3],
+    ]),
+    mysteries: table('Běžné Fate Roll ML při tvorbě PC · HMK 53', ['AUR','Fate ML','AUR','Fate ML'], FATE_ML),
+  };
+  return `<p>Čtrnáct kroků tvorby od původu k deníku. V popisu každého kroku najdeš způsob volby nebo hodu a jeho dopad na další rozhodnutí.</p>
+    ${CREATION.map(([name,label,,pages], index)=>{
+      const key = CREATION_ANCHORS[index];
+      const {text, tables=[], example} = CREATION_REFERENCE[key];
+      return `<div class="hmk-ency-creation-step">
+        ${heading(key,`${index+1}. ${label}`)}
+        <p class="hmk-ency-term">${esc(name)} ${source(pages)}</p>
+        ${text.map(paragraph=>`<p>${esc(paragraph)}</p>`).join('')}
+        ${extra[key]??''}
+        ${tables.map(({caption,columns,rows})=>table(caption,columns,rows)).join('')}
+        ${example?`<p><strong>Příklad.</strong> ${esc(example)}</p>`:''}
+      </div>`;
+    }).join('')}`;
 }
 
 function oppositionText(name) {
@@ -306,6 +304,9 @@ export function mountEncyclopedia(root) {
     const target = page.querySelector(anchor.getAttribute('href'));
     if(!target)return;
     event.preventDefault();
+    for(const entry of contents.querySelectorAll('[aria-current]'))entry.removeAttribute('aria-current');
+    const current = contents.querySelector(`a[href="${anchor.getAttribute('href')}"]`);
+    current?.setAttribute('aria-current','location');
     if(contents.contains(anchor))setExpanded(false);
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start'});

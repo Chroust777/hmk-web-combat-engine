@@ -756,3 +756,9 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - U Kúzhai narozených v Karéjii krok 5 správně informuje o 2 DP do Seréniel, podle HMK 47 a 419. Tlačítko načtení z cloudu nově po dokončení zápisu přejde rovnou do aktivního stavu.
 - Na nasazené v94.417 prošel skutečný zápis a opětovné načtení rozpracované QA postavy v soukromém GitHubu. Přenos mezi dvěma oddělenými profily, dokončení a opětovné načtení prošly se simulovaným GitHub Contents. Skutečné dva nezávislé profily jsou stále živě neověřené.
 - [Audit okrajových větví Kúzhai](HMK-audit-Kuzhai-okrajove-vetve-v94.418.md) obsahuje rozsah, reprodukce a hranice pokrytí.
+
+## Encyklopedie · Tvorba postavy · v94.419
+
+- Čtrnáct samostatných oddílů s tabulkami, podmínkami volby a hodu, návaznostmi a odkazy na tištěné strany HMK 1.2. Zlepšen kontrast datových řádků a zvýraznění aktuálního odkazu. U NPC opraven zavádějící údaj o 5 Fate Points.
+- Prošlo 3 232 strojových porovnání a proklik všech 33 odkazů v obsahu při šířkách 1510, 390 a 320 px. Krok 14 prošel samostatně pro PC a NPC. Audit zachovává hranice starších průchodů a uvádí oblasti bez úplné nové kontroly katalogu.
+- [Audit kapitoly Tvorba postavy](HMK-audit-Encyklopedie-Tvorba-v94.419.md). Následuje Dovednosti a Skill Checky.
