@@ -773,3 +773,9 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 
 - Přibyly návaznosti rolí, dopravy, orientace, počasí a setkání. Audit zahrnul všech 29 standardních terénních řádků, celou matici Foraging a vybrané hranice a následky. Prošlo 269 strojových kontrol.
 - V Chromium prošlo 41 odkazů při třech šířkách. Herní postupy tato změna neupravuje. [Audit kapitoly Cestování](HMK-audit-Encyklopedie-Cestovani-v94.421.md). Následuje Zdraví & Expozice.
+
+## Encyklopedie · Zdraví & Expozice · v94.422
+
+- Doplněny léčebné postupy, 72 výsledků Treatment, infekce a trvalé následky. Opraveny čtyři falešné příznaky infekce u Blunt podle HMK 180.
+- Prošlo 362 strojových porovnání, 43 odkazů Encyklopedie na třech šířkách a živý zápis neošetřené rány před i po opravě včetně reload.
+- [Audit kapitoly Zdraví & Expozice](HMK-audit-Encyklopedie-Zdravi-v94.422.md). Následuje Výstroj.

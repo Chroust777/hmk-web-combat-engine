@@ -1,0 +1,21 @@
+// HMK 1.2 p. 180. I: infection; P: permanent impairment; B: bleeder; R: removes minor impairment.
+export const TREATMENT_OUTCOMES = [
+  ['Blunt','M','4','5','6 R','Heal'],
+  ['Blunt','S','3 P','4 P','5','6'],
+  ['Blunt','G','2 IPB','3 PB','4 P','5'],
+  ['Edge','M','4 I','5','6 R','Heal'],
+  ['Edge','S','3 I','4 I','5','6'],
+  ['Edge','G','2 IPB','3 IPB','4 IP','5'],
+  ['Point','M','4 I','5','6 R','Heal'],
+  ['Point','S','3 IP','4 I','5','6'],
+  ['Point','G','2 IPB','3 IPB','4 IP','5'],
+  ['Projectile','M','4 I','5','6 R','Heal'],
+  ['Projectile','S','3 IP','4 IP','5 I','6'],
+  ['Projectile','G','2 IPB','3 IPB','4 IP','5 I'],
+  ['Fire','M','4','5','6 R','Heal'],
+  ['Fire','S','2 I','3 I','4','5'],
+  ['Fire','G','1 IP','2 IP','3 IP','4'],
+  ['Frost','M','4','5','Heal','Heal'],
+  ['Frost','S','3 IP','4','5','6'],
+  ['Frost','G','G5e B','G4e B','S3e B','S2e'],
+];

@@ -1,3 +1,4 @@
+import {TREATMENT_OUTCOMES} from './treatment-reference.js';
 import {CREATION_ANCHORS, CREATION_REFERENCE} from './creation-reference.js';
 import {SKILL_INDEX, SPECIALIZATIONS} from './skill-index.js';
 import {SKILL_NOTES, OPPOSITION} from './skill-notes.js';
@@ -25,7 +26,7 @@ const CHAPTERS = [
   ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
   ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['fate','Fate']]],
   ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise']]],
-  ['zdravi','Zranění a zdraví',[['lecba','Ošetření'],['krvaceni','Krvácení'],['expozice','Expozice a zásoby']]],
+  ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby']]],
   ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['elixiry','Příprava elixíru']]],
 ];
 
@@ -270,7 +271,9 @@ function travel() {
 function health() {
   return `
     <p>Každá rána má vlastní stav a průběh. <strong>Injury Level</strong> měří velikost rány, <strong>Healing Rate</strong> její schopnost hojení a <strong>Healing Base</strong> vychází z průměru END a WIL pacienta. Při půlbodu zaokrouhli nahoru, pokud má postava END vyšší než WIL, jinak dolů. ${source('177')}</p>
+    ${heading('shock','Shock, Morale a zotavení psychiky')}
     ${table('Zdravotní postup podle příčiny', ['Stav nebo úkon','Vyhodnocení','HMK'], HEALTH)}
+    <p>Bezprostřední Shock, Shock Reroll, následný Course a Morale jsou různé kontroly. Sleduj stav STN, INC nebo UNC, jeho zdroj a splatný termín. Při kómatu se dál vyhodnocuje i případný souběžný Extended Shock. Morale patří k předepsanému spouštěči Injury Morale nebo jiné konkrétní situaci. Psychické reakce mohou později vyžadovat samostatný Psyche Recovery. ${source('162, 169–170, 179, 187–189')}</p>
     ${heading('lecba','Ošetření a další průběh')}
     <p>Při volbě Treatment zohledni předepsaný postup, náčiní, ML léčitele a dobu od vzniku rány. Příklady z pravidel jsou +10 EML za zmrazený obklad u Compress a +10 EML při příštím Staunch po výsledku F stejného léčitele na stejném krvácení. ${source('178–180')}</p>
     ${table('Course podle zdravotního stavu', ['Stupeň','Změna HR','Jak pokračovat'],[
@@ -292,6 +295,22 @@ function health() {
     <p>Blood Stoppage používá Physician. Blood Loss Advance používá Strength bez únavy a impairmentu. Ověř ho u každé trvající krvácivé rány jednou za 5 minut, po případném hodu léčitele. Více ran ošetřovaných jedním léčitelem v téže pětiminutovce znamená postih 10 EML za každou ránu nad první. ${source('178')}</p>
     ${table('Zastavení a ztráta krve', ['Výsledek','Physician · zastavení krvácení','Strength · ztráta krve'], BLEEDING)}
     <p>Při součtu 1 BP nastává STN, při 2 BP INC, při 3 BP UNC a při 4 BP KIA. Za každý BP se přidá 5 weakness do obnovení krve. Po zastavení všech krvácení odezní STN. Pro INC a UNC se provede Shock Reroll. ${source('169, 178')}</p>
+    ${table('Treatment Roll · zákrok a změna Physician EML · HMK 180', ['Aspekt','Minor M1','Serious S2–S3','Grievous G4–G5'], [
+      ['Blunt','Compress +30','Set & Splint +10','Surgery +0¹'],
+      ['Edge','Clean & Dress +20','Clean & Dress +10','Surgery +0¹'],
+      ['Point','Clean & Dress +10','Clean & Dress +0','Surgery −10¹'],
+      ['Projectile','Clean & Dress +10','S2 Clean & Dress +0 / S3 Extraction +0¹','Extraction −10¹'],
+      ['Fire','Compress +20','Clean & Dress +10','Clean & Dress +0'],
+      ['Frost','Warming +40','Warming +20','Amputation +0¹, pouze vhodné lokace'],
+    ])}
+    ${table('Výsledky Treatment Roll · HMK 180', ['Aspekt','Rozsah','CF','F','S','CS'], TREATMENT_OUTCOMES)}
+    <p>Samotná čísla představují HR. I označuje riziko infekce, P možnost trvalého impairmentu, B krvácení a R odstranění dočasného impairmentu drobné rány při pokračujícím hojení. Heal ránu ihned uzavře. U amputace vzniká nová Edge rána uvedené závažnosti a vyhodnotí se samostatně.</p>
+    <p>¹ Připočti DEX Secondary Modifier. Broadhead přidává 0 u M1, −20 u S2–S3 a −30 u G4–G5. Plošné tepelné poranění přidává −20. Za každý celý den od vzniku rány odečti dalších 5. Jeden léčitel či asistent se na jednom Treatment rány podílí jednou. Další léčitel musí mít vyšší Physician Index než všichni předchozí. Platí nejlepší výsledek, pokud žádný hod neskončil CF. CF má přednost. ${source('179–180')}</p>
+    <p><strong>Příklad.</strong> U G4 Edge dá samotné CS v tabulce HR 5. Physician Index 3 výsledek omezí na HR 3. Použij také příznaky buňky HR 3, tedy krvácení, riziko infekce a možnost trvalého impairmentu. ${source('180')}</p>
+    ${heading('infekce','Infekce a trvalé následky')}
+    <p>Dočasný impairment přehodnoť při změně IL. G4–G5 vyřazuje zónu. S2–S3 dává 10 impairment. U M1 se zachová 5 pouze při HR nejvýše 5. Pokud Treatment připouští trvalý impairment, započti do dne přechodu na Minor i období infekce a pro ránu používej vyšší z dočasné a trvalé hodnoty. ${source('180–182')}</p>
+    ${table('Trvalý impairment · HMK 182', ['Dní do Minor','Impairment'], [['0–19',0],['20–39',5],['40–59',10],['60–79',15],['80–99',20],['100+',25]])}
+    <p>Neošetřená rána přebírá pravidlové důsledky CF bez hodu. U Grim Wound se podle Location Shock kontroluje Shock každý den, dokud rána neztratí Grievous nebo CF Treatment. Při infekci jsou běžné Injury Healing Rolls pozastavené. Denní Infection Course přičte SV ošetřujícího lékaře. Odstranění infikované končetiny může infekci ukončit. ${source('180–181')}</p>
     ${heading('expozice','Expozice, zásoby a spánek')}
     ${table('Chlad · výchozí podmínky · HMK 185', ['Prostředí','Počáteční HR','Interval Advance','Výchozí Cold Shock'], COLD)}
     <p>Po ponoření vyhodnoť jako první Cold Shock. Jednorázový END test upraví jeho hodnotu o +2 za CF, +1 za F, 0 při S a −1 za CS. Při pozdějším Exposure Advance se proti HB × HR mění HR o −2 za CF či −1 za F. S HR zachová, CS navíc přeskočí příští Advance. ${source('185')}</p>
@@ -302,6 +321,7 @@ function health() {
       ['Heat Exposure','Počáteční stav podle prostředí a kontrola Advance po 4 hodinách. Sunburn může zasáhnout jednotlivé lokace a vede ke zvláštnímu vyhodnocení.','185–186'],
       ['Sleep Deprivation','Za 24 hodin bez spánku přibývá 15 weariness, úspěch END SR snižuje přírůstek na 10. Dlouhodobá ztráta spánku může vyvolat Psyche Stress.','186'],
     ])}
+    <p>Starvation a Thirst sleduj odděleně. Zhoršení z Advance může snížit HR na nulu a stav je smrtelný. Při vzniku dává Starvation s HR 5 slabost 5 a Thirst s HR 4 slabost 10. U obou roste slabost se zhoršováním podle tabulky Outcome. ${source('184–186')}</p>
     <p>Plná denní dávka jídla či vody dovolí Healing Roll odpovídajícího stavu. Běžná potřeba při aktivním cestování je přibližně 3 lb potravy a v mírných podmínkách 1 gal vody za den. Klid ji snižuje a horko zvyšuje nároky na vodu. ${source('186')}</p>
   `;
 }

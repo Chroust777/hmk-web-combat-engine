@@ -199,9 +199,9 @@ const EDGE=(level,{bleeding=false}={})=>Object.freeze({kind:'edge-injury',injury
  */
 export const TREATMENT_ROLL_TABLE=Object.freeze({
   blunt:Object.freeze({
-    M:{treatment:'cmp',modifier:30,dexSecondary:false,results:{[SL.CF]:R(4,{infection:true}),[SL.F]:R(5),[SL.S]:R(6,{eliminateMinorImpairment:true}),[SL.CS]:HEAL}},
-    S:{treatment:'set',modifier:10,dexSecondary:false,results:{[SL.CF]:R(3,{infection:true,impairment:true}),[SL.F]:R(4,{impairment:true}),[SL.S]:R(5),[SL.CS]:R(6)}},
-    G:{treatment:'sur',modifier:0,dexSecondary:true,results:{[SL.CF]:R(2,{infection:true,impairment:true,bleeding:true}),[SL.F]:R(3,{infection:true,impairment:true,bleeding:true}),[SL.S]:R(4,{infection:true,impairment:true}),[SL.CS]:R(5)}}
+    M:{treatment:'cmp',modifier:30,dexSecondary:false,results:{[SL.CF]:R(4),[SL.F]:R(5),[SL.S]:R(6,{eliminateMinorImpairment:true}),[SL.CS]:HEAL}},
+    S:{treatment:'set',modifier:10,dexSecondary:false,results:{[SL.CF]:R(3,{impairment:true}),[SL.F]:R(4,{impairment:true}),[SL.S]:R(5),[SL.CS]:R(6)}},
+    G:{treatment:'sur',modifier:0,dexSecondary:true,results:{[SL.CF]:R(2,{infection:true,impairment:true,bleeding:true}),[SL.F]:R(3,{impairment:true,bleeding:true}),[SL.S]:R(4,{impairment:true}),[SL.CS]:R(5)}}
   }),
   edge:Object.freeze({
     M:{treatment:'cln',modifier:20,dexSecondary:false,results:{[SL.CF]:R(4,{infection:true}),[SL.F]:R(5),[SL.S]:R(6,{eliminateMinorImpairment:true}),[SL.CS]:HEAL}},

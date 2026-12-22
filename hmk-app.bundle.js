@@ -6,6 +6,28 @@
     throw Error('Dynamic require of "' + x + '" is not supported');
   });
 
+  // src/encyclopedia/treatment-reference.js
+  var TREATMENT_OUTCOMES = [
+    ["Blunt", "M", "4", "5", "6 R", "Heal"],
+    ["Blunt", "S", "3 P", "4 P", "5", "6"],
+    ["Blunt", "G", "2 IPB", "3 PB", "4 P", "5"],
+    ["Edge", "M", "4 I", "5", "6 R", "Heal"],
+    ["Edge", "S", "3 I", "4 I", "5", "6"],
+    ["Edge", "G", "2 IPB", "3 IPB", "4 IP", "5"],
+    ["Point", "M", "4 I", "5", "6 R", "Heal"],
+    ["Point", "S", "3 IP", "4 I", "5", "6"],
+    ["Point", "G", "2 IPB", "3 IPB", "4 IP", "5"],
+    ["Projectile", "M", "4 I", "5", "6 R", "Heal"],
+    ["Projectile", "S", "3 IP", "4 IP", "5 I", "6"],
+    ["Projectile", "G", "2 IPB", "3 IPB", "4 IP", "5 I"],
+    ["Fire", "M", "4", "5", "6 R", "Heal"],
+    ["Fire", "S", "2 I", "3 I", "4", "5"],
+    ["Fire", "G", "1 IP", "2 IP", "3 IP", "4"],
+    ["Frost", "M", "4", "5", "Heal", "Heal"],
+    ["Frost", "S", "3 IP", "4", "5", "6"],
+    ["Frost", "G", "G5e B", "G4e B", "S3e B", "S2e"]
+  ];
+
   // src/encyclopedia/creation-reference.js
   var CREATION_ANCHORS = [
     "puvod",
@@ -948,7 +970,7 @@
     ["skilly", "Dovednosti a protihody", [["skupiny", "Skupiny a z\xE1klady"], ["protikatalog", "Katalog protihod\u016F"], ["specializace", "Specializace a odvozen\xE9 dovednosti"]]],
     ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["fate", "Fate"]]],
     ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"]]],
-    ["zdravi", "Zran\u011Bn\xED a zdrav\xED", [["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["expozice", "Expozice a z\xE1soby"]]],
+    ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"]]],
     ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
   ];
   var escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -1211,7 +1233,9 @@
   function health() {
     return `
     <p>Ka\u017Ed\xE1 r\xE1na m\xE1 vlastn\xED stav a pr\u016Fb\u011Bh. <strong>Injury Level</strong> m\u011B\u0159\xED velikost r\xE1ny, <strong>Healing Rate</strong> jej\xED schopnost hojen\xED a <strong>Healing Base</strong> vych\xE1z\xED z pr\u016Fm\u011Bru END a WIL pacienta. P\u0159i p\u016Flbodu zaokrouhli nahoru, pokud m\xE1 postava END vy\u0161\u0161\xED ne\u017E WIL, jinak dol\u016F. ${source("177")}</p>
+    ${heading("shock", "Shock, Morale a zotaven\xED psychiky")}
     ${table("Zdravotn\xED postup podle p\u0159\xED\u010Diny", ["Stav nebo \xFAkon", "Vyhodnocen\xED", "HMK"], HEALTH)}
+    <p>Bezprost\u0159edn\xED Shock, Shock Reroll, n\xE1sledn\xFD Course a Morale jsou r\u016Fzn\xE9 kontroly. Sleduj stav STN, INC nebo UNC, jeho zdroj a splatn\xFD term\xEDn. P\u0159i k\xF3matu se d\xE1l vyhodnocuje i p\u0159\xEDpadn\xFD soub\u011B\u017En\xFD Extended Shock. Morale pat\u0159\xED k p\u0159edepsan\xE9mu spou\u0161t\u011B\u010Di Injury Morale nebo jin\xE9 konkr\xE9tn\xED situaci. Psychick\xE9 reakce mohou pozd\u011Bji vy\u017Eadovat samostatn\xFD Psyche Recovery. ${source("162, 169\u2013170, 179, 187\u2013189")}</p>
     ${heading("lecba", "O\u0161et\u0159en\xED a dal\u0161\xED pr\u016Fb\u011Bh")}
     <p>P\u0159i volb\u011B Treatment zohledni p\u0159edepsan\xFD postup, n\xE1\u010Din\xED, ML l\xE9\u010Ditele a dobu od vzniku r\xE1ny. P\u0159\xEDklady z pravidel jsou +10 EML za zmrazen\xFD obklad u Compress a +10 EML p\u0159i p\u0159\xED\u0161t\xEDm Staunch po v\xFDsledku F stejn\xE9ho l\xE9\u010Ditele na stejn\xE9m krv\xE1cen\xED. ${source("178\u2013180")}</p>
     ${table("Course podle zdravotn\xEDho stavu", ["Stupe\u0148", "Zm\u011Bna HR", "Jak pokra\u010Dovat"], [
@@ -1233,6 +1257,22 @@
     <p>Blood Stoppage pou\u017E\xEDv\xE1 Physician. Blood Loss Advance pou\u017E\xEDv\xE1 Strength bez \xFAnavy a impairmentu. Ov\u011B\u0159 ho u ka\u017Ed\xE9 trvaj\xEDc\xED krv\xE1civ\xE9 r\xE1ny jednou za 5 minut, po p\u0159\xEDpadn\xE9m hodu l\xE9\u010Ditele. V\xEDce ran o\u0161et\u0159ovan\xFDch jedn\xEDm l\xE9\u010Ditelem v t\xE9\u017Ee p\u011Btiminutovce znamen\xE1 postih 10 EML za ka\u017Edou r\xE1nu nad prvn\xED. ${source("178")}</p>
     ${table("Zastaven\xED a ztr\xE1ta krve", ["V\xFDsledek", "Physician \xB7 zastaven\xED krv\xE1cen\xED", "Strength \xB7 ztr\xE1ta krve"], BLEEDING)}
     <p>P\u0159i sou\u010Dtu 1 BP nast\xE1v\xE1 STN, p\u0159i 2 BP INC, p\u0159i 3 BP UNC a p\u0159i 4 BP KIA. Za ka\u017Ed\xFD BP se p\u0159id\xE1 5 weakness do obnoven\xED krve. Po zastaven\xED v\u0161ech krv\xE1cen\xED odezn\xED STN. Pro INC a UNC se provede Shock Reroll. ${source("169, 178")}</p>
+    ${table("Treatment Roll \xB7 z\xE1krok a zm\u011Bna Physician EML \xB7 HMK 180", ["Aspekt", "Minor M1", "Serious S2\u2013S3", "Grievous G4\u2013G5"], [
+      ["Blunt", "Compress +30", "Set & Splint +10", "Surgery +0\xB9"],
+      ["Edge", "Clean & Dress +20", "Clean & Dress +10", "Surgery +0\xB9"],
+      ["Point", "Clean & Dress +10", "Clean & Dress +0", "Surgery \u221210\xB9"],
+      ["Projectile", "Clean & Dress +10", "S2 Clean & Dress +0 / S3 Extraction +0\xB9", "Extraction \u221210\xB9"],
+      ["Fire", "Compress +20", "Clean & Dress +10", "Clean & Dress +0"],
+      ["Frost", "Warming +40", "Warming +20", "Amputation +0\xB9, pouze vhodn\xE9 lokace"]
+    ])}
+    ${table("V\xFDsledky Treatment Roll \xB7 HMK 180", ["Aspekt", "Rozsah", "CF", "F", "S", "CS"], TREATMENT_OUTCOMES)}
+    <p>Samotn\xE1 \u010D\xEDsla p\u0159edstavuj\xED HR. I ozna\u010Duje riziko infekce, P mo\u017Enost trval\xE9ho impairmentu, B krv\xE1cen\xED a R odstran\u011Bn\xED do\u010Dasn\xE9ho impairmentu drobn\xE9 r\xE1ny p\u0159i pokra\u010Duj\xEDc\xEDm hojen\xED. Heal r\xE1nu ihned uzav\u0159e. U amputace vznik\xE1 nov\xE1 Edge r\xE1na uveden\xE9 z\xE1va\u017Enosti a vyhodnot\xED se samostatn\u011B.</p>
+    <p>\xB9 P\u0159ipo\u010Dti DEX Secondary Modifier. Broadhead p\u0159id\xE1v\xE1 0 u M1, \u221220 u S2\u2013S3 a \u221230 u G4\u2013G5. Plo\u0161n\xE9 tepeln\xE9 poran\u011Bn\xED p\u0159id\xE1v\xE1 \u221220. Za ka\u017Ed\xFD cel\xFD den od vzniku r\xE1ny ode\u010Dti dal\u0161\xEDch 5. Jeden l\xE9\u010Ditel \u010Di asistent se na jednom Treatment r\xE1ny pod\xEDl\xED jednou. Dal\u0161\xED l\xE9\u010Ditel mus\xED m\xEDt vy\u0161\u0161\xED Physician Index ne\u017E v\u0161ichni p\u0159edchoz\xED. Plat\xED nejlep\u0161\xED v\xFDsledek, pokud \u017E\xE1dn\xFD hod neskon\u010Dil CF. CF m\xE1 p\u0159ednost. ${source("179\u2013180")}</p>
+    <p><strong>P\u0159\xEDklad.</strong> U G4 Edge d\xE1 samotn\xE9 CS v tabulce HR 5. Physician Index 3 v\xFDsledek omez\xED na HR 3. Pou\u017Eij tak\xE9 p\u0159\xEDznaky bu\u0148ky HR 3, tedy krv\xE1cen\xED, riziko infekce a mo\u017Enost trval\xE9ho impairmentu. ${source("180")}</p>
+    ${heading("infekce", "Infekce a trval\xE9 n\xE1sledky")}
+    <p>Do\u010Dasn\xFD impairment p\u0159ehodno\u0165 p\u0159i zm\u011Bn\u011B IL. G4\u2013G5 vy\u0159azuje z\xF3nu. S2\u2013S3 d\xE1v\xE1 10 impairment. U M1 se zachov\xE1 5 pouze p\u0159i HR nejv\xFD\u0161e 5. Pokud Treatment p\u0159ipou\u0161t\xED trval\xFD impairment, zapo\u010Dti do dne p\u0159echodu na Minor i obdob\xED infekce a pro r\xE1nu pou\u017E\xEDvej vy\u0161\u0161\xED z do\u010Dasn\xE9 a trval\xE9 hodnoty. ${source("180\u2013182")}</p>
+    ${table("Trval\xFD impairment \xB7 HMK 182", ["Dn\xED do Minor", "Impairment"], [["0\u201319", 0], ["20\u201339", 5], ["40\u201359", 10], ["60\u201379", 15], ["80\u201399", 20], ["100+", 25]])}
+    <p>Neo\u0161et\u0159en\xE1 r\xE1na p\u0159eb\xEDr\xE1 pravidlov\xE9 d\u016Fsledky CF bez hodu. U Grim Wound se podle Location Shock kontroluje Shock ka\u017Ed\xFD den, dokud r\xE1na neztrat\xED Grievous nebo CF Treatment. P\u0159i infekci jsou b\u011B\u017En\xE9 Injury Healing Rolls pozastaven\xE9. Denn\xED Infection Course p\u0159i\u010Dte SV o\u0161et\u0159uj\xEDc\xEDho l\xE9ka\u0159e. Odstran\u011Bn\xED infikovan\xE9 kon\u010Detiny m\u016F\u017Ee infekci ukon\u010Dit. ${source("180\u2013181")}</p>
     ${heading("expozice", "Expozice, z\xE1soby a sp\xE1nek")}
     ${table("Chlad \xB7 v\xFDchoz\xED podm\xEDnky \xB7 HMK 185", ["Prost\u0159ed\xED", "Po\u010D\xE1te\u010Dn\xED HR", "Interval Advance", "V\xFDchoz\xED Cold Shock"], COLD)}
     <p>Po pono\u0159en\xED vyhodno\u0165 jako prvn\xED Cold Shock. Jednor\xE1zov\xFD END test uprav\xED jeho hodnotu o +2 za CF, +1 za F, 0 p\u0159i S a \u22121 za CS. P\u0159i pozd\u011Bj\u0161\xEDm Exposure Advance se proti HB \xD7 HR m\u011Bn\xED HR o \u22122 za CF \u010Di \u22121 za F. S HR zachov\xE1, CS nav\xEDc p\u0159esko\u010D\xED p\u0159\xED\u0161t\xED Advance. ${source("185")}</p>
@@ -1243,6 +1283,7 @@
       ["Heat Exposure", "Po\u010D\xE1te\u010Dn\xED stav podle prost\u0159ed\xED a kontrola Advance po 4 hodin\xE1ch. Sunburn m\u016F\u017Ee zas\xE1hnout jednotliv\xE9 lokace a vede ke zvl\xE1\u0161tn\xEDmu vyhodnocen\xED.", "185\u2013186"],
       ["Sleep Deprivation", "Za 24 hodin bez sp\xE1nku p\u0159ib\xFDv\xE1 15 weariness, \xFAsp\u011Bch END SR sni\u017Euje p\u0159\xEDr\u016Fstek na 10. Dlouhodob\xE1 ztr\xE1ta sp\xE1nku m\u016F\u017Ee vyvolat Psyche Stress.", "186"]
     ])}
+    <p>Starvation a Thirst sleduj odd\u011Blen\u011B. Zhor\u0161en\xED z Advance m\u016F\u017Ee sn\xED\u017Eit HR na nulu a stav je smrteln\xFD. P\u0159i vzniku d\xE1v\xE1 Starvation s HR 5 slabost 5 a Thirst s HR 4 slabost 10. U obou roste slabost se zhor\u0161ov\xE1n\xEDm podle tabulky Outcome. ${source("184\u2013186")}</p>
     <p>Pln\xE1 denn\xED d\xE1vka j\xEDdla \u010Di vody dovol\xED Healing Roll odpov\xEDdaj\xEDc\xEDho stavu. B\u011B\u017En\xE1 pot\u0159eba p\u0159i aktivn\xEDm cestov\xE1n\xED je p\u0159ibli\u017En\u011B 3 lb potravy a v m\xEDrn\xFDch podm\xEDnk\xE1ch 1 gal vody za den. Klid ji sni\u017Euje a horko zvy\u0161uje n\xE1roky na vodu. ${source("186")}</p>
   `;
   }
@@ -2473,9 +2514,9 @@
   var EDGE = (level3, { bleeding = false } = {}) => Object.freeze({ kind: "edge-injury", injuryLevel: level3, aspect: "edge", bleeding });
   var TREATMENT_ROLL_TABLE = Object.freeze({
     blunt: Object.freeze({
-      M: { treatment: "cmp", modifier: 30, dexSecondary: false, results: { [SL.CF]: R(4, { infection: true }), [SL.F]: R(5), [SL.S]: R(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL } },
-      S: { treatment: "set", modifier: 10, dexSecondary: false, results: { [SL.CF]: R(3, { infection: true, impairment: true }), [SL.F]: R(4, { impairment: true }), [SL.S]: R(5), [SL.CS]: R(6) } },
-      G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R(3, { infection: true, impairment: true, bleeding: true }), [SL.S]: R(4, { infection: true, impairment: true }), [SL.CS]: R(5) } }
+      M: { treatment: "cmp", modifier: 30, dexSecondary: false, results: { [SL.CF]: R(4), [SL.F]: R(5), [SL.S]: R(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL } },
+      S: { treatment: "set", modifier: 10, dexSecondary: false, results: { [SL.CF]: R(3, { impairment: true }), [SL.F]: R(4, { impairment: true }), [SL.S]: R(5), [SL.CS]: R(6) } },
+      G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R(3, { impairment: true, bleeding: true }), [SL.S]: R(4, { impairment: true }), [SL.CS]: R(5) } }
     }),
     edge: Object.freeze({
       M: { treatment: "cln", modifier: 20, dexSecondary: false, results: { [SL.CF]: R(4, { infection: true }), [SL.F]: R(5), [SL.S]: R(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL } },
@@ -3109,9 +3150,9 @@
   var EDGE2 = (level3, { bleeding = false } = {}) => Object.freeze({ kind: "edge-injury", injuryLevel: level3, aspect: "edge", bleeding });
   var TREATMENT_ROLL_TABLE2 = Object.freeze({
     blunt: Object.freeze({
-      M: { treatment: "cmp", modifier: 30, dexSecondary: false, results: { [SL.CF]: R2(4, { infection: true }), [SL.F]: R2(5), [SL.S]: R2(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL2 } },
-      S: { treatment: "set", modifier: 10, dexSecondary: false, results: { [SL.CF]: R2(3, { infection: true, impairment: true }), [SL.F]: R2(4, { impairment: true }), [SL.S]: R2(5), [SL.CS]: R2(6) } },
-      G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R2(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R2(3, { infection: true, impairment: true, bleeding: true }), [SL.S]: R2(4, { infection: true, impairment: true }), [SL.CS]: R2(5) } }
+      M: { treatment: "cmp", modifier: 30, dexSecondary: false, results: { [SL.CF]: R2(4), [SL.F]: R2(5), [SL.S]: R2(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL2 } },
+      S: { treatment: "set", modifier: 10, dexSecondary: false, results: { [SL.CF]: R2(3, { impairment: true }), [SL.F]: R2(4, { impairment: true }), [SL.S]: R2(5), [SL.CS]: R2(6) } },
+      G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R2(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R2(3, { impairment: true, bleeding: true }), [SL.S]: R2(4, { impairment: true }), [SL.CS]: R2(5) } }
     }),
     edge: Object.freeze({
       M: { treatment: "cln", modifier: 20, dexSecondary: false, results: { [SL.CF]: R2(4, { infection: true }), [SL.F]: R2(5), [SL.S]: R2(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL2 } },
@@ -15348,9 +15389,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   var EDGE3 = (level3, { bleeding = false } = {}) => Object.freeze({ kind: "edge-injury", injuryLevel: level3, aspect: "edge", bleeding });
   var TREATMENT_ROLL_TABLE3 = Object.freeze({
     blunt: Object.freeze({
-      M: { treatment: "cmp", modifier: 30, dexSecondary: false, results: { [SL.CF]: R3(4, { infection: true }), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
-      S: { treatment: "set", modifier: 10, dexSecondary: false, results: { [SL.CF]: R3(3, { infection: true, impairment: true }), [SL.F]: R3(4, { impairment: true }), [SL.S]: R3(5), [SL.CS]: R3(6) } },
-      G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R3(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R3(3, { infection: true, impairment: true, bleeding: true }), [SL.S]: R3(4, { infection: true, impairment: true }), [SL.CS]: R3(5) } }
+      M: { treatment: "cmp", modifier: 30, dexSecondary: false, results: { [SL.CF]: R3(4), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
+      S: { treatment: "set", modifier: 10, dexSecondary: false, results: { [SL.CF]: R3(3, { impairment: true }), [SL.F]: R3(4, { impairment: true }), [SL.S]: R3(5), [SL.CS]: R3(6) } },
+      G: { treatment: "sur", modifier: 0, dexSecondary: true, results: { [SL.CF]: R3(2, { infection: true, impairment: true, bleeding: true }), [SL.F]: R3(3, { impairment: true, bleeding: true }), [SL.S]: R3(4, { impairment: true }), [SL.CS]: R3(5) } }
     }),
     edge: Object.freeze({
       M: { treatment: "cln", modifier: 20, dexSecondary: false, results: { [SL.CF]: R3(4, { infection: true }), [SL.F]: R3(5), [SL.S]: R3(6, { eliminateMinorImpairment: true }), [SL.CS]: HEAL3 } },
@@ -108218,7 +108259,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.421";
+  var APP_VERSION = "94.422";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
