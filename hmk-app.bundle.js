@@ -1156,7 +1156,7 @@
     ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"]]],
     ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"]]],
     ["vystroj", "V\xFDstroj", [["zbrane", "Zbran\u011B"], ["strelne", "St\u0159eln\xE9 zbran\u011B"], ["stity", "\u0160t\xEDty"], ["zbroje", "Zbroje a vrstvy"]]],
-    ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
+    ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["dilny", "D\xEDlny a v\xFDrobky"], ["zamky", "Lockcraft"], ["plavidla", "Shipwright"], ["psani", "Psan\xED a d\xEDla"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
   ];
   var escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = (value2) => String(value2).replace(/[&<>"']/g, (character2) => escapes[character2]);
@@ -1165,7 +1165,8 @@
   var heading = (key7, label4) => `<h3 id="${id(key7)}" tabindex="-1">${esc(label4)}</h3>`;
   var source = (pages) => `<small class="hmk-ency-source">HMK ${esc(pages)}</small>`;
   function table(label4, columns, rows2) {
-    return `<div class="hmk-ency-table-wrap"><table class="hmk-ency-table">
+    const scrollRegion = columns.length >= 4 ? ` tabindex="0" role="region" aria-label="${esc(label4)}"` : "";
+    return `<div class="hmk-ency-table-wrap"${scrollRegion}><table class="hmk-ency-table">
     <caption>${esc(label4)}</caption><thead><tr>${columns.map((name6) => `<th scope="col">${esc(name6)}</th>`).join("")}</tr></thead>
     <tbody>${rows2.map(([name6, ...cells]) => `<tr><th scope="row">${esc(name6)}</th>${cells.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
   </table></div>`;
@@ -1520,8 +1521,54 @@
     ${table("D\xEDlensk\xE9 a ter\xE9nn\xED projekty", ["Projekt", "\u010Cas a rozsah", "Hod", "Dokon\u010Den\xED", "HMK"], PROJECT_PROCEDURES)}
     ${table("Brewing \xB7 n\xE1klady a \u010Das na v\xE1rku o 5 galonech \xB7 HMK 66", ["N\xE1poj", "N\xE1klady", "Pr\xE1ce", "\u010Cas do pou\u017Eit\xED", "Z\xE1kladn\xED cena"], BREWING)}
     <p>Lihoviny lze b\u011B\u017En\u011B nechat d\xE1le zr\xE1t 3\u20136 m\u011Bs\xEDc\u016F. P\u0159i sb\u011Bru bylin ur\u010D\xED d10 \xFA\u010Dinnost nov\u011B z\xEDskan\xE9 d\xE1vky. 1\u20136 d\xE1v\xE1 Mild, 7\u20139 Strong a 10 Great. Strong p\u0159id\xE1 +1 SV p\u0159i pou\u017Eit\xED v b\u011B\u017En\xE9m receptu, Great +2 SV. ${source("66, 74")}</p>
+    ${heading("dilny", "D\xEDlny, \u010Das a cena v\xFDrobku")}
+    <p>Nejprve rozli\u0161 spot\u0159ebu materi\xE1lu, dobu pr\xE1ce a prodejn\xED hodnotu. Orienta\u010Dn\xED v\xFDpo\u010Det ze z\xE1kladn\xED ceny v\xFDrobku m\xE1 ka\u017Ed\xFD obor vlastn\xED. \u010Cas zpracov\xE1n\xED nemus\xED b\xFDt stejn\xFD jako okam\u017Eik, kdy lze hotov\xFD v\xFDrobek pou\u017E\xEDt. ${source("66, 73, 80, 91")}</p>
+    ${table("D\xEDlensk\xE9 postupy", ["Obor", "Vstupy a pom\u016Fcky", "\u010Cas a materi\xE1l", "Hod a v\xFDsledek", "HMK"], [
+      ["Ceramics", "Hl\xEDna, formov\xE1n\xED, pec, su\u0161en\xED a glazov\xE1n\xED. V\xEDce kus\u016F m\u016F\u017Ee schnout a vypalovat se spole\u010Dn\u011B.", "1 den za ka\u017Ed\xFDch 6 d prodejn\xED hodnoty. Materi\xE1l 3 d/den.", "Ceramics SV ur\u010D\xED kvalitu.", "66"],
+      ["Glassworking", "Skl\xE1\u0159sk\xE1 d\xEDlna a materi\xE1l pro zvolen\xFD kus.", "1 den za ka\u017Ed\xFDch 6 d prodejn\xED hodnoty. Materi\xE1l 2,5 d/den.", "Glassworking SV ur\u010D\xED kvalitu.", "73"],
+      ["Woodworking", "D\u0159evo a pot\u0159ebn\xE9 vybaven\xED. U zbran\xED plat\xED zvl\xE1\u0161tn\xED postup.", "10 h na ka\u017Ed\xE9 3 d prodejn\xED hodnoty. Materi\xE1l 1 d za 30 lb.", "Woodworking SV ur\u010D\xED kvalitu.", "88, 91"],
+      ["Milling", "Ml\xFDn, obil\xED a obsluhovan\xE9 dom\xE1cnosti.", "Ro\u010Dn\xED z\xE1klad 36 bu\u0161l\u016F na dom\xE1cnost. Pro 20 dom\xE1cnost\xED zhruba 40 000 lb.", "Milling SV umo\u017En\xED GM odhadnout odchylku od ro\u010Dn\xEDho objemu.", "80"],
+      ["Pe\u010Den\xED chleba", "Mouka a vybaven\xED k pe\u010Den\xED.", "Doba podle proveden\xED, bez univerz\xE1ln\xED doby v tabulce.", "Cookery SV hodnot\xED kvalitu.", "80"]
+    ])}
+    <p><strong>P\u0159\xEDklad.</strong> Skl\xE1\u0159sk\xE1 l\xE1hev za 6 d m\xE1 1 den pr\xE1ce a 2,5 d materi\xE1lu. D\u0159ev\u011Bn\xFD soudek o 10 galonech m\xE1 cenu 12 d a v\xE1\u017E\xED 30 lb. V\xFDroba zabere 40 hodin a materi\xE1l stoj\xED 1 d. ${source("73, 91")}</p>
+    ${heading("zamky", "Lockcraft \xB7 v\xFDroba a otev\xEDr\xE1n\xED")}
+    ${table("Slo\u017Eitost a z\xE1klad projektu \xB7 HMK 78", ["Complexity", "Materi\xE1l (d)", "Pr\xE1ce (h)"], [
+      [1, 2, 50],
+      [2, 3, 75],
+      [3, 4, 100],
+      [4, 6, 150],
+      [5, 12, 240],
+      [6, 24, 400],
+      [7, 36, 450],
+      [8, 60, 600],
+      [9, 120, 1e3]
+    ])}
+    <p>V\xFDroba pou\u017E\xEDv\xE1 vybavenou d\xEDlnu a Lockcraft (Metalcraft) SV. SV pod 3 znamen\xE1 nepou\u017Eiteln\xFD v\xFDsledek a ztr\xE1tu 2d6 dn\xED. Se SV 3\u20134 lze vyrobit Complexity 1\u20134, ka\u017Ed\xFD pou\u017Eiteln\xFD MWS umo\u017En\xED bod nav\xEDc. Z\xE1kladn\xED prodejn\xED hodnota je \u0161estin\xE1sobek materi\xE1lov\xFDch n\xE1klad\u016F. P\u0159i otev\xEDr\xE1n\xED spr\xE1vn\xFDm n\xE1\u010Din\xEDm je postih 10 za ka\u017Ed\xFD stupe\u0148 Complexity a CF p\u0159id\xE1v\xE1 kumulativn\xEDch \u221220 pro dal\u0161\xED pokusy o stejn\xFD z\xE1mek. Jeden pokus trv\xE1 3d6 kol, p\u0159i CS polovinu. ${source("78, 88")}</p>
+    ${heading("plavidla", "Shipwright \xB7 stavba lod\xED")}
+    ${table("Plavidla \xB7 z\xE1klad na jednoho pracovn\xEDka \xB7 HMK 84", ["Plavidlo", "D\xE9lka ft", "Pracovn\xED m\u011Bs\xEDce", "Z\xE1kladn\xED cena \xA3"], [
+      ["Dak", 48, 110, 68],
+      ["Kar\xFAn\xE8", 60, 200, 120],
+      ["K\xE1rvik", 54, 100, 60],
+      ["Lar\xFA", 60, 125, 75],
+      ["Lar\xFAmar", 90, 340, 203],
+      ["N\xEDvik", 36, 45, 27],
+      ["P\xEDnda", 15, 5, 3],
+      ["Ra\xE9m", 48, 80, 48],
+      ["T\xE1lbar", 24, 15, 10],
+      ["Vas\xE9rsk\xE5b", 60, 150, 90]
+    ])}
+    <p>Pracovn\xED m\u011Bs\xEDc znamen\xE1 24 dn\xED. V\xFDpo\u010Det \u010Dasu zohledn\xED po\u010Det pracovn\xEDk\u016F. Hlavn\xED hod pou\u017E\xEDv\xE1 Shipwright ML mistra a Woodworking SM z pr\u016Fm\u011Bru pracovn\xEDk\u016F. Ciz\xED styl sni\u017Euje Shipwright ML o 40, u mistra z Pal\xEDthan\xE8 nebo Tr\xEDerz\xF2nu o 20. Chelemby zn\xE1 ob\u011B konstrukce a je zdrojem n\xE1vrhu Kar\xFAn\xE8. V Keeper\u2019s Ledger se dolo\u017Een\xE9 \xFApravy \u010Dasu a n\xE1klad\u016F zad\xE1vaj\xED u konkr\xE9tn\xEDho projektu. ${source("84, 123")}</p>
+    ${heading("psani", "Psan\xED, opis a \u010Dten\xED")}
+    ${table("Rozsah autorsk\xE9ho textu \xB7 HMK 132", ["D\xEDlo", "Stran", "Z\xE1kladn\xED \u010Das", "Insight", "N\xE1klad (d)"], [
+      ["Missive", 1, "10 minut", 0, 3],
+      ["Tract", 8, "5 dn\xED", 1, 30],
+      ["Treatise", 32, "1 m\u011Bs\xEDc", 3, 120],
+      ["Disquisition", 128, "4 m\u011Bs\xEDce", 5, 360]
+    ])}
+    <p>Ur\u010Di jazyk, p\xEDsmo a zda autor p\xED\u0161e s\xE1m \u010Di diktuje. Scribing pou\u017E\xEDv\xE1 Script (Language a Drawing). U opisu je alternativou Drawing se sn\xED\u017Een\xEDm v\xFDsledku o 2 SV. P\u0159i diktov\xE1n\xED se ode\u010Dte 20 od EML Script. Retest stejn\xE9ho d\xEDla vy\u017Eaduje zlep\u0161en\xED p\u0159\xEDslu\u0161n\xE9ho Script nebo Language o 10 ML. ${source("83, 132")}</p>
     ${heading("elixiry", "P\u0159\xEDprava elix\xEDru")}
     <p>B\u011B\u017En\xE1 p\u0159\xEDprava vy\u017Eaduje Alchemy ML 60+, zn\xE1mou nebo dostupnou recepturu, odpov\xEDdaj\xEDc\xED d\xEDlnu a 10 + 3d6 dn\xED. Pou\u017Eij Alchemy SV s Herblore a Mineralogy jako Secondary Modifiers. Mathematics SR m\u016F\u017Ee v\xFDsledek podpo\u0159it. U nov\xE9 receptury vy\u017Eaduje vlastn\xED vyn\xE1lez ML 100+. \xDAsp\u011B\u0161nou d\xE1vku posuzuj podle jej\xED Alchemical Strength, konkr\xE9tn\xEDho pou\u017Eit\xED a n\xE1sledn\xE9ho Decay. ${source("265\u2013269")}</p>
+    <p>Po\u010D\xEDtej s p\u0159ibli\u017En\u011B 10 hodinami pr\xE1ce v d\xEDln\u011B denn\u011B po celou souvislou dobu. Pomoci mohou a\u017E dva alchymist\xE9 s ML nejm\xE9n\u011B 40 a z\xE1rove\u0148 alespo\u0148 s polovinou ML hlavn\xEDho alchymisty. Ka\u017Ed\xFD p\u0159isp\u011Bje sv\xFDm Indexem, spole\u010Dn\u011B nejv\xFD\u0161e +10 EML. Na EML d\xE1le p\u016Fsob\xED Znamen\xED v\u016F\u010Di konvokaci elix\xEDru, neutr\xE1ln\xED m\xE1 0. ${source("268")}</p>
     ${table("Kvalita soukrom\xE9 alchymistick\xE9 d\xEDlny \xB7 HMK 268", ["Wealth", "Hv\u011Bzdy d\xEDlny"], ALCHEMY_WORKSHOP)}
     ${table("V\xFDsledek p\u0159\xEDpravy \xB7 HMK 268", ["Hod", "V\xFDsledek d\xE1vky"], ALCHEMY_PREPARATION)}
     <p>P\u0159i S nebo CS v hlavn\xEDm hodu p\u0159id\xE1 \xFAsp\u011Bch v Mathematics SR +1 SV. U nov\xE9 receptury m\xE1 vyn\xE1lezce \u22123 SV do prvn\xED \xFAsp\u011B\u0161n\xE9 d\xE1vky. Zasv\u011Bcen\xFD n\xE1sledovn\xEDk m\xE1 \u22121 SV do vlastn\xED prvn\xED \xFAsp\u011B\u0161n\xE9 d\xE1vky. Skladovan\xE1 d\xE1vka m\xE1 po ka\u017Ed\xFDch 30 dnech Decay d10 proti aktu\xE1ln\xED AS. \xDAsp\u011Bch ubere 1 AS, ne\xFAsp\u011Bch 2 AS. ${source("268")}</p>
@@ -108481,7 +108528,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.423";
+  var APP_VERSION = "94.424";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -115688,7 +115735,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
             return;
           }
           const cost = unitCost === null ? null : unitCost * quantity;
-          preview.textContent = (milling ? "V\xFDchoz\xED ro\u010Dn\xED pot\u0159eba " + milling.bushels.toLocaleString("cs-CZ") + " bu\u0161l\u016F" + (milling.typicalWeightLb ? " \xB7 v typick\xE9m dvo\u0159e p\u0159ibli\u017En\u011B 40 000 lb" : "") + ". " : "") + (cost === null ? "" : "Materi\xE1l " + cost.toLocaleString("cs-CZ", { maximumFractionDigits: 2 }) + " d \xB7 ") + "Pracovn\xED doba " + label5 + ". Nej\u010Dasn\u011Bj\u0161\xED SV " + displayCampaignMinute2(due3) + (timing?.mode === "day" ? " \xB7 term\xEDn dle hern\xEDho dne (od 00:00)." : " \xB7 p\u0159esn\xFD \u010Das.") + (kind2.value === "brewing" ? " Zr\xE1n\xED se dolo\u017E\xED samostatn\xFDmi skute\u010Dn\xFDmi hody p\u0159i zah\xE1jen\xED; SV hodnot\xED kvalitu po pr\xE1ci." : "") + " Z\xE1znam nen\xED automatick\xFDm zaplacen\xEDm materi\xE1lu ani vytvo\u0159en\xEDm v\xFDrobku.";
+          preview.textContent = (milling ? "V\xFDchoz\xED ro\u010Dn\xED pot\u0159eba " + milling.bushels.toLocaleString("cs-CZ") + " bu\u0161l\u016F" + (milling.typicalWeightLb ? " \xB7 v typick\xE9m dvo\u0159e p\u0159ibli\u017En\u011B 40 000 lb" : "") + ". " : "") + (cost === null ? "" : "Materi\xE1l " + cost.toLocaleString("cs-CZ", { maximumFractionDigits: 2 }) + " d \xB7 ") + "Pracovn\xED doba " + label5 + ". Nej\u010Dasn\u011Bj\u0161\xED SV " + displayCampaignMinute2(due3) + (timing?.mode === "day" ? " \xB7 term\xEDn dle hern\xEDho dne (od 00:00)." : " \xB7 p\u0159esn\xFD \u010Das.") + (kind2.value === "brewing" ? " Zr\xE1n\xED se dolo\u017E\xED samostatn\xFDmi skute\u010Dn\xFDmi hody p\u0159i zah\xE1jen\xED; SV hodnot\xED kvalitu po pr\xE1ci." : "") + (cost > 0 ? " Potvrzen\xEDm se tento n\xE1klad ode\u010Dte z hotovosti." : "") + " V\xFDrobek vznikne po dolo\u017Een\xE9m dokon\u010Den\xED.";
         }
       };
       if (!create.dataset.timedInit591) {

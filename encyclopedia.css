@@ -271,3 +271,14 @@
 .hmk-ency-creation-step .hmk-ency-table {
   min-width: 22rem;
 }
+
+@media (max-width: 650px) {
+  .hmk-ency-table-wrap[role="region"] .hmk-ency-table { min-width: 26rem; }
+  .hmk-ency-table-wrap[role="region"] .hmk-ency-table:has(thead th:nth-child(5)) { min-width: 34rem; }
+  .hmk-ency-table-wrap[role="region"] .hmk-ency-table:has(thead th:nth-child(8)) { min-width: 45rem; }
+  .hmk-ency-table-wrap[role="region"] :is(thead th:first-child, th[scope="row"]) {
+    min-width: 10ch;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}

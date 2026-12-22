@@ -29,7 +29,7 @@ const CHAPTERS = [
   ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise']]],
   ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby']]],
   ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy']]],
-  ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['elixiry','Příprava elixíru']]],
+  ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['dilny','Dílny a výrobky'],['zamky','Lockcraft'],['plavidla','Shipwright'],['psani','Psaní a díla'],['elixiry','Příprava elixíru']]],
 ];
 
 const escapes = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -40,7 +40,8 @@ const heading = (key,label) => `<h3 id="${id(key)}" tabindex="-1">${esc(label)}<
 const source = pages => `<small class="hmk-ency-source">HMK ${esc(pages)}</small>`;
 
 function table(label, columns, rows) {
-  return `<div class="hmk-ency-table-wrap"><table class="hmk-ency-table">
+  const scrollRegion = columns.length >= 4 ? ` tabindex="0" role="region" aria-label="${esc(label)}"` : '';
+  return `<div class="hmk-ency-table-wrap"${scrollRegion}><table class="hmk-ency-table">
     <caption>${esc(label)}</caption><thead><tr>${columns.map(name=>`<th scope="col">${esc(name)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(([name,...cells])=>`<tr><th scope="row">${esc(name)}</th>${cells.map(cell=>`<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`;
@@ -377,8 +378,35 @@ function projects() {
     ${table('Dílenské a terénní projekty', ['Projekt','Čas a rozsah','Hod','Dokončení','HMK'], PROJECT_PROCEDURES)}
     ${table('Brewing · náklady a čas na várku o 5 galonech · HMK 66', ['Nápoj','Náklady','Práce','Čas do použití','Základní cena'], BREWING)}
     <p>Lihoviny lze běžně nechat dále zrát 3–6 měsíců. Při sběru bylin určí d10 účinnost nově získané dávky. 1–6 dává Mild, 7–9 Strong a 10 Great. Strong přidá +1 SV při použití v běžném receptu, Great +2 SV. ${source('66, 74')}</p>
+    ${heading('dilny','Dílny, čas a cena výrobku')}
+    <p>Nejprve rozliš spotřebu materiálu, dobu práce a prodejní hodnotu. Orientační výpočet ze základní ceny výrobku má každý obor vlastní. Čas zpracování nemusí být stejný jako okamžik, kdy lze hotový výrobek použít. ${source('66, 73, 80, 91')}</p>
+    ${table('Dílenské postupy', ['Obor','Vstupy a pomůcky','Čas a materiál','Hod a výsledek','HMK'],[
+      ['Ceramics','Hlína, formování, pec, sušení a glazování. Více kusů může schnout a vypalovat se společně.','1 den za každých 6 d prodejní hodnoty. Materiál 3 d/den.','Ceramics SV určí kvalitu.','66'],
+      ['Glassworking','Sklářská dílna a materiál pro zvolený kus.','1 den za každých 6 d prodejní hodnoty. Materiál 2,5 d/den.','Glassworking SV určí kvalitu.','73'],
+      ['Woodworking','Dřevo a potřebné vybavení. U zbraní platí zvláštní postup.','10 h na každé 3 d prodejní hodnoty. Materiál 1 d za 30 lb.','Woodworking SV určí kvalitu.','88, 91'],
+      ['Milling','Mlýn, obilí a obsluhované domácnosti.','Roční základ 36 bušlů na domácnost. Pro 20 domácností zhruba 40 000 lb.','Milling SV umožní GM odhadnout odchylku od ročního objemu.','80'],
+      ['Pečení chleba','Mouka a vybavení k pečení.','Doba podle provedení, bez univerzální doby v tabulce.','Cookery SV hodnotí kvalitu.','80'],
+    ])}
+    <p><strong>Příklad.</strong> Sklářská láhev za 6 d má 1 den práce a 2,5 d materiálu. Dřevěný soudek o 10 galonech má cenu 12 d a váží 30 lb. Výroba zabere 40 hodin a materiál stojí 1 d. ${source('73, 91')}</p>
+    ${heading('zamky','Lockcraft · výroba a otevírání')}
+    ${table('Složitost a základ projektu · HMK 78', ['Complexity','Materiál (d)','Práce (h)'], [
+      [1,2,50],[2,3,75],[3,4,100],[4,6,150],[5,12,240],[6,24,400],[7,36,450],[8,60,600],[9,120,1000],
+    ])}
+    <p>Výroba používá vybavenou dílnu a Lockcraft (Metalcraft) SV. SV pod 3 znamená nepoužitelný výsledek a ztrátu 2d6 dní. Se SV 3–4 lze vyrobit Complexity 1–4, každý použitelný MWS umožní bod navíc. Základní prodejní hodnota je šestinásobek materiálových nákladů. Při otevírání správným náčiním je postih 10 za každý stupeň Complexity a CF přidává kumulativních −20 pro další pokusy o stejný zámek. Jeden pokus trvá 3d6 kol, při CS polovinu. ${source('78, 88')}</p>
+    ${heading('plavidla','Shipwright · stavba lodí')}
+    ${table('Plavidla · základ na jednoho pracovníka · HMK 84', ['Plavidlo','Délka ft','Pracovní měsíce','Základní cena £'], [
+      ['Dak',48,110,68],['Karúnè',60,200,120],['Kárvik',54,100,60],['Larú',60,125,75],['Larúmar',90,340,203],
+      ['Nívik',36,45,27],['Pínda',15,5,3],['Raém',48,80,48],['Tálbar',24,15,10],['Vasérskåb',60,150,90],
+    ])}
+    <p>Pracovní měsíc znamená 24 dní. Výpočet času zohlední počet pracovníků. Hlavní hod používá Shipwright ML mistra a Woodworking SM z průměru pracovníků. Cizí styl snižuje Shipwright ML o 40, u mistra z Palíthanè nebo Tríerzònu o 20. Chelemby zná obě konstrukce a je zdrojem návrhu Karúnè. V Keeper’s Ledger se doložené úpravy času a nákladů zadávají u konkrétního projektu. ${source('84, 123')}</p>
+    ${heading('psani','Psaní, opis a čtení')}
+    ${table('Rozsah autorského textu · HMK 132', ['Dílo','Stran','Základní čas','Insight','Náklad (d)'],[
+      ['Missive',1,'10 minut',0,3],['Tract',8,'5 dní',1,30],['Treatise',32,'1 měsíc',3,120],['Disquisition',128,'4 měsíce',5,360],
+    ])}
+    <p>Urči jazyk, písmo a zda autor píše sám či diktuje. Scribing používá Script (Language a Drawing). U opisu je alternativou Drawing se snížením výsledku o 2 SV. Při diktování se odečte 20 od EML Script. Retest stejného díla vyžaduje zlepšení příslušného Script nebo Language o 10 ML. ${source('83, 132')}</p>
     ${heading('elixiry','Příprava elixíru')}
     <p>Běžná příprava vyžaduje Alchemy ML 60+, známou nebo dostupnou recepturu, odpovídající dílnu a 10 + 3d6 dní. Použij Alchemy SV s Herblore a Mineralogy jako Secondary Modifiers. Mathematics SR může výsledek podpořit. U nové receptury vyžaduje vlastní vynález ML 100+. Úspěšnou dávku posuzuj podle její Alchemical Strength, konkrétního použití a následného Decay. ${source('265–269')}</p>
+    <p>Počítej s přibližně 10 hodinami práce v dílně denně po celou souvislou dobu. Pomoci mohou až dva alchymisté s ML nejméně 40 a zároveň alespoň s polovinou ML hlavního alchymisty. Každý přispěje svým Indexem, společně nejvýše +10 EML. Na EML dále působí Znamení vůči konvokaci elixíru, neutrální má 0. ${source('268')}</p>
     ${table('Kvalita soukromé alchymistické dílny · HMK 268', ['Wealth','Hvězdy dílny'], ALCHEMY_WORKSHOP)}
     ${table('Výsledek přípravy · HMK 268', ['Hod','Výsledek dávky'], ALCHEMY_PREPARATION)}
     <p>Při S nebo CS v hlavním hodu přidá úspěch v Mathematics SR +1 SV. U nové receptury má vynálezce −3 SV do první úspěšné dávky. Zasvěcený následovník má −1 SV do vlastní první úspěšné dávky. Skladovaná dávka má po každých 30 dnech Decay d10 proti aktuální AS. Úspěch ubere 1 AS, neúspěch 2 AS. ${source('268')}</p>

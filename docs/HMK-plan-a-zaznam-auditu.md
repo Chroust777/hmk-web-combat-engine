@@ -784,3 +784,13 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 
 - Přidána kapitola s parametry 40 zbraní, 20 střelných položek, 4 vrhacích režimů, 5 štítů a 92 kusů zbroje a oděvů. Audit proti PDF pokryl štíty, střelné a vrhací řádky, materiálová AV a vybraný vzorek článků zbroje.
 - V Chromium prošlo 48 odkazů na třech šířkách, kontrola čtyř položek v Knihovně a vložení štítu do inventáře s reloadem. [Audit kapitoly Výstroj](HMK-audit-Encyklopedie-Vystroj-v94.423.md). Následují Obory a projekty.
+
+## Encyklopedie · Obory a projekty · v94.424
+
+- Doplněny náklady, doba, prostředky a hody k dílenským zakázkám, Lockcraft, Shipwright, Writing a přípravě elixírů.
+- Opraven náhled, který odporoval skutečnému odečtení materiálu. Prošlo 188 strojových porovnání a živé založení sklářské zakázky, reload a zrušení s vratkou na kontrolní i opravené verzi.
+- Všech 52 odkazů Encyklopedie prošlo v Chromium na třech šířkách včetně lokálního posuvu širokých tabulek na mobilu. [Audit kapitoly Obory a projekty](HMK-audit-Encyklopedie-Projekty-v94.424.md).
+
+### Stav revize Encyklopedie v94.419–v94.424
+
+Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & Expozice, Výstroj a Obory a projekty. Záznam u každé verze rozlišuje ověřené oblasti a zbývající rozsah nového auditu. Mezi otevřené celoplošné kontroly patří úplné kombinace tabulek původu a povolání, nový živý audit jednotlivých cestovních a zdravotních epizod, zbylé režimy, značky a komplety Výstroje, dokončení všech projektů do inventáře a cloud. Předělávka Combatu zůstává samostatná.
