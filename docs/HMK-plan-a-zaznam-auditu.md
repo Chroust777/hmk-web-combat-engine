@@ -779,3 +779,8 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - Doplněny léčebné postupy, 72 výsledků Treatment, infekce a trvalé následky. Opraveny čtyři falešné příznaky infekce u Blunt podle HMK 180.
 - Prošlo 362 strojových porovnání, 43 odkazů Encyklopedie na třech šířkách a živý zápis neošetřené rány před i po opravě včetně reload.
 - [Audit kapitoly Zdraví & Expozice](HMK-audit-Encyklopedie-Zdravi-v94.422.md). Následuje Výstroj.
+
+## Encyklopedie · Výstroj · v94.423
+
+- Přidána kapitola s parametry 40 zbraní, 20 střelných položek, 4 vrhacích režimů, 5 štítů a 92 kusů zbroje a oděvů. Audit proti PDF pokryl štíty, střelné a vrhací řádky, materiálová AV a vybraný vzorek článků zbroje.
+- V Chromium prošlo 48 odkazů na třech šířkách, kontrola čtyř položek v Knihovně a vložení štítu do inventáře s reloadem. [Audit kapitoly Výstroj](HMK-audit-Encyklopedie-Vystroj-v94.423.md). Následují Obory a projekty.

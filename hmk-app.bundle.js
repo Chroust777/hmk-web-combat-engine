@@ -6,6 +6,190 @@
     throw Error('Dynamic require of "' + x + '" is not supported');
   });
 
+  // src/encyclopedia/gear-reference.js
+  var THROWN_REFERENCE = [
+    ["Javelin", 11, 60, "\xD72", "d6", "d8 + 2p"],
+    ["Sh\xF4rk\xE1na", 10, 40, "\xD72", "d8", "d8 + 2e"],
+    ["Spear", 13, 40, "\xD72", "d8", "d8 + 3p"],
+    ["Tab\xFBri", 7, 30, "\xD72", "d6", "d8 + 0p"]
+  ];
+  var MELEE_REFERENCE = [
+    ["Battleaxe", "chivalric", 12, 17, "6|5", "d6", "Primary d8 7 e", "6", 108, "99"],
+    ["Handaxe", "simple", 11, 13, "5", "d6", "Primary d8 5 e", "4", 84, "99"],
+    ["Hatchet", "common", 9, 10, "4", "d6", "Primary d8 4 e", "3", 6, "99"],
+    ["Pickaxe", "common", 9, 18, "5", "d6", "Primary d8 5 p", "5", 18, "99"],
+    ["Sh\xF4rk\xE1na", "simple", 10, 10, "5", "d6", "Primary d8 4 e", "2", 48, "99"],
+    ["Sickle", "common", 9, 9, "3", "d6", "Primary d10 2 e", "2", 10, "99"],
+    ["Warhammer", "chivalric", 11, 13, "5", "d6", "Primary d6 4 b / Spike d8 3 p", "4", 84, "99"],
+    ["Wood Axe", "common", 9, 16, "5", "d6", "Primary d8 6 e", "5", 12, "99"],
+    ["Club", "common", 9, 11, "4", "d6", "Primary d6 1 b", "3", 12, "100"],
+    ["Mace", "chivalric", 12, 13, "4", "d6", "Primary d6 4 b", "4", 108, "100"],
+    ["Maul", "simple \u2022 common", 12, 18, "5", "d6", "Primary d6 6 b", "7", 96, "100"],
+    ["Morningstar", "simple", 11, 15, "5", "d6", "Primary d8 4 p", "5", 48, "100"],
+    ["Stick", "common", 8, 9, "3", "d6", "Primary d6 0 b", "1", 6, "100"],
+    ["Ball & Chain", "chivalric", 12, 14, "5", "d6", "Primary d6 5 b", "4", 72, "100"],
+    ["Grainflail", "common", 9, 11, "5", "d6", "Primary d6 2 b", "3", 16, "100"],
+    ["Warflail", "simple", 11, 17, "6", "d6", "Primary d6 6 b", "5", 60, "101"],
+    ["Whip", "common", 9, 9, "8", "d8", "Primary d6 0 e", "2", 12, "101"],
+    ["Dagger", "simple", 11, 7, "3t", "d6", "Primary d8 2 p / Edge d10 1 e", "1", 24, "101"],
+    ["K\xE9ltan", "simple", 12, 7, "3t", "d6", "Primary d8 1 p / Edge d10 0 e", "2", 36, "101"],
+    ["Knife", "common", 10, 6, "2t", "d6", "Primary d8 1 p / Edge d10 0 e", "1", 6, "101"],
+    ["Longknife", "simple", 13, 7, "4t", "d6", "Primary d8 3 p / Edge d10 2 e", "2", 96, "101"],
+    ["Tab\xFBri", "simple", 10, 7, "2t", "d6", "Primary d8 2 p", "1", 20, "101"],
+    ["Falcastra", "common", 9, 18, "7", "d8", "Primary d8 4 p", "6", 42, "102"],
+    ["Glaive", "simple", 11, 18, "7", "d8", "Primary d10 4 e / Tip thrust d8 3 p", "6", 60, "102"],
+    ["Javelin", "simple", 10, 11, "5t", "d6", "Primary d8 4 p / Narrow head d8 3 p", "3", 36, "102"],
+    ["Jousting Pole", "chivalric", 8, 16, "8t", "d8", "Primary d6 2 b", "6", 40, "102"],
+    ["Lance", "chivalric", 11, 17, "8t", "d8", "Primary d8 6 p", "7", 120, "102"],
+    ["Pike", "simple", 12, 19, "9t", "d8", "Primary d8 6 p", "10", 96, "102"],
+    ["Pitchfork", "common", 9, 12, "5t", "d6", "Primary d8 3 p", "4", 9, "102"],
+    ["Poleaxe", "chivalric", 11, 18, "6", "d6", "Primary d8 7 e / Hammer head d6 5 b / Top spike d8 4 p", "7", 96, "102"],
+    ["Spear", "simple", 11, 13, "7t", "d8", "Primary d8 5 p", "4", 60, "102"],
+    ["Staff", "common", 11, 12, "5", "d6", "Primary d6 2 b", "3", 24, "102"],
+    ["Trident", "simple", 12, 14, "6t", "d8", "Primary d8 5 p", "6", 72, "102"],
+    ["Bastard Sword", "chivalric", 12, 14, "6|5", "d6", "Primary d10 4 e / Thrust d8 2 p", "5", 184, "105"],
+    ["Battlesword", "chivalric", 13, 18, "6", "d6", "Primary d10 5 e / Thrust d8 2 p", "7", 240, "105"],
+    ["Broadsword", "chivalric", 12, 10, "5", "d6", "Primary d10 3 e / Thrust d8 1 p", "3", 156, "105"],
+    ["Estoc", "chivalric", 12, 14, "5t", "d6", "Primary d8 3 p", "3", 168, "105"],
+    ["Falchion", "chivalric", 12, 12, "4", "d6", "Primary d8 4 e", "3", 120, "105"],
+    ["Scimitar", "simple", 12, 10, "5", "d6", "Primary d10 2 e / Thrust d8 1 p", "3", 184, "105"],
+    ["Shortsword", "simple", 12, 8, "4", "d6", "Primary d10 2 e / Thrust d8 1 p", "2", 96, "105"]
+  ];
+  var SHIELD_REFERENCE = [
+    ["Buckler", 9, 8, "1", "d6", "d6 + 0b", 5, 1, "3", 30],
+    ["Kite Shield", 11, 11, "1", "d8", "d6 + 1b", 15, 4, "7", 72],
+    ["Knight\u2019s Shield", 11, 10, "1", "d6", "d6 + 1b", 10, 3, "5", 60],
+    ["Roundshield", 10, 10, "1", "d6", "d6 + 1b", 10, 3, "6", 48],
+    ["Tower Shield", 11, 12, "1", "d8", "d6 + 1b", 20, 5, "8", 96]
+  ];
+  var RANGED_REFERENCE = [
+    ["Composite Bow (Draw 40)", 11, 40, 150, "+1 p", "Dle st\u0159ely", "2", 72, 109],
+    ["Composite Bow (Draw 60)", 11, 60, 180, "+2 p", "Dle st\u0159ely", "2", 78, 109],
+    ["Composite Bow (Draw 80)", 11, 80, 210, "+3 p", "Dle st\u0159ely", "3", 84, 109],
+    ["Composite Bow (Draw 100)", 12, 100, 240, "+4 p", "Dle st\u0159ely", "3", 90, 109],
+    ["Composite Bow (Draw 120)", 12, 120, 270, "+5 p", "Dle st\u0159ely", "4", 96, 109],
+    ["Composite Bow (Draw 140)", 12, 140, 300, "+6 p", "Dle st\u0159ely", "4", 102, 109],
+    ["Longbow (Draw 50)", 10, 50, 150, "+1 p", "Dle st\u0159ely", "2", 36, 109],
+    ["Longbow (Draw 75)", 10, 75, 180, "+2 p", "Dle st\u0159ely", "2", 45, 109],
+    ["Longbow (Draw 100)", 10, 100, 210, "+3 p", "Dle st\u0159ely", "3", 54, 109],
+    ["Longbow (Draw 125)", 11, 125, 240, "+4 p", "Dle st\u0159ely", "3", 63, 109],
+    ["Longbow (Draw 150)", 11, 150, 270, "+5 p", "Dle st\u0159ely", "4", 72, 109],
+    ["Longbow (Draw 175)", 11, 175, 300, "+6 p", "Dle st\u0159ely", "4", 81, 109],
+    ["Composite Crossbow (Draw 200)", 11, 200, 270, "+4 p", "Dle st\u0159ely", "7", 144, 109],
+    ["Composite Crossbow (Draw 300)", 12, 300, 300, "+6 p", "Dle st\u0159ely", "9", 204, 109],
+    ["Wooden Crossbow (Draw 80)", 10, 80, 180, "+1 p", "Dle st\u0159ely", "3", 60, 109],
+    ["Wooden Crossbow (Draw 120)", 10, 120, 210, "+2 p", "Dle st\u0159ely", "4", 84, 109],
+    ["Wooden Crossbow (Draw 160)", 10, 160, 240, "+3 p", "Dle st\u0159ely", "5", 96, 109],
+    ["K\xFAzhan Steelbow (Draw 500)", 14, 500, 360, "+10 p", "Dle st\u0159ely", "12", 288, 109],
+    ["Hand Sling", 9, "\u2014", 180, "d10 b + STR", "\xD74", "0,2", 6, 110],
+    ["Staff Sling", 9, "\u2014", 240, "d10 b + STR", "\xD73", "3", 18, 110]
+  ];
+  var MATERIAL_REFERENCE = [
+    ["C \xB7 Cloth", 0, 1, 0, 1],
+    ["L \xB7 Leather", 1, 2, 1, 3],
+    ["D \xB7 Padded", 2, 2, 1, 2],
+    ["Q \xB7 Quilted", 4, 3, 2, 3],
+    ["G \xB7 Gambeson", 6, 5, 4, 5],
+    ["K \xB7 K\xFBrb\xFAl", 4, 6, 5, 4],
+    ["S \xB7 Scale", 4, 8, 5, 5],
+    ["M \xB7 Mail", 2, 8, 7, 3],
+    ["P \xB7 Plate", 6, 11, 9, 5]
+  ];
+  var ARTICLE_REFERENCE = [
+    ["Cap", "C \xB7 Cloth", 4, "0,2", 0, "sk"],
+    ["Cowl", "C \xB7 Cloth", 6, "0,3", 0, "sk, nk"],
+    ["Mantle", "C \xB7 Cloth", 21, "1,1", 0, "sh, ua, tx"],
+    ["Gauntlets", "C \xB7 Cloth", 5, "0,3", 0, "ha"],
+    ["Vest", "C \xB7 Cloth", 24, "1,2", 0, "tx, ab"],
+    ["Shirt", "C \xB7 Cloth", 33, "1,7", 0, "sh, ua, tx, ab"],
+    ["Tunic", "C \xB7 Cloth", 45, "2,3", 0, "sh, ua, el, tx, ab, pv"],
+    ["Tunic, sleeved", "C \xB7 Cloth", 50, "2,5", 0, "sh, ua, el, fo, tx, ab, pv"],
+    ["Coat", "C \xB7 Cloth", 64, "3,2", 0, "sh, ua, el, fo, tx, ab, pv, th"],
+    ["Surcoat", "C \xB7 Cloth", 54, "2,7", 0, "sh, tx, ab, pv, th, kn"],
+    ["Cloak", "C \xB7 Cloth", 66, "3,3", 0, "sh, tx (zezadu), ab (zezadu), pv (zezadu), th (zezadu), kn (zezadu), ca (zezadu)"],
+    ["Robe", "C \xB7 Cloth", 79, "4", 0, "sh, ua, el, fo, tx, ab, pv, th, kn, ca"],
+    ["Breeches", "C \xB7 Cloth", 17, "0,9", 0, "pv, th, kn"],
+    ["Trousers", "C \xB7 Cloth", 39, "2", 0, "pv, th, kn, ca"],
+    ["Leggings", "C \xB7 Cloth", 36, "1,8", 0, "th, kn, ca, ft"],
+    ["Swaddle", "C \xB7 Cloth", 19, "1", 0, "ca, ft"],
+    ["Cap", "L \xB7 Leather", 16, "0,6", 0, "sk"],
+    ["Bracers", "L \xB7 Leather", 20, "0,8", 0, "fo"],
+    ["Gauntlets", "L \xB7 Leather", 20, "0,8", 0, "ha"],
+    ["Vest", "L \xB7 Leather", 96, "3,6", 0, "tx, ab"],
+    ["Long Vest", "L \xB7 Leather", 148, "6,8", 5, "sh, tx, ab, pv"],
+    ["Boots", "L \xB7 Leather", 76, "2,9", 0, "ca, ft"],
+    ["Shoes", "L \xB7 Leather", 28, "1,1", 0, "ft"],
+    ["Cap", "D \xB7 Padded", 8, "0,3", 0, "sk"],
+    ["Cowl", "D \xB7 Padded", 12, "0,5", "p", "sk, nk"],
+    ["Mantle", "D \xB7 Padded", 42, "1,7", 0, "sh, ua, tx"],
+    ["Mittens", "D \xB7 Padded", 10, "0,4", 0, "ha"],
+    ["Vest", "D \xB7 Padded", 48, "1,9", 0, "tx, ab"],
+    ["Shirt", "D \xB7 Padded", 66, "2,6", 0, "sh, ua, tx, ab"],
+    ["Tunic", "D \xB7 Padded", 90, "3,6", 0, "sh, ua, el, tx, ab, pv"],
+    ["Tunic, sleeved", "D \xB7 Padded", 100, "4", 0, "sh, ua, el, fo, tx, ab, pv"],
+    ["Coat", "D \xB7 Padded", 128, "5,1", 0, "sh, ua, el, fo, tx, ab, pv, th"],
+    ["Surcoat", "D \xB7 Padded", 108, "4,3", 0, "sh, tx, ab, pv, th, kn"],
+    ["Cloak", "D \xB7 Padded", 132, "5,3", 0, "sh, tx (zezadu), ab (zezadu), pv (zezadu), th (zezadu), kn (zezadu), ca (zezadu)"],
+    ["Cuisses", "D \xB7 Padded", 34, "1,4", 0, "th, kn"],
+    ["Trousers", "D \xB7 Padded", 78, "3,1", 0, "pv, th, kn, ca"],
+    ["Leggings", "D \xB7 Padded", 72, "2,9", 0, "th, kn, ca, ft"],
+    ["Cap", "Q \xB7 Quilted", 16, "0,7", 0, "sk"],
+    ["Cowl", "Q \xB7 Quilted", 24, "1,1", "p", "sk, nk"],
+    ["Mantle", "Q \xB7 Quilted", 84, "3,8", 0, "sh, ua, tx"],
+    ["Vest", "Q \xB7 Quilted", 96, "4,3", 0, "tx, ab"],
+    ["Shirt", "Q \xB7 Quilted", 132, "5,9", 0, "sh, ua, tx, ab"],
+    ["Tunic", "Q \xB7 Quilted", 180, "8,1", 0, "sh, ua, el, tx, ab, pv"],
+    ["Tunic, sleeved", "Q \xB7 Quilted", 200, "9", 5, "sh, ua, el, fo, tx, ab, pv"],
+    ["Coat", "Q \xB7 Quilted", 256, "11,5", 5, "sh, ua, el, fo, tx, ab, pv, th"],
+    ["Surcoat", "Q \xB7 Quilted", 216, "9,7", 0, "sh, tx, ab, pv, th, kn"],
+    ["Cuisses", "Q \xB7 Quilted", 68, "3,1", 0, "th, kn"],
+    ["Vest", "G \xB7 Gambeson", 208, "7,3", 0, "nk, tx, ab"],
+    ["Shirt", "G \xB7 Gambeson", 280, "9,8", 5, "nk, sh, ua, tx, ab"],
+    ["Long Vest", "G \xB7 Gambeson", 312, "10,9", 5, "nk, sh, tx, ab, pv"],
+    ["Tunic", "G \xB7 Gambeson", 376, "13,2", 5, "nk, sh, ua, el, tx, ab, pv"],
+    ["Tunic, sleeved", "G \xB7 Gambeson", 416, "14,6", 10, "nk, sh, ua, el, fo, tx, ab, pv"],
+    ["Coat", "G \xB7 Gambeson", 528, "18,5", 10, "nk, sh, ua, el, fo, tx, ab, pv, th"],
+    ["Helm", "K \xB7 K\xFBrb\xFAl", 20, "3", 0, "sk"],
+    ["\xBE-Helm", "K \xB7 K\xFBrb\xFAl", 35, "5,3", "p", "sk, fa"],
+    ["Spaulders", "K \xB7 K\xFBrb\xFAl", 15, "1,1", "a", "sh"],
+    ["Rerebraces", "K \xB7 K\xFBrb\xFAl", 40, "3", "a", "ua"],
+    ["Coudes", "K \xB7 K\xFBrb\xFAl", 10, "0,8", "a", "el"],
+    ["Vambraces", "K \xB7 K\xFBrb\xFAl", 25, "1,9", "a", "fo"],
+    ["Cuirass", "K \xB7 K\xFBrb\xFAl", 120, "9,1", 5, "tx, ab"],
+    ["Breastplate", "K \xB7 K\xFBrb\xFAl", 60, "4,5", 5, "tx (zep\u0159edu), ab (zep\u0159edu)"],
+    ["Kneecops", "K \xB7 K\xFBrb\xFAl", 15, "1,1", 0, "kn"],
+    ["Greaves", "K \xB7 K\xFBrb\xFAl", 60, "4,6", 5, "ca"],
+    ["Cowl", "S \xB7 Scale", 60, "3,3", "p", "sk, nk"],
+    ["Gauntlets", "S \xB7 Scale", 50, "2,8", "a", "ha"],
+    ["Vest", "S \xB7 Scale", 240, "13,2", 5, "tx, ab"],
+    ["Byrnie", "S \xB7 Scale", 330, "18,2", 10, "sh, ua, tx, ab"],
+    ["Byrnie, sleeved", "S \xB7 Scale", 400, "22", 15, "sh, ua, el, fo, tx, ab"],
+    ["Habergeon", "S \xB7 Scale", 450, "24,8", 15, "sh, ua, el, tx, ab, pv"],
+    ["Hauberk", "S \xB7 Scale", 640, "35,2", 20, "sh, ua, el, fo, tx, ab, pv, th"],
+    ["Cuisses", "S \xB7 Scale", 170, "9,4", 5, "th, kn"],
+    ["Leggings", "S \xB7 Scale", 360, "19,8", 10, "th, kn, ca, ft"],
+    ["Cowl", "M \xB7 Mail", 90, "2,7", "p", "sk, nk"],
+    ["Mittens", "M \xB7 Mail", 75, "2,3", "a", "ha"],
+    ["Vest", "M \xB7 Mail", 360, "10,8", 0, "tx, ab"],
+    ["Byrnie", "M \xB7 Mail", 495, "14,9", 5, "sh, ua, tx, ab"],
+    ["Byrnie, sleeved", "M \xB7 Mail", 600, "18", 10, "sh, ua, el, fo, tx, ab"],
+    ["Habergeon", "M \xB7 Mail", 675, "20,3", 10, "sh, ua, el, tx, ab, pv"],
+    ["Hauberk", "M \xB7 Mail", 960, "28,8", 15, "sh, ua, el, fo, tx, ab, pv, th"],
+    ["Cuisses", "M \xB7 Mail", 255, "7,7", 5, "th, kn"],
+    ["Leggings", "M \xB7 Mail", 540, "16,2", 10, "th, kn, ca, ft"],
+    ["Helm", "P \xB7 Plate", 80, "3", 0, "sk"],
+    ["\xBE-Helm", "P \xB7 Plate", 140, "5,3", "p", "sk, fa"],
+    ["Great helm", "P \xB7 Plate", 180, "6,8", "p", "sk, fa, nk"],
+    ["Spaulders", "P \xB7 Plate", 60, "1,1", "a", "sh"],
+    ["Rerebraces", "P \xB7 Plate", 160, "3", "a", "ua"],
+    ["Coudes", "P \xB7 Plate", 40, "0,8", "a", "el"],
+    ["Vambraces", "P \xB7 Plate", 100, "1,9", "a", "fo"],
+    ["Cuirass", "P \xB7 Plate", 480, "9,1", 5, "tx, ab"],
+    ["Breastplate", "P \xB7 Plate", 240, "4,5", 5, "tx (zep\u0159edu), ab (zep\u0159edu)"],
+    ["Kneecops", "P \xB7 Plate", 60, "1,1", 0, "kn"],
+    ["Greaves", "P \xB7 Plate", 240, "4,6", 5, "ca"]
+  ];
+
   // src/encyclopedia/treatment-reference.js
   var TREATMENT_OUTCOMES = [
     ["Blunt", "M", "4", "5", "6 R", "Heal"],
@@ -971,6 +1155,7 @@
     ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["fate", "Fate"]]],
     ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"]]],
     ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"]]],
+    ["vystroj", "V\xFDstroj", [["zbrane", "Zbran\u011B"], ["strelne", "St\u0159eln\xE9 zbran\u011B"], ["stity", "\u0160t\xEDty"], ["zbroje", "Zbroje a vrstvy"]]],
     ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
   ];
   var escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -1287,6 +1472,43 @@
     <p>Pln\xE1 denn\xED d\xE1vka j\xEDdla \u010Di vody dovol\xED Healing Roll odpov\xEDdaj\xEDc\xEDho stavu. B\u011B\u017En\xE1 pot\u0159eba p\u0159i aktivn\xEDm cestov\xE1n\xED je p\u0159ibli\u017En\u011B 3 lb potravy a v m\xEDrn\xFDch podm\xEDnk\xE1ch 1 gal vody za den. Klid ji sni\u017Euje a horko zvy\u0161uje n\xE1roky na vodu. ${source("186")}</p>
   `;
   }
+  function gear() {
+    return `
+    <p>WQ vyjad\u0159uje kvalitu, HFT n\xE1roky na manipulaci, LNG pravidlovou t\u0159\xEDdu d\xE9lky a ZD kostku z\xF3ny. Impact uv\xE1d\xED kostku, pevn\xFD modifik\xE1tor a aspekt. b znamen\xE1 Blunt, e Edge a p Point. Hmotnost je v lb, vzd\xE1lenost v tabulk\xE1ch st\u0159elby ve stop\xE1ch, cena v d. U uveden\xFDch katalogov\xFDch polo\u017Eek po\u010D\xEDtej s b\u011B\u017En\xFDmi nepo\u0161kozen\xFDmi kusy. ${source("97\u201398, 106\u2013108")}</p>
+    ${heading("zbrane", "Zbran\u011B a jejich re\u017Eimy")}
+    <p>Sloupec Re\u017Eimy shrnuje z\xE1kladn\xED a zapsan\xE9 alternativn\xED zp\u016Fsoby v katalogu. Zm\u011Bna z\xE1sahu m\u016F\u017Ee zm\u011Bnit aspekt i kostku Impact. N\u011Bkter\xE9 re\u017Eimy d\xE1le m\u011Bn\xED parametry nebo maj\xED vlastn\xED podm\xEDnky, nap\u0159\xEDklad obouru\u010Dn\xED dr\u017Een\xED, boj zbl\xEDzka nebo hod. ${source("98\u2013107")}</p>
+    ${table("Referen\u010Dn\xED v\xFDpis z katalogu zbran\xED", ["Zbra\u0148", "T\u0159\xEDda", "WQ", "HFT", "LNG", "ZD", "Re\u017Eimy \xB7 kostka, zm\u011Bna, aspekt", "lb", "d", "HMK"], MELEE_REFERENCE)}
+    ${heading("strelne", "St\u0159eln\xE9 zbran\u011B, st\u0159ely a n\xE1tah")}
+    <p>BR je z\xE1kladn\xED dosah pro Direct Attack. U luk\u016F a ku\u0161\xED vyb\xEDrej podle konkr\xE9tn\xEDho Draw. Pull je Archery ML + Strength ML p\u0159ed n\xE1soben\xEDm nap\xEDn\xE1kem. U praku je z\xE1kladn\xED kostka d10, u luku nebo ku\u0161e ji ur\u010D\xED hmotnost st\u0159ely. ${source("108\u2013110")}</p>
+    ${table("Luky, ku\u0161e a praky \xB7 HMK 109\u2013110", ["Zbra\u0148", "WQ", "Draw", "BR (ft)", "Impact", "Volley", "lb", "d", "HMK"], RANGED_REFERENCE)}
+    ${table("Vrhac\xED zbran\u011B \xB7 HMK 110", ["Zbra\u0148", "HFT", "BR (ft)", "Volley", "PB ZD", "Impact"], THROWN_REFERENCE)}
+    <p>Jin\xE9 vhodn\xE9 vrhac\xED zbran\u011B maj\xED BR 15 ft, Volley \xD72 a PB ZD d8. Vych\xE1zej\xED z Melee Impact s postihem 2. ${source("110")}</p>
+    ${table("St\u0159ely, \u0161pi\u010Dky a nap\xEDn\xE1ky \xB7 HMK 108", ["Polo\u017Eka", "\xDA\u010Dinek"], [
+      ["Lehk\xFD d\u0159\xEDk", "d8, Volley \xD74 pro luk / \xD73 pro ku\u0161i. Cena 12 d za 12 kus\u016F."],
+      ["T\u011B\u017Ek\xFD d\u0159\xEDk", "d12, Volley \xD73 pro luk / \xD72 pro ku\u0161i. Cena 15 d za 12 kus\u016F."],
+      ["Bodkin", "AR 4 proti p, Impact TA 3."],
+      ["Blunt", "Polovina Strike Impact po modifik\xE1torech."],
+      ["Broad", "+5 k Effective Impact pouze pro ur\u010Den\xED, zda vznikne Bleeder. P\u016Fvodn\xED z\xE1va\u017Enost r\xE1ny z\u016Fst\xE1v\xE1."],
+      ["Belt & Claw", "Pull \xD73, 2 kola, 2 lb, 10 d."],
+      ["Lever", "Pull \xD75, 4 kola, 3 lb, 25 d."],
+      ["Windlass", "Pull \xD710, 8 kol, 5 lb, 60 d."]
+    ])}
+    ${heading("stity", "\u0160t\xEDty")}
+    ${table("\u0160t\xEDty \xB7 HMK 104", ["\u0160t\xEDt", "WQ", "HFT", "LNG", "ZD", "Impact", "Shield Mod", "Deflect TN", "lb", "d"], SHIELD_REFERENCE)}
+    <p>Off-hand p\u0159i Block nebo Press se \u0161t\xEDtem nep\u0159id\xE1v\xE1 obvykl\xE9 +5 k HFT ani minim\xE1ln\xED postih \u221210. P\u0159i \u0161vihu \u0161t\xEDtem v off-hand plat\xED oba. Pasivn\xED Deflect se posuzuje p\u0159i z\xE1sahu st\u0159elou zp\u0159edu nebo ze strany \u0161t\xEDtu a pou\u017E\xEDv\xE1 d10 proti TN konkr\xE9tn\xEDho typu. ${source("104, 164\u2013165")}</p>
+    ${heading("zbroje", "Zbroje a vrstvy")}
+    <p>V tabulce je AV samotn\xE9ho materi\xE1lu pro b/e/p/f. Ochranu po\u010D\xEDtej podle skute\u010Dn\u011B kryt\xE9 lokace a aspektu. P\u0159ed slo\u017Een\xEDm vrstev zkontroluj po\u0159ad\xED a omezen\xED v ka\u017Ed\xE9 z\xF3n\u011B. Podle kombinace m\u016F\u017Ee vzniknout Bulk vedle celkov\xE9ho ENC. K\xF3dy a/p u \u010Dl\xE1nku odkazuj\xED na pravidlo pa\u017E\xED nebo postih Perception. ${source("111\u2013119")}</p>
+    ${table("AV podle materi\xE1lu \xB7 HMK 117", ["Materi\xE1l", "Blunt", "Edge", "Point", "Fire/Frost"], MATERIAL_REFERENCE)}
+    ${table("P\u0159\xEDklady pravidel vrstev \xB7 HMK 117\u2013119", ["Pravidlo", "Pou\u017Eit\xED"], [
+      ["Nejv\xFD\u0161e p\u011Bt vrstev", "Posuzuj z\xF3nu a skute\u010Dn\xE9 lokace. Z v\xEDce materi\xE1l\u016F v jedn\xE9 pozici vyb\xEDrej jednu mo\u017Enost."],
+      ["Padded a Quilted", "V r\xE1mci p\u011Bti vrstev je p\u0159\xEDpustn\xE1 jedin\xE1 vrstva jednoho z t\u011Bchto materi\xE1l\u016F."],
+      ["Povolen\xE9 vn\u011Bj\u0161\xED vrstvy", "Omezen\xED posledn\xEDho sloupce se t\xFDk\xE1 konkr\xE9tn\xEDch typ\u016F kus\u016F. Padded nebo Quilted v t\xE9to pozici p\u0159id\xE1 5 ENC."],
+      ["P\u0159\xEDklad pro hlavu", "Plate jako z\xE1klad m\u016F\u017Ee m\xEDt Padded Cap pod p\u0159ilbou a Cloth pod n\xEDm. Pou\u017Eij jen vrstvy, kter\xE9 chr\xE1n\xED danou lokaci."]
+    ])}
+    ${table("Referen\u010Dn\xED v\xFDpis od\u011Bv\u016F a kus\u016F zbroje \xB7 HMK 118", ["Kus", "Materi\xE1l", "d", "lb", "ENC", "Kryt\xE9 lokace"], ARTICLE_REFERENCE)}
+    <p>Invent\xE1\u0159 m\u016F\u017Ee uchov\xE1vat vlastn\xED kopii zakoupen\xE9ho kusu. Stav, aktu\xE1ln\xED WQ a modifikace se u konkr\xE9tn\xEDho p\u0159edm\u011Btu mohou li\u0161it od z\xE1kladn\xEDho katalogov\xE9ho \u0159\xE1dku.</p>
+  `;
+  }
   function projects() {
     return `
     <p>Obor ur\u010Duje, kdo a s jak\xFDm z\xE1zem\xEDm m\u016F\u017Ee pr\xE1ci prov\xE9st. Projekt ur\u010Duje v\xFDstup, materi\xE1l, dobu a zp\u016Fsob vyhodnocen\xED. T\u0159eba u plavidla Shipwright posuzuje v\xFDrobu a Woodworking m\u016F\u017Ee dodat odborn\xFD p\u0159\xEDsp\u011Bvek pracovn\xEDk\u016F. ${source("62, 84, 93")}</p>
@@ -1309,7 +1531,7 @@
   `;
   }
   function encyclopediaView() {
-    const bodies = [creation, skills, tests, travel, health, projects];
+    const bodies = [creation, skills, tests, travel, health, gear, projects];
     return `<div class="journal-book-page hmk-ency-page" id="${id("uvod")}" tabindex="-1">
     <header class="folio-chapter-heading hmk-ency-title"><h1>Encyklopedie</h1><p>Pravidlov\xE1 p\u0159\xEDru\u010Dka k H\xE2rnMaster K\xE8th\xEEra 1.2</p></header>
     <div class="hmk-ency-layout">
@@ -20711,7 +20933,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
         }
       }
     }
-    const gear2 = [];
+    const gear3 = [];
     for (const item6 of owned2.filter((x) => MASS_SLOTS.has(x.slot))) {
       const halfRation = ["hmk:gear:hmk-p120-026", "hmk:gear:hmk-p120-027"].includes(item6.sourceItemId) && item6.snapshot?.id === item6.sourceItemId && item6.snapshot?.properties?.weightLb === 3 && Number.isSafeInteger(item6.quantity * 2) && item6.quantity >= 0.5;
       const foragedPortion = typeof item6._foragingCarryReceipt === "string" && item6._foragingCarryReceipt && Number.isSafeInteger(item6.quantity * 2) && item6.quantity >= 0.5 && item6.slot === "carried" && String(item6.snapshot?.name || "").startsWith("Nalezen\xE1 potrava \xB7 ");
@@ -20749,20 +20971,20 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       }
       if (isBandageInventoryItem(item6)) physicalWeight = bandageWeightLb(item6.quantity) / item6.quantity;
       const fractionalRation = (halfRation || foragedPortion) && !Number.isSafeInteger(item6.quantity);
-      gear2.push({
+      gear3.push({
         id: item6.id,
         weightLb: fractionalRation ? physicalWeight * item6.quantity : physicalWeight,
         quantity: fractionalRation ? 1 : item6.quantity,
         stowage
       });
     }
-    const backpackPacked = gear2.some((x) => x.stowage === "backpack");
+    const backpackPacked = gear3.some((x) => x.stowage === "backpack");
     if (backpackPacked && !owned2.some((x) => MASS_SLOTS.has(x.slot) && /\bbackpack\b/i.test(x.snapshot?.name || "")))
       issues.push("Backpack reduction claimed but no actual backpack is carried");
     let gearLoad = null;
     if (!issues.some((x) => /weight|stowage|quantity|backpack|duplicate inventory|equipment slot/.test(x.toLowerCase()))) {
       try {
-        gearLoad = calculateGearLoad(gear2);
+        gearLoad = calculateGearLoad(gear3);
       } catch (e) {
         issues.push(`Gear load: ${e.message}`);
       }
@@ -50599,7 +50821,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var MONEY = (it) => Number.isSafeInteger(it?.properties?.pricePence) ? it.properties.pricePence : null;
   var isMartial = (occupation) => /man.at.arms|knight|soldier|mercenary|gladiator|swordmaster|guard|warrior|fighter|hunter|archer|ranger|cavalry|marine|footman|huscarl|berserker|weaponmaster|pavisier|militiaman/i.test(occupation);
   var byName = (catalog3, category2, name6) => catalog3.find((x) => x.category === category2 && x.name === name6 && MONEY(x) !== null);
-  var gear = (catalog3, name6) => byName(catalog3, "other", name6);
+  var gear2 = (catalog3, name6) => byName(catalog3, "other", name6);
   var clothing = (catalog3, name6) => byName(catalog3, "armor", name6);
   var weapon = (catalog3, name6) => byName(catalog3, "weapon", name6);
   function prepareStartingKit(character2, catalog3, idFactory) {
@@ -50643,8 +50865,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
     add(clothing(catalog3, "Cloth Tunic"), "worn");
     add(clothing(catalog3, "Cloth Breeches"), "worn");
-    add(gear(catalog3, "Belt pouch, 5 lb"));
-    add(gear(catalog3, "Rations, standard"));
+    add(gear2(catalog3, "Belt pouch, 5 lb"));
+    add(gear2(catalog3, "Rations, standard"));
     if (martial) {
       const pairs2 = [
         [weapon(catalog3, "Broadsword"), clothing(catalog3, "Leather Vest")],
@@ -50663,7 +50885,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const addOns = /scholar|scribe|alchemist|arcanist|cleric|priest/i.test(profession) ? ["Flask, 1 pint", "Waterskin, 2 quart", "Bag, leather, 15 lb"] : /hunter|explorer|ranger|pilot|sailor/i.test(profession) ? ["Waterskin, 2 quart", "Rope, hemp, \xBD\u2033, 50\u2032", "Bag, leather, 15 lb"] : ["Waterskin, 2 quart", "Bag, leather, 15 lb", "Flask, 1 pint"];
       for (const name6 of addOns) {
         if (basicCount >= 5) break;
-        add(gear(catalog3, name6));
+        add(gear2(catalog3, name6));
       }
     }
     const armourLayout = arrangeStartingArmour(items);
@@ -52299,7 +52521,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
       }
     }
-    const gear2 = [];
+    const gear3 = [];
     for (const item6 of owned2.filter((x) => MASS_SLOTS2.has(x.slot))) {
       const halfRation = ["hmk:gear:hmk-p120-026", "hmk:gear:hmk-p120-027"].includes(item6.sourceItemId) && item6.snapshot?.id === item6.sourceItemId && item6.snapshot?.properties?.weightLb === 3 && Number.isSafeInteger(item6.quantity * 2) && item6.quantity >= 0.5;
       const foragedPortion = typeof item6._foragingCarryReceipt === "string" && item6._foragingCarryReceipt && Number.isSafeInteger(item6.quantity * 2) && item6.quantity >= 0.5 && item6.slot === "carried" && String(item6.snapshot?.name || "").startsWith("Nalezen\xE1 potrava \xB7 ");
@@ -52337,20 +52559,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       if (isBandageInventoryItem(item6)) physicalWeight = bandageWeightLb(item6.quantity) / item6.quantity;
       const fractionalRation = (halfRation || foragedPortion) && !Number.isSafeInteger(item6.quantity);
-      gear2.push({
+      gear3.push({
         id: item6.id,
         weightLb: fractionalRation ? physicalWeight * item6.quantity : physicalWeight,
         quantity: fractionalRation ? 1 : item6.quantity,
         stowage
       });
     }
-    const backpackPacked = gear2.some((x) => x.stowage === "backpack");
+    const backpackPacked = gear3.some((x) => x.stowage === "backpack");
     if (backpackPacked && !owned2.some((x) => MASS_SLOTS2.has(x.slot) && /\bbackpack\b/i.test(x.snapshot?.name || "")))
       issues.push("Backpack reduction claimed but no actual backpack is carried");
     let gearLoad = null;
     if (!issues.some((x) => /weight|stowage|quantity|backpack|duplicate inventory|equipment slot/.test(x.toLowerCase()))) {
       try {
-        gearLoad = calculateGearLoad(gear2);
+        gearLoad = calculateGearLoad(gear3);
       } catch (e) {
         issues.push(`Gear load: ${e.message}`);
       }
@@ -52740,10 +52962,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const lines = [];
     if (d) {
       const armour = span(d.armourENC ?? d.knownArmourENC, d.armourENC ?? d.armourUpperBound);
-      const gear2 = number3(d.gearENC) ?? "nedolo\u017Eeno";
+      const gear3 = number3(d.gearENC) ?? "nedolo\u017Eeno";
       const str4 = d.strengthModifier === null ? "neov\u011B\u0159eno" : signed(d.strengthModifier);
       const low = d.modifiedENC ?? d.knownMinimumENC, high = d.modifiedENC ?? d.knownMaximumENC;
-      lines.push("V\xFDpo\u010Det zat\xED\u017Een\xED: Armour ENC " + armour + " + Gear ENC " + gear2 + " + STR \xFAprava " + str4 + " \u21D2 upraven\xE9 ENC " + span(low, high) + ".");
+      lines.push("V\xFDpo\u010Det zat\xED\u017Een\xED: Armour ENC " + armour + " + Gear ENC " + gear3 + " + STR \xFAprava " + str4 + " \u21D2 upraven\xE9 ENC " + span(low, high) + ".");
       if (applicability === "not-applicable") lines.push("Tato dovednost nepou\u017E\xEDv\xE1 Agility ve Skill Base: p\u0159\xEDm\xFD postih ENC do EML se neuplatn\xED. Zat\xED\u017Een\xED m\u016F\u017Ee p\u0159esto ovlivnit \xFAnavu p\u0159i p\u0159\xEDslu\u0161n\xE9 \u010Dinnosti.");
       else if (applicability === "applies") {
         if (d.encReady) lines.push("Skill Base pou\u017E\xEDv\xE1 Agility: potvrzen\xFD postih ENC je " + signed(-(d.modifiedENC ?? 0)) + ".");
@@ -80484,8 +80706,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function isDraftPalfrey(animal) {
     return ["Palfrey, cart horse", "Palfrey, plough horse"].includes(animal?.spec?.name);
   }
-  function stableGearFit93838(gear2, animal) {
-    const breed = animal?.spec?.breed, name6 = gear2?.name || "", species = animal?.spec?.name || "";
+  function stableGearFit93838(gear3, animal) {
+    const breed = animal?.spec?.breed, name6 = gear3?.name || "", species = animal?.spec?.name || "";
     if (!name6 || !animal) return { ok: false, reason: "Chyb\xED p\u0159edm\u011Bt nebo druh zv\xED\u0159ete." };
     const horse = /^(Palfrey|Warhorse|Warpony)/.test(species);
     const equine = horse || ["mule", "donkey"].includes(breed);
@@ -80675,12 +80897,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (x.role === "vehicle") state.vehicles.delete(x.entryId);
         else state.tack.delete(x.entryId);
       } else if (x.type === "inventory-gear-attach") {
-        const gear2 = VEHICLES_TACK_P122.find((t) => t.id === x.itemId), item6 = (data2.inventory || []).find((i) => i.id === x.inventoryId);
-        const role = ["Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(gear2?.name) ? "vehicle" : "tack";
+        const gear3 = VEHICLES_TACK_P122.find((t) => t.id === x.itemId), item6 = (data2.inventory || []).find((i) => i.id === x.inventoryId);
+        const role = ["Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(gear3?.name) ? "vehicle" : "tack";
         const isStillAttached = item6?.slot === "stable" && item6.stableAnimalId === x.animalId;
-        const expectedWeight = animal.beastId === "hmk-p122-beast-07" && role === "tack" ? gear2?.weightLb * 5 : gear2?.weightLb;
+        const expectedWeight = animal.beastId === "hmk-p122-beast-07" && role === "tack" ? gear3?.weightLb * 5 : gear3?.weightLb;
         requireValid4(
-          gear2 && gear2.name !== "Wheel" && x.role === role && isId4(x.entryId) && !entryIds.has(x.entryId) && isId4(x.inventoryId) && x.weightLb === expectedWeight && x.name === gear2.name && x.quantity === 1 && narrative(x.reason) && (!item6 || item6.characterId === animal.ownerId) && (!isStillAttached || item6.sourceItemId === "hmk:stable-gear:" + gear2.id && item6.snapshot?.properties?.stableTackId === gear2.id && item6.snapshot?.properties?.weightLb === expectedWeight && item6.quantity === 1) && !state.inventory.has(x.inventoryId) && !state.gear.has(x.inventoryId) && ![...snapshots.entries()].some(([otherId, z]) => animals.get(otherId)?.campaignId === animal.campaignId && (z.inventory.has(x.inventoryId) || z.gear.has(x.inventoryId))),
+          gear3 && gear3.name !== "Wheel" && x.role === role && isId4(x.entryId) && !entryIds.has(x.entryId) && isId4(x.inventoryId) && x.weightLb === expectedWeight && x.name === gear3.name && x.quantity === 1 && narrative(x.reason) && (!item6 || item6.characterId === animal.ownerId) && (!isStillAttached || item6.sourceItemId === "hmk:stable-gear:" + gear3.id && item6.snapshot?.properties?.stableTackId === gear3.id && item6.snapshot?.properties?.weightLb === expectedWeight && item6.quantity === 1) && !state.inventory.has(x.inventoryId) && !state.gear.has(x.inventoryId) && ![...snapshots.entries()].some(([otherId, z]) => animals.get(otherId)?.campaignId === animal.campaignId && (z.inventory.has(x.inventoryId) || z.gear.has(x.inventoryId))),
           "v\xFDstroj z knihovny nem\xE1 jedinou p\u016Fvodn\xED invent\xE1rn\xED identitu nebo ji\u017E byla pou\u017Eita"
         );
         entryIds.add(x.entryId);
@@ -81129,9 +81351,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           activeProfileIds: data2.campaignClock?.characterIds || []
         });
       }
-      const gear2 = stableHubProjection(data2, campaignId3, animal.id);
+      const gear3 = stableHubProjection(data2, campaignId3, animal.id);
       const harness = animal.spec.breed === "bovine" ? "hmk-p122-tack-06" : "hmk-p122-tack-05";
-      insist4(gear2.tack.some((t) => t.itemId === harness), animal.name + ": chyb\xED skute\u010Dn\xFD ta\u017En\xFD postroj.");
+      insist4(gear3.tack.some((t) => t.itemId === harness), animal.name + ": chyb\xED skute\u010Dn\xFD ta\u017En\xFD postroj.");
       const burden = stableBurden(data2, campaignId3, animal);
       insist4(Number.isSafeInteger(burden.adjustedENC) && !burden.cargoOverflow, animal.name + ": p\u0159et\xED\u017Een\xE9 nebo ne\xFApln\xE9 ENC.");
     }
@@ -81237,7 +81459,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const animal = selected2.find(isRidingAnimal938372) || null;
     return { animal, reason: animal ? null : selected2.length ? "Vybran\xE1 zv\xED\u0159ata nejsou jezdeck\xE1. Ta\u017En\xE1 zv\xED\u0159ata mohou b\xFDt zap\u0159a\u017Eena nebo vedena; pro j\xEDzdu vyberte skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) a dolo\u017Ete uzdu, deku a sedlo." : "Za\u0161krtn\u011Bte alespo\u0148 jedno skute\u010Dn\xE9 jezdeck\xE9 zv\xED\u0159e (k\u016F\u0148, osel, mezek nebo velbloud) v seznamu St\xE1je." };
   }
-  var loose = (data2, animal, gear2) => animal && (data2.inventory || []).find((i) => i.characterId === animal.ownerId && i.sourceItemId === "hmk:stable-gear:" + gear2.id && i.snapshot?.properties?.stableTackId === gear2.id && i.snapshot?.properties?.weightLb === gear2.weightLb && i.quantity === 1 && ["carried", "none"].includes(i.slot));
+  var loose = (data2, animal, gear3) => animal && (data2.inventory || []).find((i) => i.characterId === animal.ownerId && i.sourceItemId === "hmk:stable-gear:" + gear3.id && i.snapshot?.properties?.stableTackId === gear3.id && i.snapshot?.properties?.weightLb === gear3.weightLb && i.quantity === 1 && ["carried", "none"].includes(i.slot));
   var good2 = (id5, title2, detail2) => ({ id: id5, title: title2, detail: detail2, status: "ok" });
   var bad = (id5, title2, detail2, action = null) => ({ id: id5, title: title2, detail: detail2, status: "missing", action });
   var info2 = (id5, title2, detail2) => ({ id: id5, title: title2, detail: detail2, status: "info" });
@@ -81263,15 +81485,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         return;
       }
       const hasOwned = already.map((g) => ({ gear: g, inventory: loose(data2, animal, g) })).find((x) => x.inventory);
-      const gear2 = hasOwned?.gear || already[0];
-      if (!gear2) return;
+      const gear3 = hasOwned?.gear || already[0];
+      if (!gear3) return;
       const inv = hasOwned?.inventory || null;
-      const action = { animalId: animal.id, gearId: gear2.id, mode: inv ? "attach" : "buy", ...inv ? { inventoryId: inv.id } : {} };
-      listGear.push({ ...action, gearName: gear2.name, animalName: animal.name, ownerId: animal.ownerId, priceD: gear2.priceD });
+      const action = { animalId: animal.id, gearId: gear3.id, mode: inv ? "attach" : "buy", ...inv ? { inventoryId: inv.id } : {} };
+      listGear.push({ ...action, gearName: gear3.name, animalName: animal.name, ownerId: animal.ownerId, priceD: gear3.priceD });
       checks.push(bad(
-        "gear:" + animal.id + ":" + gear2.id,
+        "gear:" + animal.id + ":" + gear3.id,
         animal.name + " \xB7 " + names10.join(" nebo "),
-        `${gear2.priceD}d \xB7 ${gear2.weightLb} lb \xB7 ${description} \xB7 ${inv ? "Kus u\u017E je v invent\xE1\u0159i vlastn\xEDka; znovu neplatit." : "Chyb\xED na zv\xED\u0159eti; lze koupit a p\u0159\xEDmo nasadit."}`,
+        `${gear3.priceD}d \xB7 ${gear3.weightLb} lb \xB7 ${description} \xB7 ${inv ? "Kus u\u017E je v invent\xE1\u0159i vlastn\xEDka; znovu neplatit." : "Chyb\xED na zv\xED\u0159eti; lze koupit a p\u0159\xEDmo nasadit."}`,
         action
       ));
     };
@@ -82584,7 +82806,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
       }
     }
-    const gear2 = [];
+    const gear3 = [];
     for (const item6 of owned2.filter((x) => MASS_SLOTS3.has(x.slot))) {
       const halfRation = ["hmk:gear:hmk-p120-026", "hmk:gear:hmk-p120-027"].includes(item6.sourceItemId) && item6.snapshot?.id === item6.sourceItemId && item6.snapshot?.properties?.weightLb === 3 && Number.isSafeInteger(item6.quantity * 2) && item6.quantity >= 0.5;
       const foragedPortion = typeof item6._foragingCarryReceipt === "string" && item6._foragingCarryReceipt && Number.isSafeInteger(item6.quantity * 2) && item6.quantity >= 0.5 && item6.slot === "carried" && String(item6.snapshot?.name || "").startsWith("Nalezen\xE1 potrava \xB7 ");
@@ -82622,20 +82844,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       if (isBandageInventoryItem(item6)) physicalWeight = bandageWeightLb(item6.quantity) / item6.quantity;
       const fractionalRation = (halfRation || foragedPortion) && !Number.isSafeInteger(item6.quantity);
-      gear2.push({
+      gear3.push({
         id: item6.id,
         weightLb: fractionalRation ? physicalWeight * item6.quantity : physicalWeight,
         quantity: fractionalRation ? 1 : item6.quantity,
         stowage
       });
     }
-    const backpackPacked = gear2.some((x) => x.stowage === "backpack");
+    const backpackPacked = gear3.some((x) => x.stowage === "backpack");
     if (backpackPacked && !owned2.some((x) => MASS_SLOTS3.has(x.slot) && /\bbackpack\b/i.test(x.snapshot?.name || "")))
       issues.push("Backpack reduction claimed but no actual backpack is carried");
     let gearLoad = null;
     if (!issues.some((x) => /weight|stowage|quantity|backpack|duplicate inventory|equipment slot/.test(x.toLowerCase()))) {
       try {
-        gearLoad = calculateGearLoad(gear2);
+        gearLoad = calculateGearLoad(gear3);
       } catch (e) {
         issues.push(`Gear load: ${e.message}`);
       }
@@ -91176,18 +91398,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               w.kind === "cold" && cp23 && typeof cp23 === "object" && !Array.isArray(cp23) && typeof cp23.inventoryWitness === "string" && typeof cp23.automaticCloak === "boolean" && (cp23.gearSourceId === null || typeof cp23.gearSourceId === "string") && (cp23.shelterSourceId === null || typeof cp23.shelterSourceId === "string") && (cp23.gearName === null || typeof cp23.gearName === "string") && Object.keys(cp23).sort().join("|") === "automaticCloak|gearName|gearSourceId|inventoryWitness|shelterSourceId",
               "Weather Cold: neplatn\xFD doklad ochrany proti chladu."
             );
-            let gear2 = null, shelter = null;
+            let gear3 = null, shelter = null;
             try {
               const pair = JSON.parse(cp23.inventoryWitness);
               must13(Array.isArray(pair) && pair.length === 2, "Cold invent\xE1\u0159 mus\xED obsahovat dva zdroje.");
-              [gear2, shelter] = pair;
+              [gear3, shelter] = pair;
             } catch {
               throw Error("Weather Cold: po\u0161kozen\xFD doklad invent\xE1\u0159e.");
             }
             const itemValid = (item6) => item6 && typeof item6 === "object" && !Array.isArray(item6) && item6.characterId === w.id && Number.isSafeInteger(item6.quantity) && item6.quantity > 0 && !["chest", "stable"].includes(item6.slot) && item6.destroyed !== true;
-            const gearRule = gear2 && coldCatalogRule(gear2), shelterRule = shelter && coldCatalogRule(shelter);
+            const gearRule = gear3 && coldCatalogRule(gear3), shelterRule = shelter && coldCatalogRule(shelter);
             must13(
-              (gear2 === null && (cp23.gearSourceId === null && cp23.gearName === null && !cp23.automaticCloak) || itemValid(gear2) && gearRule && gearRule.kind !== "shelter" && cp23.gearSourceId === gear2.id && cp23.gearName === (gear2.snapshot?.name ?? null) && (!cp23.automaticCloak || gearRule.kind === "cloak" && (gear2.snapshot?.category === "armor" && gear2.slot === "worn" || gear2.snapshot?.category === "other" && gear2.coldWorn === true))) && (shelter === null && (cp23.shelterSourceId === null || cp23.shelterSourceId === "Shallow cave \xB7 GM") || itemValid(shelter) && shelterRule?.kind === "shelter" && cp23.shelterSourceId === shelter.id) && w.protection === (gearRule?.av ?? 0) + (cp23.shelterSourceId === "Shallow cave \xB7 GM" ? 3 : shelterRule?.av ?? 0),
+              (gear3 === null && (cp23.gearSourceId === null && cp23.gearName === null && !cp23.automaticCloak) || itemValid(gear3) && gearRule && gearRule.kind !== "shelter" && cp23.gearSourceId === gear3.id && cp23.gearName === (gear3.snapshot?.name ?? null) && (!cp23.automaticCloak || gearRule.kind === "cloak" && (gear3.snapshot?.category === "armor" && gear3.slot === "worn" || gear3.snapshot?.category === "other" && gear3.coldWorn === true))) && (shelter === null && (cp23.shelterSourceId === null || cp23.shelterSourceId === "Shallow cave \xB7 GM") || itemValid(shelter) && shelterRule?.kind === "shelter" && cp23.shelterSourceId === shelter.id) && w.protection === (gearRule?.av ?? 0) + (cp23.shelterSourceId === "Shallow cave \xB7 GM" ? 3 : shelterRule?.av ?? 0),
               "Weather Cold: doklad vybaven\xED neodpov\xEDd\xE1 ochran\u011B nebo postav\u011B."
             );
             protectionEvidence = { coldProtection: cp23 };
@@ -108259,7 +108481,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.422";
+  var APP_VERSION = "94.423";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -111722,8 +111944,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (v.conveyance === "mount" && !(v.transportedMemberIds || []).length) {
         if (!v.travelRideAnimalId) return { field: "travelRideAnimalId", message: "J\xEDzda na zv\xED\u0159eti: vyberte konkr\xE9tn\xED j\xEDzdn\xED zv\xED\u0159e ze St\xE1je je\u0161t\u011B p\u0159ed vyhodnocen\xEDm." };
         if (!(v.stableAnimalIds || []).includes(v.travelRideAnimalId)) return { field: "stableAnimalIds", message: "J\xEDzda na zv\xED\u0159eti: zvolen\xE9 j\xEDzdn\xED zv\xED\u0159e mus\xED b\xFDt za\u0161krtnuto v seznamu St\xE1je. P\u0159ed zah\xE1jen\xEDm test\u016F z\u016Fst\xE1v\xE1 seznam aktivn\xED." };
-        const gear2 = planTravelEquipment93812(data, campaignKey4(data.campaignClock), v).checks.find((check86) => check86.status === "missing" && check86.id.startsWith("gear:"));
-        if (gear2) return { field: "transportEquipment", message: gear2.title + ". Dopl\u0148te v\xFDstroj v kontroln\xEDm seznamu dopravy a potom vyberte jezdce." };
+        const gear3 = planTravelEquipment93812(data, campaignKey4(data.campaignClock), v).checks.find((check86) => check86.status === "missing" && check86.id.startsWith("gear:"));
+        if (gear3) return { field: "transportEquipment", message: gear3.title + ". Dopl\u0148te v\xFDstroj v kontroln\xEDm seznamu dopravy a potom vyberte jezdce." };
         if (!v.travelRideRiderId || !(v.memberIds || []).includes(v.travelRideRiderId)) return { field: "travelRideRiderId", message: "J\xEDzda na zv\xED\u0159eti: vyberte konkr\xE9tn\xEDho jezdce s Riding ML z t\xE9to skupiny." };
       }
       const roleIssue = episodeTransportSkillIssue(v);
@@ -111732,8 +111954,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const clock = data.campaignClock, cid = campaignKey4(clock);
         const occupancy = episodeOccupancy93956(v, clock);
         if (occupancy) {
-          const gear2 = planTravelEquipment93812(data, cid, v).checks.find((check86) => check86.status === "missing" && (check86.id.startsWith("gear:") || check86.id.startsWith("packHandler_")));
-          if (gear2) return { field: "stableAnimalIds", message: gear2.title + ". " + gear2.detail };
+          const gear3 = planTravelEquipment93812(data, cid, v).checks.find((check86) => check86.status === "missing" && (check86.id.startsWith("gear:") || check86.id.startsWith("packHandler_")));
+          if (gear3) return { field: "stableAnimalIds", message: gear3.title + ". " + gear3.detail };
           const roster = travellingLivestock(data, cid);
           for (const ride of occupancy.riders) episodeMountLoad93956(ride, roster, cid);
           if (["cart", "wagon"].includes(v.conveyance)) episodePassengerMass93816(v);
@@ -112030,9 +112252,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const otherGroupAnimals93848 = episodeAnimalReservations93848();
     const transportVehicleRows2 = availableTransportVehicles93756(data, campaignKey4(clock));
     const looseTravelVehicles = (data.inventory || []).flatMap((i) => {
-      const gear2 = VEHICLES_TACK_P122.find((t) => t.id === i.snapshot?.properties?.stableTackId);
-      if (!gear2 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear2.name) || i.sourceItemId !== "hmk:stable-gear:" + gear2.id || !["none", "carried"].includes(i.slot) || i.quantity !== 1 || i.snapshot?.properties?.weightLb !== gear2.weightLb) return [];
-      return stableTravelRoster.filter((a) => isDraughtAnimal(a) && a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(clock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear2.name, ownerName: character(i.characterId)?.name || "Majitel" }));
+      const gear3 = VEHICLES_TACK_P122.find((t) => t.id === i.snapshot?.properties?.stableTackId);
+      if (!gear3 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear3.name) || i.sourceItemId !== "hmk:stable-gear:" + gear3.id || !["none", "carried"].includes(i.slot) || i.quantity !== 1 || i.snapshot?.properties?.weightLb !== gear3.weightLb) return [];
+      return stableTravelRoster.filter((a) => isDraughtAnimal(a) && a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(clock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear3.name, ownerName: character(i.characterId)?.name || "Majitel" }));
     });
     const earlier = latest2?.settings || {};
     const skillCandidates = data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.campaignMinute === clock.minute && ["Survival", "Tracking", "Animalcraft", "Riding", "Awareness"].some((skill6) => episodeSkillProof(j, skill6, j.characterId, campaignKey4(clock), clock.minute)));
@@ -120074,10 +120296,10 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
   var lockPickKitId = "hmk:gear:hmk-p120-016";
   function lockPickingInventory(actor, cid) {
     const products = new Map(data.journal.filter((row) => row.calendarCampaignId === cid && row.calendarProjectProduct?.complexity).map((row) => [row.calendarProjectProduct.inventoryId, row.calendarProjectProduct.complexity]));
-    const gear2 = data.inventory.filter((item6) => item6.characterId === actor.id && item6.quantity > 0 && ["carried", "none", "main_hand", "off_hand", "worn"].includes(item6.slot));
+    const gear3 = data.inventory.filter((item6) => item6.characterId === actor.id && item6.quantity > 0 && ["carried", "none", "main_hand", "off_hand", "worn"].includes(item6.slot));
     return {
-      kit: gear2.find((item6) => item6.sourceItemId === lockPickKitId && item6.snapshot?.id === lockPickKitId),
-      locks: gear2.filter((item6) => products.has(item6.id)).map((item6) => ({ id: item6.id, label: item6.snapshot.name, complexity: products.get(item6.id) }))
+      kit: gear3.find((item6) => item6.sourceItemId === lockPickKitId && item6.snapshot?.id === lockPickKitId),
+      locks: gear3.filter((item6) => products.has(item6.id)).map((item6) => ({ id: item6.id, label: item6.snapshot.name, complexity: products.get(item6.id) }))
     };
   }
   function lockPickingJournal(actor, cid) {
@@ -121822,8 +122044,8 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     });
     document.querySelector("[data-stable-preview-board]:not([hidden]) [data-stable-preview-person]")?.focus();
   });
-  function stableEquipmentPurpose93839(gear2, beast) {
-    const name6 = gear2?.name || "";
+  function stableEquipmentPurpose93839(gear3, beast) {
+    const name6 = gear3?.name || "";
     if (["Cart, 2-wheel", "Sled", "Wagon, 4-wheel", "Harness, ox", "Harness, horse", "Collar, horse"].includes(name6)) return "draft";
     if (["Pack harness", "Saddle bags, 15 lb"].includes(name6)) return "pack";
     if (name6 === "Horseshoes, 4") return "care";
@@ -121921,10 +122143,10 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     const training = data.journal.filter((j) => j.livestockTraining?.animalId === a.id && j.calendarCampaignId === campaignId3);
     const siblings = verifiedLivestock2(data, campaignId3).filter((other) => other.id !== a.id && other.ownerId === a.ownerId && !stableBurden2(data, campaignId3, other).exit);
     const rows2 = (array, kind2) => array.map((e) => {
-      const gear2 = VEHICLES_TACK_P122.find((t) => t.id === e.itemId);
+      const gear3 = VEHICLES_TACK_P122.find((t) => t.id === e.itemId);
       const transfer = kind2 !== "cargo";
-      const action = transfer ? `<form data-hmk-stable-event class="hmk-stable-move"><input type="hidden" name="animalId" value="${esc4(a.id)}"><input type="hidden" name="type" value="stable-gear-move"><input type="hidden" name="entryId" value="${esc4(e.entryId)}"><input type="hidden" name="inventoryId" value="${esc4(e.inventoryId || "")}"><input type="hidden" name="role" value="${kind2}"><input type="hidden" name="reason" value="Potvrzen\xFD fyzick\xFD p\u0159esun vybaven\xED; p\u016Fvodn\xED n\xE1kup i identita zachov\xE1ny"><select name="destination" required aria-label="Kam p\u0159edat ${esc4(gear2?.name || "p\u0159edm\u011Bt")}" title="Zvolit nov\xE9 um\xEDst\u011Bn\xED; zm\u011Bna se zap\xED\u0161e a\u017E po potvrzen\xED"><option value="inventory">Do invent\xE1\u0159e vlastn\xEDka</option>${siblings.filter((other) => stableGearFit93838(gear2, other).ok && (other.spec.breed === "elephant" ? e.weightLb === gear2.weightLb * 5 : e.weightLb === gear2.weightLb)).map((other) => `<option value="${esc4(other.id)}">Na ${esc4(other.name)} \xB7 ${esc4(other.spec.name)}</option>`).join("")}</select><button type="submit" class="secondary hc-small">P\u0159esunout</button></form>` : `<form data-hmk-stable-event><input type="hidden" name="animalId" value="${esc4(a.id)}"><input type="hidden" name="type" value="cargo-remove"><input type="hidden" name="entryId" value="${esc4(e.entryId)}"><input type="hidden" name="reason" value="Potvrzen\xE9 vylo\u017Een\xED n\xE1kladu"><button class="secondary hc-small">Vylo\u017Eit</button></form>`;
-      return `<tr><td class="hmk-stable-gear-name" tabindex="0" data-hmk-help="${esc4(transfer ? stableGearDescription580(gear2) : "Skute\u010Dn\xFD zaevidovan\xFD n\xE1klad")}" title="${esc4(transfer ? stableGearDescription580(gear2) : e.name)} \xB7 P\u016Fvod: ${esc4(e.reason)}">${esc4(transfer ? gear2?.name || "P\u0159edm\u011Bt" : e.name)}</td><td class="hmk-stable-gear-lb">${e.weightLb} lb</td><td class="hmk-stable-gear-source" title="${esc4(e.reason)}">${esc4(e.reason)}</td><td class="hmk-stable-gear-action">${dead ? "\u2014" : action}</td></tr>`;
+      const action = transfer ? `<form data-hmk-stable-event class="hmk-stable-move"><input type="hidden" name="animalId" value="${esc4(a.id)}"><input type="hidden" name="type" value="stable-gear-move"><input type="hidden" name="entryId" value="${esc4(e.entryId)}"><input type="hidden" name="inventoryId" value="${esc4(e.inventoryId || "")}"><input type="hidden" name="role" value="${kind2}"><input type="hidden" name="reason" value="Potvrzen\xFD fyzick\xFD p\u0159esun vybaven\xED; p\u016Fvodn\xED n\xE1kup i identita zachov\xE1ny"><select name="destination" required aria-label="Kam p\u0159edat ${esc4(gear3?.name || "p\u0159edm\u011Bt")}" title="Zvolit nov\xE9 um\xEDst\u011Bn\xED; zm\u011Bna se zap\xED\u0161e a\u017E po potvrzen\xED"><option value="inventory">Do invent\xE1\u0159e vlastn\xEDka</option>${siblings.filter((other) => stableGearFit93838(gear3, other).ok && (other.spec.breed === "elephant" ? e.weightLb === gear3.weightLb * 5 : e.weightLb === gear3.weightLb)).map((other) => `<option value="${esc4(other.id)}">Na ${esc4(other.name)} \xB7 ${esc4(other.spec.name)}</option>`).join("")}</select><button type="submit" class="secondary hc-small">P\u0159esunout</button></form>` : `<form data-hmk-stable-event><input type="hidden" name="animalId" value="${esc4(a.id)}"><input type="hidden" name="type" value="cargo-remove"><input type="hidden" name="entryId" value="${esc4(e.entryId)}"><input type="hidden" name="reason" value="Potvrzen\xE9 vylo\u017Een\xED n\xE1kladu"><button class="secondary hc-small">Vylo\u017Eit</button></form>`;
+      return `<tr><td class="hmk-stable-gear-name" tabindex="0" data-hmk-help="${esc4(transfer ? stableGearDescription580(gear3) : "Skute\u010Dn\xFD zaevidovan\xFD n\xE1klad")}" title="${esc4(transfer ? stableGearDescription580(gear3) : e.name)} \xB7 P\u016Fvod: ${esc4(e.reason)}">${esc4(transfer ? gear3?.name || "P\u0159edm\u011Bt" : e.name)}</td><td class="hmk-stable-gear-lb">${e.weightLb} lb</td><td class="hmk-stable-gear-source" title="${esc4(e.reason)}">${esc4(e.reason)}</td><td class="hmk-stable-gear-action">${dead ? "\u2014" : action}</td></tr>`;
     }).join("");
     const options = VEHICLES_TACK_P122.filter((x) => !["Wheel", "Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(x.name) && stableGearFit93838(x, a).ok);
     const documentedWounds = new Map((encounterHealth?.wounds ?? []).map((w) => [w.id, w]));
@@ -145170,14 +145392,14 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const role = raw.role, entryId = String(raw.entryId || ""), destId = String(raw.destination || "");
     if (!["tack", "vehicle"].includes(role) || !destId || !owner || source5.ownerId !== owner.id) throw Error("Neplatn\xFD zdroj nebo c\xEDl p\u0159esunu.");
     const record7 = (role === "tack" ? before.tack : before.vehicles).find((e) => e.entryId === entryId && String(e.inventoryId || "") === String(raw.inventoryId || ""));
-    const gear2 = VEHICLES_TACK_P122.find((g) => g.id === record7?.itemId);
-    if (!record7 || !gear2) throw Error("P\u016Fvodn\xED vybaven\xED u\u017E nen\xED na zv\xED\u0159eti.");
+    const gear3 = VEHICLES_TACK_P122.find((g) => g.id === record7?.itemId);
+    if (!record7 || !gear3) throw Error("P\u016Fvodn\xED vybaven\xED u\u017E nen\xED na zv\xED\u0159eti.");
     const other = destId === "inventory" ? null : verifiedLivestock2(data, campaignId3).find((a) => a.id === destId && a.ownerId === source5.ownerId && a.id !== source5.id);
     if (destId !== "inventory" && !other) throw Error("C\xEDlov\xE9 zv\xED\u0159e nen\xED aktivn\xED nebo nem\xE1 stejn\xE9ho vlastn\xEDka.");
     if (other) {
-      const fit = stableGearFit93838(gear2, other);
+      const fit = stableGearFit93838(gear3, other);
       if (!fit.ok) throw Error(fit.reason);
-      const expected = other.spec.breed === "elephant" && role === "tack" ? gear2.weightLb * 5 : gear2.weightLb;
+      const expected = other.spec.breed === "elephant" && role === "tack" ? gear3.weightLb * 5 : gear3.weightLb;
       if (expected !== record7.weightLb) throw Error("Nesouhlas\xED velikost/ hmotnost postroje; nelze jej bez \xFApravy p\u0159endat na jin\xFD druh.");
     }
     if (role === "vehicle" && before.vehicleCargo.some((q) => q.vehicleId === record7.entryId)) throw Error("P\u0159ed p\u0159esunem vozu je nutn\xE9 vylo\u017Eit ve\u0161ker\xFD n\xE1klad vozidla.");
@@ -145190,17 +145412,17 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (known2 && (!inventory || inventory.slot !== "stable" || inventory.stableAnimalId !== source5.id)) throw Error("Invent\xE1rn\xED identita postroje nesouhlas\xED se St\xE1j\xED.");
     const original = !known2 && data.journal.find((j) => j.calendarCampaignId === campaignId3 && j.stableHub574?.animalId === source5.id && j.stableHub574?.entryId === entryId && ["tack-add", "vehicle-add"].includes(j.stableHub574.type));
     if (!known2 && !original) throw Error("Historick\xFD n\xE1kup nem\xE1 p\u016Fvodn\xED doklad, nelze jej zdvojit ani vyrobit.");
-    if (other && gear2.name === "Saddle, war" && !ask(`HMK 122: v\xE1le\u010Dn\xE9 sedlo je vyrobeno na m\xEDru konkr\xE9tn\xEDmu koni. GM potvrzuje, \u017Ee sedlo pro ${other.name} bylo skute\u010Dn\u011B upraveno a p\u0159izp\u016Fsobeno? Bez \xFApravy ho nelze jen p\u0159ehodit.`)) return;
-    if (!ask(`Potvrdit skute\u010Dn\xFD p\u0159esun ${gear2.name} (${record7.weightLb} lb) ze zv\xED\u0159ete ${source5.name} ${other ? "na zv\xED\u0159e " + other.name : "do invent\xE1\u0159e " + owner.name}?
+    if (other && gear3.name === "Saddle, war" && !ask(`HMK 122: v\xE1le\u010Dn\xE9 sedlo je vyrobeno na m\xEDru konkr\xE9tn\xEDmu koni. GM potvrzuje, \u017Ee sedlo pro ${other.name} bylo skute\u010Dn\u011B upraveno a p\u0159izp\u016Fsobeno? Bez \xFApravy ho nelze jen p\u0159ehodit.`)) return;
+    if (!ask(`Potvrdit skute\u010Dn\xFD p\u0159esun ${gear3.name} (${record7.weightLb} lb) ze zv\xED\u0159ete ${source5.name} ${other ? "na zv\xED\u0159e " + other.name : "do invent\xE1\u0159e " + owner.name}?
 Pen\xEDze se nem\u011Bn\xED; invent\xE1\u0159, hmotnost, ENC a nosnost se p\u0159epo\u010Dtou a\u017E po potvrzen\xED.`)) return;
-    const reason = "Skute\u010Dn\xFD p\u0159esun " + gear2.name + " od " + source5.name + " " + (other ? "na " + other.name : "do invent\xE1\u0159e " + owner.name);
+    const reason = "Skute\u010Dn\xFD p\u0159esun " + gear3.name + " od " + source5.name + " " + (other ? "na " + other.name : "do invent\xE1\u0159e " + owner.name);
     if (mutate(() => {
       if (campaignKey4(data.campaignClock) !== campaignId3 || data.campaignClock.minute !== minute9 || combatInitiativeSequence) throw Error("Zm\u011Bnila se kampa\u0148, \u010Das nebo Initiative.");
       const liveFrom = verifiedLivestock2(data, campaignId3).find((a) => a.id === source5.id && a.ownerId === owner.id);
       const liveTo = other && verifiedLivestock2(data, campaignId3).find((a) => a.id === other.id && a.ownerId === owner.id);
       if (!liveFrom || other && !liveTo) throw Error("Zv\xED\u0159e u\u017E nen\xED dostupn\xE9.");
       const now = stableBurden2(data, campaignId3, liveFrom), itemNow = (role === "tack" ? now.tack : now.vehicles).find((g) => g.entryId === entryId);
-      if (!itemNow || itemNow.itemId !== gear2.id || itemNow.weightLb !== record7.weightLb || itemNow.inventoryId !== record7.inventoryId) throw Error("P\u0159edm\u011Bt se mezit\xEDm zm\u011Bnil.");
+      if (!itemNow || itemNow.itemId !== gear3.id || itemNow.weightLb !== record7.weightLb || itemNow.inventoryId !== record7.inventoryId) throw Error("P\u0159edm\u011Bt se mezit\xEDm zm\u011Bnil.");
       if (role === "vehicle" && now.vehicleCargo.some((q) => q.vehicleId === entryId)) throw Error("V\u016Fz st\xE1le obsahuje n\xE1klad.");
       if (role === "tack") {
         const names10 = now.tack.filter((t) => t.entryId !== entryId).map((t) => VEHICLES_TACK_P122.find((g) => g.id === t.itemId)?.name);
@@ -145212,7 +145434,7 @@ Pen\xEDze se nem\u011Bn\xED; invent\xE1\u0159, hmotnost, ENC a nosnost se p\u015
         const i2 = data.inventory.find((i3) => i3.id === inventoryId && i3.characterId === owner.id);
         if (!i2 || i2.slot !== "stable" || i2.stableAnimalId !== source5.id) throw Error("P\u016Fvodn\xED invent\xE1rn\xED polo\u017Eka byla zm\u011Bn\u011Bna.");
       } else {
-        const catalog3 = STABLE_GEAR_CATALOG_580.find((g) => g.properties.stableTackId === gear2.id);
+        const catalog3 = STABLE_GEAR_CATALOG_580.find((g) => g.properties.stableTackId === gear3.id);
         if (!catalog3 || !original || data.inventory.some((i2) => i2.id === inventoryId)) throw Error("Chyb\xED jedine\u010Dn\xFD p\u016Fvodn\xED doklad nebo katalog p\u0159edm\u011Btu.");
         const snap = structuredClone(catalog3);
         snap.properties.weightLb = record7.weightLb;
@@ -145242,12 +145464,12 @@ Pen\xEDze se nem\u011Bn\xED; invent\xE1\u0159, hmotnost, ENC a nosnost se p\u015
         calendarCampaignId: campaignId3,
         campaignMinute: minute9,
         createdAt: at4,
-        title: "HMK 122 \xB7 St\xE1j \xB7 fyzick\xFD p\u0159esun " + gear2.name,
+        title: "HMK 122 \xB7 St\xE1j \xB7 fyzick\xFD p\u0159esun " + gear3.name,
         body: reason + " \xB7 bez nov\xE9ho n\xE1kupu",
         stableHub574: event
       });
       const base3 = { format: STABLE_HUB_FORMAT_5742, animalId: source5.id, ownerId: owner.id, entryId, inventoryId, role, reason };
-      journal(known2 ? { ...base3, type: "inventory-gear-detach" } : { ...base3, type: "legacy-gear-detach", itemId: gear2.id, weightLb: record7.weightLb, sourceProofId: original.id }, source5);
+      journal(known2 ? { ...base3, type: "inventory-gear-detach" } : { ...base3, type: "legacy-gear-detach", itemId: gear3.id, weightLb: record7.weightLb, sourceProofId: original.id }, source5);
       const i = data.inventory.find((i2) => i2.id === inventoryId);
       if (!i) throw Error("Chyb\xED invent\xE1rn\xED polo\u017Eka.");
       i.slot = other ? "stable" : "carried";
@@ -145261,16 +145483,16 @@ Pen\xEDze se nem\u011Bn\xED; invent\xE1\u0159, hmotnost, ENC a nosnost se p\u015
           type: "inventory-gear-attach",
           entryId: uuid(),
           inventoryId,
-          itemId: gear2.id,
+          itemId: gear3.id,
           role,
-          name: gear2.name,
+          name: gear3.name,
           weightLb: record7.weightLb,
           quantity: 1,
           reason
         };
         journal(to, other);
       }
-    })) notice = `P\u0159esun ${gear2.name}: ${source5.name} \u2192 ${other?.name || "invent\xE1\u0159 " + owner.name}; nov\xFD n\xE1kup ani trval\xE1 ztr\xE1ta nevznikly.`;
+    })) notice = `P\u0159esun ${gear3.name}: ${source5.name} \u2192 ${other?.name || "invent\xE1\u0159 " + owner.name}; nov\xFD n\xE1kup ani trval\xE1 ztr\xE1ta nevznikly.`;
   }
   document.addEventListener("submit", (e) => {
     const form = e.target;
@@ -145333,14 +145555,14 @@ Pen\xEDze se nem\u011Bn\xED; invent\xE1\u0159, hmotnost, ENC a nosnost se p\u015
         if (raw.mode === "buy") cashDelta = -event.priceD;
       } else if (type === "inventory-gear-attach") {
         const item6 = data.inventory.find((i) => i.id === raw.inventoryId && i.characterId === animal.ownerId);
-        const gear2 = VEHICLES_TACK_P122.find((t) => t.id === item6?.snapshot?.properties?.stableTackId);
-        if (!item6 || !gear2 || gear2.name === "Wheel" || item6.sourceItemId !== "hmk:stable-gear:" + gear2.id || !["carried", "none"].includes(item6.slot) || item6.quantity !== 1 || item6.snapshot.properties.weightLb !== gear2.weightLb) throw Error("V\xFDstroj nen\xED jedin\xFD fyzick\xFD kus z Knihovny v invent\xE1\u0159i vlastn\xEDka.");
-        const role = ["Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(gear2.name) ? "vehicle" : "tack";
-        if (!stableGearFit93838(gear2, animal).ok) throw Error(stableGearFit93838(gear2, animal).reason);
-        if (!animal.spec.breed && ["Pack harness", "Saddle bags, 15 lb"].includes(gear2.name)) throw Error("Tento druh nem\xE1 dolo\u017Eenou nosnou funkci.");
-        const weightLb = animal.spec.breed === "elephant" && role === "tack" ? gear2.weightLb * 5 : gear2.weightLb;
+        const gear3 = VEHICLES_TACK_P122.find((t) => t.id === item6?.snapshot?.properties?.stableTackId);
+        if (!item6 || !gear3 || gear3.name === "Wheel" || item6.sourceItemId !== "hmk:stable-gear:" + gear3.id || !["carried", "none"].includes(item6.slot) || item6.quantity !== 1 || item6.snapshot.properties.weightLb !== gear3.weightLb) throw Error("V\xFDstroj nen\xED jedin\xFD fyzick\xFD kus z Knihovny v invent\xE1\u0159i vlastn\xEDka.");
+        const role = ["Cart, 2-wheel", "Sled", "Wagon, 4-wheel"].includes(gear3.name) ? "vehicle" : "tack";
+        if (!stableGearFit93838(gear3, animal).ok) throw Error(stableGearFit93838(gear3, animal).reason);
+        if (!animal.spec.breed && ["Pack harness", "Saddle bags, 15 lb"].includes(gear3.name)) throw Error("Tento druh nem\xE1 dolo\u017Eenou nosnou funkci.");
+        const weightLb = animal.spec.breed === "elephant" && role === "tack" ? gear3.weightLb * 5 : gear3.weightLb;
         if (weightLb !== item6.snapshot.properties.weightLb) throw Error("V\xFDstroj vy\u017Eaduj\xEDc\xED \xFApravu hmotnosti mus\xED m\xEDt samostatn\xFD dolo\u017Een\xFD p\u0159edm\u011Bt.");
-        Object.assign(event, { entryId: uuid(), inventoryId: item6.id, itemId: gear2.id, role, name: gear2.name, quantity: 1, weightLb });
+        Object.assign(event, { entryId: uuid(), inventoryId: item6.id, itemId: gear3.id, role, name: gear3.name, quantity: 1, weightLb });
       } else if (type === "inventory-gear-detach") {
         const found = [...p.tack, ...p.vehicles].find((g) => g.entryId === raw.entryId && g.inventoryId === raw.inventoryId);
         if (!found) throw Error("Zvolen\xE1 v\xFDstroj ji\u017E nen\xED na zv\xED\u0159eti.");
@@ -145548,9 +145770,9 @@ ${reason}${cashDelta ? "\nZm\u011Bna hotovosti " + cashDelta + "d" : ""}`)) retu
   document.addEventListener("change", (e) => {
     const select = e.target?.closest?.("select[data-hmk-stable-gear-select]");
     if (!select) return;
-    const gear2 = VEHICLES_TACK_P122.find((t) => t.id === select.value) || null;
+    const gear3 = VEHICLES_TACK_P122.find((t) => t.id === select.value) || null;
     const inv = data.inventory.find((i) => i.id === select.value);
-    const item6 = gear2 || VEHICLES_TACK_P122.find((t) => t.id === inv?.snapshot?.properties?.stableTackId);
+    const item6 = gear3 || VEHICLES_TACK_P122.find((t) => t.id === inv?.snapshot?.properties?.stableTackId);
     if (item6) {
       select.setAttribute("data-hmk-help", stableGearDescription580(item6));
       hmkHideJournalTooltip();
@@ -157142,10 +157364,10 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
   function sharedTravelInputWitness93768(ids4) {
     const chosen = [...new Set(ids4)].sort();
     const people = chosen.map((id5) => character(id5)).map((c) => c ? structuredClone(c) : null);
-    const gear2 = (data.inventory || []).filter((x) => chosen.includes(x.characterId)).map((x) => structuredClone(x)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
-    const linkedItemIds = new Set(gear2.map((x) => x.itemId));
+    const gear3 = (data.inventory || []).filter((x) => chosen.includes(x.characterId)).map((x) => structuredClone(x)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    const linkedItemIds = new Set(gear3.map((x) => x.itemId));
     const definitions = (data.items || []).filter((x) => linkedItemIds.has(x.id)).map((x) => structuredClone(x)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
-    return JSON.stringify({ chosen, people, gear: gear2, definitions });
+    return JSON.stringify({ chosen, people, gear: gear3, definitions });
   }
   function episodeHasTracking93833(actorId) {
     const actor = character(actorId);
@@ -157654,8 +157876,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       try {
         const available2 = (v.stableAnimalIds || []).filter((id5) => !reservations.has(id5));
         const riderMount = resolveTravelMount93837(travellingLivestock(data, campaignKey4(data.campaignClock)), available2, v.travelRideAnimalId || "");
-        const gear2 = planTravelEquipment93812(data, campaignKey4(data.campaignClock), { ...v, stableAnimalIds: available2 });
-        mountReady = !!riderMount.animal && !gear2.checks.some((c) => c.status === "missing");
+        const gear3 = planTravelEquipment93812(data, campaignKey4(data.campaignClock), { ...v, stableAnimalIds: available2 });
+        mountReady = !!riderMount.animal && !gear3.checks.some((c) => c.status === "missing");
       } catch {
         mountReady = false;
       }
@@ -160178,12 +160400,12 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const due2 = (v.orientationUse || "new") === "new" && episodeDroverRequirement93851(v).present && !v.droverProofId;
     const documented = plan.checks.filter((x) => x.status === "ok").length;
     const list3 = plan.checks.map((item6) => {
-      const a = item6.action, gear2 = a?.gearId ? VEHICLES_TACK_P122.find((t) => t.id === a.gearId) : null;
+      const a = item6.action, gear3 = a?.gearId ? VEHICLES_TACK_P122.find((t) => t.id === a.gearId) : null;
       const label4 = item6.status === "ok" ? "\u2713" : item6.status === "missing" ? "\u25CB" : "\xB7";
       let buttons = "";
-      if (a?.gearId && a.animalId && gear2) {
-        if (a.mode === "attach") buttons = `<button type="button" class="hc-small secondary" data-episode-equipment-action="attach" data-animal-id="${esc4(a.animalId)}" data-item-id="${esc4(gear2.id)}" data-inventory-id="${esc4(a.inventoryId)}">${["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear2.name) ? "Za\u0159adit vlastn\u011Bn\xFD v\u016Fz \xB7 bez platby" : "Nasadit z invent\xE1\u0159e \xB7 bez platby"}</button>`;
-        else buttons = `<button type="button" class="hc-small" data-episode-equipment-action="${a.mode === "vehicle-buy" ? "vehicle-buy" : "buy"}" data-animal-id="${esc4(a.animalId)}" data-item-id="${esc4(gear2.id)}">Koupit a za\u0159adit \xB7 ${gear2.priceD}d</button> <button type="button" class="hc-small secondary" data-episode-equipment-action="${a.mode === "vehicle-buy" ? "vehicle-gift" : "gift"}" data-animal-id="${esc4(a.animalId)}" data-item-id="${esc4(gear2.id)}">P\u0159id\u011Blit zdarma a nasadit (GM)</button>`;
+      if (a?.gearId && a.animalId && gear3) {
+        if (a.mode === "attach") buttons = `<button type="button" class="hc-small secondary" data-episode-equipment-action="attach" data-animal-id="${esc4(a.animalId)}" data-item-id="${esc4(gear3.id)}" data-inventory-id="${esc4(a.inventoryId)}">${["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear3.name) ? "Za\u0159adit vlastn\u011Bn\xFD v\u016Fz \xB7 bez platby" : "Nasadit z invent\xE1\u0159e \xB7 bez platby"}</button>`;
+        else buttons = `<button type="button" class="hc-small" data-episode-equipment-action="${a.mode === "vehicle-buy" ? "vehicle-buy" : "buy"}" data-animal-id="${esc4(a.animalId)}" data-item-id="${esc4(gear3.id)}">Koupit a za\u0159adit \xB7 ${gear3.priceD}d</button> <button type="button" class="hc-small secondary" data-episode-equipment-action="${a.mode === "vehicle-buy" ? "vehicle-gift" : "gift"}" data-animal-id="${esc4(a.animalId)}" data-item-id="${esc4(gear3.id)}">P\u0159id\u011Blit zdarma a nasadit (GM)</button>`;
       }
       const jump = item6.id === "vehicle" ? "transportVehicleKey" : item6.id === "team" ? "transportTeamIds" : item6.id === "animals" ? "stableAnimalIds" : item6.id === "weight" ? "transportExtraLb" : item6.id === "gm" ? "transportCoLocated" : null;
       if (jump) buttons += ` <button type="button" class="hc-small secondary" data-episode-equipment-jump="${jump}">Uk\xE1zat pole</button>`;
@@ -160311,12 +160533,12 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       if (!plan || plan.done || plan.kind !== "travel" || plan.id !== sharedTimeWindowActivePlanId)
         throw Error("Dopln\u011Bn\xED v\xFDstroje je mo\u017En\xE9 jen v aktivn\xED, dosud nepotvrzen\xE9 skupin\u011B Pochod.");
       const cid = campaignKey4(data.campaignClock), animal = verifiedLivestock2(data, cid).find((a) => a.id === btn2.dataset.animalId);
-      const gear2 = VEHICLES_TACK_P122.find((x) => x.id === btn2.dataset.itemId);
-      if (!animal || !gear2) throw Error("Zv\xED\u0159e nebo katalogov\xE1 v\xFDstroj ji\u017E neexistuje. Obnovte St\xE1j.");
+      const gear3 = VEHICLES_TACK_P122.find((x) => x.id === btn2.dataset.itemId);
+      if (!animal || !gear3) throw Error("Zv\xED\u0159e nebo katalogov\xE1 v\xFDstroj ji\u017E neexistuje. Obnovte St\xE1j.");
       const action = btn2.dataset.episodeEquipmentAction;
       if (!["buy", "gift", "attach", "vehicle-buy", "vehicle-gift"].includes(action)) throw Error("Nezn\xE1m\xE9 po\u0159\xEDzen\xED v\xFDstroje.");
       const v = episodeFormSnapshot(form), current2 = planTravelEquipment93812(data, cid, v);
-      const req4 = current2.checks.find((x) => x.action?.animalId === animal.id && x.action?.gearId === gear2.id && (action === "attach" ? x.action.inventoryId === btn2.dataset.inventoryId : x.action.mode === "buy" || x.action.mode === "vehicle-buy"));
+      const req4 = current2.checks.find((x) => x.action?.animalId === animal.id && x.action?.gearId === gear3.id && (action === "attach" ? x.action.inventoryId === btn2.dataset.inventoryId : x.action.mode === "buy" || x.action.mode === "vehicle-buy"));
       if (!req4) throw Error("Tato v\xFDstroj nen\xED moment\xE1ln\u011B chyb\u011Bj\xEDc\xEDm povinn\xFDm vybaven\xEDm vybran\xE9ho zv\xED\u0159ete. Aktualizujte kontroln\xED seznam.");
       const started = episodeEvaluationRequested || episodePendingSkillRequest || episodePinnedSkillFields.size > 0 || episodeOutstandingSkillTasks.length > 0;
       if (started) {
@@ -160335,7 +160557,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       } : {
         animalId: animal.id,
         type: action.startsWith("vehicle") ? "vehicle-add" : "tack-add",
-        itemId: gear2.id,
+        itemId: gear3.id,
         mode: ["gift", "vehicle-gift"].includes(action) ? "gift" : "buy",
         reason: "Po\u0159\xEDzen\xED chyb\u011Bj\xEDc\xED v\xFDstroje p\u0159i rozpracovan\xE9m Pochodu"
       };
@@ -160373,9 +160595,9 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     try {
       const idx = Number(form.querySelector("[data-episode-attach-vehicle-choice]")?.value);
       const list3 = (data.inventory || []).flatMap((i) => {
-        const gear2 = VEHICLES_TACK_P122.find((t) => t.id === i.snapshot?.properties?.stableTackId);
-        if (!gear2 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear2.name) || i.sourceItemId !== "hmk:stable-gear:" + gear2.id || !["none", "carried"].includes(i.slot) || i.quantity !== 1 || i.snapshot?.properties?.weightLb !== gear2.weightLb) return [];
-        return travellingLivestock(data, campaignKey4(data.campaignClock)).filter((a) => isDraughtAnimal(a) && a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(data.campaignClock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear2.name }));
+        const gear3 = VEHICLES_TACK_P122.find((t) => t.id === i.snapshot?.properties?.stableTackId);
+        if (!gear3 || !["Cart, 2-wheel", "Wagon, 4-wheel"].includes(gear3.name) || i.sourceItemId !== "hmk:stable-gear:" + gear3.id || !["none", "carried"].includes(i.slot) || i.quantity !== 1 || i.snapshot?.properties?.weightLb !== gear3.weightLb) return [];
+        return travellingLivestock(data, campaignKey4(data.campaignClock)).filter((a) => isDraughtAnimal(a) && a.ownerId === i.characterId && !stableBurden2(data, campaignKey4(data.campaignClock), a).exit).map((a) => ({ inventoryId: i.id, animalId: a.id, animalName: a.name, gearName: gear3.name }));
       });
       if (!Number.isSafeInteger(idx) || idx < 0 || idx >= list3.length) throw Error("Vyberte platnou dvojici vozidlo a zv\xED\u0159e ze St\xE1je.");
       const chosen = list3[idx];

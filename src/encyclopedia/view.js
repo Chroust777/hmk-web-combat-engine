@@ -1,3 +1,4 @@
+import {MELEE_REFERENCE, THROWN_REFERENCE, SHIELD_REFERENCE, RANGED_REFERENCE, MATERIAL_REFERENCE, ARTICLE_REFERENCE} from './gear-reference.js';
 import {TREATMENT_OUTCOMES} from './treatment-reference.js';
 import {CREATION_ANCHORS, CREATION_REFERENCE} from './creation-reference.js';
 import {SKILL_INDEX, SPECIALIZATIONS} from './skill-index.js';
@@ -27,6 +28,7 @@ const CHAPTERS = [
   ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['fate','Fate']]],
   ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise']]],
   ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby']]],
+  ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy']]],
   ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['elixiry','Příprava elixíru']]],
 ];
 
@@ -326,6 +328,44 @@ function health() {
   `;
 }
 
+function gear() {
+  return `
+    <p>WQ vyjadřuje kvalitu, HFT nároky na manipulaci, LNG pravidlovou třídu délky a ZD kostku zóny. Impact uvádí kostku, pevný modifikátor a aspekt. b znamená Blunt, e Edge a p Point. Hmotnost je v lb, vzdálenost v tabulkách střelby ve stopách, cena v d. U uvedených katalogových položek počítej s běžnými nepoškozenými kusy. ${source('97–98, 106–108')}</p>
+    ${heading('zbrane','Zbraně a jejich režimy')}
+    <p>Sloupec Režimy shrnuje základní a zapsané alternativní způsoby v katalogu. Změna zásahu může změnit aspekt i kostku Impact. Některé režimy dále mění parametry nebo mají vlastní podmínky, například obouruční držení, boj zblízka nebo hod. ${source('98–107')}</p>
+    ${table('Referenční výpis z katalogu zbraní', ['Zbraň','Třída','WQ','HFT','LNG','ZD','Režimy · kostka, změna, aspekt','lb','d','HMK'], MELEE_REFERENCE)}
+    ${heading('strelne','Střelné zbraně, střely a nátah')}
+    <p>BR je základní dosah pro Direct Attack. U luků a kuší vybírej podle konkrétního Draw. Pull je Archery ML + Strength ML před násobením napínákem. U praku je základní kostka d10, u luku nebo kuše ji určí hmotnost střely. ${source('108–110')}</p>
+    ${table('Luky, kuše a praky · HMK 109–110', ['Zbraň','WQ','Draw','BR (ft)','Impact','Volley','lb','d','HMK'], RANGED_REFERENCE)}
+    ${table('Vrhací zbraně · HMK 110', ['Zbraň','HFT','BR (ft)','Volley','PB ZD','Impact'], THROWN_REFERENCE)}
+    <p>Jiné vhodné vrhací zbraně mají BR 15 ft, Volley ×2 a PB ZD d8. Vycházejí z Melee Impact s postihem 2. ${source('110')}</p>
+    ${table('Střely, špičky a napínáky · HMK 108', ['Položka','Účinek'], [
+      ['Lehký dřík','d8, Volley ×4 pro luk / ×3 pro kuši. Cena 12 d za 12 kusů.'],
+      ['Těžký dřík','d12, Volley ×3 pro luk / ×2 pro kuši. Cena 15 d za 12 kusů.'],
+      ['Bodkin','AR 4 proti p, Impact TA 3.'],
+      ['Blunt','Polovina Strike Impact po modifikátorech.'],
+      ['Broad','+5 k Effective Impact pouze pro určení, zda vznikne Bleeder. Původní závažnost rány zůstává.'],
+      ['Belt & Claw','Pull ×3, 2 kola, 2 lb, 10 d.'],
+      ['Lever','Pull ×5, 4 kola, 3 lb, 25 d.'],
+      ['Windlass','Pull ×10, 8 kol, 5 lb, 60 d.'],
+    ])}
+    ${heading('stity','Štíty')}
+    ${table('Štíty · HMK 104', ['Štít','WQ','HFT','LNG','ZD','Impact','Shield Mod','Deflect TN','lb','d'], SHIELD_REFERENCE)}
+    <p>Off-hand při Block nebo Press se štítem nepřidává obvyklé +5 k HFT ani minimální postih −10. Při švihu štítem v off-hand platí oba. Pasivní Deflect se posuzuje při zásahu střelou zpředu nebo ze strany štítu a používá d10 proti TN konkrétního typu. ${source('104, 164–165')}</p>
+    ${heading('zbroje','Zbroje a vrstvy')}
+    <p>V tabulce je AV samotného materiálu pro b/e/p/f. Ochranu počítej podle skutečně kryté lokace a aspektu. Před složením vrstev zkontroluj pořadí a omezení v každé zóně. Podle kombinace může vzniknout Bulk vedle celkového ENC. Kódy a/p u článku odkazují na pravidlo paží nebo postih Perception. ${source('111–119')}</p>
+    ${table('AV podle materiálu · HMK 117', ['Materiál','Blunt','Edge','Point','Fire/Frost'], MATERIAL_REFERENCE)}
+    ${table('Příklady pravidel vrstev · HMK 117–119', ['Pravidlo','Použití'], [
+      ['Nejvýše pět vrstev','Posuzuj zónu a skutečné lokace. Z více materiálů v jedné pozici vybírej jednu možnost.'],
+      ['Padded a Quilted','V rámci pěti vrstev je přípustná jediná vrstva jednoho z těchto materiálů.'],
+      ['Povolené vnější vrstvy','Omezení posledního sloupce se týká konkrétních typů kusů. Padded nebo Quilted v této pozici přidá 5 ENC.'],
+      ['Příklad pro hlavu','Plate jako základ může mít Padded Cap pod přilbou a Cloth pod ním. Použij jen vrstvy, které chrání danou lokaci.'],
+    ])}
+    ${table('Referenční výpis oděvů a kusů zbroje · HMK 118', ['Kus','Materiál','d','lb','ENC','Kryté lokace'], ARTICLE_REFERENCE)}
+    <p>Inventář může uchovávat vlastní kopii zakoupeného kusu. Stav, aktuální WQ a modifikace se u konkrétního předmětu mohou lišit od základního katalogového řádku.</p>
+  `;
+}
+
 function projects() {
   return `
     <p>Obor určuje, kdo a s jakým zázemím může práci provést. Projekt určuje výstup, materiál, dobu a způsob vyhodnocení. Třeba u plavidla Shipwright posuzuje výrobu a Woodworking může dodat odborný příspěvek pracovníků. ${source('62, 84, 93')}</p>
@@ -349,7 +389,7 @@ function projects() {
 }
 
 export function encyclopediaView() {
-  const bodies = [creation,skills,tests,travel,health,projects];
+  const bodies = [creation,skills,tests,travel,health,gear,projects];
   return `<div class="journal-book-page hmk-ency-page" id="${id('uvod')}" tabindex="-1">
     <header class="folio-chapter-heading hmk-ency-title"><h1>Encyklopedie</h1><p>Pravidlová příručka k HârnMaster Kèthîra 1.2</p></header>
     <div class="hmk-ency-layout">
