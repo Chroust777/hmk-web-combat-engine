@@ -24,7 +24,7 @@ const CHAPTERS = [
   ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
   ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
   ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['fate','Fate']]],
-  ['cesty','Cestování',[['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení']]],
+  ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise']]],
   ['zdravi','Zranění a zdraví',[['lecba','Ošetření'],['krvaceni','Krvácení'],['expozice','Expozice a zásoby']]],
   ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['elixiry','Příprava elixíru']]],
 ];
@@ -198,13 +198,43 @@ function travel() {
   return `
     <p>Pravidlová sazba pochodu vychází ze čtyřhodinového základu HMK. V Keeper’s Ledgeru se pracuje se skutečnými minutami <strong>časovaného intervalu</strong>. Krajina, počasí a tempo určují způsob přepočtu. Jedna league odpovídá přibližně 4 km. ${source('141, 146')}</p>
     ${table('Devět kroků Trekking Routine', ['Krok','Co určit','HMK'], TRAVEL_STEPS.map(([name,text,pages],index)=>[`${index+1}. ${name}`,text,pages]))}
+    ${heading('cestovni-role','Doprava, role a zatížení')}
+    ${table('Doprava a zodpovědnost · HMK 141, 145–146', ['Situace','Co doložit','Drover Test'], [
+      ['Pěší přesun bez zvířat','Průvodce, skutečné členy a jejich zatížení','—'],
+      ['Jízda','Jezdce, vhodné zvíře, výstroj a zatížení','Riding'],
+      ['Vedené nebo nákladní zvíře','Vodiče, zvíře a odpovídající výstroj','Animalcraft'],
+      ['Kára nebo vůz','Vodiče, vozidlo, způsobilé spřežení, cestující a náklad','Animalcraft'],
+    ])}
+    <p>Nejpomalejší prostředek určí sazbu skupiny. Zatížení ověř u postav, zvířat i vozidla. Cestující ve vozidle a jeho vodič mají odlišné role. V aplikaci se pasivnímu cestujícímu při běžné jízdě nevyžaduje pohybový END SR. ${source('145–146, 150')}</p>
+    ${heading('pocasi','Počasí a návazné zdravotní testy')}
+    <p>Urči klima, roční dobu, výšku a suchou poušť. Hoď samostatný d10 na teplotu a srážky. Pro noc se používá tentýž teplotní hod s noční úpravou. Po určení dne se srážkami rozhodne d6 o průběhu srážek v konkrétním úseku. ${source('144')}</p>
+    ${table('Úpravy počasí · HMK 144', ['Okolnost','Dopad'], [
+      ['Členitá krajina','−1 k teplotě'],['Hory','−2 k teplotě'],['Alpínský terén','−4 k teplotě'],
+      ['Suchá poušť v létě','+4 k teplotě'],['Suchá poušť v kterémkoli období','+2 k hodu na srážky'],
+      ['Dosažení Cold TN','Chlad při upraveném hodu ≤ TN'],['Dosažení Heat TN','Horko při upraveném hodu ≥ TN'],
+      ['Srážky','Při hodu ≤ TN. Za chladu je pod TN sníh, při rovnosti plískanice nebo mrznoucí déšť.'],
+    ])}
+    ${table('Endurance (Survival) po výskytu rizika · HMK 149', ['Výsledek','Chlad','Horko'], [
+      ['CF','Cold Exposure a Frostbite','Heat Exposure HR 4 a Sunburn'],
+      ['F','Cold Exposure','Heat Exposure HR 5'],
+      ['S','+5 Weariness na čtyřhodinový základ','+10 Weariness na čtyřhodinový základ'],
+      ['CS','Bez dodatečné újmy','+5 Weariness na čtyřhodinový základ'],
+    ])}
+    <p>Vzniklé termíny a léčba pokračují v oddílu ${link('zdravi','Zranění a zdraví')}. ${source('149, 185–186')}</p>
     ${heading('mody','Hvězdy a režimy')}
+    ${table('Úpravy Survival SV průvodce · HMK 145', ['Podmínka','Úprava SV'], [
+      ['Znalost oblasti','+1'],['Stacionární Foraging v původním hexu','+2'],
+      ['Velká skupina','−1 za každých plných 10 členů'],['Noc','−3, až +1 za každý doložený zdroj světla'],
+      ['Drover F nebo CF','−1'],['Drover S nebo CS','0'],
+    ])}
     <p>Orienteering SV 0 a méně přináší Lax i Slow, SV 1–2 jednu z těchto nevýhod. SV 3–4 dovoluje základní pohyb. Od SV 5 se podle počtu hvězd přidělují výhody. Survival CF vyvolá příslušný Survival Hazard. ${source('145–146, 148')}</p>
     ${referenceList(TRAVEL_MODES)}
     <p>Příklad. Sazba 4 league za čtyřhodinový základ po jednom zbývajícím Slow klesne na 2 league. Za jednu hodinu skutečného pohybu to odpovídá 0,5 league, tedy přibližně 2 km.</p>
     ${heading('teren','Rychlost v terénu')}
     <p>Sazby uvádějí league za čtyřhodinový interval před úpravami režimů. Sloupec Bearing říká, kolik takových režimů průvodce potřebuje proti ztrátě směru. Pomlčka ve sloupci dopravy označuje chybějící sazbu. Nula je v pravidlech uvedená jako nulová základní sazba. ${source('146')}</p>
-    ${TERRAIN.map(([name,rows])=>table(name, ['Terén','Pěšky','Na zvířeti','Kára','Vůz','Bearing'], rows)).join('')}
+    ${TERRAIN.map(([name,rows])=>table(name+' · HMK 146', ['Terén','Pěšky','Na zvířeti','Kára','Vůz','Bearing'], rows)).join('')}
+    <p>Pouštní kamenité pláně mají sazbu rovinné venkovské cesty. Mimo vyznačenou či patrnou trasu použij 2 Bearing. Pěší chůze v dunách přidá 5 Weariness na čtyřhodinový základ, pokud družina nepřijme Slow. Rychlost pouštních hor odpovídá horskému skalnímu poli. ${source('146')}</p>
+    <p>Každý Progress nejdřív vyruší jeden Slow. Za zbývající Progress hoď d10 proti dvojnásobku výchozí sazby. Jeden nebo více úspěchů přidává nanejvýš 1 league ke čtyřhodinové sazbě. Zbývající Slow půlí sazbu opakovaně, Loaded ji půlí ještě jednou. ${source('146')}</p>
     ${heading('cestovni-vetve','Činnosti a následky')}
     ${referenceList(TRAVEL_BRANCHES)}
     ${table('Hody na nebezpečí · HMK 148', ['Druh','d10','Následek'], [
@@ -223,6 +253,15 @@ function travel() {
     ${table('Sledování stopy · HMK 147', ['Výsledek','Čtení stopy'], TRACKING)}
     ${heading('unava','Únava a zotavení')}
     ${table('Únava na cestě a zotavení · HMK 150', ['Činnost','Weariness'], TRAVEL_FATIGUE)}
+    ${heading('setkani','Setkání a Surprise')}
+    ${table('Náhodná setkání · HMK 150', ['Prostředí','den d10 ≤','noc d10 ≤'], [
+      ['Highway',2,1],['Rural',4,1],['Wilderness',1,'1, pouze jednou za 8 h'],['Underworld',9,9],
+    ])}
+    ${table('Typ vyhodnocení Surprise · HMK 150', ['Ostražitost první strany','Druhá Lax','Druhá Normal','Druhá Alert'], [
+      ['Lax','Protihod','Samostatný hod','Automaticky'],['Normal','Samostatný hod','Protihod','Samostatný hod'],
+      ['Alert','Automaticky','Samostatný hod','Protihod'],
+    ])}
+    <p>Při samostatném hodu testuje ostražitější průvodce. Alert ve Stalking hází Stealth, Alert ve Vigilance nebo Normal hází Awareness. Při shodné ostražitosti porovnej obě strany podle pravidel ${link('opposed','protihodů')}. Pokud má jedna strana Alert a druhá Lax, výhodu získá Alert automaticky. ${source('150')}</p>
     <p><strong>Plavba podle HMK.</strong> Voyage Routine má denní krok. Nejprve urči loď, vodní plochu, podmínky a kvalitu posádky. Seamanship popisuje práci posádky, Piloting znalost navigace. Denní odhad plavby využívá vlastní tabulky prostředí a trasy. ${source('82–84, 151–153')}</p>
     <p>Pro zdravotní výsledek nehody nebo expozice navazuje kapitola ${link('zdravi','Zranění a zdraví')}. Obecný způsob počítání hvězd je v kapitole ${link('testy','Skill Checky')}.</p>
   `;

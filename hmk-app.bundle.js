@@ -947,7 +947,7 @@
     ["postava", "Tvorba postavy", CREATION.map(([, label4], index) => [CREATION_ANCHORS[index], label4])],
     ["skilly", "Dovednosti a protihody", [["skupiny", "Skupiny a z\xE1klady"], ["protikatalog", "Katalog protihod\u016F"], ["specializace", "Specializace a odvozen\xE9 dovednosti"]]],
     ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["fate", "Fate"]]],
-    ["cesty", "Cestov\xE1n\xED", [["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"]]],
+    ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"]]],
     ["zdravi", "Zran\u011Bn\xED a zdrav\xED", [["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["expozice", "Expozice a z\xE1soby"]]],
     ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
   ];
@@ -1129,13 +1129,50 @@
     return `
     <p>Pravidlov\xE1 sazba pochodu vych\xE1z\xED ze \u010Dty\u0159hodinov\xE9ho z\xE1kladu HMK. V Keeper\u2019s Ledgeru se pracuje se skute\u010Dn\xFDmi minutami <strong>\u010Dasovan\xE9ho intervalu</strong>. Krajina, po\u010Das\xED a tempo ur\u010Duj\xED zp\u016Fsob p\u0159epo\u010Dtu. Jedna league odpov\xEDd\xE1 p\u0159ibli\u017En\u011B 4 km. ${source("141, 146")}</p>
     ${table("Dev\u011Bt krok\u016F Trekking Routine", ["Krok", "Co ur\u010Dit", "HMK"], TRAVEL_STEPS.map(([name6, text2, pages], index) => [`${index + 1}. ${name6}`, text2, pages]))}
+    ${heading("cestovni-role", "Doprava, role a zat\xED\u017Een\xED")}
+    ${table("Doprava a zodpov\u011Bdnost \xB7 HMK 141, 145\u2013146", ["Situace", "Co dolo\u017Eit", "Drover Test"], [
+      ["P\u011B\u0161\xED p\u0159esun bez zv\xED\u0159at", "Pr\u016Fvodce, skute\u010Dn\xE9 \u010Dleny a jejich zat\xED\u017Een\xED", "\u2014"],
+      ["J\xEDzda", "Jezdce, vhodn\xE9 zv\xED\u0159e, v\xFDstroj a zat\xED\u017Een\xED", "Riding"],
+      ["Veden\xE9 nebo n\xE1kladn\xED zv\xED\u0159e", "Vodi\u010De, zv\xED\u0159e a odpov\xEDdaj\xEDc\xED v\xFDstroj", "Animalcraft"],
+      ["K\xE1ra nebo v\u016Fz", "Vodi\u010De, vozidlo, zp\u016Fsobil\xE9 sp\u0159e\u017Een\xED, cestuj\xEDc\xED a n\xE1klad", "Animalcraft"]
+    ])}
+    <p>Nejpomalej\u0161\xED prost\u0159edek ur\u010D\xED sazbu skupiny. Zat\xED\u017Een\xED ov\u011B\u0159 u postav, zv\xED\u0159at i vozidla. Cestuj\xEDc\xED ve vozidle a jeho vodi\u010D maj\xED odli\u0161n\xE9 role. V aplikaci se pasivn\xEDmu cestuj\xEDc\xEDmu p\u0159i b\u011B\u017En\xE9 j\xEDzd\u011B nevy\u017Eaduje pohybov\xFD END SR. ${source("145\u2013146, 150")}</p>
+    ${heading("pocasi", "Po\u010Das\xED a n\xE1vazn\xE9 zdravotn\xED testy")}
+    <p>Ur\u010Di klima, ro\u010Dn\xED dobu, v\xFD\u0161ku a suchou pou\u0161\u0165. Ho\u010F samostatn\xFD d10 na teplotu a sr\xE1\u017Eky. Pro noc se pou\u017E\xEDv\xE1 tent\xFD\u017E teplotn\xED hod s no\u010Dn\xED \xFApravou. Po ur\u010Den\xED dne se sr\xE1\u017Ekami rozhodne d6 o pr\u016Fb\u011Bhu sr\xE1\u017Eek v konkr\xE9tn\xEDm \xFAseku. ${source("144")}</p>
+    ${table("\xDApravy po\u010Das\xED \xB7 HMK 144", ["Okolnost", "Dopad"], [
+      ["\u010Clenit\xE1 krajina", "\u22121 k teplot\u011B"],
+      ["Hory", "\u22122 k teplot\u011B"],
+      ["Alp\xEDnsk\xFD ter\xE9n", "\u22124 k teplot\u011B"],
+      ["Such\xE1 pou\u0161\u0165 v l\xE9t\u011B", "+4 k teplot\u011B"],
+      ["Such\xE1 pou\u0161\u0165 v kter\xE9mkoli obdob\xED", "+2 k hodu na sr\xE1\u017Eky"],
+      ["Dosa\u017Een\xED Cold TN", "Chlad p\u0159i upraven\xE9m hodu \u2264 TN"],
+      ["Dosa\u017Een\xED Heat TN", "Horko p\u0159i upraven\xE9m hodu \u2265 TN"],
+      ["Sr\xE1\u017Eky", "P\u0159i hodu \u2264 TN. Za chladu je pod TN sn\xEDh, p\u0159i rovnosti pl\xEDskanice nebo mrznouc\xED d\xE9\u0161\u0165."]
+    ])}
+    ${table("Endurance (Survival) po v\xFDskytu rizika \xB7 HMK 149", ["V\xFDsledek", "Chlad", "Horko"], [
+      ["CF", "Cold Exposure a Frostbite", "Heat Exposure HR 4 a Sunburn"],
+      ["F", "Cold Exposure", "Heat Exposure HR 5"],
+      ["S", "+5 Weariness na \u010Dty\u0159hodinov\xFD z\xE1klad", "+10 Weariness na \u010Dty\u0159hodinov\xFD z\xE1klad"],
+      ["CS", "Bez dodate\u010Dn\xE9 \xFAjmy", "+5 Weariness na \u010Dty\u0159hodinov\xFD z\xE1klad"]
+    ])}
+    <p>Vznikl\xE9 term\xEDny a l\xE9\u010Dba pokra\u010Duj\xED v odd\xEDlu ${link("zdravi", "Zran\u011Bn\xED a zdrav\xED")}. ${source("149, 185\u2013186")}</p>
     ${heading("mody", "Hv\u011Bzdy a re\u017Eimy")}
+    ${table("\xDApravy Survival SV pr\u016Fvodce \xB7 HMK 145", ["Podm\xEDnka", "\xDAprava SV"], [
+      ["Znalost oblasti", "+1"],
+      ["Stacion\xE1rn\xED Foraging v p\u016Fvodn\xEDm hexu", "+2"],
+      ["Velk\xE1 skupina", "\u22121 za ka\u017Ed\xFDch pln\xFDch 10 \u010Dlen\u016F"],
+      ["Noc", "\u22123, a\u017E +1 za ka\u017Ed\xFD dolo\u017Een\xFD zdroj sv\u011Btla"],
+      ["Drover F nebo CF", "\u22121"],
+      ["Drover S nebo CS", "0"]
+    ])}
     <p>Orienteering SV 0 a m\xE9n\u011B p\u0159in\xE1\u0161\xED Lax i Slow, SV 1\u20132 jednu z t\u011Bchto nev\xFDhod. SV 3\u20134 dovoluje z\xE1kladn\xED pohyb. Od SV 5 se podle po\u010Dtu hv\u011Bzd p\u0159id\u011Bluj\xED v\xFDhody. Survival CF vyvol\xE1 p\u0159\xEDslu\u0161n\xFD Survival Hazard. ${source("145\u2013146, 148")}</p>
     ${referenceList(TRAVEL_MODES)}
     <p>P\u0159\xEDklad. Sazba 4 league za \u010Dty\u0159hodinov\xFD z\xE1klad po jednom zb\xFDvaj\xEDc\xEDm Slow klesne na 2 league. Za jednu hodinu skute\u010Dn\xE9ho pohybu to odpov\xEDd\xE1 0,5 league, tedy p\u0159ibli\u017En\u011B 2 km.</p>
     ${heading("teren", "Rychlost v ter\xE9nu")}
     <p>Sazby uv\xE1d\u011Bj\xED league za \u010Dty\u0159hodinov\xFD interval p\u0159ed \xFApravami re\u017Eim\u016F. Sloupec Bearing \u0159\xEDk\xE1, kolik takov\xFDch re\u017Eim\u016F pr\u016Fvodce pot\u0159ebuje proti ztr\xE1t\u011B sm\u011Bru. Poml\u010Dka ve sloupci dopravy ozna\u010Duje chyb\u011Bj\xEDc\xED sazbu. Nula je v pravidlech uveden\xE1 jako nulov\xE1 z\xE1kladn\xED sazba. ${source("146")}</p>
-    ${TERRAIN.map(([name6, rows2]) => table(name6, ["Ter\xE9n", "P\u011B\u0161ky", "Na zv\xED\u0159eti", "K\xE1ra", "V\u016Fz", "Bearing"], rows2)).join("")}
+    ${TERRAIN.map(([name6, rows2]) => table(name6 + " \xB7 HMK 146", ["Ter\xE9n", "P\u011B\u0161ky", "Na zv\xED\u0159eti", "K\xE1ra", "V\u016Fz", "Bearing"], rows2)).join("")}
+    <p>Pou\u0161tn\xED kamenit\xE9 pl\xE1n\u011B maj\xED sazbu rovinn\xE9 venkovsk\xE9 cesty. Mimo vyzna\u010Denou \u010Di patrnou trasu pou\u017Eij 2 Bearing. P\u011B\u0161\xED ch\u016Fze v dun\xE1ch p\u0159id\xE1 5 Weariness na \u010Dty\u0159hodinov\xFD z\xE1klad, pokud dru\u017Eina nep\u0159ijme Slow. Rychlost pou\u0161tn\xEDch hor odpov\xEDd\xE1 horsk\xE9mu skaln\xEDmu poli. ${source("146")}</p>
+    <p>Ka\u017Ed\xFD Progress nejd\u0159\xEDv vyru\u0161\xED jeden Slow. Za zb\xFDvaj\xEDc\xED Progress ho\u010F d10 proti dvojn\xE1sobku v\xFDchoz\xED sazby. Jeden nebo v\xEDce \xFAsp\u011Bch\u016F p\u0159id\xE1v\xE1 nanejv\xFD\u0161 1 league ke \u010Dty\u0159hodinov\xE9 sazb\u011B. Zb\xFDvaj\xEDc\xED Slow p\u016Fl\xED sazbu opakovan\u011B, Loaded ji p\u016Fl\xED je\u0161t\u011B jednou. ${source("146")}</p>
     ${heading("cestovni-vetve", "\u010Cinnosti a n\xE1sledky")}
     ${referenceList(TRAVEL_BRANCHES)}
     ${table("Hody na nebezpe\u010D\xED \xB7 HMK 148", ["Druh", "d10", "N\xE1sledek"], [
@@ -1154,6 +1191,19 @@
     ${table("Sledov\xE1n\xED stopy \xB7 HMK 147", ["V\xFDsledek", "\u010Cten\xED stopy"], TRACKING)}
     ${heading("unava", "\xDAnava a zotaven\xED")}
     ${table("\xDAnava na cest\u011B a zotaven\xED \xB7 HMK 150", ["\u010Cinnost", "Weariness"], TRAVEL_FATIGUE)}
+    ${heading("setkani", "Setk\xE1n\xED a Surprise")}
+    ${table("N\xE1hodn\xE1 setk\xE1n\xED \xB7 HMK 150", ["Prost\u0159ed\xED", "den d10 \u2264", "noc d10 \u2264"], [
+      ["Highway", 2, 1],
+      ["Rural", 4, 1],
+      ["Wilderness", 1, "1, pouze jednou za 8 h"],
+      ["Underworld", 9, 9]
+    ])}
+    ${table("Typ vyhodnocen\xED Surprise \xB7 HMK 150", ["Ostra\u017Eitost prvn\xED strany", "Druh\xE1 Lax", "Druh\xE1 Normal", "Druh\xE1 Alert"], [
+      ["Lax", "Protihod", "Samostatn\xFD hod", "Automaticky"],
+      ["Normal", "Samostatn\xFD hod", "Protihod", "Samostatn\xFD hod"],
+      ["Alert", "Automaticky", "Samostatn\xFD hod", "Protihod"]
+    ])}
+    <p>P\u0159i samostatn\xE9m hodu testuje ostra\u017Eit\u011Bj\u0161\xED pr\u016Fvodce. Alert ve Stalking h\xE1z\xED Stealth, Alert ve Vigilance nebo Normal h\xE1z\xED Awareness. P\u0159i shodn\xE9 ostra\u017Eitosti porovnej ob\u011B strany podle pravidel ${link("opposed", "protihod\u016F")}. Pokud m\xE1 jedna strana Alert a druh\xE1 Lax, v\xFDhodu z\xEDsk\xE1 Alert automaticky. ${source("150")}</p>
     <p><strong>Plavba podle HMK.</strong> Voyage Routine m\xE1 denn\xED krok. Nejprve ur\u010Di lo\u010F, vodn\xED plochu, podm\xEDnky a kvalitu pos\xE1dky. Seamanship popisuje pr\xE1ci pos\xE1dky, Piloting znalost navigace. Denn\xED odhad plavby vyu\u017E\xEDv\xE1 vlastn\xED tabulky prost\u0159ed\xED a trasy. ${source("82\u201384, 151\u2013153")}</p>
     <p>Pro zdravotn\xED v\xFDsledek nehody nebo expozice navazuje kapitola ${link("zdravi", "Zran\u011Bn\xED a zdrav\xED")}. Obecn\xFD zp\u016Fsob po\u010D\xEDt\xE1n\xED hv\u011Bzd je v kapitole ${link("testy", "Skill Checky")}.</p>
   `;
@@ -108168,7 +108218,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.420";
+  var APP_VERSION = "94.421";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";

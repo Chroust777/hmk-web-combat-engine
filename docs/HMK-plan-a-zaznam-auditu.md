@@ -768,3 +768,8 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 - Doplněny skupiny, odvozené dovednosti, tabulky ML/EML, asistence, Persuasion, SV, sekundární odbornost a Fate. Každý z 69 základních řádků porovnán s tištěným katalogem.
 - Prošlo 6 128 strojových kontrol. Chromium ověřilo všech 38 odkazů, uložení a reload skutečného Skill Testu a předepsaný Guile proti Intrigue.
 - [Audit kapitoly Dovednosti a Skill Checky](HMK-audit-Encyklopedie-Dovednosti-v94.420.md). Následuje Cestování.
+
+## Encyklopedie · Cestování · v94.421
+
+- Přibyly návaznosti rolí, dopravy, orientace, počasí a setkání. Audit zahrnul všech 29 standardních terénních řádků, celou matici Foraging a vybrané hranice a následky. Prošlo 269 strojových kontrol.
+- V Chromium prošlo 41 odkazů při třech šířkách. Herní postupy tato změna neupravuje. [Audit kapitoly Cestování](HMK-audit-Encyklopedie-Cestovani-v94.421.md). Následuje Zdraví & Expozice.
