@@ -832,3 +832,10 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - Zpracován každý ze 342 bloků volného popisu v kartách Azadmere. Rozšíření řeší další zápisy věku a roku narození, služební dobu, specializovaná povolání a úřady, náboženské role, jazykové obraty, rodinné vztahy, kulturní původ, organizace, motivace, zájmy a vzhled.
 - Průvodce využívá popsaný Realm a profesi při doložené slučitelnosti. Povolené volby vzhledu v Appendix III jsou evidovány jako skutečné volby. Chronicle Spread má rozbalitelné **Podklady z generátoru** s původním popisem a přehledem použitých či životopisných informací.
 - Živá regrese zahrnula například Koru, Dregalda, Jamyse, specialisty, dětskou kartu, ducha, historickou i situační postavu, dále dřívější průchody generátoru. [Záznam, rozsah a výsledky](HMK-audit-Generator-NPC-Korpus-v94.430.md).
+
+## Encyklopedie · specializované Skill Checky a cestovní setkání · v94.431
+
+- Doplněny Fishing (HMK 70–71), Jumping (77, 160–161), podmínky Tracking a příklady Foraging (147), ostražitost a výsledky Surprise (150). Od pravidla čtyřhodinové hlídky je výslovně odlišen minutový Encounter v Keeper’s Ledgeru.
+- Porovnány tištěné tabulky, zdroje JS a skutečné výstupy. Opraven nepřesný výklad remízy Surprise v Encyklopedii a doplněn výsledek Aware/Confused před uložením. Cestovní výpočty a uložené doklady používají dosavadní pravidlové funkce.
+- Živě prošel Fishing po odpracování 240 minut, vodorovný a svislý Jumping, 30minutový pochod až k potvrzenému setkání, shoda S/S i F/F a reload. Encyklopedie prošla na třech šířkách. Strojově ověřeno 2 052 porovnání, dalších 5 očekávaných odmítnutí a regrese dříve ověřených dat.
+- Živě zůstává otevřený celý Tracking CF s navazujícím Bearing, následky Fishing CF a Jumping CF a další specializované Skill Checky. [Úplný záznam etapy a odkazy na testovací důkazy](HMK-audit-Encyklopedie-Skill-Checky-Cestovani-v94.431.md).

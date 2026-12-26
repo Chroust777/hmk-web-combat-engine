@@ -11232,7 +11232,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   var CHAPTERS = [
     ["postava", "Tvorba postavy", CREATION.map(([, label4], index) => [CREATION_ANCHORS[index], label4])],
     ["skilly", "Dovednosti a protihody", [["skupiny", "Skupiny a z\xE1klady"], ["protikatalog", "Katalog protihod\u016F"], ["specializace", "Specializace a odvozen\xE9 dovednosti"]]],
-    ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["lezeni", "Lezen\xED a p\xE1d"], ["plavani", "Plav\xE1n\xED"], ["fate", "Fate"]]],
+    ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["lezeni", "Lezen\xED a p\xE1d"], ["plavani", "Plav\xE1n\xED"], ["rybolov", "Rybolov"], ["skok", "Skok a dosah"], ["fate", "Fate"]]],
     ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"], ["vzdalenost", "Vzd\xE1lenost setk\xE1n\xED"]]],
     ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"], ["kuze", "Omrzliny a sp\xE1len\xED"], ["nemoci", "Nemoci a pr\u016Fb\u011Bh"]]],
     ["vystroj", "V\xFDstroj", [["zbrane", "Zbran\u011B"], ["strelne", "St\u0159eln\xE9 zbran\u011B"], ["stity", "\u0160t\xEDty"], ["zbroje", "Zbroje a vrstvy"], ["komplety", "Komplety zbroj\xED"], ["preprava", "Doprava a nosnost"]]],
@@ -11447,6 +11447,41 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ...[80, 100, 120, 140, 160, 180, 200, 230, 260, 300].map((feet, index) => [index === 9 ? "10+" : index + 1, feet + " ft"])
     ])}
     <p>Pln\xFD v\xFDkon p\u0159id\xE1v\xE1 Windedness ka\u017Edou minutu. P\u0159i upraven\xE9m SV alespo\u0148 1 lze plavat nanejv\xFD\u0161 polovi\u010Dn\xED rychlost\xED s Weariness jednou za hodinu. P\u0159\xEDklad. SV 8 na otev\u0159en\xE9 vod\u011B 7 league od b\u0159ehu p\u0159i WF 3 klesne na SV 2, tedy 100 ft rychle nebo nejv\xFD\u0161e 50 ft pomalu. ${source("86, 176")}</p>
+    ${heading("rybolov", "Fishing \xB7 podm\xEDnky, technika a v\xFDt\u011B\u017Eek")}
+    <p>Jeden ryb\xE1\u0159sk\xFD pokus trv\xE1 4 hodiny. Vyhodno\u0165 Fishing SV a podm\xEDnky rev\xEDru. GM m\u016F\u017Ee podm\xEDnky vybrat nebo hodit d100 a p\u0159i velk\xE9m po\u010Dtu ryb\xE1\u0159\u016F v mal\xE9m rev\xEDru TN sn\xED\u017Eit. Ka\u017Ed\xFD d10 \xFAlovku porovnej samostatn\u011B s v\xFDsledn\xFDm TN. ${source("70\u201371")}</p>
+    ${table2("Podm\xEDnky rybolovu \xB7 HMK 71", ["d100", "Podm\xEDnky", "TN"], [
+      ["1\u20135", "Poor", 1],
+      ["6\u201325", "Fair", 3],
+      ["26\u201375", "Average", 5],
+      ["76\u201395", "Good", 7],
+      ["96\u2013100", "Excellent", 9]
+    ])}
+    ${table2("V\xFDnos za ryb\xE1\u0159sk\xFD pokus \xB7 HMK 71", ["Upraven\xE9 SV", "Osobodny z hv\u011Bzd", "d10 \xFAlovku"], [
+      ["0 a m\xE9n\u011B", 0, "\u017D\xE1dn\xFD"],
+      ["1\u20132", 0, "2 d10"],
+      ["3\u20134", 0, "4 d10"],
+      [5, 1, "4 d10"],
+      [6, 2, "4 d10"],
+      [7, 3, "4 d10"],
+      [8, 4, "4 d10"],
+      ["9 a v\xEDce", 5, "4 d10"]
+    ])}
+    <p>Ka\u017Ed\xFD \xFAsp\u011B\u0161n\xFD d10 p\u0159id\xE1 jeden osoboden j\xEDdla. Pokud usp\u011Bj\xED v\u0161echny \u010Dty\u0159i d10, zdvojn\xE1sob po\u010Det osobodn\u016F z hv\u011Bzd. Jeden osoboden odpov\xEDd\xE1 6 lb cel\xFDch ryb nebo 3 lb jedl\xFDch \u010D\xE1st\xED. Nap\u0159\xEDklad p\u0159i SV 6 a \u010Dty\u0159ech \xFAsp\u011B\u0161\xEDch jsou to 2 \xD7 2 + 4 = 8 osobodn\u016F. ${source("70\u201371")}</p>
+    ${table2("Technika a voda \xB7 HMK 71", ["Volba", "Jak m\u011Bn\xED test nebo v\xFDsledek"], [
+      ["Rukama", "Fishing (Dexterity), \u22122 SV."],
+      ["Kop\xED", "Fishing (Melee nebo Dexterity)."],
+      ["S\xED\u0165", "Dvojn\xE1sobek celkov\xE9ho \xFAlovku."],
+      ["Slan\xE1 voda", "CS p\u0159id\xE1 +2 SV m\xEDsto obvykl\xE9 +1."],
+      ["Hlubok\xE9 vody mimo pob\u0159e\u017E\xED", "Dvojn\xE1sobek celkov\xE9ho \xFAlovku. Spolu se s\xEDt\xED jde o \u010Dty\u0159n\xE1sobek."]
+    ])}
+    <p>Po CF n\xE1sleduje test Dexterity (CF 0) nebo Agility (CF 5). F v n\xE1sledn\xE9m testu znamen\xE1 ztr\xE1tu nebo po\u0161kozen\xED vybaven\xED. CF v n\u011Bm znamen\xE1 n\xE1hodn\xFD z\xE1sah s Impact d10 Edge. ${source("71")}</p>
+    ${heading("skok", "Jumping \xB7 vzd\xE1lenost a dosah")}
+    ${table2("V\xFDpo\u010Det skoku \xB7 HMK 77, 160", ["Zp\u016Fsob", "V\xFDpo\u010Det ve stop\xE1ch", "Dal\u0161\xED podm\xEDnky"], [
+      ["Vodorovn\u011B", "SV + 5 ft, +1 ft za ka\u017Ed\xFDch pln\xFDch 5 ft rozb\u011Bhu", "Pro bonus se po\u010D\xEDt\xE1 nejv\xFD\u0161 d\xE9lka Full Move."],
+      ["Svisle", "V\xFD\u0161ka postavy + polovina SV", "Zlomky se zachov\xE1vaj\xED. Uchopen\xED p\u0159edm\u011Btu m\u016F\u017Ee vy\u017Eadovat Dexterity."],
+      ["CF", "Nejprve Stumble Mishap", "P\u0159i \xFAsp\u011B\u0161n\xE9m Stumble lze dopo\u010D\xEDtat skok z p\u016Fvodn\xEDho SV."]
+    ])}
+    <p>Rozb\u011Bh, skok a ostatn\xED p\u0159esun se vejdou do povolen\xE9ho pohybu t\xE9ho\u017E tahu. P\u0159i SV 7, rozb\u011Bhu 10 ft a zb\xFDvaj\xEDc\xEDm pohybu alespo\u0148 14 ft sko\u010D\xED postava 14 ft daleko. P\u0159i svisl\xE9m skoku s v\xFD\u0161kou 6 ft a SV 3 dos\xE1hne na 7,5 ft, pokud j\xED zb\xFDv\xE1 aspo\u0148 1,5 ft pohybu pro v\xFDskok. ${source("77, 160\u2013161")}</p>
     ${heading("fate", "Fate")}
     ${table2("Fate Roll a spot\u0159eba FP \xB7 HMK 276", ["V\xFDsledek", "Zm\u011Bna p\u016Fvodn\xEDho v\xFDsledku", "Spot\u0159eba"], [
       ["CF", "\u017D\xE1dn\xE1", "1 FP"],
@@ -11549,7 +11584,20 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     <p>Na ka\u017Ed\xFD z\xEDskan\xFD Foraging p\u0159ed hodem d10 rozhodni, jestli dru\u017Eina hled\xE1 j\xEDdlo s vodou, nebo ur\u010Dit\xFD druh byliny. Kladn\xE9 \u010D\xEDslo ud\xE1v\xE1 po\u010Det osobodn\u016F j\xEDdla i vody, p\u0159\xEDpadn\u011B po\u010Det d\xE1vek bylin. P\u0159i 0 lze naj\xEDt jeden osoboden vody, ale \u017E\xE1dn\xE9 j\xEDdlo ani byliny. Poml\u010Dka znamen\xE1 nulov\xFD n\xE1lez. ${source("147")}</p>
     ${table2("Podm\xEDnky hled\xE1n\xED podle sez\xF3ny", ["Ter\xE9n", "Jaro", "L\xE9to", "Podzim", "Zima"], FORAGE_SEASONS)}
     <div class="hmk-ency-grid-table">${table2("V\xFDsledky hled\xE1n\xED", ["d10", "Stop.", "Slab\xE9", "P\u0159ij.", "Pr\u016Fm.", "Dobr\xE9", "V\xFDb."], FORAGE_RESULTS)}</div>
+    <p>V mok\u0159adech pou\u017Eij prost\u0159ed\xED, kter\xE9 v okol\xED p\u0159eva\u017Euje. Ve sm\xED\u0161en\xE9m lese na ja\u0159e daj\xED dva Foraging hody 3 a 7 v sou\u010Dtu jeden osoboden j\xEDdla a dva vody. Rybolov m\xE1 vlastn\xED ${link("rybolov", "\u010Dty\u0159hodinov\xFD postup")}. ${source("70\u201371, 147")}</p>
+    <p>Tracking vy\u017Eaduje z\xEDskan\xFD Stalking Mode a samostatn\xFD test \u010Dlena dru\u017Einy. P\u0159ed vyhodnocen\xEDm stopy uprav SV podle dolo\u017Een\xFDch podm\xEDnek. ${source("147")}</p>
+    ${table2("Podm\xEDnky sledov\xE1n\xED \xB7 HMK 147", ["Podm\xEDnka", "\xDAprava SV"], [
+      ["Trval\xE9 sn\u011B\u017Een\xED", "+4"],
+      ["Trval\xFD d\xE9\u0161\u0165", "\u22121"],
+      ["Velikost sledovan\xE9 skupiny", "+1 za ka\u017Ed\xFDch pln\xFDch 5 osob"],
+      ["Alpsk\xE1 vegetace", "\u22121"],
+      ["Soumrak", "\u22121"],
+      ["Noc", "\u22123"],
+      ["Nezpevn\u011Bn\xE1 cesta", "\u22122"],
+      ["Zpevn\u011Bn\xE1 cesta", "\u22124"]
+    ])}
     ${table2("Sledov\xE1n\xED stopy \xB7 HMK 147", ["V\xFDsledek", "\u010Cten\xED stopy"], TRACKING)}
+    <p>Orienta\u010Dn\xED n\xE1ro\u010Dnost stopy je 1 pro \u010Dlov\u011Bka \u010Di medv\u011Bda, 2 pro vlka a 3 pro li\u0161ku. Nap\u0159\xEDklad p\u0159i p\u016Fvodn\xEDm SV 6, sledov\xE1n\xED 11 osob na nezpevn\u011Bn\xE9 cest\u011B a za soumraku vyjde SV 6 + 2 \u2212 2 \u2212 1 = 5, tedy jedna Spoor hv\u011Bzda. ${source("147")}</p>
     ${heading("unava", "\xDAnava a zotaven\xED")}
     ${table2("\xDAnava na cest\u011B a zotaven\xED \xB7 HMK 150", ["\u010Cinnost", "Weariness"], TRAVEL_FATIGUE)}
     ${heading("setkani", "Setk\xE1n\xED a Surprise")}
@@ -11559,12 +11607,19 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["Wilderness", 1, "1, pouze jednou za 8 h"],
       ["Underworld", 9, 9]
     ])}
+    <p>Tabulka p\u0159\xEDru\u010Dky plat\xED pro \u010Dty\u0159hodinovou hl\xEDdku, v no\u010Dn\xED divo\u010Din\u011B pro osm hodin. Soumrak se pro tento hod po\u010D\xEDt\xE1 ke dni. Keeper\u2019s Ledger pou\u017E\xEDv\xE1 minutovou variantu GM. Ze stejn\xFDch TN vypo\u010D\xEDt\xE1 \u0161anci podle skute\u010Dn\xFDch minut sv\u011Btla a tmy a dv\u011Bma d100 ur\u010D\xED po\u010Det setk\xE1n\xED. Nap\u0159\xEDklad 120 minut denn\xEDm venkovem d\xE1v\xE1 p\u0159ibli\u017En\u011B 22,54 % \u0161anci na alespo\u0148 jedno setk\xE1n\xED. P\u0159esnou minutu a okolnosti setk\xE1n\xED dolo\u017E\xED GM. ${source("142, 150")}</p>
     ${table2("Typ vyhodnocen\xED Surprise \xB7 HMK 150", ["Ostra\u017Eitost prvn\xED strany", "Druh\xE1 Lax", "Druh\xE1 Normal", "Druh\xE1 Alert"], [
       ["Lax", "Protihod", "Samostatn\xFD hod", "Automaticky"],
       ["Normal", "Samostatn\xFD hod", "Protihod", "Samostatn\xFD hod"],
       ["Alert", "Automaticky", "Samostatn\xFD hod", "Protihod"]
     ])}
-    <p>P\u0159i samostatn\xE9m hodu testuje ostra\u017Eit\u011Bj\u0161\xED pr\u016Fvodce. Alert ve Stalking h\xE1z\xED Stealth, Alert ve Vigilance nebo Normal h\xE1z\xED Awareness. P\u0159i shodn\xE9 ostra\u017Eitosti porovnej ob\u011B strany podle pravidel ${link("opposed", "protihod\u016F")}. Pokud m\xE1 jedna strana Alert a druh\xE1 Lax, v\xFDhodu z\xEDsk\xE1 Alert automaticky. ${source("150")}</p>
+    <p>Skupina s Lax je Lax, skupina s re\u017Eimem Stalking nebo Vigilance je Alert a ostatn\xED jsou Normal. J\xEDzda nebo veden\xED zv\xED\u0159at sni\u017Euje ostra\u017Eitost o stupe\u0148, nejn\xED\u017Ee na Lax. Nesp\xEDc\xED zv\xED\u0159e protistrany je Alert. ${source("150")}</p>
+    <p>P\u0159i samostatn\xE9m hodu testuje ostra\u017Eit\u011Bj\u0161\xED pr\u016Fvodce. Alert ve Stalking pou\u017E\xEDv\xE1 Stealth, Alert ve Vigilance pou\u017E\xEDv\xE1 Awareness. Normal nebo Lax p\u0159i sv\xE9m testu pou\u017E\xEDv\xE1 Awareness. U protihodu v\xEDt\u011Bz\xED pouze pr\u016Fvodce, kter\xFD usp\u011Bl a m\xE1 vy\u0161\u0161\xED stupe\u0148 \xFAsp\u011Bchu. V\xFD\u0161e EML ani jednotliv\xFD d100 tuto rem\xEDzu nerozhoduj\xED. ${source("150")}</p>
+    ${table2("V\xFDsledek Surprise \xB7 HMK 150", ["Situace", "Co n\xE1sleduje"], [
+      ["Stejn\xFD stupe\u0148 \xFAsp\u011Bchu", "Ob\u011B strany jsou aware."],
+      ["Dva ne\xFAsp\u011Bchy nebo ne\xFAsp\u011B\u0161n\xFD samostatn\xFD hod", "Ob\u011B strany jsou confused."],
+      ["Jedna strana z\xEDskala Surprise", "M\u016F\u017Ee p\u0159ekvapit \xFAtokem, vyjedn\xE1vat, pozorovat nebo odej\xEDt. P\u0159epaden\xE1 strana je obvykle confused, p\u0159i Lax nebo sp\xE1nku je unaware."]
+    ])}
     ${heading("vzdalenost", "Vzd\xE1lenost zpozorov\xE1n\xED")}
     ${table2("Viditelnost za dne \xB7 d4 \xD7 vzd\xE1lenost \xB7 HMK 150", ["Ter\xE9n", "Z\xE1klad (ft)"], [
       ["Alpine Vegetation", 200],
@@ -92822,6 +92877,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var forestTerrains = /* @__PURE__ */ new Set(["mixed-forest", "mixed-woodland", "cold-woodland", "needleleaf-forest"]);
   var dice4 = { d4: 4, hearingD10: 10, partyRoll: 100, foeRoll: 100 };
   var labels7 = { d4: "Vzd\xE1lenost \xB7 d4", hearingD10: "Hearing \xB7 d10", partyRoll: "Dru\u017Eina \xB7 d100", foeRoll: "Protistrana \xB7 d100" };
+  var encounterAlertnessLabels = {
+    "party-unaware": "Dru\u017Eina si p\u0159epaden\xED nev\u0161imla (Unaware)",
+    "foe-unaware": "Protistrana si p\u0159epaden\xED nev\u0161imla (Unaware)",
+    "party-confused": "Dru\u017Eina je zasko\u010Den\xE1 (Confused)",
+    "foe-confused": "Protistrana je zasko\u010Den\xE1 (Confused)",
+    "both-aware": "Ob\u011B strany jsou p\u0159ipraven\xE9 (Aware)",
+    "both-confused": "Ob\u011B strany jsou zasko\u010Den\xE9 (Confused)"
+  };
   function decorateEpisodeEncounter93949(root2, rollDie, preview) {
     for (const form of root2.querySelectorAll("form[data-episode-encounter-gm-93902]")) {
       let setField = function(name7, show2, enabled = show2, required6 = enabled) {
@@ -92890,7 +92953,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           outcome2 = preview(form, calm);
           const s = outcome2.surprise;
           const sidesResult = s ? [s.partyLevel && "dru\u017Eina " + s.partyLevel, s.foeLevel && "protistrana " + s.foeLevel].filter(Boolean).join(" \xB7 ") : "";
-          result4.textContent = "Vzd\xE1lenost " + outcome2.distance.sightingFeet + " ft" + (s ? " \xB7 " + (s.winner === "party" ? "P\u0159ekvapila dru\u017Eina" : s.winner === "foe" ? "P\u0159ekvapila protistrana" : "Bez p\u0159ekvapen\xED") + (sidesResult ? " \xB7 " + sidesResult : "") : " \xB7 Klidn\xE9 setk\xE1n\xED");
+          result4.textContent = "Vzd\xE1lenost " + outcome2.distance.sightingFeet + " ft" + (s ? " \xB7 " + (s.winner === "party" ? "P\u0159ekvapila dru\u017Eina" : s.winner === "foe" ? "P\u0159ekvapila protistrana" : "Bez p\u0159ekvapen\xED") + (sidesResult ? " \xB7 " + sidesResult : "") + " \xB7 " + encounterAlertnessLabels[s.alertness] : " \xB7 Klidn\xE9 setk\xE1n\xED");
         } catch (error) {
           result4.textContent = error.message;
         }
@@ -109270,7 +109333,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.430";
+  var APP_VERSION = "94.431";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -143500,17 +143563,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const proof2 = episodeEncounterGMFormReceipt93949(form);
       const cid = campaignKey4(data.campaignClock);
       const source5 = data.journal.find((j) => j.id === proof2.sourceId && j.calendarCampaignId === cid);
-      const states10 = {
-        party: "dru\u017Eina",
-        foe: "protistrana",
-        "party-unaware": "dru\u017Eina si p\u0159epaden\xED nev\u0161imla (Unaware)",
-        "foe-unaware": "protistrana si p\u0159epaden\xED nev\u0161imla (Unaware)",
-        "party-confused": "dru\u017Eina je zasko\u010Den\xE1 (Confused)",
-        "foe-confused": "protistrana je zasko\u010Den\xE1 (Confused)",
-        "both-aware": "ob\u011B strany jsou p\u0159ipraven\xE9 (Aware)",
-        "both-confused": "ob\u011B strany jsou zasko\u010Den\xE9 (Confused)"
-      };
-      const description = proof2.nonhostile ? "klidn\xE9 setk\xE1n\xED" : "Surprise " + proof2.surprise.procedure + " \xB7 " + (states10[proof2.surprise.winner] || "bez p\u0159ekvapen\xED") + " \xB7 " + proof2.surprise.decision + " \xB7 " + states10[proof2.surprise.alertness];
+      const winners = { party: "dru\u017Eina", foe: "protistrana" };
+      const description = proof2.nonhostile ? "klidn\xE9 setk\xE1n\xED" : "Surprise " + proof2.surprise.procedure + " \xB7 " + (winners[proof2.surprise.winner] || "bez p\u0159ekvapen\xED") + " \xB7 " + proof2.surprise.decision + " \xB7 " + encounterAlertnessLabels[proof2.surprise.alertness];
       const event = {
         id: uuid(),
         characterId: source5.characterId,

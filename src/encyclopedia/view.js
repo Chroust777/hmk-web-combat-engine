@@ -28,7 +28,7 @@ const NOTES = {
 const CHAPTERS = [
   ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
   ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
-  ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['lezeni','Lezení a pád'],['plavani','Plavání'],['fate','Fate']]],
+  ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['lezeni','Lezení a pád'],['plavani','Plavání'],['rybolov','Rybolov'],['skok','Skok a dosah'],['fate','Fate']]],
   ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise'],['vzdalenost','Vzdálenost setkání']]],
   ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby'],['kuze','Omrzliny a spálení'],['nemoci','Nemoci a průběh']]],
   ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy'],['komplety','Komplety zbrojí'],['preprava','Doprava a nosnost']]],
@@ -236,6 +236,31 @@ function tests() {
       ...[80,100,120,140,160,180,200,230,260,300].map((feet,index)=>[index===9?'10+':index+1,feet+' ft']),
     ])}
     <p>Plný výkon přidává Windedness každou minutu. Při upraveném SV alespoň 1 lze plavat nanejvýš poloviční rychlostí s Weariness jednou za hodinu. Příklad. SV 8 na otevřené vodě 7 league od břehu při WF 3 klesne na SV 2, tedy 100 ft rychle nebo nejvýše 50 ft pomalu. ${source('86, 176')}</p>
+    ${heading('rybolov','Fishing · podmínky, technika a výtěžek')}
+    <p>Jeden rybářský pokus trvá 4 hodiny. Vyhodnoť Fishing SV a podmínky revíru. GM může podmínky vybrat nebo hodit d100 a při velkém počtu rybářů v malém revíru TN snížit. Každý d10 úlovku porovnej samostatně s výsledným TN. ${source('70–71')}</p>
+    ${table('Podmínky rybolovu · HMK 71', ['d100','Podmínky','TN'], [
+      ['1–5','Poor',1],['6–25','Fair',3],['26–75','Average',5],['76–95','Good',7],['96–100','Excellent',9],
+    ])}
+    ${table('Výnos za rybářský pokus · HMK 71', ['Upravené SV','Osobodny z hvězd','d10 úlovku'], [
+      ['0 a méně',0,'Žádný'],['1–2',0,'2 d10'],['3–4',0,'4 d10'],
+      [5,1,'4 d10'],[6,2,'4 d10'],[7,3,'4 d10'],[8,4,'4 d10'],['9 a více',5,'4 d10'],
+    ])}
+    <p>Každý úspěšný d10 přidá jeden osoboden jídla. Pokud uspějí všechny čtyři d10, zdvojnásob počet osobodnů z hvězd. Jeden osoboden odpovídá 6 lb celých ryb nebo 3 lb jedlých částí. Například při SV 6 a čtyřech úspěších jsou to 2 × 2 + 4 = 8 osobodnů. ${source('70–71')}</p>
+    ${table('Technika a voda · HMK 71', ['Volba','Jak mění test nebo výsledek'], [
+      ['Rukama','Fishing (Dexterity), −2 SV.'],
+      ['Kopí','Fishing (Melee nebo Dexterity).'],
+      ['Síť','Dvojnásobek celkového úlovku.'],
+      ['Slaná voda','CS přidá +2 SV místo obvyklé +1.'],
+      ['Hluboké vody mimo pobřeží','Dvojnásobek celkového úlovku. Spolu se sítí jde o čtyřnásobek.'],
+    ])}
+    <p>Po CF následuje test Dexterity (CF 0) nebo Agility (CF 5). F v následném testu znamená ztrátu nebo poškození vybavení. CF v něm znamená náhodný zásah s Impact d10 Edge. ${source('71')}</p>
+    ${heading('skok','Jumping · vzdálenost a dosah')}
+    ${table('Výpočet skoku · HMK 77, 160', ['Způsob','Výpočet ve stopách','Další podmínky'], [
+      ['Vodorovně','SV + 5 ft, +1 ft za každých plných 5 ft rozběhu','Pro bonus se počítá nejvýš délka Full Move.'],
+      ['Svisle','Výška postavy + polovina SV','Zlomky se zachovávají. Uchopení předmětu může vyžadovat Dexterity.'],
+      ['CF','Nejprve Stumble Mishap','Při úspěšném Stumble lze dopočítat skok z původního SV.'],
+    ])}
+    <p>Rozběh, skok a ostatní přesun se vejdou do povoleného pohybu téhož tahu. Při SV 7, rozběhu 10 ft a zbývajícím pohybu alespoň 14 ft skočí postava 14 ft daleko. Při svislém skoku s výškou 6 ft a SV 3 dosáhne na 7,5 ft, pokud jí zbývá aspoň 1,5 ft pohybu pro výskok. ${source('77, 160–161')}</p>
     ${heading('fate','Fate')}
     ${table('Fate Roll a spotřeba FP · HMK 276', ['Výsledek','Změna původního výsledku','Spotřeba'], [
       ['CF','Žádná','1 FP'],['F','Žádná','0 FP'],['S','+1 stupeň','1 FP'],
@@ -329,18 +354,32 @@ function travel() {
     <p>Na každý získaný Foraging před hodem d10 rozhodni, jestli družina hledá jídlo s vodou, nebo určitý druh byliny. Kladné číslo udává počet osobodnů jídla i vody, případně počet dávek bylin. Při 0 lze najít jeden osoboden vody, ale žádné jídlo ani byliny. Pomlčka znamená nulový nález. ${source('147')}</p>
     ${table('Podmínky hledání podle sezóny', ['Terén','Jaro','Léto','Podzim','Zima'], FORAGE_SEASONS)}
     <div class="hmk-ency-grid-table">${table('Výsledky hledání', ['d10','Stop.','Slabé','Přij.','Prům.','Dobré','Výb.'], FORAGE_RESULTS)}</div>
+    <p>V mokřadech použij prostředí, které v okolí převažuje. Ve smíšeném lese na jaře dají dva Foraging hody 3 a 7 v součtu jeden osoboden jídla a dva vody. Rybolov má vlastní ${link('rybolov','čtyřhodinový postup')}. ${source('70–71, 147')}</p>
+    <p>Tracking vyžaduje získaný Stalking Mode a samostatný test člena družiny. Před vyhodnocením stopy uprav SV podle doložených podmínek. ${source('147')}</p>
+    ${table('Podmínky sledování · HMK 147', ['Podmínka','Úprava SV'], [
+      ['Trvalé sněžení','+4'],['Trvalý déšť','−1'],['Velikost sledované skupiny','+1 za každých plných 5 osob'],
+      ['Alpská vegetace','−1'],['Soumrak','−1'],['Noc','−3'],['Nezpevněná cesta','−2'],['Zpevněná cesta','−4'],
+    ])}
     ${table('Sledování stopy · HMK 147', ['Výsledek','Čtení stopy'], TRACKING)}
+    <p>Orientační náročnost stopy je 1 pro člověka či medvěda, 2 pro vlka a 3 pro lišku. Například při původním SV 6, sledování 11 osob na nezpevněné cestě a za soumraku vyjde SV 6 + 2 − 2 − 1 = 5, tedy jedna Spoor hvězda. ${source('147')}</p>
     ${heading('unava','Únava a zotavení')}
     ${table('Únava na cestě a zotavení · HMK 150', ['Činnost','Weariness'], TRAVEL_FATIGUE)}
     ${heading('setkani','Setkání a Surprise')}
     ${table('Náhodná setkání · HMK 150', ['Prostředí','den d10 ≤','noc d10 ≤'], [
       ['Highway',2,1],['Rural',4,1],['Wilderness',1,'1, pouze jednou za 8 h'],['Underworld',9,9],
     ])}
+    <p>Tabulka příručky platí pro čtyřhodinovou hlídku, v noční divočině pro osm hodin. Soumrak se pro tento hod počítá ke dni. Keeper’s Ledger používá minutovou variantu GM. Ze stejných TN vypočítá šanci podle skutečných minut světla a tmy a dvěma d100 určí počet setkání. Například 120 minut denním venkovem dává přibližně 22,54 % šanci na alespoň jedno setkání. Přesnou minutu a okolnosti setkání doloží GM. ${source('142, 150')}</p>
     ${table('Typ vyhodnocení Surprise · HMK 150', ['Ostražitost první strany','Druhá Lax','Druhá Normal','Druhá Alert'], [
       ['Lax','Protihod','Samostatný hod','Automaticky'],['Normal','Samostatný hod','Protihod','Samostatný hod'],
       ['Alert','Automaticky','Samostatný hod','Protihod'],
     ])}
-    <p>Při samostatném hodu testuje ostražitější průvodce. Alert ve Stalking hází Stealth, Alert ve Vigilance nebo Normal hází Awareness. Při shodné ostražitosti porovnej obě strany podle pravidel ${link('opposed','protihodů')}. Pokud má jedna strana Alert a druhá Lax, výhodu získá Alert automaticky. ${source('150')}</p>
+    <p>Skupina s Lax je Lax, skupina s režimem Stalking nebo Vigilance je Alert a ostatní jsou Normal. Jízda nebo vedení zvířat snižuje ostražitost o stupeň, nejníže na Lax. Nespící zvíře protistrany je Alert. ${source('150')}</p>
+    <p>Při samostatném hodu testuje ostražitější průvodce. Alert ve Stalking používá Stealth, Alert ve Vigilance používá Awareness. Normal nebo Lax při svém testu používá Awareness. U protihodu vítězí pouze průvodce, který uspěl a má vyšší stupeň úspěchu. Výše EML ani jednotlivý d100 tuto remízu nerozhodují. ${source('150')}</p>
+    ${table('Výsledek Surprise · HMK 150', ['Situace','Co následuje'], [
+      ['Stejný stupeň úspěchu','Obě strany jsou aware.'],
+      ['Dva neúspěchy nebo neúspěšný samostatný hod','Obě strany jsou confused.'],
+      ['Jedna strana získala Surprise','Může překvapit útokem, vyjednávat, pozorovat nebo odejít. Přepadená strana je obvykle confused, při Lax nebo spánku je unaware.'],
+    ])}
     ${heading('vzdalenost','Vzdálenost zpozorování')}
     ${table('Viditelnost za dne · d4 × vzdálenost · HMK 150', ['Terén','Základ (ft)'], [
       ['Alpine Vegetation',200],['Cropland / Pasture',250],['Dunes',100],['Grassland',250],

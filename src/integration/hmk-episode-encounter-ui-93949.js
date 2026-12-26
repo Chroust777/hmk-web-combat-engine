@@ -4,6 +4,14 @@ import {trekSurpriseProcedure} from './hmk-trekking-wilderness-tasks.js';
 const forestTerrains=new Set(['mixed-forest','mixed-woodland','cold-woodland','needleleaf-forest']);
 const dice={d4:4,hearingD10:10,partyRoll:100,foeRoll:100};
 const labels={d4:'Vzdálenost · d4',hearingD10:'Hearing · d10',partyRoll:'Družina · d100',foeRoll:'Protistrana · d100'};
+export const encounterAlertnessLabels={
+ 'party-unaware':'Družina si přepadení nevšimla (Unaware)',
+ 'foe-unaware':'Protistrana si přepadení nevšimla (Unaware)',
+ 'party-confused':'Družina je zaskočená (Confused)',
+ 'foe-confused':'Protistrana je zaskočená (Confused)',
+ 'both-aware':'Obě strany jsou připravené (Aware)',
+ 'both-confused':'Obě strany jsou zaskočené (Confused)',
+};
 
 export function decorateEpisodeEncounter93949(root,rollDie,preview){
  for(const form of root.querySelectorAll('form[data-episode-encounter-gm-93902]')){
@@ -104,7 +112,7 @@ export function decorateEpisodeEncounter93949(root,rollDie,preview){
     const sidesResult=s?[s.partyLevel&&'družina '+s.partyLevel,s.foeLevel&&'protistrana '+s.foeLevel].filter(Boolean).join(' · '):'';
     result.textContent='Vzdálenost '+outcome.distance.sightingFeet+' ft'+(s?
      ' · '+(s.winner==='party'?'Překvapila družina':s.winner==='foe'?'Překvapila protistrana':'Bez překvapení')+
-     (sidesResult?' · '+sidesResult:''):' · Klidné setkání');
+     (sidesResult?' · '+sidesResult:'')+' · '+encounterAlertnessLabels[s.alertness]:' · Klidné setkání');
    }catch(error){result.textContent=error.message;}
    const decision=setField('decision',!!outcome&&!calm);
    const ambush=decision.querySelector('[value="ambush"]');

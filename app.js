@@ -283,7 +283,7 @@ import {episodeEncounterSurprise,episodeEncounterDistance,episodeHazardFollowup,
 import {truncateEpisodeBeforeEncounter} from './src/integration/hmk-episode-event-pause.js';
 import {TREK_ENCOUNTER_GM_FORMAT,encounterGMResolution,validateEncounterGMJournal,assertEncounterGMAppendOnly} from './src/integration/hmk-trekking-encounter-gm.js';
 import {weatherSkinComplexion} from './src/integration/hmk-weather-skin-coverage.js';
-import {decorateEpisodeEncounter93949} from './src/integration/hmk-episode-encounter-ui-93949.js';
+import {decorateEpisodeEncounter93949,encounterAlertnessLabels} from './src/integration/hmk-episode-encounter-ui-93949.js';
 import {episodeEncounterPartyWatchfulness,episodeEncounterGMReceipt93902,validateEpisodeEncounterGM93902,assertEpisodeEncounterGMAppendOnly93902} from './src/integration/hmk-episode-encounter-gm-93902.js';
 import {createTrainingInterruption93902,trainingEffectiveDue93902,validateTrainingInterruption93902,assertTrainingInterruptionAppendOnly93902} from './src/integration/hmk-animal-training-interruption-93902.js';
 import {createDirectionGMResolution,directionGMResolution,validateDirectionGMJournal,assertDirectionGMAppendOnly,lastDocumentedDirectionStatus} from './src/integration/hmk-trekking-direction-gm.js';
@@ -447,7 +447,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.430';
+const APP_VERSION='94.431';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -28413,13 +28413,10 @@ document.addEventListener('submit',e=>{
   const proof=episodeEncounterGMFormReceipt93949(form);
   const cid=campaignKey(data.campaignClock);
   const source=data.journal.find(j=>j.id===proof.sourceId&&j.calendarCampaignId===cid);
-  const states={party:'družina',foe:'protistrana','party-unaware':'družina si přepadení nevšimla (Unaware)',
-   'foe-unaware':'protistrana si přepadení nevšimla (Unaware)','party-confused':'družina je zaskočená (Confused)',
-   'foe-confused':'protistrana je zaskočená (Confused)','both-aware':'obě strany jsou připravené (Aware)',
-   'both-confused':'obě strany jsou zaskočené (Confused)'};
+  const winners={party:'družina',foe:'protistrana'};
   const description=proof.nonhostile?'klidné setkání':
-   'Surprise '+proof.surprise.procedure+' · '+(states[proof.surprise.winner]||'bez překvapení')+
-   ' · '+proof.surprise.decision+' · '+states[proof.surprise.alertness];
+   'Surprise '+proof.surprise.procedure+' · '+(winners[proof.surprise.winner]||'bez překvapení')+
+   ' · '+proof.surprise.decision+' · '+encounterAlertnessLabels[proof.surprise.alertness];
   const event={id:uuid(),characterId:source.characterId,calendarCampaignId:cid,campaignMinute:proof.minute,createdAt:stamp(),
    title:'Encounter · vzdálenost a Surprise · GM',body:'HMK 150 · '+description+' · '+proof.distance.sightingFeet+' ft. '+proof.input.note,
    calendarEpisodeEncounterGM93902:proof};

@@ -1,0 +1,1 @@
+AssertionError: Vzdálenost 100 ft · Bez překvapení · družina S · protistrana S

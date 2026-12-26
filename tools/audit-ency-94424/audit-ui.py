@@ -71,6 +71,8 @@ with sync_playwright() as pw:
         target=os.environ.get('QA_ANCHOR','znameni')
         if mobile:toggle.click()
         page.locator(f'.hmk-ency-contents a[href="#hmk-encyklopedie-{target}"]').click()
+        if os.environ.get('QA_TARGET_SCREEN'):
+            page.screenshot(path=str(qa/f'{target}-{width}.png'))
         if mobile:
             wide=page.get_by_role('region',name='Dílenské postupy',exact=True)
             assert wide.evaluate('el=>el.scrollWidth>el.clientWidth')
