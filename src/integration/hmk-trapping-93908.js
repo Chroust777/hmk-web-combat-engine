@@ -11,6 +11,12 @@ export const TRAP_CANCEL_MINUTE_FORMAT='hmk-trapping-cancel-93909-v2';
 export const TRAP_SV_MINUTE_FORMAT='hmk-trapping-sv-93909-v2';
 export const TRAP_RESULT_MINUTE_FORMAT='hmk-trapping-result-93909-v2';
 export const TRAP_WORK_REQUIRED_MINUTES=480;
+export const TRAPPING_SECONDARIES=Object.freeze(['Woodworking','Metalcraft']);
+export function trappingSecondarySkill(skills=[]){
+ check(Array.isArray(skills)&&skills.length<=1&&skills.every(skill=>TRAPPING_SECONDARIES.includes(skill)),
+  'použijte nejvýše jeden Secondary Modifier: Woodworking nebo Metalcraft (HMK 85).');
+ return skills[0]??'none';
+}
 export function trappingStart93908({campaignId,actorId,minute,gmConfirmed=false}={}){
  check(typeof campaignId==='string'&&campaignId&&typeof actorId==='string'&&actorId&&
   Number.isSafeInteger(minute)&&minute>=0&&gmConfirmed===true,'potvrďte postavu, kampaň a začátek osmihodinové práce.');
@@ -118,11 +124,16 @@ export function trappingResult93908({journal=[],campaignId,actorId,minute,origin
  check(!journal.some(j=>j.skillTestProof?.type==='trapping-result'&&j.skillTestProof.originId===originId),
   'tento výsledek byl již potvrzen.');
  check(periodConfirmed===true,'GM musí potvrdit osm hodin práce.');
- check(['none','Woodworking','Metalcraft'].includes(secondary),'neznámá Secondary dovednost.');
- check(secondary==='none'||(p.secondarySkills||[]).includes(secondary),
-  'zvolený Secondary Modifier musí být doložen už v původním Survival testu.');
- check(secondary==='none'||secondaryNotAlreadyCounted===true,
-  'GM musí potvrdit, že bonus není již v původním SV.');
+ if(p.trappingSecondaryRule===true){
+  // The new workbench stores the unadjusted Survival SV. Its choice is binding.
+  secondary=trappingSecondarySkill(p.secondarySkills);
+ }else{
+  check(secondary==='none'||TRAPPING_SECONDARIES.includes(secondary),'neznámá Secondary dovednost.');
+  check(secondary==='none'||(p.secondarySkills||[]).includes(secondary),
+   'zvolený Secondary Modifier musí být doložen už v původním Survival testu.');
+  check(secondary==='none'||secondaryNotAlreadyCounted===true,
+   'GM musí potvrdit, že bonus není již v původním SV.');
+ }
  const bonus=secondary!=='none'&&['S','CS'].includes(sv.level)?1:0;
  const adjustedSV=sv.sv+bonus;
  const stars=Math.min(5,Math.max(0,adjustedSV-4));
@@ -163,6 +174,7 @@ export function validateTrappingJournal93908(journal=[]){
     row.characterId===st.characterId&&row.calendarCampaignId===st.calendarCampaignId&&
     p?.type==='secondary-mastery-value-test'&&(p.skills?.[0]||p.skill)==='Survival'&&
     !used.has(l.startId),'nedoložený nebo duplicitní Survival SV.');
+   if(p.trappingSecondaryRule===true)trappingSecondarySkill(p.secondarySkills);
    used.add(l.startId);
   }
   const t=row.skillTestProof?.type==='trapping-result'?row.skillTestProof:null;

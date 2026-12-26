@@ -29,7 +29,7 @@ const CHAPTERS = [
   ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
   ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
   ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['lezeni','Lezení a pád'],['plavani','Plavání'],['rybolov','Rybolov'],['skok','Skok a dosah'],['fate','Fate']]],
-  ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise'],['vzdalenost','Vzdálenost setkání']]],
+  ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['predpoved','Předpověď a vítr'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['pasti','Pasti a výnos'],['cerstvost','Kažení a konzervace'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise'],['vzdalenost','Vzdálenost setkání']]],
   ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby'],['kuze','Omrzliny a spálení'],['nemoci','Nemoci a průběh']]],
   ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy'],['komplety','Komplety zbrojí'],['preprava','Doprava a nosnost']]],
   ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['dilny','Dílny a výrobky'],['predani','Předání výrobku'],['kvalita-dilny','Kvalita dílny'],['zamky','Lockcraft'],['plavidla','Shipwright'],['psani','Psaní a díla'],['elixiry','Příprava elixíru']]],
@@ -306,6 +306,23 @@ function travel() {
       ['Heat · odpočinek ve stínu','d10','d12','Hod ≤ účinné Area AV, základ nejméně 1'],
     ])}
     <p>U chladu je základ menší z Area AV a 4. Bedroll, přikrývka nebo plášť přidá 1, těžký bedroll nebo polstrovaný plášť 2, stan 2, mělká jeskyně 3 a oheň svou hodnotu FS. Výstroj a oheň zvyšují AV. d6 při plískanici vyžaduje skutečný úkryt. ${source('149')}</p>
+    ${heading('predpoved','Weather Lore · předpověď a regionální vítr')}
+    <p>Agriculture nebo Survival předpovídá teplotu, srážky a vítr na příští hlídku. Hoď běžný d100 proti EML. GM určuje skutečné podmínky, které vstupují do pochodu. ${source('64, 85, 144')}</p>
+    ${table('Přesnost a doba předpovědi · HMK 64', ['Výsledek','Podrobnost','Doba'],[
+      ['CF','Žádný údaj','—'],['F','Neúplná předpověď','4 h'],
+      ['S','Obecný popis všech tří vlastností','4 h'],['CS','Konkrétní popis všech tří vlastností','2d3 hlídek po 4 h'],
+    ])}
+    <p>Keeper’s Ledger při F přijímá jednu nebo dvě vyplněné vlastnosti. Při CS s hody d3 (2) a d3 (3) předpověď pokrývá 5 hlídek, tedy 20 hodin.</p>
+    ${table('Síla regionálního větru · HMK 64', ['d100','Wind Force','km/h'],[
+      ['1–15','WF 0 · Light','0–8'],['16–55','WF 1 · Moderate','9–24'],
+      ['56–84','WF 2 · Strong','25–48'],['85–99','WF 3 · Gale','49–88'],[100,'WF 4 · Storm','Viz poznámka'],
+    ])}
+    <p>Řádek Storm má v HMK 1.2 u rychlosti uvedeno „≤ 89“, přestože předchozí pásmo končí na 88 km/h. Aplikace určuje WF podle sloupce d100. ${source('64')}</p>
+    ${table('Směr, odkud vítr vane · HMK 64', ['d12','Směr'],[
+      ['1–2','N · sever'],[3,'NE · severovýchod'],['4–5','SE · jihovýchod'],['6–7','S · jih'],
+      ['8–10','SW · jihozápad'],['11–12','NW · severozápad'],
+    ])}
+    <p>Doba regionálního větru je součet tří d4 v hodinách, tedy 3 až 12 h. Wind Force lze použít i v tabulce pro ${link('plavani','Swimming')}. ${source('64, 86')}</p>
     ${heading('mody','Hvězdy a režimy')}
     ${table('Úpravy Survival SV průvodce · HMK 145', ['Podmínka','Úprava SV'], [
       ['Znalost oblasti','+1'],['Stacionární Foraging v původním hexu','+2'],
@@ -362,6 +379,18 @@ function travel() {
     ])}
     ${table('Sledování stopy · HMK 147', ['Výsledek','Čtení stopy'], TRACKING)}
     <p>Orientační náročnost stopy je 1 pro člověka či medvěda, 2 pro vlka a 3 pro lišku. Například při původním SV 6, sledování 11 osob na nezpevněné cestě a za soumraku vyjde SV 6 + 2 − 2 − 1 = 5, tedy jedna Spoor hvězda. ${source('147')}</p>
+    ${heading('pasti','Trapping · lov do pastí')}
+    <p>Rozmístění, kontrola a vybrání pastí na ploše přibližně jedné čtvereční league trvá 8 hodin práce. Poté hoď jeden Survival SV. Zvolit lze nejvýše jeden Secondary Modifier, Woodworking nebo Metalcraft. Ten podle pravidel ${link('secondary','Secondary Mastery')} upraví EML. Při S nebo CS navíc zvyšuje SV pro výnos o 1. ${source('61–62, 85')}</p>
+    ${table('Výnos pastí · HMK 85', ['Upravené SV','Hvězdy','Osobodny masa'],[
+      ['4 a méně',0,0],[5,1,1],[6,2,2],[7,3,3],[8,4,4],['9 a více',5,5],
+    ])}
+    <p>Příklad. Při Survival S se základním SV 5 a zvoleným Woodworking je výsledné SV 6. Pasti dají dva osobodny masa. V Keeper’s Ledgeru lze 480 minut práce potvrdit v několika částech. Úlovek se stane zásobou postavy až po převzetí s doloženou hmotností. ${source('85')}</p>
+    ${heading('cerstvost','Čerstvé maso a ryby · kažení a konzervace')}
+    <p>Za každý osoboden čerstvého masa se při denní kontrole hází jednou kostkou podle teploty skladování. Výsledek 1 daný podíl zkazí. U velkých množství dovoluje příručka namísto hodů přibližný procentní odpis. Keeper’s Ledger u čerstvých úlovků eviduje jednotlivé hody, včetně hodu za zbylý půlosoboden. ${source('85')}</p>
+    ${table('Denní kontrola čerstvého úlovku · HMK 85', ['Teplota','Kostka na osoboden','Volitelná ztráta velké zásoby'],[
+      ['Hot','d2','50 %'],['Warm','d4','25 %'],['Cool','d8','12 %'],['Cold','d12','8 %'],
+    ])}
+    <p>Konzervace solí zabere celý den a vyhodnotí se jedním Survival nebo Cookery SV. Každá hvězda prodlouží interval z původního jednoho dne o tři dny. Při SV 6 se tedy hází jednou za 7 dní. Zkažené jídlo v aplikaci už nelze sníst. Hmotnost nese postava dál, dokud úlovek skutečně neodloží. ${source('85')}</p>
     ${heading('unava','Únava a zotavení')}
     ${table('Únava na cestě a zotavení · HMK 150', ['Činnost','Weariness'], TRAVEL_FATIGUE)}
     ${heading('setkani','Setkání a Surprise')}

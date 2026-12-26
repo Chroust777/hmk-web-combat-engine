@@ -1,0 +1,18 @@
+{
+  "assertions": 1621,
+  "rejected": 29,
+  "counts": {
+    "Trapping work": 1,
+    "Trapping yield": 120,
+    "Trapping replay": 120,
+    "Trapping legacy": 1,
+    "Freshness schedule": 2,
+    "Spoilage": 16,
+    "Spoilage replay": 16,
+    "Curing schedule": 17,
+    "Curing replay": 16,
+    "Regional wind": 1200,
+    "Regional wind duration": 64,
+    "Forecast": 48
+  }
+}

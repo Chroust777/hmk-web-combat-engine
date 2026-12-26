@@ -348,7 +348,7 @@
   function missingPrintedArmourCatalogEntries(existing = []) {
     const keys = new Set(existing.filter((x) => x?.category === "armor").map((x) => `${MATERIAL_CODES[x.properties?.material] || String(x.properties?.material || "").toLowerCase()}:${String(x.name || "").replace(/^(Cloth|Leather|Padded|Quilted|Gambeson|Kurbul|Kûrbúl|Scale|Mail|Plate)\s+/i, "").toLowerCase()}`));
     return PRINTED_ARMOUR_ARTICLES_P118.filter((a) => !keys.has(`${a.material}:${a.name.toLowerCase()}`)).map((a) => {
-      const check86 = validateArmourCoverage(a);
+      const check87 = validateArmourCoverage(a);
       const protection = Object.fromEntries(a.coveredLocations.map((loc) => [loc, Object.fromEntries(ASPECTS.map((aspect) => [aspect, locationArmourValue({ layers: [{ material: a.material }], zone: loc, aspect }).av]))]));
       return Object.freeze({
         id: `hmk:armour:p118:verified:${a.id}`,
@@ -373,8 +373,8 @@
           rigid: a.rigid,
           bodyZones: [...a.bodyZones],
           layerZoneByLocation: { ...a.layerZoneByLocation },
-          coverageVerified: check86.ready,
-          coverageNote: check86.ready ? "p118 verified anatomical coverage; legality of combined layers still requires audit" : "NOT combat-ready: " + check86.issues.join("; ")
+          coverageVerified: check87.ready,
+          coverageNote: check87.ready ? "p118 verified anatomical coverage; legality of combined layers still requires audit" : "NOT combat-ready: " + check87.issues.join("; ")
         }
       });
     });
@@ -1057,18 +1057,18 @@
       label: label4,
       purchasedItems: structuredClone(purchasedItems)
     });
-    const check86 = coinBalance(character2, campaignId3);
-    if (!check86.ok) throw Error(check86.reason);
-    return check86;
+    const check87 = coinBalance(character2, campaignId3);
+    if (!check87.ok) throw Error(check87.reason);
+    return check87;
   }
   function recordCampaignCoinAdjustment(character2, { campaignId: campaignId3, minute: minute9, id: id5, at: at4, deltaPence, reason }) {
     if (!Number.isSafeInteger(deltaPence) || !deltaPence || typeof id5 !== "string" || !id5 || typeof at4 !== "string" || !at4 || typeof reason !== "string" || reason.trim().length < 5)
       throw Error("Neplatn\xE1 finan\u010Dn\xED \xFAprava GM.");
     const account = ensureCampaignCashAccount(character2, campaignId3, minute9);
     account.adjustments.push({ kind: "gm-coin-adjustment", id: id5, at: at4, deltaPence, reason: reason.trim(), campaignId: campaignId3, campaignMinute: minute9 });
-    const check86 = coinBalance(character2, campaignId3);
-    if (!check86.ok) throw Error(check86.reason);
-    return check86;
+    const check87 = coinBalance(character2, campaignId3);
+    if (!check87.ok) throw Error(check87.reason);
+    return check87;
   }
   function libraryPurchasePrice(definition) {
     const price = definition?.properties?.pricePence;
@@ -6268,9 +6268,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     }
     if (c.values.spiritPowerProof) {
       const q = c.values.spiritPowerProof, spirit = calculateSheetSkills(creationSource).find((x) => x.name === "Spirit");
-      const check86 = validateStartingSpiritPowers({ occupation: character2.occupation, spiritML: spirit?.ml, powers: q.powers, languages: (h.regionalLanguages ?? []).concat(h.nativeLanguage ? [h.nativeLanguage] : []) });
+      const check87 = validateStartingSpiritPowers({ occupation: character2.occupation, spiritML: spirit?.ml, powers: q.powers, languages: (h.regionalLanguages ?? []).concat(h.nativeLanguage ? [h.nativeLanguage] : []) });
       const last = c.auditEvents.filter((e) => e.type === "creation-spirit-powers-choice").at(-1);
-      if (JSON.stringify(q) !== JSON.stringify(check86) || JSON.stringify(h.startingSpiritPowers) !== JSON.stringify(q) || !last || JSON.stringify(last.proof) !== JSON.stringify(q)) throw Error("Zm\u011Bn\u011Bn\xE9 po\u010D\xE1te\u010Dn\xED Spirit Powers nebo Spirit Index");
+      if (JSON.stringify(q) !== JSON.stringify(check87) || JSON.stringify(h.startingSpiritPowers) !== JSON.stringify(q) || !last || JSON.stringify(last.proof) !== JSON.stringify(q)) throw Error("Zm\u011Bn\u011Bn\xE9 po\u010D\xE1te\u010Dn\xED Spirit Powers nebo Spirit Index");
     }
     const currentSpiritEvent = c.auditEvents.filter((e) => e.type === "creation-spirit-powers-choice" || e.type === "creation-spirit-powers-deactivated").at(-1);
     if (!c.values.spiritPowerProof && currentSpiritEvent?.type === "creation-spirit-powers-choice") throw Error("Spirit Powers chyb\xED zneplatn\u011Bn\xED d\u0159\xEDv\u011Bj\u0161\xEDho d\u016Fkazu");
@@ -6510,8 +6510,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     }
     for (const skill6 of h.skills ?? []) {
       if (!skill6.creationDerived) continue;
-      const check86 = projected.get(skill6.name);
-      if (!check86 || check86.sb !== skill6.sb || check86.ml !== skill6.ml || check86.sm <= 0) throw Error("Neplatn\xFD propojen\xFD Skill v\xFDpo\u010Det: " + skill6.name);
+      const check87 = projected.get(skill6.name);
+      if (!check87 || check87.sb !== skill6.sb || check87.ml !== skill6.ml || check87.sm <= 0) throw Error("Neplatn\xFD propojen\xFD Skill v\xFDpo\u010Det: " + skill6.name);
     }
     return true;
   }
@@ -11233,7 +11233,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     ["postava", "Tvorba postavy", CREATION.map(([, label4], index) => [CREATION_ANCHORS[index], label4])],
     ["skilly", "Dovednosti a protihody", [["skupiny", "Skupiny a z\xE1klady"], ["protikatalog", "Katalog protihod\u016F"], ["specializace", "Specializace a odvozen\xE9 dovednosti"]]],
     ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["lezeni", "Lezen\xED a p\xE1d"], ["plavani", "Plav\xE1n\xED"], ["rybolov", "Rybolov"], ["skok", "Skok a dosah"], ["fate", "Fate"]]],
-    ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"], ["vzdalenost", "Vzd\xE1lenost setk\xE1n\xED"]]],
+    ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["predpoved", "P\u0159edpov\u011B\u010F a v\xEDtr"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["pasti", "Pasti a v\xFDnos"], ["cerstvost", "Ka\u017Een\xED a konzervace"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"], ["vzdalenost", "Vzd\xE1lenost setk\xE1n\xED"]]],
     ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"], ["kuze", "Omrzliny a sp\xE1len\xED"], ["nemoci", "Nemoci a pr\u016Fb\u011Bh"]]],
     ["vystroj", "V\xFDstroj", [["zbrane", "Zbran\u011B"], ["strelne", "St\u0159eln\xE9 zbran\u011B"], ["stity", "\u0160t\xEDty"], ["zbroje", "Zbroje a vrstvy"], ["komplety", "Komplety zbroj\xED"], ["preprava", "Doprava a nosnost"]]],
     ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["dilny", "D\xEDlny a v\xFDrobky"], ["predani", "P\u0159ed\xE1n\xED v\xFDrobku"], ["kvalita-dilny", "Kvalita d\xEDlny"], ["zamky", "Lockcraft"], ["plavidla", "Shipwright"], ["psani", "Psan\xED a d\xEDla"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
@@ -11533,6 +11533,32 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["Heat \xB7 odpo\u010Dinek ve st\xEDnu", "d10", "d12", "Hod \u2264 \xFA\u010Dinn\xE9 Area AV, z\xE1klad nejm\xE9n\u011B 1"]
     ])}
     <p>U chladu je z\xE1klad men\u0161\xED z Area AV a 4. Bedroll, p\u0159ikr\xFDvka nebo pl\xE1\u0161\u0165 p\u0159id\xE1 1, t\u011B\u017Ek\xFD bedroll nebo polstrovan\xFD pl\xE1\u0161\u0165 2, stan 2, m\u011Blk\xE1 jeskyn\u011B 3 a ohe\u0148 svou hodnotu FS. V\xFDstroj a ohe\u0148 zvy\u0161uj\xED AV. d6 p\u0159i pl\xEDskanici vy\u017Eaduje skute\u010Dn\xFD \xFAkryt. ${source("149")}</p>
+    ${heading("predpoved", "Weather Lore \xB7 p\u0159edpov\u011B\u010F a region\xE1ln\xED v\xEDtr")}
+    <p>Agriculture nebo Survival p\u0159edpov\xEDd\xE1 teplotu, sr\xE1\u017Eky a v\xEDtr na p\u0159\xED\u0161t\xED hl\xEDdku. Ho\u010F b\u011B\u017En\xFD d100 proti EML. GM ur\u010Duje skute\u010Dn\xE9 podm\xEDnky, kter\xE9 vstupuj\xED do pochodu. ${source("64, 85, 144")}</p>
+    ${table2("P\u0159esnost a doba p\u0159edpov\u011Bdi \xB7 HMK 64", ["V\xFDsledek", "Podrobnost", "Doba"], [
+      ["CF", "\u017D\xE1dn\xFD \xFAdaj", "\u2014"],
+      ["F", "Ne\xFApln\xE1 p\u0159edpov\u011B\u010F", "4 h"],
+      ["S", "Obecn\xFD popis v\u0161ech t\u0159\xED vlastnost\xED", "4 h"],
+      ["CS", "Konkr\xE9tn\xED popis v\u0161ech t\u0159\xED vlastnost\xED", "2d3 hl\xEDdek po 4 h"]
+    ])}
+    <p>Keeper\u2019s Ledger p\u0159i F p\u0159ij\xEDm\xE1 jednu nebo dv\u011B vypln\u011Bn\xE9 vlastnosti. P\u0159i CS s hody d3 (2) a d3 (3) p\u0159edpov\u011B\u010F pokr\xFDv\xE1 5 hl\xEDdek, tedy 20 hodin.</p>
+    ${table2("S\xEDla region\xE1ln\xEDho v\u011Btru \xB7 HMK 64", ["d100", "Wind Force", "km/h"], [
+      ["1\u201315", "WF 0 \xB7 Light", "0\u20138"],
+      ["16\u201355", "WF 1 \xB7 Moderate", "9\u201324"],
+      ["56\u201384", "WF 2 \xB7 Strong", "25\u201348"],
+      ["85\u201399", "WF 3 \xB7 Gale", "49\u201388"],
+      [100, "WF 4 \xB7 Storm", "Viz pozn\xE1mka"]
+    ])}
+    <p>\u0158\xE1dek Storm m\xE1 v HMK 1.2 u rychlosti uvedeno \u201E\u2264 89\u201C, p\u0159esto\u017Ee p\u0159edchoz\xED p\xE1smo kon\u010D\xED na 88 km/h. Aplikace ur\u010Duje WF podle sloupce d100. ${source("64")}</p>
+    ${table2("Sm\u011Br, odkud v\xEDtr vane \xB7 HMK 64", ["d12", "Sm\u011Br"], [
+      ["1\u20132", "N \xB7 sever"],
+      [3, "NE \xB7 severov\xFDchod"],
+      ["4\u20135", "SE \xB7 jihov\xFDchod"],
+      ["6\u20137", "S \xB7 jih"],
+      ["8\u201310", "SW \xB7 jihoz\xE1pad"],
+      ["11\u201312", "NW \xB7 severoz\xE1pad"]
+    ])}
+    <p>Doba region\xE1ln\xEDho v\u011Btru je sou\u010Det t\u0159\xED d4 v hodin\xE1ch, tedy 3 a\u017E 12 h. Wind Force lze pou\u017E\xEDt i v tabulce pro ${link("plavani", "Swimming")}. ${source("64, 86")}</p>
     ${heading("mody", "Hv\u011Bzdy a re\u017Eimy")}
     ${table2("\xDApravy Survival SV pr\u016Fvodce \xB7 HMK 145", ["Podm\xEDnka", "\xDAprava SV"], [
       ["Znalost oblasti", "+1"],
@@ -11598,6 +11624,26 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     ])}
     ${table2("Sledov\xE1n\xED stopy \xB7 HMK 147", ["V\xFDsledek", "\u010Cten\xED stopy"], TRACKING)}
     <p>Orienta\u010Dn\xED n\xE1ro\u010Dnost stopy je 1 pro \u010Dlov\u011Bka \u010Di medv\u011Bda, 2 pro vlka a 3 pro li\u0161ku. Nap\u0159\xEDklad p\u0159i p\u016Fvodn\xEDm SV 6, sledov\xE1n\xED 11 osob na nezpevn\u011Bn\xE9 cest\u011B a za soumraku vyjde SV 6 + 2 \u2212 2 \u2212 1 = 5, tedy jedna Spoor hv\u011Bzda. ${source("147")}</p>
+    ${heading("pasti", "Trapping \xB7 lov do past\xED")}
+    <p>Rozm\xEDst\u011Bn\xED, kontrola a vybr\xE1n\xED past\xED na plo\u0161e p\u0159ibli\u017En\u011B jedn\xE9 \u010Dtvere\u010Dn\xED league trv\xE1 8 hodin pr\xE1ce. Pot\xE9 ho\u010F jeden Survival SV. Zvolit lze nejv\xFD\u0161e jeden Secondary Modifier, Woodworking nebo Metalcraft. Ten podle pravidel ${link("secondary", "Secondary Mastery")} uprav\xED EML. P\u0159i S nebo CS nav\xEDc zvy\u0161uje SV pro v\xFDnos o 1. ${source("61\u201362, 85")}</p>
+    ${table2("V\xFDnos past\xED \xB7 HMK 85", ["Upraven\xE9 SV", "Hv\u011Bzdy", "Osobodny masa"], [
+      ["4 a m\xE9n\u011B", 0, 0],
+      [5, 1, 1],
+      [6, 2, 2],
+      [7, 3, 3],
+      [8, 4, 4],
+      ["9 a v\xEDce", 5, 5]
+    ])}
+    <p>P\u0159\xEDklad. P\u0159i Survival S se z\xE1kladn\xEDm SV 5 a zvolen\xFDm Woodworking je v\xFDsledn\xE9 SV 6. Pasti daj\xED dva osobodny masa. V Keeper\u2019s Ledgeru lze 480 minut pr\xE1ce potvrdit v n\u011Bkolika \u010D\xE1stech. \xDAlovek se stane z\xE1sobou postavy a\u017E po p\u0159evzet\xED s dolo\u017Eenou hmotnost\xED. ${source("85")}</p>
+    ${heading("cerstvost", "\u010Cerstv\xE9 maso a ryby \xB7 ka\u017Een\xED a konzervace")}
+    <p>Za ka\u017Ed\xFD osoboden \u010Derstv\xE9ho masa se p\u0159i denn\xED kontrole h\xE1z\xED jednou kostkou podle teploty skladov\xE1n\xED. V\xFDsledek 1 dan\xFD pod\xEDl zkaz\xED. U velk\xFDch mno\u017Estv\xED dovoluje p\u0159\xEDru\u010Dka nam\xEDsto hod\u016F p\u0159ibli\u017En\xFD procentn\xED odpis. Keeper\u2019s Ledger u \u010Derstv\xFDch \xFAlovk\u016F eviduje jednotliv\xE9 hody, v\u010Detn\u011B hodu za zbyl\xFD p\u016Flosoboden. ${source("85")}</p>
+    ${table2("Denn\xED kontrola \u010Derstv\xE9ho \xFAlovku \xB7 HMK 85", ["Teplota", "Kostka na osoboden", "Voliteln\xE1 ztr\xE1ta velk\xE9 z\xE1soby"], [
+      ["Hot", "d2", "50 %"],
+      ["Warm", "d4", "25 %"],
+      ["Cool", "d8", "12 %"],
+      ["Cold", "d12", "8 %"]
+    ])}
+    <p>Konzervace sol\xED zabere cel\xFD den a vyhodnot\xED se jedn\xEDm Survival nebo Cookery SV. Ka\u017Ed\xE1 hv\u011Bzda prodlou\u017E\xED interval z p\u016Fvodn\xEDho jednoho dne o t\u0159i dny. P\u0159i SV 6 se tedy h\xE1z\xED jednou za 7 dn\xED. Zka\u017Een\xE9 j\xEDdlo v aplikaci u\u017E nelze sn\xEDst. Hmotnost nese postava d\xE1l, dokud \xFAlovek skute\u010Dn\u011B neodlo\u017E\xED. ${source("85")}</p>
     ${heading("unava", "\xDAnava a zotaven\xED")}
     ${table2("\xDAnava na cest\u011B a zotaven\xED \xB7 HMK 150", ["\u010Cinnost", "Weariness"], TRAVEL_FATIGUE)}
     ${heading("setkani", "Setk\xE1n\xED a Surprise")}
@@ -39256,7 +39302,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     hydrateChronicle(d);
     if (!id4(op?.opId) || !date(op.at)) throw Error("Neplatn\xE1 operace chatu.");
     let result4 = {};
-    const check86 = (item6) => {
+    const check87 = (item6) => {
       if (!item6) throw Error("Polo\u017Eka ji\u017E neexistuje. Obnovte chat.");
       if (item6.revision !== op.revision) throw Error("Polo\u017Eku mezit\xEDm zm\u011Bnilo jin\xE9 za\u0159\xEDzen\xED. Na\u010Dt\u011Bte aktu\xE1ln\xED stav a upravte ji znovu.");
     };
@@ -39280,7 +39326,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       case "edit-message": {
         const m = d.messages.find((m2) => m2.id === op.id);
         if (m?.lastOp === op.opId) return { doc: d, result: result4, changed: false };
-        check86(m);
+        check87(m);
         if (!op.gm && m.author.kind === "gm") throw Error("Zpr\xE1vu GameMastera m\u016F\u017Ee upravit jen GameMaster.");
         const photos = messagePhotos(op);
         m.text = messageText(op.text, photos ?? m.photos);
@@ -39294,7 +39340,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       case "delete-message": {
         const m = d.messages.find((m2) => m2.id === op.id);
         if (!m) return { doc: d, result: result4, changed: false };
-        check86(m);
+        check87(m);
         if (!op.gm && m.author.kind === "gm") throw Error("Zpr\xE1vu GameMastera m\u016F\u017Ee odstranit jen GameMaster.");
         d.messages = d.messages.filter((x) => x.id !== op.id);
         break;
@@ -39308,7 +39354,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (s?.lastOp === op.opId) return { doc: d, result: result4, changed: false };
         if (d.speakers.some((x) => x.id !== op.id && x.name.toLocaleLowerCase("cs") === name7.toLocaleLowerCase("cs"))) throw Error("Toto jm\xE9no ji\u017E existuje.");
         if (op.revision) {
-          check86(s);
+          check87(s);
           Object.assign(s, { name: name7, color, revision: s.revision + 1, lastOp: op.opId });
         } else {
           if (s) throw Error("Duplicitn\xED jm\xE9no.");
@@ -39320,7 +39366,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (!op.gm) throw Error("Jm\xE9na spravuje pouze GameMaster.");
         const s = d.speakers.find((s2) => s2.id === op.id);
         if (!s) return { doc: d, result: result4, changed: false };
-        check86(s);
+        check87(s);
         d.speakers = d.speakers.filter((x) => x.id !== op.id);
         break;
       }
@@ -44033,24 +44079,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function validateCookeryMeals(journal) {
     const rows2 = /* @__PURE__ */ new Map(), served = /* @__PURE__ */ new Set(), tested = /* @__PURE__ */ new Map();
     for (const row of journal) {
-      const meal = row.calendarCookeryMeal, check86 = row.calendarCookeryNausea, { id: id5, characterId, campaignMinute } = row;
+      const meal = row.calendarCookeryMeal, check87 = row.calendarCookeryNausea, { id: id5, characterId, campaignMinute } = row;
       if (meal) {
         const source5 = rows2.get(meal.sourceId), start = rows2.get(source5?.calendarSkillProjectSV591?.startId);
         const proof3 = source5?.skillTestProof;
         assert10(
-          !check86 && source5 && start?.calendarSkillProjectStart591?.kind === "cookery" && sameEvent(source5, row) && source5.characterId === characterId && !served.has(source5.id) && meal.sv === (proof3?.a ?? proof3?.result)?.sv && Number.isSafeInteger(meal.endMinute) && meal.endMinute > campaignMinute && (meal.hostId === null || isId(meal.hostId)) && Array.isArray(meal.dinerIds) && new Set(meal.dinerIds).size === meal.dinerIds.length && meal.dinerIds.every(isId) && meal.dinerIds.length <= Number(start.calendarSkillProjectStart591.scope) && (!cookeryEffect994(meal.sv).nauseaCheck || meal.dinerIds.length > 0),
+          !check87 && source5 && start?.calendarSkillProjectStart591?.kind === "cookery" && sameEvent(source5, row) && source5.characterId === characterId && !served.has(source5.id) && meal.sv === (proof3?.a ?? proof3?.result)?.sv && Number.isSafeInteger(meal.endMinute) && meal.endMinute > campaignMinute && (meal.hostId === null || isId(meal.hostId)) && Array.isArray(meal.dinerIds) && new Set(meal.dinerIds).size === meal.dinerIds.length && meal.dinerIds.every(isId) && meal.dinerIds.length <= Number(start.calendarSkillProjectStart591.scope) && (!cookeryEffect994(meal.sv).nauseaCheck || meal.dinerIds.length > 0),
           "Cookery: j\xEDdlo vy\u017Eaduje ulo\u017Een\xFD Cookery SV a skute\u010Dn\xE9 \xFA\u010Dastn\xEDky."
         );
         served.add(source5.id);
       }
-      if (check86) {
-        const source5 = rows2.get(check86.mealId), service = source5?.calendarCookeryMeal;
-        const diners = tested.get(check86.mealId) ?? /* @__PURE__ */ new Set();
+      if (check87) {
+        const source5 = rows2.get(check87.mealId), service = source5?.calendarCookeryMeal;
+        const diners = tested.get(check87.mealId) ?? /* @__PURE__ */ new Set();
         assert10(
-          service && sameEvent(source5, row) && cookeryEffect994(service.sv).nauseaCheck && service.dinerIds.includes(characterId) && !diners.has(characterId) && ["manual", "software"].includes(check86.rollOrigin),
+          service && sameEvent(source5, row) && cookeryEffect994(service.sv).nauseaCheck && service.dinerIds.includes(characterId) && !diners.has(characterId) && ["manual", "software"].includes(check87.rollOrigin),
           "Cookery: opakovan\xFD nebo nedolo\u017Een\xFD hod str\xE1vn\xEDka."
         );
-        const fate = check86.fate;
+        const fate = check87.fate;
         if (fate) {
           const expectedFate = fateRoll93866({ ...fate, csChoice: fate.csChoice ?? 1 });
           assert10(
@@ -44058,13 +44104,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             "Cookery: Fate neodpov\xEDd\xE1 hodu str\xE1vn\xEDka."
           );
         }
-        const expected = cookeryNauseaTest({ ...check86, roll: check86.result?.roll });
+        const expected = cookeryNauseaTest({ ...check87, roll: check87.result?.roll });
         assert10(
-          Object.keys(expected).every((key7) => expected[key7] === check86.result[key7]),
+          Object.keys(expected).every((key7) => expected[key7] === check87.result[key7]),
           "Cookery: hod proti nevolnosti neodpov\xEDd\xE1 HB \xD7 5."
         );
         diners.add(characterId);
-        tested.set(check86.mealId, diners);
+        tested.set(check87.mealId, diners);
       }
       const proof2 = row.skillTestProof;
       for (const [context2, actorId, skill6] of [[proof2?.cookeryA, characterId, proof2?.skills?.[0]], [proof2?.cookeryB, proof2?.opponentId, proof2?.skills?.[1]]]) {
@@ -57421,8 +57467,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             travelIds.add(id5);
         }
       }
-      const check86 = journalSkillCheck(entry5, actorId);
-      if (check86) checks.push(check86);
+      const check87 = journalSkillCheck(entry5, actorId);
+      if (check87) checks.push(check87);
       const projected = [
         ...travelEndChecks(entry5, actorId),
         ...energyRiteChecks(entry5, actorId),
@@ -57432,9 +57478,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ];
       projected.forEach((row, index) => checks.push({ ...row, logbookRowId: `skill-check:${entry5.id}:${index}` }));
     }
-    for (const check86 of checks) {
-      const { entry: entry5 } = check86;
-      check86.travel ||= travelIds.has(entry5.id) || Boolean(entry5.calendarEpisodeSkillLink || entry5.calendarTrekSkillSource || entry5.calendarTrekTrackingAwarenessProof);
+    for (const check87 of checks) {
+      const { entry: entry5 } = check87;
+      check87.travel ||= travelIds.has(entry5.id) || Boolean(entry5.calendarEpisodeSkillLink || entry5.calendarTrekSkillSource || entry5.calendarTrekTrackingAwarenessProof);
     }
     return checks;
   }
@@ -57700,7 +57746,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // src/integration/hmk-trapping-93908.js?v=93.909
+  // src/integration/hmk-trapping-93908.js?v=94.432
   var check28 = (ok17, msg) => {
     if (!ok17) throw Error("Trapping: " + msg);
   };
@@ -57712,6 +57758,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var TRAP_SV_MINUTE_FORMAT = "hmk-trapping-sv-93909-v2";
   var TRAP_RESULT_MINUTE_FORMAT = "hmk-trapping-result-93909-v2";
   var TRAP_WORK_REQUIRED_MINUTES = 480;
+  var TRAPPING_SECONDARIES = Object.freeze(["Woodworking", "Metalcraft"]);
+  function trappingSecondarySkill(skills3 = []) {
+    check28(
+      Array.isArray(skills3) && skills3.length <= 1 && skills3.every((skill6) => TRAPPING_SECONDARIES.includes(skill6)),
+      "pou\u017Eijte nejv\xFD\u0161e jeden Secondary Modifier: Woodworking nebo Metalcraft (HMK 85)."
+    );
+    return skills3[0] ?? "none";
+  }
   function trappingStart93908({ campaignId: campaignId3, actorId, minute: minute9, gmConfirmed = false } = {}) {
     check28(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && Number.isSafeInteger(minute9) && minute9 >= 0 && gmConfirmed === true, "potvr\u010Fte postavu, kampa\u0148 a za\u010D\xE1tek osmihodinov\xE9 pr\xE1ce.");
     return { format: TRAP_START_FORMAT, campaignId: campaignId3, actorId, startMinute: minute9, dueMinute: minute9 + 480, gmConfirmed: true, sourcePage: 85 };
@@ -57846,15 +57900,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "tento v\xFDsledek byl ji\u017E potvrzen."
     );
     check28(periodConfirmed === true, "GM mus\xED potvrdit osm hodin pr\xE1ce.");
-    check28(["none", "Woodworking", "Metalcraft"].includes(secondary), "nezn\xE1m\xE1 Secondary dovednost.");
-    check28(
-      secondary === "none" || (p.secondarySkills || []).includes(secondary),
-      "zvolen\xFD Secondary Modifier mus\xED b\xFDt dolo\u017Een u\u017E v p\u016Fvodn\xEDm Survival testu."
-    );
-    check28(
-      secondary === "none" || secondaryNotAlreadyCounted === true,
-      "GM mus\xED potvrdit, \u017Ee bonus nen\xED ji\u017E v p\u016Fvodn\xEDm SV."
-    );
+    if (p.trappingSecondaryRule === true) {
+      secondary = trappingSecondarySkill(p.secondarySkills);
+    } else {
+      check28(secondary === "none" || TRAPPING_SECONDARIES.includes(secondary), "nezn\xE1m\xE1 Secondary dovednost.");
+      check28(
+        secondary === "none" || (p.secondarySkills || []).includes(secondary),
+        "zvolen\xFD Secondary Modifier mus\xED b\xFDt dolo\u017Een u\u017E v p\u016Fvodn\xEDm Survival testu."
+      );
+      check28(
+        secondary === "none" || secondaryNotAlreadyCounted === true,
+        "GM mus\xED potvrdit, \u017Ee bonus nen\xED ji\u017E v p\u016Fvodn\xEDm SV."
+      );
+    }
     const bonus = secondary !== "none" && ["S", "CS"].includes(sv.level) ? 1 : 0;
     const adjustedSV = sv.sv + bonus;
     const stars2 = Math.min(5, Math.max(0, adjustedSV - 4));
@@ -57922,6 +57980,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const v2 = st?.calendarTrappingStart93908?.format === TRAP_START_MINUTE_FORMAT;
         const expectedLink = v2 ? trappingSVLink93909({ journal: prior, campaignId: row.calendarCampaignId, actorId: row.characterId, minute: row.campaignMinute, startId: l.startId }) : null;
         check28(st && (v2 ? JSON.stringify(l) === JSON.stringify(expectedLink) : l.dueMinute === st.calendarTrappingStart93908.dueMinute && l.format === "hmk-trapping-sv-93908-v1" && row.campaignMinute >= l.dueMinute) && row.characterId === st.characterId && row.calendarCampaignId === st.calendarCampaignId && p?.type === "secondary-mastery-value-test" && (p.skills?.[0] || p.skill) === "Survival" && !used.has(l.startId), "nedolo\u017Een\xFD nebo duplicitn\xED Survival SV.");
+        if (p.trappingSecondaryRule === true) trappingSecondarySkill(p.secondarySkills);
         used.add(l.startId);
       }
       const t = row.skillTestProof?.type === "trapping-result" ? row.skillTestProof : null;
@@ -57944,8 +58003,131 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return true;
   }
 
-  // src/integration/hmk-wild-catch-93908.js?v=93.914
+  // src/integration/hmk-trapping-93908.js?v=93.909
   var check29 = (ok17, msg) => {
+    if (!ok17) throw Error("Trapping: " + msg);
+  };
+  var TRAP_START_FORMAT2 = "hmk-trapping-start-93908-v1";
+  var TRAP_RESULT_FORMAT2 = "hmk-trapping-result-93908-v1";
+  var TRAP_START_MINUTE_FORMAT2 = "hmk-trapping-start-93909-v2";
+  var TRAP_SV_MINUTE_FORMAT2 = "hmk-trapping-sv-93909-v2";
+  var TRAP_RESULT_MINUTE_FORMAT2 = "hmk-trapping-result-93909-v2";
+  var TRAP_WORK_REQUIRED_MINUTES2 = 480;
+  var TRAPPING_SECONDARIES2 = Object.freeze(["Woodworking", "Metalcraft"]);
+  function trappingSecondarySkill2(skills3 = []) {
+    check29(
+      Array.isArray(skills3) && skills3.length <= 1 && skills3.every((skill6) => TRAPPING_SECONDARIES2.includes(skill6)),
+      "pou\u017Eijte nejv\xFD\u0161e jeden Secondary Modifier: Woodworking nebo Metalcraft (HMK 85)."
+    );
+    return skills3[0] ?? "none";
+  }
+  function trappingProgress939092(journal = [], startId) {
+    const start = journal.find((j) => j.id === startId && j.calendarTrappingStart93908?.format === TRAP_START_MINUTE_FORMAT2);
+    if (!start) return null;
+    let worked = 0, lastEnd = start.calendarTrappingStart93908.startMinute;
+    const receipts3 = [];
+    for (const row of journal) {
+      const w = row.calendarTrappingWork93909;
+      if (!w || w.startId !== startId) continue;
+      if (w.fromMinute < lastEnd || w.toMinute <= w.fromMinute || w.toMinute > row.campaignMinute || w.toMinute > Number.MAX_SAFE_INTEGER || !Number.isSafeInteger(w.fromMinute) || !Number.isSafeInteger(w.toMinute))
+        throw Error("Trapping: p\u0159ekr\xFDvaj\xEDc\xED se nebo neplatn\xFD interval pr\xE1ce.");
+      worked += w.toMinute - w.fromMinute;
+      if (worked > TRAP_WORK_REQUIRED_MINUTES2) throw Error("Trapping: v\xEDce ne\u017E osm hodin stejn\xE9ho projektu.");
+      lastEnd = w.toMinute;
+      receipts3.push({ row, w });
+    }
+    return {
+      start,
+      workedMinutes: worked,
+      remainingMinutes: TRAP_WORK_REQUIRED_MINUTES2 - worked,
+      lastEndMinute: lastEnd,
+      completedAtMinute: worked === TRAP_WORK_REQUIRED_MINUTES2 ? lastEnd : null,
+      receipts: receipts3
+    };
+  }
+  function trappingSVLink939092({ journal = [], campaignId: campaignId3, actorId, minute: minute9, startId } = {}) {
+    const progress = trappingProgress939092(journal, startId), start = progress?.start;
+    check29(
+      start && start.calendarCampaignId === campaignId3 && start.characterId === actorId && progress.workedMinutes === TRAP_WORK_REQUIRED_MINUTES2 && minute9 >= progress.completedAtMinute && !journal.some((j) => j.calendarTrappingSV93908?.startId === startId || j.calendarTrappingCancel93909?.startId === startId),
+      "p\u0159ed Survival SV je nutno dolo\u017Eit v\u0161ech 480 minut aktivn\xED pr\xE1ce."
+    );
+    return {
+      format: TRAP_SV_MINUTE_FORMAT2,
+      startId,
+      workedMinutes: TRAP_WORK_REQUIRED_MINUTES2,
+      completedAtMinute: progress.completedAtMinute
+    };
+  }
+  function trappingResult939082({
+    journal = [],
+    campaignId: campaignId3,
+    actorId,
+    minute: minute9,
+    originId,
+    secondary = "none",
+    secondaryNotAlreadyCounted = false,
+    periodConfirmed = false
+  } = {}) {
+    check29(
+      typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && Number.isSafeInteger(minute9),
+      "chyb\xED aktu\xE1ln\xED kampa\u0148 a \u010Das."
+    );
+    const source5 = journal.find((j) => j.id === originId && j.calendarCampaignId === campaignId3 && j.characterId === actorId);
+    const p = source5?.skillTestProof, sv = p?.a ?? p?.result, link2 = source5?.calendarTrappingSV93908;
+    const start = journal.find((j) => j.id === link2?.startId && j.calendarCampaignId === campaignId3);
+    const startProof = start?.calendarTrappingStart93908;
+    const minuteWork = startProof?.format === TRAP_START_MINUTE_FORMAT2;
+    const minuteLink = minuteWork ? trappingSVLink939092({ journal: journal.slice(0, journal.indexOf(source5)), campaignId: campaignId3, actorId, minute: source5.campaignMinute, startId: start.id }) : null;
+    check29(
+      (!minuteWork || JSON.stringify(link2) === JSON.stringify(minuteLink)) && p?.type === "secondary-mastery-value-test" && (p.skills?.[0] || p.skill) === "Survival" && ["CF", "F", "S", "CS"].includes(sv?.level) && Number.isInteger(sv?.sv) && [TRAP_START_FORMAT2, TRAP_START_MINUTE_FORMAT2].includes(startProof?.format) && startProof.actorId === actorId && start.characterId === actorId && (minuteWork ? true : startProof.dueMinute === link2.dueMinute && source5.campaignMinute >= link2.dueMinute) && minute9 >= source5.campaignMinute,
+      "chyb\xED origin\xE1ln\xED Survival SV sv\xE1zan\xFD s dokon\u010Den\xFDmi osmi hodinami."
+    );
+    check29(
+      !journal.some((j) => j.skillTestProof?.type === "trapping-result" && j.skillTestProof.originId === originId),
+      "tento v\xFDsledek byl ji\u017E potvrzen."
+    );
+    check29(periodConfirmed === true, "GM mus\xED potvrdit osm hodin pr\xE1ce.");
+    if (p.trappingSecondaryRule === true) {
+      secondary = trappingSecondarySkill2(p.secondarySkills);
+    } else {
+      check29(secondary === "none" || TRAPPING_SECONDARIES2.includes(secondary), "nezn\xE1m\xE1 Secondary dovednost.");
+      check29(
+        secondary === "none" || (p.secondarySkills || []).includes(secondary),
+        "zvolen\xFD Secondary Modifier mus\xED b\xFDt dolo\u017Een u\u017E v p\u016Fvodn\xEDm Survival testu."
+      );
+      check29(
+        secondary === "none" || secondaryNotAlreadyCounted === true,
+        "GM mus\xED potvrdit, \u017Ee bonus nen\xED ji\u017E v p\u016Fvodn\xEDm SV."
+      );
+    }
+    const bonus = secondary !== "none" && ["S", "CS"].includes(sv.level) ? 1 : 0;
+    const adjustedSV = sv.sv + bonus;
+    const stars2 = Math.min(5, Math.max(0, adjustedSV - 4));
+    return {
+      type: "trapping-result",
+      format: minuteWork ? TRAP_RESULT_MINUTE_FORMAT2 : TRAP_RESULT_FORMAT2,
+      campaignId: campaignId3,
+      actorId,
+      originId,
+      startId: start.id,
+      sourcePage: 85,
+      sourceRoll: sv.roll,
+      sourceSV: sv.sv,
+      sourceLevel: sv.level,
+      secondary,
+      secondaryNotAlreadyCounted: secondary !== "none",
+      bonus,
+      adjustedSV,
+      stars: stars2,
+      foodDays: stars2,
+      periodConfirmed: true,
+      sourceMinute: source5.campaignMinute,
+      minute: minute9
+    };
+  }
+
+  // src/integration/hmk-wild-catch-93908.js?v=93.914
+  var check30 = (ok17, msg) => {
     if (!ok17) throw Error("\xDAlovek: " + msg);
   };
   var WILD_CARRY_FORMAT = "hmk-wild-catch-carry-93908-v1";
@@ -57972,11 +58154,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         periodConfirmed: true,
         baseSVNotPreAdjusted: true
       });
-      check29(JSON.stringify(p) === JSON.stringify(reconstructed), "ryb\xED n\xE1lez neodpov\xEDd\xE1 p\u016Fvodn\xEDm hod\u016Fm.");
+      check30(JSON.stringify(p) === JSON.stringify(reconstructed), "ryb\xED n\xE1lez neodpov\xEDd\xE1 p\u016Fvodn\xEDm hod\u016Fm.");
       return { row, kind: "fishing", foodDays: p.foodDays, weightLb: p.totalFishPounds, sourceMinute: row.campaignMinute };
     }
     if (p?.type === "trapping-result" && ["hmk-trapping-result-93908-v1", "hmk-trapping-result-93909-v2"].includes(p.format)) {
-      const expected = trappingResult93908({
+      const expected = trappingResult939082({
         journal: journal.slice(0, journal.indexOf(row)),
         campaignId: campaignId3,
         actorId: row.characterId,
@@ -57986,7 +58168,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         secondaryNotAlreadyCounted: p.secondaryNotAlreadyCounted,
         periodConfirmed: true
       });
-      check29(JSON.stringify(p) === JSON.stringify(expected), "\xFAlovek past\xED neodpov\xEDd\xE1 p\u016Fvodn\xEDmu Survival SV.");
+      check30(JSON.stringify(p) === JSON.stringify(expected), "\xFAlovek past\xED neodpov\xEDd\xE1 p\u016Fvodn\xEDmu Survival SV.");
       return { row, kind: "trapping", foodDays: p.foodDays, sourceMinute: row.campaignMinute };
     }
     return null;
@@ -58004,25 +58186,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     freshUntilMinute,
     gmConfirmed = false
   } = {}) {
-    check29(typeof campaignId3 === "string" && campaignId3 && safeMinute4(minute9) && typeof actorId === "string" && actorId && typeof sourceId === "string" && sourceId && half2(quantity) && gmConfirmed === true, "vyberte kampa\u0148, p\u0159\xEDjemce a skute\u010Dn\xFD \xFAlovek; potvr\u010Fte GM.");
+    check30(typeof campaignId3 === "string" && campaignId3 && safeMinute4(minute9) && typeof actorId === "string" && actorId && typeof sourceId === "string" && sourceId && half2(quantity) && gmConfirmed === true, "vyberte kampa\u0148, p\u0159\xEDjemce a skute\u010Dn\xFD \xFAlovek; potvr\u010Fte GM.");
     const source5 = catchSource93908(journal, campaignId3, sourceId);
-    check29(source5 && source5.sourceMinute <= minute9 && source5.foodDays > 0, "\xFAlovek nebyl potvrzen nebo je\u0161t\u011B nevznikl.");
-    check29(
+    check30(source5 && source5.sourceMinute <= minute9 && source5.foodDays > 0, "\xFAlovek nebyl potvrzen nebo je\u0161t\u011B nevznikl.");
+    check30(
       typeof itemId === "string" && itemId.length >= 5 && itemId.length <= 120 && !journal.some((r) => r.id === itemId || r.calendarForagingCarry?.itemId === itemId),
       "je pot\u0159eba nov\xE9 jedine\u010Dn\xE9 invent\xE1rn\xED ID."
     );
     const name7 = String(itemName || "").trim();
-    check29(
+    check30(
       name7.length >= 2 && name7.length <= 100 && Number.isFinite(totalWeightLb) && totalWeightLb > 0 && totalWeightLb <= 2e4,
       "GM mus\xED ur\u010Dit skute\u010Dnou hmotnost a druh potravy."
     );
-    check29(
+    check30(
       safeMinute4(freshUntilMinute) && freshUntilMinute >= minute9 && freshUntilMinute <= 1e9,
       "GM mus\xED ur\u010Dit skute\u010Dn\u011B dolo\u017Eenou trvanlivost; samotn\xFD \xFAlovek neznamen\xE1 konzervaci."
     );
     const issued = journal.filter((j) => j.calendarCampaignId === campaignId3 && j.calendarForagingCarry?.sourceKind === source5.kind && j.calendarForagingCarry?.sourceId === sourceId).reduce((s, j) => s + j.calendarForagingCarry.quantity, 0);
-    check29(issued + quantity <= source5.foodDays, "\xFAlovek ji\u017E byl \u010D\xE1ste\u010Dn\u011B nebo zcela vyd\xE1n.");
-    if (source5.kind === "fishing") check29(
+    check30(issued + quantity <= source5.foodDays, "\xFAlovek ji\u017E byl \u010D\xE1ste\u010Dn\u011B nebo zcela vyd\xE1n.");
+    if (source5.kind === "fishing") check30(
       totalWeightLb <= source5.weightLb * (quantity / source5.foodDays),
       "hmotnost ryb nesm\xED p\u0159ekro\u010Dit dolo\u017Een\xFD \xFAlovek."
     );
@@ -58057,12 +58239,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     quantity,
     gmConfirmed = false
   } = {}) {
-    check29(
+    check30(
       typeof campaignId3 === "string" && campaignId3 && safeMinute4(minute9) && typeof actorId === "string" && actorId && typeof carryId === "string" && carryId && half2(quantity) && gmConfirmed === true,
       "odlo\u017Een\xED nebo zka\u017Een\xED \xFAlovku mus\xED v\xFDslovn\u011B potvrdit GM."
     );
     const lot = foragedCarriedFood(journal, campaignId3, minute9).find((x) => x.sourceJournalId === carryId && x.actorId === actorId && [WILD_CARRY_FORMAT, WILD_FRESH_CARRY_93912].includes(x.format));
-    check29(lot && lot.remaining >= quantity, "dan\xE1 nesen\xE1 potrava u\u017E nen\xED k dispozici.");
+    check30(lot && lot.remaining >= quantity, "dan\xE1 nesen\xE1 potrava u\u017E nen\xED k dispozici.");
     return {
       format: "hmk-wild-catch-discard-93908-v1",
       campaignId: campaignId3,
@@ -58095,7 +58277,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           freshUntilMinute: c.freshUntilMinute,
           gmConfirmed: c.confirmedByGM
         });
-        check29(
+        check30(
           JSON.stringify(expected) === JSON.stringify(c) && !row.calendarForagingSupplyUse,
           "invent\xE1rn\xED p\u0159evod nebo vlastnictv\xED nen\xED dolo\u017Een\xE9."
         );
@@ -58111,7 +58293,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           quantity: d.quantity,
           gmConfirmed: d.confirmedByGM
         });
-        check29(JSON.stringify(expected) === JSON.stringify(d), "neplatn\xFD doklad odlo\u017Een\xED \xFAlovku.");
+        check30(JSON.stringify(expected) === JSON.stringify(d), "neplatn\xFD doklad odlo\u017Een\xED \xFAlovku.");
       }
       prior.push(row);
     }
@@ -60620,8 +60802,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           actor.kind === "PC" && fateAgilityProof.actorId === actor.id && fateAgilityProof.skill === "Agility" && fateAgilityProof.originalD100 === agilityD100 && fateAgilityProof.originalLevel === originalSL,
           "Fate Agility mus\xED navazovat na p\u016Fvodn\xED test a identitu PC."
         );
-        const check86 = fateEligibility93866(actor, { skillGroup: "Physical" });
-        must8(check86.ok, check86.reason || "Fate Agility nen\xED dovolen.");
+        const check87 = fateEligibility93866(actor, { skillGroup: "Physical" });
+        must8(check87.ok, check87.reason || "Fate Agility nen\xED dovolen.");
         const fateEML = fateEML93866(actor, { skillGroup: "Physical", attributeTest: true, bonus: fateAgilityProof.emlProof?.bonus || 0 });
         const result4 = fateRoll93866({
           originalLevel: originalSL,
@@ -62452,7 +62634,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-poison-course.js?v=94.158
-  var check30 = (ok17, msg) => {
+  var check31 = (ok17, msg) => {
     if (!ok17) throw Error(msg);
   };
   var int31 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
@@ -62464,7 +62646,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var sym2 = (d) => SYMPTOMS2[d === 10 ? 9 : d - 1];
   function profile3(actor) {
     const a = actor?.hmk?.attributes;
-    check30(
+    check31(
       actor?.id && int31(a?.end, 1, 99) && int31(a?.wil, 1, 99),
       "Poison Course: chyb\xED ov\u011B\u0159en\xE9 Endurance a Will postavy"
     );
@@ -62473,7 +62655,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function prepare2(actor, state, round8) {
     profile3(actor);
     validateCombatState(state);
-    check30(int31(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check31(int31(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
     return structuredClone(state);
   }
   function noOtherObstacles2(s, exceptId = null) {
@@ -62481,12 +62663,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function entry3(s, sourceId) {
     const id5 = "poison:" + sourceId.trim(), t = (s.toxinCourses || []).find((x) => x.id === id5);
-    check30(t && s.events.some((e) => e.id === id5 && e.type === "poison-start"), "Nenalezena dolo\u017Een\xE1 Poison ud\xE1lost");
+    check31(t && s.events.some((e) => e.id === id5 && e.type === "poison-start"), "Nenalezena dolo\u017Een\xE1 Poison ud\xE1lost");
     return t;
   }
   function applyOutcome2(s, t, nextHR, round8) {
     const effect = ailmentOutcome(nextHR);
-    check30(s.fatigue.otherWeakness >= t.weaknessApplied, "Poison: ji\u017E aplikovan\xE1 slabost se zm\u011Bnila nekonzistentn\u011B");
+    check31(s.fatigue.otherWeakness >= t.weaknessApplied, "Poison: ji\u017E aplikovan\xE1 slabost se zm\u011Bnila nekonzistentn\u011B");
     s.fatigue.otherWeakness += effect.weaknessFatigue - t.weaknessApplied;
     t.weaknessApplied = effect.weaknessFatigue;
     t.shockApplied = shock2[effect.shockState];
@@ -62496,7 +62678,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { hr: t.hr, shock: s.shock, weakness: effect.weaknessFatigue, status: t.status };
   }
   function push2(s, id5, type, round8, details) {
-    check30(!s.events.some((x) => x.id === id5), "Duplicitn\xED Poison ud\xE1lost " + id5);
+    check31(!s.events.some((x) => x.id === id5), "Duplicitn\xED Poison ud\xE1lost " + id5);
     s.events.push({ id: id5, type, round: round8, details });
     s.lastRound = round8;
     validateCombatState(s);
@@ -62519,31 +62701,31 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     const s = prepare2(actor, state, round8);
-    check30(
+    check31(
       gmConfirmed === true && actualExposureConfirmed === true && isGoodId2(sourceId),
       "Poison: GM mus\xED potvrdit konkr\xE9tn\xED skute\u010Dnou expozici a jednozna\u010Dn\xFD kl\xED\u010D"
     );
-    check30(["digested", "vector", "contact"].includes(transmission), "Poison: potvr\u010Fte skute\u010Dnou cestu p\u0159enosu");
+    check31(["digested", "vector", "contact"].includes(transmission), "Poison: potvr\u010Fte skute\u010Dnou cestu p\u0159enosu");
     if (alchemicalSource !== null) {
-      check30(
+      check31(
         !herbalSource && typeof alchemicalSource.useId === "string" && sourceId === "alchemy:" + alchemicalSource.useId && int31(alchemicalSource.as, 1, 13) && initialHR === Math.max(0, Math.min(6, 10 - alchemicalSource.as)) && transmission === "digested" && onsetMinutes === 0 && periodMinutes === 0,
         "Alchemy Poison vy\u017Eaduje dolo\u017Eenou AS a n\xE1stup i Course po jednom kole."
       );
     } else if (herbalSource !== null) {
-      check30(
+      check31(
         herbalSource && typeof herbalSource.applicationId === "string" && herbalSource.applicationId.length >= 3 && int31(herbalSource.potency, 1, 3) && int31(herbalSource.sv, 1, 14) && sourceId === "herb:" + herbalSource.applicationId && transmission === "digested" && initialHR === (herbalSource.potency === 2 ? 3 : 4) && (herbalSource.potency === 3 ? onsetMinutes === 0 && int31(herbalSource.onsetRounds, 1, 14) && herbalSource.onsetRounds === 15 - herbalSource.sv && int31(herbalSource.originRound, 1, 9999) && round8 === herbalSource.originRound + herbalSource.onsetRounds && typeof herbalSource.timelineId === "string" && herbalSource.timelineId.length >= 3 : onsetMinutes === (15 - herbalSource.sv) * (herbalSource.potency === 1 ? 60 : 1)),
         "Herbal Poison: skute\u010Dn\xFD HR a n\xE1stup mus\xED p\u0159esn\u011B odpov\xEDdat HMK 75"
       );
-      check30(int31(periodMinutes, 10, 60), "Herbal Poison: GM mus\xED dolo\u017Eit Course period 10\u201360 minut podle HMK 186");
-    } else check30(
+      check31(int31(periodMinutes, 10, 60), "Herbal Poison: GM mus\xED dolo\u017Eit Course period 10\u201360 minut podle HMK 186");
+    } else check31(
       int31(onsetMinutes, 10, 60) && int31(periodMinutes, 10, 60),
       "Pro standardn\xED toxin jsou pot\u0159ebn\xE9 GM potvrzen\xE9 \u010Dasy 10\u201360 minut (p.186)"
     );
-    check30(int31(initialHR, alchemicalSource ? 0 : 1, alchemicalSource ? 6 : 5) && fourDice2(symptomD10s), "Poison: potvr\u010Fte HR1\u20135 a \u010Dty\u0159i skute\u010Dn\xE9 d10 symptom\u016F (p.183)");
-    check30(standardLethal === true, "Alternativn\xED Poison v\xFDsledek (paralysis apod.) vy\u017Eaduje jin\xFD dolo\u017Een\xFD pr\u016Fchod GM");
+    check31(int31(initialHR, alchemicalSource ? 0 : 1, alchemicalSource ? 6 : 5) && fourDice2(symptomD10s), "Poison: potvr\u010Fte HR1\u20135 a \u010Dty\u0159i skute\u010Dn\xE9 d10 symptom\u016F (p.183)");
+    check31(standardLethal === true, "Alternativn\xED Poison v\xFDsledek (paralysis apod.) vy\u017Eaduje jin\xFD dolo\u017Een\xFD pr\u016Fchod GM");
     noOtherObstacles2(s);
     const id5 = "poison:" + sourceId.trim();
-    check30(!s.events.some((x) => x.id === id5), "Stejn\xE1 expozice toxinu ji\u017E existuje");
+    check31(!s.events.some((x) => x.id === id5), "Stejn\xE1 expozice toxinu ji\u017E existuje");
     const course = {
       id: id5,
       sourceId: sourceId.trim(),
@@ -62580,11 +62762,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function preparePoisonOnset2({ actor, state, sourceId, round: round8 = 1, elapsedMinutes, elapsedRounds = null, gmConfirmed = false } = {}) {
     const s = prepare2(actor, state, round8);
-    check30(gmConfirmed === true && isGoodId2(sourceId), "Potvr\u010Fte GM a p\u016Fvodn\xED toxin");
+    check31(gmConfirmed === true && isGoodId2(sourceId), "Potvr\u010Fte GM a p\u016Fvodn\xED toxin");
     const t = entry3(s, sourceId);
-    check30(t.status === "incubating", "Poison: n\xE1stup ji\u017E prob\u011Bhl");
-    check30(!t.alchemicalSource || elapsedRounds === 1, "Alchemy Poison: n\xE1stup je p\u0159esn\u011B jedno kolo po vypit\xED.");
-    check30(elapsedMinutes === t.onsetMinutes, "Poison: n\xE1stup vy\u017Eaduje dolo\u017Een\xE9 uplynut\xED " + t.onsetMinutes + " minut; mezikroky nesm\xED zmizet");
+    check31(t.status === "incubating", "Poison: n\xE1stup ji\u017E prob\u011Bhl");
+    check31(!t.alchemicalSource || elapsedRounds === 1, "Alchemy Poison: n\xE1stup je p\u0159esn\u011B jedno kolo po vypit\xED.");
+    check31(elapsedMinutes === t.onsetMinutes, "Poison: n\xE1stup vy\u017Eaduje dolo\u017Een\xE9 uplynut\xED " + t.onsetMinutes + " minut; mezikroky nesm\xED zmizet");
     noOtherObstacles2(s, t.id);
     t.elapsedMinutes = elapsedMinutes;
     if (t.alchemicalSource) t.elapsedRounds = elapsedRounds;
@@ -62607,27 +62789,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     herbalContext = null
   } = {}) {
     const s = prepare2(actor, state, round8);
-    check30(gmConfirmed === true && isGoodId2(sourceId), "Potvr\u010Fte GM a toxin");
+    check31(gmConfirmed === true && isGoodId2(sourceId), "Potvr\u010Fte GM a toxin");
     const t = entry3(s, sourceId);
-    check30(t.status === "active", "Poison Course sm\xED pokra\u010Dovat a\u017E po dolo\u017Een\xE9m onset a jen p\u0159i aktivn\xEDm pr\u016Fb\u011Bhu");
-    check30(int31(courseD100, 1, 100) && int31(physicianSV, 0, 30) && (physicianSV === 0 || physicianConfirmed === true), "Poison: skute\u010Dn\xFD d100, dolo\u017Een\xFD Physician SV / GM potvrzen\xED");
+    check31(t.status === "active", "Poison Course sm\xED pokra\u010Dovat a\u017E po dolo\u017Een\xE9m onset a jen p\u0159i aktivn\xEDm pr\u016Fb\u011Bhu");
+    check31(int31(courseD100, 1, 100) && int31(physicianSV, 0, 30) && (physicianSV === 0 || physicianConfirmed === true), "Poison: skute\u010Dn\xFD d100, dolo\u017Een\xFD Physician SV / GM potvrzen\xED");
     const arcane = arcaneEventId !== null;
-    check30(
+    check31(
       !arcane || typeof arcaneEventId === "string" && arcaneEventId.length > 0 && Number.isSafeInteger(elapsedMinutes) && elapsedMinutes >= t.elapsedMinutes,
       "Arcane Recovery pot\u0159ebuje dolo\u017Een\xFD \u010Das po posledn\xED zdravotn\xED kontrole."
     );
-    check30(
+    check31(
       arcane || !t.alchemicalSource || elapsedRounds === t.elapsedRounds + 1,
       "Alchemy Poison: Course je splatn\xFD p\u0159esn\u011B v n\xE1sleduj\xEDc\xEDm kole."
     );
-    check30(
+    check31(
       arcane || elapsedMinutes === t.elapsedMinutes + t.periodMinutes,
       "Poison: dal\u0161\xED Course je splatn\xFD p\u0159esn\u011B po " + t.periodMinutes + " minut\xE1ch; \u017E\xE1dn\xE9 tich\xE9 p\u0159esko\u010Den\xED"
     );
     const hb = profile3(actor), baseEML = hb * t.hr + physicianSV;
     let antivenin = { bonus: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
     if (herbalContext !== null) {
-      check30(
+      check31(
         herbalContext && herbalContext.campaignId && Number.isSafeInteger(herbalContext.minute) && Number.isSafeInteger(herbalContext.poisonOriginMinute) && herbalContext.minute === herbalContext.poisonOriginMinute + elapsedMinutes,
         "Antivenin: Course mus\xED odpov\xEDdat dolo\u017Een\xE9 minut\u011B p\u016Fvodn\xED expozice"
       );
@@ -62691,7 +62873,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function endAlchemicalPoison({ actor, state, sourceId, eventId, round: round8 }) {
     const s = prepare2(actor, state, round8), t = entry3(s, sourceId);
-    check30(t.alchemicalSource && ["active", "incubating"].includes(t.status), "Physic: Poison u\u017E nep\u016Fsob\xED.");
+    check31(t.alchemicalSource && ["active", "incubating"].includes(t.status), "Physic: Poison u\u017E nep\u016Fsob\xED.");
     const effects = applyOutcome2(s, t, 6, round8);
     push2(s, eventId, "alchemy-poison-dispelled", round8, { sourceId, conditions: effects });
     return s;
@@ -63400,7 +63582,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-disease-course.js?v=94.153
-  var check31 = (ok17, msg) => {
+  var check32 = (ok17, msg) => {
     if (!ok17) throw Error(msg);
   };
   var integer29 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
@@ -63413,17 +63595,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var NONFATAL_ZERO = /* @__PURE__ */ new Set(["deafness", "blindness", "paralysis"]);
   function actorProfile(actor) {
     const a = actor?.hmk?.attributes;
-    check31(actor?.id && integer29(a?.end, 1, 99) && integer29(a?.wil, 1, 99), "Disease: chyb\xED ov\u011B\u0159en\xE9 END nebo WIL");
+    check32(actor?.id && integer29(a?.end, 1, 99) && integer29(a?.wil, 1, 99), "Disease: chyb\xED ov\u011B\u0159en\xE9 END nebo WIL");
     return { end: a.end, hb: healingBase({ endurance: a.end, will: a.wil }) };
   }
   function draft(actor, state, round8) {
     actorProfile(actor);
     validateCombatState(state);
-    check31(integer29(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Disease: kolo nebo \u017Eivotn\xED stav je neplatn\xFD");
+    check32(integer29(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Disease: kolo nebo \u017Eivotn\xED stav je neplatn\xFD");
     return structuredClone(state);
   }
   function push3(state, id5, type, round8, details) {
-    check31(!state.events.some((e) => e.id === id5), "Disease: duplicitn\xED ud\xE1lost");
+    check32(!state.events.some((e) => e.id === id5), "Disease: duplicitn\xED ud\xE1lost");
     state.events.push({ id: id5, type, round: round8, details });
     state.lastRound = round8;
     validateCombatState(state);
@@ -63432,9 +63614,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     initializeConcurrentShock(state);
   }
   function find(state, sourceId) {
-    check31(isId3(sourceId), "Disease: chyb\xED identifik\xE1tor expozice");
+    check32(isId3(sourceId), "Disease: chyb\xED identifik\xE1tor expozice");
     const id5 = "disease:" + sourceId.trim(), e = (state.diseaseCourses || []).find((x) => x.id === id5);
-    check31(
+    check32(
       e && state.events.some((event) => event.id === id5 && event.type === "disease-exposure"),
       "Disease: p\u016Fvodn\xED expozice nebyla dolo\u017Eena"
     );
@@ -63447,11 +63629,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return d20 <= 2 ? 1 : d20 <= 5 ? 2 : d20 <= 12 ? 3 : d20 <= 16 ? 4 : 5;
   }
   function apply(state, episode, next, round8) {
-    check31(state.fatigue.otherWeakness >= episode.weaknessApplied, "Disease: zm\u011Bn\u011Bn\xE1 evidence slabosti");
-    check31(next >= (episode.floorHR || 0), "Disease: nepovolen\xE9 p\u0159ekro\u010Den\xED nelet\xE1ln\xEDho HR minima");
+    check32(state.fatigue.otherWeakness >= episode.weaknessApplied, "Disease: zm\u011Bn\u011Bn\xE1 evidence slabosti");
+    check32(next >= (episode.floorHR || 0), "Disease: nepovolen\xE9 p\u0159ekro\u010Den\xED nelet\xE1ln\xEDho HR minima");
     if (next === 0 && NONFATAL_ZERO.has(episode.zeroOutcome)) {
-      check31(episode.standardLethal === false && episode.floorHR === 0, "Disease: HR0 alternativa bez GM dolo\u017Een\xED");
-      check31(
+      check32(episode.standardLethal === false && episode.floorHR === 0, "Disease: HR0 alternativa bez GM dolo\u017Een\xED");
+      check32(
         !(state.ailmentSequelae || []).some((x) => x.sourceId === episode.id),
         "Disease: tento trval\xFD n\xE1sledek ji\u017E byl zaps\xE1n"
       );
@@ -63486,7 +63668,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       };
     }
     const out = ailmentOutcome(next), normalized2 = Math.max(0, Math.min(next, 6)), kind2 = hrShock[normalized2], weak = hrWeakness[normalized2];
-    check31(
+    check32(
       { KIA: "killed", UNC: "unconscious", INC: "incapacitated", STN: "stunned", NONE: "none" }[kind2] === out.shockState,
       "Disease: intern\xED rozd\xEDl v Outcome tabulce"
     );
@@ -63517,26 +63699,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     const s = draft(actor, state, round8), { end } = actorProfile(actor);
-    check31(
+    check32(
       gmConfirmed === true && isId3(sourceId) && isId3(diseaseKey),
       "Disease: GM mus\xED potvrdit skute\u010Dn\xFD zdroj a toto\u017Enost nemoci"
     );
     const hasFloor = nonlethalFloorHR !== null;
-    check31(
+    check32(
       !hasFloor && confirmedStandardLethal === true && nonlethalZeroOutcome === null && zeroParalysisLimb === null || hasFloor && confirmedStandardLethal === false && nonlethalZeroOutcome === null && zeroParalysisLimb === null && gmConfirmedFloor === true && [1, 2].includes(nonlethalFloorHR) || !hasFloor && confirmedStandardLethal === false && NONFATAL_ZERO.has(nonlethalZeroOutcome) && gmConfirmedZero === true && (nonlethalZeroOutcome === "paralysis" ? PARALYSIS_LOCATIONS.includes(zeroParalysisLimb) : zeroParalysisLimb === null),
       "Disease: GM mus\xED potvrdit standardn\xED HR0, minimum HR1/HR2, nebo dolo\u017Een\xFD nefat\xE1ln\xED HR0 s trvalou hluchotou/slepotou/paral\xFDzou (p.184); p\u0159i paral\xFDze p\u0159esnou kon\u010Detinu nebo \xFAplnou paral\xFDzu"
     );
-    check31(transmissionModes.includes(transmission), "Disease: neplatn\xFD zp\u016Fsob p\u0159enosu");
-    check31(
+    check32(transmissionModes.includes(transmission), "Disease: neplatn\xFD zp\u016Fsob p\u0159enosu");
+    check32(
       integer29(contagionIndex, 1, 5) && integer29(contagionD100, 1, 100),
       "Disease: je nutn\xE9 dolo\u017Eit CI1\u20135 a skute\u010Dn\xFD Contagion d100"
     );
-    if (contagionIndexD20 !== null) check31(
+    if (contagionIndexD20 !== null) check32(
       integer29(contagionIndexD20, 1, 20) && mappedIndex(contagionIndexD20) === contagionIndex,
       "Disease: CI neodpov\xEDd\xE1 skute\u010Dn\xE9mu d20 z tabulky p183"
     );
     const id5 = "disease:" + sourceId.trim();
-    check31(!(s.diseaseCourses || []).some((x) => x.id === id5), "Disease: stejn\xE1 expozice ji\u017E byla vyhodnocena");
+    check32(!(s.diseaseCourses || []).some((x) => x.id === id5), "Disease: stejn\xE1 expozice ji\u017E byla vyhodnocena");
     const prev = (s.diseaseCourses || []).filter((x) => x.diseaseKey === diseaseKey.trim()).at(-1);
     const priorBonus = prev?.nextExposureBonus || 0, usedCI = contagionIndex + priorBonus;
     const contagion = contagionTest({ contagionIndex: usedCI, endurance: end, roll: contagionD100 });
@@ -63612,17 +63794,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     const s = draft(actor, state, round8), t = find(s, sourceId);
-    check31(gmConfirmed === true && t.status === "pending-profile", "Disease: nejprve mus\xED b\xFDt potvrzena kontrakce (CF/F)");
-    check31(integer29(onsetD6, 1, 6) && Array.isArray(symptomD10s) && symptomD10s.length === 4 && symptomD10s.every((v) => integer29(v, 1, 10)), "Disease: dolo\u017Ete d6 onset a \u010Dty\u0159i skute\u010Dn\xE9 symptom d10");
-    check31(initialHR === null || integer29(initialHR, 1, 5), "Disease: GM mus\xED potvrdit po\u010D\xE1te\u010Dn\xED HR1\u20135");
+    check32(gmConfirmed === true && t.status === "pending-profile", "Disease: nejprve mus\xED b\xFDt potvrzena kontrakce (CF/F)");
+    check32(integer29(onsetD6, 1, 6) && Array.isArray(symptomD10s) && symptomD10s.length === 4 && symptomD10s.every((v) => integer29(v, 1, 10)), "Disease: dolo\u017Ete d6 onset a \u010Dty\u0159i skute\u010Dn\xE9 symptom d10");
+    check32(initialHR === null || integer29(initialHR, 1, 5), "Disease: GM mus\xED potvrdit po\u010D\xE1te\u010Dn\xED HR1\u20135");
     if (virulenceD20 !== null) {
-      check31(integer29(virulenceD20, 1, 20), "Disease: virulence d20 mus\xED b\xFDt 1\u201320");
+      check32(integer29(virulenceD20, 1, 20), "Disease: virulence d20 mus\xED b\xFDt 1\u201320");
       const fromDie = mappedVirulence(virulenceD20);
-      check31(initialHR === null || fromDie === initialHR, "Disease: HR neodpov\xEDd\xE1 virulence d20");
+      check32(initialHR === null || fromDie === initialHR, "Disease: HR neodpov\xEDd\xE1 virulence d20");
       initialHR = fromDie;
     }
-    check31(integer29(initialHR, 1, 5), "Disease: chyb\xED dolo\u017Een\xE1 virulence (HR nebo d20)");
-    check31(initialHR >= (t.floorHR || 0), "Disease: po\u010D\xE1te\u010Dn\xED HR nesm\xED b\xFDt pod GM potvrzenou nelet\xE1ln\xED mez\xED");
+    check32(integer29(initialHR, 1, 5), "Disease: chyb\xED dolo\u017Een\xE1 virulence (HR nebo d20)");
+    check32(initialHR >= (t.floorHR || 0), "Disease: po\u010D\xE1te\u010Dn\xED HR nesm\xED b\xFDt pod GM potvrzenou nelet\xE1ln\xED mez\xED");
     t.onsetD6 = onsetD6;
     t.onsetMinutes = onsetD6 * (t.contagionSL === "CF" ? 720 : 1440);
     t.symptomD10s = [...symptomD10s];
@@ -63644,8 +63826,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function prepareDiseaseOnset2({ actor, state, sourceId, round: round8 = 1, elapsedMinutes, gmConfirmed = false } = {}) {
     const s = draft(actor, state, round8), t = find(s, sourceId);
-    check31(gmConfirmed === true && t.status === "incubating", "Disease: je\u0161t\u011B nen\xED dolo\u017Een\xE1 p\u0159\xEDprava n\xE1stupu");
-    check31(elapsedMinutes === t.onsetMinutes, "Disease: GM mus\xED dolo\u017Eit p\u0159esn\xFD onset " + t.onsetMinutes + " minut");
+    check32(gmConfirmed === true && t.status === "incubating", "Disease: je\u0161t\u011B nen\xED dolo\u017Een\xE1 p\u0159\xEDprava n\xE1stupu");
+    check32(elapsedMinutes === t.onsetMinutes, "Disease: GM mus\xED dolo\u017Eit p\u0159esn\xFD onset " + t.onsetMinutes + " minut");
     conflict(s, { exceptId: t.id });
     t.elapsedMinutes = elapsedMinutes;
     const outcome2 = apply(s, t, t.hr, round8);
@@ -63672,22 +63854,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     arcaneEventId = null
   } = {}) {
     const s = draft(actor, state, round8), t = find(s, sourceId);
-    check31(gmConfirmed === true && t.status === "active", "Disease: Course lze prov\xE9st jen po n\xE1stupu aktivn\xED nemoci");
-    check31(
+    check32(gmConfirmed === true && t.status === "active", "Disease: Course lze prov\xE9st jen po n\xE1stupu aktivn\xED nemoci");
+    check32(
       integer29(courseD100, 1, 100) && integer29(physicianSV, 0, 30),
       "Disease: je nutn\xFD skute\u010Dn\xFD Course d100 a dolo\u017Een\xE9 Physician SV"
     );
-    check31(
+    check32(
       physicianSV === 0 || physicianConfirmed === true,
       "Disease: kladn\xFD Physician SV vy\u017Eaduje potvrzen\xFD \xFAsp\u011B\u0161n\xFD test"
     );
-    check31(!selfTreatment || t.initialHR >= 4, "Disease: self-treatment je povolen jen p\u0159i po\u010D\xE1te\u010Dn\xED HR4 nebo HR5");
+    check32(!selfTreatment || t.initialHR >= 4, "Disease: self-treatment je povolen jen p\u0159i po\u010D\xE1te\u010Dn\xED HR4 nebo HR5");
     const arcane = arcaneEventId !== null;
-    check31(
+    check32(
       !arcane || typeof arcaneEventId === "string" && arcaneEventId.length > 0 && Number.isSafeInteger(elapsedMinutes) && elapsedMinutes >= t.elapsedMinutes,
       "Arcane Recovery pot\u0159ebuje dolo\u017Een\xFD \u010Das po posledn\xED zdravotn\xED kontrole."
     );
-    check31(arcane || elapsedMinutes === t.elapsedMinutes + 1440, "Disease: Course prob\xEDh\xE1 ka\u017Ed\xFDch 24 hodin po n\xE1stupu");
+    check32(arcane || elapsedMinutes === t.elapsedMinutes + 1440, "Disease: Course prob\xEDh\xE1 ka\u017Ed\xFDch 24 hodin po n\xE1stupu");
     conflict(s, { exceptId: t.id, allowCurrentDiseaseShock: true });
     const hb = actorProfile(actor).hb, rawEML = hb * t.hr + physicianSV;
     const sl = successLevel(courseD100, rawEML), course = ailmentCourse({ healingRate: t.hr, sl, arcaneRecovery: arcane });
@@ -64710,7 +64892,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       return [...edges].every(([a, bs]) => [...bs].every((b) => loc.get(a) < loc.get(b)));
     };
     let best = null, bestRank = null;
-    const rank2 = (check86) => [check86.bulkPenalty, -check86.extraEnc];
+    const rank2 = (check87) => [check87.bulkPenalty, -check87.extraEnc];
     function checkFinal() {
       const base3 = topo(ids4, edges);
       if (!base3) return;
@@ -64721,11 +64903,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (i === movable.length) {
           if (!isTopo(arr)) return;
           const layout = arr.map((id6, index) => ({ ...byId2.get(id6).article, id: id6, layerOrder: index }));
-          const check86 = evaluateOrderedArmour(layout);
-          if (check86.status !== "compatible") return;
-          const r = rank2(check86);
+          const check87 = evaluateOrderedArmour(layout);
+          if (check87.status !== "compatible") return;
+          const r = rank2(check87);
           if (!bestRank || r[0] > bestRank[0] || r[0] === bestRank[0] && r[1] > bestRank[1]) {
-            best = { ordered: arr.map((id6) => byId2.get(id6)), check: check86 };
+            best = { ordered: arr.map((id6) => byId2.get(id6)), check: check87 };
             bestRank = r;
           }
           return;
@@ -64822,9 +65004,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const x of candidates) {
       if (x.quantity !== 1) throw Error(`${x.snapshot?.name || "P\u0159edm\u011Bt"}: v\xEDce kus\u016F v jednom invent\xE1rn\xEDm z\xE1znamu. Nejprve je rozd\u011Blte na samostatn\xE9 kusy.`);
       const probe = { ...x, slot: "carried" };
-      const check86 = resolveOwnedArmourArticle2(probe, { allowCarried: true });
-      if (!check86.ready) throw Error(`${x.snapshot?.name || "P\u0159edm\u011Bt"}: ${check86.reason}`);
-      verified2.push({ item: x, article: check86.article, quality: itemScore(x, check86.article) });
+      const check87 = resolveOwnedArmourArticle2(probe, { allowCarried: true });
+      if (!check87.ready) throw Error(`${x.snapshot?.name || "P\u0159edm\u011Bt"}: ${check87.reason}`);
+      verified2.push({ item: x, article: check87.article, quality: itemScore(x, check87.article) });
     }
     const grouped = /* @__PURE__ */ new Map();
     for (const row of verified2) {
@@ -64919,17 +65101,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function setup(ordered) {
     const pieces = ordered.map((c, i) => ({ ...c.item, slot: "worn", layerOrder: i, layerSlot: null, bulkExceptionZones: [] }));
     const articles = ordered.map((c, i) => ({ ...c.article, id: c.item.id, layerOrder: i }));
-    const check86 = evaluateOrderedArmour(articles);
-    if (check86.status !== "compatible" || !Number.isInteger(check86.extraEnc) || !Number.isInteger(check86.bulkPenalty)) return null;
-    return { pieces, check: check86 };
+    const check87 = evaluateOrderedArmour(articles);
+    if (check87.status !== "compatible" || !Number.isInteger(check87.extraEnc) || !Number.isInteger(check87.bulkPenalty)) return null;
+    return { pieces, check: check87 };
   }
-  function score(ordered, check86) {
+  function score(ordered, check87) {
     const total = ordered.reduce((s, c) => s + c.quality.av, 0);
     const rigid = new Set(ordered.flatMap((c) => c.quality.rigidLocations)).size;
     const metalPoint = new Set(ordered.flatMap((c) => c.quality.metalPointLocations)).size;
     const metalEdge = new Set(ordered.flatMap((c) => c.quality.metalEdgeLocations)).size;
     const weight3 = ordered.reduce((s, c) => s + c.article.weightLb, 0);
-    return [total, rigid, metalPoint, metalEdge, check86.bulkPenalty, -check86.extraEnc, -Math.round(weight3 * 10), -ordered.length];
+    return [total, rigid, metalPoint, metalEdge, check87.bulkPenalty, -check87.extraEnc, -Math.round(weight3 * 10), -ordered.length];
   }
   function buildPreview(owned2, selected2, mode2, proof2) {
     const worn = owned2.filter((x) => x.slot === "worn" && x.snapshot?.category === "armor");
@@ -65137,7 +65319,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-inventory-chest.js
   var CHEST_TRANSFER = "hmk-chest-transfer-v1";
-  var check32 = (ok17, message) => {
+  var check33 = (ok17, message) => {
     if (!ok17) throw Error(message);
   };
   var validCount = (n) => Number.isSafeInteger(n) && n >= 1 && n <= 999999;
@@ -65154,43 +65336,43 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     accessConfirmed = false,
     createdAt = ""
   } = {}) {
-    check32(database && Array.isArray(database.inventory) && Array.isArray(database.characters), "Chyb\xED invent\xE1\u0159");
-    check32(
+    check33(database && Array.isArray(database.inventory) && Array.isArray(database.characters), "Chyb\xED invent\xE1\u0159");
+    check33(
       typeof actorId === "string" && actorId && typeof itemId === "string" && itemId && typeof eventId === "string" && eventId && typeof newItemId === "string" && newItemId && eventId !== newItemId,
       "Truhlice vy\u017Eaduje jedine\u010Dn\xE9 ID postavy, p\u0159edm\u011Btu a operace"
     );
-    check32(accessConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD p\u0159\xEDstup k m\xEDstu ulo\u017Een\xED");
-    check32(database.characters.some((c) => c.id === actorId), "Postava neexistuje");
+    check33(accessConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD p\u0159\xEDstup k m\xEDstu ulo\u017Een\xED");
+    check33(database.characters.some((c) => c.id === actorId), "Postava neexistuje");
     const from5 = database.inventory.find((x) => x.id === itemId && x.characterId === actorId);
-    check32(from5 && from5.snapshot, "P\u0159edm\u011Bt nepat\u0159\xED postav\u011B");
-    check32(validCount(quantity) && quantity <= from5.quantity, "Po\u010Det ukl\xE1dan\xFDch \u010Di vyzved\xE1van\xFDch kus\u016F p\u0159ekra\u010Duje vlastnictv\xED");
-    check32(
+    check33(from5 && from5.snapshot, "P\u0159edm\u011Bt nepat\u0159\xED postav\u011B");
+    check33(validCount(quantity) && quantity <= from5.quantity, "Po\u010Det ukl\xE1dan\xFDch \u010Di vyzved\xE1van\xFDch kus\u016F p\u0159ekra\u010Duje vlastnictv\xED");
+    check33(
       typeof location2 === "string" && location2.trim().length >= 1 && location2.trim().length <= 160,
       "Zadejte dolo\u017Een\xE9 m\xEDsto Truhlice, nap\u0159. domov nebo \xFAkryt"
     );
-    check32(typeof createdAt === "string" && createdAt.length > 0, "Chyb\xED auditn\xED \u010Das z\xE1znamu");
-    check32(
+    check33(typeof createdAt === "string" && createdAt.length > 0, "Chyb\xED auditn\xED \u010Das z\xE1znamu");
+    check33(
       !database.inventory.some((x) => x.id === newItemId || x.id === eventId) && !(database.journal || []).some((x) => x.id === eventId || x.id === newItemId),
       "Opakovan\xE9 auditn\xED ID"
     );
     const clock = database.campaignClock;
-    check32((clock ? campaignId3 === clock.campaignId || campaignId3 === `legacy:${clock.events?.[0]?.id || ""}` : campaignId3 === null) && (clock ? minute9 === clock.minute : minute9 === null), "Truhlice pat\u0159\xED v\xFDhradn\u011B aktu\xE1ln\xEDmu \u010Dasu a kampani");
-    if (clock) check32((clock.characterIds ?? database.characters.map((c) => c.id)).includes(actorId), "Postava nen\xED \xFA\u010Dastn\xEDkem vybran\xE9 kampan\u011B");
-    check32(!(database.combatRuntime?.sequence?.active === true && database.combatRuntime?.participants?.includes(actorId)), "B\u011Bhem aktivn\xEDho boje nelze p\u0159edm\u011Bty ukl\xE1dat mimo Combat");
+    check33((clock ? campaignId3 === clock.campaignId || campaignId3 === `legacy:${clock.events?.[0]?.id || ""}` : campaignId3 === null) && (clock ? minute9 === clock.minute : minute9 === null), "Truhlice pat\u0159\xED v\xFDhradn\u011B aktu\xE1ln\xEDmu \u010Dasu a kampani");
+    if (clock) check33((clock.characterIds ?? database.characters.map((c) => c.id)).includes(actorId), "Postava nen\xED \xFA\u010Dastn\xEDkem vybran\xE9 kampan\u011B");
+    check33(!(database.combatRuntime?.sequence?.active === true && database.combatRuntime?.participants?.includes(actorId)), "B\u011Bhem aktivn\xEDho boje nelze p\u0159edm\u011Bty ukl\xE1dat mimo Combat");
     const withdrawing = isChestItem(from5);
     const dest = withdrawing ? "carried" : "chest";
-    check32(withdrawing || ["none", "carried", "worn", "main_hand", "off_hand"].includes(from5.slot ?? "none"), "Neplatn\xFD p\u016Fvod p\u0159edm\u011Btu");
-    if (withdrawing) check32(from5.chestLocation === location2.trim(), "Vyzvednut\xED vy\u017Eaduje skute\u010Dn\xE9 m\xEDsto ulo\u017Een\xED");
-    check32(
+    check33(withdrawing || ["none", "carried", "worn", "main_hand", "off_hand"].includes(from5.slot ?? "none"), "Neplatn\xFD p\u016Fvod p\u0159edm\u011Btu");
+    if (withdrawing) check33(from5.chestLocation === location2.trim(), "Vyzvednut\xED vy\u017Eaduje skute\u010Dn\xE9 m\xEDsto ulo\u017Een\xED");
+    check33(
       !(database.journal || []).some((j) => j.calendarInventoryWaterFill?.itemId === itemId),
       "Dolo\u017Een\xE1 n\xE1doba na vodu je v\xE1z\xE1na na auditn\xED \xFA\u010Det; jej\xED p\u0159esun vy\u017Eaduje budouc\xED podporu p\u0159evodu tekutiny"
     );
-    check32(
+    check33(
       !(database.journal || []).some((j) => j.calendarInventoryRationStock?.itemId === itemId),
       "Dolo\u017Een\xE9 fyzick\xE9 p\u0159\xEDd\u011Bly jsou v\xE1zan\xE9 na kampa\u0148ov\xFD \xFA\u010Det; nejprve mus\xED b\xFDt bezpe\u010Dn\u011B vypo\u0159\xE1d\xE1ny"
     );
     const whole58 = quantity === from5.quantity;
-    if (!whole58) check32(
+    if (!whole58) check33(
       ["none", "carried", "chest"].includes(from5.slot ?? "none"),
       "\u010C\xE1ste\u010Dn\u011B lze p\u0159esouvat jen nep\u0159ipraven\xE9 p\u0159edm\u011Bty"
     );
@@ -65242,7 +65424,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const p = row.calendarChestTransfer;
       if (!p) continue;
-      check32(
+      check33(
         p.format === CHEST_TRANSFER && typeof row.id === "string" && row.id && !seen.has(row.id) && p.actorId === row.characterId && p.campaignId === (row.calendarCampaignId ?? null) && p.minute === (row.campaignMinute ?? null) && typeof p.sourceItemId === "string" && p.sourceItemId && typeof p.movedItemId === "string" && p.movedItemId && validCount(p.quantity) && validCount(p.sourceQuantityBefore) && Number.isSafeInteger(p.sourceQuantityAfter) && p.sourceQuantityAfter >= 0 && ["none", "carried", "worn", "main_hand", "off_hand", "chest"].includes(p.fromSlot) && (p.fromSlot === "chest" ? p.toSlot === "carried" : p.toSlot === "chest") && typeof p.place === "string" && p.place.length > 0 && p.place.length <= 160 && p.accessConfirmedByGM === true && typeof p.split === "boolean" && (p.split ? p.sourceItemId !== p.movedItemId && p.sourceQuantityAfter === p.sourceQuantityBefore - p.quantity && p.sourceQuantityAfter >= 1 && ["none", "carried", "chest"].includes(p.fromSlot) : p.sourceItemId === p.movedItemId && p.sourceQuantityAfter === p.quantity && p.sourceQuantityBefore === p.quantity) && typeof row.body === "string" && typeof row.createdAt === "string" && row.createdAt,
         "Po\u0161kozen\xFD auditn\xED z\xE1znam Truhlice"
       );
@@ -65253,7 +65435,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertChestTransferAppendOnly(before = [], after = []) {
     const next = new Map(after.filter((j) => j.calendarChestTransfer).map((j) => [j.id, j]));
     for (const row of before) if (row.calendarChestTransfer) {
-      check32(
+      check33(
         next.has(row.id) && JSON.stringify(row) === JSON.stringify(next.get(row.id)),
         "Historii ulo\u017Een\xED a vyzvednut\xED z Truhlice nelze p\u0159epsat ani smazat"
       );
@@ -65262,7 +65444,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-inventory-batch-522.js
-  var check33 = (ok17, msg) => {
+  var check34 = (ok17, msg) => {
     if (!ok17) throw Error(msg);
   };
   var own5 = (db, owner, id5) => db.inventory.find((x) => x.id === id5 && x.characterId === owner);
@@ -65270,26 +65452,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var current = (db, owner) => db.characters.some((x) => x.id === owner);
   var key4 = (clock) => clock?.campaignId || `legacy:${clock?.events?.[0]?.id || ""}`;
   function applyInventoryBatch(db, { ownerId, itemIds, action, location: location2 = "", reason = "", recipientId = null, confirmed = false, idFactory, createdAt } = {}) {
-    check33(db && Array.isArray(db.inventory) && Array.isArray(db.journal) && Array.isArray(db.characters) && current(db, ownerId), "Hromadn\xE1 operace vy\u017Eaduje existuj\xEDc\xEDho vlastn\xEDka a invent\xE1\u0159.");
-    check33(validIds(itemIds), "Vyberte alespo\u0148 jeden jedine\u010Dn\xFD p\u0159edm\u011Bt (nejv\xFD\u0161e 300).");
-    check33(["store", "retrieve", "loss", "transfer"].includes(action), "Nezn\xE1m\xE1 hromadn\xE1 invent\xE1rn\xED operace.");
-    check33(confirmed === true, "GM mus\xED potvrdit fyzickou dostupnost a skute\u010Dnou ud\xE1lost.");
-    check33(typeof idFactory === "function" && typeof createdAt === "string" && createdAt, "Chyb\xED zdroj jedine\u010Dn\xFDch ID a auditn\xED \u010Das.");
+    check34(db && Array.isArray(db.inventory) && Array.isArray(db.journal) && Array.isArray(db.characters) && current(db, ownerId), "Hromadn\xE1 operace vy\u017Eaduje existuj\xEDc\xEDho vlastn\xEDka a invent\xE1\u0159.");
+    check34(validIds(itemIds), "Vyberte alespo\u0148 jeden jedine\u010Dn\xFD p\u0159edm\u011Bt (nejv\xFD\u0161e 300).");
+    check34(["store", "retrieve", "loss", "transfer"].includes(action), "Nezn\xE1m\xE1 hromadn\xE1 invent\xE1rn\xED operace.");
+    check34(confirmed === true, "GM mus\xED potvrdit fyzickou dostupnost a skute\u010Dnou ud\xE1lost.");
+    check34(typeof idFactory === "function" && typeof createdAt === "string" && createdAt, "Chyb\xED zdroj jedine\u010Dn\xFDch ID a auditn\xED \u010Das.");
     const originals = itemIds.map((id5) => own5(db, ownerId, id5));
-    check33(originals.every((x) => x && Number.isSafeInteger(x.quantity) && x.quantity > 0), "V\xFDb\u011Br obsahuje chyb\u011Bj\xEDc\xED p\u0159edm\u011Bt nebo neplatn\xE9 mno\u017Estv\xED.");
-    check33(!db.combatRuntime?.sequence?.active, "Hromadn\xE9 p\u0159esuny b\u011Bhem aktivn\xEDho boje nejsou povoleny.");
-    if (action === "store") check33(originals.every((x) => !["chest", "moored"].includes(x.slot)), "Ulo\u017Een\xED dovoluje pouze p\u0159edm\u011Bty mimo truhlu.");
-    if (action === "retrieve") check33(originals.every((x) => x.slot === "chest"), "Vyzvednut\xED dovoluje pouze p\u0159edm\u011Bty v truhle.");
-    if (action === "loss" || action === "transfer") check33(typeof reason === "string" && reason.trim().length >= 2, "Ztr\xE1ta nebo p\u0159ed\xE1n\xED vy\u017Eaduje skute\u010Dn\xFD d\u016Fvod.");
-    if (action === "transfer") check33(typeof recipientId === "string" && recipientId !== ownerId, "Vyberte jin\xE9ho p\u0159\xEDjemce.");
+    check34(originals.every((x) => x && Number.isSafeInteger(x.quantity) && x.quantity > 0), "V\xFDb\u011Br obsahuje chyb\u011Bj\xEDc\xED p\u0159edm\u011Bt nebo neplatn\xE9 mno\u017Estv\xED.");
+    check34(!db.combatRuntime?.sequence?.active, "Hromadn\xE9 p\u0159esuny b\u011Bhem aktivn\xEDho boje nejsou povoleny.");
+    if (action === "store") check34(originals.every((x) => !["chest", "moored"].includes(x.slot)), "Ulo\u017Een\xED dovoluje pouze p\u0159edm\u011Bty mimo truhlu.");
+    if (action === "retrieve") check34(originals.every((x) => x.slot === "chest"), "Vyzvednut\xED dovoluje pouze p\u0159edm\u011Bty v truhle.");
+    if (action === "loss" || action === "transfer") check34(typeof reason === "string" && reason.trim().length >= 2, "Ztr\xE1ta nebo p\u0159ed\xE1n\xED vy\u017Eaduje skute\u010Dn\xFD d\u016Fvod.");
+    if (action === "transfer") check34(typeof recipientId === "string" && recipientId !== ownerId, "Vyberte jin\xE9ho p\u0159\xEDjemce.");
     const needsLocation = action === "store" || action === "retrieve" || originals.some((x) => x.slot === "chest");
-    if (needsLocation) check33(typeof location2 === "string" && location2.trim().length > 0 && location2.trim().length <= 160, "Zadejte skute\u010Dn\xE9 m\xEDsto truhly.");
+    if (needsLocation) check34(typeof location2 === "string" && location2.trim().length > 0 && location2.trim().length <= 160, "Zadejte skute\u010Dn\xE9 m\xEDsto truhly.");
     if (action === "retrieve" || action !== "store" && originals.some((x) => x.slot === "chest"))
-      check33(originals.filter((x) => x.slot === "chest").every((x) => x.chestLocation === location2.trim()), "Vybran\xE9 p\u0159edm\u011Bty mus\xED b\xFDt skute\u010Dn\u011B na potvrzen\xE9m stejn\xE9m m\xEDst\u011B truhly.");
+      check34(originals.filter((x) => x.slot === "chest").every((x) => x.chestLocation === location2.trim()), "Vybran\xE9 p\u0159edm\u011Bty mus\xED b\xFDt skute\u010Dn\u011B na potvrzen\xE9m stejn\xE9m m\xEDst\u011B truhly.");
     let next = db;
     for (const id5 of itemIds) {
       let item6 = own5(next, ownerId, id5);
-      check33(item6, "P\u0159edm\u011Bt se zm\u011Bnil b\u011Bhem hromadn\xE9 operace.");
+      check34(item6, "P\u0159edm\u011Bt se zm\u011Bnil b\u011Bhem hromadn\xE9 operace.");
       if (action === "store" || action === "retrieve" || item6.slot === "chest") {
         next = moveInventoryChest(next, { actorId: ownerId, itemId: id5, quantity: item6.quantity, newItemId: idFactory(), eventId: idFactory(), campaignId: next.campaignClock ? key4(next.campaignClock) : null, minute: next.campaignClock?.minute ?? null, location: location2.trim(), accessConfirmed: true, createdAt });
         item6 = own5(next, ownerId, id5);
@@ -65301,10 +65483,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return next;
   }
   function previewChestOutfit(db, { ownerId, location: location2, mode: mode2 } = {}) {
-    check33(current(db, ownerId) && ["armour", "clothing"].includes(mode2), "Neplatn\xE1 postava nebo re\u017Eim obl\xE9k\xE1n\xED.");
-    check33(typeof location2 === "string" && location2.length > 0, "Vyberte skute\u010Dn\xE9 m\xEDsto truhly.");
+    check34(current(db, ownerId) && ["armour", "clothing"].includes(mode2), "Neplatn\xE1 postava nebo re\u017Eim obl\xE9k\xE1n\xED.");
+    check34(typeof location2 === "string" && location2.length > 0, "Vyberte skute\u010Dn\xE9 m\xEDsto truhly.");
     const chest = db.inventory.filter((x) => x.characterId === ownerId && x.slot === "chest" && x.chestLocation === location2);
-    check33(chest.length, "Na dan\xE9m m\xEDst\u011B nen\xED \u017E\xE1dn\xE9 vybaven\xED t\xE9to postavy.");
+    check34(chest.length, "Na dan\xE9m m\xEDst\u011B nen\xED \u017E\xE1dn\xE9 vybaven\xED t\xE9to postavy.");
     const chestIds = new Set(chest.map((x) => x.id));
     const inventory = db.inventory.map((x) => chestIds.has(x.id) ? { ...x, slot: "carried" } : x);
     const preview = previewOptimalOutfit(inventory, ownerId, mode2);
@@ -65322,9 +65504,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function applyChestOutfit(db, { ownerId, location: location2, mode: mode2, confirmed = false, idFactory, createdAt } = {}) {
-    check33(confirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD p\u0159\xEDstup do truhly a p\u0159evle\u010Den\xED.");
+    check34(confirmed === true, "GM mus\xED potvrdit skute\u010Dn\xFD p\u0159\xEDstup do truhly a p\u0159evle\u010Den\xED.");
     const plan = previewChestOutfit(db, { ownerId, location: location2, mode: mode2 });
-    check33(plan.ready, plan.reason || "Nedolo\u017Een\xE1 sestava");
+    check34(plan.ready, plan.reason || "Nedolo\u017Een\xE1 sestava");
     const wornPlan = applyOptimalOutfit(plan.virtual, ownerId, plan.preview);
     const desired = new Map(wornPlan.filter((x) => x.characterId === ownerId && x.snapshot?.category === "armor").map((x) => [x.id, x]));
     const selectedChest = new Set(plan.ids);
@@ -65337,10 +65519,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       idFactory,
       createdAt
     }) : db;
-    check33(selectedChest.size === plan.ids.length, "Duplicitn\xED v\xFDb\u011Br z truhly");
+    check34(selectedChest.size === plan.ids.length, "Duplicitn\xED v\xFDb\u011Br z truhly");
     for (const id5 of selectedChest) {
       const row = staged.inventory.find((x) => x.id === id5 && x.characterId === ownerId);
-      check33(
+      check34(
         row && row.slot === "carried" && row.quantity === 1 && desired.get(id5)?.slot === "worn",
         "Vyzvednut\xE1 sou\u010D\xE1st nem\xE1 p\u016Fvodn\xED vlastnictv\xED, po\u010Det nebo ov\u011B\u0159en\xFD v\xFDb\u011Br."
       );
@@ -65348,9 +65530,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const finalInventory = staged.inventory.map((item6) => {
       if (item6.characterId !== ownerId || item6.snapshot?.category !== "armor" || item6.slot === "chest") return item6;
       const target = desired.get(item6.id);
-      check33(target, "Zvolen\xFD \u010Dl\xE1nek u\u017E nen\xED v p\u016Fvodn\xEDm invent\xE1\u0159i.");
+      check34(target, "Zvolen\xFD \u010Dl\xE1nek u\u017E nen\xED v p\u016Fvodn\xEDm invent\xE1\u0159i.");
       if (!["carried", "worn"].includes(item6.slot)) return item6;
-      check33(["carried", "worn"].includes(target.slot), "Nesoulad c\xEDlov\xE9ho um\xEDst\u011Bn\xED zbroje.");
+      check34(["carried", "worn"].includes(target.slot), "Nesoulad c\xEDlov\xE9ho um\xEDst\u011Bn\xED zbroje.");
       return {
         ...item6,
         slot: target.slot,
@@ -65361,7 +65543,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       };
     });
     for (const { id: id5 } of plan.preview.placements) {
-      check33(
+      check34(
         finalInventory.some((x) => x.id === id5 && x.characterId === ownerId && x.slot === "worn"),
         "N\u011Bkter\xFD vybran\xFD \u010Dl\xE1nek nebyl spr\xE1vn\u011B oble\u010Den."
       );
@@ -65371,33 +65553,33 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-inventory-sale-523.js?v=94.219
-  var check34 = (x, m) => {
+  var check35 = (x, m) => {
     if (!x) throw Error(m);
   };
   function applyInventorySale(db, { ownerId, itemIds, location: location2 = "", buyer = "", proceedsPence, confirmed = false, idFactory, createdAt } = {}) {
-    check34(confirmed === true, "GM mus\xED potvrdit uskute\u010Dn\u011Bn\xFD prodej a skute\u010Dn\xFD p\u0159\xEDjem hotovosti.");
-    check34(
+    check35(confirmed === true, "GM mus\xED potvrdit uskute\u010Dn\u011Bn\xFD prodej a skute\u010Dn\xFD p\u0159\xEDjem hotovosti.");
+    check35(
       db?.campaignClock && Array.isArray(db?.characters) && db.characters.some((c) => c.id === ownerId),
       "Prodej je mo\u017En\xFD jen v aktivn\xED kampani existuj\xEDc\xED postavy."
     );
-    check34(
+    check35(
       Array.isArray(itemIds) && itemIds.length > 0 && itemIds.length <= 300 && new Set(itemIds).size === itemIds.length,
       "Prodej vy\u017Eaduje jedine\u010Dn\xE1 ID ozna\u010Den\xFDch p\u0159edm\u011Bt\u016F."
     );
-    check34(
+    check35(
       Number.isSafeInteger(proceedsPence) && proceedsPence > 0 && proceedsPence <= 999999999,
       "Zadejte skute\u010Dnou celkovou prodejn\xED cenu v cel\xFDch den\xE1rech (v\u011Bt\u0161\xED ne\u017E 0)."
     );
-    check34(
+    check35(
       typeof buyer === "string" && buyer.trim().length >= 2 && buyer.trim().length <= 90,
       "Uve\u010Fte skute\u010Dn\xE9ho kupuj\xEDc\xEDho nebo tr\u017Ei\u0161t\u011B."
     );
     const actor = db.characters.find((c) => c.id === ownerId), key7 = db.campaignClock.campaignId || `legacy:${db.campaignClock.events?.[0]?.id || ""}`;
     const cash = coinBalance(actor, key7);
-    check34(cash.ok, "P\u0159ed prodejem nelze ov\u011B\u0159it hotovost: " + cash.reason);
-    check34(Number.isSafeInteger(cash.balance + proceedsPence), "P\u0159ipsan\xE1 \u010D\xE1stka by zp\u016Fsobila neplatn\xFD z\u016Fstatek.");
+    check35(cash.ok, "P\u0159ed prodejem nelze ov\u011B\u0159it hotovost: " + cash.reason);
+    check35(Number.isSafeInteger(cash.balance + proceedsPence), "P\u0159ipsan\xE1 \u010D\xE1stka by zp\u016Fsobila neplatn\xFD z\u016Fstatek.");
     const originals = itemIds.map((id5) => db.inventory.find((x) => x.id === id5 && x.characterId === ownerId));
-    check34(originals.every(Boolean), "N\u011Bkter\xFD p\u0159edm\u011Bt ji\u017E postava nevlastn\xED.");
+    check35(originals.every(Boolean), "N\u011Bkter\xFD p\u0159edm\u011Bt ji\u017E postava nevlastn\xED.");
     const reason = `Prodej ${itemIds.length} z\xE1znam\u016F kupuj\xEDc\xEDmu ${buyer.trim()}`;
     const changed = applyInventoryBatch(db, {
       ownerId,
@@ -65424,12 +65606,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       reason: `${reason}; ${proceedsPence} d`
     });
     const after = coinBalance(live3, key7);
-    check34(after.ok && after.balance === cash.balance + proceedsPence, "Prodej mus\xED p\u0159ipsat p\u0159esn\u011B domluvenou \u010D\xE1stku do p\u016Fvodn\xED hotovosti.");
+    check35(after.ok && after.balance === cash.balance + proceedsPence, "Prodej mus\xED p\u0159ipsat p\u0159esn\u011B domluvenou \u010D\xE1stku do p\u016Fvodn\xED hotovosti.");
     return changed;
   }
 
   // src/integration/hmk-foraging-water-storage.js
-  var check35 = (ok17, msg) => {
+  var check36 = (ok17, msg) => {
     if (!ok17) throw Error(msg);
   };
   function createForagingWaterStorage({
@@ -65445,12 +65627,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     useId,
     gmConfirmed = false
   } = {}) {
-    check35(typeof fillId === "string" && fillId && typeof useId === "string" && useId && fillId !== useId && !journal.some((j) => j.id === fillId || j.id === useId), "P\u0159evod pot\u0159ebuje dva nov\xE9 auditn\xED identifik\xE1tory");
+    check36(typeof fillId === "string" && fillId && typeof useId === "string" && useId && fillId !== useId && !journal.some((j) => j.id === fillId || j.id === useId), "P\u0159evod pot\u0159ebuje dva nov\xE9 auditn\xED identifik\xE1tory");
     const vessel = inventory.find((x) => x.id === itemId && x.characterId === actorId);
     const amount = waterContainerCapacity(vessel);
-    check35(amount !== null, "P\u0159evod vody vy\u017Eaduje p\u0159esn\u011B identifikovan\xFD jednopolo\u017Ekov\xFD m\u011Bch nebo d\u017Eb\xE1n");
+    check36(amount !== null, "P\u0159evod vody vy\u017Eaduje p\u0159esn\u011B identifikovan\xFD jednopolo\u017Ekov\xFD m\u011Bch nebo d\u017Eb\xE1n");
     const lot = availableSupplyLots(journal, campaignId3).find((l) => l.sourceId === sourceId && l.resultIndex === resultIndex && l.unit === "waterDays" && l.minute <= minute9 && l.remaining >= amount);
-    check35(lot, "Zvolen\xFD Foraging nem\xE1 dostatek vody pro objem n\xE1doby, nepat\u0159\xED kampani, nebo vznikne pozd\u011Bji");
+    check36(lot, "Zvolen\xFD Foraging nem\xE1 dostatek vody pro objem n\xE1doby, nepat\u0159\xED kampani, nebo vznikne pozd\u011Bji");
     const proof2 = createSupplyUse({
       journal,
       campaignId: campaignId3,
@@ -65482,24 +65664,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const row = journal[i];
       index.set(row.id, i);
       if (row.calendarForagingSupplyUse?.disposition === "stored-in-container") {
-        check35(!debits.has(row.id), "Duplicitn\xED d\u016Fkaz ulo\u017Een\xED Foraging vody");
+        check36(!debits.has(row.id), "Duplicitn\xED d\u016Fkaz ulo\u017Een\xED Foraging vody");
         debits.set(row.id, row);
       }
       if (row.calendarInventoryWaterFill?.foragingSupplyUseId) {
-        check35(!fills.has(row.id), "Duplicitn\xED d\u016Fkaz napln\u011Bn\xED vody");
+        check36(!fills.has(row.id), "Duplicitn\xED d\u016Fkaz napln\u011Bn\xED vody");
         fills.set(row.id, row);
       }
     }
     const matched = /* @__PURE__ */ new Set();
     for (const [fillId, row] of fills) {
       const f = row.calendarInventoryWaterFill, origin3 = debits.get(f.foragingSupplyUseId), p = origin3?.calendarForagingSupplyUse;
-      check35(
+      check36(
         origin3 && p && p.containerFillId === fillId && p.unit === "waterDays" && [0.5, 1].includes(p.quantity) && p.actorId === row.characterId && p.quantity === f.quantity && origin3.characterId === row.characterId && origin3.calendarCampaignId === row.calendarCampaignId && origin3.campaignMinute === row.campaignMinute && f.campaignId === row.calendarCampaignId && f.minute === row.campaignMinute && index.get(origin3.id) < index.get(row.id) && !matched.has(origin3.id),
         "Nep\xE1rov\xFD, ciz\xED nebo \u010Dasov\u011B nesouhlas\xEDc\xED p\u0159evod Foraging vody do m\u011Bchu"
       );
       matched.add(origin3.id);
     }
-    check35(matched.size === debits.size, "P\u0159evod z Foraging nem\xE1 odpov\xEDdaj\xEDc\xED dolo\u017Een\xE9 napln\u011Bn\xED Waterskin");
+    check36(matched.size === debits.size, "P\u0159evod z Foraging nem\xE1 odpov\xEDdaj\xEDc\xED dolo\u017Een\xE9 napln\u011Bn\xED Waterskin");
     return true;
   }
 
@@ -69865,7 +70047,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-alchemy-neutral-detection.js
-  var check36 = (v, m) => {
+  var check37 = (v, m) => {
     if (!v) throw Error("Neutral Detect: " + m);
   };
   var CATEGORIES = /* @__PURE__ */ new Set([
@@ -69887,12 +70069,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     maxRangeFeet,
     gmAllSourcesConfirmed = false
   } = {}) {
-    check36(gmAllSourcesConfirmed === true, "GM mus\xED potvrdit v\u0161echny magick\xE9 zdroje v\u010Detn\u011B skryt\xFDch");
-    check36(distancesByFinishId && typeof distancesByFinishId === "object" && !Array.isArray(distancesByFinishId) && Array.isArray(otherSources) && isDistance(maxRangeFeet), "ne\xFApln\xFD prostorov\xFD pr\u016Fkaz Detect");
+    check37(gmAllSourcesConfirmed === true, "GM mus\xED potvrdit v\u0161echny magick\xE9 zdroje v\u010Detn\u011B skryt\xFDch");
+    check37(distancesByFinishId && typeof distancesByFinishId === "object" && !Array.isArray(distancesByFinishId) && Array.isArray(otherSources) && isDistance(maxRangeFeet), "ne\xFApln\xFD prostorov\xFD pr\u016Fkaz Detect");
     const register = alchemyArcaneTargetRegister({ journal, inventory, campaignId: campaignId3, minute: minute9 });
-    check36(register.every((x) => !x.error), "n\u011Bkter\xE9 alchymistick\xE9 c\xEDle nemaj\xED ov\u011B\u0159en\xFD historick\xFD stav");
+    check37(register.every((x) => !x.error), "n\u011Bkter\xE9 alchymistick\xE9 c\xEDle nemaj\xED ov\u011B\u0159en\xFD historick\xFD stav");
     const active3 = register.filter((x) => x.dossier?.targetable);
-    check36(
+    check37(
       Object.keys(distancesByFinishId).length === active3.length && active3.every((x) => Object.hasOwn(distancesByFinishId, x.finishId) && isDistance(distancesByFinishId[x.finishId])),
       "pro ka\u017Ed\xFD \u017Eiv\xFD elix\xEDr mus\xED b\xFDt dolo\u017Een\xE1 vzd\xE1lenost v\u010Detn\u011B c\xEDl\u016F mimo dosah"
     );
@@ -69920,11 +70102,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       });
     }
     for (const obj of otherSources) {
-      check36(
+      check37(
         !(obj?.spell === "Ward" || obj?.wardLevel !== void 0 || obj?.protectsSourceId !== void 0),
         "Ward chr\xE1n\xED zdroj p\u0159ed Detect; chyb\xED autoritativn\xED Ward historie"
       );
-      check36(
+      check37(
         obj && typeof obj.sourceId === "string" && obj.sourceId.length >= 3 && CATEGORIES.has(obj.category) && isDistance(obj.distanceFeet) && obj.category !== "Elixir",
         "ostatn\xED magick\xE9 zdroje vy\u017Eaduj\xED svou kategorii, ID a vzd\xE1lenost (elix\xEDr pou\u017E\xEDv\xE1 p\u016Fvodn\xED registr)"
       );
@@ -69935,14 +70117,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         distanceFeet: obj.distanceFeet
       });
     }
-    check36(
+    check37(
       new Set(sources.map((x) => x.sourceId)).size === sources.length,
       "ka\u017Ed\xE1 magie mus\xED m\xEDt jednozna\u010Dnou zdrojovou identitu"
     );
     return Object.freeze(sources.filter((x) => x.distanceFeet <= maxRangeFeet).sort((a, b) => a.sourceId.localeCompare(b.sourceId)).map((x) => Object.freeze(x)));
   }
   function getNeutralDetectHistory({ journal, campaignId: campaignId3, casterId, finishId, sourceId, targetKind = "Elixir" } = {}) {
-    check36(Array.isArray(journal) && typeof sourceId === "string" && sourceId && typeof casterId === "string" && casterId, "chyb\xED p\u016Fvodn\xED historie ses\xEDl\xE1n\xED");
+    check37(Array.isArray(journal) && typeof sourceId === "string" && sourceId && typeof casterId === "string" && casterId, "chyb\xED p\u016Fvodn\xED historie ses\xEDl\xE1n\xED");
     const witnesses = journal.filter((j) => j.calendarCampaignId === campaignId3 && j.characterId === casterId && j.calendarAlchemyNeutralCast?.spell === "Detect" && j.calendarAlchemyNeutralCast.casterId === casterId && j.calendarAlchemyNeutralCast.castingSL && ["S", "CS"].includes(j.calendarAlchemyNeutralCast.castingSL) && j.calendarAlchemyNeutralCast.effect === true && Array.isArray(j.calendarAlchemyNeutralCast.detectedSources) && j.calendarAlchemyNeutralCast.detectedSources.some((s) => s.sourceId === sourceId && (targetKind === "Ward" ? s.spell === "Ward" && s.kind === "other" && s.category === "Active spell" : s.finishId === finishId && s.kind === "alchemy")));
     return Object.freeze({
       found: witnesses.length > 0,
@@ -70314,7 +70496,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-alchemy-area-preflight.js?v=94.158
-  var check37 = (b, m) => {
+  var check38 = (b, m) => {
     if (!b) throw Error("Alchemy Area: " + m);
   };
   var integer30 = (n, a, b) => Number.isSafeInteger(n) && n >= a && n <= b;
@@ -70326,21 +70508,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var kinds3 = Object.freeze({ Eruption: { radiusFt: 5, sourcePage: 271 }, Fumebomb: { radiusFt: 5, sourcePage: 272 }, Weakness: { radiusFt: 10, sourcePage: 274 } });
   function oneSkill(character2, name7) {
     const found = availableMasteries(character2).filter((x) => x.name.toLowerCase() === name7.toLowerCase());
-    check37(
+    check38(
       found.length === 1 && integer30(found[0].ml, 1, 200),
       "chyb\xED jednozna\u010Dn\xE9 \u017Eiv\xE9 " + name7 + " ML pro " + character2?.id
     );
     return found[0].ml;
   }
   function fumebombSegmentObscured(from5, to, center, radiusFt = 5) {
-    check37(point(from5) && point(to) && point(center) && finite2(radiusFt) && radiusFt > 0, "neplatn\xE1 geometrie kou\u0159e");
+    check38(point(from5) && point(to) && point(center) && finite2(radiusFt) && radiusFt > 0, "neplatn\xE1 geometrie kou\u0159e");
     const vx = to.x - from5.x, vy = to.y - from5.y, dd = vx * vx + vy * vy;
     if (dd === 0) return dist2(from5, center) < radiusFt - 1e-7;
     const t = Math.max(0, Math.min(1, ((center.x - from5.x) * vx + (center.y - from5.y) * vy) / dd));
     return dist2({ x: from5.x + vx * t, y: from5.y + vy * t }, center) < radiusFt - 1e-7;
   }
   function fumebombSmokeActive({ originRound, nowRound } = {}) {
-    check37(integer30(originRound, 1, 9999) && integer30(nowRound, 1, 9999), "neplatn\xE9 bojov\xE9 kolo kou\u0159e");
+    check38(integer30(originRound, 1, 9999) && integer30(nowRound, 1, 9999), "neplatn\xE9 bojov\xE9 kolo kou\u0159e");
     return nowRound === originRound;
   }
   function previewAlchemyAreaBlast({
@@ -70363,26 +70545,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     moraleByOpponent = {},
     method = "weighted"
   } = {}) {
-    check37(gmConfirmed === true && typeof sourceId === "string" && sourceId.length >= 3 && typeof campaignId3 === "string" && campaignId3 && integer30(minute9, 0, 1e9) && typeof actorId === "string" && actorId && point(center), "chyb\xED potvrzen\xFD skute\u010Dn\xFD zdroj, GM \u010Das nebo geometrie");
+    check38(gmConfirmed === true && typeof sourceId === "string" && sourceId.length >= 3 && typeof campaignId3 === "string" && campaignId3 && integer30(minute9, 0, 1e9) && typeof actorId === "string" && actorId && point(center), "chyb\xED potvrzen\xFD skute\u010Dn\xFD zdroj, GM \u010Das nebo geometrie");
     const seq = validateEncounterSequence2(sequence);
-    check37(seq.active === true && seq.order?.[seq.cursor] === actorId, "pou\u017Eit\xED vy\u017Eaduje pr\xE1v\u011B aktivn\xEDho \xFA\u010Dastn\xEDka Initiative");
+    check38(seq.active === true && seq.order?.[seq.cursor] === actorId, "pou\u017Eit\xED vy\u017Eaduje pr\xE1v\u011B aktivn\xEDho \xFA\u010Dastn\xEDka Initiative");
     const dose = alchemyElixirStrength(journal, campaignId3, finishId, minute9);
     const kind2 = dose.elixirName, rule = kinds3[kind2];
-    check37(!!rule, "pouze origin\xE1ln\xED Eruption, Fumebomb a Weakness");
-    check37(dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "ne\xFA\u010Dinn\xE1 nebo splatn\xE1 nevyhodnocen\xE1 Decay");
+    check38(!!rule, "pouze origin\xE1ln\xED Eruption, Fumebomb a Weakness");
+    check38(dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "ne\xFA\u010Dinn\xE1 nebo splatn\xE1 nevyhodnocen\xE1 Decay");
     const vial = alchemyVialState(journal, campaignId3, finishId, minute9);
-    check37(vial?.full && vial.ownerId === actorId && ["none", "carried"].includes(vial.slot), "chyb\xED pln\xE1 dostupn\xE1 origin\xE1ln\xED lahvi\u010Dka");
-    check37(
+    check38(vial?.full && vial.ownerId === actorId && ["none", "carried"].includes(vial.slot), "chyb\xED pln\xE1 dostupn\xE1 origin\xE1ln\xED lahvi\u010Dka");
+    check38(
       inventory.filter((i) => i.id === vial.vialId && i.characterId === actorId && i.quantity === 1 && i.slot === vial.slot).length === 1,
       "lahvi\u010Dka neodpov\xEDd\xE1 skute\u010Dn\xE9mu invent\xE1\u0159i"
     );
     const binding = journal.find((r) => r.id === vial.bindingId)?.calendarAlchemyVialBinding;
-    check37(binding && (kind2 === "Fumebomb" ? binding.gasConfirmed === true && binding.liquidConfirmed === false : binding.liquidConfirmed === true && !binding.gasConfirmed), "Fumebomb mus\xED b\xFDt dolo\u017Een\xFDm plynem, ostatn\xED elix\xEDry tekutinou");
-    check37(
+    check38(binding && (kind2 === "Fumebomb" ? binding.gasConfirmed === true && binding.liquidConfirmed === false : binding.liquidConfirmed === true && !binding.gasConfirmed), "Fumebomb mus\xED b\xFDt dolo\u017Een\xFDm plynem, ostatn\xED elix\xEDry tekutinou");
+    check38(
       Array.isArray(seq.spatialUnits) && seq.spatialUnits.length === seq.order.length && seq.order.every((id5) => seq.spatialUnits.filter((u) => u.id === id5 && point(u)).length === 1),
       "nelze automaticky ur\u010Dit v\u0161echny c\xEDle bez \xFApln\xE9 mapy Initiative"
     );
-    check37(
+    check38(
       Array.isArray(characters) && seq.order.every((id5) => characters.filter((c) => c.id === id5).length === 1),
       "ne\xFApln\xFD seznam p\u016Fvodn\xEDch postav st\u0159etnut\xED"
     );
@@ -70390,18 +70572,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const radiusFt = rule.radiusFt, areaIds = seq.spatialUnits.filter((u) => dist2(u, center) <= radiusFt + 1e-7).map((u) => u.id);
     for (const id5 of areaIds) {
       const u = seq.spatialUnits.find((p) => p.id === id5);
-      check37(
+      check38(
         !pathCrossesClosedBarrier([center, u], barriers),
         "v\xFDbuch za fyzickou st\u011Bnou / zav\u0159en\xFDmi dve\u0159mi vy\u017Eaduje GM rozhodnut\xED o \u0161\xED\u0159en\xED: " + id5
       );
     }
     const results = {}, stagedStates = {}, stagedCharacters = {};
-    check37(
+    check38(
       rollsByTarget && typeof rollsByTarget === "object" && !Array.isArray(rollsByTarget) && Object.keys(rollsByTarget).length === areaIds.length && Object.keys(rollsByTarget).every((id5) => areaIds.includes(id5)),
       "hody mus\xED odpov\xEDdat p\u0159esn\u011B v\u0161em zasa\u017Een\xFDm postav\xE1m"
     );
     if (kind2 === "Eruption") {
-      check37(integer30(impactD4, 1, 4) && diceOrigin(impactOrigin), "nutn\xFD skute\u010Dn\xFD Impact d4 a jeho p\u016Fvod");
+      check38(integer30(impactD4, 1, 4) && diceOrigin(impactOrigin), "nutn\xFD skute\u010Dn\xFD Impact d4 a jeho p\u016Fvod");
       const strikeImpact = impactD4 + dose.currentAS;
       if (areaIds.length) {
         const stateMap = Object.fromEntries(characters.map((c) => [c.id, c.hmk?.healthState]));
@@ -70432,11 +70614,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         Object.assign(results, result4.results);
         Object.assign(stagedStates, result4.stagedStates);
       }
-      check37(
+      check38(
         Array.isArray(threatenedOpponentIds) && new Set(threatenedOpponentIds).size === threatenedOpponentIds.length && threatenedOpponentIds.every((id5) => seq.order.includes(id5) && id5 !== actorId) && threatGeometryConfirmed === true,
         "Eruption: GM mus\xED ur\u010Dit v\u0161echny bl\xEDzk\xE9 ohro\u017Een\xE9 protivn\xEDky pro povinnou Morale (i mimo v\xFDbuch)"
       );
-      check37(
+      check38(
         moraleByOpponent && typeof moraleByOpponent === "object" && !Array.isArray(moraleByOpponent) && Object.keys(moraleByOpponent).length === threatenedOpponentIds.length && Object.keys(moraleByOpponent).every((id5) => threatenedOpponentIds.includes(id5)),
         "Eruption: nutn\xFD p\u0159esn\u011B jeden dolo\u017Een\xFD Morale Roll ka\u017Ed\xE9ho ohro\u017Een\xE9ho protivn\xEDka"
       );
@@ -70445,7 +70627,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (threatenedOpponentIds.length) {
         for (const id5 of threatenedOpponentIds) {
           const mr = moraleByOpponent[id5];
-          check37(
+          check38(
             mr && integer30(mr.initiativeD100, 1, 100) && mr.origin === "manual" && integer30(mr.aberrance, 0, 200) && Object.keys(mr).length === 3,
             "Eruption: Special Morale vy\u017Eaduje skute\u010Dn\xFD Initiative d100, fyzick\xFD p\u016Fvod a GM dolo\u017Eenou Aberrance pro " + id5
           );
@@ -70520,19 +70702,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         sourcePage: rule.sourcePage
       };
     }
-    check37(impactD4 === null && impactOrigin === null, "Fire Impact d4 je pouze pro Eruption");
-    check37(
+    check38(impactD4 === null && impactOrigin === null, "Fire Impact d4 je pouze pro Eruption");
+    check38(
       threatenedOpponentIds.length === 0 && threatGeometryConfirmed === false && moraleByOpponent && Object.keys(moraleByOpponent).length === 0,
       "povinn\xE1 Morale mimo v\xFDbuch pat\u0159\xED jen Eruption"
     );
     for (const id5 of areaIds) {
       const c = characters.find((x) => x.id === id5), s = c?.hmk?.healthState;
       validateCombatState(s);
-      check37(s.shock !== "KIA" && s.lastRound <= seq.round, "neplatn\xFD c\xEDl nebo star\u0161\xED bojov\xE9 kolo " + id5);
+      check38(s.shock !== "KIA" && s.lastRound <= seq.round, "neplatn\xFD c\xEDl nebo star\u0161\xED bojov\xE9 kolo " + id5);
       const roll3 = rollsByTarget[id5];
-      check37(roll3 && typeof roll3 === "object", "chyb\xED \xFAdaje c\xEDle " + id5);
+      check38(roll3 && typeof roll3 === "object", "chyb\xED \xFAdaje c\xEDle " + id5);
       if (kind2 === "Fumebomb") {
-        check37(
+        check38(
           integer30(roll3.shockD100, 1, 100) && diceOrigin(roll3.origin) && Object.keys(roll3).length === 2,
           "Fumebomb: ka\u017Ed\xFD zasa\u017Een\xFD mus\xED m\xEDt skute\u010Dn\xFD Shock d100 a p\u016Fvod"
         );
@@ -70558,11 +70740,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           ...p.result
         };
       } else {
-        check37(Object.keys(roll3).length === 0, "Weakness: z\xE1sah nevy\u017Eaduje vymy\u0161len\xE9 hody c\xEDle");
+        check38(Object.keys(roll3).length === 0, "Weakness: z\xE1sah nevy\u017Eaduje vymy\u0161len\xE9 hody c\xEDle");
         const before = c.hmk.attributes?.str;
-        check37(integer30(before, 1, 200), "Weakness: neov\u011B\u0159en\xFD skute\u010Dn\xFD STR " + id5);
+        check38(integer30(before, 1, 200), "Weakness: neov\u011B\u0159en\xFD skute\u010Dn\xFD STR " + id5);
         const reduction = Math.round(dose.currentAS / 2), after = before - reduction;
-        check37(after >= 1, "Weakness: STR <=0 nem\xE1 dokon\u010Denou n\xE1vaznost pro Heft/ENC/Impact; nutn\xFD GM v\xFDklad");
+        check38(after >= 1, "Weakness: STR <=0 nem\xE1 dokon\u010Denou n\xE1vaznost pro Heft/ENC/Impact; nutn\xFD GM v\xFDklad");
         const modified = clone7(c);
         modified.hmk.attributes.str = after;
         stagedCharacters[id5] = modified;
@@ -70677,27 +70859,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-alchemy-neutral-spellfire-commit.js?v=94.158
   var js5 = JSON.stringify;
   var cp5 = structuredClone;
-  function check38(v, message) {
+  function check39(v, message) {
     if (!v) throw Error("Neutral Spellfire: " + message);
   }
   function verifyNeutralSpellstartWitness(document2, { casterId, spell, finishId } = {}) {
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence);
     const c = seq.commitments?.[casterId];
-    check38(
+    check39(
       c?.status === "in-progress" && c.completionRound === seq.round && seq.active === false && seq.order[seq.cursor] === casterId,
       "spellfire vy\u017Eaduje dokon\u010Denou d\xE9lku koncentrace p\u0159ed vlastn\xEDm IR"
     );
     const starts = document2.journal.filter((x) => x.combatProof?.actionKind === "neutral-spellstart" && x.combatProof.casterId === casterId && x.combatProof.spell === spell && x.combatProof.finishId === finishId && x.combatProof.timelineId === seq.timelineId && x.combatProof.startRound === c.startRound && x.combatProof.castingTimeRounds === c.durationRounds);
-    check38(
+    check39(
       starts.length === 1 && starts[0].calendarCampaignId === (document2.campaignClock?.campaignId ?? document2.campaignClock?.id),
       "chyb\xED jedin\xFD origin\xE1ln\xED Spellstart d\u016Fkaz na t\xE9to \u010Dasov\xE9 ose"
     );
     const start = starts[0];
-    check38(
+    check39(
       !document2.journal.some((x) => x.calendarAlchemyNeutralCast?.spellstartId === start.id),
       "tento Spellstart ji\u017E m\xE1 ulo\u017Een\xFD Spellfire"
     );
-    check38(seq.log.some((x) => x.type === "neutral-incant-spellstart" && x.eventId === start.combatProof.sourceEventId && x.actorId === casterId && x.round === c.startRound && x.spell === spell && x.finishId === finishId), "chyb\xED p\u016Fvodn\xED ud\xE1lost koncentrace v Initiative");
+    check39(seq.log.some((x) => x.type === "neutral-incant-spellstart" && x.eventId === start.combatProof.sourceEventId && x.actorId === casterId && x.round === c.startRound && x.spell === spell && x.finishId === finishId), "chyb\xED p\u016Fvodn\xED ud\xE1lost koncentrace v Initiative");
     return { sequence: seq, commitment: c, spellstart: start };
   }
   function prepareNeutralSpellfireOutcome({
@@ -70725,19 +70907,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     createdAt = (/* @__PURE__ */ new Date()).toISOString()
   } = {}) {
-    check38(
+    check39(
       gmConfirmed === true && gmConcentrationConfirmed === true && gmOrdinaryConditionsConfirmed === true,
       "chyb\xED GM potvrzen\xED koncentrace a podm\xEDnek p\u0159i Spellfire"
     );
-    check38(typeof id5 === "string" && id5.length >= 3 && id5.length <= 120 && typeof casterId === "string" && casterId && typeof finishId === "string" && finishId && ["Detect", "Reveal", "Dispel", "Ward"].includes(spell), "neplatn\xFD zdroj, kouzlo \u010Di ud\xE1lost");
-    check38(typeof createdAt === "string" && !Number.isNaN(Date.parse(createdAt)), "chyb\xED datum z\xE1pisu");
-    check38(Array.isArray(document2?.characters) && Array.isArray(document2?.journal) && Array.isArray(document2?.inventory), "chyb\xED p\u016Fvodn\xED kampa\u0148");
-    check38(
+    check39(typeof id5 === "string" && id5.length >= 3 && id5.length <= 120 && typeof casterId === "string" && casterId && typeof finishId === "string" && finishId && ["Detect", "Reveal", "Dispel", "Ward"].includes(spell), "neplatn\xFD zdroj, kouzlo \u010Di ud\xE1lost");
+    check39(typeof createdAt === "string" && !Number.isNaN(Date.parse(createdAt)), "chyb\xED datum z\xE1pisu");
+    check39(Array.isArray(document2?.characters) && Array.isArray(document2?.journal) && Array.isArray(document2?.inventory), "chyb\xED p\u016Fvodn\xED kampa\u0148");
+    check39(
       !document2.journal.some((x) => x.id === "neutral-spellfire:" + id5 || x.combatProof?.sourceEventId === id5),
       "op\u011Btovn\xE9 pou\u017Eit\xED Spellfire ID"
     );
     const checkpoint = document2.combatRuntime;
-    check38(
+    check39(
       checkpoint?.version === 1 && Array.isArray(checkpoint.participants) && checkpoint.participants.includes(casterId) && checkpoint.timelineId === checkpoint.sequence?.timelineId && checkpoint.participants.length === checkpoint.sequence?.order?.length && checkpoint.participants.every((x) => checkpoint.sequence.order.includes(x)) && Number.isSafeInteger(checkpoint.clock?.round) && checkpoint.clock.round >= 1 && typeof checkpoint.clock?.actorId === "string",
       "Spellfire vy\u017Eaduje \xFApln\xFD origin\xE1ln\xED Initiative checkpoint"
     );
@@ -70748,10 +70930,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const caster = document2.characters.find((x) => x.id === casterId);
     const state = validateCombatState(caster?.hmk?.healthState);
     const states10 = Object.fromEntries(document2.characters.filter((c) => c.hmk?.healthState).map((c) => [c.id, validateCombatState(c.hmk.healthState)]));
-    check38(sequence.order.every((x) => states10[x]), "n\u011Bkter\xE9mu \xFA\u010Dastn\xEDkovi chyb\xED Combat State");
+    check39(sequence.order.every((x) => states10[x]), "n\u011Bkter\xE9mu \xFA\u010Dastn\xEDkovi chyb\xED Combat State");
     const campaignId3 = document2.campaignClock?.campaignId ?? document2.campaignClock?.id;
     const minute9 = document2.campaignClock?.minute;
-    check38(Number.isSafeInteger(minute9) && minute9 >= 0, "chyb\xED \u017Eiv\xFD GM \u010Das");
+    check39(Number.isSafeInteger(minute9) && minute9 >= 0, "chyb\xED \u017Eiv\xFD GM \u010Das");
     const target = alchemyArcaneTargetDossier({
       journal: document2.journal,
       inventory: document2.inventory,
@@ -70759,19 +70941,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       minute: minute9,
       finishId
     });
-    check38(target.targetable, "c\xEDlov\xFD elix\xEDr ji\u017E nen\xED aktivn\xED");
-    check38(["Elixir", "Ward"].includes(targetKind), "neplatn\xE1 kategorie magick\xE9ho c\xEDle");
+    check39(target.targetable, "c\xEDlov\xFD elix\xEDr ji\u017E nen\xED aktivn\xED");
+    check39(["Elixir", "Ward"].includes(targetKind), "neplatn\xE1 kategorie magick\xE9ho c\xEDle");
     const existingWard = activeAlchemyWard({ journal: document2.journal, campaignId: campaignId3, finishId, sourceId: target.sourceId });
     const sourceId = targetKind === "Ward" ? existingWard?.wardProofId : target.sourceId;
-    check38(
+    check39(
       sourceId === spellstart.combatProof.sourceId && targetKind === "Ward" === (spellstart.combatProof.targetKind === "Ward"),
       "c\xEDlov\xFD zdroj ji\u017E nen\xED p\u016Fvodn\xED aktivn\xED enchantment"
     );
-    if (targetKind === "Ward") check38(
+    if (targetKind === "Ward") check39(
       spell !== "Ward" && existingWard && gmWardTargetConfirmed === true,
       "c\xEDlen\xED Wardu vy\u017Eaduje aktivn\xED p\u016Fvodn\xED Ward"
     );
-    check38(
+    check39(
       Number.isFinite(distanceFeet) && distanceFeet >= 0 && Number.isFinite(spellstart.combatProof?.castingTimeRounds),
       "chyb\xED fyzicky dolo\u017Een\xFD rozsah"
     );
@@ -70784,8 +70966,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       otherModifiersConfirmedAbsent: true
     });
     const limits = { Detect: eml2.spellSI * 5, Reveal: eml2.spellSI, Dispel: eml2.spellSI * 5, Ward: 0 };
-    check38(distanceFeet <= limits[spell], "kouzlo mimo ov\u011B\u0159en\xFD dosah p\u0159i spellfire");
-    check38(spell !== "Dispel" || gmLOSConfirmed === true, "Dispel vy\u017Eaduje skute\u010Dn\xE9 LOS");
+    check39(distanceFeet <= limits[spell], "kouzlo mimo ov\u011B\u0159en\xFD dosah p\u0159i spellfire");
+    check39(spell !== "Dispel" || gmLOSConfirmed === true, "Dispel vy\u017Eaduje skute\u010Dn\xE9 LOS");
     if (spell === "Dispel") assertFumebombLineOfSight({
       journal: document2.journal,
       sequence,
@@ -70794,19 +70976,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       toId: sequence.order.includes(target.targetId) ? target.targetId : null
     });
     if (targetKind === "Ward") {
-      check38(
+      check39(
         spell !== "Ward" && gmWardTargetConfirmed === true,
         "Ward je aktivn\xED zdroj s vlastn\xEDmi Detect/Reveal/Dispel d\u016Fkazy"
       );
     } else if (spell === "Ward") {
-      check38(gmTouchConfirmed === true && distanceFeet === 0 && spellstart.combatProof.touchConfirmed === true, "Ward vy\u017Eaduje p\u016Fvodn\xED dotyk b\u011Bhem koncentrace");
+      check39(gmTouchConfirmed === true && distanceFeet === 0 && spellstart.combatProof.touchConfirmed === true, "Ward vy\u017Eaduje p\u016Fvodn\xED dotyk b\u011Bhem koncentrace");
       if (existingWard) {
-        check38(
+        check39(
           gmSupersedeWardConfirmed === true && spellstart.combatProof.priorWardProofId === existingWard.wardProofId && spellstart.combatProof.priorWardLevel === existingWard.wardLevel,
           "Ward vy\u017Eaduje origin\xE1ln\xED toto\u017Enost p\u0159eb\xEDjen\xE9 ochrany"
         );
-      } else check38(!spellstart.combatProof.priorWardProofId && gmSupersedeWardConfirmed !== true, "Ward byl b\u011Bhem koncentrace odstran\u011Bn nebo zm\u011Bn\u011Bn");
-    } else check38(
+      } else check39(!spellstart.combatProof.priorWardProofId && gmSupersedeWardConfirmed !== true, "Ward byl b\u011Bhem koncentrace odstran\u011Bn nebo zm\u011Bn\u011Bn");
+    } else check39(
       gmWardAbsentConfirmed === true && !existingWard,
       "zdroj m\xE1 aktivn\xED Ward nebo chyb\xED GM potvrzen\xED"
     );
@@ -70818,23 +71000,23 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       sourceId,
       targetKind
     });
-    if (["Reveal", "Dispel"].includes(spell)) check38(detectHistory.found, "chyb\xED p\u016Fvodn\xED \xFAsp\u011B\u0161n\xFD Detect stejn\xE9ho zdroje");
+    if (["Reveal", "Dispel"].includes(spell)) check39(detectHistory.found, "chyb\xED p\u016Fvodn\xED \xFAsp\u011B\u0161n\xFD Detect stejn\xE9ho zdroje");
     const detectCSBonus = detectHistory.critical ? 20 : 0;
     const priorReveals = spell !== "Dispel" ? [] : document2.journal.filter((j) => j.calendarCampaignId === campaignId3 && j.characterId === casterId && j.calendarAlchemyNeutralCast?.casterId === casterId && j.calendarAlchemyNeutralCast?.spell === "Reveal" && j.calendarAlchemyNeutralCast?.finishId === finishId && j.calendarAlchemyNeutralCast?.sourceId === sourceId && j.calendarAlchemyNeutralCast?.effect === true && ["S", "CS"].includes(j.calendarAlchemyNeutralCast.castingSL) && (targetKind === "Ward" ? j.calendarAlchemyNeutralCast.revealed?.wardProofId === sourceId : j.calendarAlchemyNeutralCast.revealed?.elixirName === target.elixirName));
-    if (spell === "Dispel") check38(
+    if (spell === "Dispel") check39(
       priorReveals.length > 0,
       "Dispel vy\u017Eaduje p\u016Fvodn\xED skute\u010Dn\u011B \xFAsp\u011B\u0161n\xFD Reveal stejn\xE9ho zdroje"
     );
     const dice5 = neutralSpellfireDice({ spell, fullEML: eml2.eml + detectCSBonus, castingD100, misfireD100 });
-    check38(
+    check39(
       success ? ["S", "CS"].includes(dice5.castingSL) && !critical && (spell === "Detect" || spell === "Reveal" || spell === "Dispel" || spell === "Ward") : critical ? dice5.castingSL === "CF" && misfireD100 !== null : dice5.castingSL === "F",
       "tato atomick\xE1 v\u011Btev bezpe\u010Dn\u011B podporuje jen zvolen\xFD ne\xFAsp\u011Bch F/CF nebo \xFAsp\u011Bch Detect/Reveal"
     );
-    check38(
+    check39(
       dice5.diceComplete === true && !dice5.misfireRequired && !dice5.totalReleaseNeedsSpiritAndRawPrinciple,
       "Misfire 100 vy\u017Eaduje vlastn\xED kompletn\xED Raw Principle a Spirit d\u016Fkazy"
     );
-    check38(
+    check39(
       dice5.totalFatigue === (critical ? 10 + dice5.additionalMisfireFatigue : success && dice5.castingSL === "CS" ? 0 : 5),
       "ne\u010Dekan\xE1 fatigue u Neutral I/II"
     );
@@ -70856,15 +71038,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       maxRangeFeet: limits.Detect,
       gmAllSourcesConfirmed
     }) : null;
-    if (detectedSources) check38(
+    if (detectedSources) check39(
       detectedSources.some((x) => targetKind === "Ward" ? x.kind === "other" && x.spell === "Ward" && x.sourceId === sourceId : x.kind === "alchemy" && x.finishId === finishId && x.sourceId === sourceId),
       "\xFAsp\u011B\u0161n\xFD Detect mus\xED skute\u010Dn\u011B identifikovat p\u016Fvodn\xED c\xEDl v dosahu"
     );
     let q = confirmConcentrationCompletion2(sequence, states10, { actorId: casterId, gmConfirmed: true });
     q = startEncounterTurn2(q, states10);
-    check38(currentEncounterActor2(q) === casterId, "spellfire se mus\xED odehr\xE1t na vlastn\xEDm IR");
+    check39(currentEncounterActor2(q) === casterId, "spellfire se mus\xED odehr\xE1t na vlastn\xEDm IR");
     const out = cp5(document2), newState = out.characters.find((c) => c.id === casterId).hmk.healthState;
-    check38(newState.fatigue.windedness + dice5.totalFatigue <= 99999, "p\u0159ekro\u010Den limit \xFAnavy");
+    check39(newState.fatigue.windedness + dice5.totalFatigue <= 99999, "p\u0159ekro\u010Den limit \xFAnavy");
     newState.fatigue.windedness += dice5.totalFatigue;
     if (critical) {
       applyMisfireCombatTrauma(newState, dice5.misfire);
@@ -70872,7 +71054,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       applyMisfireArcaneTrauma(arc, dice5.misfire, id5);
       if (dice5.misfire.crucial) {
         arc.misfireLostSpells ??= [];
-        check38(!arc.misfireLostSpells.includes("Neutral::" + spell), "Crucial ji\u017E ztratil dan\xE9 kouzlo");
+        check39(!arc.misfireLostSpells.includes("Neutral::" + spell), "Crucial ji\u017E ztratil dan\xE9 kouzlo");
         arc.misfireLostSpells.push("Neutral::" + spell);
       }
     }
@@ -70903,7 +71085,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     const newStates = { ...states10, [casterId]: newState };
     q = finishEncounterTurn2(q, newStates, { action: "incant", gmConfirmed: true });
-    check38(!q.pendingEndTurnAction, "povinn\xE9 reakce na konci tahu mus\xED b\xFDt dolo\u017Een\xE9");
+    check39(!q.pendingEndTurnAction, "povinn\xE9 reakce na konci tahu mus\xED b\xFDt dolo\u017Een\xE9");
     out.combatRuntime.sequence = q;
     out.combatRuntime.clock = { round: q.round, actorId: currentEncounterActor2(q) || "" };
     out.journal.push({
@@ -70982,7 +71164,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (success && spell === "Dispel" && targetKind !== "Ward") projectAlchemyDormancy(out);
     validateNeutralAlchemyHistory(out);
     validateNeutralAlchemyCombatLinks(out);
-    check38(js5(document2) === saved, "zdrojov\xE1 kampa\u0148 nesm\xED b\xFDt zm\u011Bn\u011Bna");
+    check39(js5(document2) === saved, "zdrojov\xE1 kampa\u0148 nesm\xED b\xFDt zm\u011Bn\u011Bna");
     return {
       format: critical ? "hmk-neutral-spellfire-misfire-plan-v1" : success ? "hmk-neutral-spellfire-success-plan-v1" : "hmk-neutral-spellfire-failed-plan-v1",
       id: id5,
@@ -71025,7 +71207,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function persistNeutralSpellfireFailure({ stage, document: document2, storage, key: key7, baseline } = {}) {
     const critical = stage?.format === "hmk-neutral-spellfire-misfire-plan-v1";
     const success = stage?.format === "hmk-neutral-spellfire-success-plan-v1";
-    check38(
+    check39(
       (critical || success || stage?.format === "hmk-neutral-spellfire-failed-plan-v1") && js5(document2) === stage.documentWitness,
       "ne\xFApln\xFD nebo zm\u011Bn\u011Bn\xFD Spellfire pl\xE1n"
     );
@@ -71054,27 +71236,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConcentrationConfirmed: true,
       gmConfirmed: true
     });
-    check38(js5(stage) === js5(fresh), "podvr\u017Een\xFD v\xFDsledek, \xFAnavu nebo historii nelze ulo\u017Eit");
+    check39(js5(stage) === js5(fresh), "podvr\u017Een\xFD v\xFDsledek, \xFAnavu nebo historii nelze ulo\u017Eit");
     const serialized = js5(fresh.nextDocument);
     const result4 = persistVerifiedCombatSnapshot({ storage, key: key7, baseline, serialized });
     return { ...result4, document: result4.ok ? fresh.nextDocument : null, serialized: result4.ok ? serialized : null };
   }
   function persistFailedNeutralSpellfire(args) {
-    check38(
+    check39(
       args?.stage?.format === "hmk-neutral-spellfire-failed-plan-v1",
       "pouze F je p\u0159\xEDpustn\xE9 v p\u016Fvodn\xED v\u011Btvi"
     );
     return persistNeutralSpellfireFailure(args);
   }
   function persistCriticalNeutralSpellfire(args) {
-    check38(
+    check39(
       args?.stage?.format === "hmk-neutral-spellfire-misfire-plan-v1",
       "CF vy\u017Eaduje p\u016Fvodn\xED kompletn\xED Misfire d\u016Fkaz"
     );
     return persistNeutralSpellfireFailure(args);
   }
   function persistSuccessfulNeutralSpellfire(args) {
-    check38(
+    check39(
       args?.stage?.format === "hmk-neutral-spellfire-success-plan-v1",
       "\xFAsp\u011Bch vy\u017Eaduje kompletn\xED p\u016Fvodn\xED zdrojov\xE9 d\u016Fkazy"
     );
@@ -71083,27 +71265,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-alchemy-neutral-spellfire-commit.js
   var cp6 = structuredClone;
-  function check39(v, message) {
+  function check40(v, message) {
     if (!v) throw Error("Neutral Spellfire: " + message);
   }
   function verifyNeutralSpellstartWitness2(document2, { casterId, spell, finishId } = {}) {
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence);
     const c = seq.commitments?.[casterId];
-    check39(
+    check40(
       c?.status === "in-progress" && c.completionRound === seq.round && seq.active === false && seq.order[seq.cursor] === casterId,
       "spellfire vy\u017Eaduje dokon\u010Denou d\xE9lku koncentrace p\u0159ed vlastn\xEDm IR"
     );
     const starts = document2.journal.filter((x) => x.combatProof?.actionKind === "neutral-spellstart" && x.combatProof.casterId === casterId && x.combatProof.spell === spell && x.combatProof.finishId === finishId && x.combatProof.timelineId === seq.timelineId && x.combatProof.startRound === c.startRound && x.combatProof.castingTimeRounds === c.durationRounds);
-    check39(
+    check40(
       starts.length === 1 && starts[0].calendarCampaignId === (document2.campaignClock?.campaignId ?? document2.campaignClock?.id),
       "chyb\xED jedin\xFD origin\xE1ln\xED Spellstart d\u016Fkaz na t\xE9to \u010Dasov\xE9 ose"
     );
     const start = starts[0];
-    check39(
+    check40(
       !document2.journal.some((x) => x.calendarAlchemyNeutralCast?.spellstartId === start.id),
       "tento Spellstart ji\u017E m\xE1 ulo\u017Een\xFD Spellfire"
     );
-    check39(seq.log.some((x) => x.type === "neutral-incant-spellstart" && x.eventId === start.combatProof.sourceEventId && x.actorId === casterId && x.round === c.startRound && x.spell === spell && x.finishId === finishId), "chyb\xED p\u016Fvodn\xED ud\xE1lost koncentrace v Initiative");
+    check40(seq.log.some((x) => x.type === "neutral-incant-spellstart" && x.eventId === start.combatProof.sourceEventId && x.actorId === casterId && x.round === c.startRound && x.spell === spell && x.finishId === finishId), "chyb\xED p\u016Fvodn\xED ud\xE1lost koncentrace v Initiative");
     return { sequence: seq, commitment: c, spellstart: start };
   }
 
@@ -71808,7 +71990,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-fear-aberrance-persistence.js
   var valid16 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
-  var check40 = (x, m) => {
+  var check41 = (x, m) => {
     if (!x) throw Error("Fear/Aberrance: " + m);
   };
   var copy9 = (x) => structuredClone(x);
@@ -71816,28 +71998,28 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var label3 = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   function witness2(document2, characterId) {
     const actors = document2?.characters?.filter((c) => c.id === characterId) || [];
-    check40(actors.length === 1 && actors[0]?.hmk?.healthState, "neexistuje jednozna\u010Dn\xE1 postava s bojov\xFDm stavem");
+    check41(actors.length === 1 && actors[0]?.hmk?.healthState, "neexistuje jednozna\u010Dn\xE1 postava s bojov\xFDm stavem");
     const actor = actors[0], seq = validateEncounterSequence2(document2.combatRuntime?.sequence);
-    check40(seq.order.includes(characterId) && Array.isArray(document2.journal), "postava nen\xED v aktu\xE1ln\xED Initiative");
+    check41(seq.order.includes(characterId) && Array.isArray(document2.journal), "postava nen\xED v aktu\xE1ln\xED Initiative");
     validateCombatState(actor.hmk.healthState);
     const wil = actor.hmk?.attributes?.wil;
-    check40(valid16(wil, 1, 40), "chyb\xED ov\u011B\u0159en\xFD atribut Will");
+    check41(valid16(wil, 1, 40), "chyb\xED ov\u011B\u0159en\xFD atribut Will");
     return { actor, seq, wil };
   }
   function sourceABE(document2, { sourceId, sourceKind, aberrance, sourceDescription, gmConfirmedSource }) {
-    check40(typeof sourceId === "string" && sourceId.length >= 1 && sourceId.length <= 140, "chyb\xED identita zdroje");
-    check40(valid16(aberrance, 0, 200), "chyb\xED konkr\xE9tn\xED dolo\u017Een\xE1 Aberrance (v\u010Detn\u011B 0)");
-    check40(gmConfirmedSource === true, "GM mus\xED potvrdit vn\xEDm\xE1n\xED a Aberrance zdroje");
+    check41(typeof sourceId === "string" && sourceId.length >= 1 && sourceId.length <= 140, "chyb\xED identita zdroje");
+    check41(valid16(aberrance, 0, 200), "chyb\xED konkr\xE9tn\xED dolo\u017Een\xE1 Aberrance (v\u010Detn\u011B 0)");
+    check41(gmConfirmedSource === true, "GM mus\xED potvrdit vn\xEDm\xE1n\xED a Aberrance zdroje");
     if (sourceKind === "character") {
       const source5 = document2.characters.filter((x) => x.id === sourceId);
-      check40(source5.length === 1, "zdroj nen\xED jednozna\u010Dn\xE1 \u017Eiv\xE1 postava");
+      check41(source5.length === 1, "zdroj nen\xED jednozna\u010Dn\xE1 \u017Eiv\xE1 postava");
       const fromSource = source5[0].hmk?.attributes?.aberrance ?? source5[0].hmk?.attributes?.abe;
-      check40(
+      check41(
         valid16(fromSource, 0, 200) && fromSource === aberrance,
         "Aberrance mus\xED souhlasit se skute\u010Dn\u011B ulo\u017Eenou hodnotou zdrojov\xE9 bytosti"
       );
     } else {
-      check40(
+      check41(
         sourceKind === "gm-event" && typeof sourceDescription === "string" && sourceDescription.trim().length >= 10 && sourceDescription.length <= 500,
         "nezn\xE1m\xFD zdroj mus\xED m\xEDt konkr\xE9tn\xED GM popis ud\xE1losti"
       );
@@ -71856,16 +72038,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmedSource = false,
     eventId
   } = {}) {
-    check40(gmConfirmed === true && valid16(d1002, 1, 100) && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140, "fyzick\xFD Will d100, ID a souhlas GM jsou povinn\xE9");
+    check41(gmConfirmed === true && valid16(d1002, 1, 100) && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140, "fyzick\xFD Will d100, ID a souhlas GM jsou povinn\xE9");
     const { actor, seq, wil } = witness2(document2, characterId), state = actor.hmk.healthState;
-    check40(
+    check41(
       !["INC", "UNC", "KIA"].includes(state.shock) && state.morale?.state !== "catatonic",
       "postava nyn\xED nem\u016F\u017Ee v\u011Bdom\u011B vn\xEDmat nov\xFD zdroj"
     );
-    check40(!state.events.some((e) => e.id === eventId) && !document2.journal.some((j) => j.id === "fear:" + eventId) && !seq.log.some((e) => e.eventId === eventId), "opakovan\xE1 ud\xE1lost");
+    check41(!state.events.some((e) => e.id === eventId) && !document2.journal.some((j) => j.id === "fear:" + eventId) && !seq.log.some((e) => e.eventId === eventId), "opakovan\xE1 ud\xE1lost");
     const abe = sourceABE(document2, { sourceId, sourceKind, aberrance, sourceDescription, gmConfirmedSource });
     const known2 = state.events.some((e) => e.type === "hmk-fear-exposure" && e.details?.sourceId === sourceId && e.details?.timelineId === seq.timelineId);
-    check40(!known2, "postava ji\u017E tento zdroj p\u0159ekonala; nov\xFD zdroj mus\xED m\xEDt nov\xE9 skute\u010Dn\xE9 ID");
+    check41(!known2, "postava ji\u017E tento zdroj p\u0159ekonala; nov\xFD zdroj mus\xED m\xEDt nov\xE9 skute\u010Dn\xE9 ID");
     const base3 = wil * 5, eml2 = base3 - abe * 5 + (hasBraveFearSource(state) ? 20 : 0), sl = successLevel(d1002, eml2);
     const result4 = fearResult({ sl, roll: d1002, aberrance: abe });
     const earned = result4.psycheStress;
@@ -71907,7 +72089,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const arc = person.hmk.arcane, debt = { sourceEventId: eventId, levels: earned };
       if (arc.pendingPsycheTraitChoice) {
         arc.pendingPsycheTraitChoices ??= [];
-        check40(arc.pendingPsycheTraitChoices.length < 300, "Psyche volby p\u0159es\xE1hly bezpe\u010Dnou kapacitu");
+        check41(arc.pendingPsycheTraitChoices.length < 300, "Psyche volby p\u0159es\xE1hly bezpe\u010Dnou kapacitu");
         arc.pendingPsycheTraitChoices.push(debt);
       } else arc.pendingPsycheTraitChoice = debt;
     }
@@ -71966,21 +72148,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check40(gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3 && valid16(elapsedMinutes, 0, 999999), "GM mus\xED dolo\u017Eit \u010Das a nov\xE9 ID");
+    check41(gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3 && valid16(elapsedMinutes, 0, 999999), "GM mus\xED dolo\u017Eit \u010Das a nov\xE9 ID");
     const { actor, seq } = witness2(document2, characterId), s = actor.hmk.healthState;
     const old = sourceEventId ? activeFearSources(s).find((x) => x.sourceEventId === sourceEventId) : s.fear;
-    check40(old && old.timelineId === seq.timelineId, "nen\xED aktivn\xED dolo\u017Een\xFD Fear tohoto st\u0159etnut\xED");
-    check40(
+    check41(old && old.timelineId === seq.timelineId, "nen\xED aktivn\xED dolo\u017Een\xFD Fear tohoto st\u0159etnut\xED");
+    check41(
       !s.events.some((e) => e.id === eventId) && !document2.journal.some((j) => j.id === "fear:" + eventId),
       "duplicitn\xED zotaven\xED"
     );
     const needed = old.state === FEAR.AFRAID ? 1 : old.state === FEAR.TERRIFIED ? 10 : old.state === FEAR.BRAVE ? 5 : null;
-    check40(needed !== null, "Catatonic/Steady nelze ukon\u010Dit pouh\xFDm potvrzen\xEDm bezpe\u010D\xED");
-    check40(
+    check41(needed !== null, "Catatonic/Steady nelze ukon\u010Dit pouh\xFDm potvrzen\xEDm bezpe\u010D\xED");
+    check41(
       elapsedMinutes >= needed && (old.state === FEAR.BRAVE || safeFromSource === true) && (old.state !== FEAR.AFRAID || outOfLOS === true),
       "neuplynula pravidlov\xE1 doba / chyb\xED bezpe\u010D\xED \u010Di ztr\xE1ta LOS"
     );
-    check40(
+    check41(
       !seq.active && !seq.pendingEndTurnAction && !seq.interruptActiveId && !Object.values(seq.commitments ?? {}).some((t) => t?.status === "in-progress"),
       "\u010Dasov\xFD postup nelze potvrdit uprost\u0159ed tahu nebo koncentrace"
     );
@@ -72024,15 +72206,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check40(gmConfirmed === true && valid16(d1002, 1, 100) && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140, "konec tahu vy\u017Eaduje GM fyzick\xFD Will d100");
+    check41(gmConfirmed === true && valid16(d1002, 1, 100) && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140, "konec tahu vy\u017Eaduje GM fyzick\xFD Will d100");
     const { actor, seq, wil } = witness2(document2, characterId), s = actor.hmk.healthState;
     const f = s.fear;
-    check40(f && ["afraid", "catatonic"].includes(f.state) && f.timelineId === seq.timelineId && f.lastReactionRound !== seq.round, "nen\xED splatn\xFD Fear Reaction");
-    check40(
+    check41(f && ["afraid", "catatonic"].includes(f.state) && f.timelineId === seq.timelineId && f.lastReactionRound !== seq.round, "nen\xED splatn\xFD Fear Reaction");
+    check41(
       seq.active === true && seq.order[seq.cursor] === characterId && seq.pendingEndTurnAction?.actorId === characterId && seq.pendingEndTurnAction.pendingEffects?.includes("fear-end-turn-reaction") && seq.log.some((e) => e.type === "turn-action-resolved-before-fear-reaction" && e.actorId === characterId && e.round === seq.round),
       "Fear Will lze hodit a\u017E po skute\u010Dn\u011B vykonan\xE9 akci a odlo\u017Een\xE9m konci tahu"
     );
-    check40(
+    check41(
       !s.events.some((e) => e.id === eventId) && !document2.journal.some((j) => j.id === "fear:" + eventId),
       "fyzick\xFD hod nelze potvrdit dvakr\xE1t"
     );
@@ -72085,7 +72267,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       out.combatRuntime.sequence = finalizeStagedEncounterTurn2(out.combatRuntime.sequence, states10);
     } catch (error) {
       const due2 = out.combatRuntime.sequence.pendingEndTurnAction?.pendingEffects ?? [];
-      check40(
+      check41(
         due2.some((effect) => effect !== "fear-end-turn-reaction"),
         "nevy\u0159e\u0161en\xFD konec tahu nelze potvrdit: " + error.message
       );
@@ -72271,7 +72453,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-area-atomic-cohort.js?v=94.158
-  var check41 = (v, m) => {
+  var check42 = (v, m) => {
     if (!v) throw Error(m);
   };
   var clone8 = structuredClone;
@@ -72279,32 +72461,32 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var integer31 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   function prepareSourceBoundAreaCohort({ sequence, sourceEventId, characters, states: states10, inventory, rollsByTarget, fireProtection, frostProtection, method = "weighted" } = {}) {
     const seq = validateEncounterSequence2(sequence);
-    check41(typeof sourceEventId === "string" && sourceEventId.length > 0, "Chyb\xED autoritativn\xED Area source event");
+    check42(typeof sourceEventId === "string" && sourceEventId.length > 0, "Chyb\xED autoritativn\xED Area source event");
     const matches2 = seq.log.filter((x) => x.type === "area-source-resolved" && x.eventId === sourceEventId && x.timelineId === seq.timelineId && x.round === seq.round);
-    check41(matches2.length === 1, "Area zdroj nebyl dokon\u010Den pr\xE1v\u011B jednou v t\xE9to Initiative");
+    check42(matches2.length === 1, "Area zdroj nebyl dokon\u010Den pr\xE1v\u011B jednou v t\xE9to Initiative");
     const src = matches2[0];
-    check41(
+    check42(
       src.producer === "hmk-guided-verified-area-source-v1" && src.completed === true && src.result === "success",
       "Pouh\xFD ru\u010Dn\xED Impact nebo neov\u011B\u0159en\xFD zdroj Area neoprav\u0148uje k z\xE1pisu"
     );
-    check41(
+    check42(
       typeof src.actorId === "string" && seq.order.includes(src.actorId) && typeof src.originHitToken === "string" && src.originHitToken && seq.confirmedHits?.[src.originHitToken]?.actorId === src.actorId && seq.confirmedHits[src.originHitToken]?.round === src.round && seq.confirmedHits[src.originHitToken]?.actionKind === "area" && seq.confirmedHits[src.originHitToken]?.sourceEventId === src.eventId,
       "Area zdroj neodkazuje na skute\u010Dn\xFD potvrzen\xFD z\xE1sah"
     );
-    check41(
+    check42(
       ["fire", "frost"].includes(src.aspect) && integer31(src.strikeImpact, 0, 999) && Array.isArray(src.targetIds) && src.targetIds.length >= 1 && src.targetIds.length <= 100 && src.targetIds.every((id5) => typeof id5 === "string" && seq.order.includes(id5)) && new Set(src.targetIds).size === src.targetIds.length,
       "Area zdroj nem\xE1 dolo\u017Een\xE9 \xFApln\xE9 c\xEDle a Impact"
     );
-    check41(
+    check42(
       src.geometryVerified === true && src.targetsVerified === true && src.diceVerified === true && typeof src.geometryWitness === "string" && src.geometryWitness.length > 0,
       "Zdroj nem\xE1 ov\u011B\u0159enou geometrii a \xFAto\u010Dn\xE9 hody"
     );
-    check41(
+    check42(
       !seq.log.some((e) => e.type === "area-cohort-committed" && e.sourceEventId === sourceEventId),
       "Area zdroj byl ji\u017E spot\u0159ebov\xE1n"
     );
     const snap = Object.fromEntries(src.targetIds.map((id5) => {
-      check41(Object.prototype.hasOwnProperty.call(states10 ?? {}, id5), `Chyb\xED stav c\xEDle ${id5}`);
+      check42(Object.prototype.hasOwnProperty.call(states10 ?? {}, id5), `Chyb\xED stav c\xEDle ${id5}`);
       return [id5, clone8(states10[id5])];
     }));
     const preview = previewAreaCohort2({
@@ -72325,7 +72507,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     const characterWitnesses = Object.fromEntries(src.targetIds.map((id5) => {
       const match = characters.filter((x) => x.id === id5);
-      check41(match.length === 1, `Nezn\xE1m\xE1 postava ${id5}`);
+      check42(match.length === 1, `Nezn\xE1m\xE1 postava ${id5}`);
       return [id5, same15(match[0])];
     }));
     return {
@@ -72344,35 +72526,35 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function finalizeSourceBoundAreaCohort({ stage, sequence, characters, states: states10, inventory } = {}) {
-    check41(
+    check42(
       stage?.format === "hmk-area-source-bound-stage-v1" && stage.readyForDirectWrite === false,
       "Nespr\xE1vn\xFD Area transak\u010Dn\xED podklad"
     );
     const seq = validateEncounterSequence2(sequence);
-    check41(same15(seq) === stage.sequenceWitness, "Initiative se od vyhodnocen\xED Area zm\u011Bnila");
-    check41(
+    check42(same15(seq) === stage.sequenceWitness, "Initiative se od vyhodnocen\xED Area zm\u011Bnila");
+    check42(
       same15(seq.log.find((e) => e.type === "area-source-resolved" && e.eventId === stage.sourceEventId)) === stage.source,
       "Area p\u016Fvod se zm\u011Bnil"
     );
     assertAreaCohortUnchanged(stage.preview, { states: states10, inventory });
     for (const id5 of stage.preview.targetIds) {
       const cs = characters?.filter((c) => c.id === id5);
-      check41(
+      check42(
         cs?.length === 1 && same15(cs[0]) === stage.characterWitnesses[id5],
         `Postava nebo Shock ML ${id5} se zm\u011Bnily mezi fyzick\xFDmi hody`
       );
       const result4 = stage.preview.stagedStates[id5];
       validateCombatState(result4);
-      check41(
+      check42(
         dueInjuryMorale(result4).length === 0,
         `Area ${id5}: splatn\xFD Injury Morale mus\xED b\xFDt vyhodnocen p\u0159ed dal\u0161\xED akc\xED`
       );
-      check41(
+      check42(
         !result4.mishaps?.some((x) => !x.resolved),
         `Area ${id5}: nevy\u0159e\u0161en\xFD povinn\xFD Mishap br\xE1n\xED z\xE1pisu`
       );
     }
-    check41(
+    check42(
       !seq.log.some((e) => e.type === "area-cohort-committed" && e.sourceEventId === stage.sourceEventId),
       "Duplicitn\xED Area commit"
     );
@@ -72528,27 +72710,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-guided-doom-flame.js
   var cp8 = structuredClone;
   var js7 = JSON.stringify;
-  var check42 = (v, m) => {
+  var check43 = (v, m) => {
     if (!v) throw Error(m);
   };
   var int34 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var fireSunsign = Object.freeze({ "\xD9l\xE1ndus": -5, "Ar\xE1lius": 0, "Fen\xE9ri": 5, "\xC1hn\xF9": 10, "Angber\xE9lius": 15, "Nad\xE1i": 10, "H\xEErin": 5, "T\xE1r\xE6l": 0, "Tai": -5, "Sk\xF4rus": -10, "Mas\xE2ra": -15, "L\xE1do": -10 });
   var distance3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   function casterFacts(c) {
-    check42(
+    check43(
       c?.id && c.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn" && Array.isArray(c.hmk.arcane.knownSpells) && c.hmk.arcane.knownSpells.includes("Doom Flame"),
       "Chyb\xED dolo\u017Een\xE1 Primary P\xE8le\xE1hn a nau\u010Den\xE9 kouzlo Doom Flame na kart\u011B postavy"
     );
-    check42(
+    check43(
       !(c.hmk.arcane.auralShockLevels > 0) && !c.hmk.arcane.activeMisfireWarp && !c.hmk.arcane.pendingPsycheTraitChoice,
       "HMK p190/203: Aural Shock a nevy\u0159e\u0161en\xE9 Aura warpage blokuj\xED neov\u011B\u0159en\xE9 dal\u0161\xED ses\xEDl\xE1n\xED"
     );
     const p = c.hmk.skills?.filter((x) => String(x.name).toLowerCase() === "pvarism");
-    check42(p?.length === 1 && int34(p[0].ml, 0, 200), "Chyb\xED aktu\xE1ln\xED Pvarism ML");
+    check43(p?.length === 1 && int34(p[0].ml, 0, 200), "Chyb\xED aktu\xE1ln\xED Pvarism ML");
     const sun = c.hmk.identity?.sunsign;
-    check42(Object.hasOwn(fireSunsign, sun), "Chyb\xED jednozna\u010Dn\xE9 ov\u011B\u0159en\xE9 Sunsign kouzeln\xEDka");
+    check43(Object.hasOwn(fireSunsign, sun), "Chyb\xED jednozna\u010Dn\xE9 ov\u011B\u0159en\xE9 Sunsign kouzeln\xEDka");
     const spellML = p[0].ml + fireSunsign[sun] - 12;
-    check42(spellML >= 10 && spellML <= 200, "Spell ML mus\xED umo\u017Enit kladn\xFD Spell Index");
+    check43(spellML >= 10 && spellML <= 200, "Spell ML mus\xED umo\u017Enit kladn\xFD Spell Index");
     return { pvarismML: p[0].ml, sunsign: sun, sunsignModifier: fireSunsign[sun], spellML, si: Math.floor(spellML / 10) };
   }
   function prepareDoomFlameSource({
@@ -72561,50 +72743,50 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     conditionsConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check42(gmConfirmed && conditionsConfirmed, "GM mus\xED potvrdit viditelnost, klid a b\u011B\u017En\xFD cant i gesture");
+    check43(gmConfirmed && conditionsConfirmed, "GM mus\xED potvrdit viditelnost, klid a b\u011B\u017En\xFD cant i gesture");
     const seq = validateEncounterSequence2(sequence), caster = document2?.characters?.find((c) => c.id === casterId);
-    check42(
+    check43(
       caster && currentEncounterActor2(seq) === casterId && seq.active && !seq.pendingEndTurnAction && !seq.interruptActiveId,
       "Spellfire mus\xED b\xFDt pr\xE1v\u011B aktivn\xEDm tahem kouzeln\xEDka"
     );
-    check42(typeof id5 === "string" && id5.length > 0 && id5.length <= 140 && !seq.log.some((x) => x.eventId === id5), "Neplatn\xE9 nebo duplicitn\xED ID Area");
+    check43(typeof id5 === "string" && id5.length > 0 && id5.length <= 140 && !seq.log.some((x) => x.eventId === id5), "Neplatn\xE9 nebo duplicitn\xED ID Area");
     const facts = casterFacts(caster), casterState = caster.hmk.healthState;
     validateCombatState(casterState);
-    check42(
+    check43(
       !["STN", "INC", "UNC", "KIA"].includes(casterState.shock) && !casterState.coma?.active && !["withdrawing", "routed", "catatonic"].includes(casterState.morale?.state) && !casterState.morale?.surrender?.active && !casterState.posture?.passNextTurn && !["STN", "INC", "UNC", "KIA"].includes(seq.entryShock) && !["withdrawing", "routed", "catatonic"].includes(seq.entryMorale),
       "Doom Flame: Shock, Morale \u010Di povinn\xFD Pass vylu\u010Duj\xED Spellfire"
     );
-    check42(
+    check43(
       caster.hmk.arcane.verifiedGestureEncumbrance === 0 && casterState.wounds.length === 0 && !casterState.pendingManeuver && !casterState.mishaps?.some((x) => !x.resolved),
       "Bez p\u0159esn\u011B ov\u011B\u0159en\xE9ho nulov\xE9ho ENC nebo p\u0159i zran\u011Bn\xED nen\xED Casting EML bezpe\u010Dn\u011B dolo\u017Een; chyb\xED p\u0159\xEDslu\u0161n\xFD modifik\xE1tor"
     );
     const commitment = seq.commitments?.[casterId];
-    check42(
+    check43(
       commitment?.status === "completed" && commitment.durationRounds === 2 && commitment.completedRound === seq.round && seq.log.some((x) => x.type === "concentration-complete" && x.actorId === casterId && x.round === seq.round && x.durationRounds === 2),
       "Doom Flame vy\u017Eaduje dv\u011B dolo\u017Een\xE1 kola koncentrace a dokon\u010Den\xFD spellstart"
     );
     const world = seq.spatialUnits;
-    check42(
+    check43(
       Array.isArray(world) && world.length === seq.order.length && seq.order.every((who) => world.filter((u) => u.id === who && Number.isFinite(u.x) && Number.isFinite(u.y)).length === 1),
       "Chyb\xED \xFApln\xE9 sou\u0159adnice st\u0159etnut\xED pro ur\u010Den\xED v\u0161ech c\xEDl\u016F"
     );
-    check42(!seq.spatialBarriers?.length, "LOS p\u0159es p\u0159ek\xE1\u017Eky vy\u017Eaduje dal\u0161\xED geometrick\xE9 ov\u011B\u0159en\xED; Area zablokov\xE1na");
-    for (const point2 of [center, seedFire]) check42(
+    check43(!seq.spatialBarriers?.length, "LOS p\u0159es p\u0159ek\xE1\u017Eky vy\u017Eaduje dal\u0161\xED geometrick\xE9 ov\u011B\u0159en\xED; Area zablokov\xE1na");
+    for (const point2 of [center, seedFire]) check43(
       point2 && Number.isFinite(point2.x) && Number.isFinite(point2.y),
       "Chyb\xED skute\u010Dn\xE9 sou\u0159adnice m\xEDsta v\xFDbuchu a zdrojov\xE9ho ohn\u011B"
     );
     const origin3 = world.find((u) => u.id === casterId);
-    check42(distance3(origin3, seedFire) <= 5 + 1e-7, "Doom Flame pot\u0159ebuje skute\u010Dn\xFD seed flame nejv\xFD\u0161e 5 ft od kouzeln\xEDka");
-    check42(distance3(origin3, center) <= facts.si * 30 + 1e-7, "C\xEDl le\u017E\xED mimo dolo\u017Een\xFD Doom Flame Range");
+    check43(distance3(origin3, seedFire) <= 5 + 1e-7, "Doom Flame pot\u0159ebuje skute\u010Dn\xFD seed flame nejv\xFD\u0161e 5 ft od kouzeln\xEDka");
+    check43(distance3(origin3, center) <= facts.si * 30 + 1e-7, "C\xEDl le\u017E\xED mimo dolo\u017Een\xFD Doom Flame Range");
     const radius2 = facts.si * 5 / 4;
     const targetIds = world.filter((u) => distance3(u, center) <= radius2 + 1e-7).map((u) => u.id);
-    check42(targetIds.length > 0, "Koule nezasahuje \u017E\xE1dnou evidovanou postavu");
-    check42(
+    check43(targetIds.length > 0, "Koule nezasahuje \u017E\xE1dnou evidovanou postavu");
+    check43(
       seq.order.every((who) => document2.characters.filter((c) => c.id === who).length === 1),
       "Area nem\xE1 v\u0161echny \xFA\u010Dastn\xEDky v jednom autoritativn\xEDm dokumentu"
     );
     const eml2 = Math.max(0, Math.min(100, facts.spellML - combatFatigueTotals(casterState).total));
-    check42(eml2 > 0, "Aktu\xE1ln\xED Casting EML nedovoluje dolo\u017Eit \xFAsp\u011B\u0161n\xFD Spellfire");
+    check43(eml2 > 0, "Aktu\xE1ln\xED Casting EML nedovoluje dolo\u017Eit \xFAsp\u011B\u0161n\xFD Spellfire");
     return {
       format: "hmk-doom-flame-stage-v1",
       id: id5,
@@ -72627,7 +72809,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function doomFlameRequirement(stage) {
-    check42(stage?.format === "hmk-doom-flame-stage-v1", "Neplatn\xFD Area pr\u016Fvodce");
+    check43(stage?.format === "hmk-doom-flame-stage-v1", "Neplatn\xFD Area pr\u016Fvodce");
     if (stage.phase === "casting-d100") return { id: "castingRoll", faces: 100, label: `Doom Flame Casting d100 (EML ${stage.spellEML})` };
     if (stage.phase === "impact-d4") return { id: "fireD4", faces: 4, label: "Doom Flame Fire Impact d4" };
     if (stage.phase === "misfire-d100") return { id: "misfireD100", faces: 100, label: "Spell Misfire d100 (HMK str. 203)" };
@@ -72641,7 +72823,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function submitDoomFlameDie(stage, value2) {
     const req4 = doomFlameRequirement(stage);
-    check42(req4.faces && int34(value2, 1, req4.faces), "Chyb\xED skute\u010Dn\xFD fyzick\xFD hod d" + req4.faces);
+    check43(req4.faces && int34(value2, 1, req4.faces), "Chyb\xED skute\u010Dn\xFD fyzick\xFD hod d" + req4.faces);
     if (stage.phase === "casting-d100") {
       const sl = successLevel(value2, stage.spellEML);
       if (sl === SL.F) return { ...stage, castingRoll: value2, castingSL: "F", castingFatigue: 15, phase: "failed" };
@@ -72663,7 +72845,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (stage.phase === "total-release-spirit-loss") {
       const rolls = [...stage.totalReleaseSpiritLossDice, value2];
-      check42(rolls.length <= stage.totalReleaseSpiritLossCount, "P\u0159ebyte\u010Dn\xFD Spirit ML loss d6");
+      check43(rolls.length <= stage.totalReleaseSpiritLossCount, "P\u0159ebyte\u010Dn\xFD Spirit ML loss d6");
       return {
         ...stage,
         totalReleaseSpiritLossDice: rolls,
@@ -72679,7 +72861,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const document2 = JSON.parse(stage.documentWitness);
           const caster = document2.characters?.find((c) => c.id === stage.casterId);
           const spirit = caster?.hmk?.skills?.filter((x) => String(x.name).trim().toLowerCase() === "spirit");
-          check42(
+          check43(
             spirit?.length === 1 && int34(spirit[0].ml, 0, 200),
             "Total Release vy\u017Eaduje jednozna\u010Dnou aktu\xE1ln\xED Spirit ML kouzeln\xEDka"
           );
@@ -72885,7 +73067,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-guided-melee-sequence.js
   var int35 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
-  var check43 = (v, msg) => {
+  var check44 = (v, msg) => {
     if (!v) throw new Error(msg);
   };
   var validId3 = (v) => typeof v === "string" && v.length > 0 && v.length < 161;
@@ -72904,15 +73086,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     allowedDefences,
     sourceSignature
   } = {}) {
-    check43(validId3(id5) && validId3(timelineId) && validId3(sourceSignature), "Chyb\xED ov\u011B\u0159en\xE1 bojov\xE1 ud\xE1lost a podpis stavu");
-    check43(int35(round8, 1, 9999) && validId3(attackerId) && validId3(defenderId) && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci/kolo");
-    check43(int35(attackerEML, 0, 100) && int35(defenderEML, 0, 100), "Chyb\xED dolo\u017Een\xE9 EML \xFA\u010Dastn\xEDk\u016F");
-    check43(Array.isArray(allowedDefences) && allowedDefences.length > 0 && allowedDefences.every((x) => Object.values(DEFENCE).includes(x)) && new Set(allowedDefences).size === allowedDefences.length, "Chyb\xED skute\u010Dn\u011B povolen\xE9 volby obrany");
-    if (defenderEMLByDefence !== null) check43(Object.entries(defenderEMLByDefence).every(([k, v]) => Object.values(DEFENCE).includes(k) && int35(v, 0, 100)), "Chyb\xED ov\u011B\u0159en\xE9 EML podle druhu obrany");
-    check43(attackerML === null || int35(attackerML, 0, 200), "Neplatn\xE9 p\u016Fvodn\xED \xFAto\u010Dn\xE9 ML");
-    check43(defenderML === null || int35(defenderML, 0, 200), "Neplatn\xE9 p\u016Fvodn\xED obrann\xE9 ML");
-    if (defenderMLByDefence !== null) check43(Object.entries(defenderMLByDefence).every(([k, v]) => Object.values(DEFENCE).includes(k) && int35(v, 0, 200)), "Chyb\xED ov\u011B\u0159en\xE9 p\u016Fvodn\xED ML podle druhu obrany");
-    if (allowedDefences.includes(DEFENCE.DODGE)) check43(
+    check44(validId3(id5) && validId3(timelineId) && validId3(sourceSignature), "Chyb\xED ov\u011B\u0159en\xE1 bojov\xE1 ud\xE1lost a podpis stavu");
+    check44(int35(round8, 1, 9999) && validId3(attackerId) && validId3(defenderId) && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci/kolo");
+    check44(int35(attackerEML, 0, 100) && int35(defenderEML, 0, 100), "Chyb\xED dolo\u017Een\xE9 EML \xFA\u010Dastn\xEDk\u016F");
+    check44(Array.isArray(allowedDefences) && allowedDefences.length > 0 && allowedDefences.every((x) => Object.values(DEFENCE).includes(x)) && new Set(allowedDefences).size === allowedDefences.length, "Chyb\xED skute\u010Dn\u011B povolen\xE9 volby obrany");
+    if (defenderEMLByDefence !== null) check44(Object.entries(defenderEMLByDefence).every(([k, v]) => Object.values(DEFENCE).includes(k) && int35(v, 0, 100)), "Chyb\xED ov\u011B\u0159en\xE9 EML podle druhu obrany");
+    check44(attackerML === null || int35(attackerML, 0, 200), "Neplatn\xE9 p\u016Fvodn\xED \xFAto\u010Dn\xE9 ML");
+    check44(defenderML === null || int35(defenderML, 0, 200), "Neplatn\xE9 p\u016Fvodn\xED obrann\xE9 ML");
+    if (defenderMLByDefence !== null) check44(Object.entries(defenderMLByDefence).every(([k, v]) => Object.values(DEFENCE).includes(k) && int35(v, 0, 200)), "Chyb\xED ov\u011B\u0159en\xE9 p\u016Fvodn\xED ML podle druhu obrany");
+    if (allowedDefences.includes(DEFENCE.DODGE)) check44(
       int35(attackerML, 0, 200) && int35(defenderMLByDefence?.dodge ?? defenderML, 0, 200),
       "Dodge: p\u0159ed fyzick\xFDm hodem je nutn\xE9 zn\xE1t p\u016Fvodn\xED ML obou test\u016F pro rozhodovac\xED rem\xEDzu"
     );
@@ -72950,7 +73132,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function chooseGuidedMeleeDefence(session, defence) {
     assertSession(session);
-    check43(session.phase === "choose-defence" && session.allowedDefences.includes(defence), "Obrana nen\xED povolen\xE1 nebo u\u017E byla zvolena");
+    check44(session.phase === "choose-defence" && session.allowedDefences.includes(defence), "Obrana nen\xED povolen\xE1 nebo u\u017E byla zvolena");
     const requests = [{ id: "attackerRoll", faces: 100, label: "Melee Attack d100" }];
     if (defence !== DEFENCE.IGNORE) requests.push({ id: "defenderRoll", faces: 100, label: `Melee ${defence} d100` });
     const queue = createManualDiceQueue({
@@ -72971,9 +73153,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function submitGuidedMeleeDie(session, value2) {
     assertSession(session);
-    check43(session.phase === "rolling", "\u017D\xE1dn\xFD skute\u010Dn\xFD hod nebyl vy\u017E\xE1d\xE1n");
+    check44(session.phase === "rolling", "\u017D\xE1dn\xFD skute\u010Dn\xFD hod nebyl vy\u017E\xE1d\xE1n");
     const request = nextManualDie(session.queue);
-    check43(request, "Hod ji\u017E byl vyhodnocen");
+    check44(request, "Hod ji\u017E byl vyhodnocen");
     const queue = recordManualDie(session.queue, { requestId: request.id, value: value2 });
     const next = { ...session, queue };
     if (queue.status !== "complete") return next;
@@ -73002,13 +73184,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         });
         return { ...next, queue: q };
       }
-      check43(gate2.ok, `P\u016Fvodn\xED Melee nelze vyhodnotit: ${gate2.reason}`);
+      check44(gate2.ok, `P\u016Fvodn\xED Melee nelze vyhodnotit: ${gate2.reason}`);
       return { ...next, gate: gate2, phase: "resolved" };
     }
     const firstQueue = session.witnessedRolls.filter((x) => ["attackerRoll", "defenderRoll"].includes(x.id));
     const a = firstQueue.find((x) => x.id === "attackerRoll")?.value;
     const d = firstQueue.find((x) => x.id === "defenderRoll")?.value;
-    check43(int35(a, 1, 100) && int35(d, 1, 100), "Chyb\xED p\u016Fvodn\xED dolo\u017Een\xE9 v\xFDsledky Melee d100");
+    check44(int35(a, 1, 100) && int35(d, 1, 100), "Chyb\xED p\u016Fvodn\xED dolo\u017Een\xE9 v\xFDsledky Melee d100");
     const gate = resolveMeleeAttackGate({
       defence: next.defence,
       attackerEML: next.attackerEML,
@@ -73032,12 +73214,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         ]
       }) };
     }
-    check43(gate.ok, `Melee tie-break nelze vyhodnotit: ${gate.reason}`);
+    check44(gate.ok, `Melee tie-break nelze vyhodnotit: ${gate.reason}`);
     return { ...next, gate, phase: "resolved" };
   }
   function guidedMeleeResult(session) {
     assertSession(session);
-    check43(session.phase === "resolved" && session.gate?.ok, "Melee nen\xED dokon\u010Deno; nelze zapisovat v\xFDsledek");
+    check44(session.phase === "resolved" && session.gate?.ok, "Melee nen\xED dokon\u010Deno; nelze zapisovat v\xFDsledek");
     return {
       source: "HMK World of K\xE8th\xEEra p.166",
       id: session.id,
@@ -73052,7 +73234,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function assertSession(session) {
-    check43(
+    check44(
       session?.format === "hmk-guided-melee-v1" && ["choose-defence", "rolling", "resolved"].includes(session.phase),
       "Neplatn\xFD pr\u016Fb\u011Bh HMK Melee"
     );
@@ -73854,7 +74036,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-block-weapon-damage.js
-  var check44 = (p, m) => {
+  var check45 = (p, m) => {
     if (!p) throw Error(m);
   };
   var integer34 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
@@ -73878,24 +74060,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     sourceSignature,
     weaponByActor
   } = {}) {
-    check44(typeof id5 === "string" && id5 && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature, "Chyb\xED identita potvrzen\xE9ho Melee testu");
-    check44(integer34(round8, 1, 9999) && attackerId && defenderId && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci");
-    check44(
+    check45(typeof id5 === "string" && id5 && typeof timelineId === "string" && timelineId && typeof sourceSignature === "string" && sourceSignature, "Chyb\xED identita potvrzen\xE9ho Melee testu");
+    check45(integer34(round8, 1, 9999) && attackerId && defenderId && attackerId !== defenderId, "Neplatn\xED \xFA\u010Dastn\xEDci");
+    check45(
       gate?.ok === true && gate.defence === "block" && gate.weaponDamageCheck === true && gate.tiedSuccess === true && gate.attackerSL === gate.defenderSL && gate.attackerSL >= 2,
       "Weapon Damage p191 vy\u017Eaduje p\u0159esn\u011B dolo\u017Een\xE9 shodn\xE9 \xFAsp\u011Bchy Block"
     );
-    check44(
+    check45(
       integer34(attackerRoll, 1, 100) && integer34(defenderRoll, 1, 100) && integer34(attackerEML, 0, 100) && integer34(defenderEML, 0, 100),
       "Chyb\xED skute\u010Dn\xE9 d100 a vypo\u010Dten\xE9 EML p\u016Fvodn\xEDho Melee"
     );
-    check44(Array.isArray(inventory) && attackerItemId && defenderItemId, "Chyb\xED skute\u010Dn\xE9 vybaven\xED");
-    check44(
+    check45(Array.isArray(inventory) && attackerItemId && defenderItemId, "Chyb\xED skute\u010Dn\xE9 vybaven\xED");
+    check45(
       weaponByActor && [attackerId, defenderId].every((id6) => integer34(weaponByActor[id6]?.impactDie, 2, 100) && Number.isSafeInteger(weaponByActor[id6]?.modifier)),
       "Chyb\xED ov\u011B\u0159en\xFD pln\xFD Strike Impact z p\u016Fvodn\xEDho bojov\xE9ho v\xFDpo\u010Dtu"
     );
     for (const [itemId, characterId] of [[attackerItemId, attackerId], [defenderItemId, defenderId]]) {
       const item6 = actual(inventory, itemId);
-      check44(
+      check45(
         item6 && item6.characterId === characterId && ["main_hand", "off_hand"].includes(item6.slot) && ["weapon", "shield"].includes(item6.snapshot?.category) && integer34(item6.currentWQ, 1, 100),
         `Weapon Damage: p\u0159edm\u011Bt ${itemId} nen\xED skute\u010Dn\u011B p\u0159ipraven\xFD s ov\u011B\u0159enou WQ`
       );
@@ -73936,12 +74118,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const victimId = own8 ? s.defenderItemId : s.attackerItemId;
     const source5 = actual(s.inventory, sourceId), target = actual(s.inventory, victimId);
     const mode2 = source5?.snapshot?.properties?.verifiedModes;
-    check44(Array.isArray(mode2) && mode2.length === 1 && /^d(?:4|6|8|10|12|20)$/.test(String(mode2[0].impactDie)) && integer34(mode2[0].impactModifier, -50, 50), "V\xEDt\u011Bzn\xE1 zbra\u0148 nem\xE1 ov\u011B\u0159en\xFD Strike Mode a Impact kostku");
-    check44(target && integer34(target.currentWQ, 1, 100), "C\xEDlov\xE1 zbra\u0148 nem\xE1 ov\u011B\u0159enou WQ");
+    check45(Array.isArray(mode2) && mode2.length === 1 && /^d(?:4|6|8|10|12|20)$/.test(String(mode2[0].impactDie)) && integer34(mode2[0].impactModifier, -50, 50), "V\xEDt\u011Bzn\xE1 zbra\u0148 nem\xE1 ov\u011B\u0159en\xFD Strike Mode a Impact kostku");
+    check45(target && integer34(target.currentWQ, 1, 100), "C\xEDlov\xE1 zbra\u0148 nem\xE1 ov\u011B\u0159enou WQ");
     return { source: source5, target, mode: mode2[0], sides: Number(mode2[0].impactDie.slice(1)) };
   };
   function guidedBlockWeaponDamageRequirement(s) {
-    check44(s?.format === "hmk-guided-block-weapon-damage-v1", "Neplatn\xE1 n\xE1vaznost Weapon Damage");
+    check45(s?.format === "hmk-guided-block-weapon-damage-v1", "Neplatn\xE1 n\xE1vaznost Weapon Damage");
     if (s.phase === "tiebreak") return {
       kind: "die",
       id: s.tiebreakRolls.length ? "defenderWeaponTiebreak" : "attackerWeaponTiebreak",
@@ -73963,7 +74145,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function submitGuidedBlockWeaponDamageDie(s, value2) {
     const req4 = guidedBlockWeaponDamageRequirement(s);
-    check44(req4.kind === "die", "\u017D\xE1dn\xE1 dal\u0161\xED kostka nen\xED vy\u017E\xE1d\xE1na");
+    check45(req4.kind === "die", "\u017D\xE1dn\xE1 dal\u0161\xED kostka nen\xED vy\u017E\xE1d\xE1na");
     const n = readPhysicalDieValue(value2, req4.faces);
     const proof2 = { id: req4.id, faces: req4.faces, value: n, label: req4.label, source: "GM-entered-physical-die" };
     const out = { ...s, proof: [...s.proof, proof2] };
@@ -73979,17 +74161,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function completeGuidedBlockWeaponDamage({ session, currentInventory, sourceSignature } = {}) {
     const s = session;
-    check44(
+    check45(
       s?.format === "hmk-guided-block-weapon-damage-v1" && s.phase === "ready",
       "Weapon Damage nem\xE1 dolo\u017Een\xFD skute\u010Dn\xFD hod Impact"
     );
-    check44(
+    check45(
       stamp(currentInventory) === s.inventoryWitness && sourceSignature === s.sourceSignature,
       "Invent\xE1\u0159 nebo kontext p\u016Fvodn\xEDho Melee se zm\u011Bnily"
     );
     const { source: source5, target, mode: mode2 } = winnerInfo(s);
     const verifiedMode = s.weaponByActor[source5.characterId];
-    check44(verifiedMode.impactDie === Number(mode2.impactDie.slice(1)), "P\u016Fvodn\xED Impact Die nesouhlas\xED se zdrojovou zbran\xED");
+    check45(verifiedMode.impactDie === Number(mode2.impactDie.slice(1)), "P\u016Fvodn\xED Impact Die nesouhlas\xED se zdrojovou zbran\xED");
     const strikeImpact = s.impactRoll + verifiedMode.modifier;
     const result4 = applyConfirmedWeaponWQ({
       inventory: s.inventory,
@@ -75264,51 +75446,51 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-pelahn-total-release-core.js
   var cp9 = structuredClone;
   var whole31 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
-  var check45 = (x, m) => {
+  var check46 = (x, m) => {
     if (!x) throw Error(m);
   };
   var labels4 = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   function composeVerifiedPelahnTotalRelease({ document: document2, stage, spell, complexity, castingFatigue } = {}) {
-    check45(
+    check46(
       spell === "Doom Flame" && complexity === 6 || spell === "Pyre" && complexity === 3,
       "Total Release vy\u017Eaduje ti\u0161t\u011Bnou Complexity dan\xE9ho P\xE8le\xE1hn kouzla"
     );
-    check45(
+    check46(
       stage?.misfireD100 === 100 && ["total-release-hyperburst-pending", "total-release-shade-pending"].includes(stage.phase) && whole31(stage.castingRoll, 1, 100) && whole31(stage.totalReleaseSpiritRoll, 1, 100) && whole31(castingFatigue, 0, 100),
       "Total Release nen\xED dokon\u010Den nebo chyb\xED fyzick\xFD Spirit d100"
     );
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence);
-    check45(
+    check46(
       seq.active && currentEncounterActor2(seq) === stage.casterId && seq.round + complexity - 1 <= 9999,
       "Total Release: neplatn\xFD aktivn\xED Incant nebo p\u0159esah \u010Dasov\xE9 osy"
     );
     const caster0 = document2.characters.find((c) => c.id === stage.casterId);
-    check45(caster0?.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn" && caster0.hmk.arcane.knownSpells?.includes(spell), "Total Release: neodpov\xEDd\xE1 p\u016Fvodn\xED kouzlo");
+    check46(caster0?.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn" && caster0.hmk.arcane.knownSpells?.includes(spell), "Total Release: neodpov\xEDd\xE1 p\u016Fvodn\xED kouzlo");
     const spirit0 = caster0.hmk.skills?.filter((s) => String(s.name).trim().toLowerCase() === "spirit");
-    check45(
+    check46(
       spirit0?.length === 1 && spirit0[0].ml === stage.totalReleaseSpiritML,
       "Total Release: neplatn\xE1 p\u016Fvodn\xED Spirit ML"
     );
     const currentSL = labels4[successLevel(stage.totalReleaseSpiritRoll, stage.totalReleaseSpiritEML)];
-    check45(currentSL === stage.totalReleaseSpiritSL, "Total Release: podvr\u017Een\xFD Spirit SL");
+    check46(currentSL === stage.totalReleaseSpiritSL, "Total Release: podvr\u017Een\xFD Spirit SL");
     const isShade = currentSL === "CF";
     const count = { CF: 0, F: 6, S: 4, CS: 2 }[currentSL];
     const dice5 = stage.totalReleaseSpiritLossDice;
-    check45(
+    check46(
       whole31(stage.totalReleaseSpiritEML, 0, 200) && Array.isArray(dice5) && dice5.length === count && dice5.every((d) => whole31(d, 1, 6)) && stage.totalReleaseSpiritLossCount === count && dice5.reduce((a, b) => a + b, 0) === stage.totalReleaseSpiritMLLoss,
       "Total Release: chyb\xED v\u0161echny fyzick\xE9 Spirit loss d6"
     );
     const out = cp9(document2), caster = out.characters.find((c) => c.id === stage.casterId);
     const state = caster.hmk.healthState;
     validateCombatState(state);
-    check45(dueInjuryMorale(state).length === 0, "Total Release: splatn\xE1 Morale");
-    check45(
+    check46(dueInjuryMorale(state).length === 0, "Total Release: splatn\xE1 Morale");
+    check46(
       !caster.hmk.arcane.activeMisfireWarp && !caster.hmk.arcane.pendingPsycheTraitChoice,
       "Total Release: p\u0159\xEDtomna nevy\u0159e\u0161en\xE1 p\u0159edchoz\xED Psyche povinnost"
     );
     const prior = caster.hmk.arcane.auralShockLevels ?? 0;
-    check45(!caster.hmk.arcane.shade, "Total Release: ji\u017E existuj\xEDc\xED Shade se nem\u016F\u017Ee znovu fyzicky prom\u011Bnit");
-    check45(whole31(prior, 0, 99) && prior + count <= 99 && whole31(state.morale.psycheStress, 0, 99999), "Total Release: neov\u011B\u0159en\xFD Aural Shock/Psyche stav");
+    check46(!caster.hmk.arcane.shade, "Total Release: ji\u017E existuj\xEDc\xED Shade se nem\u016F\u017Ee znovu fyzicky prom\u011Bnit");
+    check46(whole31(prior, 0, 99) && prior + count <= 99 && whole31(state.morale.psycheStress, 0, 99999), "Total Release: neov\u011B\u0159en\xFD Aural Shock/Psyche stav");
     if (!isShade) caster.hmk.arcane.auralShockLevels = prior + count;
     state.fatigue.windedness += castingFatigue;
     state.fatigue.otherWeakness += count * 5;
@@ -75337,7 +75519,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     caster.hmk.skills.filter((s) => String(s.name).trim().toLowerCase() === "spirit")[0].ml = Math.max(0, spirit0[0].ml - stage.totalReleaseSpiritMLLoss);
     caster.hmk.arcane.knownSpells = caster.hmk.arcane.knownSpells.filter((s) => s !== spell);
     caster.hmk.arcane.misfireLostSpells ??= [];
-    check45(!caster.hmk.arcane.misfireLostSpells.includes(spell), "Total Release: duplicitn\xED ztr\xE1ta kouzla");
+    check46(!caster.hmk.arcane.misfireLostSpells.includes(spell), "Total Release: duplicitn\xED ztr\xE1ta kouzla");
     caster.hmk.arcane.misfireLostSpells.push(spell);
     caster.hmk.arcane.pendingPsycheTraitChoice = { sourceEventId: stage.id, levels: 3 };
     if (isShade) {
@@ -75379,7 +75561,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     validateCombatState(state);
     const originalPos = seq.spatialUnits?.filter((x) => x.id === stage.casterId && Number.isFinite(x.x) && Number.isFinite(x.y));
-    check45(originalPos?.length === 1, "Total Release: nen\xED skute\u010Dn\xE1 poloha sesilatele");
+    check46(originalPos?.length === 1, "Total Release: nen\xED skute\u010Dn\xE1 poloha sesilatele");
     const center = { x: originalPos[0].x, y: originalPos[0].y };
     const next = appendPelahnBurstSource(seq, {
       format: "hmk-pelahn-burst-source-v1",
@@ -75425,7 +75607,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     if (spell === "Pyre") {
       const task = seq.commitments?.[stage.casterId];
-      check45(task?.status === "completed" && task.completedRound === seq.round && task.durationRounds === 1, "Pyre Total Release: nen\xED ukon\u010Den p\u016Fvodn\xED spellstart");
+      check46(task?.status === "completed" && task.completedRound === seq.round && task.durationRounds === 1, "Pyre Total Release: nen\xED ukon\u010Den p\u016Fvodn\xED spellstart");
       next.log.push({
         type: "spell-pyre-total-release",
         eventId: stage.id,
@@ -75453,11 +75635,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       finishStates,
       { action: "incant", gmConfirmed: true }
     );
-    check45(!completed.pendingEndTurnAction, "Total Release: nevy\u0159e\u0161en\xE9 povinnosti po Incant");
+    check46(!completed.pendingEndTurnAction, "Total Release: nevy\u0159e\u0161en\xE9 povinnosti po Incant");
     out.combatRuntime.sequence = validateEncounterSequence2(completed);
     out.combatRuntime.clock = { round: completed.round, actorId: currentEncounterActor2(completed) || "" };
     const jid = "total-release:" + stage.id;
-    check45(!out.journal.some((x) => x.id === jid), "Total Release: duplicitn\xED potvrzen\xED");
+    check46(!out.journal.some((x) => x.id === jid), "Total Release: duplicitn\xED potvrzen\xED");
     out.journal.push({
       id: jid,
       characterId: stage.casterId,
@@ -75483,7 +75665,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-pelahn-live-initiative.js
   var cp10 = structuredClone;
   var js8 = JSON.stringify;
-  var check46 = (v, m) => {
+  var check47 = (v, m) => {
     if (!v) throw Error(m);
   };
   var int38 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
@@ -75493,9 +75675,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const due2 = duePelahnHyperBurstBonus2(seq);
     if (!due2) return null;
     const b = listPelahnBurstSources(seq).find((x) => x.id === due2.sourceEventId);
-    check46(!!b, "Hyper Burst: splatn\xE1 bonusov\xE1 akce nem\xE1 ulo\u017Een\xFD zdroj");
+    check47(!!b, "Hyper Burst: splatn\xE1 bonusov\xE1 akce nem\xE1 ulo\u017Een\xFD zdroj");
     const pos = seq.spatialUnits?.find((x) => x.id === due2.actorId);
-    check46(xy2(pos), "Hyper Burst: po b\u011B\u017En\xE9 akci chyb\xED skute\u010Dn\xE1 poloha akt\xE9ra");
+    check47(xy2(pos), "Hyper Burst: po b\u011B\u017En\xE9 akci chyb\xED skute\u010Dn\xE1 poloha akt\xE9ra");
     return {
       format: "hmk-pelahn-live-bonus-due-v1",
       sourceEventId: b.id,
@@ -75507,22 +75689,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function selectedBonusSource(sequence) {
     const due2 = awaitingPelahnBonus(sequence);
-    check46(due2, "Raw P\xE8le\xE1hn: bonusov\xFD akt\xE9r nem\xE1 jednozna\u010Dn\xFD splatn\xFD zdroj");
+    check47(due2, "Raw P\xE8le\xE1hn: bonusov\xFD akt\xE9r nem\xE1 jednozna\u010Dn\xFD splatn\xFD zdroj");
     const source5 = listPelahnBurstSources(sequence).find((b) => b.id === due2.sourceEventId);
-    check46(source5, "Raw P\xE8le\xE1hn: p\u016Fvod bonusov\xE9 akce chyb\xED");
+    check47(source5, "Raw P\xE8le\xE1hn: p\u016Fvod bonusov\xE9 akce chyb\xED");
     return source5;
   }
   function moveOf(document2, c, seq) {
     const a = c.hmk?.attributes || {}, folk = String(c.hmk?.folk ?? "").trim().toLowerCase();
-    check46(int38(a.agl, 1, 40) && int38(a.str, 1, 40), "Hyper Burst vy\u017Eaduje skute\u010Dnou AGL/STR pro v\xFDpo\u010Det Move");
+    check47(int38(a.agl, 1, 40) && int38(a.str, 1, 40), "Hyper Burst vy\u017Eaduje skute\u010Dnou AGL/STR pro v\xFDpo\u010Det Move");
     const size = ["kuzhai", "k\xFBzhai"].includes(folk) ? "kuzhai" : ["human", "human-sized", "human sized", "human folk"].includes(folk) ? "human-sized" : null;
-    check46(size, "Hyper Burst: nelze odhadnout Move zv\xED\u0159ete nebo nezn\xE1m\xE9ho Folk");
+    check47(size, "Hyper Burst: nelze odhadnout Move zv\xED\u0159ete nebo nezn\xE1m\xE9ho Folk");
     const b = baseMove({ agility: a.agl, strength: a.str, folk: size });
     const load = resolveCombatantLoad({ character: c, inventory: document2.inventory });
-    check46(load.encReady, "Hyper Burst: neov\u011B\u0159en\xE1 Encumbrance: " + load.issues.join("; "));
+    check47(load.encReady, "Hyper Burst: neov\u011B\u0159en\xE1 Encumbrance: " + load.issues.join("; "));
     const inj = projectInjuredMovement({ state: c.hmk.healthState, round: seq.round, timelineId: seq.timelineId });
-    check46(inj.ready && !inj.blocked, "Hyper Burst: neov\u011B\u0159en\xFD Move p\u0159i zran\u011Bn\xED");
-    check46(
+    check47(inj.ready && !inj.blocked, "Hyper Burst: neov\u011B\u0159en\xFD Move p\u0159i zran\u011Bn\xED");
+    check47(
       Number.isFinite(load.modifiedENC) && Number.isFinite(inj.impairment),
       "Hyper Burst: nedolo\u017Een\xE9 podklady pro Effective Move"
     );
@@ -75532,7 +75714,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const base3 = moveOf(document2, c, seq);
     const load = resolveCombatantLoad({ character: c, inventory: document2.inventory });
     const injury = projectInjuredMovement({ state: c.hmk.healthState, round: seq.round, timelineId: seq.timelineId });
-    check46(
+    check47(
       load.encReady && injury.ready && !injury.blocked && Number.isSafeInteger(load.modifiedENC),
       "Hyper Burst Move vy\u017Eaduje autoritativn\xED ENC a Injury impairment"
     );
@@ -75544,12 +75726,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...r, document: r.ok ? out : null, serialized: r.ok ? serialized : null };
   }
   function persistPelahnTotalReleaseSource({ stage, document: document2, storage, key: key7, baseline } = {}) {
-    check46(
+    check47(
       stage?.format === "hmk-doom-flame-stage-v1" && stage.phase === "total-release-hyperburst-pending" && stage.misfireD100 === 100 && js8(document2) === stage.documentWitness,
       "Doom Flame Total Release pot\u0159ebuje v\u0161echny fyzick\xE9 hody"
     );
     const seq = validateEncounterSequence2(document2.combatRuntime?.sequence);
-    check46(js8(seq) === stage.sequenceWitness, "Doom Flame: zm\u011Bn\u011Bn\xE1 Initiative");
+    check47(js8(seq) === stage.sequenceWitness, "Doom Flame: zm\u011Bn\u011Bn\xE1 Initiative");
     let witness8 = prepareDoomFlameSource({
       id: stage.id,
       sequence: seq,
@@ -75562,7 +75744,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     for (const d of [stage.castingRoll, 100, stage.totalReleaseSpiritRoll, ...stage.totalReleaseSpiritLossDice])
       witness8 = submitDoomFlameDie(witness8, d);
-    check46(js8(witness8) === js8(stage), "Doom Flame: podvr\u017Een\xE9 fyzick\xE9 hody a Spirit d\u016Fkaz");
+    check47(js8(witness8) === js8(stage), "Doom Flame: podvr\u017Een\xE9 fyzick\xE9 hody a Spirit d\u016Fkaz");
     const out = composeVerifiedPelahnTotalRelease({
       document: document2,
       stage,
@@ -75573,30 +75755,30 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return save(document2, out, { storage, key: key7, baseline });
   }
   function composePelahnBonusEnd({ document: document2, ENDD100, extraAction = "pass", gmConfirmed = false } = {}) {
-    check46(gmConfirmed === true, "GM mus\xED potvrdit fyzick\xFD END hod a dokon\u010Denou bonusovou akci");
+    check47(gmConfirmed === true, "GM mus\xED potvrdit fyzick\xFD END hod a dokon\u010Denou bonusovou akci");
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence), due2 = awaitingPelahnBonus(seq);
-    check46(due2 && int38(ENDD100, 1, 100), "Nen\xED splatn\xE1 bonusov\xE1 akce a fyzick\xFD END d100");
+    check47(due2 && int38(ENDD100, 1, 100), "Nen\xED splatn\xE1 bonusov\xE1 akce a fyzick\xFD END d100");
     const c = document2.characters.find((c2) => c2.id === due2.actorId);
-    check46(c?.hmk?.healthState, "Chyb\xED skute\u010Dn\xFD stav akt\xE9ra");
+    check47(c?.hmk?.healthState, "Chyb\xED skute\u010Dn\xFD stav akt\xE9ra");
     const s = c.hmk.healthState;
     validateCombatState(s);
-    check46(
+    check47(
       !["attack", "incant"].includes(extraAction) || !["afraid", "terrified", "catatonic"].includes(s.fear?.state),
       "Fear: nepovolen\xE1 druh\xE1 Attack/Incant; fyzick\xFD END z\u016Fst\xE1v\xE1 povinn\xFD"
     );
-    check46(
+    check47(
       dueEncounterEvents2(seq, Object.fromEntries(document2.characters.map((c2) => [c2.id, c2.hmk?.healthState]))).length === 0,
       "Hyper Burst nelze dokon\u010Dit p\u0159ed splatn\xFDm Injury/Mishap/Morale"
     );
     const fatigue2 = combatFatigueTotals(s).total, move = moveOf(document2, c, seq), end = c.hmk.attributes?.end;
-    check46(int38(end, 1, 40), "Povinn\xFD END test pot\u0159ebuje skute\u010Dn\xFD atribut END");
+    check47(int38(end, 1, 40), "Povinn\xFD END test pot\u0159ebuje skute\u010Dn\xFD atribut END");
     const permitted = fatigue2 < move;
     if (extraAction === "auto") extraAction = permitted ? "pass" : null;
-    check46(
+    check47(
       permitted ? ["pass", "attack", "incant"].includes(extraAction) : extraAction === null,
       "Neprok\xE1zan\xE1 bonusov\xE1 akce; bez opr\xE1vn\u011Bn\xED Fatigue < Move mus\xED b\xFDt akce pr\xE1zdn\xE1"
     );
-    check46(
+    check47(
       !["attack", "incant"].includes(extraAction) || due2.regularAction !== "concentrate-start",
       "Prob\xEDhaj\xEDc\xED del\u0161\xED Incant/koncentraci nelze bez odpov\xEDdaj\xEDc\xEDho p\u0159eru\u0161en\xED zm\u011Bnit na Attack"
     );
@@ -75640,7 +75822,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }).state;
     }
     const entry5 = `pelahn:${selectedBonusSource(seq).id}:${seq.round}:${due2.actorId}`;
-    check46(!out.journal.some((j) => j.id === entry5), "Duplicitn\xED END z\xE1pis");
+    check47(!out.journal.some((j) => j.id === entry5), "Duplicitn\xED END z\xE1pis");
     out.journal.push({
       id: entry5,
       characterId: due2.actorId,
@@ -75653,7 +75835,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function persistPelahnExtraPass({ document: document2, storage, key: key7, baseline, ENDD100, extraAction = "pass", gmConfirmed = false } = {}) {
     const result4 = composePelahnBonusEnd({ document: document2, ENDD100, extraAction, gmConfirmed });
-    check46(
+    check47(
       result4.evidence.extraAction === null || result4.evidence.extraAction === "pass",
       "Melee nelze potvrdit jako Pass bez fyzick\xE9ho \xFAtoku"
     );
@@ -75672,37 +75854,37 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     sourceSignature,
     gmConfirmed = false
   } = {}) {
-    check46(gmConfirmed === true && typeof id5 === "string" && id5 && id5.length <= 150 && typeof sourceSignature === "string" && sourceSignature, "Bonus Melee vy\u017Eaduje dolo\u017Een\xFD za\u010D\xE1tek GM");
+    check47(gmConfirmed === true && typeof id5 === "string" && id5 && id5.length <= 150 && typeof sourceSignature === "string" && sourceSignature, "Bonus Melee vy\u017Eaduje dolo\u017Een\xFD za\u010D\xE1tek GM");
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence), due2 = awaitingPelahnBonus(seq);
-    check46(
+    check47(
       due2 && targetId !== due2.actorId && seq.order.includes(targetId),
       "Bonusov\xFD Melee nem\xE1 aktu\xE1ln\xEDho akt\xE9ra nebo skute\u010Dn\xFD c\xEDl z Initiative"
     );
     const actor = document2.characters.find((c) => c.id === due2.actorId), target = document2.characters.find((c) => c.id === targetId);
-    check46(
+    check47(
       actor && target && actor.hmk?.healthState && target.hmk?.healthState,
       "Bonusov\xFD Melee vy\u017Eaduje skute\u010Dn\xFD stav obou stran"
     );
     validateCombatState(actor.hmk.healthState);
     validateCombatState(target.hmk.healthState);
-    check46(
+    check47(
       !["afraid", "terrified", "catatonic"].includes(actor.hmk.healthState.fear?.state),
       "Fear nedovoluje druh\xFD Melee Attack"
     );
-    check46(
+    check47(
       combatFatigueTotals(actor.hmk.healthState).total < moveOf(document2, actor, seq),
       "Fatigue >= Move: \u017E\xE1dn\xFD druh\xFD Attack (fyzick\xFD END je p\u0159esto povinn\xFD)"
     );
-    check46(
+    check47(
       dueEncounterEvents2(seq, Object.fromEntries(document2.characters.map((c) => [c.id, c.hmk?.healthState]))).length === 0,
       "Nejprve je nutn\xE9 vy\u0159e\u0161it povinn\xE9 Shock/Morale/Mishap"
     );
     const ap = seq.spatialUnits?.find((x) => x.id === actor.id), tp = seq.spatialUnits?.find((x) => x.id === target.id);
-    check46(
+    check47(
       xy2(ap) && xy2(tp) && Math.hypot(ap.x - tp.x, ap.y - tp.y) <= 5 + 1e-7,
       "Bonusov\xE9 Melee je v t\xE9to ov\u011B\u0159en\xE9 v\u011Btvi omezeno na vzd\xE1lenost do 5 ft"
     );
-    check46(
+    check47(
       actor.hmk.healthState.shock === "NONE" && !actor.hmk.healthState.posture?.passNextTurn && !actor.hmk.healthState.pendingManeuver && !unresolvedInjuryMishaps(actor.hmk.healthState).length,
       "Z\xE1va\u017En\xFD stav akt\xE9ra nedovoluje dal\u0161\xED Melee bez samostatn\xE9 povinn\xE9 mechaniky"
     );
@@ -75743,22 +75925,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function replayPelahnBonusMelee(stage, transcript) {
-    check46(stage?.format === "hmk-pelahn-bonus-melee-stage-v1" && Array.isArray(transcript) && transcript.length > 0 && transcript.length <= 140, "Chyb\xED fyzick\xFD bonusov\xFD Melee pr\u016Fchod");
+    check47(stage?.format === "hmk-pelahn-bonus-melee-stage-v1" && Array.isArray(transcript) && transcript.length > 0 && transcript.length <= 140, "Chyb\xED fyzick\xFD bonusov\xFD Melee pr\u016Fchod");
     let session = stage.attack;
     for (const ev of transcript) {
       const req4 = guidedAttackRequirement(session);
-      check46(req4.kind === ev?.kind && req4.id === ev.id, "P\u0159eh\xE1zen\xFD nebo podvr\u017Een\xFD Melee krok");
+      check47(req4.kind === ev?.kind && req4.id === ev.id, "P\u0159eh\xE1zen\xFD nebo podvr\u017Een\xFD Melee krok");
       if (req4.kind === "choice") session = chooseGuidedAttack(session, ev.value);
       else if (req4.kind === "die") {
-        check46(int38(ev.value, 1, req4.faces), "Nespr\xE1vn\xFD fyzick\xFD hod d" + req4.faces);
+        check47(int38(ev.value, 1, req4.faces), "Nespr\xE1vn\xFD fyzick\xFD hod d" + req4.faces);
         session = submitGuidedAttackDie(session, ev.value);
       } else if (req4.kind === "automatic") {
         const next = advanceGuidedAttack(session);
-        check46(js8(next) !== js8(session), "Automatick\xFD Melee krok nepostupuje");
+        check47(js8(next) !== js8(session), "Automatick\xFD Melee krok nepostupuje");
         session = next;
       } else throw Error("Melee vy\u017Eaduje dal\u0161\xED nezpracovanou povinnou mechaniku");
     }
-    check46(guidedAttackRequirement(session).kind === "complete", "Bonus Melee nen\xED kompletn\u011B vyhodnocen");
+    check47(guidedAttackRequirement(session).kind === "complete", "Bonus Melee nen\xED kompletn\u011B vyhodnocen");
     return session;
   }
   function persistPelahnExtraMelee({
@@ -75773,9 +75955,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check46(gmConfirmed === true && stage?.format === "hmk-pelahn-bonus-melee-stage-v1" && js8(document2) === stage.documentWitness, "Ulo\u017Een\xFD bonusov\xFD Melee nen\xED aktu\xE1ln\xED");
+    check47(gmConfirmed === true && stage?.format === "hmk-pelahn-bonus-melee-stage-v1" && js8(document2) === stage.documentWitness, "Ulo\u017Een\xFD bonusov\xFD Melee nen\xED aktu\xE1ln\xED");
     const seq = validateEncounterSequence2(document2.combatRuntime?.sequence);
-    check46(
+    check47(
       js8(seq) === stage.sequenceWitness && awaitingPelahnBonus(seq)?.actorId === stage.actorId,
       "Zastaral\xE1 nebo neexistuj\xEDc\xED druh\xE1 akce Hyper Burstu"
     );
@@ -75786,12 +75968,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true,
       ...stage.inputs
     });
-    check46(js8(verified2) === js8(stage), "Bonusov\xFD Melee m\xE1 zm\u011Bn\u011Bn\xFD zdroj, zbran\u011B nebo \u017Eiv\xFD stav");
-    check46(
+    check47(js8(verified2) === js8(stage), "Bonusov\xFD Melee m\xE1 zm\u011Bn\u011Bn\xFD zdroj, zbran\u011B nebo \u017Eiv\xFD stav");
+    check47(
       js8(replayPelahnBonusMelee(verified2, transcript)) === js8(attackSession),
       "Podvr\u017Een\xFD v\xFDsledek fyzick\xFDch hod\u016F nebo obrany Melee"
     );
-    check46(
+    check47(
       attackSession.phase === "hit" && attackSession.hitSession && attackSession.finalAttack?.attackerMishap == null && attackSession.finalAttack?.defenderMishap == null && !attackSession.finalAttack?.counterStrike && !attackSession.finalAttack?.weaponDamageCheck && !attackSession.weaponDamageSession,
       "Bonus Melee s Mishap/Counterstrike/Weapon Damage vy\u017Eaduje jin\xFD povinn\xFD pr\u016Fchod"
     );
@@ -75805,10 +75987,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const out = cp10(document2), victim = out.characters.find((c) => c.id === stage.targetId);
     if (resolved.strike) {
       victim.hmk.healthState = cp10(resolved.state);
-      check46(Array.isArray(victim.hmk.injuries), "Chyb\xED trval\xE1 anatomick\xE1 evidence zran\u011Bn\xED c\xEDle");
+      check47(Array.isArray(victim.hmk.injuries), "Chyb\xED trval\xE1 anatomick\xE1 evidence zran\u011Bn\xED c\xEDle");
       for (const wound5 of resolved.state.wounds) {
         const copies = victim.hmk.injuries.filter((x) => x.id === wound5.id);
-        check46(
+        check47(
           copies.length <= 1 && (copies.length === 0 || copies[0].combatRecord === true),
           "Bonus Melee: kolize ID r\xE1ny s neautoritativn\xED anatomickou evidenc\xED"
         );
@@ -75817,16 +75999,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
     }
     const due2 = dueInjuryMorale(victim.hmk.healthState);
-    check46(
+    check47(
       due2.length === Object.keys(injuryMoraleRolls).length && Object.keys(injuryMoraleRolls).every((id5) => due2.some((w) => w.woundId === id5)),
       "Bonus Melee: dolo\u017Ete ka\u017Edou bezprost\u0159edn\xED Injury Morale"
     );
     if (due2.length) {
       const initiative = target.hmk.skills.filter((s) => String(s.name).toLowerCase() === "initiative");
-      check46(initiative.length === 1 && int38(initiative[0].ml, 0, 200), "Chyb\xED skute\u010Dn\xE1 Initiative ML c\xEDle");
+      check47(initiative.length === 1 && int38(initiative[0].ml, 0, 200), "Chyb\xED skute\u010Dn\xE1 Initiative ML c\xEDle");
       for (const w of due2) {
         const ev = injuryMoraleRolls[w.woundId];
-        check46(ev && int38(ev.roll, 1, 100) && int38(ev.aberrance, 0, 200), "Morale vy\u017Eaduje fyzick\xFD d100 a zn\xE1mou Aberrance");
+        check47(ev && int38(ev.roll, 1, 100) && int38(ev.aberrance, 0, 200), "Morale vy\u017Eaduje fyzick\xFD d100 a zn\xE1mou Aberrance");
         victim.hmk.healthState = applyConfirmedInjuryMorale({
           state: victim.hmk.healthState,
           round: seq.round,
@@ -75840,7 +76022,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }).state;
       }
     }
-    check46(
+    check47(
       !dueInjuryMorale(victim.hmk.healthState).length && !unresolvedInjuryMishaps(victim.hmk.healthState).length,
       "Neuzav\u0159en\xE9 Injury Morale / Mishap nelze obej\xEDt bonusov\xFDm END"
     );
@@ -75860,13 +76042,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     out.combatRuntime.sequence = validateEncounterSequence2(sequence);
     const finished = composePelahnBonusEnd({ document: out, ENDD100, extraAction: "attack", gmConfirmed: true });
     const log2 = finished.document.combatRuntime.sequence.log.at(-1);
-    check46(
+    check47(
       log2.type === "pelahn-bonus-resolved" && log2.extraAction === "attack",
       "Melee mus\xED bezprost\u0159edn\u011B p\u0159edch\xE1zet fyzick\xE9mu END"
     );
     log2.linkedAttack = attackSession.id;
     log2.attackEventId = stage.id;
-    check46(!finished.document.journal.some((j) => j.id === "pelahn-melee:" + stage.id), "Duplicitn\xED Melee");
+    check47(!finished.document.journal.some((j) => j.id === "pelahn-melee:" + stage.id), "Duplicitn\xED Melee");
     finished.document.journal.push({
       id: "pelahn-melee:" + stage.id,
       characterId: stage.actorId,
@@ -75900,62 +76082,62 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     conditionsConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check46(gmConfirmed === true && conditionsConfirmed === true && typeof id5 === "string" && id5 && id5.length <= 150 && typeof sourceSignature === "string" && sourceSignature, "Bonus Missile pot\u0159ebuje konkr\xE9tn\xED potvrzen\xED GM");
+    check47(gmConfirmed === true && conditionsConfirmed === true && typeof id5 === "string" && id5 && id5.length <= 150 && typeof sourceSignature === "string" && sourceSignature, "Bonus Missile pot\u0159ebuje konkr\xE9tn\xED potvrzen\xED GM");
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence), due2 = awaitingPelahnBonus(seq);
-    check46(
+    check47(
       due2 && seq.order.includes(targetId) && targetId !== due2.actorId,
       "Druh\xE1 Missile nem\xE1 \u017Eiv\xE9ho akt\xE9ra nebo skute\u010Dn\xFD c\xEDl"
     );
-    check46(
+    check47(
       !["concentrate-start", "concentrate-hold", "ready"].includes(due2.regularAction),
       "Rozpracovan\xE1 koncentrace/Readied nedovoluje bez ov\u011B\u0159en\xE9 mechaniky dal\u0161\xED Missile"
     );
     const actor = document2.characters?.find((c) => c.id === due2.actorId), target = document2.characters?.find((c) => c.id === targetId);
-    check46(actor?.hmk?.healthState && target?.hmk?.healthState, "Chyb\xED aktu\xE1ln\xED stav st\u0159elce nebo c\xEDle");
+    check47(actor?.hmk?.healthState && target?.hmk?.healthState, "Chyb\xED aktu\xE1ln\xED stav st\u0159elce nebo c\xEDle");
     validateCombatState(actor.hmk.healthState);
     validateCombatState(target.hmk.healthState);
-    check46(
+    check47(
       !["afraid", "terrified", "catatonic"].includes(actor.hmk.healthState.fear?.state),
       "Fear nedovoluje druh\xFD Missile/Thrown Attack"
     );
-    check46(
+    check47(
       combatFatigueTotals(actor.hmk.healthState).total < moveOf(document2, actor, seq),
       "Fatigue >= Move: dal\u0161\xED Missile nepovolena, END z\u016Fst\xE1v\xE1 povinn\xFD"
     );
-    check46(
+    check47(
       dueEncounterEvents2(seq, Object.fromEntries(document2.characters.map((c) => [c.id, c.hmk?.healthState]))).length === 0,
       "Nejprve je nutn\xE9 vy\u0159e\u0161it povinn\xE9 Shock/Morale/Mishap"
     );
-    check46(
+    check47(
       actor.hmk.healthState.shock === "NONE" && !actor.hmk.healthState.coma?.active && !actor.hmk.healthState.posture?.passNextTurn && !actor.hmk.healthState.pendingManeuver && !(actor.hmk.healthState.mishaps ?? []).some((x) => !x.resolved),
       "Akt\xE9r m\xE1 povinn\xFD stav br\xE1n\xEDc\xED dal\u0161\xED st\u0159elb\u011B"
     );
     const actualItems = document2.inventory?.filter((i) => i.id === weaponId && i.characterId === actor.id) ?? [];
-    check46(actualItems.length === 1, "Zbra\u0148 nem\xE1 jednozna\u010Dnou vlastnickou evidenci");
+    check47(actualItems.length === 1, "Zbra\u0148 nem\xE1 jednozna\u010Dnou vlastnickou evidenci");
     const actualItem = actualItems[0];
     const type = actualItem.snapshot?.properties?.missileType ?? actualItem.snapshot?.properties?.verifiedModes?.[0]?.missileType;
-    check46(
+    check47(
       ["bow", "crossbow", "sling", "thrown"].includes(type),
       "Druh\xE1 Missile podporuje jen skute\u010Dn\u011B dolo\u017Een\xFD Missile/Thrown mode"
     );
-    check46(
+    check47(
       type !== "crossbow" || ["ml", "sb3"].includes(crossbowBasis),
       "Ku\u0161e pot\u0159ebuje v\xFDslovnou volbu ML nebo Archery SB \xD7 3"
     );
-    check46(
+    check47(
       ["still", "moving"].includes(targetMovement) && int38(windforce, 0, 4) && typeof crosswind === "boolean" && typeof movingShooter === "boolean",
       "Pohybliv\xFD, Evading nebo v\u011Btrn\xFD stav vy\u017Eaduje skute\u010Dn\xFD ov\u011B\u0159en\xFD profil; Evading zat\xEDm nen\xED dolo\u017Een"
     );
     const thrown = type === "thrown";
-    if (thrown) check46(
+    if (thrown) check47(
       actualItem.quantity === 1 && !actualItem.destroyed && ["main_hand", "off_hand"].includes(actualItem.slot) && verifiedPrintedThrownItem(actualItem),
       "Vrh vy\u017Eaduje jedinou dr\u017Eenou skute\u010Dnou zbra\u0148 s ov\u011B\u0159en\xFDm HMK printed Throwing Mode"
     );
     const loaded = thrown ? null : requireLoadedMissile({ sequence: seq, inventory: document2.inventory, actorId: actor.id, weaponId });
     const a = seq.spatialUnits?.find((x) => x.id === actor.id), t = seq.spatialUnits?.find((x) => x.id === target.id);
-    check46(xy2(a) && xy2(t), "Chyb\xED skute\u010Dn\xE9 pozice st\u0159elce a c\xEDle");
+    check47(xy2(a) && xy2(t), "Chyb\xED skute\u010Dn\xE9 pozice st\u0159elce a c\xEDle");
     const distance7 = Math.hypot(a.x - t.x, a.y - t.y);
-    check46(distance7 > 0 && Number.isSafeInteger(distance7), "Nep\u0159esn\u011B ur\u010Den\xE1 vzd\xE1lenost st\u0159ely v ft");
+    check47(distance7 > 0 && Number.isSafeInteger(distance7), "Nep\u0159esn\u011B ur\u010Den\xE1 vzd\xE1lenost st\u0159ely v ft");
     const inputs = {
       targetId,
       weaponId,
@@ -75994,7 +76176,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       loadedProjectile: loaded?.loaded ?? null,
       aimBonus: verifiedMissileAimBonus({ sequence: seq, inventory: document2.inventory, actorId: actor.id, weaponId })
     });
-    check46(session.kind === "missile" && session.missile?.forcedCF !== true && session.missile?.chargingThrow !== true, "Dal\u0161\xED automatick\xE9 Missile Mishaps nejsou uzav\u0159eny");
+    check47(session.kind === "missile" && session.missile?.forcedCF !== true && session.missile?.chargingThrow !== true, "Dal\u0161\xED automatick\xE9 Missile Mishaps nejsou uzav\u0159eny");
     return {
       format: "hmk-pelahn-bonus-missile-stage-v1",
       id: id5,
@@ -76011,22 +76193,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function replayPelahnBonusMissile(stage, transcript) {
-    check46(stage?.format === "hmk-pelahn-bonus-missile-stage-v1" && Array.isArray(transcript) && transcript.length > 0 && transcript.length <= 170, "Chyb\xED kompletn\xED fyzick\xFD Missile transcript");
+    check47(stage?.format === "hmk-pelahn-bonus-missile-stage-v1" && Array.isArray(transcript) && transcript.length > 0 && transcript.length <= 170, "Chyb\xED kompletn\xED fyzick\xFD Missile transcript");
     let s = stage.attack;
     for (const ev of transcript) {
       const req4 = guidedAttackRequirement(s);
-      check46(req4.id === ev?.id && req4.kind === ev.kind, "Zm\u011Bn\u011Bn\xFD nebo podvr\u017Een\xFD Missile krok");
+      check47(req4.id === ev?.id && req4.kind === ev.kind, "Zm\u011Bn\u011Bn\xFD nebo podvr\u017Een\xFD Missile krok");
       if (req4.kind === "die") {
-        check46(int38(ev.value, 1, req4.faces), "Chybn\xE1 kostka Missile");
+        check47(int38(ev.value, 1, req4.faces), "Chybn\xE1 kostka Missile");
         s = submitGuidedAttackDie(s, ev.value);
       } else if (req4.kind === "choice") s = chooseGuidedAttack(s, ev.value);
       else if (req4.kind === "automatic") {
         const next = advanceGuidedAttack(s);
-        check46(js8(next) !== js8(s), "Neukon\u010Den\xFD automatick\xFD Missile krok");
+        check47(js8(next) !== js8(s), "Neukon\u010Den\xFD automatick\xFD Missile krok");
         s = next;
       } else throw Error("Missile: dal\u0161\xED povinn\xFD fakt nebo mechanika nen\xED pln\u011B dolo\u017Eena");
     }
-    check46(guidedAttackRequirement(s).kind === "complete", "Druh\xE1 Missile je\u0161t\u011B nen\xED kompletn\xED");
+    check47(guidedAttackRequirement(s).kind === "complete", "Druh\xE1 Missile je\u0161t\u011B nen\xED kompletn\xED");
     return s;
   }
   function persistPelahnExtraMissile({
@@ -76041,9 +76223,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check46(gmConfirmed === true && stage?.format === "hmk-pelahn-bonus-missile-stage-v1" && js8(document2) === stage.documentWitness, "Zastaral\xFD nebo zm\u011Bn\u011Bn\xFD bonus Missile");
+    check47(gmConfirmed === true && stage?.format === "hmk-pelahn-bonus-missile-stage-v1" && js8(document2) === stage.documentWitness, "Zastaral\xFD nebo zm\u011Bn\u011Bn\xFD bonus Missile");
     const seq = validateEncounterSequence2(document2.combatRuntime?.sequence);
-    check46(
+    check47(
       js8(seq) === stage.sequenceWitness && awaitingPelahnBonus(seq)?.actorId === stage.actorId,
       "Nen\xED splatn\xE1 p\u016Fvodn\xED druh\xE1 Missile"
     );
@@ -76054,12 +76236,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true,
       ...stage.inputs
     });
-    check46(js8(verified2) === js8(stage), "Zdrojov\xFD stav, zbra\u0148, st\u0159ela nebo \u010Dasov\xE1n\xED se zm\u011Bnily");
-    check46(
+    check47(js8(verified2) === js8(stage), "Zdrojov\xFD stav, zbra\u0148, st\u0159ela nebo \u010Dasov\xE1n\xED se zm\u011Bnily");
+    check47(
       js8(replayPelahnBonusMissile(verified2, transcript)) === js8(attackSession),
       "Neodpov\xEDd\xE1 znovu odehran\xFD fyzick\xFD Missile pr\u016Fchod"
     );
-    check46(
+    check47(
       attackSession.kind === "missile" && attackSession.phase === "hit" && attackSession.hitSession && attackSession.finalAttack?.attackType === "direct" && attackSession.finalAttack?.actualTargetId === stage.targetId && !attackSession.finalAttack?.forcedCF && !attackSession.finalAttack?.deviation && !attackSession.finalAttack?.chosenTargetIndex && !attackSession.finalAttack?.mishaps?.length && !attackSession.finalAttack?.forcedMishaps?.length,
       "Volley, jin\xFD skute\u010Dn\xFD c\xEDl \u010Di povinn\xE9 Missile Mishaps vy\u017Eaduj\xED pln\xFD samostatn\xFD pr\u016Fchod"
     );
@@ -76073,10 +76255,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const out = cp10(document2), victim = out.characters.find((c) => c.id === stage.targetId);
     if (resolved.strike) {
       victim.hmk.healthState = cp10(resolved.state);
-      check46(Array.isArray(victim.hmk.injuries), "Chyb\xED trval\xE1 anatomick\xE1 evidence zran\u011Bn\xED");
+      check47(Array.isArray(victim.hmk.injuries), "Chyb\xED trval\xE1 anatomick\xE1 evidence zran\u011Bn\xED");
       for (const wound5 of resolved.state.wounds) {
         const copies = victim.hmk.injuries.filter((x) => x.id === wound5.id);
-        check46(
+        check47(
           copies.length <= 1 && (copies.length === 0 || copies[0].combatRecord === true),
           "Kolize zran\u011Bn\xED Missile s neautoritativn\xED evidenc\xED"
         );
@@ -76085,16 +76267,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
     }
     const due2 = dueInjuryMorale(victim.hmk.healthState);
-    check46(
+    check47(
       due2.length === Object.keys(injuryMoraleRolls).length && Object.keys(injuryMoraleRolls).every((id5) => due2.some((w) => w.woundId === id5)),
       "Missile: chyb\xED okam\u017Eit\xE1 Injury Morale"
     );
     if (due2.length) {
       const initiative = target.hmk.skills.filter((s) => String(s.name).toLowerCase() === "initiative");
-      check46(initiative.length === 1 && int38(initiative[0].ml, 0, 200), "C\xEDl nem\xE1 dolo\u017Eenou Initiative ML");
+      check47(initiative.length === 1 && int38(initiative[0].ml, 0, 200), "C\xEDl nem\xE1 dolo\u017Eenou Initiative ML");
       for (const w of due2) {
         const ev = injuryMoraleRolls[w.woundId];
-        check46(ev && int38(ev.roll, 1, 100) && int38(ev.aberrance, 0, 200), "Chyb\xED fyzick\xFD hod Morale");
+        check47(ev && int38(ev.roll, 1, 100) && int38(ev.aberrance, 0, 200), "Chyb\xED fyzick\xFD hod Morale");
         victim.hmk.healthState = applyConfirmedInjuryMorale({
           state: victim.hmk.healthState,
           round: seq.round,
@@ -76108,7 +76290,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }).state;
       }
     }
-    check46(!dueInjuryMorale(victim.hmk.healthState).length && !unresolvedInjuryMishaps(victim.hmk.healthState).length, "Nedokon\u010Den\xFD Injury/Mishap");
+    check47(!dueInjuryMorale(victim.hmk.healthState).length && !unresolvedInjuryMishaps(victim.hmk.healthState).length, "Nedokon\u010Den\xFD Injury/Mishap");
     const usedWeapon = document2.inventory.find((i) => i.id === stage.inputs.weaponId && i.characterId === stage.actorId);
     const isThrow = usedWeapon.snapshot.properties.missileType === "thrown";
     const consumed = isThrow ? null : consumeLoadedMissile({
@@ -76120,7 +76302,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const fired = isThrow ? cp10(seq) : consumed.sequence;
     if (isThrow) {
       const items = out.inventory.filter((i) => i.id === stage.inputs.weaponId && i.characterId === stage.actorId);
-      check46(items.length === 1 && items[0].quantity === 1 && ["main_hand", "off_hand"].includes(items[0].slot) && verifiedPrintedThrownItem(items[0]), "Vr\u017Eenou zbra\u0148 nelze dodate\u010Dn\u011B naj\xEDt v ruce");
+      check47(items.length === 1 && items[0].quantity === 1 && ["main_hand", "off_hand"].includes(items[0].slot) && verifiedPrintedThrownItem(items[0]), "Vr\u017Eenou zbra\u0148 nelze dodate\u010Dn\u011B naj\xEDt v ruce");
       items[0].slot = "none";
       fired.log.push({
         type: "pelahn-bonus-thrown-discharge",
@@ -76150,13 +76332,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     out.combatRuntime.sequence = validateEncounterSequence2(fired);
     const finished = composePelahnBonusEnd({ document: out, ENDD100, extraAction: "attack", gmConfirmed: true });
     const last = finished.document.combatRuntime.sequence.log.at(-1);
-    check46(
+    check47(
       last.type === "pelahn-bonus-resolved" && last.extraAction === "attack",
       "Missile a END mus\xED vytvo\u0159it souvisl\xFD atomick\xFD d\u016Fkaz"
     );
     last.linkedAttack = attackSession.id;
     last.missileEventId = stage.id;
-    check46(!finished.document.journal.some((j) => j.id === "pelahn-missile:" + stage.id), "Duplicitn\xED druh\xE1 Missile");
+    check47(!finished.document.journal.some((j) => j.id === "pelahn-missile:" + stage.id), "Duplicitn\xED druh\xE1 Missile");
     finished.document.journal.push({
       id: "pelahn-missile:" + stage.id,
       characterId: stage.actorId,
@@ -76186,23 +76368,23 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check46(
+    check47(
       gmConfirmed === true && conditionsConfirmed === true,
       "Spellstart mus\xED potvrdit GM se zn\xE1m\xFDm Doom Flame a norm\xE1ln\xEDm gestem/cantem"
     );
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence), due2 = awaitingPelahnBonus(seq);
-    check46(
+    check47(
       due2 && due2.regularAction !== "incant" && !String(due2.regularAction).startsWith("concentrate-"),
       "Z t\xE9ho\u017E IR nelze vyvolat druh\xE9 Incant"
     );
     const mage = document2.characters.find((x) => x.id === due2.actorId);
-    check46(mage?.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn", "Chyb\xED dolo\u017Een\xFD Primary P\xE8le\xE1hn");
-    check46(
+    check47(mage?.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn", "Chyb\xED dolo\u017Een\xFD Primary P\xE8le\xE1hn");
+    check47(
       !["afraid", "terrified", "catatonic"].includes(mage.hmk.healthState?.fear?.state),
       "Fear nedovoluje druh\xFD Incant"
     );
     const descriptor = requirePelahnBonusIncantSpell(mage, spell);
-    check46(
+    check47(
       mage.hmk.arcane.verifiedGestureEncumbrance === 0 && !mage.hmk.arcane.auralShockLevels && !mage.hmk.arcane.activeMisfireWarp && mage.hmk.healthState.wounds.length === 0,
       "Nedolo\u017Een\xE9 podm\xEDnky Doom Flame Incant / Aural Shock"
     );
@@ -76213,13 +76395,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true
     });
     const started = prepared5.log.at(-1);
-    check46(started?.type === "pelahn-bonus-incant-spellstart", "Chyb\xED spellstart p\u0159ipojen\xFD ke spole\u010Dn\xE9mu pl\xE1nova\u010Di");
+    check47(started?.type === "pelahn-bonus-incant-spellstart", "Chyb\xED spellstart p\u0159ipojen\xFD ke spole\u010Dn\xE9mu pl\xE1nova\u010Di");
     started.spell = descriptor.name;
     const out = cp10(document2);
     out.combatRuntime.sequence = prepared5;
     const end = composePelahnBonusEnd({ document: out, extraAction: "incant", ENDD100, gmConfirmed: true });
     const last = end.document.combatRuntime.sequence.log.at(-1);
-    check46(
+    check47(
       last.type === "pelahn-bonus-resolved" && last.extraAction === "incant",
       "Spellstart a fyzick\xFD END mus\xED b\xFDt spojen\xFD checkpoint"
     );
@@ -76255,29 +76437,29 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     ENDD100,
     gmConfirmed = false
   } = {}) {
-    check46(gmConfirmed === true, "Hyper Burst Move pot\u0159ebuje p\u0159\xEDm\xE9 potvrzen\xED GM");
+    check47(gmConfirmed === true, "Hyper Burst Move pot\u0159ebuje p\u0159\xEDm\xE9 potvrzen\xED GM");
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence), due2 = awaitingPelahnBonus(seq);
-    check46(due2 && int38(ENDD100, 1, 100), "Nen\xED splatn\xFD bonusov\xFD Move a skute\u010Dn\xFD END d100");
+    check47(due2 && int38(ENDD100, 1, 100), "Nen\xED splatn\xFD bonusov\xFD Move a skute\u010Dn\xFD END d100");
     const c = document2.characters.find((x) => x.id === due2.actorId), s = c?.hmk?.healthState;
-    check46(s, "Chyb\xED autoritativn\xED stav akt\xE9ra");
+    check47(s, "Chyb\xED autoritativn\xED stav akt\xE9ra");
     validateCombatState(s);
-    check46(
+    check47(
       !["afraid", "terrified", "catatonic"].includes(s.fear?.state),
       "Bonusov\xFD Move p\u0159i Fear vy\u017Eaduje ov\u011B\u0159en\xFD \xFAstup od zdroje; nepodporovan\xFD pr\u016Fchod je blokov\xE1n"
     );
-    check46(
+    check47(
       dueEncounterEvents2(seq, Object.fromEntries(document2.characters.map((x) => [x.id, x.hmk?.healthState]))).length === 0,
       "Hyper Burst nesm\xED obej\xEDt splatn\xE9 Injury/Mishap/Morale"
     );
     const fatigue2 = combatFatigueTotals(s).total, base3 = moveOf(document2, c, seq), END = c.hmk.attributes?.end;
-    check46(int38(END, 1, 40) && fatigue2 < base3, "Fatigue >= Move: druh\xE1 akce nen\xED p\u0159\xEDpustn\xE1, ale END test z\u016Fst\xE1v\xE1 povinn\xFD");
-    check46(s.shock === "NONE" && !s.coma?.active && s.posture?.passNextTurn !== true && ["steady", "brave"].includes(s.morale?.state ?? "steady") && !s.pendingManeuver && !(s.mishaps ?? []).some((m) => !m.resolved), "Druh\xE1 akce Move: povinn\xFD stav postavy br\xE1n\xED pohybu");
-    check46(["half", "full"].includes(moveRate), "Bonusov\xFD Double Move vy\u017Eaduje samostatn\xFD END/Stumble pr\u016Fchod");
-    check46(
+    check47(int38(END, 1, 40) && fatigue2 < base3, "Fatigue >= Move: druh\xE1 akce nen\xED p\u0159\xEDpustn\xE1, ale END test z\u016Fst\xE1v\xE1 povinn\xFD");
+    check47(s.shock === "NONE" && !s.coma?.active && s.posture?.passNextTurn !== true && ["steady", "brave"].includes(s.morale?.state ?? "steady") && !s.pendingManeuver && !(s.mishaps ?? []).some((m) => !m.resolved), "Druh\xE1 akce Move: povinn\xFD stav postavy br\xE1n\xED pohybu");
+    check47(["half", "full"].includes(moveRate), "Bonusov\xFD Double Move vy\u017Eaduje samostatn\xFD END/Stumble pr\u016Fchod");
+    check47(
       battlefield && Array.isArray(battlefield.units) && battlefield.units.length === seq.order.length && seq.order.every((id5) => battlefield.units.filter((x) => x.id === id5).length === 1 && seq.spatialUnits?.some((y) => y.id === id5 && xDist(y, battlefield.units.find((x) => x.id === id5)) < 1e-7)),
       "Mapa nesouhlas\xED s trvalou Initiative"
     );
-    check46(
+    check47(
       JSON.stringify(battlefield.barriers ?? []) === JSON.stringify(seq.spatialBarriers ?? []),
       "Neov\u011B\u0159en\xE9 p\u0159ek\xE1\u017Eky b\u011Bhem bonusov\xE9ho Move"
     );
@@ -76291,7 +76473,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       effectiveMove: effectiveMoveOf(document2, c, seq),
       stunned: false
     });
-    check46(
+    check47(
       !projection.requiresStumble && !projection.stoppedByEZ && Math.abs(projection.actualFt - projection.requestedFt) < 1e-7,
       "Bonusov\xFD Move: trasa p\u0159ekro\u010Dila Move limit nebo vy\u017Eaduje dal\u0161\xED Stumble / kontakt s nep\u0159\xEDtelem"
     );
@@ -76311,7 +76493,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     const out = cp10(document2), next = cp10(seq);
     const eventId = `${selectedBonusSource(seq).id}:bonus-move:${seq.round}:${c.id}`;
-    check46(
+    check47(
       !next.spatialEvents?.some((x) => x.id === eventId) && !out.journal.some((x) => x.id === "pelahn:" + eventId),
       "Duplicitn\xED bonusov\xFD prostorov\xFD z\xE1pis"
     );
@@ -76381,57 +76563,57 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-guided-pyre.js
   var cp11 = structuredClone;
   var js9 = JSON.stringify;
-  var check47 = (x, m) => {
+  var check48 = (x, m) => {
     if (!x) throw Error(m);
   };
   var integer35 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var fireSun = Object.freeze({ "\xD9l\xE1ndus": -5, "Ar\xE1lius": 0, "Fen\xE9ri": 5, "\xC1hn\xF9": 10, "Angber\xE9lius": 15, "Nad\xE1i": 10, "H\xEErin": 5, "T\xE1r\xE6l": 0, "Tai": -5, "Sk\xF4rus": -10, "Mas\xE2ra": -15, "L\xE1do": -10 });
   function verifiedItem(doc, id5, si) {
     const matches2 = doc.inventory?.filter((i2) => i2.id === id5);
-    check47(matches2?.length === 1, "Pyre: chyb\xED jedine\u010Dn\xFD p\u0159edm\u011Bt v autoritativn\xEDm invent\xE1\u0159i");
+    check48(matches2?.length === 1, "Pyre: chyb\xED jedine\u010Dn\xFD p\u0159edm\u011Bt v autoritativn\xEDm invent\xE1\u0159i");
     const i = matches2[0], p = i.snapshot?.properties;
-    check47(
+    check48(
       i.slot === "none" && i.destroyed === false && i.quantity === 1 && doc.characters.some((c) => c.id === i.characterId) && i.snapshot?.category === "other" && p?.material === "wood" && p?.living === false && Number.isFinite(p.weightLb) && p.weightLb > 0 && p.weightLb <= si,
       "Pyre: jen jedin\xFD opu\u0161t\u011Bn\xFD ne\u017Eiv\xFD d\u0159ev\u011Bn\xFD p\u0159edm\u011Bt do SI liber, s dolo\u017Een\xFDm materi\xE1lem a hmotnost\xED"
     );
     return i;
   }
   function prepareGuidedPyre({ id: id5, document: document2, casterId, itemId, conditionsConfirmed = false, gmConfirmed = false } = {}) {
-    check47(gmConfirmed === true && conditionsConfirmed === true, "GM mus\xED ov\u011B\u0159it dotyk, \u017E\xE1dn\xE9 dot\xFDkaj\xEDc\xED se osoby, izolovan\xFD p\u0159edm\u011Bt, cant/gesture, klid a v\u0161echny modifik\xE1tory");
+    check48(gmConfirmed === true && conditionsConfirmed === true, "GM mus\xED ov\u011B\u0159it dotyk, \u017E\xE1dn\xE9 dot\xFDkaj\xEDc\xED se osoby, izolovan\xFD p\u0159edm\u011Bt, cant/gesture, klid a v\u0161echny modifik\xE1tory");
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence);
-    check47(
+    check48(
       seq.active === true && currentEncounterActor2(seq) === casterId && !seq.pendingEndTurnAction && !seq.interruptActiveId,
       "Pyre Spellfire vy\u017Eaduje vlastn\xED aktivn\xED Incant IR"
     );
-    check47(
+    check48(
       typeof id5 === "string" && id5.length > 0 && id5.length <= 120 && !seq.log.some((e) => e.eventId === id5),
       "Neplatn\xE9 nebo ji\u017E pou\u017Eit\xE9 ID Spellfire"
     );
     const mage = document2?.characters?.find((c) => c.id === casterId);
-    check47(mage?.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn", "Chyb\xED Primary P\xE8le\xE1hn");
+    check48(mage?.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn", "Chyb\xED Primary P\xE8le\xE1hn");
     const desc = requirePelahnBonusIncantSpell(mage, "Pyre");
-    check47(desc.castingTimeRounds === 1 && desc.complexity === 3, "Nesouhlas\xED pevn\xE1 ti\u0161t\u011Bn\xE1 data Pyre III");
+    check48(desc.castingTimeRounds === 1 && desc.complexity === 3, "Nesouhlas\xED pevn\xE1 ti\u0161t\u011Bn\xE1 data Pyre III");
     const arc = mage.hmk.arcane, state = mage.hmk.healthState;
     validateCombatState(state);
-    check47(
+    check48(
       !["STN", "INC", "UNC", "KIA"].includes(state.shock) && !state.coma?.active && !["withdrawing", "routed", "catatonic"].includes(state.morale?.state) && !state.morale?.surrender?.active && !state.posture?.passNextTurn && !["STN", "INC", "UNC", "KIA"].includes(seq.entryShock) && !["withdrawing", "routed", "catatonic"].includes(seq.entryMorale),
       "Pyre: Shock, Morale \u010Di povinn\xFD Pass vylu\u010Duj\xED Spellfire"
     );
-    check47(!arc.auralShockLevels && !arc.activeMisfireWarp && !arc.pendingPsycheTraitChoice && arc.verifiedGestureEncumbrance === 0 && state.wounds.length === 0 && !state.pendingManeuver && !state.mishaps?.some((x) => !x.resolved) && dueInjuryMorale(state).length === 0, "Pyre: nedolo\u017Een\xFD Casting EML, stav nebo splatn\xE9 n\xE1sledky");
+    check48(!arc.auralShockLevels && !arc.activeMisfireWarp && !arc.pendingPsycheTraitChoice && arc.verifiedGestureEncumbrance === 0 && state.wounds.length === 0 && !state.pendingManeuver && !state.mishaps?.some((x) => !x.resolved) && dueInjuryMorale(state).length === 0, "Pyre: nedolo\u017Een\xFD Casting EML, stav nebo splatn\xE9 n\xE1sledky");
     const skill6 = mage.hmk.skills?.filter((s) => String(s.name).toLowerCase() === "pvarism");
-    check47(skill6?.length === 1 && integer35(skill6[0].ml, 0, 200), "Pyre: chyb\xED Pvarism ML");
+    check48(skill6?.length === 1 && integer35(skill6[0].ml, 0, 200), "Pyre: chyb\xED Pvarism ML");
     const sun = mage.hmk.identity?.sunsign;
-    check47(Object.hasOwn(fireSun, sun), "Pyre: chyb\xED ti\u0161t\u011Bn\xFD Sunsign");
+    check48(Object.hasOwn(fireSun, sun), "Pyre: chyb\xED ti\u0161t\u011Bn\xFD Sunsign");
     const spellML = skill6[0].ml + fireSun[sun] - 6, si = Math.floor(spellML / 10);
-    check47(spellML >= 10 && spellML <= 200 && si >= 1, "Pyre: nedostate\u010Dn\xE9 Spell ML / SI");
+    check48(spellML >= 10 && spellML <= 200 && si >= 1, "Pyre: nedostate\u010Dn\xE9 Spell ML / SI");
     verifiedItem(document2, itemId, si);
     const task = seq.commitments?.[casterId];
-    check47(
+    check48(
       task?.status === "completed" && task.durationRounds === 1 && task.completedRound === seq.round && seq.log.some((e) => e.type === "concentration-complete" && e.actorId === casterId && e.startRound === task.startRound && e.round === seq.round && e.durationRounds === 1) && seq.log.some((e) => e.type === "pelahn-bonus-incant-spellstart" && e.actorId === casterId && e.round === task.startRound && e.spell === "Pyre"),
       "Pyre: chyb\xED kompletn\xED p\u016Fvodn\xED bonusov\xFD spellstart a nep\u0159eru\u0161en\xE1 koncentrace"
     );
     const eml2 = Math.max(0, Math.min(100, spellML - combatFatigueTotals(state).total));
-    check47(eml2 > 0, "Pyre: Casting EML je nulov\xE9");
+    check48(eml2 > 0, "Pyre: Casting EML je nulov\xE9");
     return {
       format: "hmk-guided-pyre-v1",
       phase: "casting",
@@ -76453,7 +76635,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function guidedPyreRequirement(stage) {
-    check47(stage?.format === "hmk-guided-pyre-v1", "Pyre: chybn\xFD form\xE1t pr\u016Fvodce");
+    check48(stage?.format === "hmk-guided-pyre-v1", "Pyre: chybn\xFD form\xE1t pr\u016Fvodce");
     if (stage.phase === "casting") return { faces: 100, label: `Pyre III Casting d100 \xB7 EML ${stage.eml}` };
     if (stage.phase === "misfire") return { faces: 100, label: "Pyre III Spell Misfire d100" };
     if (stage.phase === "total-release-spirit") return { faces: 100, label: `Pyre Total Release: Spirit d100 (EML ${stage.totalReleaseSpiritEML})` };
@@ -76464,7 +76646,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function submitGuidedPyreDie(stage, value2) {
     const req4 = guidedPyreRequirement(stage);
-    check47(integer35(value2, 1, req4.faces ?? 0), "Pyre: vy\u017Eadov\xE1n p\u0159esn\xFD fyzick\xFD hod d" + (req4.faces ?? "?") + " v t\xE9to f\xE1zi");
+    check48(integer35(value2, 1, req4.faces ?? 0), "Pyre: vy\u017Eadov\xE1n p\u0159esn\xFD fyzick\xFD hod d" + (req4.faces ?? "?") + " v t\xE9to f\xE1zi");
     if (stage.phase === "casting") {
       const sl = successLevel(value2, stage.eml), name7 = sl === SL.CS ? "CS" : sl === SL.S ? "S" : sl === SL.F ? "F" : "CF";
       return {
@@ -76489,7 +76671,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (stage.phase === "total-release-spirit-loss") {
       const arr = [...stage.totalReleaseSpiritLossDice, value2];
-      check47(arr.length <= stage.totalReleaseSpiritLossCount, "Pyre: p\u0159\xEDli\u0161 mnoho Spirit d6");
+      check48(arr.length <= stage.totalReleaseSpiritLossCount, "Pyre: p\u0159\xEDli\u0161 mnoho Spirit d6");
       return {
         ...stage,
         totalReleaseSpiritLossDice: arr,
@@ -76542,9 +76724,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function persistGuidedPyre({ stage, document: document2, storage, key: key7, baseline } = {}) {
-    check47(stage?.format === "hmk-guided-pyre-v1" && stage.phase === "ready" && js9(document2) === stage.documentWitness, "Pyre: ne\xFApln\xFD nebo zastaral\xFD pr\u016Fvodce");
+    check48(stage?.format === "hmk-guided-pyre-v1" && stage.phase === "ready" && js9(document2) === stage.documentWitness, "Pyre: ne\xFApln\xFD nebo zastaral\xFD pr\u016Fvodce");
     const seq = validateEncounterSequence2(document2.combatRuntime.sequence);
-    check47(js9(seq) === stage.sequenceWitness, "Pyre: zm\u011Bna Initiative b\u011Bhem fyzick\xFDch hod\u016F");
+    check48(js9(seq) === stage.sequenceWitness, "Pyre: zm\u011Bna Initiative b\u011Bhem fyzick\xFDch hod\u016F");
     let fresh = prepareGuidedPyre({
       id: stage.id,
       document: document2,
@@ -76555,7 +76737,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     fresh = submitGuidedPyreDie(fresh, stage.castingRoll);
     if (stage.castingSL === "CF") fresh = submitGuidedPyreDie(fresh, stage.misfireD100);
-    check47(js9(fresh) === js9(stage), "Pyre: podvr\u017Een\xFD stav, hod, EML \u010Di v\xFDsledek Misfire");
+    check48(js9(fresh) === js9(stage), "Pyre: podvr\u017Een\xFD stav, hod, EML \u010Di v\xFDsledek Misfire");
     const out = cp11(document2), mage = out.characters.find((c) => c.id === stage.casterId), state = mage.hmk.healthState;
     validateCombatState(state);
     state.fatigue.windedness += stage.castingFatigue;
@@ -76575,7 +76757,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     state.lastRound = Math.max(state.lastRound, stage.round);
     validateCombatState(state);
-    check47(dueInjuryMorale(state).length === 0, "Pyre: d\u0159\xEDv\u011Bj\u0161\xED splatn\xE1 Injury Morale");
+    check48(dueInjuryMorale(state).length === 0, "Pyre: d\u0159\xEDv\u011Bj\u0161\xED splatn\xE1 Injury Morale");
     const effect = stage.castingSL === "S" || stage.castingSL === "CS";
     if (effect) {
       verifiedItem(out, stage.itemId, stage.si);
@@ -76584,10 +76766,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const crucial = misfire?.crucial === true;
     if (misfire) applyMisfireArcaneTrauma(mage.hmk.arcane, misfire, stage.id);
     if (crucial) {
-      check47(mage.hmk.arcane.knownSpells.includes("Pyre"), "Pyre: crucial mus\xED ztratit pr\xE1v\u011B zn\xE1m\xE9 kouzlo");
+      check48(mage.hmk.arcane.knownSpells.includes("Pyre"), "Pyre: crucial mus\xED ztratit pr\xE1v\u011B zn\xE1m\xE9 kouzlo");
       mage.hmk.arcane.knownSpells = mage.hmk.arcane.knownSpells.filter((s) => s !== "Pyre");
       mage.hmk.arcane.misfireLostSpells ??= [];
-      check47(!mage.hmk.arcane.misfireLostSpells.includes("Pyre"), "Pyre: duplicitn\xED Crucial Misfire");
+      check48(!mage.hmk.arcane.misfireLostSpells.includes("Pyre"), "Pyre: duplicitn\xED Crucial Misfire");
       mage.hmk.arcane.misfireLostSpells.push("Pyre");
     }
     const next = cp11(seq);
@@ -76614,11 +76796,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     const states10 = Object.fromEntries(out.characters.map((c) => [c.id, c.hmk.healthState]));
     const finished = finishEncounterTurn2(validateEncounterSequence2(next), states10, { action: "incant", gmConfirmed: true });
-    check47(!finished.pendingEndTurnAction, "Pyre: neuzav\u0159en\xE1 povinnost na konci tahu");
+    check48(!finished.pendingEndTurnAction, "Pyre: neuzav\u0159en\xE1 povinnost na konci tahu");
     out.combatRuntime.sequence = finished;
     out.combatRuntime.clock = { round: finished.round, actorId: currentEncounterActor2(finished) || "" };
     const jid = "pyre:" + stage.id;
-    check47(!out.journal.some((j) => j.id === jid), "Pyre: duplicitn\xED potvrzen\xED");
+    check48(!out.journal.some((j) => j.id === jid), "Pyre: duplicitn\xED potvrzen\xED");
     out.journal.push({
       id: jid,
       characterId: stage.casterId,
@@ -76644,12 +76826,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...res, document: res.ok ? out : null, serialized: res.ok ? serialized : null };
   }
   function persistGuidedPyreTotalReleaseSource({ stage, document: document2, storage, key: key7, baseline } = {}) {
-    check47(
+    check48(
       stage?.format === "hmk-guided-pyre-v1" && ["total-release-hyperburst-pending", "total-release-shade-pending"].includes(stage.phase) && stage.misfireD100 === 100 && js9(document2) === stage.documentWitness,
       "Pyre: Total Release vy\u017Eaduje \xFApln\xFD d\u016Fkaz fyzick\xFDch hod\u016F"
     );
     const seq = validateEncounterSequence2(document2.combatRuntime.sequence);
-    check47(js9(seq) === stage.sequenceWitness, "Pyre: Initiative zm\u011Bn\u011Bna p\u0159i Total Release");
+    check48(js9(seq) === stage.sequenceWitness, "Pyre: Initiative zm\u011Bn\u011Bna p\u0159i Total Release");
     let witness8 = prepareGuidedPyre({
       id: stage.id,
       document: document2,
@@ -76660,7 +76842,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     for (const die15 of [stage.castingRoll, 100, stage.totalReleaseSpiritRoll, ...stage.totalReleaseSpiritLossDice])
       witness8 = submitGuidedPyreDie(witness8, die15);
-    check47(js9(witness8) === js9(stage), "Pyre: fyzick\xFD Casting/Misfire/Spirit/d6 nesouhlas\xED");
+    check48(js9(witness8) === js9(stage), "Pyre: fyzick\xFD Casting/Misfire/Spirit/d6 nesouhlas\xED");
     const out = composeVerifiedPelahnTotalRelease({
       document: document2,
       stage,
@@ -76675,27 +76857,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-guided-doom-flame.js?v=94.158
   var cp12 = structuredClone;
   var js10 = JSON.stringify;
-  var check48 = (v, m) => {
+  var check49 = (v, m) => {
     if (!v) throw Error(m);
   };
   var int39 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
   var fireSunsign2 = Object.freeze({ "\xD9l\xE1ndus": -5, "Ar\xE1lius": 0, "Fen\xE9ri": 5, "\xC1hn\xF9": 10, "Angber\xE9lius": 15, "Nad\xE1i": 10, "H\xEErin": 5, "T\xE1r\xE6l": 0, "Tai": -5, "Sk\xF4rus": -10, "Mas\xE2ra": -15, "L\xE1do": -10 });
   var distance4 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   function casterFacts2(c) {
-    check48(
+    check49(
       c?.id && c.hmk?.arcane?.primaryConvocation === "P\xE8le\xE1hn" && Array.isArray(c.hmk.arcane.knownSpells) && c.hmk.arcane.knownSpells.includes("Doom Flame"),
       "Chyb\xED dolo\u017Een\xE1 Primary P\xE8le\xE1hn a nau\u010Den\xE9 kouzlo Doom Flame na kart\u011B postavy"
     );
-    check48(
+    check49(
       !(c.hmk.arcane.auralShockLevels > 0) && !c.hmk.arcane.activeMisfireWarp && !c.hmk.arcane.pendingPsycheTraitChoice,
       "HMK p190/203: Aural Shock a nevy\u0159e\u0161en\xE9 Aura warpage blokuj\xED neov\u011B\u0159en\xE9 dal\u0161\xED ses\xEDl\xE1n\xED"
     );
     const p = c.hmk.skills?.filter((x) => String(x.name).toLowerCase() === "pvarism");
-    check48(p?.length === 1 && int39(p[0].ml, 0, 200), "Chyb\xED aktu\xE1ln\xED Pvarism ML");
+    check49(p?.length === 1 && int39(p[0].ml, 0, 200), "Chyb\xED aktu\xE1ln\xED Pvarism ML");
     const sun = c.hmk.identity?.sunsign;
-    check48(Object.hasOwn(fireSunsign2, sun), "Chyb\xED jednozna\u010Dn\xE9 ov\u011B\u0159en\xE9 Sunsign kouzeln\xEDka");
+    check49(Object.hasOwn(fireSunsign2, sun), "Chyb\xED jednozna\u010Dn\xE9 ov\u011B\u0159en\xE9 Sunsign kouzeln\xEDka");
     const spellML = p[0].ml + fireSunsign2[sun] - 12;
-    check48(spellML >= 10 && spellML <= 200, "Spell ML mus\xED umo\u017Enit kladn\xFD Spell Index");
+    check49(spellML >= 10 && spellML <= 200, "Spell ML mus\xED umo\u017Enit kladn\xFD Spell Index");
     return { pvarismML: p[0].ml, sunsign: sun, sunsignModifier: fireSunsign2[sun], spellML, si: Math.floor(spellML / 10) };
   }
   function prepareDoomFlameSource2({
@@ -76708,50 +76890,50 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     conditionsConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check48(gmConfirmed && conditionsConfirmed, "GM mus\xED potvrdit viditelnost, klid a b\u011B\u017En\xFD cant i gesture");
+    check49(gmConfirmed && conditionsConfirmed, "GM mus\xED potvrdit viditelnost, klid a b\u011B\u017En\xFD cant i gesture");
     const seq = validateEncounterSequence2(sequence), caster = document2?.characters?.find((c) => c.id === casterId);
-    check48(
+    check49(
       caster && currentEncounterActor2(seq) === casterId && seq.active && !seq.pendingEndTurnAction && !seq.interruptActiveId,
       "Spellfire mus\xED b\xFDt pr\xE1v\u011B aktivn\xEDm tahem kouzeln\xEDka"
     );
-    check48(typeof id5 === "string" && id5.length > 0 && id5.length <= 140 && !seq.log.some((x) => x.eventId === id5), "Neplatn\xE9 nebo duplicitn\xED ID Area");
+    check49(typeof id5 === "string" && id5.length > 0 && id5.length <= 140 && !seq.log.some((x) => x.eventId === id5), "Neplatn\xE9 nebo duplicitn\xED ID Area");
     const facts = casterFacts2(caster), casterState = caster.hmk.healthState;
     validateCombatState(casterState);
-    check48(
+    check49(
       !["STN", "INC", "UNC", "KIA"].includes(casterState.shock) && !casterState.coma?.active && !["withdrawing", "routed", "catatonic"].includes(casterState.morale?.state) && !casterState.morale?.surrender?.active && !casterState.posture?.passNextTurn && !["STN", "INC", "UNC", "KIA"].includes(seq.entryShock) && !["withdrawing", "routed", "catatonic"].includes(seq.entryMorale),
       "Doom Flame: Shock, Morale \u010Di povinn\xFD Pass vylu\u010Duj\xED Spellfire"
     );
-    check48(
+    check49(
       caster.hmk.arcane.verifiedGestureEncumbrance === 0 && casterState.wounds.length === 0 && !casterState.pendingManeuver && !casterState.mishaps?.some((x) => !x.resolved),
       "Bez p\u0159esn\u011B ov\u011B\u0159en\xE9ho nulov\xE9ho ENC nebo p\u0159i zran\u011Bn\xED nen\xED Casting EML bezpe\u010Dn\u011B dolo\u017Een; chyb\xED p\u0159\xEDslu\u0161n\xFD modifik\xE1tor"
     );
     const commitment = seq.commitments?.[casterId];
-    check48(
+    check49(
       commitment?.status === "completed" && commitment.durationRounds === 2 && commitment.completedRound === seq.round && seq.log.some((x) => x.type === "concentration-complete" && x.actorId === casterId && x.round === seq.round && x.durationRounds === 2),
       "Doom Flame vy\u017Eaduje dv\u011B dolo\u017Een\xE1 kola koncentrace a dokon\u010Den\xFD spellstart"
     );
     const world = seq.spatialUnits;
-    check48(
+    check49(
       Array.isArray(world) && world.length === seq.order.length && seq.order.every((who) => world.filter((u) => u.id === who && Number.isFinite(u.x) && Number.isFinite(u.y)).length === 1),
       "Chyb\xED \xFApln\xE9 sou\u0159adnice st\u0159etnut\xED pro ur\u010Den\xED v\u0161ech c\xEDl\u016F"
     );
-    check48(!seq.spatialBarriers?.length, "LOS p\u0159es p\u0159ek\xE1\u017Eky vy\u017Eaduje dal\u0161\xED geometrick\xE9 ov\u011B\u0159en\xED; Area zablokov\xE1na");
-    for (const point2 of [center, seedFire]) check48(
+    check49(!seq.spatialBarriers?.length, "LOS p\u0159es p\u0159ek\xE1\u017Eky vy\u017Eaduje dal\u0161\xED geometrick\xE9 ov\u011B\u0159en\xED; Area zablokov\xE1na");
+    for (const point2 of [center, seedFire]) check49(
       point2 && Number.isFinite(point2.x) && Number.isFinite(point2.y),
       "Chyb\xED skute\u010Dn\xE9 sou\u0159adnice m\xEDsta v\xFDbuchu a zdrojov\xE9ho ohn\u011B"
     );
     const origin3 = world.find((u) => u.id === casterId);
-    check48(distance4(origin3, seedFire) <= 5 + 1e-7, "Doom Flame pot\u0159ebuje skute\u010Dn\xFD seed flame nejv\xFD\u0161e 5 ft od kouzeln\xEDka");
-    check48(distance4(origin3, center) <= facts.si * 30 + 1e-7, "C\xEDl le\u017E\xED mimo dolo\u017Een\xFD Doom Flame Range");
+    check49(distance4(origin3, seedFire) <= 5 + 1e-7, "Doom Flame pot\u0159ebuje skute\u010Dn\xFD seed flame nejv\xFD\u0161e 5 ft od kouzeln\xEDka");
+    check49(distance4(origin3, center) <= facts.si * 30 + 1e-7, "C\xEDl le\u017E\xED mimo dolo\u017Een\xFD Doom Flame Range");
     const radius2 = facts.si * 5 / 4;
     const targetIds = world.filter((u) => distance4(u, center) <= radius2 + 1e-7).map((u) => u.id);
-    check48(targetIds.length > 0, "Koule nezasahuje \u017E\xE1dnou evidovanou postavu");
-    check48(
+    check49(targetIds.length > 0, "Koule nezasahuje \u017E\xE1dnou evidovanou postavu");
+    check49(
       seq.order.every((who) => document2.characters.filter((c) => c.id === who).length === 1),
       "Area nem\xE1 v\u0161echny \xFA\u010Dastn\xEDky v jednom autoritativn\xEDm dokumentu"
     );
     const eml2 = Math.max(0, Math.min(100, facts.spellML - combatFatigueTotals(casterState).total));
-    check48(eml2 > 0, "Aktu\xE1ln\xED Casting EML nedovoluje dolo\u017Eit \xFAsp\u011B\u0161n\xFD Spellfire");
+    check49(eml2 > 0, "Aktu\xE1ln\xED Casting EML nedovoluje dolo\u017Eit \xFAsp\u011B\u0161n\xFD Spellfire");
     return {
       format: "hmk-doom-flame-stage-v1",
       id: id5,
@@ -76774,7 +76956,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function doomFlameRequirement2(stage) {
-    check48(stage?.format === "hmk-doom-flame-stage-v1", "Neplatn\xFD Area pr\u016Fvodce");
+    check49(stage?.format === "hmk-doom-flame-stage-v1", "Neplatn\xFD Area pr\u016Fvodce");
     if (stage.phase === "casting-d100") return { id: "castingRoll", faces: 100, label: `Doom Flame Casting d100 (EML ${stage.spellEML})` };
     if (stage.phase === "impact-d4") return { id: "fireD4", faces: 4, label: "Doom Flame Fire Impact d4" };
     if (stage.phase === "misfire-d100") return { id: "misfireD100", faces: 100, label: "Spell Misfire d100 (HMK str. 203)" };
@@ -76788,7 +76970,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function submitDoomFlameDie2(stage, value2) {
     const req4 = doomFlameRequirement2(stage);
-    check48(req4.faces && int39(value2, 1, req4.faces), "Chyb\xED skute\u010Dn\xFD fyzick\xFD hod d" + req4.faces);
+    check49(req4.faces && int39(value2, 1, req4.faces), "Chyb\xED skute\u010Dn\xFD fyzick\xFD hod d" + req4.faces);
     if (stage.phase === "casting-d100") {
       const sl = successLevel(value2, stage.spellEML);
       if (sl === SL.F) return { ...stage, castingRoll: value2, castingSL: "F", castingFatigue: 15, phase: "failed" };
@@ -76810,7 +76992,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (stage.phase === "total-release-spirit-loss") {
       const rolls = [...stage.totalReleaseSpiritLossDice, value2];
-      check48(rolls.length <= stage.totalReleaseSpiritLossCount, "P\u0159ebyte\u010Dn\xFD Spirit ML loss d6");
+      check49(rolls.length <= stage.totalReleaseSpiritLossCount, "P\u0159ebyte\u010Dn\xFD Spirit ML loss d6");
       return {
         ...stage,
         totalReleaseSpiritLossDice: rolls,
@@ -76826,7 +77008,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const document2 = JSON.parse(stage.documentWitness);
           const caster = document2.characters?.find((c) => c.id === stage.casterId);
           const spirit = caster?.hmk?.skills?.filter((x) => String(x.name).trim().toLowerCase() === "spirit");
-          check48(
+          check49(
             spirit?.length === 1 && int39(spirit[0].ml, 0, 200),
             "Total Release vy\u017Eaduje jednozna\u010Dnou aktu\xE1ln\xED Spirit ML kouzeln\xEDka"
           );
@@ -76883,18 +77065,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function resolveDoomFlameCohort({ stage, document: document2, rollsByTarget, noEvadeTargetIds, proactiveEvades = null, method = "weighted" } = {}) {
-    check48(stage?.phase === "ready" && js10(document2) === stage.documentWitness, "Area pr\u016Fvodce nebo \u017Eiv\xFD dokument se zm\u011Bnily");
+    check49(stage?.phase === "ready" && js10(document2) === stage.documentWitness, "Area pr\u016Fvodce nebo \u017Eiv\xFD dokument se zm\u011Bnily");
     const proactive = Object.entries(proactiveEvades ?? {});
-    check48(
+    check49(
       proactive.length <= 1 && proactive.every(([id5]) => stage.targetIds.includes(id5)),
       "Proaktivn\xED Evade mus\xED jednozna\u010Dn\u011B pat\u0159it jednomu zasa\u017Een\xE9mu c\xEDli (v\xEDce sou\u010Dasn\xFDch pohyb\u016F vy\u017Eaduje dal\u0161\xED kontrolu)"
     );
-    check48(
+    check49(
       Array.isArray(noEvadeTargetIds) && new Set(noEvadeTargetIds).size === noEvadeTargetIds.length && noEvadeTargetIds.every((id5) => stage.targetIds.includes(id5)) && noEvadeTargetIds.every((id5) => !proactiveEvades?.[id5]),
       "Dolo\u017Een\xE1 proactive Evade nem\u016F\u017Ee b\xFDt sou\u010Dasn\u011B odm\xEDtnuta"
     );
     const original = validateEncounterSequence2(document2.combatRuntime.sequence);
-    check48(js10(original) === stage.sequenceWitness, "Zm\u011Bna Initiative b\u011Bhem Area hod\u016F");
+    check49(js10(original) === stage.sequenceWitness, "Zm\u011Bna Initiative b\u011Bhem Area hod\u016F");
     const verifiedStart = prepareDoomFlameSource2({
       id: stage.id,
       sequence: original,
@@ -76906,7 +77088,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true
     });
     const verifiedFinal = submitDoomFlameDie2(submitDoomFlameDie2(verifiedStart, stage.castingRoll), stage.fireD4);
-    check48(js10(verifiedFinal) === js10(stage), "Podvr\u017Een\xFD Spell EML, Area geometrie, Casting SL nebo Impact d4");
+    check49(js10(verifiedFinal) === js10(stage), "Podvr\u017Een\xFD Spell EML, Area geometrie, Casting SL nebo Impact d4");
     const states10 = Object.fromEntries(document2.characters.map((c) => [c.id, c.hmk?.healthState]));
     const sourceSeq = recordScheduledHitCommit2(original, { actorId: stage.casterId, states: states10, gmConfirmed: true });
     let proactiveProof = null;
@@ -76922,7 +77104,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         gmConfirmed: true
       });
       const evidenceId = `${stage.id}:proactive-evade:${targetId}`;
-      check48(
+      check49(
         !sourceSeq.spatialEvents?.some((e) => e.id === evidenceId) && !sourceSeq.log.some((e) => e.type === "proactive-area-evade" && e.actorId === targetId && e.dueRound >= original.round),
         "Evade u\u017E byla jednou uplatn\u011Bna nebo st\xE1le dlu\u017E\xED p\u0159\xED\u0161t\xED vlastn\xED tah"
       );
@@ -76948,18 +77130,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       });
     }
     const affectedIds = sourceSeq.spatialUnits.filter((u) => distance4(u, stage.center) <= stage.radius + 1e-7).map((u) => u.id);
-    check48(affectedIds.length > 0, "Doom Flame bez jak\xE9hokoli zasa\u017Een\xE9ho c\xEDle vy\u017Eaduje zvl\xE1\u0161tn\xED nezran\u011Bnou Area transakci");
-    check48(affectedIds.every((id5) => stage.targetIds.includes(id5)), "Proaktivn\xED Evade zm\u011Bnila mno\u017Einu c\xEDl\u016F neov\u011B\u0159en\xFDm zp\u016Fsobem");
-    check48(
+    check49(affectedIds.length > 0, "Doom Flame bez jak\xE9hokoli zasa\u017Een\xE9ho c\xEDle vy\u017Eaduje zvl\xE1\u0161tn\xED nezran\u011Bnou Area transakci");
+    check49(affectedIds.every((id5) => stage.targetIds.includes(id5)), "Proaktivn\xED Evade zm\u011Bnila mno\u017Einu c\xEDl\u016F neov\u011B\u0159en\xFDm zp\u016Fsobem");
+    check49(
       affectedIds.every((id5) => noEvadeTargetIds.includes(id5) !== (rollsByTarget?.[id5]?.dodgeD100 != null)),
       "HMK p166: ka\u017Ed\xFD st\xE1le zasa\u017Een\xFD c\xEDl mus\xED odm\xEDtnout Evade nebo dodat dolo\u017Een\xFD fyzick\xFD Dodge d100"
     );
-    check48(
+    check49(
       Object.keys(rollsByTarget ?? {}).length === affectedIds.length && Object.keys(rollsByTarget).every((id5) => affectedIds.includes(id5)),
       "Hody Area mus\xED odpov\xEDdat skute\u010Dn\xFDm c\xEDl\u016Fm a\u017E po Evade pohybu"
     );
     const token = Object.keys(sourceSeq.confirmedHits).find((k) => !original.confirmedHits?.[k]);
-    check48(token, "Nepoda\u0159ilo se dolo\u017Eit jedine\u010Dn\xFD origin Attack token");
+    check49(token, "Nepoda\u0159ilo se dolo\u017Eit jedine\u010Dn\xFD origin Attack token");
     sourceSeq.confirmedHits[token].actionKind = "area";
     sourceSeq.confirmedHits[token].sourceEventId = stage.id;
     const event = {
@@ -77022,9 +77204,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     casterState.lastRound = Math.max(casterState.lastRound, stage.round);
     validateCombatState(casterState);
     afterStates[stage.casterId] = casterState;
-    check48(dueInjuryMorale(casterState).length === 0, "Kouzeln\xEDk m\xE1 dosud splatnou Injury Morale");
+    check49(dueInjuryMorale(casterState).length === 0, "Kouzeln\xEDk m\xE1 dosud splatnou Injury Morale");
     const finalSeq = finishEncounterTurn2(cohortPlan.sequence, afterStates, { action: "incant", gmConfirmed: true });
-    check48(!finalSeq.pendingEndTurnAction, "Povinn\xE9 n\xE1sledky na konci tahu mus\xED b\xFDt samostatn\u011B vyhodnoceny");
+    check49(!finalSeq.pendingEndTurnAction, "Povinn\xE9 n\xE1sledky na konci tahu mus\xED b\xFDt samostatn\u011B vyhodnoceny");
     return {
       format: "hmk-doom-flame-complete-v1",
       stageId: stage.id,
@@ -77037,16 +77219,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function persistGuidedDoomFlame({ stage, rollsByTarget, noEvadeTargetIds, proactiveEvades = null, plan, document: document2, storage, key: key7, baseline, method = "weighted" } = {}) {
-    check48(
+    check49(
       plan?.format === "hmk-doom-flame-complete-v1" && document2 && js10(document2) === stage?.documentWitness,
       "Ne\xFApln\xFD \u010Di zastaral\xFD Area z\xE1pis"
     );
     const fresh = resolveDoomFlameCohort({ stage, document: document2, rollsByTarget, noEvadeTargetIds, proactiveEvades, method });
-    check48(js10(fresh) === js10(plan), "Podvr\u017Een\xFD nebo zm\u011Bn\u011Bn\xFD Area v\xFDsledek");
+    check49(js10(fresh) === js10(plan), "Podvr\u017Een\xFD nebo zm\u011Bn\u011Bn\xFD Area v\xFDsledek");
     const out = cp12(document2);
     for (const [id5, state] of Object.entries(fresh.states)) {
       const c = out.characters.find((c2) => c2.id === id5);
-      check48(c?.hmk && Array.isArray(c.hmk.injuries), "Chyb\xED postava nebo trval\xFD seznam zran\u011Bn\xED");
+      check49(c?.hmk && Array.isArray(c.hmk.injuries), "Chyb\xED postava nebo trval\xFD seznam zran\u011Bn\xED");
       c.hmk.healthState = cp12(state);
       for (const wound5 of state.wounds) {
         const entry5 = c.hmk.injuries.find((w) => w.id === wound5.id && w.combatRecord === true);
@@ -77059,7 +77241,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const rollEvidence = Object.fromEntries(Object.entries(rollsByTarget).map(([id5, r]) => [id5, cp12(r)]));
     for (const id5 of /* @__PURE__ */ new Set([stage.casterId, ...fresh.targetIds, ...Object.keys(proactiveEvades ?? {})])) {
       const journalId = `doom-flame:${stage.id}:${id5}`;
-      check48(!out.journal.some((j) => j.id === journalId), "Duplicitn\xED Area z\xE1znam");
+      check49(!out.journal.some((j) => j.id === journalId), "Duplicitn\xED Area z\xE1znam");
       out.journal.push({
         id: journalId,
         characterId: id5,
@@ -77082,9 +77264,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...res, document: res.ok ? out : null, serialized: res.ok ? serialized : null };
   }
   function persistFailedDoomFlame({ stage, document: document2, storage, key: key7, baseline } = {}) {
-    check48(stage?.format === "hmk-doom-flame-stage-v1" && stage.phase === "failed" && stage.castingSL === "F" && js10(document2) === stage.documentWitness, "Neplatn\xFD nebo zm\u011Bn\u011Bn\xFD failed Casting pr\u016Fvodce");
+    check49(stage?.format === "hmk-doom-flame-stage-v1" && stage.phase === "failed" && stage.castingSL === "F" && js10(document2) === stage.documentWitness, "Neplatn\xFD nebo zm\u011Bn\u011Bn\xFD failed Casting pr\u016Fvodce");
     const seq = validateEncounterSequence2(document2.combatRuntime.sequence);
-    check48(js10(seq) === stage.sequenceWitness, "Zm\u011Bna Initiative p\u0159i ne\xFAsp\u011B\u0161n\xE9m Spellfire");
+    check49(js10(seq) === stage.sequenceWitness, "Zm\u011Bna Initiative p\u0159i ne\xFAsp\u011B\u0161n\xE9m Spellfire");
     const initial = prepareDoomFlameSource2({
       id: stage.id,
       sequence: seq,
@@ -77096,7 +77278,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true
     });
     const verified2 = submitDoomFlameDie2(initial, stage.castingRoll);
-    check48(js10(verified2) === js10(stage), "Podvr\u017Een\xFD casting d100, jeho F v\xFDsledek nebo Fatigue");
+    check49(js10(verified2) === js10(stage), "Podvr\u017Een\xFD casting d100, jeho F v\xFDsledek nebo Fatigue");
     const all = Object.fromEntries(document2.characters.map((c) => [c.id, c.hmk?.healthState]));
     const newState = cp12(all[stage.casterId]);
     validateCombatState(newState);
@@ -77109,7 +77291,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     newState.lastRound = Math.max(newState.lastRound, stage.round);
     validateCombatState(newState);
-    check48(dueInjuryMorale(newState).length === 0, "Kouzeln\xEDk m\xE1 splatn\xE9 Injury Morale");
+    check49(dueInjuryMorale(newState).length === 0, "Kouzeln\xEDk m\xE1 splatn\xE9 Injury Morale");
     const next = cp12(seq);
     next.log.push({
       type: "area-casting-failed",
@@ -77122,13 +77304,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       physicalDice: [{ faces: 100, value: stage.castingRoll, source: "GM-entered-physical-die" }]
     });
     const outcome2 = finishEncounterTurn2(validateEncounterSequence2(next), { ...all, [stage.casterId]: newState }, { action: "incant", gmConfirmed: true });
-    check48(!outcome2.pendingEndTurnAction, "Splatn\xE9 n\xE1sledky na konci failed Casting");
+    check49(!outcome2.pendingEndTurnAction, "Splatn\xE9 n\xE1sledky na konci failed Casting");
     const out = cp12(document2);
     out.combatRuntime.sequence = outcome2;
     out.combatRuntime.clock = { round: outcome2.round, actorId: currentEncounterActor2(outcome2) || "" };
     out.characters.find((c) => c.id === stage.casterId).hmk.healthState = newState;
     const jid = `doom-flame-failed:${stage.id}`;
-    check48(!out.journal.some((x) => x.id === jid), "Duplicitn\xED failed Casting d\u016Fkaz");
+    check49(!out.journal.some((x) => x.id === jid), "Duplicitn\xED failed Casting d\u016Fkaz");
     out.journal.push({
       id: jid,
       characterId: stage.casterId,
@@ -77150,12 +77332,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { ...res, document: res.ok ? out : null, serialized: res.ok ? serialized : null };
   }
   function persistDoomFlameFormMisfire({ stage, document: document2, storage, key: key7, baseline } = {}) {
-    check48(
+    check49(
       stage?.format === "hmk-doom-flame-stage-v1" && ["misfire-form-failure", "misfire-mental-trauma"].includes(stage.phase) && stage.castingSL === "CF" && js10(document2) === stage.documentWitness,
       "Chyb\xED \xFApln\xFD dolo\u017Een\xFD Spell Misfire z aktu\xE1ln\xEDho dokumentu"
     );
     const seq = validateEncounterSequence2(document2.combatRuntime.sequence);
-    check48(js10(seq) === stage.sequenceWitness, "Zm\u011Bna Initiative mezi Casting a Misfire");
+    check49(js10(seq) === stage.sequenceWitness, "Zm\u011Bna Initiative mezi Casting a Misfire");
     const original = prepareDoomFlameSource2({
       id: stage.id,
       sequence: seq,
@@ -77167,7 +77349,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true
     });
     const verified2 = submitDoomFlameDie2(submitDoomFlameDie2(original, stage.castingRoll), stage.misfireD100);
-    check48(js10(verified2) === js10(stage), "Podvr\u017Een\xE9 fyzick\xE9 hody, Misfire nebo Fatigue");
+    check49(js10(verified2) === js10(stage), "Podvr\u017Een\xE9 fyzick\xE9 hody, Misfire nebo Fatigue");
     const all = Object.fromEntries(document2.characters.map((c) => [c.id, c.hmk?.healthState]));
     const nextState = cp12(all[stage.casterId]);
     validateCombatState(nextState);
@@ -77194,7 +77376,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
     nextState.lastRound = Math.max(nextState.lastRound, stage.round);
     validateCombatState(nextState);
-    check48(dueInjuryMorale(nextState).length === 0, "Z\u016Fstala splatn\xE1 Injury Morale");
+    check49(dueInjuryMorale(nextState).length === 0, "Z\u016Fstala splatn\xE1 Injury Morale");
     const next = cp12(seq);
     next.log.push({
       type: stage.phase === "misfire-mental-trauma" ? "spell-misfire-mental-trauma" : "spell-misfire-form-failure",
@@ -77215,7 +77397,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       { ...all, [stage.casterId]: nextState },
       { action: "incant", gmConfirmed: true }
     );
-    check48(!result4.pendingEndTurnAction, "Nevy\u0159e\u0161en\xE1 povinn\xE1 reakce po Misfire");
+    check49(!result4.pendingEndTurnAction, "Nevy\u0159e\u0161en\xE1 povinn\xE1 reakce po Misfire");
     const out = cp12(document2);
     out.combatRuntime.sequence = result4;
     out.combatRuntime.clock = { round: result4.round, actorId: currentEncounterActor2(result4) || "" };
@@ -77224,14 +77406,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (stage.phase === "misfire-mental-trauma")
       applyMisfireArcaneTrauma(caster.hmk.arcane, classifySpellMisfire(stage.misfireD100, 6), stage.id);
     if (stage.crucialMisfire) {
-      check48(caster.hmk.arcane?.knownSpells?.includes("Doom Flame"), "Crucial Misfire: chyb\xED p\u016Fvodn\xED zn\xE1m\xE9 kouzlo");
+      check49(caster.hmk.arcane?.knownSpells?.includes("Doom Flame"), "Crucial Misfire: chyb\xED p\u016Fvodn\xED zn\xE1m\xE9 kouzlo");
       caster.hmk.arcane.knownSpells = caster.hmk.arcane.knownSpells.filter((x) => x !== "Doom Flame");
       caster.hmk.arcane.misfireLostSpells ??= [];
-      check48(!caster.hmk.arcane.misfireLostSpells.includes("Doom Flame"), "Kouzlo ji\u017E bylo ztraceno");
+      check49(!caster.hmk.arcane.misfireLostSpells.includes("Doom Flame"), "Kouzlo ji\u017E bylo ztraceno");
       caster.hmk.arcane.misfireLostSpells.push("Doom Flame");
     }
     const jid = "doom-flame-misfire:" + stage.id;
-    check48(!out.journal.some((x) => x.id === jid), "Duplicitn\xED Spell Misfire");
+    check49(!out.journal.some((x) => x.id === jid), "Duplicitn\xED Spell Misfire");
     out.journal.push({
       id: jid,
       characterId: stage.casterId,
@@ -77628,7 +77810,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-mounted-ride-by.js
-  var check49 = (x, m) => {
+  var check50 = (x, m) => {
     if (!x) throw Error(m);
   };
   var js11 = JSON.stringify;
@@ -77671,7 +77853,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence);
     const characters = document2.characters, states10 = liveStates(document2);
     const rider = characters.find((c) => c.id === riderId), mount = characters.find((c) => c.id === mountId), target = characters.find((c) => c.id === targetId);
-    check49(
+    check50(
       rider && mount && target && (/* @__PURE__ */ new Set([riderId, mountId, targetId])).size === 3 && aimZN === 1,
       "Ride-by: dolo\u017Ete skute\u010Dn\xE9ho jezdce, mounta a jin\xE9ho protivn\xEDka, bez nezaji\u0161t\u011Bn\xE9ho Reach aim"
     );
@@ -77692,11 +77874,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed
     });
     const targetUnit = battlefield.units.find((u) => u.id === targetId);
-    check49(
+    check50(
       targetUnit && targetUnit.foe === true && stage.projection.actualPath.slice(1).some((p, i) => segmentDistance(targetUnit, stage.projection.actualPath[i], p) <= Math.max(5, battlefield.units.find((x) => x.id === riderId).reachFt) + 1e-7),
       "Ride-by nem\xE1 dosa\u017Eiteln\xFD c\xEDl pod\xE9l skute\u010Dn\xE9 trasy"
     );
-    check49(typeof sourceSignature === "string" && sourceSignature.length >= 1, "Chyb\xED podpis fyzick\xE9 bojov\xE9 posloupnosti");
+    check50(typeof sourceSignature === "string" && sourceSignature.length >= 1, "Chyb\xED podpis fyzick\xE9 bojov\xE9 posloupnosti");
     const built = createLiveGuidedMelee({
       id: id5 + ":melee",
       timelineId: seq.timelineId,
@@ -77721,7 +77903,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const penalty = mountedPenalty(rider.hmk.skills.find((x) => String(x.name).toLowerCase() === "riding").ml);
     const modified = Math.max(0, Math.min(100, melee.attackerEML + penalty));
     const weapon2 = built.session.weaponByActor[riderId];
-    check49(weapon2 && Number.isSafeInteger(weapon2.otherModifier ?? 0), "Nezn\xE1m\xFD Strike Impact modifier");
+    check50(weapon2 && Number.isSafeInteger(weapon2.otherModifier ?? 0), "Nezn\xE1m\xFD Strike Impact modifier");
     const prior = states10[riderId]?.mountedRiderImpact;
     const priorBonus = riderImpactAtRound(prior, seq.round);
     const impact = stage.impactPreview.bonus || priorBonus;
@@ -77758,40 +77940,40 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return proof2;
   }
   function replayMountedRideByAttack(stage, transcript) {
-    check49(
+    check50(
       stage?.format === "hmk-mounted-ride-by-stage-v1" && Array.isArray(transcript) && transcript.length > 0 && transcript.length <= 140,
       "Ride-by: chyb\xED dolo\u017Een\xE1 posloupnost fyzick\xFDch hod\u016F a deklarac\xED"
     );
     let s = stage.attack;
     for (const entry5 of transcript) {
       const req4 = guidedAttackRequirement(s);
-      check49(
+      check50(
         entry5?.kind === req4.kind && entry5.id === req4.id,
         "Ride-by: chyb\u011Bj\xEDc\xED, p\u0159eh\xE1zen\xFD nebo podvr\u017Een\xFD krok Melee"
       );
       if (req4.kind === "choice") s = chooseGuidedAttack(s, entry5.value);
       else if (req4.kind === "die") {
-        check49(
+        check50(
           Number.isSafeInteger(entry5.value) && entry5.value >= 1 && entry5.value <= req4.faces,
           "Ride-by: skute\u010Dn\xFD fyzick\xFD hod nesouhlas\xED s po\u017Eadovanou kostkou"
         );
         s = submitGuidedAttackDie(s, entry5.value);
       } else if (req4.kind === "automatic") {
         const next = advanceGuidedAttack(s);
-        check49(js11(next) !== js11(s), "Ride-by: automatick\xFD krok nepostupuje");
+        check50(js11(next) !== js11(s), "Ride-by: automatick\xFD krok nepostupuje");
         s = next;
       } else throw Error("Ride-by: tento typ kroku m\xE1 samostatn\xFD povinn\xFD pr\u016Fvodce");
     }
-    check49(guidedAttackRequirement(s).kind === "complete", "Ride-by: ne\xFApln\xE9 fyzick\xE9 Melee hody");
+    check50(guidedAttackRequirement(s).kind === "complete", "Ride-by: ne\xFApln\xE9 fyzick\xE9 Melee hody");
     return s;
   }
   function finalizeMountedRideBy({ stage, attackSession, transcript, document: document2, injuryMoraleRolls = {} } = {}) {
-    check49(
+    check50(
       stage?.format === "hmk-mounted-ride-by-stage-v1" && js11(document2) === stage.documentWitness,
       "Zastaral\xE9 nebo ne\xFApln\xE9 Ride-by"
     );
     const seq = validateEncounterSequence2(document2.combatRuntime.sequence), states10 = liveStates(document2);
-    check49(js11(seq) === stage.sequenceWitness, "Po\u0159ad\xED nebo pozice byly b\u011Bhem \xFAtoku zm\u011Bn\u011Bny");
+    check50(js11(seq) === stage.sequenceWitness, "Po\u0159ad\xED nebo pozice byly b\u011Bhem \xFAtoku zm\u011Bn\u011Bny");
     const m = stage.movement, decl = JSON.parse(stage.attackInputWitness);
     const verified2 = prepareMountedRideBy({
       id: stage.id,
@@ -77809,17 +77991,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true,
       ...decl
     });
-    check49(js11(verified2) === js11(stage), "Podvr\u017Een\xFD Rider Impact, Reach, mapa, zbra\u0148 \u010Di Mounted Control");
-    check49(
+    check50(js11(verified2) === js11(stage), "Podvr\u017Een\xFD Rider Impact, Reach, mapa, zbra\u0148 \u010Di Mounted Control");
+    check50(
       js11(replayMountedRideByAttack(stage, transcript)) === js11(attackSession),
       "Ride-by: v\xFDsledek fyzick\xE9ho Melee neodpov\xEDd\xE1 replayi deklarac\xED, voleb a hod\u016F"
     );
     const clean3 = stage.attack;
-    check49(
+    check50(
       attackSession?.id === clean3.id && attackSession.kind === "melee" && attackSession.attackerId === stage.riderId && attackSession.defenderId === stage.targetId && js11(attackSession.inventory) === js11(clean3.inventory) && js11(attackSession.weaponByActor) === js11(clean3.weaponByActor) && js11(attackSession.meleeSession?.attackerEML) === js11(clean3.meleeSession?.attackerEML) && attackSession.sourceSignature === stage.sourceSignature,
       "Ride-by fyzick\xFD bojov\xFD pr\u016Fvodce neodpov\xEDd\xE1 \u017Eiv\xE9 deklaraci, v\xFDstroji nebo Mounted Impact"
     );
-    check49(
+    check50(
       attackSession.phase === "hit" && attackSession.hitSession && attackSession.finalAttack?.attackerMishap == null && attackSession.finalAttack?.defenderMishap == null && !attackSession.finalAttack?.weaponDamageCheck && !attackSession.finalAttack?.counterStrike,
       "Ride-by vy\u017Eaduje dal\u0161\xED Mishap, Weapon Damage, TA nebo Counterstrike pr\u016Fvodce; nelze jej p\u0159esko\u010Dit"
     );
@@ -77833,16 +78015,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const nextStates = { ...states10 };
     if (resolved.strike) nextStates[stage.targetId] = resolved.state;
     const due2 = dueInjuryMorale(nextStates[stage.targetId]);
-    check49(
+    check50(
       due2.length === Object.keys(injuryMoraleRolls).length && Object.keys(injuryMoraleRolls).every((w) => due2.some((x) => x.woundId === w)),
       "Ride-by: dolo\u017Ete ka\u017Edou pr\xE1v\u011B splatnou Injury Morale samostatn\xFDm fyzick\xFDm d100"
     );
     const target = document2.characters.find((c) => c.id === stage.targetId);
     const init = target.hmk.skills.filter((x) => String(x.name).trim().toLowerCase() === "initiative");
-    check49(init.length === 1 && Number.isSafeInteger(init[0].ml), "Ride-by: chyb\xED skute\u010Dn\xE1 Initiative ML zasa\u017Een\xE9ho");
+    check50(init.length === 1 && Number.isSafeInteger(init[0].ml), "Ride-by: chyb\xED skute\u010Dn\xE1 Initiative ML zasa\u017Een\xE9ho");
     for (const d of due2) {
       const evidence3 = injuryMoraleRolls[d.woundId];
-      check49(
+      check50(
         evidence3 && Number.isSafeInteger(evidence3.roll) && evidence3.roll >= 1 && evidence3.roll <= 100 && Number.isSafeInteger(evidence3.aberrance) && evidence3.aberrance >= 0 && evidence3.aberrance <= 200,
         "Ride-by Injury Morale: chyb\xED fyzick\xFD d100 nebo dolo\u017Een\xE1 Aberrance"
       );
@@ -77862,7 +78044,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const priorImpact = nextStates[stage.riderId].mountedRiderImpact;
     const fromPrior = stage.movement.impactPreview.bonus === 0 && riderImpactAtRound(priorImpact, seq.round) > 0;
     if (fromPrior) {
-      check49(
+      check50(
         js11(priorImpact) === js11(stage.impactAward),
         "Rider Impact z p\u0159edchoz\xEDho kola nebyl nez\xE1visle ov\u011B\u0159en"
       );
@@ -77875,24 +78057,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         straightDistanceFt: stage.movement.straightDistanceFt,
         gmConfirmed: true
       });
-      check49(js11(awarded.result) === js11(stage.impactAward), "Trval\xFD Rider Impact nesouhlas\xED s ov\u011B\u0159enou dr\xE1hou");
+      check50(js11(awarded.result) === js11(stage.impactAward), "Trval\xFD Rider Impact nesouhlas\xED s ov\u011B\u0159enou dr\xE1hou");
       nextStates[stage.riderId] = awarded.state;
     }
     for (const id5 of [stage.riderId, stage.mountId, stage.targetId]) {
       const state = nextStates[id5];
       validateCombatState(state);
-      check49(
+      check50(
         dueInjuryMorale(state).length === 0 && !state.mishaps?.some((x) => !x.resolved),
         "Splatn\xE9 povinn\xE9 n\xE1sledky mus\xED b\xFDt dokon\u010Deny p\u0159ed spole\u010Dn\xFDm z\xE1pisem"
       );
     }
     let next = recordScheduledHitCommit2(seq, { actorId: stage.riderId, states: states10, gmConfirmed: true });
     next = finishEncounterTurn2(next, nextStates, { action: "attack", gmConfirmed: true });
-    check49(!next.pendingEndTurnAction, "Nedokon\u010Den\xE9 n\xE1sledky na konci jezdcova tahu");
+    check50(!next.pendingEndTurnAction, "Nedokon\u010Den\xE9 n\xE1sledky na konci jezdcova tahu");
     next = startEncounterTurn2(next, nextStates);
-    check49(currentEncounterActor2(next) === stage.mountId, "Mount mus\xED jednat na n\xE1sleduj\xEDc\xEDm shodn\xE9m IR");
+    check50(currentEncounterActor2(next) === stage.mountId, "Mount mus\xED jednat na n\xE1sleduj\xEDc\xEDm shodn\xE9m IR");
     next = finishEncounterTurn2(next, nextStates, { action: "move", gmConfirmed: true });
-    check49(!next.pendingEndTurnAction, "Nedokon\u010Den\xE9 n\xE1sledky tahu mounta");
+    check50(!next.pendingEndTurnAction, "Nedokon\u010Den\xE9 n\xE1sledky tahu mounta");
     const mv = stage.movement;
     next.spatialUnits = next.spatialUnits.map((u) => [stage.riderId, stage.mountId].includes(u.id) ? { ...u, x: mv.projection.finalPosition.x, y: mv.projection.finalPosition.y } : u);
     next.spatialEvents ??= [];
@@ -77936,16 +78118,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function persistMountedRideBy({ stage, attackSession, transcript, injuryMoraleRolls = {}, plan, document: document2, storage, key: key7, baseline } = {}) {
-    check49(
+    check50(
       stage?.format === "hmk-mounted-ride-by-stage-v1" && plan?.format === "hmk-mounted-ride-by-plan-v1",
       "Neov\u011B\u0159en\xFD Ride-by transak\u010Dn\xED pl\xE1n"
     );
     const fresh = finalizeMountedRideBy({ stage, attackSession, transcript, document: document2, injuryMoraleRolls });
-    check49(js11(fresh) === js11(plan), "Ride-by pl\xE1n nesouhlas\xED s pravidlov\xFDm p\u0159epo\u010Dtem");
+    check50(js11(fresh) === js11(plan), "Ride-by pl\xE1n nesouhlas\xED s pravidlov\xFDm p\u0159epo\u010Dtem");
     const out = cp14(document2);
     out.combatRuntime.sequence = cp14(fresh.sequence);
     out.combatRuntime.clock = { round: fresh.sequence.round, actorId: currentEncounterActor2(fresh.sequence) || "" };
-    check49(
+    check50(
       fresh.riderState?.mountedRiderImpact && riderImpactAtRound(fresh.riderState.mountedRiderImpact, stage.movement.round) === stage.impactAward.bonus,
       "Chyb\xED trval\xE1 platnost bonusu pro jezdce"
     );
@@ -77961,7 +78143,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     for (const id5 of [stage.riderId, stage.mountId, stage.targetId]) {
       const jid = `mounted-ride-by:${stage.id}:${id5}`;
-      check49(!out.journal.some((x) => x.id === jid), "Duplicitn\xED Ride-by journal");
+      check50(!out.journal.some((x) => x.id === jid), "Duplicitn\xED Ride-by journal");
       out.journal.push({
         id: jid,
         characterId: id5,
@@ -78531,41 +78713,41 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-spell-aural-recovery.js
   var cp16 = structuredClone;
   var js12 = JSON.stringify;
-  var check50 = (x, m) => {
+  var check51 = (x, m) => {
     if (!x) throw Error(m);
   };
   var whole32 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var resultName = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   function validateCandidate(document2, characterId) {
     const person = document2?.characters?.find((c) => c.id === characterId);
-    check50(
+    check51(
       person && document2.characters.filter((c) => c.id === characterId).length === 1,
       "Aural Recovery: postava nen\xED jednozna\u010Dn\u011B dolo\u017Eena"
     );
     const seq = document2?.combatRuntime?.sequence ? validateEncounterSequence2(document2.combatRuntime.sequence) : { active: false, round: Math.max(1, person.hmk.healthState?.lastRound || 1), pendingEndTurnAction: null, interruptActiveId: null };
-    check50(
+    check51(
       seq.active !== true && !seq.pendingEndTurnAction && !seq.interruptActiveId,
       "Aural Recovery: nedokon\u010Den\xE9 Initiative, povinnosti nebo p\u0159eru\u0161en\xED"
     );
     const state = validateCombatState(person.hmk?.healthState), arc = person.hmk?.arcane;
-    check50(state.shock !== "KIA", "Aural Recovery: zem\u0159el\xE1 postava nem\u016F\u017Ee prov\xE1d\u011Bt Will Roll");
-    check50(
+    check51(state.shock !== "KIA", "Aural Recovery: zem\u0159el\xE1 postava nem\u016F\u017Ee prov\xE1d\u011Bt Will Roll");
+    check51(
       arc && whole32(arc.auralShockLevels, 1, 99) && whole32(state.fatigue.otherWeakness, 5 * arc.auralShockLevels, 99999),
       "Aural Recovery: neplatn\xE9 \xFArovn\u011B \u010Di sou\u010Dasn\xE1 Aural Weakness"
     );
-    check50(
+    check51(
       !arc.pendingPsycheTraitChoice && !arc.activeMisfireWarp && !arc.astralState && !arc.spiritState && (!arc.possessed || typeof arc.mediumPossessionId === "string"),
       "Aural Recovery: nevy\u0159e\u0161en\xE9 ment\xE1ln\xED povinnosti / spirit-astral soub\u011Bh"
     );
-    check50(
+    check51(
       state.events.some((e) => [MEDIUM_AURAL_EVENT, MEDIUM_SHADE_AURAL_EVENT, "hmk-spell-misfire", "hmk-spell-total-release", "hmk-shaman-talisman-aural", "hmk-shaman-rite-aural", "hmk-astral-transcendence-aural", "hmk-alchemy-dissolution-aural", "hmk-alchemy-physic-aural", "hmk-alchemy-erudition-aural", "hmk-alchemy-footpad-aural", "hmk-alchemy-egosight-aural", "hmk-alchemy-verity-aural", "hmk-alchemy-exsiccation-aural", "hmk-alchemy-profusion-aural", "hmk-alchemy-remaining-aural"].includes(e.type) && whole32(e.details?.auralShock, 1, 6)),
       "Aural Recovery: nen\xED dolo\u017Een p\u016Fvod Aural Shock z podporovan\xE9ho zdroje"
     );
     const wil = person.hmk?.attributes?.wil;
-    check50(whole32(wil, 1, 40), "Aural Recovery: chyb\xED skute\u010Dn\xFD Will attribute");
+    check51(whole32(wil, 1, 40), "Aural Recovery: chyb\xED skute\u010Dn\xFD Will attribute");
     const earlier = state.events.filter((e) => e.type === "hmk-aural-shock-recovery");
     const previous = arc.auralRecoveryLastDay ?? null;
-    check50(
+    check51(
       previous === null && earlier.length === 0 || whole32(previous, 1, 999999) && earlier.length > 0 && earlier.at(-1)?.details?.gameDay === previous,
       "Aural Recovery: nesoulad historick\xE9 denn\xED evidence"
     );
@@ -78600,27 +78782,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check50(
+    check51(
       gmConfirmed === true && gmConfirmedDayElapsed === true && whole32(gameDay, 1, 999999) && whole32(d1002, 1, 100) && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140,
       "Aural Recovery vy\u017Eaduje fyzick\xFD d100, den a dv\u011B v\xFDslovn\xE1 potvrzen\xED GM"
     );
-    check50(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
+    check51(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
     const { seq, state, arc, willEML, previous } = validateCandidate(document2, characterId);
-    check50(
+    check51(
       previous === null || gameDay > previous,
       "Aural Recovery: pouze jeden fyzick\xFD Will test za hern\xED den"
     );
-    check50(
+    check51(
       !state.events.some((e) => e.id === eventId) && !(document2.journal ?? []).some((j) => j.id === "aural-recovery:" + eventId),
       "Aural Recovery: pokus opakovat stejn\xFD d\u016Fkaz"
     );
     const sl = successLevel(d1002, willEML), outcome2 = auralShockRecovery({ levels: arc.auralShockLevels, sl });
     const delta = arc.auralShockLevels - outcome2.levels;
-    check50(
+    check51(
       delta >= 0 && delta <= 2 && state.fatigue.otherWeakness >= delta * 5,
       "Aural Recovery: neov\u011B\u0159iteln\xE1 zm\u011Bna Aural Weakness"
     );
-    check50(
+    check51(
       state.morale?.psycheStress + outcome2.psycheStressGained <= 99999,
       "Aural Recovery: p\u0159ekro\u010Den limit PSY"
     );
@@ -78681,37 +78863,37 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-spell-psyche-manifestation.js
   var cp17 = structuredClone;
   var js13 = JSON.stringify;
-  var check51 = (x, m) => {
+  var check52 = (x, m) => {
     if (!x) throw Error(m);
   };
   var whole33 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   function eligible(document2, characterId, trait) {
     const p = document2?.characters?.find((c) => c.id === characterId);
-    check51(
+    check52(
       p && document2.characters.filter((c) => c.id === characterId).length === 1,
       "Psyche Manifestation: chyb\xED jednozna\u010Dn\xE1 postava"
     );
     const arc = p.hmk?.arcane, state = validateCombatState(p.hmk?.healthState);
-    check51(
+    check52(
       arc && !arc.pendingPsycheTraitChoice && typeof trait === "string",
       "Psyche Manifestation: nejd\u0159\xEDve dokon\u010Dete v\u0161echny volby trait\u016F"
     );
     const cases2 = arc.psycheTraumas ?? [];
-    check51(
+    check52(
       Array.isArray(cases2) && cases2.filter((z) => z.trait === trait && z.recovered !== true).length === 1,
       "Psyche Manifestation: jedine\u010Dn\xFD d\u0159\xEDv\u011Bj\u0161\xED trait nenalezen"
     );
     const t = cases2.find((z) => z.trait === trait && z.recovered !== true);
-    check51(
+    check52(
       t.recovered === false && t.manifested === false && t.manifestationPending === true && whole33(t.psycheLevels, 1, 99999) && Array.isArray(t.sourceEventIds) && t.sourceEventIds.length > 0 && t.sourceEventIds.every((id5) => typeof id5 === "string" && document2.journal?.some((j) => j.combatProof?.sourceEventId === id5 && j.combatProof?.actionKind === "spell-psyche-trait-choice")),
       "Psyche Manifestation: ne\xFApln\xE1 kauz\xE1ln\xED evidence nebo ji\u017E projeven\xFD trait"
     );
-    check51(
+    check52(
       state.morale.psycheStress >= t.psycheLevels && state.fatigue.otherWeakness + t.psycheLevels * 5 <= 99999,
       "Psyche Manifestation: chyb\xED PSY nebo kapacita Weakness"
     );
     const seq = document2?.combatRuntime?.sequence;
-    check51(
+    check52(
       (seq || whole33(document2?.campaignClock?.minute, 0, 1e9)) && seq?.active !== true && !seq?.pendingEndTurnAction && !seq?.interruptActiveId,
       "Psyche Manifestation: mezidob\xED nesm\xED obej\xEDt \u017Eiv\xFD tah Initiative"
     );
@@ -78744,12 +78926,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check51(
+    check52(
       gmConfirmed === true && gmConfirmedTenMinutesElapsed === true && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140,
       "Psyche Manifestation vy\u017Eaduje v\xFDslovn\xE9 potvrzen\xED uplynut\xED cca 10 hern\xEDch minut"
     );
     const witness8 = eligible(document2, characterId, trait);
-    check51(
+    check52(
       !witness8.state.events.some((e) => e.id === eventId) && !(document2.journal ?? []).some((e) => e.id === "psyche-manifestation:" + eventId),
       "Psyche Manifestation: duplicitn\xED potvrzen\xED"
     );
@@ -78798,7 +78980,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-spell-psyche-recovery.js
   var cp18 = structuredClone;
   var js14 = JSON.stringify;
-  var check52 = (v, m) => {
+  var check53 = (v, m) => {
     if (!v) throw Error(m);
   };
   var whole34 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
@@ -78806,32 +78988,32 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var slNames2 = ["CF", "F", "S", "CS"];
   function checkEvidence(document2, person, trait) {
     const a = person.hmk?.arcane, s = validateCombatState(person.hmk?.healthState);
-    check52(a && !a.pendingPsycheTraitChoice, "Psyche Recovery: nejprve dokon\u010Dete v\xFDb\u011Br Psyche Traitu");
-    check52(
+    check53(a && !a.pendingPsycheTraitChoice, "Psyche Recovery: nejprve dokon\u010Dete v\xFDb\u011Br Psyche Traitu");
+    check53(
       Array.isArray(a.psycheTraumas) && a.psycheTraumas.filter((t2) => t2?.trait === trait && t2.recovered !== true).length === 1,
       "Psyche Recovery: chyb\xED jedin\xE1 aktivn\xED dolo\u017Een\xE1 instance stejn\xE9ho traitu"
     );
     const t = a.psycheTraumas.find((t2) => t2.trait === trait && t2.recovered !== true);
-    check52(!t.psycheExpressionActive, "Psyche Recovery: nejprve dokon\u010Dete pr\xE1v\u011B prob\xEDhaj\xEDc\xED projev Impulse/Disorder");
-    check52(
+    check53(!t.psycheExpressionActive, "Psyche Recovery: nejprve dokon\u010Dete pr\xE1v\u011B prob\xEDhaj\xEDc\xED projev Impulse/Disorder");
+    check53(
       whole34(t.psycheLevels, 1, 99999) && intensity.includes(t.intensity) && typeof t.permanent === "boolean" && t.manifested === true && t.manifestationPending === false && Array.isArray(t.sourceEventIds) && t.sourceEventIds.length > 0 && new Set(t.sourceEventIds).size === t.sourceEventIds.length,
       "Psyche Recovery: trauma nen\xED projeven\xE9 nebo m\xE1 neplatn\xFD stav"
     );
-    check52(
+    check53(
       t.sourceEventIds.every((id5) => typeof id5 === "string" && id5.length > 0 && document2.journal?.some((j) => j.combatProof?.actionKind === "spell-psyche-trait-choice" && j.combatProof?.sourceEventId === id5 && j.characterId === person.id && j.combatProof?.trait === trait)),
       "Psyche Recovery: nedolo\u017Een\xE9 zdrojov\xE9 volby Traitu"
     );
-    check52(
+    check53(
       document2.journal?.some((j) => j.characterId === person.id && j.combatProof?.actionKind === "psyche-trait-manifestation" && j.combatProof.trait === trait && t.sourceEventIds.some((id5) => j.combatProof.causedBy?.includes(id5))),
       "Psyche Recovery: chyb\xED autoritativn\xED potvrzen\xED desetiminutov\xE9ho n\xE1stupu"
     );
     const activeCases = a.psycheTraumas.filter((z) => z?.recovered !== true);
-    check52(
+    check53(
       activeCases.every((z) => whole34(z.psycheLevels, 1, 99999) && z.manifested === true && z.manifestationPending === false),
       "Psyche Recovery: nejd\u0159\xEDve dokon\u010Dete v\u0161echny neprojeven\xE9 stresy"
     );
     const totalPsy = activeCases.reduce((n, z) => n + z.psycheLevels, 0);
-    check52(
+    check53(
       whole34(s.morale.psycheStress, totalPsy, 99999) && whole34(s.fatigue.otherWeakness, totalPsy * 5, 99999),
       "Psyche Recovery: neodpov\xEDdaj\xEDc\xED glob\xE1ln\xED PSY / Weakness"
     );
@@ -78844,37 +79026,37 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       order: [],
       commitments: {}
     };
-    check52(
+    check53(
       !seq.active && !seq.pendingEndTurnAction && !seq.interruptActiveId && (seq.cursor === 0 || seq.cursor === seq.order.length) && !Object.values(seq.commitments ?? {}).some((q) => q?.status === "in-progress"),
       "Psyche Recovery: nelze p\u0159esko\u010Dit \u017Eiv\xFD Initiative, koncentraci ani povinnosti"
     );
     const wil = person.hmk?.attributes?.wil;
-    check52(whole34(wil, 1, 40), "Psyche Recovery: chyb\xED ov\u011B\u0159en\xFD Will attribute");
-    check52(
+    check53(whole34(wil, 1, 40), "Psyche Recovery: chyb\xED ov\u011B\u0159en\xFD Will attribute");
+    check53(
       typeof t.recoverySchedulePending === "boolean",
       "Psyche Recovery: chyb\xED p\u016Fvodn\xED pending interval"
     );
     const plan = t.psycheRecoveryPlan ?? null;
     const last = t.psycheRecoveryLastRollDay ?? null;
-    check52(last === null || whole34(last, 1, 999999), "Psyche Recovery: po\u0161kozen\xFD posledn\xED den");
+    check53(last === null || whole34(last, 1, 999999), "Psyche Recovery: po\u0161kozen\xFD posledn\xED den");
     if (t.recoverySchedulePending) {
-      check52(plan === null, "Psyche Recovery: nelze pl\xE1novat dal\u0161\xED interval p\u0159es nevy\u0159\xEDzen\xFD d6");
+      check53(plan === null, "Psyche Recovery: nelze pl\xE1novat dal\u0161\xED interval p\u0159es nevy\u0159\xEDzen\xFD d6");
     } else {
-      check52(
+      check53(
         plan && whole34(plan.intervalD6, 1, 6) && whole34(plan.startGameDay, 1, 999999) && whole34(plan.dueGameDay, 1, 999999) && plan.dueGameDay === plan.startGameDay + plan.intervalD6 && typeof plan.scheduleEventId === "string" && plan.scheduleEventId.length > 0,
         "Psyche Recovery: chyb\xED dolo\u017Een\xFD napl\xE1novan\xFD d6 interval"
       );
-      check52(
+      check53(
         s.events.some((e) => e.type === "hmk-psyche-recovery-schedule" && e.id === plan.scheduleEventId && e.details?.characterId === person.id && e.details?.trait === trait && e.details?.dueGameDay === plan.dueGameDay && e.details?.physicalD6 === plan.intervalD6) && document2.journal?.some((j) => j.characterId === person.id && j.combatProof?.actionKind === "psyche-recovery-schedule" && j.combatProof?.sourceEventId === plan.scheduleEventId && j.combatProof?.dueGameDay === plan.dueGameDay),
         "Psyche Recovery: neodpov\xEDd\xE1 fyzick\xFD d6 a ulo\u017Een\xFD d\u016Fkaz"
       );
-      check52(last === null || plan.startGameDay === last, "Psyche Recovery: nesouvisl\xFD interval po posledn\xEDm Will testu");
+      check53(last === null || plan.startGameDay === last, "Psyche Recovery: nesouvisl\xFD interval po posledn\xEDm Will testu");
     }
     return { a, s, t, seq, willEML: wil * 5, last, plan };
   }
   function candidate(document2, characterId, trait) {
     const people = document2?.characters?.filter((c) => c?.id === characterId) ?? [];
-    check52(people.length === 1, "Psyche Recovery: chyb\xED jednozna\u010Dn\xE1 postava");
+    check53(people.length === 1, "Psyche Recovery: chyb\xED jednozna\u010Dn\xE1 postava");
     return { person: people[0], ...checkEvidence(document2, people[0], trait) };
   }
   function availableSpellPsycheRecoveries(document2) {
@@ -78900,13 +79082,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }));
   }
   function ensureWriteArgs({ gmConfirmed, eventId, document: document2, characterId, trait }) {
-    check52(
+    check53(
       gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140 && typeof characterId === "string" && typeof trait === "string" && document2 && Array.isArray(document2.journal),
       "Psyche Recovery: fyzick\xFD doklad, ID a souhlas GM jsou povinn\xE9"
     );
   }
   function checkedEvent(s, document2, eventId) {
-    check52(
+    check53(
       !s.events.some((e) => e.id === eventId) && !document2.journal.some((e) => ["psyche-recovery-schedule:" + eventId, "psyche-recovery-roll:" + eventId].includes(e.id)),
       "Psyche Recovery: opakovan\xFD d\u016Fkaz"
     );
@@ -78926,19 +79108,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     baseline
   } = {}) {
     ensureWriteArgs({ gmConfirmed, eventId, document: document2, characterId, trait });
-    check52(
+    check53(
       gmConfirmedStartDay === true && whole34(periodStartDay, 1, 999999) && whole34(d6, 1, 6),
       "Psyche Recovery: fyzick\xFD d6 a potvrzen\xFD po\u010D\xE1te\u010Dn\xED hern\xED den jsou povinn\xE9"
     );
-    check52(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
+    check53(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
     const { s, t, seq, last } = candidate(document2, characterId, trait);
-    check52(t.recoverySchedulePending === true, "Psyche Recovery: d6 ji\u017E byl napl\xE1nov\xE1n");
-    check52(
+    check53(t.recoverySchedulePending === true, "Psyche Recovery: d6 ji\u017E byl napl\xE1nov\xE1n");
+    check53(
       last === null || last === periodStartDay,
       "Psyche Recovery: dal\u0161\xED interval za\u010D\xEDn\xE1 dnem p\u0159edchoz\xEDho fyzick\xE9ho Will testu"
     );
     psycheRecoverySchedule(d6);
-    check52(periodStartDay + d6 <= 999999, "Psyche Recovery: interval p\u0159ekra\u010Duje evidovan\xFD hern\xED kalend\xE1\u0159");
+    check53(periodStartDay + d6 <= 999999, "Psyche Recovery: interval p\u0159ekra\u010Duje evidovan\xFD hern\xED kalend\xE1\u0159");
     checkedEvent(s, document2, eventId);
     const dueGameDay = periodStartDay + d6, next = cp18(document2), person = next.characters.find((c) => c.id === characterId);
     const item6 = person.hmk.arcane.psycheTraumas.find((z) => z.trait === trait && z.recovered !== true);
@@ -78994,13 +79176,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     baseline
   } = {}) {
     ensureWriteArgs({ gmConfirmed, eventId, document: document2, characterId, trait });
-    check52(
+    check53(
       gmConfirmedIntervalElapsed === true && whole34(gameDay, 1, 999999) && whole34(d1002, 1, 100),
       "Psyche Recovery: potvr\u010Fte skute\u010Dn\u011B uplynul\xFD d6 interval a fyzick\xFD Will d100"
     );
-    check52(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
+    check53(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
     const { s, t, seq, plan, willEML } = candidate(document2, characterId, trait);
-    check52(
+    check53(
       !t.recoverySchedulePending && plan && gameDay >= plan.dueGameDay,
       "Psyche Recovery: interval d6 dn\u016F je\u0161t\u011B neuplynul nebo nebyl fyzicky dolo\u017Een"
     );
@@ -79012,7 +79194,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       sl
     });
     const removed = t.psycheLevels - outcome2.psycheLevels;
-    check52(
+    check53(
       whole34(removed, 0, 2) && s.morale.psycheStress >= removed && s.fatigue.otherWeakness >= removed * 5,
       "Psyche Recovery: nekonzistentn\xED ztr\xE1ta PSY nebo p\u0159\xEDslu\u0161n\xE9 Weakness"
     );
@@ -79077,46 +79259,46 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-psyche-impulse-expression.js
   var cp19 = structuredClone;
   var js15 = JSON.stringify;
-  var check53 = (x, m) => {
+  var check54 = (x, m) => {
     if (!x) throw Error(m);
   };
   var whole35 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var slNames3 = ["CF", "F", "S", "CS"];
   function checked(document2, characterId, trait) {
     const people = document2?.characters?.filter((c) => c?.id === characterId) ?? [];
-    check53(people.length === 1, "Psyche Expression: chyb\xED jednozna\u010Dn\xE1 postava");
+    check54(people.length === 1, "Psyche Expression: chyb\xED jednozna\u010Dn\xE1 postava");
     const person = people[0], arc = person.hmk?.arcane;
     const state = validateCombatState(person.hmk?.healthState);
     const seq = validateEncounterSequence2(document2?.combatRuntime?.sequence);
-    check53(arc && !arc.pendingPsycheTraitChoice, "Psyche Expression: nejprve povinn\xE1 volba traitu");
+    check54(arc && !arc.pendingPsycheTraitChoice, "Psyche Expression: nejprve povinn\xE1 volba traitu");
     const hits = (arc.psycheTraumas ?? []).filter((t2) => t2?.trait === trait && (t2.recovered !== true || t2.permanent === true));
-    check53(hits.length === 1, "Psyche Expression: chyb\xED pr\xE1v\u011B jeden aktivn\xED nebo permanentn\xED trait");
+    check54(hits.length === 1, "Psyche Expression: chyb\xED pr\xE1v\u011B jeden aktivn\xED nebo permanentn\xED trait");
     const t = hits[0];
-    check53(
+    check54(
       ["impulse", "disorder"].includes(t.intensity) && t.manifested === true && t.manifestationPending === false && whole35(t.psycheLevels, t.recovered === true ? 0 : 1, 99999) && typeof t.permanent === "boolean" && (t.recovered !== true || t.permanent === true && t.psycheLevels === 0),
       "Psyche Expression: chyb\xED projeven\xFD Impulse/Disorder"
     );
-    check53(
+    check54(
       Array.isArray(t.sourceEventIds) && t.sourceEventIds.length > 0 && new Set(t.sourceEventIds).size === t.sourceEventIds.length && t.sourceEventIds.every((id5) => document2.journal?.some((j) => j.characterId === characterId && j.combatProof?.actionKind === "spell-psyche-trait-choice" && j.combatProof.sourceEventId === id5 && j.combatProof.trait === trait)),
       "Psyche Expression: chyb\xED p\u016Fvodn\xED fyzick\xFD d\u016Fkaz z\xEDsk\xE1n\xED traitu"
     );
-    check53(
+    check54(
       t.recovered === true || state.morale.psycheStress >= t.psycheLevels && state.fatigue.otherWeakness >= t.psycheLevels * 5,
       "Psyche Expression: neodpov\xEDdaj\xEDc\xED PSY a ji\u017E vznikl\xE1 Weakness"
     );
-    check53(
+    check54(
       document2.journal?.some((j) => j.characterId === characterId && j.combatProof?.actionKind === "psyche-trait-manifestation" && j.combatProof.trait === trait && t.sourceEventIds.some((id5) => j.combatProof.causedBy?.includes(id5))),
       "Psyche Expression: chyb\xED ulo\u017Een\xFD n\xE1stup traitu"
     );
-    check53(
+    check54(
       !seq.pendingEndTurnAction && !seq.interruptActiveId,
       "Psyche Expression: nen\xED mo\u017En\xE9 p\u0159esko\u010Dit nevy\u0159e\u0161en\xFD fyzick\xFD test nebo p\u0159eru\u0161en\xED"
     );
-    check53(
+    check54(
       whole35(person.hmk?.attributes?.wil, 1, 40),
       "Psyche Expression: chyb\xED skute\u010Dn\xFD Will"
     );
-    check53(
+    check54(
       t.psycheExpressionActive === void 0 || t.psycheExpressionActive === null || t.psycheExpressionActive.status === "expressing" && typeof t.psycheExpressionActive.sourceEventId === "string" && whole35(t.psycheExpressionActive.minutesAfterTrigger, 10, 60),
       "Psyche Expression: po\u0161kozen\xFD nebo podvr\u017Een\xFD p\u0159edchoz\xED projev"
     );
@@ -79141,12 +79323,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }));
   }
   function shared({ document: document2, characterId, trait, eventId, gmConfirmed, storage, key: key7, baseline }) {
-    check53(
+    check54(
       gmConfirmed === true && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140,
       "Psyche Expression: v\xFDslovn\xE9 rozhodnut\xED GM a jedine\u010Dn\xFD ID d\u016Fkazu jsou nutn\xE9"
     );
     const x = checked(document2, characterId, trait);
-    check53(
+    check54(
       !x.state.events.some((e) => e.id === eventId) && !document2.journal?.some((j) => j.id === "psyche-expression:" + eventId || j.id === "psyche-expression-end:" + eventId),
       "Psyche Expression: duplicitn\xED ud\xE1lost"
     );
@@ -79168,25 +79350,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     baseline
   } = {}) {
     const { person, state, t, seq } = shared({ document: document2, characterId, trait, eventId, gmConfirmed, storage, key: key7, baseline });
-    check53(
+    check54(
       !["INC", "UNC", "KIA"].includes(state.shock) && !state.coma?.active && state.morale?.state !== "catatonic",
       "Psyche Expression: bezv\u011Bdom\xE1 nebo bezvl\xE1dn\xE1 postava nem\u016F\u017Ee volit potla\u010Den\xED \u010Di dobrovoln\xFD projev"
     );
-    check53(!t.psycheExpressionActive, "Psyche Expression: p\u0159ed dal\u0161\xEDm spou\u0161t\u011B\u010Dem uzav\u0159ete dosud trvaj\xEDc\xED projev");
-    check53(typeof triggerDescription === "string" && triggerDescription.trim().length >= 5 && triggerDescription.trim().length <= 500, "Psyche Expression: GM mus\xED uv\xE9st skute\u010Dn\xFD spou\u0161t\u011B\u010D");
-    check53(["voluntary", "suppress"].includes(mode2), "Psyche Expression: potvr\u010Fte dobrovoln\xE9 projeven\xED nebo fyzick\xFD Will test");
-    if (mode2 === "suppress") check53(gmConfirmedNoOtherModifiers === true, "Psyche Expression: GM mus\xED potvrdit, \u017Ee vedle evidovan\xE9 Fatigue nejsou \u017E\xE1dn\xE9 nevy\u0159e\u0161en\xE9 modifik\xE1tory Will");
+    check54(!t.psycheExpressionActive, "Psyche Expression: p\u0159ed dal\u0161\xEDm spou\u0161t\u011B\u010Dem uzav\u0159ete dosud trvaj\xEDc\xED projev");
+    check54(typeof triggerDescription === "string" && triggerDescription.trim().length >= 5 && triggerDescription.trim().length <= 500, "Psyche Expression: GM mus\xED uv\xE9st skute\u010Dn\xFD spou\u0161t\u011B\u010D");
+    check54(["voluntary", "suppress"].includes(mode2), "Psyche Expression: potvr\u010Fte dobrovoln\xE9 projeven\xED nebo fyzick\xFD Will test");
+    if (mode2 === "suppress") check54(gmConfirmedNoOtherModifiers === true, "Psyche Expression: GM mus\xED potvrdit, \u017Ee vedle evidovan\xE9 Fatigue nejsou \u017E\xE1dn\xE9 nevy\u0159e\u0161en\xE9 modifik\xE1tory Will");
     let rawEML = null, sl = null, suppressed = false, minutesAfterTrigger = 10;
     if (mode2 === "voluntary") {
-      check53(d1002 === null && d6 === null, "Psyche Expression: p\u0159i dobrovoln\xE9m projevu \u017E\xE1dn\xFD hod nevznik\xE1");
+      check54(d1002 === null && d6 === null, "Psyche Expression: p\u0159i dobrovoln\xE9m projevu \u017E\xE1dn\xFD hod nevznik\xE1");
     } else {
-      check53(whole35(d1002, 1, 100), "Psyche Expression: skute\u010Dn\xFD fyzick\xFD Will d100 je povinn\xFD");
+      check54(whole35(d1002, 1, 100), "Psyche Expression: skute\u010Dn\xFD fyzick\xFD Will d100 je povinn\xFD");
       rawEML = person.hmk.attributes.wil * 5 - combatFatigueTotals(state).total;
       sl = successLevel(d1002, rawEML);
       suppressed = sl >= psycheSuppressionRequired(t.intensity);
       const duration2 = psycheExpressionDuration({ intensity: t.intensity, suppressionSL: sl, d6 });
-      check53(!duration2.pending, "Psyche Expression: Will CF vy\u017Eaduje je\u0161t\u011B skute\u010Dn\xFD fyzick\xFD d6");
-      if (sl !== SL.CF) check53(d6 === null, "Psyche Expression: bez Will CF nesm\xED vzniknout hod d6");
+      check54(!duration2.pending, "Psyche Expression: Will CF vy\u017Eaduje je\u0161t\u011B skute\u010Dn\xFD fyzick\xFD d6");
+      if (sl !== SL.CF) check54(d6 === null, "Psyche Expression: bez Will CF nesm\xED vzniknout hod d6");
       minutesAfterTrigger = duration2.minutesAfterTrigger;
     }
     const next = cp19(document2), c = next.characters.find((x) => x.id === characterId), case0 = c.hmk.arcane.psycheTraumas.find((x) => x.trait === trait && (x.recovered !== true || x.permanent === true));
@@ -79246,11 +79428,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     const { t, seq } = shared({ document: document2, characterId, trait, eventId, gmConfirmed, storage, key: key7, baseline });
     const active3 = t.psycheExpressionActive;
-    check53(
+    check54(
       active3?.status === "expressing" && gmConfirmedTriggerEnded === true && whole35(elapsedMinutes, 10, 1e5) && elapsedMinutes >= active3.minutesAfterTrigger,
       "Psyche Expression: nejprve potvr\u010Fte skon\u010Den\xED spou\u0161t\u011B\u010De a uplynut\xED cel\xE9 doby projevu"
     );
-    check53(
+    check54(
       document2.journal?.some((j) => j.characterId === characterId && j.combatProof?.actionKind === "psyche-expression" && j.combatProof?.sourceEventId === active3.sourceEventId && j.combatProof.expressing === true && j.combatProof.minutesAfterTrigger === active3.minutesAfterTrigger),
       "Psyche Expression: chyb\xED ov\u011B\u0159en\xFD p\u0159\xED\u010Dinn\xFD projev"
     );
@@ -86319,7 +86501,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-travel-blood-stoppage-93714.js?v=94.392
-  var check54 = (ok17, message) => {
+  var check55 = (ok17, message) => {
     if (!ok17) throw Error(message);
   };
   var integer37 = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
@@ -86366,28 +86548,28 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function sourceWound(state, woundId) {
     validateCombatState(state);
-    check54(state.shock !== "KIA", "Po \xFAmrt\xED se Blood Stoppage ani Blood Loss nevyhodnocuje");
+    check55(state.shock !== "KIA", "Po \xFAmrt\xED se Blood Stoppage ani Blood Loss nevyhodnocuje");
     const w = state.wounds.find((x) => x.id === woundId && x.bleeding === true && !x.healed);
-    check54(!!w, "Vybran\xE1 r\xE1na nen\xED aktivn\xED Bleeder");
-    check54(
+    check55(!!w, "Vybran\xE1 r\xE1na nen\xED aktivn\xED Bleeder");
+    check55(
       isNoncombatMedicalOrigin5(medicalOriginOfWound5(w, state.events)),
       "Krv\xE1cen\xED nevzniklo v Cestov\xE1n\xED; bojov\xE9 krv\xE1cen\xED spravuje p\u016Fvodn\xED Combat"
     );
     return w;
   }
   function travelBleedingTerm2({ clock, actorId, wound: wound5, state } = {}) {
-    check54(clock && integer37(clock.minute, 0, 1e9), "Chyb\xED skute\u010Dn\xFD kalend\xE1\u0159n\xED \u010Das");
-    check54(wound5?.id && actorId, "Chyb\xED toto\u017Enost pacienta nebo r\xE1ny");
-    check54(
+    check55(clock && integer37(clock.minute, 0, 1e9), "Chyb\xED skute\u010Dn\xFD kalend\xE1\u0159n\xED \u010Das");
+    check55(wound5?.id && actorId, "Chyb\xED toto\u017Enost pacienta nebo r\xE1ny");
+    check55(
       isNoncombatMedicalOrigin5(medicalOriginOfWound5(wound5, state?.events || [])),
       "R\xE1na nem\xE1 dolo\u017Een\xFD cestovn\xED nebo pov\u011Btrnostn\xED p\u016Fvod"
     );
     const anchor = sourceAnchor2(clock, actorId, wound5.id);
-    check54(
+    check55(
       anchor?.source === "confirmed-health" && anchor.combatEventId === wound5.originEventId,
       "P\u011Btiminutov\xFD Bleeder mus\xED m\xEDt automatickou kotvu p\u016Fvodn\xED potvrzen\xE9 zdravotn\xED ud\xE1losti"
     );
-    check54(
+    check55(
       anchor && integer37(anchor.minute, 0, 1e9) && anchor.minute <= clock.minute,
       "Cestovn\xED Bleeder nem\xE1 p\u016Fvodn\xED dolo\u017Eenou minutu vzniku"
     );
@@ -86395,13 +86577,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const untreated = state?.events?.find((e) => e.type === "injury-untreated" && e.details?.woundId === wound5.id && e.details?.untreatedBleeder === true && e.details?.bleedingAfterTreatment === true);
     const untreatedResolution = untreated && clock.events?.find((e) => e.type === "resolution" && e.kind === "hmk-treatment-form" && e.sourceEventId === untreated.id && e.characterId === actorId);
     let bleedingAnchorMinute = untreatedResolution?.minute ?? anchor.minute;
-    check54(
+    check55(
       integer37(bleedingAnchorMinute, anchor.minute, clock.minute),
       "Chyb\xED dolo\u017Een\xE1 minuta vzniku krv\xE1cen\xED p\u0159i potvrzen\xED r\xE1ny bez o\u0161et\u0159en\xED"
     );
     if (treatmentBleeders.length) {
       const last = treatmentBleeders.at(-1), end = last.procedureTime?.endMinute;
-      check54(
+      check55(
         integer37(end, anchor.minute, clock.minute) && integer37(last.procedureTime?.startMinute, anchor.minute, end - 1),
         "Chyb\xED dolo\u017Een\xFD okam\u017Eik nov\xE9ho krv\xE1cen\xED po Treatment; nelze pou\u017E\xEDt p\u016Fvodn\xED \xFAraz"
       );
@@ -86412,7 +86594,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const compoundOnset = state?.events?.findLast((e) => ["frost-amputation-treatment", "infection-amputation-treatment"].includes(e.type) && e.details?.compound?.reopenedBleederId === wound5.id && e.details?.procedureTime?.gmConfirmed === true);
     if (compoundOnset) {
       const end = compoundOnset.details.procedureTime.endMinute;
-      check54(
+      check55(
         integer37(end, anchor.minute, clock.minute) && clock.events?.some((e) => e.type === "resolution" && e.characterId === actorId && e.sourceEventId === compoundOnset.id && e.minute === end),
         "Chyb\xED dolo\u017Een\xFD \u010Das krv\xE1cen\xED po zhor\u0161en\xED p\u016Fvodn\xED r\xE1ny p\u0159i amputaci"
       );
@@ -86422,7 +86604,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     if (accidentOnset) {
       const origin3 = accidentOnset.details.originMinute;
       const newWoundAnchor = sourceAnchor2(clock, actorId, accidentOnset.details.woundId);
-      check54(
+      check55(
         integer37(origin3, anchor.minute, clock.minute) && newWoundAnchor?.source === "confirmed-health" && newWoundAnchor.combatEventId === accidentOnset.id && newWoundAnchor.minute === origin3,
         "Chyb\xED dolo\u017Een\xFD \u010Das krv\xE1cen\xED po zhor\u0161en\xED star\u0161\xED r\xE1ny p\u0159i cestovn\xED nehod\u011B"
       );
@@ -86430,17 +86612,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     const saved = wound5.travelBlood;
     const stalePrior = bleedingAnchorMinute > anchor.minute && saved?.nextDueMinute < bleedingAnchorMinute + 5;
-    if (stalePrior) check54(
+    if (stalePrior) check55(
       saved.campaignId === campaignId2(clock) && saved.plan === null,
       "P\u0159edchoz\xED krv\xE1cen\xED mus\xED b\xFDt \xFApln\u011B uzav\u0159en\xE9 ve stejn\xE9 kampani"
     );
     const prior = stalePrior ? null : saved;
     if (prior) {
-      check54(
+      check55(
         prior.campaignId === campaignId2(clock) && integer37(prior.nextDueMinute, bleedingAnchorMinute + 5, 1e9) && prior.nextDueMinute >= bleedingAnchorMinute + 5 && (prior.nextDueMinute - bleedingAnchorMinute) % 5 === 0,
         "Blood Stoppage: nekonzistentn\xED \u010Dasov\xFD pl\xE1n nebo ciz\xED kampa\u0148"
       );
-      if (prior.plan) check54(
+      if (prior.plan) check55(
         integer37(prior.plan.startMinute, bleedingAnchorMinute, 1e9) && prior.plan.dueMinute === prior.nextDueMinute && prior.plan.startMinute + 5 === prior.plan.dueMinute,
         "Doba skute\u010Dn\xE9ho o\u0161et\u0159en\xED nen\xED p\u0159esn\u011B 5 minut"
       );
@@ -86453,19 +86635,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function availableHealer({ patient, wound: wound5, healer, party }) {
-    check54(healer?.id, "L\xE9\u010Ditel nebyl vybr\xE1n");
+    check55(healer?.id, "L\xE9\u010Ditel nebyl vybr\xE1n");
     const candidate2 = weatherPhysicianCandidates({ patient, wound: wound5, party, requireHigherTreatmentIndex: false, includeUnavailable: true }).find((x) => x.id === healer.id);
-    check54(candidate2, "L\xE9\u010Ditel mus\xED b\xFDt postava aktu\xE1ln\xED kampan\u011B s Physician ML");
-    check54(!candidate2.unavailable, "L\xE9\u010Ditel nen\xED zp\u016Fsobil\xFD: " + candidate2.unavailable + ".");
+    check55(candidate2, "L\xE9\u010Ditel mus\xED b\xFDt postava aktu\xE1ln\xED kampan\u011B s Physician ML");
+    check55(!candidate2.unavailable, "L\xE9\u010Ditel nen\xED zp\u016Fsobil\xFD: " + candidate2.unavailable + ".");
     return candidate2;
   }
   function bloodML(patient) {
     const h = patient?.hmk || {};
     if (h.verifiedMountedBreed && h.livestockOwnerId) return 50;
     const isFolk = typeof h.isFolk === "boolean" ? h.isFolk : folkNames.has(String(h.folk || "").trim().toLowerCase()) ? true : null;
-    check54(typeof isFolk === "boolean", "Blood Loss: nen\xED dolo\u017Eeno, zda je pacient Folk");
+    check55(typeof isFolk === "boolean", "Blood Loss: nen\xED dolo\u017Eeno, zda je pacient Folk");
     if (!isFolk) return 50;
-    check54(integer37(h.attributes?.str, 1, 40), "Blood Loss: chyb\xED skute\u010Dn\xFD Strength pacienta");
+    check55(integer37(h.attributes?.str, 1, 40), "Blood Loss: chyb\xED skute\u010Dn\xFD Strength pacienta");
     return h.attributes.str * 5;
   }
   function ensureNoIgnoredCoagulant(journal, camp, minute9, patientId, woundId) {
@@ -86477,13 +86659,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
   }
   function note(s, eventId, type, minute9, details) {
-    check54(
+    check55(
       typeof eventId === "string" && eventId && !s.events.some((e) => e.id === eventId),
       "Duplicitn\xED zdravotn\xED ud\xE1lost"
     );
     const sourceWound2 = s.wounds.find((w) => w.id === (details.woundId ?? details.sourceId));
     const origin3 = medicalOriginOfWound5(sourceWound2, s.events);
-    check54(isNoncombatMedicalOrigin5(origin3), "Zdravotn\xED doklad mus\xED zachovat ov\u011B\u0159en\xFD p\u016Fvod cestovn\xED r\xE1ny");
+    check55(isNoncombatMedicalOrigin5(origin3), "Zdravotn\xED doklad mus\xED zachovat ov\u011B\u0159en\xFD p\u016Fvod cestovn\xED r\xE1ny");
     s.events.push({ id: eventId, type, round: s.lastRound, details: {
       ...details,
       domain: origin3,
@@ -86508,25 +86690,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     eventId,
     gmConfirmed = false
   } = {}) {
-    check54(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xE9 zah\xE1jen\xED l\xE9\u010Dby");
-    check54(state && patient?.id && healer?.id, "Chyb\xED l\xE9\u010Ditel nebo zdravotn\xED stav");
+    check55(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xE9 zah\xE1jen\xED l\xE9\u010Dby");
+    check55(state && patient?.id && healer?.id, "Chyb\xED l\xE9\u010Ditel nebo zdravotn\xED stav");
     const w = sourceWound(state, woundId), term = travelBleedingTerm2({ clock, actorId: patient.id, wound: w, state });
-    check54(
+    check55(
       term.dueMinute - clock.minute === 5,
       "P\u011Btiminutov\xE9 o\u0161et\u0159en\xED mus\xED za\u010D\xEDt na po\u010D\xE1tku dolo\u017Een\xE9ho intervalu (nelze jej zp\u011Btn\u011B p\u0159edst\xEDrat)"
     );
-    check54(!term.plan, "Tato r\xE1na u\u017E m\xE1 rozpracovan\xFD Blood Stoppage");
+    check55(!term.plan, "Tato r\xE1na u\u017E m\xE1 rozpracovan\xFD Blood Stoppage");
     const h = availableHealer({ patient, wound: w, healer, party });
-    check54(["sta", "cau"].includes(method), "Dovoleno pouze Staunch nebo Cauterisation");
+    check55(["sta", "cau"].includes(method), "Dovoleno pouze Staunch nebo Cauterisation");
     if (method === "sta") {
-      check54(hasBandage === true && hasWater === true, "Staunch v\u010Detn\u011B Clean & Dress vy\u017Eaduje obvaz a vodu");
+      check55(hasBandage === true && hasWater === true, "Staunch v\u010Detn\u011B Clean & Dress vy\u017Eaduje obvaz a vodu");
       if (w.severity === "S" && ["e", "edge", "p", "point"].includes(String(w.aspect).toLowerCase()))
-        check54(hasNeedleThread === true, "Serious Edge/Point vy\u017Eaduje jehlu a nit");
-      check54(
+        check55(hasNeedleThread === true, "Serious Edge/Point vy\u017Eaduje jehlu a nit");
+      check55(
         !tourniquet || limb6.has(String(w.location).toLowerCase()),
         "\u0160krtidlo (+20) lze pou\u017E\xEDt jen na kon\u010Detin\u011B"
       );
-    } else check54(
+    } else check55(
       hasHeatedTool === true && !tourniquet,
       "Cauterisation vy\u017Eaduje roz\u017Ehaven\xFD kovov\xFD n\xE1stroj (bez \u0161krtidla)"
     );
@@ -86565,7 +86747,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return previous?.details.physicianSL === "F" && !previous.details.stopped ? bloodStoppageResult2(SL.F).nextStaunchBonus : 0;
   }
   function travelBloodStoppageEML({ clock, state, patient, healer, party, wound: w, plan }) {
-    check54(plan && healer?.id === plan.healerId, "L\xE9\u010Ditel se od zah\xE1jen\xED zm\u011Bnil");
+    check55(plan && healer?.id === plan.healerId, "L\xE9\u010Ditel se od zah\xE1jen\xED zm\u011Bnil");
     const h = availableHealer({ patient, wound: w, healer, party });
     const claims = /* @__PURE__ */ new Set();
     for (const actor of party) {
@@ -86576,7 +86758,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
     }
     const simultaneous = claims.size;
-    check54(
+    check55(
       simultaneous >= 1 && simultaneous <= 100 && claims.has(patient.id + "::" + w.id),
       "Soub\u011B\u017En\xE9 o\u0161et\u0159en\xED mus\xED m\xEDt skute\u010Dn\xE9 potvrzen\xE9 za\u010D\xE1tky pro celou kampa\u0148"
     );
@@ -86602,31 +86784,31 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     confirmOverdue = false,
     confirmInterrupted = false
   } = {}) {
-    check54(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xE9 hody v term\xEDnu");
-    check54(patient?.id && clock, "Chyb\xED pacient nebo Kalend\xE1\u0159");
+    check55(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dn\xE9 hody v term\xEDnu");
+    check55(patient?.id && clock, "Chyb\xED pacient nebo Kalend\xE1\u0159");
     const w = sourceWound(state, woundId), term = travelBleedingTerm2({ clock, actorId: patient.id, wound: w, state });
-    check54(
+    check55(
       clock.minute >= term.dueMinute,
       "Blood Loss / Blood Stoppage je\u0161t\u011B nen\xED splatn\xFD"
     );
     if (clock.minute > term.dueMinute)
-      check54(confirmOverdue === true, "Potvr\u010Fte z\xE1pis hod\u016F ke zme\u0161kan\xE9mu intervalu");
+      check55(confirmOverdue === true, "Potvr\u010Fte z\xE1pis hod\u016F ke zme\u0161kan\xE9mu intervalu");
     for (const prior of state.wounds) {
       if (prior.id === woundId || !prior.bleeding || prior.healed || !isNoncombatMedicalOrigin5(medicalOriginOfWound5(prior, state.events))) continue;
       const pending = travelBleedingTerm2({ clock, actorId: patient.id, wound: prior, state });
-      check54(pending.dueMinute >= term.dueMinute, "Nejprve vy\u0159i\u010Fte star\u0161\xED krv\xE1cen\xED t\xE9to postavy");
+      check55(pending.dueMinute >= term.dueMinute, "Nejprve vy\u0159i\u010Fte star\u0161\xED krv\xE1cen\xED t\xE9to postavy");
     }
     const nextDueMinute = term.dueMinute + 5;
-    check54(["stoppage", "loss"].includes(mode2), "Neplatn\xE1 zdravotn\xED akce");
+    check55(["stoppage", "loss"].includes(mode2), "Neplatn\xE1 zdravotn\xED akce");
     const interrupted = mode2 === "loss" && !!term.plan;
     if (interrupted) {
       const canTreat = weatherPhysicianCandidates({ patient, wound: w, party, requireHigherTreatmentIndex: false }).some((x) => x.id === term.plan.healerId);
-      check54(confirmInterrupted && !canTreat, "P\u0159eru\u0161en\xED mus\xED potvrdit GM a dolo\u017Een\xFD l\xE9\u010Ditel mus\xED b\xFDt nezp\u016Fsobil\xFD nebo nedostupn\xFD");
-    } else check54(
+      check55(confirmInterrupted && !canTreat, "P\u0159eru\u0161en\xED mus\xED potvrdit GM a dolo\u017Een\xFD l\xE9\u010Ditel mus\xED b\xFDt nezp\u016Fsobil\xFD nebo nedostupn\xFD");
+    } else check55(
       mode2 === "stoppage" === !!term.plan,
       "Blood Stoppage vy\u017Eaduje p\u0159edem potvrzen\xE9 p\u011Btiminutov\xE9 o\u0161et\u0159en\xED; bez n\u011Bj se provede pouze Blood Loss"
     );
-    check54(
+    check55(
       integer37(strengthRoll, 1, 100) || strengthRoll === null,
       "Blood Loss d100 mus\xED b\xFDt skute\u010Dn\xFD hod, nikoli automatick\xFD \xFAdaj"
     );
@@ -86634,13 +86816,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     let stop = null, physicianSL = null, eml2 = null, healerId = null;
     if (mode2 === "stoppage") {
       eml2 = travelBloodStoppageEML({ clock, state: s, patient, healer, party, wound: w, plan: term.plan });
-      check54(integer37(physicianRoll, 1, 100), "Chyb\xED skute\u010Dn\xFD Physician d100");
+      check55(integer37(physicianRoll, 1, 100), "Chyb\xED skute\u010Dn\xFD Physician d100");
       physicianSL = slName2(successLevel(physicianRoll, eml2));
       stop = bloodStoppageResult2(SL[physicianSL]);
       healerId = healer.id;
-    } else check54(physicianRoll === null, "Bez Treatment nesm\xED vzniknout fiktivn\xED Physician Roll");
+    } else check55(physicianRoll === null, "Bez Treatment nesm\xED vzniknout fiktivn\xED Physician Roll");
     const requiresLoss = !stop || stop.advanceRoll;
-    check54(
+    check55(
       requiresLoss === integer37(strengthRoll, 1, 100),
       "Po CF/F/S (nebo bez o\u0161et\u0159en\xED) je nutn\xFD pr\xE1v\u011B jeden Blood Loss d100; po CS \u017E\xE1dn\xFD"
     );
@@ -86762,18 +86944,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     historicalFatigue
   } = {}) {
-    check54(gmConfirmed === true, "Shock Reroll mus\xED potvrdit GM");
+    check55(gmConfirmed === true, "Shock Reroll mus\xED potvrdit GM");
     validateCombatState(state);
     const q = state.shockFollowup;
-    check54(
+    check55(
       isNoncombatMedicalOrigin5(q?.domain) && q.phase === "after-all-bleeding-stopped" && q.sourceId === sourceId && integer37(q.originMinute, 0, 1e9) && (historicalFatigue === void 0 ? clock?.minute === q.originMinute : clock?.minute > q.originMinute && integer37(historicalFatigue, 0, 1e6)),
       "Okam\u017Eit\xFD Blood Shock Reroll nen\xED splatn\xFD nebo m\xE1 ciz\xED p\u016Fvod"
     );
-    check54(
+    check55(
       ["STN", "INC", "UNC"].includes(state.shock) && state.shock === q.kind && state.shock !== "KIA" && !state.extendedShock && !state.wounds.some((w) => w.bleeding),
       "Blood Shock Reroll je mo\u017En\xFD teprve po zastaven\xED v\u0161ech Bleeder\u016F"
     );
-    check54(integer37(shockML, 1, 200) && integer37(roll3, 1, 100), "Vy\u017Eaduje skute\u010Dn\xE9 Shock ML a d100");
+    check55(integer37(shockML, 1, 200) && integer37(roll3, 1, 100), "Vy\u017Eaduje skute\u010Dn\xE9 Shock ML a d100");
     const fatigue2 = historicalFatigue ?? combatFatigueTotals(state).total;
     const eml2 = shockML - fatigue2 - (state.shock === "STN" ? 0 : 20);
     const sl = successLevel(roll3, eml2), before = state.shock;
@@ -86789,7 +86971,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     } else {
       if (before === "UNC" && sl === SL.CF) {
         const comaCause = verifiedNoncombatComaCause({ actor, state, shockFollowup: q });
-        check54(
+        check55(
           actor?.id === actorId && comaCause.ready && comaLocationShock === comaCause.locationShock && comaInjuryLevel === comaCause.injuryLevel && integer37(initialComaD10, 1, 10),
           "UNC+CF vy\u017Eaduje ov\u011B\u0159enou p\u0159\xED\u010Dinnou r\xE1nu a skute\u010Dn\xFD Coma d10"
         );
@@ -87396,8 +87578,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         status: h.dueMinute <= clock.minute ? "due" : "future"
       });
     }
-    const addHerbalCheck = (check86, kind2, sourceId, minute9, description) => {
-      const patient = herbMembers.get(check86.targetId);
+    const addHerbalCheck = (check87, kind2, sourceId, minute9, description) => {
+      const patient = herbMembers.get(check87.targetId);
       if (!patient) return;
       all.push({
         id: kind2 + ":" + sourceId,
@@ -87407,22 +87589,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         sourceId,
         description,
         minute: minute9,
-        anchorMinute: check86.source.campaignMinute,
+        anchorMinute: check87.source.campaignMinute,
         status: minute9 <= clock.minute ? "due" : "future",
         cancellable: false
       });
     };
-    for (const check86 of pendingParalyticChecks(herbalJournal, clock.campaignId)) {
-      if (check86.potency === 3) continue;
-      const potency = check86.potency === 2 ? "Strong" : "Mild";
-      addHerbalCheck(check86, "herbal-paralytic", check86.applicationId, check86.dueMinute, "Paralytic " + potency + " \xB7 Endurance d100");
+    for (const check87 of pendingParalyticChecks(herbalJournal, clock.campaignId)) {
+      if (check87.potency === 3) continue;
+      const potency = check87.potency === 2 ? "Strong" : "Mild";
+      addHerbalCheck(check87, "herbal-paralytic", check87.applicationId, check87.dueMinute, "Paralytic " + potency + " \xB7 Endurance d100");
     }
-    for (const check86 of pendingSoporificTests(herbalJournal, clock.campaignId)) {
-      if (check86.potency < 3) addHerbalCheck(check86, "herbal-soporific-end", check86.applicationId, check86.minute, "Soporific \xB7 Endurance Success Value");
+    for (const check87 of pendingSoporificTests(herbalJournal, clock.campaignId)) {
+      if (check87.potency < 3) addHerbalCheck(check87, "herbal-soporific-end", check87.applicationId, check87.minute, "Soporific \xB7 Endurance Success Value");
     }
-    for (const check86 of pendingSoporificEffects(herbalJournal, clock.campaignId)) {
-      if (check86.potency < 3 && check86.phase === "weariness")
-        addHerbalCheck(check86, "herbal-soporific-onset", check86.testId, check86.dueMinute, check86.addIncapacitation ? "Soporific \xB7 n\xE1stup \xFAnavy a INC" : "Soporific \xB7 n\xE1stup \xFAnavy");
+    for (const check87 of pendingSoporificEffects(herbalJournal, clock.campaignId)) {
+      if (check87.potency < 3 && check87.phase === "weariness")
+        addHerbalCheck(check87, "herbal-soporific-onset", check87.testId, check87.dueMinute, check87.addIncapacitation ? "Soporific \xB7 n\xE1stup \xFAnavy a INC" : "Soporific \xB7 n\xE1stup \xFAnavy");
     }
     const running = openConcurrentProcedures(clock).filter((op) => aliveOwner(op) && !deceased.has(op.healerId));
     const busy = new Set(running.map((p) => p.characterId + "::" + p.woundId));
@@ -87626,7 +87808,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-trekking-animal-fatigue.js
-  var check55 = (x, m) => {
+  var check56 = (x, m) => {
     if (!x) throw Error(m);
   };
   var whole37 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 100;
@@ -87641,11 +87823,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     sourcePages: [145, 146, 150, 176]
   });
   function prepareAnimalWeariness(animals = [], decisions = [], kind2 = "walk") {
-    check55(Array.isArray(decisions), "Zv\xED\u0159ec\xED \xFAnavu mus\xED dolo\u017Eit re\u017Eim zv\xED\u0159ete");
-    check55(["walk", "ride", "drive", "double-walk", "double-drover"].includes(kind2), "Nezn\xE1m\xFD pohybov\xFD re\u017Eim");
+    check56(Array.isArray(decisions), "Zv\xED\u0159ec\xED \xFAnavu mus\xED dolo\u017Eit re\u017Eim zv\xED\u0159ete");
+    check56(["walk", "ride", "drive", "double-walk", "double-drover"].includes(kind2), "Nezn\xE1m\xFD pohybov\xFD re\u017Eim");
     const seen = /* @__PURE__ */ new Set(), hourly = kind2.startsWith("double-");
     return decisions.map((d) => {
-      check55(
+      check56(
         d && typeof d.actorId === "string" && !seen.has(d.actorId) && animals.some((a) => a.id === d.actorId && a.health),
         "\xDAnava zv\xED\u0159ete vy\u017Eaduje jedine\u010Dnou registrovanou identitu a zdravotn\xED doklad."
       );
@@ -87653,14 +87835,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (d.mode === "walking-analogy" || d.format === ANIMAL_TREK_ANALOGY) {
         const derived = analogyPolicy(d.actorId, kind2);
         if (d.format === ANIMAL_TREK_ANALOGY)
-          check55(JSON.stringify(d) === JSON.stringify(derived), "Zm\u011Bn\u011Bn\xFD v\xFDpo\u010Det analogick\xE9 \xFAnavy zv\xED\u0159ete.");
-        else check55(
+          check56(JSON.stringify(d) === JSON.stringify(derived), "Zm\u011Bn\u011Bn\xFD v\xFDpo\u010Det analogick\xE9 \xFAnavy zv\xED\u0159ete.");
+        else check56(
           Object.keys(d).every((k) => ["actorId", "mode"].includes(k)),
           "Odvozen\xE1 \xFAnava zv\xED\u0159at nep\u0159ij\xEDm\xE1 ru\u010Dn\xED sazbu ani podvr\u017Een\xFD v\xFDsledek."
         );
         return derived;
       }
-      check55(
+      check56(
         whole37(d.rate) && d.rate % 5 === 0 && d.gmConfirmed === true && typeof d.reason === "string" && d.reason.trim().length >= 3 && d.reason.trim().length <= 300,
         "Voliteln\xE1 \xFAnava zv\xED\u0159ete vy\u017Eaduje rozhodnut\xED GM, zd\u016Fvodn\u011Bn\xED a n\xE1sobky 5 Weariness."
       );
@@ -87677,23 +87859,23 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function validateAnimalWeariness(animals, policies, kind2) {
     const normalized2 = prepareAnimalWeariness(animals, policies, kind2);
-    check55(JSON.stringify(policies) === JSON.stringify(normalized2), "Zm\u011Bn\u011Bn\xFD doklad \xFAnavy zv\xED\u0159at.");
+    check56(JSON.stringify(policies) === JSON.stringify(normalized2), "Zm\u011Bn\u011Bn\xFD doklad \xFAnavy zv\xED\u0159at.");
     return true;
   }
   function actualAnimalWeariness(policy, elapsedMinutes, partialDecision = null, { proportional = false } = {}) {
-    check55(
+    check56(
       [ANIMAL_TREK_ANALOGY, "hmk-animal-trek-gm-rate-v1"].includes(policy?.format) && Number.isSafeInteger(elapsedMinutes) && elapsedMinutes >= 0 && elapsedMinutes <= 240,
       "Neplatn\xE1 doba nebo zdravotn\xED rozhodnut\xED pro zv\xED\u0159e."
     );
     if (proportional) {
       const full = policy.period === "hour" ? 4 * policy.rate : policy.rate;
       const computed2 = Math.floor(full * elapsedMinutes / 240);
-      check55(partialDecision === null || partialDecision === computed2, "Pozm\u011Bn\u011Bn\xFD pom\u011Brn\xFD v\xFDpo\u010Det \xFAnavy zv\xED\u0159ete.");
+      check56(partialDecision === null || partialDecision === computed2, "Pozm\u011Bn\u011Bn\xFD pom\u011Brn\xFD v\xFDpo\u010Det \xFAnavy zv\xED\u0159ete.");
       return computed2;
     }
     if (policy.format === ANIMAL_TREK_ANALOGY) {
       const computed2 = policy.period === "hour" ? Math.floor(elapsedMinutes / 60) * policy.rate : Math.floor(elapsedMinutes / 240) * policy.rate;
-      check55(
+      check56(
         partialDecision === null || partialDecision === computed2,
         "Zm\u011Bn\u011Bn\xFD nebo ru\u010Dn\u011B p\u0159epsan\xFD automatick\xFD p\u0159\xEDr\u016Fstek zv\xED\u0159ec\xED \xFAnavy."
       );
@@ -87704,7 +87886,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const finished = policy.period === "hour" ? Math.floor(elapsedMinutes / 60) * policy.rate : 0;
     const exact2 = policy.period === "hour" && elapsedMinutes % 60 === 0;
     if (exact2) return finished;
-    check55(
+    check56(
       whole37(partialDecision) && partialDecision % 5 === 0 && partialDecision >= finished && partialDecision <= (policy.period === "hour" ? 4 * policy.rate : policy.rate),
       "P\u0159eru\u0161en\xE1 zv\xED\u0159ec\xED cesta: GM mus\xED stanovit celkovou d\xEDl\u010D\xED Weariness (n\xE1sobky 5) v\u010Detn\u011B \xFApln\xFDch hodin."
     );
@@ -87793,7 +87975,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-calendar-activities.js
-  var check56 = (ok17, msg) => {
+  var check57 = (ok17, msg) => {
     if (!ok17) throw Error(msg);
   };
   var min = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
@@ -87816,7 +87998,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return plannedHMKActivities(journal, activeClockKey(clock)).filter((row) => !done.has(row.id) && !stopped.has(row.id) && row.calendarActivityProof.endMinute > clock.minute);
   }
   function interruptedTrekOutcome(plan, elapsedMinutes, partialWeariness = null, { legacy = false } = {}) {
-    check56(
+    check57(
       plan?.kind === "travel" && min(elapsedMinutes) && elapsedMinutes < plan.durationMinutes,
       "P\u0159eru\u0161en\xE1 cesta mus\xED b\xFDt krat\u0161\xED ne\u017E skute\u010Dn\u011B pl\xE1novan\xFD interval."
     );
@@ -87826,12 +88008,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const completedHourRolls = doubled ? plan.rolls.slice(0, fullHours) : [];
     const earned = completedHourRolls.reduce((sum, r) => sum + Math.max(0, plan.base - (r.success ? 5 : 0)), 0);
     const automatic = legacy ? elapsedMinutes === 0 || doubled && partialHourMinutes === 0 && !(plan.extraLoad || plan.animalExtraLoad || plan.weatherExtra) : partialWeariness === null;
-    check56(
+    check57(
       automatic || Number.isSafeInteger(partialWeariness),
       "\u010C\xE1ste\u010Dn\xE1 cestovn\xED \xFAnava vy\u017Eaduje platn\xFD dolo\u017Een\xFD v\xFDsledek."
     );
     const accrual = automatic ? legacy ? earned : Math.max(earned, Math.floor(plan.accrual * elapsedMinutes / plan.durationMinutes)) : partialWeariness;
-    check56(
+    check57(
       Number.isSafeInteger(accrual) && accrual >= earned && accrual <= plan.accrual,
       "\xDAnava p\u0159i p\u0159eru\u0161en\xED mus\xED zahrnout ji\u017E dokon\u010Den\xE9 hodinov\xE9 END testy a nesm\xED p\u0159ev\xFD\u0161it celou hl\xEDdku."
     );
@@ -87852,22 +88034,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function interruptHMKActivity({ journal = [], clock, activityId, reason, id: id5, createdAt, partialWeariness = null, animalPartialWeariness = null } = {}) {
-    check56(clock && min(clock.minute) && typeof id5 === "string" && id5 && !journal.some((row) => row.id === id5), "Neplatn\xE9 potvrzen\xED p\u0159eru\u0161en\xED");
-    check56(typeof reason === "string" && reason.trim().length >= 3 && reason.trim().length <= 400, "Dolo\u017Ete d\u016Fvod p\u0159eru\u0161en\xED");
+    check57(clock && min(clock.minute) && typeof id5 === "string" && id5 && !journal.some((row) => row.id === id5), "Neplatn\xE9 potvrzen\xED p\u0159eru\u0161en\xED");
+    check57(typeof reason === "string" && reason.trim().length >= 3 && reason.trim().length <= 400, "Dolo\u017Ete d\u016Fvod p\u0159eru\u0161en\xED");
     const source5 = plannedHMKActivities(journal, activeClockKey(clock)).find((row) => row.id === activityId);
-    check56(source5, "\u010Cinnost nepat\u0159\xED do aktu\xE1ln\xED kampan\u011B");
+    check57(source5, "\u010Cinnost nepat\u0159\xED do aktu\xE1ln\xED kampan\u011B");
     const activity = source5.calendarActivityProof;
-    check56(
+    check57(
       !scheduledHMKCompletionIds(journal).has(source5.id) && !interruptedHMKActivityIds(journal).has(source5.id),
       "Tato \u010Dinnost u\u017E byla dokon\u010Dena nebo p\u0159eru\u0161ena"
     );
-    check56(clock.minute < activity.endMinute, "Nelze zp\u011Btn\u011B p\u0159eru\u0161it ji\u017E ukon\u010Denou \u010Dinnost");
+    check57(clock.minute < activity.endMinute, "Nelze zp\u011Btn\u011B p\u0159eru\u0161it ji\u017E ukon\u010Denou \u010Dinnost");
     const elapsed2 = Math.max(0, clock.minute - activity.startMinute);
     const partial = activity.plan.kind === "travel" ? interruptedTrekOutcome(activity.plan, elapsed2, partialWeariness) : null;
     const animalPolicies = activity.plan.travelGroup?.animalWeariness ?? [];
     if (animalPolicies.length) {
       const provided = animalPartialWeariness ?? {};
-      check56(
+      check57(
         provided && typeof provided === "object" && !Array.isArray(provided) && Object.keys(provided).every((id6) => animalPolicies.some((p2) => p2.actorId === id6)),
         "Nezn\xE1m\xE1 d\xEDl\u010D\xED \xFAnava zv\xED\u0159ete."
       );
@@ -87875,7 +88057,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const decision of animalPolicies) {
         const supplied = Object.hasOwn(provided, decision.actorId) ? provided[decision.actorId] : null;
         const delta = actualAnimalWeariness(decision, elapsed2, supplied, { proportional: activity.plan.kind === "travel" });
-        check56(
+        check57(
           decision.gmConfirmed === false || supplied !== null,
           "Chyb\xED rozhodnut\xED GM pro zv\xED\u0159e " + decision.actorId
         );
@@ -87926,14 +88108,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return ids4.length ? ids4 : (plan.travelGroup?.animalWeariness ?? []).map((x) => x.actorId);
   }
   function scheduleHMKActivity({ journal = [], clock, characterId, name: name7 = "", kind: kind2, plan, id: id5, origin: origin3 = "none" } = {}) {
-    check56(clock && min(clock.minute) && typeof characterId === "string" && characterId && typeof id5 === "string" && id5, "\u010Cinnost vy\u017Eaduje postavu, \u010Das a jedine\u010Dn\xE9 ID");
-    check56(plan && min(plan.durationMinutes) && plan.durationMinutes > 0 && clock.minute + plan.durationMinutes <= 1e9, "Neplatn\xE9 trv\xE1n\xED \u010Dinnosti");
-    check56(!journal.some((row) => row.id === id5), "Duplicitn\xED identita \u010Dinnosti");
+    check57(clock && min(clock.minute) && typeof characterId === "string" && characterId && typeof id5 === "string" && id5, "\u010Cinnost vy\u017Eaduje postavu, \u010Das a jedine\u010Dn\xE9 ID");
+    check57(plan && min(plan.durationMinutes) && plan.durationMinutes > 0 && clock.minute + plan.durationMinutes <= 1e9, "Neplatn\xE9 trv\xE1n\xED \u010Dinnosti");
+    check57(!journal.some((row) => row.id === id5), "Duplicitn\xED identita \u010Dinnosti");
     const campaignId3 = activeClockKey(clock), startMinute = clock.minute, endMinute = startMinute + plan.durationMinutes;
     const done = scheduledHMKCompletionIds(journal), stopped = interruptedHMKActivityIds(journal);
     if (plan.animalRestPolicy) {
       validateAnimalRestPlan(plan, characterId);
-      check56(
+      check57(
         (clock.characterIds ?? []).includes(characterId),
         "Zv\xED\u0159e mus\xED b\xFDt v autoritativn\xEDm seznamu \u010Dlen\u016F t\xE9to kampan\u011B, jinak nelze m\u011Bnit jeho Combat State."
       );
@@ -87945,19 +88127,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (endMinute <= other.startMinute || startMinute >= other.endMinute) continue;
       if (bookedAnimalIds(other.plan, journal).some((id6) => occupiedAnimals.has(id6))) {
         const shared2 = plan.kind === "travel" && other.plan.kind === "travel" && plan.travelGroup?.id && plan.travelGroup.id === other.plan.travelGroup?.id;
-        check56(shared2, "Zv\xED\u0159e nelze z\xE1rove\u0148 nechat odpo\u010D\xEDvat a cestovat (ani dvakr\xE1t odpo\u010D\xEDvat).");
+        check57(shared2, "Zv\xED\u0159e nelze z\xE1rove\u0148 nechat odpo\u010D\xEDvat a cestovat (ani dvakr\xE1t odpo\u010D\xEDvat).");
       }
     }
     for (const row of plannedHMKActivities(journal, campaignId3)) {
       const a = row.calendarActivityProof;
       if (a.characterId !== characterId || done.has(row.id) || stopped.has(row.id)) continue;
-      check56(
+      check57(
         endMinute <= a.startMinute || startMinute >= a.endMinute,
         "Postava " + (name7 || characterId) + " u\u017E m\xE1 v t\xE9to dob\u011B napl\xE1novanou \u010Dinnost (" + a.kind + ")."
       );
     }
     const sameSource = journal.filter((row) => plan.trekSourceId && (row.calendarActivityProof?.plan?.trekSourceId === plan.trekSourceId || row.calendarExpeditionProof?.trekSourceId === plan.trekSourceId));
-    check56(
+    check57(
       !sameSource.some((row) => row.characterId === characterId || !plan.travelGroup || row.calendarActivityProof?.plan?.travelGroup?.id !== plan.travelGroup.id),
       "Cestovn\xED hl\xEDdka u\u017E byla vyhodnocena nebo pat\u0159\xED jin\xE9mu pl\xE1nov\xE1n\xED."
     );
@@ -87989,20 +88171,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const results = rows2.map((row) => database.journal.find((j) => j.calendarExpeditionProof?.activityId === row.id));
       if (results.some((r) => !r)) continue;
       const interrupts = results.map((r) => r.calendarExpeditionProof.interrupted === true);
-      check56(interrupts.every((v) => v === interrupts[0]), "Skupina nem\xE1 shodn\xFD stav p\u0159eru\u0161en\xED.");
-      check56(
+      check57(interrupts.every((v) => v === interrupts[0]), "Skupina nem\xE1 shodn\xFD stav p\u0159eru\u0161en\xED.");
+      check57(
         results.every((r) => JSON.stringify(r.calendarExpeditionProof.animalPartialWeariness ?? null) === JSON.stringify(results[0].calendarExpeditionProof.animalPartialWeariness ?? null)),
         "P\u0159eru\u0161en\xED cel\xE9 dru\u017Einy vy\u017Eaduje shodn\xE9 zdravotn\xED rozhodnut\xED GM pro ka\u017Ed\xE9 zv\xED\u0159e."
       );
       const elapsed2 = results[0].calendarExpeditionProof.durationMinutes;
-      check56(results.every((r) => r.calendarExpeditionProof.durationMinutes === elapsed2 && r.campaignMinute === results[0].campaignMinute), "Zv\xED\u0159ec\xED \xFAnava vy\u017Eaduje spole\u010Dnou dokon\u010Denou dobu cesty.");
+      check57(results.every((r) => r.calendarExpeditionProof.durationMinutes === elapsed2 && r.campaignMinute === results[0].campaignMinute), "Zv\xED\u0159ec\xED \xFAnava vy\u017Eaduje spole\u010Dnou dokon\u010Denou dobu cesty.");
       const already = new Set(database.journal.filter((j) => j.calendarTrekAnimalFatigueProof?.groupId === group.id).map((j) => j.characterId));
       const trek = database.journal.find((j) => j.id === plan.trekSourceId)?.calendarTrekProof;
-      check56(trek?.partyModes, "Zv\xED\u0159ec\xED \xFAnava nem\xE1 p\u016Fvodn\xED Trekking Routine.");
+      check57(trek?.partyModes, "Zv\xED\u0159ec\xED \xFAnava nem\xE1 p\u016Fvodn\xED Trekking Routine.");
       validateAnimalWeariness(trek.partyModes.animals ?? [], group.animalWeariness, group.planningKind);
       const work = group.animalWeariness.filter((policy) => !already.has(policy.actorId)).map((policy) => {
         const actor = database.characters.find((c) => c.id === policy.actorId);
-        check56(actor?.hmk?.healthState, "Chyb\xED p\u016Fvodn\xED Combat State zv\xED\u0159ete " + policy.actorId);
+        check57(actor?.hmk?.healthState, "Chyb\xED p\u016Fvodn\xED Combat State zv\xED\u0159ete " + policy.actorId);
         const partial = interrupts[0] ? results[0].calendarExpeditionProof.animalPartialWeariness?.[policy.actorId] : null;
         const modernStop = interrupts[0] && database.journal.some((stop) => stop.calendarActivityInterruptProof?.activityId === rows2[0].id && stop.calendarActivityInterruptProof.partialTravel?.format === "hmk-interrupted-travel-accounting-v2");
         const delta = actualAnimalWeariness(policy, elapsed2, partial ?? null, {
@@ -88010,7 +88192,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         });
         if (!interrupts[0]) {
           const atStart = (trek.partyModes.animals ?? []).find((x) => x.id === policy.actorId)?.health;
-          check56(
+          check57(
             atStart && JSON.stringify(trekRegisteredAnimalHealth(actor)) === JSON.stringify(atStart),
             "Zdravotn\xED stav zv\xED\u0159ete se zm\u011Bnil; GM mus\xED dolo\u017Eit okam\u017Eik p\u0159eru\u0161en\xED."
           );
@@ -88054,7 +88236,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function finishDueHMKActivities(database, { idFactory, stamp: stamp4 } = {}) {
     const clock = database?.campaignClock;
     if (!clock) return [];
-    check56(typeof idFactory === "function" && typeof stamp4 === "function", "Chyb\xED gener\xE1tor auditn\xEDch ID");
+    check57(typeof idFactory === "function" && typeof stamp4 === "function", "Chyb\xED gener\xE1tor auditn\xEDch ID");
     const campaignId3 = activeClockKey(clock), done = scheduledHMKCompletionIds(database.journal), stopped = interruptedHMKActivityIds(database.journal);
     const isCancelled = (row) => gmCalendarCancellationMatches(clock, { id: "activity:" + row.id, sourceId: row.id, kind: row.calendarActivityProof?.kind, characterId: row.characterId, minute: row.calendarActivityProof?.startMinute }, database.journal);
     for (const row of plannedHMKActivities(database.journal, campaignId3)) {
@@ -88067,7 +88249,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const animal = trek?.partyModes?.animals?.find((a) => a.id === policy.actorId);
         if (!animal?.health) continue;
         const cutoff = animalDoubleTimeCutoff(act.startMinute, animal.health.fatigue, policy);
-        check56(
+        check57(
           cutoff === null || clock.minute <= cutoff,
           "Zv\xED\u0159e " + policy.actorId + " dosahuje Fatigue 40 v minut\u011B " + cutoff + ". \u010Cas nesm\xED pokra\u010Dovat bez p\u0159eru\u0161en\xED t\xE9to hl\xEDdky v dolo\u017Een\xE9 minut\u011B a rozhodnut\xED GM (HMK 145)."
         );
@@ -88081,9 +88263,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       for (const animal of trek?.partyModes?.animals ?? []) {
         if (!animal.health) continue;
         const actor = database.characters.find((c) => c.id === animal.id);
-        check56(actor, "Registrovan\xE9 cestovn\xED zv\xED\u0159e " + animal.id + " ji\u017E nen\xED v autoritativn\xEDm registru. GM mus\xED rozhodnout o p\u0159eru\u0161en\xED cesty.");
+        check57(actor, "Registrovan\xE9 cestovn\xED zv\xED\u0159e " + animal.id + " ji\u017E nen\xED v autoritativn\xEDm registru. GM mus\xED rozhodnout o p\u0159eru\u0161en\xED cesty.");
         const current2 = trekRegisteredAnimalHealth(actor);
-        check56(
+        check57(
           JSON.stringify(current2) === JSON.stringify(animal.health),
           "Zdravotn\xED stav zv\xED\u0159ete " + animal.id + " se b\u011Bhem pl\xE1novan\xE9 hl\xEDdky zm\u011Bnil. GM mus\xED cestu p\u0159eru\u0161it v \u010Dase ud\xE1losti; nelze p\u0159iznat celou vzd\xE1lenost."
         );
@@ -88094,25 +88276,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (activity.plan.kind !== "travel") {
         const pos = database.journal.findIndex((x) => x.id === row.id);
         const collision2 = database.journal.slice(pos + 1).find((x) => x.characterId === activity.characterId && x.calendarCampaignId === campaignId3 && Number.isSafeInteger(x.campaignMinute) && x.campaignMinute >= activity.startMinute && x.campaignMinute < activity.endMinute && (x.combatProof || x.skillTestProof || x.calendarTrekProof || x.calendarTrekWeatherRoll || x.calendarWeatherProof));
-        check56(!collision2, "P\u0159i pl\xE1novan\xE9m odpo\u010Dinku prob\u011Bhla jin\xE1 dolo\u017Een\xE1 ud\xE1lost; GM nejprve p\u0159eru\u0161te \u010Dinnost v dolo\u017Een\xE9 minut\u011B ud\xE1losti.");
+        check57(!collision2, "P\u0159i pl\xE1novan\xE9m odpo\u010Dinku prob\u011Bhla jin\xE1 dolo\u017Een\xE1 ud\xE1lost; GM nejprve p\u0159eru\u0161te \u010Dinnost v dolo\u017Een\xE9 minut\u011B ud\xE1losti.");
       }
       if (!activity.plan.animalRestPolicy) continue;
       const actor = database.characters.find((c) => c.id === activity.characterId);
-      check56(actor, "Zv\xED\u0159e pl\xE1novan\xE9ho odpo\u010Dinku ji\u017E nen\xED v registru.");
+      check57(actor, "Zv\xED\u0159e pl\xE1novan\xE9ho odpo\u010Dinku ji\u017E nen\xED v registru.");
       assertAnimalRestStillValid(activity.plan, actor);
       const i = database.journal.findIndex((x) => x.id === row.id);
       const collision = database.journal.slice(i + 1).find((x) => x.characterId === actor.id && x.calendarCampaignId === campaignId3 && Number.isSafeInteger(x.campaignMinute) && x.campaignMinute >= activity.startMinute && x.campaignMinute < activity.endMinute && (x.combatProof || x.skillTestProof || x.calendarTrekProof || x.calendarTrekAnimalFatigueProof || x.calendarWeatherProof || x.calendarExpeditionProof || x.calendarActivityInterruptProof));
-      check56(!collision, "Zv\xED\u0159e b\u011Bhem odpo\u010Dinku podstoupilo jinou dolo\u017Eenou ud\xE1lost; GM mus\xED p\u0159eru\u0161it odpo\u010Dinek.");
+      check57(!collision, "Zv\xED\u0159e b\u011Bhem odpo\u010Dinku podstoupilo jinou dolo\u017Eenou ud\xE1lost; GM mus\xED p\u0159eru\u0161it odpo\u010Dinek.");
     }
     const completed = [];
     for (const row of due2) {
       const activity = row.calendarActivityProof;
       const actor = database.characters.find((c) => c.id === activity.characterId);
-      check56(actor, "Nelze dokon\u010Dit \u010Dinnost: postava u\u017E nen\xED dostupn\xE1.");
+      check57(actor, "Nelze dokon\u010Dit \u010Dinnost: postava u\u017E nen\xED dostupn\xE1.");
       if (activity.plan.kind !== "travel") {
         const i = database.journal.findIndex((x) => x.id === row.id);
         const collision = database.journal.slice(i + 1).find((x) => x.characterId === actor.id && x.calendarCampaignId === campaignId3 && Number.isSafeInteger(x.campaignMinute) && x.campaignMinute >= activity.startMinute && x.campaignMinute < activity.endMinute && (x.combatProof || x.skillTestProof || x.calendarTrekProof || x.calendarTrekWeatherRoll || x.calendarWeatherProof));
-        check56(!collision, actor.name + ": b\u011Bhem pl\xE1novan\xE9ho odpo\u010Dinku prob\u011Bhla jin\xE1 dolo\u017Een\xE1 akce. P\u0159ed dal\u0161\xEDm posunem \u010Dasu GM nejprve p\u0159eru\u0161te \u010Dinnost v jej\xEDm aktu\xE1ln\xEDm \u010Dase.");
+        check57(!collision, actor.name + ": b\u011Bhem pl\xE1novan\xE9ho odpo\u010Dinku prob\u011Bhla jin\xE1 dolo\u017Een\xE1 akce. P\u0159ed dal\u0161\xEDm posunem \u010Dasu GM nejprve p\u0159eru\u0161te \u010Dinnost v jej\xEDm aktu\xE1ln\xEDm \u010Dase.");
       }
       const state = expeditionCombatState(actor);
       const plan = activity.plan.kind === "travel" ? activity.plan : expeditionRestRecovery({
@@ -88151,17 +88333,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function finishInterruptedHMKTravel(database, { idFactory, stamp: stamp4 } = {}) {
     const clock = database?.campaignClock;
     if (!clock) return [];
-    check56(typeof idFactory === "function" && typeof stamp4 === "function", "Chyb\xED gener\xE1tor d\u016Fkaz\u016F");
+    check57(typeof idFactory === "function" && typeof stamp4 === "function", "Chyb\xED gener\xE1tor d\u016Fkaz\u016F");
     const campaignId3 = activeClockKey(clock), done = scheduledHMKCompletionIds(database.journal);
     const results = [];
     for (const stop of [...database.journal]) {
       const p = stop.calendarActivityInterruptProof, part = p?.partialTravel;
       if (p?.format !== STOP || !part || stop.calendarCampaignId !== campaignId3 || stop.campaignMinute > clock.minute || done.has(p.activityId)) continue;
       const source5 = database.journal.find((row) => row.id === p.activityId);
-      check56(source5?.calendarActivityProof?.plan?.kind === "travel", "Chyb\xED p\u016Fvodn\xED cestovn\xED aktivita");
+      check57(source5?.calendarActivityProof?.plan?.kind === "travel", "Chyb\xED p\u016Fvodn\xED cestovn\xED aktivita");
       const a = source5.calendarActivityProof, actor = database.characters.find((c) => c.id === a.characterId);
-      check56(actor, "Nezn\xE1m\xE1 postava p\u0159eru\u0161en\xE9 cesty");
-      check56(
+      check57(actor, "Nezn\xE1m\xE1 postava p\u0159eru\u0161en\xE9 cesty");
+      check57(
         JSON.stringify(interruptedTrekOutcome(a.plan, p.elapsedMinutes, part.gmDecision, { legacy: part.format === "hmk-interrupted-travel-accounting-v1" })) === JSON.stringify(part),
         "Nesouhlas\xED p\u0159eru\u0161en\xFD \u010Das, END ani \xFAnava."
       );
@@ -88261,12 +88443,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const a = row.calendarActivityProof;
       if (!a) continue;
-      check56(
+      check57(
         a.format === F2 && a.id === row.id && a.characterId === row.characterId && min(a.startMinute) && min(a.endMinute) && a.endMinute > a.startMinute && a.endMinute - a.startMinute === a.durationMinutes && a.plan?.durationMinutes === a.durationMinutes && row.campaignMinute === a.startMinute,
         "Po\u0161kozen\xFD \u010Dasov\xFD interval \u010Dinnosti"
       );
       if (a.plan.animalRestPolicy) validateAnimalRestPlan(a.plan, a.characterId);
-      check56(!ids4.has(a.id), "Duplicitn\xED \u010Dinnost");
+      check57(!ids4.has(a.id), "Duplicitn\xED \u010Dinnost");
       ids4.add(a.id);
     }
     const groups2 = /* @__PURE__ */ new Map(), travelWatchOwners = /* @__PURE__ */ new Map();
@@ -88274,7 +88456,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const a = row.calendarActivityProof, g = a?.plan?.travelGroup;
       if (a?.plan?.trekSourceId) {
         const id5 = a.plan.trekSourceId, owner = g?.id ?? "solo:" + row.id;
-        check56(
+        check57(
           !travelWatchOwners.has(id5) || travelWatchOwners.get(id5) === owner,
           "Jedna dolo\u017Een\xE1 cestovn\xED hl\xEDdka nesm\xED b\xFDt pou\u017Eita dv\u011Bma nez\xE1visl\xFDmi skupinami"
         );
@@ -88282,15 +88464,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       if (!g) continue;
       const trek = all.get(a.plan.trekSourceId), skill6 = all.get(a.plan.orienteeringId);
-      check56(
+      check57(
         !trek?.calendarTrekProof?.partyModes || g.memberIds.length === trek.calendarTrekProof.partyModes.memberIds.length && g.memberIds.every((id5) => trek.calendarTrekProof.partyModes.memberIds.includes(id5)),
         "Cestovn\xED skupina nen\xED toto\u017En\xE1 se skupinou dolo\u017Eenou v Trekking Routine."
       );
-      check56(
+      check57(
         trek?.calendarTrekProof?.format === "hmk-trekking-watch-evidence-v1" && trek.characterId === g.guideId && trek.calendarCampaignId === row.calendarCampaignId && trek.campaignMinute === a.startMinute && skill6?.calendarTrekSkillSource?.sourceId === trek.id && skill6.calendarTrekSkillSource.hazard === "survival" && skill6.characterId === g.guideId && skill6.calendarCampaignId === row.calendarCampaignId,
         "Skupinov\xFD pr\u016Fvodce nem\xE1 vlastn\xED p\u016Fvodn\xED Trekking/Survival d\u016Fkazy"
       );
-      check56(a.plan.kind === "travel" && g.format === "hmk-group-watch-v1" && typeof g.id === "string" && g.id && typeof g.guideId === "string" && Array.isArray(g.memberIds) && g.memberIds.length >= 1 && g.memberIds.length === new Set(g.memberIds).size && g.memberIds.includes(a.characterId) && g.memberIds.includes(g.guideId) && typeof a.plan.trekSourceId === "string" && typeof a.plan.orienteeringId === "string", "Po\u0161kozen\xFD skupinov\xFD cestovn\xED d\u016Fkaz");
+      check57(a.plan.kind === "travel" && g.format === "hmk-group-watch-v1" && typeof g.id === "string" && g.id && typeof g.guideId === "string" && Array.isArray(g.memberIds) && g.memberIds.length >= 1 && g.memberIds.length === new Set(g.memberIds).size && g.memberIds.includes(a.characterId) && g.memberIds.includes(g.guideId) && typeof a.plan.trekSourceId === "string" && typeof a.plan.orienteeringId === "string", "Po\u0161kozen\xFD skupinov\xFD cestovn\xED d\u016Fkaz");
       const signature3 = JSON.stringify([
         g,
         row.calendarCampaignId,
@@ -88302,26 +88484,26 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       ]);
       if (g.planningKind) {
         const party = trek?.calendarTrekProof?.partyModes;
-        check56(
+        check57(
           party && ["walk", "ride", "drive", "double-walk", "double-drover"].includes(g.planningKind),
           "Chyb\xED pravidlov\xFD p\u016Fvod skupiny."
         );
         if (g.animalWeariness) validateAnimalWeariness(party.animals ?? [], g.animalWeariness, g.planningKind);
         const animalDrover = (party.animals ?? []).some((x) => x.droverId === a.characterId);
         const expected = g.planningKind === "double-walk" && animalDrover ? "double-drover" : g.planningKind;
-        check56(a.plan.mode === expected, "Hodinov\xE1 \xFAnava neodpov\xEDd\xE1 roli cestuj\xEDc\xEDho / hon\xE1ka.");
+        check57(a.plan.mode === expected, "Hodinov\xE1 \xFAnava neodpov\xEDd\xE1 roli cestuj\xEDc\xEDho / hon\xE1ka.");
         const bypass = trek.calendarTrekProof.modes?.ignoreLoaded === true;
         const animalCharge = bypass ? (party.animals ?? []).filter((x) => x.loaded && x.droverId === a.characterId).reduce((sum, x) => sum + Math.floor(x.enc / 20) * 10, 0) : 0;
         const member = party.members.find((x) => x.id === a.characterId);
         const folkCharge = bypass && member?.loaded ? Math.floor(member.modifiedENC / 10) * 10 : 0;
-        check56(
+        check57(
           a.plan.animalExtraLoad === animalCharge && a.plan.extraLoad === folkCharge && a.plan.ignoreLoaded === void 0 && Number.isSafeInteger(a.plan.accrual) && a.plan.accrual === (a.plan.timeScaling === "gm-proportional-floor-v1" ? (a.plan.mode.startsWith("double-") ? a.plan.rolls.reduce((sum, r, i) => sum + Math.floor(Math.max(0, a.plan.base - (r.success ? 5 : 0)) * Math.min(60, Math.max(0, a.durationMinutes - i * 60)) / 60), 0) : Math.floor(a.plan.rolls.reduce((sum, r) => sum + Math.max(0, a.plan.base - (r.success ? 5 : 0)), 0) * a.durationMinutes / 240)) + Math.floor((folkCharge + animalCharge + a.plan.weatherExtra) * a.durationMinutes / 240) : a.plan.rolls.reduce((sum, x) => sum + Math.max(0, a.plan.base - (x.success ? 5 : 0)), 0) + folkCharge + animalCharge + a.plan.weatherExtra),
           "Fatigue skupiny neodpov\xEDd\xE1 END SR a dolo\u017Een\xE9mu ENC jednotliv\xFDch cestuj\xEDc\xEDch a zv\xED\u0159at."
         );
       }
       if (!groups2.has(g.id)) groups2.set(g.id, { signature: signature3, members: /* @__PURE__ */ new Set(), expected: g.memberIds });
       const grp = groups2.get(g.id);
-      check56(grp.signature === signature3 && !grp.members.has(a.characterId), "Nesoulad \u010Dlen\u016F a \u010Das\u016F skupinov\xE9 cesty");
+      check57(grp.signature === signature3 && !grp.members.has(a.characterId), "Nesoulad \u010Dlen\u016F a \u010Das\u016F skupinov\xE9 cesty");
       grp.members.add(a.characterId);
     }
     const planned = [...journal.filter((j) => j.calendarActivityProof)].map((j) => j.calendarActivityProof);
@@ -88335,20 +88517,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (a.characterId === b.characterId || bookedAnimalIds(b.plan, journal).includes(a.characterId)) {
           const endA = journal.find((j) => j.calendarActivityInterruptProof?.activityId === a.id)?.campaignMinute ?? a.endMinute;
           const endB = journal.find((j) => j.calendarActivityInterruptProof?.activityId === b.id)?.campaignMinute ?? b.endMinute;
-          check56(
+          check57(
             Math.min(a.endMinute, endA) <= b.startMinute || Math.min(b.endMinute, endB) <= a.startMinute,
             "Ulo\u017Een\xFD odpo\u010Dinek zv\xED\u0159ete se p\u0159ekr\xFDv\xE1 s jeho jinou \u010Dinnost\xED."
           );
         }
       }
     }
-    for (const group of groups2.values()) check56(group.members.size === group.expected.length && group.expected.every((id5) => group.members.has(id5)), "Skupinov\xE1 cesta mus\xED b\xFDt ulo\u017Eena pro v\u0161echny vybran\xE9 postavy najednou");
+    for (const group of groups2.values()) check57(group.members.size === group.expected.length && group.expected.every((id5) => group.members.has(id5)), "Skupinov\xE1 cesta mus\xED b\xFDt ulo\u017Eena pro v\u0161echny vybran\xE9 postavy najednou");
     const stopped = /* @__PURE__ */ new Set(), finished = /* @__PURE__ */ new Set(), interruptRows = /* @__PURE__ */ new Map();
     for (const row of journal) {
       const p = row.calendarActivityInterruptProof;
       if (!p) continue;
       const source5 = all.get(p.activityId), a = source5?.calendarActivityProof;
-      check56(
+      check57(
         p.format === STOP && a && p.characterId === a.characterId && row.characterId === a.characterId && p.campaignId === source5.calendarCampaignId && row.calendarCampaignId === source5.calendarCampaignId && min(p.minute) && p.minute === row.campaignMinute && p.minute < a.endMinute && p.startMinute === a.startMinute && p.elapsedMinutes === Math.max(0, p.minute - a.startMinute) && p.awardFatigue === false && (!a.plan.travelGroup?.animalWeariness?.length || p.animalPartialWeariness && a.plan.travelGroup.animalWeariness.every((policy) => p.animalPartialWeariness[policy.actorId] === actualAnimalWeariness(policy, p.elapsedMinutes, p.animalPartialWeariness[policy.actorId], { proportional: p.partialAnimalTimeScaling === "gm-proportional-floor-v1" }))) && (!p.partialTravel || JSON.stringify(interruptedTrekOutcome(a.plan, p.elapsedMinutes, p.partialTravel.gmDecision, { legacy: p.partialTravel.format === "hmk-interrupted-travel-accounting-v1" })) === JSON.stringify(p.partialTravel)) && (!p.projectedShortTravel || p.projectedShortTravel.format === "hmk-interrupted-short-trek-v1" && p.projectedShortTravel.confirmedDistance === false && p.projectedShortTravel.elapsedMinutes === p.elapsedMinutes && a.plan.kind === "travel" && p.projectedShortTravel.projectedLeagues === Math.round(a.plan.travelledLeagues * p.elapsedMinutes / a.durationMinutes * 1e3) / 1e3 && p.projectedShortTravel.projectedKilometres === Math.round(a.plan.travelledKilometres * p.elapsedMinutes / a.durationMinutes * 1e3) / 1e3) && typeof p.reason === "string" && p.reason.length >= 3 && !stopped.has(p.activityId),
         "P\u0159eru\u0161en\xED \u010Dinnosti nem\xE1 jednozna\u010Dn\xFD platn\xFD zdroj"
       );
@@ -88360,13 +88542,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!p?.activityId) continue;
       const source5 = all.get(p.activityId), a = source5?.calendarActivityProof;
       const stop = interruptRows.get(p.activityId), partial = stop?.calendarActivityInterruptProof?.partialTravel;
-      check56(
+      check57(
         a && a.characterId === row.characterId && source5.calendarCampaignId === row.calendarCampaignId && p.campaignMinute === row.campaignMinute && !finished.has(p.activityId) && (p.interrupted === true ? !!partial && p.interruptionId === stop.id && row.campaignMinute === stop.campaignMinute && p.durationMinutes === partial.elapsedMinutes && p.delta === partial.accrual && p.travelledLeagues === partial.travelledLeagues && p.travelledKilometres === partial.travelledKilometres : !stopped.has(p.activityId) && a.endMinute === row.campaignMinute) && (!a.plan.travelGroup || JSON.stringify(p.travelGroup) === JSON.stringify(a.plan.travelGroup)),
         "V\xFDsledek \u010Dinnosti nem\xE1 jednozna\u010Dn\xFD spr\xE1vn\xFD zdroj"
       );
       if (a.plan.animalRestPolicy) {
         const animal = p.animalRestProof;
-        check56(
+        check57(
           animal?.format === "hmk-calendar-animal-rest-completion-v1" && JSON.stringify(animal.policy) === JSON.stringify(a.plan.animalRestPolicy) && animal.recovered === Math.max(0, -p.delta) && animal.priorWeariness === p.priorFatigue && animal.finalWeariness === p.finalFatigue && p.delta === -animal.recovered && p.durationMinutes === a.durationMinutes && p.finalFatigue === Math.max(0, p.priorFatigue + p.delta),
           "Zv\xED\u0159ec\xED obnova nem\xE1 platn\xFD Combat State a pravidlov\xFD doklad."
         );
@@ -88380,7 +88562,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const source5 = all.get(result4.activityId), group = source5?.calendarActivityProof?.plan?.travelGroup;
       if (!group?.animalWeariness?.length) continue;
       const signature3 = JSON.stringify(result4.animalPartialWeariness ?? null);
-      check56(
+      check57(
         !interruptedGroupDecisions.has(group.id) || interruptedGroupDecisions.get(group.id) === signature3,
         "\u010Clenov\xE9 p\u0159eru\u0161en\xE9 dru\u017Einy maj\xED rozd\xEDln\xE1 GM rozhodnut\xED o zv\xED\u0159ec\xED \xFAnav\u011B."
       );
@@ -88392,13 +88574,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!p) continue;
       const key7 = p.groupId + ":" + p.animalId;
       const rows2 = journal.filter((j) => j.calendarActivityProof?.plan?.travelGroup?.id === p.groupId);
-      check56(
+      check57(
         p.format === "hmk-calendar-animal-fatigue-v1" && p.animalId === row.characterId && !animalKeys.has(key7) && rows2.length > 0 && rows2.length === rows2[0].calendarActivityProof.plan.travelGroup.memberIds.length,
         "Duplicitn\xED nebo osi\u0159el\xE1 zv\xED\u0159ec\xED \xFAnava."
       );
       animalKeys.add(key7);
       const policy = rows2[0].calendarActivityProof.plan.travelGroup.animalWeariness?.find((x) => x.actorId === p.animalId);
-      check56(
+      check57(
         policy && JSON.stringify(policy) === JSON.stringify(p.gmPolicy) && rows2.every((r) => journal.some((j) => j.calendarExpeditionProof?.activityId === r.id && j.campaignMinute === row.campaignMinute && j.calendarExpeditionProof.durationMinutes === p.elapsedMinutes)) && p.delta === actualAnimalWeariness(
           policy,
           p.elapsedMinutes,
@@ -88414,7 +88596,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const current2 = new Map(next.map((row) => [row.id, row]));
     for (const row of previous) {
       if (!row.calendarActivityProof && !row.calendarExpeditionProof?.activityId && !row.calendarActivityInterruptProof && !row.calendarTrekAnimalFatigueProof) continue;
-      check56(
+      check57(
         current2.has(row.id) && JSON.stringify(current2.get(row.id)) === JSON.stringify(row),
         "D\u0159\xEDve ulo\u017Eenou \u010Dasovanou \u010Dinnost nebo jej\xED v\xFDsledek nelze p\u0159epsat ani odstranit."
       );
@@ -88882,41 +89064,41 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-spell-aural-recovery.js?v=94.199
   var cp21 = structuredClone;
   var js17 = JSON.stringify;
-  var check57 = (x, m) => {
+  var check58 = (x, m) => {
     if (!x) throw Error(m);
   };
   var whole39 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   var resultName2 = { 0: "CF", 1: "F", 2: "S", 3: "CS" };
   function validateCandidate2(document2, characterId) {
     const person = document2?.characters?.find((c) => c.id === characterId);
-    check57(
+    check58(
       person && document2.characters.filter((c) => c.id === characterId).length === 1,
       "Aural Recovery: postava nen\xED jednozna\u010Dn\u011B dolo\u017Eena"
     );
     const seq = document2?.combatRuntime?.sequence ? validateEncounterSequence2(document2.combatRuntime.sequence) : { active: false, round: Math.max(1, person.hmk.healthState?.lastRound || 1), pendingEndTurnAction: null, interruptActiveId: null };
-    check57(
+    check58(
       seq.active !== true && !seq.pendingEndTurnAction && !seq.interruptActiveId,
       "Aural Recovery: nedokon\u010Den\xE9 Initiative, povinnosti nebo p\u0159eru\u0161en\xED"
     );
     const state = validateCombatState(person.hmk?.healthState), arc = person.hmk?.arcane;
-    check57(state.shock !== "KIA", "Aural Recovery: zem\u0159el\xE1 postava nem\u016F\u017Ee prov\xE1d\u011Bt Will Roll");
-    check57(
+    check58(state.shock !== "KIA", "Aural Recovery: zem\u0159el\xE1 postava nem\u016F\u017Ee prov\xE1d\u011Bt Will Roll");
+    check58(
       arc && whole39(arc.auralShockLevels, 1, 99) && whole39(state.fatigue.otherWeakness, 5 * arc.auralShockLevels, 99999),
       "Aural Recovery: neplatn\xE9 \xFArovn\u011B \u010Di sou\u010Dasn\xE1 Aural Weakness"
     );
-    check57(
+    check58(
       !arc.pendingPsycheTraitChoice && !arc.activeMisfireWarp && !arc.astralState && !arc.spiritState && (!arc.possessed || typeof arc.mediumPossessionId === "string"),
       "Aural Recovery: nevy\u0159e\u0161en\xE9 ment\xE1ln\xED povinnosti / spirit-astral soub\u011Bh"
     );
-    check57(
+    check58(
       state.events.some((e) => [MEDIUM_AURAL_EVENT, MEDIUM_SHADE_AURAL_EVENT, "hmk-spell-misfire", "hmk-spell-total-release", "hmk-shaman-talisman-aural", "hmk-shaman-rite-aural", "hmk-astral-transcendence-aural", "hmk-alchemy-dissolution-aural", "hmk-alchemy-physic-aural", "hmk-alchemy-erudition-aural", "hmk-alchemy-footpad-aural", "hmk-alchemy-egosight-aural", "hmk-alchemy-verity-aural", "hmk-alchemy-exsiccation-aural", "hmk-alchemy-profusion-aural", "hmk-alchemy-remaining-aural"].includes(e.type) && whole39(e.details?.auralShock, 1, 6)),
       "Aural Recovery: nen\xED dolo\u017Een p\u016Fvod Aural Shock z podporovan\xE9ho zdroje"
     );
     const wil = person.hmk?.attributes?.wil;
-    check57(whole39(wil, 1, 40), "Aural Recovery: chyb\xED skute\u010Dn\xFD Will attribute");
+    check58(whole39(wil, 1, 40), "Aural Recovery: chyb\xED skute\u010Dn\xFD Will attribute");
     const earlier = state.events.filter((e) => e.type === "hmk-aural-shock-recovery");
     const previous = arc.auralRecoveryLastDay ?? null;
-    check57(
+    check58(
       previous === null && earlier.length === 0 || whole39(previous, 1, 999999) && earlier.length > 0 && earlier.at(-1)?.details?.gameDay === previous,
       "Aural Recovery: nesoulad historick\xE9 denn\xED evidence"
     );
@@ -88951,27 +89133,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check57(
+    check58(
       gmConfirmed === true && gmConfirmedDayElapsed === true && whole39(gameDay, 1, 999999) && whole39(d1002, 1, 100) && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140,
       "Aural Recovery vy\u017Eaduje fyzick\xFD d100, den a dv\u011B v\xFDslovn\xE1 potvrzen\xED GM"
     );
-    check57(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
+    check58(["manual", "software"].includes(diceOrigin2), "Neplatn\xFD p\u016Fvod hodu");
     const { seq, state, arc, willEML, previous } = validateCandidate2(document2, characterId);
-    check57(
+    check58(
       previous === null || gameDay > previous,
       "Aural Recovery: pouze jeden fyzick\xFD Will test za hern\xED den"
     );
-    check57(
+    check58(
       !state.events.some((e) => e.id === eventId) && !(document2.journal ?? []).some((j) => j.id === "aural-recovery:" + eventId),
       "Aural Recovery: pokus opakovat stejn\xFD d\u016Fkaz"
     );
     const sl = successLevel(d1002, willEML), outcome2 = auralShockRecovery({ levels: arc.auralShockLevels, sl });
     const delta = arc.auralShockLevels - outcome2.levels;
-    check57(
+    check58(
       delta >= 0 && delta <= 2 && state.fatigue.otherWeakness >= delta * 5,
       "Aural Recovery: neov\u011B\u0159iteln\xE1 zm\u011Bna Aural Weakness"
     );
-    check57(
+    check58(
       state.morale?.psycheStress + outcome2.psycheStressGained <= 99999,
       "Aural Recovery: p\u0159ekro\u010Den limit PSY"
     );
@@ -89031,7 +89213,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-herbal-transcendence-will.js
   var TRANSCENDENCE_WILL_FORMAT = "hmk-transcendence-cf-will-v1";
-  var check58 = (ok17, message) => {
+  var check59 = (ok17, message) => {
     if (!ok17) throw Error("Transcendence Will: " + message);
   };
   var whole40 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
@@ -89039,7 +89221,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var clone12 = (x) => structuredClone(x);
   function getSource(journal, campaignId3, transcendenceId) {
     const row = journal.find((x) => x.id === transcendenceId && x.calendarCampaignId === campaignId3 && x.calendarHerbTranscendence);
-    check58(
+    check59(
       row && row.calendarHerbTranscendence.sl === "CF" && row.calendarHerbTranscendence.willTracked === true,
       "chyb\xED nov\u011B dolo\u017Een\xFD kritick\xFD ne\xFAsp\u011Bch Transcendence"
     );
@@ -89065,16 +89247,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     dieOrigin: dieOrigin3 = "manual",
     gmConfirmed = false
   } = {}) {
-    check58(
+    check59(
       gmConfirmed === true && ORIGINS.includes(dieOrigin3) && whole40(d1002, 1, 100) && whole40(willAttribute, 1, 40) && whole40(fatiguePenalty, 0, 99999),
       "vy\u017Eaduje skute\u010Dn\xFD Will attribute, d100, p\u016Fvod hodu a GM potvrzen\xED"
     );
     const row = getSource(journal, campaignId3, transcendenceId), trans = row.calendarHerbTranscendence;
-    check58(
+    check59(
       targetId === trans.targetId && minute9 === row.campaignMinute,
       "Will test mus\xED vych\xE1zet ze stejn\xE9 postavy a minuty jako kritick\xFD ne\xFAsp\u011Bch"
     );
-    check58(
+    check59(
       !journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbTranscendenceWill?.transcendenceId === transcendenceId),
       "Will test byl ji\u017E dolo\u017Een"
     );
@@ -89099,15 +89281,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function applyTranscendenceWill({ state, arcane, round: round8, eventId, proof: proof2 } = {}) {
-    check58(proof2?.format === TRANSCENDENCE_WILL_FORMAT && proof2.gmConfirmed === true && ["CF", "F", "S", "CS"].includes(proof2.sl) && proof2.auralShockAdded === (proof2.sl === "CF" ? 2 : proof2.sl === "F" ? 1 : 0) && proof2.weaknessAdded === proof2.auralShockAdded * 5, "neplatn\xFD Will d\u016Fkaz");
+    check59(proof2?.format === TRANSCENDENCE_WILL_FORMAT && proof2.gmConfirmed === true && ["CF", "F", "S", "CS"].includes(proof2.sl) && proof2.auralShockAdded === (proof2.sl === "CF" ? 2 : proof2.sl === "F" ? 1 : 0) && proof2.weaknessAdded === proof2.auralShockAdded * 5, "neplatn\xFD Will d\u016Fkaz");
     const s = clone12(state ?? initialCombatState()), a = clone12(arcane ?? {});
     validateCombatState(s);
-    check58(whole40(round8, 1, 9999) && round8 >= s.lastRound && typeof eventId === "string" && eventId.length >= 3 && !s.events.some((x) => x.id === eventId), "neplatn\xFD nebo duplicitn\xED event");
-    check58(s.shock !== "KIA", "zem\u0159el\xE1 postava nem\u016F\u017Ee vyhodnotit astr\xE1ln\xED Will");
+    check59(whole40(round8, 1, 9999) && round8 >= s.lastRound && typeof eventId === "string" && eventId.length >= 3 && !s.events.some((x) => x.id === eventId), "neplatn\xFD nebo duplicitn\xED event");
+    check59(s.shock !== "KIA", "zem\u0159el\xE1 postava nem\u016F\u017Ee vyhodnotit astr\xE1ln\xED Will");
     const currentFatigue = s.fatigue.windedness + s.fatigue.weariness + s.fatigue.otherWeakness + s.bloodLoss.weaknessFatigue;
-    check58(proof2.fatiguePenalty === currentFatigue, "Will EML nesouhlas\xED s aktu\xE1ln\xEDm Fatigue");
+    check59(proof2.fatiguePenalty === currentFatigue, "Will EML nesouhlas\xED s aktu\xE1ln\xEDm Fatigue");
     const oldLevels = a.auralShockLevels ?? 0;
-    check58(whole40(oldLevels, 0, 99) && whole40(oldLevels + proof2.auralShockAdded, 0, 99) && whole40(s.fatigue.otherWeakness + proof2.weaknessAdded, 0, 99999), "Aural Shock nebo Weakness mimo rozsah");
+    check59(whole40(oldLevels, 0, 99) && whole40(oldLevels + proof2.auralShockAdded, 0, 99) && whole40(s.fatigue.otherWeakness + proof2.weaknessAdded, 0, 99999), "Aural Shock nebo Weakness mimo rozsah");
     a.auralShockLevels = oldLevels + proof2.auralShockAdded;
     s.fatigue.otherWeakness += proof2.weaknessAdded;
     s.events.push({ id: eventId, round: round8, type: "hmk-astral-transcendence-aural", details: {
@@ -89129,7 +89311,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function requireTranscendenceWillGMTimeMayAdvance({ journal = [], campaignId: campaignId3, beforeMinute, afterMinute } = {}) {
     if (afterMinute <= beforeMinute) return true;
     const p = pendingTranscendenceWill(journal, campaignId3).find((x) => x.dueMinute < afterMinute);
-    check58(!p, "nesm\xEDte p\u0159esko\u010Dit povinn\xFD Will test v minut\u011B " + p?.dueMinute);
+    check59(!p, "nesm\xEDte p\u0159esko\u010Dit povinn\xFD Will test v minut\u011B " + p?.dueMinute);
     return true;
   }
   function validateTranscendenceWillJournal(journal = []) {
@@ -89137,12 +89319,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       if (row.calendarHerbTranscendenceWill) {
         const proof2 = row.calendarHerbTranscendenceWill;
-        check58(
+        check59(
           proof2.targetId === row.characterId && proof2.campaignId === row.calendarCampaignId && proof2.minute === row.campaignMinute,
           "nesouhlas\xED kampa\u0148, \u010Das nebo postava"
         );
         const expected = createTranscendenceWill({ journal: earlier, ...proof2 });
-        check58(JSON.stringify(proof2) === JSON.stringify(expected), "historick\xFD Will d\u016Fkaz neodpov\xEDd\xE1 hodu");
+        check59(JSON.stringify(proof2) === JSON.stringify(expected), "historick\xFD Will d\u016Fkaz neodpov\xEDd\xE1 hodu");
       }
       earlier.push(row);
     }
@@ -89151,44 +89333,44 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertTranscendenceWillAppendOnly(before = [], after = []) {
     const map = new Map(after.map((x) => [x.id, x]));
     for (const row of before) if (row.calendarHerbTranscendenceWill)
-      check58(map.has(row.id) && JSON.stringify(map.get(row.id)) === JSON.stringify(row), "nelze p\u0159epsat \u010Di smazat historick\xFD Will d\u016Fkaz");
+      check59(map.has(row.id) && JSON.stringify(map.get(row.id)) === JSON.stringify(row), "nelze p\u0159epsat \u010Di smazat historick\xFD Will d\u016Fkaz");
     return true;
   }
 
   // src/integration/hmk-spell-psyche-manifestation.js?v=94.244
   var cp22 = structuredClone;
   var js18 = JSON.stringify;
-  var check59 = (x, m) => {
+  var check60 = (x, m) => {
     if (!x) throw Error(m);
   };
   var whole41 = (x, a, b) => Number.isSafeInteger(x) && x >= a && x <= b;
   function eligible2(document2, characterId, trait) {
     const p = document2?.characters?.find((c) => c.id === characterId);
-    check59(
+    check60(
       p && document2.characters.filter((c) => c.id === characterId).length === 1,
       "Psyche Manifestation: chyb\xED jednozna\u010Dn\xE1 postava"
     );
     const arc = p.hmk?.arcane, state = validateCombatState(p.hmk?.healthState);
-    check59(
+    check60(
       arc && !arc.pendingPsycheTraitChoice && typeof trait === "string",
       "Psyche Manifestation: nejd\u0159\xEDve dokon\u010Dete v\u0161echny volby trait\u016F"
     );
     const cases2 = arc.psycheTraumas ?? [];
-    check59(
+    check60(
       Array.isArray(cases2) && cases2.filter((z) => z.trait === trait && z.recovered !== true).length === 1,
       "Psyche Manifestation: jedine\u010Dn\xFD d\u0159\xEDv\u011Bj\u0161\xED trait nenalezen"
     );
     const t = cases2.find((z) => z.trait === trait && z.recovered !== true);
-    check59(
+    check60(
       t.recovered === false && t.manifested === false && t.manifestationPending === true && whole41(t.psycheLevels, 1, 99999) && Array.isArray(t.sourceEventIds) && t.sourceEventIds.length > 0 && t.sourceEventIds.every((id5) => typeof id5 === "string" && document2.journal?.some((j) => j.combatProof?.sourceEventId === id5 && j.combatProof?.actionKind === "spell-psyche-trait-choice")),
       "Psyche Manifestation: ne\xFApln\xE1 kauz\xE1ln\xED evidence nebo ji\u017E projeven\xFD trait"
     );
-    check59(
+    check60(
       state.morale.psycheStress >= t.psycheLevels && state.fatigue.otherWeakness + t.psycheLevels * 5 <= 99999,
       "Psyche Manifestation: chyb\xED PSY nebo kapacita Weakness"
     );
     const seq = document2?.combatRuntime?.sequence;
-    check59(
+    check60(
       (seq || whole41(document2?.campaignClock?.minute, 0, 1e9)) && seq?.active !== true && !seq?.pendingEndTurnAction && !seq?.interruptActiveId,
       "Psyche Manifestation: mezidob\xED nesm\xED obej\xEDt \u017Eiv\xFD tah Initiative"
     );
@@ -89221,12 +89403,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     key: key7,
     baseline
   } = {}) {
-    check59(
+    check60(
       gmConfirmed === true && gmConfirmedTenMinutesElapsed === true && typeof eventId === "string" && eventId.length >= 3 && eventId.length <= 140,
       "Psyche Manifestation vy\u017Eaduje v\xFDslovn\xE9 potvrzen\xED uplynut\xED cca 10 hern\xEDch minut"
     );
     const witness8 = eligible2(document2, characterId, trait);
-    check59(
+    check60(
       !witness8.state.events.some((e) => e.id === eventId) && !(document2.journal ?? []).some((e) => e.id === "psyche-manifestation:" + eventId),
       "Psyche Manifestation: duplicitn\xED potvrzen\xED"
     );
@@ -89306,21 +89488,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var ANIMAL_AREA_AV2 = Object.freeze({ donkey: 3, pony: 3, mule: 3, palfrey: 4, courser: 4, charger: 4, destrier: 5 });
 
   // src/integration/hmk-trekking-party-modes.js?v=94.158
-  var check60 = (v, msg) => {
+  var check61 = (v, msg) => {
     if (!v) throw Error(msg);
   };
   var serious = (w) => !w.healed && ["S", "G"].includes(w.severity);
   var mobilityZone2 = (zone) => ["head", "torso", "legs"].includes(zone);
   function trekPersonHealthSnapshot({ id: id5, name: name7, healthState } = {}) {
-    check60(!!healthState, "Postava nem\xE1 dolo\u017Een\xFD zdravotn\xED stav: " + (name7 || id5));
+    check61(!!healthState, "Postava nem\xE1 dolo\u017Een\xFD zdravotn\xED stav: " + (name7 || id5));
     const fatigue2 = combatFatigueTotals(healthState).total;
     const seriousWounds = (healthState.wounds || []).filter(serious).map((w) => {
       const anatomy = hmkHumanLocationSymbols(w.location);
-      check60(anatomy, (name7 || id5) + ": nezn\xE1m\xE1 lokace z\xE1va\u017En\xE9 r\xE1ny (" + w.location + "); nelze spolehliv\u011B odvodit Injured Mode.");
+      check61(anatomy, (name7 || id5) + ": nezn\xE1m\xE1 lokace z\xE1va\u017En\xE9 r\xE1ny (" + w.location + "); nelze spolehliv\u011B odvodit Injured Mode.");
       return { id: w.id, location: w.location, severity: w.severity, zone: anatomy.zone };
     });
     const shock5 = healthState.alchemyDormancy?.length && healthState.shock !== "KIA" ? "UNC" : healthState.shock;
-    check60(["NONE", "STN", "INC", "UNC", "KIA"].includes(shock5), (name7 || id5) + ": nezn\xE1m\xFD Shock.");
+    check61(["NONE", "STN", "INC", "UNC", "KIA"].includes(shock5), (name7 || id5) + ": nezn\xE1m\xFD Shock.");
     const comaActive = healthState.coma?.active === true;
     const extendedShockActive = !!healthState.extendedShock;
     const severedLegs = ["left", "right"].map((side) => (healthState.wounds || []).find((w) => w.amputation?.severed === true && w.side === side && hmkHumanLocationSymbols(w.location)?.zone === "legs"));
@@ -93195,23 +93377,23 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     "Wet Tropical": [2, 3, 15, 90, 360]
   });
   var whole43 = (value2, min2, max) => Number.isInteger(value2) && value2 >= min2 && value2 <= max;
-  var check61 = (condition, message) => {
+  var check62 = (condition, message) => {
     if (!condition) throw Error(message);
   };
   function fieldCraftRoll({ ml: ml2, penalty, d100: d1002, origin: origin3 }) {
-    check61(whole43(ml2, 1, 1e3) && whole43(penalty, 0, 3e5) && whole43(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(origin3), "Je pot\u0159eba zp\u016Fsobil\xE1 dovednost a platn\xFD d100.");
+    check62(whole43(ml2, 1, 1e3) && whole43(penalty, 0, 3e5) && whole43(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(origin3), "Je pot\u0159eba zp\u016Fsobil\xE1 dovednost a platn\xFD d100.");
     const eml2 = effectiveMasteryLevel(ml2 - penalty), level3 = successLevel(d1002, eml2), sv = successValue({ ml: ml2, sl: level3 });
     return { ml: ml2, penalty, d100: d1002, origin: origin3, eml: eml2, sl: Object.keys(SL).find((name7) => SL[name7] === level3), sv, stars: Math.min(5, Math.max(0, sv - 4)) };
   }
   function planDalmorvrinRepair({ subject, injury, days, origin: origin3, minute: minute9 }) {
-    check61(
+    check62(
       typeof subject === "string" && subject.trim() && subject.trim().length <= 100 && whole43(injury, 1, 1e3) && whole43(days, 1, 3) && ["manual", "cryptographic-software-die"].includes(origin3) && whole43(minute9, 0, 1e9 - 4320),
       "Dolo\u017Ete Dalm\xF4rvrin, zb\xFDvaj\xEDc\xED Injury Levels a hod d3."
     );
     return { subject: subject.trim(), injury, days, origin: origin3, dueMinute: minute9 + days * 1440 };
   }
   function finishDalmorvrinRepair(plan, minute9, roll3) {
-    check61(plan && whole43(minute9, plan.dueMinute, 1e9), "Opravu lze vyhodnotit a\u017E po uplynut\xED d3 dn\xED.");
+    check62(plan && whole43(minute9, plan.dueMinute, 1e9), "Opravu lze vyhodnotit a\u017E po uplynut\xED d3 dn\xED.");
     const result4 = fieldCraftRoll(roll3);
     const removed = Math.min(plan.injury, result4.stars);
     return { ...result4, removed, remaining: plan.injury - removed };
@@ -93605,7 +93787,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-herbal-mundane.js
   var MUNDANE_CRAFT_FORMAT = "hmk-mundane-herbal-craft-v1";
   var MUNDANE_CRAFT_SKILLS = Object.freeze(["Brewing", "Cookery", "Embalming", "Perfumery"]);
-  var check62 = (v, m) => {
+  var check63 = (v, m) => {
     if (!v) throw Error(m);
   };
   var validMinute8 = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
@@ -93625,7 +93807,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function getSkill(j, c, actor, skillId, minute9, skill6) {
     const row = j.find((r) => r.id === skillId), p = row?.skillTestProof, result4 = p?.a || p?.result;
-    check62(row && row.calendarCampaignId === c && row.characterId === actor && row.campaignMinute <= minute9 && (p?.skills?.[0] || p?.skill) === skill6 && Number.isSafeInteger(result4?.ml) && result4.ml > 0 && Number.isSafeInteger(result4?.sv) && Number.isSafeInteger(result4?.roll) && result4.roll >= 1 && result4.roll <= 100, "Chyb\xED dolo\u017Een\xFD SV/d100 pro " + skill6);
+    check63(row && row.calendarCampaignId === c && row.characterId === actor && row.campaignMinute <= minute9 && (p?.skills?.[0] || p?.skill) === skill6 && Number.isSafeInteger(result4?.ml) && result4.ml > 0 && Number.isSafeInteger(result4?.sv) && Number.isSafeInteger(result4?.roll) && result4.roll >= 1 && result4.roll <= 100, "Chyb\xED dolo\u017Een\xFD SV/d100 pro " + skill6);
     return { row, p, result: result4 };
   }
   function createMundaneHerbalCraft({
@@ -93639,49 +93821,49 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     recipeName,
     gmLaborConfirmed = false
   } = {}) {
-    check62(
+    check63(
       typeof campaignId3 === "string" && campaignId3 && validMinute8(minute9) && typeof actorId === "string" && actorId,
       "Mund\xE1nn\xED Concoction pot\u0159ebuje kampa\u0148, postavu a aktu\xE1ln\xED GM \u010Das"
     );
-    check62(gmLaborConfirmed === true, "GM mus\xED dolo\u017Eit skute\u010Dn\u011B provedenou pr\xE1ci; HMK pro v\u0161echny recepty neur\u010Duje jednu dobu");
-    check62(
+    check63(gmLaborConfirmed === true, "GM mus\xED dolo\u017Eit skute\u010Dn\u011B provedenou pr\xE1ci; HMK pro v\u0161echny recepty neur\u010Duje jednu dobu");
+    check63(
       typeof recipeName === "string" && recipeName.trim().length >= 3 && recipeName.trim().length <= 120,
       "Dolo\u017Ete konkr\xE9tn\xED recept (HMK nep\u0159edepisuje jednotnou recepturu)"
     );
     const reserve = journal.find((r) => r.id === reserveId), p = reserve?.calendarForagingSupplyUse;
-    check62(
+    check63(
       reserve?.calendarCampaignId === campaignId3 && reserve.characterId === actorId && reserve.campaignMinute <= minute9 && p?.unit === "herbDoses" && p.disposition === "ingredient-reserved" && p.quantity === 1,
       "Nutn\xE1 jedna d\u0159\xEDve rezervovan\xE1 skute\u010Dn\xE1 bylinn\xE1 d\xE1vka z t\xE9to kampan\u011B"
     );
     const source5 = supplyLots(journal, campaignId3).find((l) => l.sourceId === p.sourceId && l.resultIndex === p.resultIndex && l.unit === "herbDoses");
-    check62(
+    check63(
       source5 && source5.herbName === p.herbName && source5.minute <= reserve.campaignMinute,
       "Rezervace bylin neodpov\xEDd\xE1 p\u016Fvodn\xEDmu Foraging n\xE1lezu"
     );
     const skill6 = categoryFor(p.herbName);
-    check62(skill6, "N\xE1lez mus\xED b\xFDt Brewing, Cookery, Embalming nebo Perfumery herbs (HMK 74)");
-    check62(
+    check63(skill6, "N\xE1lez mus\xED b\xFDt Brewing, Cookery, Embalming nebo Perfumery herbs (HMK 74)");
+    check63(
       !journal.some((r) => r.calendarCampaignId === campaignId3 && (r.calendarHerbPotionStart?.reserveId === reserveId || r.calendarMundaneHerbalCraft?.reserveId === reserveId)),
       "Tato bylinn\xE1 d\xE1vka ji\u017E byla pou\u017Eita k p\u0159\xEDprav\u011B"
     );
     const doseIndex = reservationIndex(journal, reserveId, reserve);
     const status2 = herbDoseStatus(journal, campaignId3, p.sourceId, p.resultIndex, doseIndex, minute9);
-    check62(status2.quality > 0, "Bylina ji\u017E pozbyla \xFA\u010Dinnou potenci");
+    check63(status2.quality > 0, "Bylina ji\u017E pozbyla \xFA\u010Dinnou potenci");
     const herblore = getSkill(journal, campaignId3, actorId, herbloreSkillId, minute9, "Herblore");
     const craft = getSkill(journal, campaignId3, actorId, craftSkillId, minute9, skill6);
-    check62(
+    check63(
       herblore.row.campaignMinute <= craft.row.campaignMinute,
       "Herblore mus\xED b\xFDt dolo\u017Eeno nejpozd\u011Bji p\u0159i v\xFDrobn\xEDm hodu"
     );
-    check62(craft.row.campaignMinute === minute9, "V\xFDrobn\xED SV mus\xED b\xFDt v aktu\xE1ln\xED minut\u011B GM kalend\xE1\u0159e");
-    check62(herbloreSkillId !== craftSkillId, "Herblore a v\xFDrobn\xED SV jsou dva rozd\xEDln\xE9 d\u016Fkazy");
-    check62(
+    check63(craft.row.campaignMinute === minute9, "V\xFDrobn\xED SV mus\xED b\xFDt v aktu\xE1ln\xED minut\u011B GM kalend\xE1\u0159e");
+    check63(herbloreSkillId !== craftSkillId, "Herblore a v\xFDrobn\xED SV jsou dva rozd\xEDln\xE9 d\u016Fkazy");
+    check63(
       !journal.some((r) => r.calendarMundaneHerbalCraft?.craftSkillId === craftSkillId),
       "Stejn\xFD d100 v\xFDrobn\xED hod ji\u017E byl vyu\u017Eit"
     );
     const herbloreML = herblore.result.ml, modifier = secondaryModifier(herbloreML);
     const herbSecondaryIndex = craft.p.secondarySkills?.indexOf("Herblore") ?? -1;
-    check62(
+    check63(
       herbSecondaryIndex >= 0 && craft.result.secondary?.[herbSecondaryIndex]?.modifier === modifier,
       "V\xFDrobn\xED SV mus\xED skute\u010Dn\u011B obsahovat Herblore Secondary Modifier podle ML z dolo\u017Een\xE9ho hodu"
     );
@@ -93731,12 +93913,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       if (row.calendarMundaneHerbalCraft) {
         const p = row.calendarMundaneHerbalCraft;
-        check62(
+        check63(
           row.calendarCampaignId === p.campaignId && row.characterId === p.actorId && row.campaignMinute === p.minute,
           "Nespr\xE1vn\xFD historick\xFD p\u016Fvod mund\xE1nn\xED Concoction"
         );
         const reproduced = createMundaneHerbalCraft({ journal: prior, ...p });
-        check62(JSON.stringify(p) === JSON.stringify(reproduced), "Mund\xE1nn\xED Concoction m\xE1 pozm\u011Bn\u011Bn\xFD historick\xFD d\u016Fkaz");
+        check63(JSON.stringify(p) === JSON.stringify(reproduced), "Mund\xE1nn\xED Concoction m\xE1 pozm\u011Bn\u011Bn\xFD historick\xFD d\u016Fkaz");
       }
       prior.push(row);
     }
@@ -93745,7 +93927,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertMundaneHerbalAppendOnly(before = [], after = []) {
     const next = new Map(after.map((r) => [r.id, r]));
     for (const r of before) if (r.calendarMundaneHerbalCraft)
-      check62(JSON.stringify(next.get(r.id)) === JSON.stringify(r), "Mund\xE1nn\xED v\xFDrobn\xED d\u016Fkaz nelze odstranit ani m\u011Bnit");
+      check63(JSON.stringify(next.get(r.id)) === JSON.stringify(r), "Mund\xE1nn\xED v\xFDrobn\xED d\u016Fkaz nelze odstranit ani m\u011Bnit");
     return true;
   }
 
@@ -94416,42 +94598,42 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     "Wet Tropical": [2, 3, 15, 90, 360]
   });
   var whole45 = (value2, min2, max) => Number.isInteger(value2) && value2 >= min2 && value2 <= max;
-  var check63 = (condition, message) => {
+  var check64 = (condition, message) => {
     if (!condition) throw Error(message);
   };
   function fieldCraftRoll2({ ml: ml2, penalty, d100: d1002, origin: origin3 }) {
-    check63(whole45(ml2, 1, 1e3) && whole45(penalty, 0, 3e5) && whole45(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(origin3), "Je pot\u0159eba zp\u016Fsobil\xE1 dovednost a platn\xFD d100.");
+    check64(whole45(ml2, 1, 1e3) && whole45(penalty, 0, 3e5) && whole45(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(origin3), "Je pot\u0159eba zp\u016Fsobil\xE1 dovednost a platn\xFD d100.");
     const eml2 = effectiveMasteryLevel(ml2 - penalty), level3 = successLevel(d1002, eml2), sv = successValue({ ml: ml2, sl: level3 });
     return { ml: ml2, penalty, d100: d1002, origin: origin3, eml: eml2, sl: Object.keys(SL).find((name7) => SL[name7] === level3), sv, stars: Math.min(5, Math.max(0, sv - 4)) };
   }
   function perfumeryBatch(product, quantity) {
-    check63(Object.hasOwn(PERFUMERY_GOODS2, product) && whole45(quantity, 1, 1e4), "Zvolte v\xFDrobek a po\u010Det cel\xFDch d\xE1vek.");
+    check64(Object.hasOwn(PERFUMERY_GOODS2, product) && whole45(quantity, 1, 1e4), "Zvolte v\xFDrobek a po\u010Det cel\xFDch d\xE1vek.");
     const [ounces, retail] = PERFUMERY_GOODS2[product];
     return { product, quantity, ounces: ounces * quantity, listPence: retail * quantity, costFifths: 4 * retail * quantity };
   }
   function perfumeryMarket(roll3, market) {
-    check63(whole45(market, 0, 9), "Zadejte MKT 1\u20139, nebo 0 pro s\xEDdlo bez MKT.");
+    check64(whole45(market, 0, 9), "Zadejte MKT 1\u20139, nebo 0 pro s\xEDdlo bez MKT.");
     const result4 = fieldCraftRoll2(roll3);
     return { ...result4, market, limitHalfPence: result4.stars * (market ? 2 * market ** 2 : 1) };
   }
   function weatherForecast({ skill: skill6, roll: roll3, extension = [], temperature = "", precipitation = "", wind = "" }) {
-    check63(WEATHER_SKILLS2.includes(skill6), "Tuto dovednost nelze pou\u017E\xEDt jako Weather Lore.");
+    check64(WEATHER_SKILLS2.includes(skill6), "Tuto dovednost nelze pou\u017E\xEDt jako Weather Lore.");
     const result4 = fieldCraftRoll2(roll3);
     const critical = result4.sl === "CS";
-    check63(
+    check64(
       Array.isArray(extension) && (critical ? extension.length === 2 && extension.every((die15) => whole45(die15, 1, 3)) : !extension.length),
       "P\u0159i CS zadejte dva samostatn\xE9 hody d3. Jinak se neh\xE1z\xED."
     );
     const readings = { temperature: temperature.trim(), precipitation: precipitation.trim(), wind: wind.trim() };
     const count = Object.values(readings).filter(Boolean).length;
-    check63(
+    check64(
       Object.values(readings).every((value2) => value2.length <= 180) && (result4.sl === "CF" ? count === 0 : result4.sl === "F" ? count >= 1 && count < 3 : count === 3),
       "CF neposkytuje \xFAdaje, F poskytuje jeden nebo dva \xFAdaje a S/CS zahrnuje v\u0161echny t\u0159i vlastnosti."
     );
     return { skill: skill6, ...result4, extension: [...extension], readings, watches: critical ? extension[0] + extension[1] : 1, detail: WEATHER_DETAIL2[result4.sl] };
   }
   function regionalWind({ forceD100, directionD12, duration: duration2 }) {
-    check63(whole45(forceD100, 1, 100) && whole45(directionD12, 1, 12) && Array.isArray(duration2) && duration2.length === 3 && duration2.every((die15) => whole45(die15, 1, 4)), "V\xEDtr vy\u017Eaduje d100, d12 a t\u0159i d4.");
+    check64(whole45(forceD100, 1, 100) && whole45(directionD12, 1, 12) && Array.isArray(duration2) && duration2.length === 3 && duration2.every((die15) => whole45(die15, 1, 4)), "V\xEDtr vy\u017Eaduje d100, d12 a t\u0159i d4.");
     return {
       forceD100,
       directionD12,
@@ -94462,7 +94644,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function embalmingState({ climate, ageDays, shadow, sv }) {
-    check63(Object.hasOwn(EMBALMING_CLIMATES2, climate) && Number.isFinite(ageDays) && ageDays >= 0 && whole45(shadow, 0, 100) && whole45(sv, -2, 101), "Zvolte podneb\xED a dolo\u017Ete st\xE1\u0159\xED, Shadow Strength a SV.");
+    check64(Object.hasOwn(EMBALMING_CLIMATES2, climate) && Number.isFinite(ageDays) && ageDays >= 0 && whole45(shadow, 0, 100) && whole45(sv, -2, 101), "Zvolte podneb\xED a dolo\u017Ete st\xE1\u0159\xED, Shadow Strength a SV.");
     const phases = ["Minimal", "Slight", "Partial", "Most", "Whole"];
     const natural = EMBALMING_CLIMATES2[climate];
     const next = natural.findIndex((days) => ageDays < days);
@@ -94474,7 +94656,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     })) };
   }
   function embalmingShadowResistance({ spiritML, penalty, sha, d100: d1002, origin: origin3 }) {
-    check63(whole45(spiritML, 1, 1e3) && whole45(penalty, 0, 3e5) && Number.isSafeInteger(sha) && sha >= 0 && whole45(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(origin3), "Dolo\u017Ete Spirit ML, \xFA\u010Dinnou Shadow Strength a hod d100.");
+    check64(whole45(spiritML, 1, 1e3) && whole45(penalty, 0, 3e5) && Number.isSafeInteger(sha) && sha >= 0 && whole45(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(origin3), "Dolo\u017Ete Spirit ML, \xFA\u010Dinnou Shadow Strength a hod d100.");
     const eml2 = effectiveMasteryLevel(spiritML - penalty - 5 * sha);
     const sl = Object.keys(SL).find((name7) => SL[name7] === successLevel(d1002, eml2));
     const outcome2 = sl === "CF" ? d1002 % 10 === 0 ? "catatonic" : "terrified" : { F: "disturbed", S: "resisted", CS: "immune" }[sl];
@@ -94483,22 +94665,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function perfumerySale({ product, quantity, onHand, limitHalfPence, soldPence }) {
     const batch = perfumeryBatch(product, quantity);
-    check63(whole45(onHand, 1, 999999) && quantity <= onHand, "V invent\xE1\u0159i nen\xED dost v\xFDrobk\u016F.");
-    check63(
+    check64(whole45(onHand, 1, 999999) && quantity <= onHand, "V invent\xE1\u0159i nen\xED dost v\xFDrobk\u016F.");
+    check64(
       whole45(limitHalfPence, 0, 1e5) && whole45(soldPence, 0, 1e5) && 2 * (soldPence + batch.listPence) <= limitHalfPence,
       "Prodej p\u0159ekra\u010Duje zb\xFDvaj\xEDc\xED denn\xED strop podle Perfumery."
     );
     return batch;
   }
   function planDalmorvrinRepair2({ subject, injury, days, origin: origin3, minute: minute9 }) {
-    check63(
+    check64(
       typeof subject === "string" && subject.trim() && subject.trim().length <= 100 && whole45(injury, 1, 1e3) && whole45(days, 1, 3) && ["manual", "cryptographic-software-die"].includes(origin3) && whole45(minute9, 0, 1e9 - 4320),
       "Dolo\u017Ete Dalm\xF4rvrin, zb\xFDvaj\xEDc\xED Injury Levels a hod d3."
     );
     return { subject: subject.trim(), injury, days, origin: origin3, dueMinute: minute9 + days * 1440 };
   }
   function finishDalmorvrinRepair2(plan, minute9, roll3) {
-    check63(plan && whole45(minute9, plan.dueMinute, 1e9), "Opravu lze vyhodnotit a\u017E po uplynut\xED d3 dn\xED.");
+    check64(plan && whole45(minute9, plan.dueMinute, 1e9), "Opravu lze vyhodnotit a\u017E po uplynut\xED d3 dn\xED.");
     const result4 = fieldCraftRoll2(roll3);
     const removed = Math.min(plan.injury, result4.stars);
     return { ...result4, removed, remaining: plan.injury - removed };
@@ -94756,7 +94938,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var FORMAT4 = "hmk-alchemy-examination-v1";
   var IDENTIFY_FORMAT = "hmk-alchemy-examination-v2";
   var fields2 = ["calendarAlchemyExaminationStart", "calendarAlchemyExamination"];
-  var check64 = (condition, message) => {
+  var check65 = (condition, message) => {
     if (!condition) throw Error(message);
   };
   var whole47 = (v, min2, max) => Number.isSafeInteger(v) && v >= min2 && v <= max;
@@ -94770,40 +94952,40 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return rows2.filter((row) => row.characterId === actorId && row.calendarAlchemyExaminationStart && !resolved.has(row.id));
   }
   function origin({ journal, campaignId: campaignId3, actorId, minute: minute9, target }) {
-    check64(text(campaignId3) && text(actorId) && whole47(minute9, 0, 1e9) && text(target?.id) && ["vial", "sample"].includes(target.kind), "Vyberte skute\u010Dn\xFD vzorek v aktivn\xED kampani.");
+    check65(text(campaignId3) && text(actorId) && whole47(minute9, 0, 1e9) && text(target?.id) && ["vial", "sample"].includes(target.kind), "Vyberte skute\u010Dn\xFD vzorek v aktivn\xED kampani.");
     return getRows(journal, campaignId3);
   }
   function requireRetry(rows2, actorId, target, task, alchemyML) {
-    check64(!rows2.some((row) => {
+    check65(!rows2.some((row) => {
       const p = row.calendarAlchemyExamination;
       return row.characterId === actorId && p?.task === task && sameTarget(p.target, target) && alchemyML <= p.alchemyML;
     }), "Stejn\xFD vzorek lze touto metodou znovu zkoumat a\u017E po zv\xFD\u0161en\xED Alchemy ML.");
   }
   function startAlchemyIdentification({ journal = [], campaignId: campaignId3, actorId, minute: minute9, target, alchemyML, workshopConfirmed }) {
     const rows2 = origin({ journal, campaignId: campaignId3, actorId, minute: minute9, target });
-    check64(
+    check65(
       whole47(alchemyML, 20, 1e3) && workshopConfirmed === true,
       "Identify vy\u017Eaduje Alchemy ML 20+ a p\u0159\xEDstup do alchymistick\xE9 d\xEDlny."
     );
     requireRetry(rows2, actorId, target, "identify", alchemyML);
-    check64(rows2.some((row) => row.characterId === actorId && row.calendarAlchemyExamination?.task === "recognise" && sameTarget(row.calendarAlchemyExamination.target, target)), "P\u0159ed Identify prove\u010Fte Recognise stejn\xE9ho vzorku.");
-    check64(!pendingAlchemyExaminations(rows2, campaignId3, actorId).length, "Nejprve dokon\u010Dete nebo ukon\u010Dete rozpracovan\xE9 Identify.");
-    check64(minute9 <= 1e9 - 60, "Term\xEDn Identify je mimo kalend\xE1\u0159.");
+    check65(rows2.some((row) => row.characterId === actorId && row.calendarAlchemyExamination?.task === "recognise" && sameTarget(row.calendarAlchemyExamination.target, target)), "P\u0159ed Identify prove\u010Fte Recognise stejn\xE9ho vzorku.");
+    check65(!pendingAlchemyExaminations(rows2, campaignId3, actorId).length, "Nejprve dokon\u010Dete nebo ukon\u010Dete rozpracovan\xE9 Identify.");
+    check65(minute9 <= 1e9 - 60, "Term\xEDn Identify je mimo kalend\xE1\u0159.");
     return { format: FORMAT4, campaignId: campaignId3, actorId, minute: minute9, target, alchemyML, workshopConfirmed: true, dueMinute: minute9 + 60 };
   }
   function alchemyExaminationTruth({ journal, campaignId: campaignId3, minute: minute9, target, classification }) {
     if (target.kind === "sample") {
-      check64(["mundane", "exotic"].includes(classification), "GM ur\u010D\xED skute\u010Dn\xFD typ sm\u011Bsi, b\u011B\u017En\xE1 nebo exotick\xE1.");
+      check65(["mundane", "exotic"].includes(classification), "GM ur\u010D\xED skute\u010Dn\xFD typ sm\u011Bsi, b\u011B\u017En\xE1 nebo exotick\xE1.");
       return { classification };
     }
     const finish3 = alchemyDoseProof(getRows(journal, campaignId3).find((row) => row.id === target.id));
-    check64(finish3?.result === "completed", "Chyb\xED p\u016Fvodn\xED vyroben\xFD elix\xEDr.");
+    check65(finish3?.result === "completed", "Chyb\xED p\u016Fvodn\xED vyroben\xFD elix\xEDr.");
     const vial = alchemyVialState(journal, campaignId3, target.id, minute9);
     const strength2 = alchemyElixirStrength(journal, campaignId3, target.id, minute9);
-    check64(vial?.full && strength2.currentAS > 0 && strength2.nextDueMinute > minute9, "Vy\u017Eaduje dostupn\xFD elix\xEDr s vyhodnocen\xFDmi hody Decay.");
+    check65(vial?.full && strength2.currentAS > 0 && strength2.nextDueMinute > minute9, "Vy\u017Eaduje dostupn\xFD elix\xEDr s vyhodnocen\xFDmi hody Decay.");
     const unique8 = finish3.uniqueElixir;
     const canonical = CANONICAL_ALCHEMY_ELIXIRS.find((x) => x.name === finish3.elixirName || unique8?.principle === x.principle);
-    check64(canonical, "Chyb\xED dolo\u017Een\xFD princip elix\xEDru.");
+    check65(canonical, "Chyb\xED dolo\u017Een\xFD princip elix\xEDru.");
     return {
       classification: "esoteric",
       unique: !!unique8,
@@ -94831,20 +95013,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     classification
   }) {
     const rows2 = origin({ journal, campaignId: campaignId3, actorId, minute: minute9, target });
-    check64(["recognise", "identify", "cancel"].includes(task), "Nezn\xE1m\xFD alchymistick\xFD postup.");
-    check64(format2 === FORMAT4 || task === "identify" && format2 === IDENTIFY_FORMAT, "Nezn\xE1m\xFD form\xE1t alchymistick\xE9ho pr\u016Fzkumu.");
+    check65(["recognise", "identify", "cancel"].includes(task), "Nezn\xE1m\xFD alchymistick\xFD postup.");
+    check65(format2 === FORMAT4 || task === "identify" && format2 === IDENTIFY_FORMAT, "Nezn\xE1m\xFD form\xE1t alchymistick\xE9ho pr\u016Fzkumu.");
     if (task !== "recognise") {
       const start = pendingAlchemyExaminations(rows2, campaignId3, actorId).find((row) => row.id === startId)?.calendarAlchemyExaminationStart;
-      check64(start && sameTarget(start.target, target) && minute9 >= start.minute, "Chyb\xED p\u016Fvodn\xED rozpracovan\xE9 Identify stejn\xE9ho vzorku.");
+      check65(start && sameTarget(start.target, target) && minute9 >= start.minute, "Chyb\xED p\u016Fvodn\xED rozpracovan\xE9 Identify stejn\xE9ho vzorku.");
       if (task === "cancel") return { format: FORMAT4, campaignId: campaignId3, actorId, minute: minute9, target, task, startId };
-      check64(minute9 >= start.dueMinute, "Identify vy\u017Eaduje nejm\xE9n\u011B hodinu pr\xE1ce v d\xEDln\u011B.");
-    } else check64(startId === null, "Recognise nepat\u0159\xED k rozpracovan\xE9mu Identify.");
-    check64(whole47(alchemyML, task === "identify" ? 20 : 10, 1e3) && whole47(fatigue2, 0, 1e6) && whole47(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(rollOrigin), "Chyb\xED dolo\u017Een\xE1 zp\u016Fsobilost, \xFAnava nebo d100.");
+      check65(minute9 >= start.dueMinute, "Identify vy\u017Eaduje nejm\xE9n\u011B hodinu pr\xE1ce v d\xEDln\u011B.");
+    } else check65(startId === null, "Recognise nepat\u0159\xED k rozpracovan\xE9mu Identify.");
+    check65(whole47(alchemyML, task === "identify" ? 20 : 10, 1e3) && whole47(fatigue2, 0, 1e6) && whole47(d1002, 1, 100) && ["manual", "cryptographic-software-die"].includes(rollOrigin), "Chyb\xED dolo\u017Een\xE1 zp\u016Fsobilost, \xFAnava nebo d100.");
     requireRetry(rows2, actorId, target, task, alchemyML);
     const truth = alchemyExaminationTruth({ journal: rows2, campaignId: campaignId3, minute: minute9, target, classification });
     const classInfo = truth.classification;
     if (target.kind === "sample")
-      check64(!rows2.some((row) => {
+      check65(!rows2.some((row) => {
         const p = row.calendarAlchemyExamination;
         return p?.classification && sameTarget(p.target, target) && p.classification !== classInfo;
       }), "Typ vzorku se li\u0161\xED od d\u0159\xEDve dolo\u017Een\xE9ho p\u016Fvodu.");
@@ -94852,14 +95034,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     let use = "Alchemy";
     let rawEML = alchemyML - fatigue2;
     if (task === "recognise") {
-      check64(whole47(perceptionML, 5, 500) && assistants.length === 0, "Recognise vy\u017Eaduje Perception a prob\xEDh\xE1 bez asistence.");
+      check65(whole47(perceptionML, 5, 500) && assistants.length === 0, "Recognise vy\u017Eaduje Perception a prob\xEDh\xE1 bez asistence.");
       const secondaryEML = perceptionML + secondaryModifier(alchemyML) - fatigue2;
       if (secondaryEML > rawEML) {
         rawEML = secondaryEML;
         use = "Perception (Alchemy)";
       }
     } else {
-      check64(
+      check65(
         perceptionML === null && Array.isArray(assistants) && assistants.length <= 2 && new Set(assistants.map((x) => x.actorId)).size === assistants.length && assistants.every((x) => text(x.actorId) && x.actorId !== actorId && whole47(x.ml, 40, 1e3) && x.ml * 2 >= alchemyML),
         "Identify dovoluje nejv\xFD\u0161e dva pomocn\xEDky, ka\u017Ed\xFD s ML 40+ a alespo\u0148 polovinou ML alchymisty."
       );
@@ -94912,9 +95094,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const [start, result4] = fields2.map((field3) => row[field3]);
       if (start || result4) {
         const proof2 = start ?? result4;
-        check64(!(start && result4) && row.characterId === proof2.actorId && row.calendarCampaignId === proof2.campaignId && row.campaignMinute === proof2.minute, "Alchymistick\xFD pr\u016Fzkum nem\xE1 platn\xFD p\u016Fvod.");
+        check65(!(start && result4) && row.characterId === proof2.actorId && row.calendarCampaignId === proof2.campaignId && row.campaignMinute === proof2.minute, "Alchymistick\xFD pr\u016Fzkum nem\xE1 platn\xFD p\u016Fvod.");
         const expected = (start ? startAlchemyIdentification : resolveAlchemyExamination)({ ...proof2, journal: prior });
-        check64(equal(expected, proof2), "Z\xE1znam Recognise / Identify neodpov\xEDd\xE1 p\u016Fvodn\xEDmu hodu a vzorku.");
+        check65(equal(expected, proof2), "Z\xE1znam Recognise / Identify neodpov\xEDd\xE1 p\u016Fvodn\xEDmu hodu a vzorku.");
       }
       prior.push(row);
     }
@@ -94922,7 +95104,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertAlchemyExaminationsAppendOnly(before, after) {
     const next = new Map(after.map((row) => [row.id, row]));
     for (const row of before) if (fields2.some((field3) => row[field3]))
-      check64(equal(row, next.get(row.id)), "Potvrzen\xE9 Recognise / Identify nelze p\u0159epsat ani odstranit.");
+      check65(equal(row, next.get(row.id)), "Potvrzen\xE9 Recognise / Identify nelze p\u0159epsat ani odstranit.");
   }
 
   // src/integration/hmk-alchemy-decay.js?v=94.365
@@ -95167,7 +95349,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var ALCHEMY_VIAL_EMPTY_FORMAT2 = "hmk-alchemy-vial-empty-v1";
   var ALCHEMY_VIAL_FULL_LB2 = 0.5;
   var EMPTY_LB2 = 0.25;
-  var check65 = (x, m) => {
+  var check66 = (x, m) => {
     if (!x) throw Error(m);
   };
   var validMinute9 = (x) => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
@@ -95179,7 +95361,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const binding = alchemyVialBinding2(journal, campaignId3, finishId);
     if (!binding) return null;
     const b = binding.calendarAlchemyVialBinding;
-    check65(validMinute9(minute9) && minute9 >= b.minute, "Alchemy Vial: neplatn\xE1 \u010Dasov\xE1 hranice");
+    check66(validMinute9(minute9) && minute9 >= b.minute, "Alchemy Vial: neplatn\xE1 \u010Dasov\xE1 hranice");
     let ownerId = b.actorId, slot = b.initialSlot, emptied = false;
     const startIndex = journal.indexOf(binding);
     for (let i = startIndex + 1; i < journal.length; i++) {
@@ -95187,7 +95369,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (row.calendarCampaignId !== campaignId3 || row.campaignMinute > minute9) continue;
       const d = row.calendarInventoryDisposition;
       if (!emptied && d?.sourceItemId === b.vialId) {
-        check65(
+        check66(
           d.kind === "transfer" && d.resultItemId === b.vialId && d.quantity === 1 && d.actorId === ownerId,
           "Alchemy Vial: napln\u011Bn\xE1 n\xE1doba byla odstran\u011Bna \u010Di rozd\u011Blena"
         );
@@ -95196,14 +95378,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       const c = row.calendarChestTransfer;
       if (!emptied && c?.sourceItemId === b.vialId) {
-        check65(
+        check66(
           c.movedItemId === b.vialId && c.quantity === 1 && c.split === false && c.actorId === ownerId && c.fromSlot === slot,
           "Alchemy Vial: neplatn\xFD p\u0159esun nebo rozd\u011Blen\xED v Truhlici"
         );
         slot = c.toSlot;
       }
       if (row.calendarAlchemyVialEmpty?.finishId === finishId) {
-        check65(!emptied, "Alchemy Vial: dvoj\xED vypr\xE1zdn\u011Bn\xED");
+        check66(!emptied, "Alchemy Vial: dvoj\xED vypr\xE1zdn\u011Bn\xED");
         emptied = true;
       }
     }
@@ -95240,28 +95422,28 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     material: material2 = null,
     corkConfirmed = false
   } = {}) {
-    check65(
+    check66(
       confirmedByGM === true && storageAtCompletionConfirmed === true,
       "GM mus\xED potvrdit skute\u010Dnou n\xE1dobu i jej\xED ulo\u017Een\xED p\u0159i dokon\u010Den\xED elix\xEDru"
     );
-    check65(
+    check66(
       liquidConfirmed === true !== (gasConfirmed === true) && ["glass", "ceramic"].includes(material2) && corkConfirmed === true,
       "HMK 268: GM mus\xED potvrdit tekut\xFD nebo plynn\xFD elix\xEDr, sklen\u011Bnou/keramickou n\xE1dobu a korkovou z\xE1tku"
     );
-    check65(typeof campaignId3 === "string" && campaignId3 && validMinute9(minute9) && typeof actorId === "string" && actorId && typeof vialId === "string" && vialId, "Alchemy Vial: chyb\xED kampa\u0148, \u010Das nebo n\xE1doba");
+    check66(typeof campaignId3 === "string" && campaignId3 && validMinute9(minute9) && typeof actorId === "string" && actorId && typeof vialId === "string" && vialId, "Alchemy Vial: chyb\xED kampa\u0148, \u010Das nebo n\xE1doba");
     const state = alchemyElixirStrength(journal, campaignId3, finishId, minute9);
-    check65(
+    check66(
       state.actorId === actorId && minute9 >= state.completedMinute,
       "Alchemy Vial: v\xFDrobek nepat\u0159\xED postav\u011B nebo zat\xEDm nebyl dokon\u010Den"
     );
-    check65(
+    check66(
       state.elixirName === "Fumebomb" ? gasConfirmed === true && liquidConfirmed === false : liquidConfirmed === true && gasConfirmed === false,
       "HMK 268: Fumebomb mus\xED b\xFDt dolo\u017Een jako plyn, ostatn\xED sou\u010Dasn\xE9 elix\xEDry jako tekutina"
     );
-    check65(!alchemyVialBinding2(journal, campaignId3, finishId), "Alchemy Vial: v\xFDrobek ji\u017E m\xE1 dolo\u017Eenou fyzickou n\xE1dobu");
+    check66(!alchemyVialBinding2(journal, campaignId3, finishId), "Alchemy Vial: v\xFDrobek ji\u017E m\xE1 dolo\u017Eenou fyzickou n\xE1dobu");
     const item6 = inventoryVial2(inventory, vialId, actorId);
-    check65(item6 && ["carried", "none"].includes(item6.slot), "Alchemy Vial: nutn\xE1 samostatn\xE1 pr\xE1zdn\xE1 nesen\xE1 Vial, 4 oz (1 ks)");
-    check65(!activeOtherFilling2(journal, campaignId3, vialId, minute9), "Alchemy Vial: n\xE1doba ji\u017E obsahuje jin\xFD elix\xEDr nebo bylinnou d\xE1vku");
+    check66(item6 && ["carried", "none"].includes(item6.slot), "Alchemy Vial: nutn\xE1 samostatn\xE1 pr\xE1zdn\xE1 nesen\xE1 Vial, 4 oz (1 ks)");
+    check66(!activeOtherFilling2(journal, campaignId3, vialId, minute9), "Alchemy Vial: n\xE1doba ji\u017E obsahuje jin\xFD elix\xEDr nebo bylinnou d\xE1vku");
     return {
       format: ALCHEMY_VIAL_FORMAT2,
       campaignId: campaignId3,
@@ -95294,17 +95476,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     confirmedByGM = false,
     shattered = false
   } = {}) {
-    check65(confirmedByGM === true && validMinute9(minute9), "Alchemy Vial: GM mus\xED potvrdit skute\u010Dn\xE9 vypr\xE1zdn\u011Bn\xED");
-    check65(
+    check66(confirmedByGM === true && validMinute9(minute9), "Alchemy Vial: GM mus\xED potvrdit skute\u010Dn\xE9 vypr\xE1zdn\u011Bn\xED");
+    check66(
       typeof reason === "string" && reason.trim().length >= 3 && reason.trim().length <= 240,
       "Alchemy Vial: je nutn\xFD dolo\u017Een\xFD d\u016Fvod vypr\xE1zdn\u011Bn\xED (3\u2013240 znak\u016F)"
     );
     const state = alchemyVialState2(journal, campaignId3, finishId, minute9);
-    check65(
+    check66(
       state && state.full && state.ownerId === actorId && ["none", "carried"].includes(state.slot),
       "Alchemy Vial: obsah sm\xED vypr\xE1zdnit jen aktu\xE1ln\xED vlastn\xEDk s fyzickou lahvi\u010Dkou mimo Truhlici"
     );
-    check65(
+    check66(
       inventoryVial2(inventory, state.vialId, actorId)?.slot === state.slot,
       "Alchemy Vial: p\u0159ed vypr\xE1zdn\u011Bn\xEDm chyb\xED skute\u010Dn\xE1 n\xE1doba"
     );
@@ -95341,7 +95523,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const b = row.calendarAlchemyVialBinding, e = row.calendarAlchemyVialEmpty;
       if (b) {
-        check65(
+        check66(
           b.campaignId === row.calendarCampaignId && b.actorId === row.characterId && b.minute === row.campaignMinute,
           "Alchemy Vial: po\u0161kozen\xFD kontext historick\xE9ho napln\u011Bn\xED"
         );
@@ -95368,10 +95550,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           material: b.material,
           corkConfirmed: b.corkConfirmed
         });
-        check65(JSON.stringify(reproduced) === JSON.stringify(b), "Alchemy Vial: p\u0159epsan\xFD d\u016Fkaz fyzick\xE9 n\xE1doby");
+        check66(JSON.stringify(reproduced) === JSON.stringify(b), "Alchemy Vial: p\u0159epsan\xFD d\u016Fkaz fyzick\xE9 n\xE1doby");
       }
       if (e) {
-        check65(
+        check66(
           e.campaignId === row.calendarCampaignId && e.actorId === row.characterId && e.minute === row.campaignMinute,
           "Alchemy Vial: po\u0161kozen\xFD kontext vypr\xE1zdn\u011Bn\xED"
         );
@@ -95395,7 +95577,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           confirmedByGM: e.confirmedByGM,
           shattered: e.vialShattered === true
         });
-        check65(JSON.stringify(reproduced) === JSON.stringify(e), "Alchemy Vial: p\u0159epsan\xFD d\u016Fkaz vypr\xE1zdn\u011Bn\xED");
+        check66(JSON.stringify(reproduced) === JSON.stringify(e), "Alchemy Vial: p\u0159epsan\xFD d\u016Fkaz vypr\xE1zdn\u011Bn\xED");
       }
       earlier.push(row);
     }
@@ -95404,7 +95586,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertAlchemyVialAppendOnly(before = [], after = []) {
     const map = new Map(after.map((x) => [x.id, x]));
     for (const row of before) if (row.calendarAlchemyVialBinding || row.calendarAlchemyVialEmpty)
-      check65(
+      check66(
         JSON.stringify(map.get(row.id)) === JSON.stringify(row),
         "Alchemy Vial: d\u016Fkaz napln\u011Bn\xED/obsahu se nesm\xED m\u011Bnit ani odstranit"
       );
@@ -95420,11 +95602,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const state = alchemyVialState2(database.journal, campaignId3, b.finishId, clock.minute);
       if (!state.full) continue;
       const item6 = database.inventory.find((x) => x.id === state.vialId);
-      check65(
+      check66(
         item6 && item6.characterId === state.ownerId && item6.slot === state.slot && item6.quantity === 1 && item6.sourceItemId === PRINTED_VIAL && item6.snapshot?.properties?.weightLb === EMPTY_LB2,
         "Alchemy Vial: napln\u011Bn\xFD p\u0159edm\u011Bt nelze odstranit, p\u0159epsat nebo rozd\u011Blit"
       );
-      check65(
+      check66(
         !campaignRows3(database.journal, campaignId3).some((j) => j.calendarHerbVialBinding?.vialId === state.vialId && j.campaignMinute >= b.minute && j.campaignMinute <= clock.minute && !j.calendarHerbVialDiscard),
         "Alchemy Vial: tent\xFD\u017E p\u0159edm\u011Bt je sou\u010Dasn\u011B pou\u017Eit jako bylinn\xE1 lahvi\u010Dka"
       );
@@ -95828,7 +96010,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-poison-course.js?v=94.153
-  var check66 = (ok17, msg) => {
+  var check67 = (ok17, msg) => {
     if (!ok17) throw Error(msg);
   };
   var int45 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
@@ -95837,7 +96019,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var isGoodId3 = (id5) => typeof id5 === "string" && id5.trim().length >= 3 && id5.length <= 120;
   function profile4(actor) {
     const a = actor?.hmk?.attributes;
-    check66(
+    check67(
       actor?.id && int45(a?.end, 1, 99) && int45(a?.wil, 1, 99),
       "Poison Course: chyb\xED ov\u011B\u0159en\xE9 Endurance a Will postavy"
     );
@@ -95846,17 +96028,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function prepare3(actor, state, round8) {
     profile4(actor);
     validateCombatState(state);
-    check66(int45(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
+    check67(int45(round8, 1, 9999) && round8 >= state.lastRound && state.shock !== "KIA", "Neplatn\xE9 kolo nebo mrtv\xE1 postava");
     return structuredClone(state);
   }
   function entry4(s, sourceId) {
     const id5 = "poison:" + sourceId.trim(), t = (s.toxinCourses || []).find((x) => x.id === id5);
-    check66(t && s.events.some((e) => e.id === id5 && e.type === "poison-start"), "Nenalezena dolo\u017Een\xE1 Poison ud\xE1lost");
+    check67(t && s.events.some((e) => e.id === id5 && e.type === "poison-start"), "Nenalezena dolo\u017Een\xE1 Poison ud\xE1lost");
     return t;
   }
   function applyOutcome3(s, t, nextHR, round8) {
     const effect = ailmentOutcome(nextHR);
-    check66(s.fatigue.otherWeakness >= t.weaknessApplied, "Poison: ji\u017E aplikovan\xE1 slabost se zm\u011Bnila nekonzistentn\u011B");
+    check67(s.fatigue.otherWeakness >= t.weaknessApplied, "Poison: ji\u017E aplikovan\xE1 slabost se zm\u011Bnila nekonzistentn\u011B");
     s.fatigue.otherWeakness += effect.weaknessFatigue - t.weaknessApplied;
     t.weaknessApplied = effect.weaknessFatigue;
     t.shockApplied = shock3[effect.shockState];
@@ -95866,7 +96048,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return { hr: t.hr, shock: s.shock, weakness: effect.weaknessFatigue, status: t.status };
   }
   function push4(s, id5, type, round8, details) {
-    check66(!s.events.some((x) => x.id === id5), "Duplicitn\xED Poison ud\xE1lost " + id5);
+    check67(!s.events.some((x) => x.id === id5), "Duplicitn\xED Poison ud\xE1lost " + id5);
     s.events.push({ id: id5, type, round: round8, details });
     s.lastRound = round8;
     validateCombatState(s);
@@ -95887,27 +96069,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     herbalContext = null
   } = {}) {
     const s = prepare3(actor, state, round8);
-    check66(gmConfirmed === true && isGoodId3(sourceId), "Potvr\u010Fte GM a toxin");
+    check67(gmConfirmed === true && isGoodId3(sourceId), "Potvr\u010Fte GM a toxin");
     const t = entry4(s, sourceId);
-    check66(t.status === "active", "Poison Course sm\xED pokra\u010Dovat a\u017E po dolo\u017Een\xE9m onset a jen p\u0159i aktivn\xEDm pr\u016Fb\u011Bhu");
-    check66(int45(courseD100, 1, 100) && int45(physicianSV, 0, 30) && (physicianSV === 0 || physicianConfirmed === true), "Poison: skute\u010Dn\xFD d100, dolo\u017Een\xFD Physician SV / GM potvrzen\xED");
+    check67(t.status === "active", "Poison Course sm\xED pokra\u010Dovat a\u017E po dolo\u017Een\xE9m onset a jen p\u0159i aktivn\xEDm pr\u016Fb\u011Bhu");
+    check67(int45(courseD100, 1, 100) && int45(physicianSV, 0, 30) && (physicianSV === 0 || physicianConfirmed === true), "Poison: skute\u010Dn\xFD d100, dolo\u017Een\xFD Physician SV / GM potvrzen\xED");
     const arcane = arcaneEventId !== null;
-    check66(
+    check67(
       !arcane || typeof arcaneEventId === "string" && arcaneEventId.length > 0 && Number.isSafeInteger(elapsedMinutes) && elapsedMinutes >= t.elapsedMinutes,
       "Arcane Recovery pot\u0159ebuje dolo\u017Een\xFD \u010Das po posledn\xED zdravotn\xED kontrole."
     );
-    check66(
+    check67(
       arcane || !t.alchemicalSource || elapsedRounds === t.elapsedRounds + 1,
       "Alchemy Poison: Course je splatn\xFD p\u0159esn\u011B v n\xE1sleduj\xEDc\xEDm kole."
     );
-    check66(
+    check67(
       arcane || elapsedMinutes === t.elapsedMinutes + t.periodMinutes,
       "Poison: dal\u0161\xED Course je splatn\xFD p\u0159esn\u011B po " + t.periodMinutes + " minut\xE1ch; \u017E\xE1dn\xE9 tich\xE9 p\u0159esko\u010Den\xED"
     );
     const hb = profile4(actor), baseEML = hb * t.hr + physicianSV;
     let antivenin = { bonus: 0, sourceIds: [], completeIds: [], sourcePage: 75 };
     if (herbalContext !== null) {
-      check66(
+      check67(
         herbalContext && herbalContext.campaignId && Number.isSafeInteger(herbalContext.minute) && Number.isSafeInteger(herbalContext.poisonOriginMinute) && herbalContext.minute === herbalContext.poisonOriginMinute + elapsedMinutes,
         "Antivenin: Course mus\xED odpov\xEDdat dolo\u017Een\xE9 minut\u011B p\u016Fvodn\xED expozice"
       );
@@ -95973,7 +96155,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-malnutrition-medical.js?v=94.154
   var MALNUTRITION_FORMAT = "hmk-malnutrition-medical-v1";
   var DAY11 = 1440;
-  var check67 = (v, m) => {
+  var check68 = (v, m) => {
     if (!v) throw Error(m);
   };
   var minute7 = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
@@ -96010,7 +96192,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function applyDueMalnutritionOnsets2(database, { idFactory, stamp: stamp4 } = {}) {
     const clock = database?.campaignClock;
     if (!clock) return [];
-    check67(typeof idFactory === "function" && typeof stamp4 === "function", "Malnutrition: neplatn\xE9 auditn\xED funkce");
+    check68(typeof idFactory === "function" && typeof stamp4 === "function", "Malnutrition: neplatn\xE9 auditn\xED funkce");
     const campaignId3 = clock.campaignId || `legacy:${clock.events?.[0]?.id || ""}`;
     const newEntries = [];
     const participants = new Set(clock.characterIds ?? database.characters.map((c) => c.id));
@@ -96024,7 +96206,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const d = j.calendarNutritionDay;
           if (d.endMinute <= previousOnset) continue;
           const policy = database.journal.find((x) => x.id === d.policyId)?.calendarNutritionPolicy;
-          check67(
+          check68(
             policy?.enabled === true && (policy.foragingOnly === true || policy.inventoryRations === true || policy.gmProvisioned === true),
             "Malnutrition: chyb\xED dolo\u017Een\xFD \xFApln\xFD re\u017Eim \xFA\u010Dtov\xE1n\xED z\xE1sob"
           );
@@ -96059,7 +96241,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const sourceId = j.id;
           const state = ensureState(actor);
           if ((state.malnutritionEpisodes ?? []).some((e2) => e2.sourceDayId === sourceId && e2.kind === kind2)) continue;
-          check67(state.shock !== "KIA", "Malnutrition: mrtv\xE1 postava nez\xEDsk\xE1 novou expozici");
+          check68(state.shock !== "KIA", "Malnutrition: mrtv\xE1 postava nez\xEDsk\xE1 novou expozici");
           const hr = kind2 === "starvation" ? 5 : 4;
           const newWeak = weakness(hr);
           const e = {
@@ -96083,10 +96265,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           };
           state.malnutritionEpisodes ??= [];
           state.malnutritionEpisodes.push(e);
-          check67(state.fatigue.otherWeakness + newWeak <= 99999, "Malnutrition: p\u0159ekro\u010Den\xED maxim\xE1ln\xED slabosti");
+          check68(state.fatigue.otherWeakness + newWeak <= 99999, "Malnutrition: p\u0159ekro\u010Den\xED maxim\xE1ln\xED slabosti");
           state.fatigue.otherWeakness += newWeak;
           const round8 = Math.max(1, state.lastRound);
-          check67(!state.events.some((x) => x.id === e.id), "Malnutrition: duplicitn\xED p\u016Fvod");
+          check68(!state.events.some((x) => x.id === e.id), "Malnutrition: duplicitn\xED p\u016Fvod");
           state.events.push({ id: e.id, type: "malnutrition-onset", round: round8, details: { kind: kind2, sourceDayId: sourceId, minute: d.endMinute, hr } });
           const row = {
             id: idFactory(),
@@ -96152,7 +96334,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     initializeConcurrentShock(next);
     const t = next.malnutritionEpisodes.find((x) => x.id === episodeId);
     const nextWeak = weakness(nextHR), delta = nextWeak - t.weaknessApplied;
-    check67(
+    check68(
       next.fatigue.otherWeakness + delta >= 0 && next.fatigue.otherWeakness + delta <= 99999,
       "Malnutrition: zm\u011Bna slabosti by po\u0161kodila jin\xE9 zdroje"
     );
@@ -96166,7 +96348,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function alchemyNutritionContext({ journal, campaignId: campaignId3, actorId, minute: at4, episode }) {
     const day2 = entries2(journal, campaignId3, actorId).findLast((row) => row.calendarNutritionDay.endMinute <= at4 && row.calendarNutritionDay.endMinute >= episode.originMinute);
-    check67(day2, "Malnutrition: chyb\xED dolo\u017Een\xE1 strava nebo voda od za\u010D\xE1tku stavu.");
+    check68(day2, "Malnutrition: chyb\xED dolo\u017Een\xE1 strava nebo voda od za\u010D\xE1tku stavu.");
     const ration2 = rationStatus(day2.calendarNutritionDay, episode.kind);
     return {
       mode: ration2 === "full" ? "healing" : "advance",
@@ -96179,13 +96361,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     validateCombatState(state);
     const at4 = clock?.minute;
     const e = state.malnutritionEpisodes?.find((item6) => item6.id === episodeId && item6.campaignId === campaignId3 && item6.status === "active");
-    check67(
+    check68(
       gmConfirmed === true && campaignKey3(clock) === campaignId3 && clock.characterIds?.includes(actor.id) && state.shock !== "KIA" && e && minute7(at4) && at4 >= e.originMinute && typeof eventId === "string" && eventId && !state.events.some((event) => event.id === eventId) && Number.isSafeInteger(round8) && round8 >= Math.max(1, state.lastRound) && Number.isSafeInteger(roll3) && roll3 >= 1 && roll3 <= 100,
       "Malnutrition: neplatn\xFD kontext voln\xE9ho hodu Healing."
     );
     const context2 = alchemyNutritionContext({ journal, campaignId: campaignId3, actorId: actor.id, minute: at4, episode: e });
     const attr = actor.hmk?.attributes;
-    check67(Number.isSafeInteger(attr?.end) && Number.isSafeInteger(attr?.wil), "Malnutrition: chyb\xED ov\u011B\u0159en\xE9 END/WIL");
+    check68(Number.isSafeInteger(attr?.end) && Number.isSafeInteger(attr?.wil), "Malnutrition: chyb\xED ov\u011B\u0159en\xE9 END/WIL");
     const hb = healingBase({ endurance: attr.end, will: attr.wil });
     const recovering = context2.mode === "healing";
     const eml2 = hb * (recovering ? 5 : e.hr), sl = successLevel(roll3, eml2);
@@ -96225,19 +96407,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function resolveMalnutritionCourse2(database, { actorId, episodeId, roll: roll3, rollOrigin = "manual", gmConfirmed = false, idFactory, stamp: stamp4 } = {}) {
     const clock = database?.campaignClock;
-    check67(clock && gmConfirmed === true, "Malnutrition: chyb\xED kampa\u0148 nebo potvrzen\xE9 vyhodnocen\xED");
+    check68(clock && gmConfirmed === true, "Malnutrition: chyb\xED kampa\u0148 nebo potvrzen\xE9 vyhodnocen\xED");
     const actor = database.characters.find((c) => c.id === actorId), state = actor && ensureState(actor);
     const e = state?.malnutritionEpisodes?.find((x) => x.id === episodeId);
-    check67(e?.status === "active" && e.campaignId === (clock.campaignId || `legacy:${clock.events?.[0]?.id || ""}`), "Malnutrition: neaktivn\xED nebo ciz\xED epizoda");
-    check67(Number.isSafeInteger(roll3) && roll3 >= 1 && roll3 <= 100, "Malnutrition: skute\u010Dn\xFD d100 mus\xED b\xFDt 1\u2013100");
-    check67(["manual", "software"].includes(rollOrigin), "Malnutrition: chyb\xED platn\xFD p\u016Fvod hodu");
-    check67(clock.minute >= e.nextDueMinute, "Malnutrition: Advance/Healing je\u0161t\u011B nen\xED splatn\xFD");
+    check68(e?.status === "active" && e.campaignId === (clock.campaignId || `legacy:${clock.events?.[0]?.id || ""}`), "Malnutrition: neaktivn\xED nebo ciz\xED epizoda");
+    check68(Number.isSafeInteger(roll3) && roll3 >= 1 && roll3 <= 100, "Malnutrition: skute\u010Dn\xFD d100 mus\xED b\xFDt 1\u2013100");
+    check68(["manual", "software"].includes(rollOrigin), "Malnutrition: chyb\xED platn\xFD p\u016Fvod hodu");
+    check68(clock.minute >= e.nextDueMinute, "Malnutrition: Advance/Healing je\u0161t\u011B nen\xED splatn\xFD");
     const attr = actor.hmk?.attributes;
-    check67(Number.isSafeInteger(attr?.end) && Number.isSafeInteger(attr?.wil), "Malnutrition: chyb\xED ov\u011B\u0159en\xE9 END/WIL");
+    check68(Number.isSafeInteger(attr?.end) && Number.isSafeInteger(attr?.wil), "Malnutrition: chyb\xED ov\u011B\u0159en\xE9 END/WIL");
     const due2 = dueMalnutritionCases2(database).find((t2) => t2.episodeId === episodeId && t2.characterId === actorId);
-    check67(due2 && due2.foodStatus !== "unknown", "Malnutrition: chyb\xED dolo\u017Een\xE1 d\xE1vka pro splatn\xFD den");
+    check68(due2 && due2.foodStatus !== "unknown", "Malnutrition: chyb\xED dolo\u017Een\xE1 d\xE1vka pro splatn\xFD den");
     const historical = entries2(database.journal, e.campaignId, actorId).find((x) => x.calendarNutritionDay.endMinute === due2.dueMinute);
-    check67(historical, "Malnutrition: splatn\xFD den nen\xED samostatn\u011B dolo\u017Een; rozd\u011Blte \u010Dasov\xE9 \xFAseky GM");
+    check68(historical, "Malnutrition: splatn\xFD den nen\xED samostatn\u011B dolo\u017Een; rozd\u011Blte \u010Dasov\xE9 \xFAseky GM");
     const day2 = historical.calendarNutritionDay, half4 = due2.foodStatus === "half", rest = day2.foodNeed === 0.5;
     const hb = healingBase({ endurance: attr.end, will: attr.wil });
     const eml2 = hb * (due2.mode === "healing" ? 5 : e.hr), sl = successLevel(roll3, eml2);
@@ -96305,7 +96487,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!state) continue;
       const existing = /* @__PURE__ */ new Set();
       for (const e of state.malnutritionEpisodes ?? []) {
-        check67(
+        check68(
           e.format === MALNUTRITION_FORMAT && kinds4.includes(e.kind) && !existing.has(e.id) && Number.isSafeInteger(e.originMinute) && e.originMinute >= 0 && Number.isSafeInteger(e.sequence) && e.sequence >= 0 && Number.isSafeInteger(e.hr) && e.hr >= 0 && e.hr <= 6 && e.weaknessApplied === weakness(e.hr) && (e.arcaneResolvedMinute === void 0 || e.status === "defeated" && minute7(e.arcaneResolvedMinute) && e.arcaneResolvedMinute >= e.originMinute && state.events.some((event) => event.type === "alchemy-healing-malnutrition" && event.details?.episodeId === e.id && event.details?.toHR === 6 && event.details?.resolvedMinute === e.arcaneResolvedMinute)) && e.status === (e.hr === 0 ? "dead" : e.hr === 6 ? "defeated" : "active") && e.shockApplied === shock4(e.hr) && (e.status === "active" ? minute7(e.nextDueMinute) : e.nextDueMinute === null) && state.events.some((x) => x.id === e.id && x.type === "malnutrition-onset") && journal.some((j) => j.id === e.sourceDayId && j.characterId === actor.id && j.calendarCampaignId === e.campaignId && j.calendarNutritionDay),
           "Malnutrition: po\u0161kozen\xE1 zdravotn\xED epizoda"
         );
@@ -96314,19 +96496,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     for (const j of journal) if (j.calendarMalnutritionMedical) {
       const p = j.calendarMalnutritionMedical;
-      check67(
+      check68(
         p.format === MALNUTRITION_FORMAT && kinds4.includes(p.kind) && j.calendarCampaignId && j.characterId && minute7(j.campaignMinute) && minute7(p.dueMinute) && journal.some((x) => x.id === p.sourceDayId && x.characterId === j.characterId && x.calendarCampaignId === j.calendarCampaignId && x.calendarNutritionDay),
         "Malnutrition: neplatn\xE1 vazba na dolo\u017Een\xE9 denn\xED d\xE1vky"
       );
       const proofState = evidenceState(database, j.characterId, j.calendarCampaignId);
       const e = proofState?.malnutritionEpisodes?.find((x) => x.id === p.episodeId);
-      check67(
+      check68(
         e && e.sourceDayId === p.sourceDayId && e.campaignId === j.calendarCampaignId && e.kind === p.kind,
         "Malnutrition: chyb\xED prav\xE1 zdravotn\xED epizoda"
       );
-      if (p.phase === "onset") check67(p.hr === e.initialHR && p.dueMinute === e.originMinute && p.weakness === weakness(e.initialHR) && j.campaignMinute === p.dueMinute, "Malnutrition: pozm\u011Bn\u011Bn\xFD doklad n\xE1stupu");
+      if (p.phase === "onset") check68(p.hr === e.initialHR && p.dueMinute === e.originMinute && p.weakness === weakness(e.initialHR) && j.campaignMinute === p.dueMinute, "Malnutrition: pozm\u011Bn\u011Bn\xFD doklad n\xE1stupu");
       else {
-        check67(
+        check68(
           ["advance", "healing"].includes(p.phase) && ["manual", "software"].includes(p.rollOrigin) && Number.isSafeInteger(p.roll) && p.roll >= 1 && p.roll <= 100 && p.resolvedMinute === j.campaignMinute && p.dueMinute <= p.resolvedMinute && proofState.events.some((x) => x.id === p.combatEventId && x.type === "malnutrition-" + p.phase && x.details?.episodeId === p.episodeId && x.details.roll === p.roll && x.details.dueMinute === p.dueMinute && x.details.resolvedMinute === p.resolvedMinute),
           "Malnutrition: pozm\u011Bn\u011Bn\xFD nebo chyb\u011Bj\xEDc\xED zdravotn\xED hod"
         );
@@ -96337,7 +96519,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertMalnutritionMedicalAppendOnly(previous = [], next = []) {
     const ids4 = new Map(next.map((x) => [x.id, x]));
     for (const row of previous) if (row.calendarMalnutritionMedical)
-      check67(
+      check68(
         ids4.has(row.id) && JSON.stringify(ids4.get(row.id)) === JSON.stringify(row),
         "Starvation/Thirst: zdravotn\xED d\u016Fkazy nelze p\u0159episovat ani mazat"
       );
@@ -96346,7 +96528,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-alchemy-healing-recovery.js?v=94.366
   var integer42 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
-  var check68 = (condition, message) => {
+  var check69 = (condition, message) => {
     if (!condition) throw Error("Healing: " + message);
   };
   var die14 = (proof2, faces) => integer42(proof2?.value, 1, faces) && ["manual", "cryptographic-software-die"].includes(proof2.origin);
@@ -96410,7 +96592,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
   function requireHandledTrauma(state) {
-    check68(
+    check69(
       !state.asphyxiaComaPending && !state.sleepDeprivation?.activeWeariness && !state.herbalSoporific && !state.herbalParalysis && concurrentShockSources(state).every((source5) => ["weather", "disease", "poison", "malnutrition"].includes(source5.kind)) && !(state.environmentalHazards ?? []).some((hazard) => hazard.active && hazard.skinPending),
       "tento krok zat\xEDm neum\xED vyhodnotit v\u0161echny p\u0159\xEDtomn\xE9 druhy traumatu."
     );
@@ -96448,7 +96630,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const overlap2 = overlapRows(journal, campaignId3, actor.id, clock.minute, state);
     const eligible3 = eligibleTraumaRolls(traumas, state, clock, actor.id);
     const needed = eligible3.filter((trauma) => !overlap2.has(key6(trauma)));
-    check68(
+    check69(
       Array.isArray(rolls) && rolls.length === needed.length && needed.every((trauma) => rolls.filter((roll3) => key6(roll3) === key6(trauma) && die14(roll3, 100)).length === 1),
       "dolo\u017Ete pr\xE1v\u011B jeden d100 pro ka\u017Ed\xE9 trauma bez soub\u011B\u017En\xE9ho magick\xE9ho hodu."
     );
@@ -96456,7 +96638,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const applied = [];
     for (const trauma of needed) {
       const anchor = anchorFor(clock, actor.id, trauma, next);
-      check68(anchor && anchor.minute <= clock.minute, "chyb\xED \u010Dasov\xFD po\u010D\xE1tek traumatu.");
+      check69(anchor && anchor.minute <= clock.minute, "chyb\xED \u010Dasov\xFD po\u010D\xE1tek traumatu.");
       const day2 = Math.floor((clock.minute - anchor.minute) / DAY_MINUTES);
       const dice5 = rolls.find((roll3) => key6(roll3) === key6(trauma));
       const common2 = {
@@ -96517,7 +96699,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           action = applyExtendedShockCourse({ ...common2, healingBase: healingBase({ endurance, will }), physicianStars });
           break;
         case "coma":
-          check68(typeof restfulShelter === "boolean", "dolo\u017Ete klidn\xE9 chr\xE1n\u011Bn\xE9 prost\u0159ed\xED pro Coma Course.");
+          check69(typeof restfulShelter === "boolean", "dolo\u017Ete klidn\xE9 chr\xE1n\u011Bn\xE9 prost\u0159ed\xED pro Coma Course.");
           action = applyComaCourse({
             ...common2,
             healingBase: healingBase({ endurance, will }),
@@ -96541,13 +96723,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function requireContext({ state, actor, clock, campaignId: campaignId3, useId, gmConfirmed }) {
     validateCombatState(state);
-    check68(
+    check69(
       (clock?.campaignId ?? "legacy:" + clock?.events?.[0]?.id) === campaignId3 && Number.isSafeInteger(clock?.minute) && clock?.characterIds?.includes(actor?.id) && typeof useId === "string" && useId && state.shock !== "KIA" && gmConfirmed === true,
       "chyb\xED \u017Eiv\xFD p\u0159\xEDjemce, kampa\u0148 nebo potvrzen\xED GM."
     );
   }
   function record5(state, round8, id5, details) {
-    check68(!state.events.some((event) => event.id === id5), "tato kontrola je ji\u017E zapsan\xE1.");
+    check69(!state.events.some((event) => event.id === id5), "tato kontrola je ji\u017E zapsan\xE1.");
     state.events.push({ id: id5, type: eventType, round: round8, details });
     state.lastRound = round8;
     validateCombatState(state);
@@ -96567,13 +96749,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     requireContext({ state, actor, clock, campaignId: campaignId3, useId, gmConfirmed });
-    check68(rowsFor(state, campaignId3, useId).length === 0, "tato d\xE1vka ji\u017E p\u016Fsobila.");
+    check69(rowsFor(state, campaignId3, useId).length === 0, "tato d\xE1vka ji\u017E p\u016Fsobila.");
     const delta = { CF: -2, F: -1, S: 0, CS: 1 }[imbibing?.sl];
-    check68(
+    check69(
       imbibing?.elixirName === "Healing" && imbibing.campaignId === campaignId3 && imbibing.minute === clock.minute && imbibing.targetId === actor.id && integer42(imbibing.baseAS, 1, 11) && integer42(imbibing.asBefore, 1, imbibing.baseAS) && imbibing.finalAS === Math.max(0, imbibing.asBefore + delta),
       "chyb\xED odpov\xEDdaj\xEDc\xED v\xFDsledek vypit\xED."
     );
-    check68(Array.isArray(rolls), "chyb\xED seznam l\xE9\u010Debn\xFDch hod\u016F.");
+    check69(Array.isArray(rolls), "chyb\xED seznam l\xE9\u010Debn\xFDch hod\u016F.");
     const id5 = useId + ":healing:0", round8 = Math.max(1, state.lastRound);
     const result4 = {
       campaignId: campaignId3,
@@ -96591,17 +96773,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
     let next = structuredClone(state);
     if (!imbibing.finalAS) {
-      check68(rolls.length === 0, "ne\xFA\u010Dinn\xE1 d\xE1vka nem\xE1 \u017E\xE1dn\xE9 l\xE9\u010Debn\xE9 hody.");
+      check69(rolls.length === 0, "ne\xFA\u010Dinn\xE1 d\xE1vka nem\xE1 \u017E\xE1dn\xE9 l\xE9\u010Debn\xE9 hody.");
       return record5(next, round8, id5, result4);
     }
     requireHandledTrauma(state);
     result4.traumas = activeTraumas(state, clock, actor.id, null);
-    check68(result4.traumas.every((trauma) => trauma.sourceId && anchorFor(clock, actor.id, trauma, state)), "chyb\xED kalend\xE1\u0159ov\xFD po\u010D\xE1tek traumatu.");
-    check68(
+    check69(result4.traumas.every((trauma) => trauma.sourceId && anchorFor(clock, actor.id, trauma, state)), "chyb\xED kalend\xE1\u0159ov\xFD po\u010D\xE1tek traumatu.");
+    check69(
       !openConcurrentProcedures(clock).some((proc) => proc.characterId === actor.id && result4.traumas.some((t) => t.kind === "injury" && t.sourceId === proc.woundId)),
       "nejd\u0159\xEDv dokon\u010Dete prob\xEDhaj\xEDc\xED o\u0161et\u0159en\xED r\xE1ny."
     );
-    check68(
+    check69(
       state.wounds.every((wound5) => wound5.healed || injuryArcaneHealingRate3(wound5) !== null),
       "p\u0159\xEDtomn\xE1 r\xE1na pot\u0159ebuje jin\xFD postup ne\u017E Injury Healing Roll."
     );
@@ -96658,9 +96840,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     requireContext({ state, actor, clock, campaignId: campaignId3, useId, gmConfirmed });
-    check68(Array.isArray(rolls), "chyb\xED seznam l\xE9\u010Debn\xFDch hod\u016F.");
+    check69(Array.isArray(rolls), "chyb\xED seznam l\xE9\u010Debn\xFDch hod\u016F.");
     const history = rowsFor(state, campaignId3, useId), previous = history.at(-1)?.details;
-    check68(previous?.nextMinute === clock.minute && previous.actorId === actor.id, "denn\xED kontrola nen\xED pr\xE1v\u011B splatn\xE1.");
+    check69(previous?.nextMinute === clock.minute && previous.actorId === actor.id, "denn\xED kontrola nen\xED pr\xE1v\u011B splatn\xE1.");
     const traumas = history[0].details.traumas, remaining = activeTraumas(state, clock, actor.id, traumas);
     const day2 = previous.day + 1, id5 = useId + ":healing:" + day2, round8 = Math.max(1, state.lastRound);
     const result4 = {
@@ -96679,12 +96861,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
     let next = structuredClone(state);
     if (!remaining.length) {
-      check68(dailyRoll === null && rolls.length === 0, "p\u016Fvodn\xED traumata u\u017E jsou zahojen\xE1, \u017E\xE1dn\xFD hod se neprov\xE1d\xED.");
+      check69(dailyRoll === null && rolls.length === 0, "p\u016Fvodn\xED traumata u\u017E jsou zahojen\xE1, \u017E\xE1dn\xFD hod se neprov\xE1d\xED.");
       next.fatigue.otherWeakness -= Math.min(result4.weakness, next.fatigue.otherWeakness);
       result4.weakness = 0;
       return record5(next, round8, id5, result4);
     }
-    check68(die14(dailyRoll, 10), "vy\u017Eaduje se skute\u010Dn\xFD denn\xED d10.");
+    check69(die14(dailyRoll, 10), "vy\u017Eaduje se skute\u010Dn\xFD denn\xED d10.");
     result4.asAfter--;
     result4.success = dailyRoll.value <= result4.asBefore;
     if (result4.success) {
@@ -96695,7 +96877,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       next = recovered.state;
       result4.rolled = recovered.rolled;
       result4.overlapped = recovered.overlapped;
-    } else check68(rolls.length === 0, "ne\xFAsp\u011B\u0161n\xFD denn\xED d10 nevytv\xE1\u0159\xED l\xE9\u010Debn\xE9 hody.");
+    } else check69(rolls.length === 0, "ne\xFAsp\u011B\u0161n\xFD denn\xED d10 nevytv\xE1\u0159\xED l\xE9\u010Debn\xE9 hody.");
     if (activeTraumas(next, clock, actor.id, traumas).length) {
       if (result4.asAfter > 0) result4.nextMinute = clock.minute + DAY_MINUTES;
     } else {
@@ -96723,20 +96905,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   } = {}) {
     const state = actor?.hmk?.healthState ?? initialCombatState();
     requireContext({ state, actor, clock, campaignId: campaignId3, useId, gmConfirmed });
-    check68(
+    check69(
       clock.characterIds.includes(maker?.id) && !["KIA", "INC", "UNC", "STN"].includes(maker.hmk?.healthState?.shock),
       "lahvi\u010Dku mus\xED podat \u010Dlen kampan\u011B schopn\xFD prov\xE9st akci."
     );
-    check68(
+    check69(
       typeof emptyId === "string" && emptyId && emptyId !== useId && !journal.some((row) => [emptyId, useId].includes(row.id)),
       "chyb\xED nov\xE9 identifik\xE1tory pro vypit\xED a pr\xE1zdnou lahvi\u010Dku."
     );
-    check68(
+    check69(
       die14(imbibingRoll, 100) && ["Aura", "Alchemy"].includes(testSkill),
       "nutn\xFD skute\u010Dn\xFD Aura nebo Alchemy d100 p\u0159\xEDjemce."
     );
     const ml2 = availableMasteries(actor).find((skill6) => skill6.name === testSkill)?.ml;
-    check68(ml2, "p\u0159\xEDjemce nem\xE1 dolo\u017Een\xE9 Aura nebo Alchemy ML.");
+    check69(ml2, "p\u0159\xEDjemce nem\xE1 dolo\u017Een\xE9 Aura nebo Alchemy ML.");
     const { minute: minute9 } = clock;
     const imbibing = createAlchemyHealingImbibing({
       journal,
@@ -96850,15 +97032,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const effect = trigger.profusionIllEffects?.find((effect2) => effect2.sourceUseId === previous.useId && effect2.kind === "healing-weakness");
     const reduction = trigger.elixirName === "Physic" ? trigger.physicEffects?.find((effect2) => effect2.sourceUseId === previous.useId) : null;
     if (!effect && !reduction) return null;
-    check68(
+    check69(
       previous.nextMinute !== null && previous.nextMinute >= trigger.minute && previous.asAfter > 0 && previous.actorId === trigger.targetId && previous.campaignId === trigger.campaignId && use?.elixirName === "Healing",
       "soub\u011Bh vy\u017Eaduje aktivn\xED Healing tohoto p\u0159\xEDjemce."
     );
-    if (effect) check68(
+    if (effect) check69(
       trigger.sl === "CF" && trigger.finalAS > 0 && effect.baseAS === use.asBefore && effect.weakness === use.asBefore * 5,
       "po\u0161kozen\xFD doklad Weakness ze soub\u011Bhu."
     );
-    if (reduction) check68(reduction.finishId === use.finishId && reduction.asBefore === previous.asAfter && reduction.asAfter === Math.max(0, previous.asAfter - trigger.finalAS), "po\u0161kozen\xFD doklad sn\xED\u017Een\xED AS.");
+    if (reduction) check69(reduction.finishId === use.finishId && reduction.asBefore === previous.asAfter && reduction.asAfter === Math.max(0, previous.asAfter - trigger.finalAS), "po\u0161kozen\xFD doklad sn\xED\u017Een\xED AS.");
     const asAfter = reduction?.asAfter ?? previous.asAfter;
     const weaknessAdded = effect?.weakness ?? 0;
     return {
@@ -96886,10 +97068,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const use = journal.find((row) => row.id === useId)?.calendarAlchemyImbibing;
       if (use?.elixirName !== "Healing") continue;
       const previous = next && rowsFor(next, trigger.campaignId, useId).at(-1)?.details;
-      check68(previous, "chyb\xED zdravotn\xED historie aktivn\xEDho Healing.");
+      check69(previous, "chyb\xED zdravotn\xED historie aktivn\xEDho Healing.");
       const receipt = healingInteraction(previous, trigger, use, triggerId);
       const id5 = triggerId + ":healing-interaction:" + useId;
-      check68(receipt && !next.events.some((event) => event.id === id5), "tento soub\u011Bh ji\u017E byl zapo\u010D\xEDt\xE1n.");
+      check69(receipt && !next.events.some((event) => event.id === id5), "tento soub\u011Bh ji\u017E byl zapo\u010D\xEDt\xE1n.");
       next = structuredClone(next);
       next.fatigue.otherWeakness += receipt.weaknessAdded;
       const round8 = Math.max(1, next.lastRound);
@@ -96919,42 +97101,42 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const { campaignId: campaignId3, useId, actorId, minute: minute9, day: day2, asBefore, asAfter, dailyRoll, success, nextMinute } = receipt;
       const use = rows2.get(useId)?.calendarAlchemyImbibing;
       const old = previous.get(useId);
-      check68(seenUses.has(useId) && use?.elixirName === "Healing" && use.targetId === actorId && use.campaignId === campaignId3 && row.calendarCampaignId === campaignId3 && row.characterId === actorId && row.campaignMinute === minute9 && row.id === (interaction ? interaction.triggerId + ":healing-interaction:" + useId : useId + ":healing:" + day2), "po\u0161kozen\xFD p\u016Fvod dokladu l\xE9\u010Den\xED.");
+      check69(seenUses.has(useId) && use?.elixirName === "Healing" && use.targetId === actorId && use.campaignId === campaignId3 && row.calendarCampaignId === campaignId3 && row.characterId === actorId && row.campaignMinute === minute9 && row.id === (interaction ? interaction.triggerId + ":healing-interaction:" + useId : useId + ":healing:" + day2), "po\u0161kozen\xFD p\u016Fvod dokladu l\xE9\u010Den\xED.");
       if (interaction) {
         const trigger = rows2.get(interaction.triggerId)?.calendarAlchemyImbibing;
-        check68(seenUses.has(interaction.triggerId) && trigger && old && JSON.stringify(healingInteraction(old, trigger, use, interaction.triggerId)) === JSON.stringify(interaction) && !interactions.has(row.id), "po\u0161kozen\xFD nebo duplicitn\xED soub\u011Bh Healing.");
+        check69(seenUses.has(interaction.triggerId) && trigger && old && JSON.stringify(healingInteraction(old, trigger, use, interaction.triggerId)) === JSON.stringify(interaction) && !interactions.has(row.id), "po\u0161kozen\xFD nebo duplicitn\xED soub\u011Bh Healing.");
         interactions.add(row.id);
       } else if (receipt.endedBy !== void 0) {
-        check68(
+        check69(
           receipt.endedBy === "original-traumas-healed" && old && old.nextMinute !== null && day2 === old.day + 1 && minute9 >= old.minute && minute9 <= old.nextMinute && asBefore === old.asAfter && asAfter === asBefore && nextMinute === null && dailyRoll === null && receipt.weakness === 0 && receipt.rolled?.length === 0 && receipt.overlapped?.length === 0,
           "po\u0161kozen\xFD doklad automatick\xE9ho ukon\u010Den\xED Healing."
         );
       } else if (!old) {
-        check68(
+        check69(
           day2 === 0 && minute9 === use.minute && asBefore === use.finalAS && asAfter === asBefore,
           "po\u0161kozen\xFD po\u010D\xE1tek l\xE9\u010Den\xED."
         );
         starts.add(useId);
       } else {
-        check68(
+        check69(
           day2 === old.day + 1 && minute9 === old.nextMinute && asBefore === old.asAfter && (dailyRoll === null ? asAfter === asBefore && nextMinute === null : die14(dailyRoll, 10) && asAfter === asBefore - 1 && success === dailyRoll.value <= asBefore),
           "po\u0161kozen\xFD denn\xED hod nebo pokles AS."
         );
       }
-      check68(interaction || nextMinute === null || asAfter > 0 && nextMinute === minute9 + DAY_MINUTES, "po\u0161kozen\xFD dal\u0161\xED term\xEDn l\xE9\u010Den\xED.");
+      check69(interaction || nextMinute === null || asAfter > 0 && nextMinute === minute9 + DAY_MINUTES, "po\u0161kozen\xFD dal\u0161\xED term\xEDn l\xE9\u010Den\xED.");
       const actor = campaignId3 !== activeCampaignId && branches[campaignId3]?.[actorId] || actors.get(actorId);
       const state = actor?.hmk?.healthState;
       const event = state?.events.find((entry5) => entry5.id === row.id && entry5.type === (interaction ? interactionType : eventType));
-      check68(event && JSON.stringify(event.details) === JSON.stringify(receipt), "doklad nesouhlas\xED s histori\xED zdrav\xED.");
+      check69(event && JSON.stringify(event.details) === JSON.stringify(receipt), "doklad nesouhlas\xED s histori\xED zdrav\xED.");
       previous.set(useId, receipt);
     }
     for (const row of journal) {
       const trigger = row.calendarAlchemyImbibing;
-      if (trigger?.elixirName === "Healing") check68(starts.has(row.id), "chyb\xED po\u010D\xE1te\u010Dn\xED doklad l\xE9\u010Den\xED.");
+      if (trigger?.elixirName === "Healing") check69(starts.has(row.id), "chyb\xED po\u010D\xE1te\u010Dn\xED doklad l\xE9\u010Den\xED.");
       if (!trigger) continue;
       for (const { sourceUseId } of [...trigger.physicEffects ?? [], ...trigger.profusionIllEffects ?? []]) {
         if (rows2.get(sourceUseId)?.calendarAlchemyImbibing?.elixirName === "Healing")
-          check68(interactions.has(row.id + ":healing-interaction:" + sourceUseId), "chyb\xED doklad soub\u011Bhu aktivn\xEDho Healing.");
+          check69(interactions.has(row.id + ":healing-interaction:" + sourceUseId), "chyb\xED doklad soub\u011Bhu aktivn\xEDho Healing.");
       }
     }
     return true;
@@ -96963,7 +97145,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const current2 = new Map(after.map((row) => [row.id, row]));
     for (const old of before) {
       if (old.calendarAlchemyHealingRecovery || old.calendarAlchemyHealingInteraction)
-        check68(JSON.stringify(current2.get(old.id)) === JSON.stringify(old), "ulo\u017Een\xFD doklad zotaven\xED nelze zm\u011Bnit ani odstranit.");
+        check69(JSON.stringify(current2.get(old.id)) === JSON.stringify(old), "ulo\u017Een\xFD doklad zotaven\xED nelze zm\u011Bnit ani odstranit.");
     }
   }
   function healingArcaneRollAlreadyUsed(state, campaignId3, minute9, trauma) {
@@ -97048,7 +97230,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
 
   // src/integration/hmk-alchemy-footpad-acoustics.js
   var FOOTPAD_ACOUSTIC_FORMAT = "hmk-alchemy-footpad-acoustic-v1";
-  var check69 = (x, m) => {
+  var check70 = (x, m) => {
     if (!x) throw Error(m);
   };
   var integer43 = (x, min2, max) => Number.isSafeInteger(x) && x >= min2 && x <= max;
@@ -97056,7 +97238,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var validWeight2 = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1e5;
   var kinds5 = ["ordinary-speech", "shouting", "wielded-objects"];
   function footpadAcousticState({ journal = [], campaignId: campaignId3, minute: minute9, actorId, auralShockLevels = 0 } = {}) {
-    check69(
+    check70(
       validId6(campaignId3) && validId6(actorId) && integer43(minute9, 0, 1e9) && integer43(auralShockLevels, 0, 100),
       "Footpad acoustics: neplatn\xE1 kampa\u0148, postava, \u010Das nebo Aural Shock"
     );
@@ -97087,41 +97269,41 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     note: note2 = "",
     gmConfirmed = false
   } = {}) {
-    check69(gmConfirmed === true, "Footpad acoustics: vy\u017Eaduje potvrzen\xED GM");
-    check69(
+    check70(gmConfirmed === true, "Footpad acoustics: vy\u017Eaduje potvrzen\xED GM");
+    check70(
       kinds5.includes(kind2) && Array.isArray(itemIds) && itemIds.length <= 50 && typeof note2 === "string" && note2.length <= 160,
       "Footpad acoustics: neplatn\xE1 akce, p\u0159edm\u011Bty nebo pozn\xE1mka"
     );
     const status2 = footpadAcousticState({ journal, campaignId: campaignId3, minute: minute9, actorId, auralShockLevels });
-    check69(status2.present, "Footpad acoustics: postava nem\xE1 dolo\u017Een\xFD \xFA\u010Dinn\xFD Footpad");
-    check69(!status2.suspended, "Footpad acoustics: prosp\u011B\u0161n\xFD \xFA\u010Dinek je b\u011Bhem Aural Shock pozastaven");
-    check69(!status2.overdue, "Footpad acoustics: nejprve vy\u0159e\u0161te splatn\xFD Decay Roll");
+    check70(status2.present, "Footpad acoustics: postava nem\xE1 dolo\u017Een\xFD \xFA\u010Dinn\xFD Footpad");
+    check70(!status2.suspended, "Footpad acoustics: prosp\u011B\u0161n\xFD \xFA\u010Dinek je b\u011Bhem Aural Shock pozastaven");
+    check70(!status2.overdue, "Footpad acoustics: nejprve vy\u0159e\u0161te splatn\xFD Decay Roll");
     let items = [], weightLb = 0, limitLb = null, affected = false, perceived = "";
     if (kind2 === "ordinary-speech") {
-      check69(itemIds.length === 0, "Footpad acoustics: \u0159e\u010D nevy\u017Eaduje p\u0159edm\u011Bty");
+      check70(itemIds.length === 0, "Footpad acoustics: \u0159e\u010D nevy\u017Eaduje p\u0159edm\u011Bty");
       perceived = "whisper";
       affected = true;
     } else if (kind2 === "shouting") {
-      check69(itemIds.length === 0, "Footpad acoustics: k\u0159ik nevy\u017Eaduje p\u0159edm\u011Bty");
+      check70(itemIds.length === 0, "Footpad acoustics: k\u0159ik nevy\u017Eaduje p\u0159edm\u011Bty");
       perceived = "ordinary-speech";
       affected = true;
     } else {
-      check69(integer43(spiritML, 1, 1e3), "Footpad acoustics: ov\u011B\u0159en\xE9 Spirit ML je povinn\xE9");
-      check69(
+      check70(integer43(spiritML, 1, 1e3), "Footpad acoustics: ov\u011B\u0159en\xE9 Spirit ML je povinn\xE9");
+      check70(
         itemIds.length > 0 && new Set(itemIds).size === itemIds.length && itemIds.every(validId6),
         "Footpad acoustics: vyberte odli\u0161n\xE9 skute\u010Dn\u011B dr\u017Een\xE9 p\u0159edm\u011Bty"
       );
       limitLb = spiritML / 2;
       items = itemIds.map((id5) => {
         const item6 = inventory.find((x) => x.id === id5);
-        check69(
+        check70(
           item6 && item6.characterId === actorId && ["carried", "none", "main_hand", "off_hand"].includes(item6.slot) && item6.quantity === 1,
           "Footpad acoustics: p\u0159edm\u011Bt mus\xED b\xFDt samostatn\xFD skute\u010Dn\u011B nesen\xFD invent\xE1rn\xED kus"
         );
         const weight3 = item6.snapshot?.properties?.weightLb;
-        check69(validWeight2(weight3), "Footpad acoustics: chyb\xED ov\u011B\u0159en\xE1 invent\xE1rn\xED hmotnost");
+        check70(validWeight2(weight3), "Footpad acoustics: chyb\xED ov\u011B\u0159en\xE1 invent\xE1rn\xED hmotnost");
         const name7 = String(item6.snapshot?.name || item6.name || "").trim();
-        check69(name7.length > 0, "Footpad acoustics: chyb\xED n\xE1zev fyzick\xE9ho p\u0159edm\u011Btu");
+        check70(name7.length > 0, "Footpad acoustics: chyb\xED n\xE1zev fyzick\xE9ho p\u0159edm\u011Btu");
         return { id: id5, name: name7, weightLb: weight3, slot: item6.slot, quantity: 1 };
       });
       weightLb = Number(items.reduce((s, x) => s + x.weightLb, 0).toFixed(4));
@@ -97157,7 +97339,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const proof2 = row.calendarAlchemyFootpadAcoustic;
       if (proof2) {
-        check69(
+        check70(
           row.calendarCampaignId === proof2.campaignId && row.characterId === proof2.actorId && row.campaignMinute === proof2.minute,
           "Footpad acoustics: historick\xFD kontext nesouhlas\xED"
         );
@@ -97181,7 +97363,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           note: proof2.note,
           gmConfirmed: proof2.gmConfirmed
         });
-        check69(
+        check70(
           JSON.stringify(reproduced) === JSON.stringify(proof2),
           "Footpad acoustics: p\u0159epsan\xFD \u010Di neov\u011B\u0159en\xFD historick\xFD d\u016Fkaz"
         );
@@ -97193,7 +97375,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertFootpadAcousticAppendOnly(previous = [], next = []) {
     const byId2 = new Map(next.map((x) => [x.id, x]));
     for (const row of previous) if (row.calendarAlchemyFootpadAcoustic)
-      check69(
+      check70(
         JSON.stringify(byId2.get(row.id)) === JSON.stringify(row),
         "Footpad acoustics: historick\xFD d\u016Fkaz nelze smazat ani zm\u011Bnit"
       );
@@ -97506,7 +97688,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-alchemy-extended.js?v=94.368
-  var check70 = (condition, message) => {
+  var check71 = (condition, message) => {
     if (!condition) throw Error("Alchemy: " + message);
   };
   var whole49 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
@@ -97573,17 +97755,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     });
   }
   function applyMindRolls({ actor, state, arcane, original, plan, rolls }) {
-    check70(rolls.length === plan.length, "Mindsalve vy\u017Eaduje samostatn\xFD Will d100 pro ka\u017Edou p\u016Fvodn\xED aktivn\xED instanci PSY.");
+    check71(rolls.length === plan.length, "Mindsalve vy\u017Eaduje samostatn\xFD Will d100 pro ka\u017Edou p\u016Fvodn\xED aktivn\xED instanci PSY.");
     const will = actor.hmk?.attributes?.wil;
-    check70(!plan.length || whole49(will, 1, 40), "Mindsalve vy\u017Eaduje ov\u011B\u0159en\xFD Will.");
+    check71(!plan.length || whole49(will, 1, 40), "Mindsalve vy\u017Eaduje ov\u011B\u0159en\xFD Will.");
     return plan.map(({ trait, levels: levels9 }, index) => {
       const t = cases(arcane).find((item6) => item6.trait === trait), d1002 = rolls[index];
-      check70(whole49(d1002, 1, 100), "Mindsalve vy\u017Eaduje skute\u010Dn\xFD Will d100.");
+      check71(whole49(d1002, 1, 100), "Mindsalve vy\u017Eaduje skute\u010Dn\xFD Will d100.");
       const sl = successLevel(d1002, will * 5);
       const result4 = psycheStressRecovery({ psycheLevels: levels9, intensity: t.intensity, permanent: t.permanent, sl });
       const removed = levels9 - result4.psycheLevels;
-      check70(!t.manifested || state.fatigue.otherWeakness >= removed * 5, "Mindsalve: stres nem\xE1 odpov\xEDdaj\xEDc\xED Weakness.");
-      check70(state.morale.psycheStress >= removed, "Mindsalve: stres nem\xE1 odpov\xEDdaj\xEDc\xED PSY.");
+      check71(!t.manifested || state.fatigue.otherWeakness >= removed * 5, "Mindsalve: stres nem\xE1 odpov\xEDdaj\xEDc\xED Weakness.");
+      check71(state.morale.psycheStress >= removed, "Mindsalve: stres nem\xE1 odpov\xEDdaj\xEDc\xED PSY.");
       if (t.manifested) state.fatigue.otherWeakness -= removed * 5;
       state.morale.psycheStress -= removed;
       t.psycheLevels -= removed;
@@ -97615,7 +97797,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function receiptRow(actor, out, receipt, id5) {
     const round8 = Math.max(1, out.state.lastRound);
-    check70(!out.state.events.some((e) => e.id === id5), "duplicitn\xED zdravotn\xED doklad.");
+    check71(!out.state.events.some((e) => e.id === id5), "duplicitn\xED zdravotn\xED doklad.");
     receipt.healthEventId = id5;
     out.state.events.push({ id: id5, type: "alchemy-extended-recovery", round: round8, details: receipt });
     out.state.lastRound = round8;
@@ -97658,11 +97840,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       receipt.weakness = proof2.illEffect?.amount ?? 0;
       state.fatigue.otherWeakness += receipt.weakness;
       receipt.cases = cases(arcane).map((t) => ({ trait: t.trait, levels: t.psycheLevels, sourceIds: [...t.sourceEventIds ?? []] }));
-      check70(
+      check71(
         receipt.cases.every((t) => t.sourceIds.length) && new Set(receipt.cases.map((t) => t.trait)).size === receipt.cases.length,
         "Mindsalve vy\u017Eaduje dohledateln\xE9 zdroje v\u0161ech p\u0159i\u0159azen\xFDch PSY instanc\xED."
       );
-      check70(
+      check71(
         receipt.cases.reduce((sum, t) => sum + t.levels, 0) === (state.morale?.psycheStress ?? 0),
         "Mindsalve: p\u0159ed dokon\u010Den\xEDm p\u0159i\u0159a\u010Fte dosud nep\u0159i\u0159azen\xFD PSY jeho Psyche Traitu."
       );
@@ -97720,7 +97902,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   }) {
     const last = pendingExtendedAlchemy(actor, clock, journal, campaignId3).find((row) => row.useId === useId);
-    check70(last && gmConfirmed === true, "\xFAkon nem\xE1 aktivn\xED d\xE1vku nebo potvrzen\xED GM.");
+    check71(last && gmConfirmed === true, "\xFAkon nem\xE1 aktivn\xED d\xE1vku nebo potvrzen\xED GM.");
     const out = snapshot2(actor), { state, arcane } = out;
     const { elixirName } = last, minute9 = clock.minute;
     const { course, ...prior } = last;
@@ -97731,7 +97913,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       asBefore: last.asAfter
     };
     if (elixirName === "Mindsalve") {
-      check70(last.nextMinute === minute9 && whole49(dailyRoll, 1, 10), "Mindsalve vy\u017Eaduje d10 v p\u0159esn\xE9m denn\xEDm term\xEDnu.");
+      check71(last.nextMinute === minute9 && whole49(dailyRoll, 1, 10), "Mindsalve vy\u017Eaduje d10 v p\u0159esn\xE9m denn\xEDm term\xEDnu.");
       const plan = carryMindCases(actor, last, receipt);
       receipt.dailyRoll = dailyRoll;
       receipt.asAfter--;
@@ -97742,7 +97924,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         state.fatigue.otherWeakness -= released;
         receipt.rolls = applyMindRolls({ actor, state, arcane, original: receipt.cases, plan, rolls: mindRolls });
       } else {
-        check70(!mindRolls.length, "Po ne\xFAsp\u011B\u0161n\xE9m d10 se Will d100 neh\xE1zej\xED.");
+        check71(!mindRolls.length, "Po ne\xFAsp\u011B\u0161n\xE9m d10 se Will d100 neh\xE1zej\xED.");
         receipt.rolls = [];
       }
       const remaining = mindsalveRollPlan({ hmk: { arcane } }, receipt).length > 0;
@@ -97750,7 +97932,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       receipt.active = remaining && receipt.asAfter > 0;
       receipt.nextMinute = receipt.active ? minute9 + DAY_MINUTES : null;
     } else {
-      check70(livingCourse(course) && elapsedRounds === course.elapsedRounds + 1, "Poison: potvr\u010Fte pr\xE1v\u011B n\xE1sleduj\xEDc\xED p\u011Btisekundov\xE9 kolo.");
+      check71(livingCourse(course) && elapsedRounds === course.elapsedRounds + 1, "Poison: potvr\u010Fte pr\xE1v\u011B n\xE1sleduj\xEDc\xED p\u011Btisekundov\xE9 kolo.");
       const args = { actor, state, sourceId: course.sourceId, round: Math.max(1, state.lastRound), elapsedMinutes: 0, elapsedRounds, gmConfirmed: true };
       const source5 = rowMinute(journal, useId);
       const result4 = course.status === "incubating" ? preparePoisonOnset2(args) : preparePoisonCourse2({
@@ -97778,7 +97960,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const targets = trigger.physicEffects ?? [];
     for (const effect of effects.filter((effect2) => ["fireshield-weariness", "iceshield-weariness", "warmth-weariness", "soulcloak-weariness", "shadowbreath-weariness", "airtap-weariness", ...REMAINING_ALCHEMY_WEARY.map((name7) => name7.toLowerCase() + "-weariness")].includes(effect2.kind))) {
       const use = journal.find((row) => row.id === effect.sourceUseId)?.calendarAlchemyImbibing;
-      check70(use?.elixirName?.toLowerCase() + "-weariness" === effect.kind && effect.amount === use.asBefore * (["Soulbuffer", "Traumashield"].includes(use.elixirName) ? 10 : 5), "nedolo\u017Een\xFD zdroj Weariness.");
+      check71(use?.elixirName?.toLowerCase() + "-weariness" === effect.kind && effect.amount === use.asBefore * (["Soulbuffer", "Traumashield"].includes(use.elixirName) ? 10 : 5), "nedolo\u017Een\xFD zdroj Weariness.");
       out.state.fatigue.weariness += effect.amount;
       const receipt = {
         campaignId: campaignId3,
@@ -97799,7 +97981,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!last || !["Mindsalve", "Poison"].includes(last.elixirName)) continue;
       const effect = effects.find((x) => x.sourceUseId === useId && x.kind === "mindsalve-weakness");
       const reduction = targets.find((x) => x.sourceUseId === useId);
-      check70(last.active && (!reduction || reduction.asBefore === last.asAfter), "soub\u011Bh neodpov\xEDd\xE1 aktivn\xED d\xE1vce.");
+      check71(last.active && (!reduction || reduction.asBefore === last.asAfter), "soub\u011Bh neodpov\xEDd\xE1 aktivn\xED d\xE1vce.");
       const receipt = {
         ...structuredClone(last),
         phase: "interaction",
@@ -97873,25 +98055,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (p) {
         const use = prior.find((x) => x.id === p.useId)?.calendarAlchemyImbibing;
         const earlier = latest(prior, p.campaignId, p.useId);
-        check70(
+        check71(
           use?.elixirName === p.elixirName && use.targetId === p.actorId && use.campaignId === p.campaignId && p.campaignId === row.calendarCampaignId && p.actorId === row.characterId && p.minute === row.campaignMinute && p.healthEventId === row.id && (earlier ? earlier.minute <= p.minute && p.phase !== "start" : p.phase === "start" && p.minute === use.minute && p.asAfter === use.finalAS),
           "po\u0161kozen\xFD doklad \xFA\u010Dinku elix\xEDru."
         );
         const wearinessElixir = ["Fireshield", "Iceshield", "Warmth", "Soulcloak", "Shadowbreath", "Airtap", ...REMAINING_ALCHEMY_WEARY].includes(p.elixirName);
-        if (earlier && !wearinessElixir) check70((earlier.active || p.phase === "end" && earlier.weakness > 0) && p.asBefore === earlier.asAfter, "nesouhlas\xED p\u0159edchoz\xED stav d\xE1vky.");
+        if (earlier && !wearinessElixir) check71((earlier.active || p.phase === "end" && earlier.weakness > 0) && p.asBefore === earlier.asAfter, "nesouhlas\xED p\u0159edchoz\xED stav d\xE1vky.");
         if (p.phase === "interaction") {
           const trigger = prior.find((x) => x.id === p.triggerId)?.calendarAlchemyImbibing;
           const effect = trigger?.profusionIllEffects?.find((x) => x.sourceUseId === p.useId);
           const reduction = trigger?.physicEffects?.find((x) => x.sourceUseId === p.useId);
-          check70(
+          check71(
             trigger?.targetId === p.actorId && trigger.minute === p.minute && (wearinessElixir && effect?.kind === p.elixirName.toLowerCase() + "-weariness" && effect.amount === p.weariness || !wearinessElixir && (effect || reduction) && p.asAfter === (reduction?.asAfter ?? earlier?.asAfter)),
             "po\u0161kozen\xFD doklad soub\u011Bhu."
           );
         }
-        if (p.phase === "daily") check70(p.minute === earlier.nextMinute && whole49(p.dailyRoll, 1, 10) && p.asAfter === p.asBefore - 1 && p.success === p.dailyRoll <= p.asBefore, "po\u0161kozen\xFD denn\xED Mindsalve.");
-        if (p.phase === "round") check70(p.elapsedRounds === earlier.elapsedRounds + 1 && p.elapsedSeconds === p.elapsedRounds * 5 && p.asAfter === p.asBefore, "po\u0161kozen\xE9 po\u0159ad\xED Poison.");
+        if (p.phase === "daily") check71(p.minute === earlier.nextMinute && whole49(p.dailyRoll, 1, 10) && p.asAfter === p.asBefore - 1 && p.success === p.dailyRoll <= p.asBefore, "po\u0161kozen\xFD denn\xED Mindsalve.");
+        if (p.phase === "round") check71(p.elapsedRounds === earlier.elapsedRounds + 1 && p.elapsedSeconds === p.elapsedRounds * 5 && p.asAfter === p.asBefore, "po\u0161kozen\xE9 po\u0159ad\xED Poison.");
         const actor = (p.campaignId === activeCampaign ? null : branches?.[p.campaignId]?.[p.actorId]) ?? actors.find((c) => c.id === p.actorId);
-        check70(actor?.hmk?.healthState?.events?.some((event) => event.id === row.id && event.type === "alchemy-extended-recovery" && JSON.stringify(event.details) === JSON.stringify(p)), "doklad elix\xEDru nesouhlas\xED s histori\xED zdrav\xED.");
+        check71(actor?.hmk?.healthState?.events?.some((event) => event.id === row.id && event.type === "alchemy-extended-recovery" && JSON.stringify(event.details) === JSON.stringify(p)), "doklad elix\xEDru nesouhlas\xED s histori\xED zdrav\xED.");
       }
       prior.push(row);
     }
@@ -97899,14 +98081,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const use = row.calendarAlchemyImbibing;
       if (!use) continue;
-      if (tracked.has(use.elixirName)) check70(
+      if (tracked.has(use.elixirName)) check71(
         rows2.get(row.id + ":extended:start")?.calendarAlchemyExtendedRecovery?.useId === row.id,
         "chyb\xED po\u010D\xE1te\u010Dn\xED doklad \xFA\u010Dinku elix\xEDru."
       );
       for (const item6 of [...use.profusionIllEffects ?? [], ...use.physicEffects ?? []]) {
         const name7 = rows2.get(item6.sourceUseId)?.calendarAlchemyImbibing?.elixirName;
         if (["mindsalve-weakness", "fireshield-weariness", "iceshield-weariness", "warmth-weariness", "soulcloak-weariness", "shadowbreath-weariness", "airtap-weariness", ...REMAINING_ALCHEMY_WEARY.map((name8) => name8.toLowerCase() + "-weariness")].includes(item6.kind) || ["Mindsalve", "Poison"].includes(name7))
-          check70(
+          check71(
             rows2.get(row.id + ":extended:" + item6.sourceUseId)?.calendarAlchemyExtendedRecovery?.triggerId === row.id,
             "chyb\xED samostatn\xFD doklad soub\u011Bhu elix\xEDru."
           );
@@ -97916,11 +98098,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertExtendedAlchemyAppendOnly(before, after) {
     const rows2 = new Map(after.map((row) => [row.id, row]));
     for (const row of before) if (row.calendarAlchemyExtendedRecovery)
-      check70(JSON.stringify(row) === JSON.stringify(rows2.get(row.id)), "doklad \xFA\u010Dinku nelze zm\u011Bnit ani odstranit.");
+      check71(JSON.stringify(row) === JSON.stringify(rows2.get(row.id)), "doklad \xFA\u010Dinku nelze zm\u011Bnit ani odstranit.");
   }
 
   // src/integration/hmk-alchemy-warmth.js?v=94.174
-  var check71 = (condition, message) => {
+  var check72 = (condition, message) => {
     if (!condition) throw Error("Warmth: " + message);
   };
   var live2 = (actor) => actor && actor.hmk?.healthState?.shock !== "KIA";
@@ -97933,16 +98115,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return journal.findLast((row) => row.calendarCampaignId === campaignId3 && row.campaignMinute === minute9 && row.calendarAlchemyWarmthProximity?.sourceActorId === sourceActorId)?.calendarAlchemyWarmthProximity;
   }
   function createWarmthProximity({ journal, campaignId: campaignId3, minute: minute9, sourceActorId, nearbyIds, gmConfirmed }) {
-    check71(
+    check72(
       typeof campaignId3 === "string" && campaignId3 && Number.isSafeInteger(minute9) && minute9 >= 0 && minute9 <= 1e9 && typeof sourceActorId === "string" && sourceActorId && gmConfirmed === true,
       "GM mus\xED potvrdit aktu\xE1ln\xED kampa\u0148, minutu a p\u0159\xEDjemce d\xE1vky."
     );
-    check71(
+    check72(
       Array.isArray(nearbyIds) && new Set(nearbyIds).size === nearbyIds.length && nearbyIds.every((id5) => typeof id5 === "string" && id5 && id5 !== sourceActorId),
       "Zadejte jednozna\u010Dn\xFD seznam ostatn\xEDch tvor\u016F do 5 stop."
     );
     const sourceUseIds = activeWarmth(journal, campaignId3, sourceActorId, minute9).map((source5) => source5.useId);
-    check71(sourceUseIds.length, "P\u0159\xEDjemce nem\xE1 \xFA\u010Dinnou d\xE1vku Warmth.");
+    check72(sourceUseIds.length, "P\u0159\xEDjemce nem\xE1 \xFA\u010Dinnou d\xE1vku Warmth.");
     return { campaignId: campaignId3, minute: minute9, sourceActorId, sourceUseIds, nearbyIds: [...nearbyIds].sort(), gmConfirmed: true, sourcePage: 274 };
   }
   function warmthProtection({ journal, campaignId: campaignId3, minute: minute9, actorId, characters, memberIds: memberIds2, spatialUnits = null }) {
@@ -97976,19 +98158,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const [index, row] of journal.entries()) {
       const proof2 = row.calendarAlchemyWarmthProximity;
       if (!proof2) continue;
-      check71(row.calendarCampaignId === proof2.campaignId && row.campaignMinute === proof2.minute && row.characterId === proof2.sourceActorId, "Doklad dosahu pat\u0159\xED do jin\xE9 kampan\u011B, minuty nebo postavy.");
+      check72(row.calendarCampaignId === proof2.campaignId && row.campaignMinute === proof2.minute && row.characterId === proof2.sourceActorId, "Doklad dosahu pat\u0159\xED do jin\xE9 kampan\u011B, minuty nebo postavy.");
       const expected = createWarmthProximity({ ...proof2, journal: journal.slice(0, index) });
-      check71(JSON.stringify(expected) === JSON.stringify(proof2), "Historick\xFD doklad dosahu byl zm\u011Bn\u011Bn.");
+      check72(JSON.stringify(expected) === JSON.stringify(proof2), "Historick\xFD doklad dosahu byl zm\u011Bn\u011Bn.");
     }
   }
   function assertWarmthProximityAppendOnly(before, after) {
     const rows2 = new Map(after.map((row) => [row.id, row]));
     for (const old of before) if (old.calendarAlchemyWarmthProximity)
-      check71(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "Potvrzen\xFD dosah nelze zm\u011Bnit ani odstranit.");
+      check72(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "Potvrzen\xFD dosah nelze zm\u011Bnit ani odstranit.");
   }
 
   // src/integration/hmk-alchemy-soulcloak.js?v=94.174
-  var check72 = (condition, message) => {
+  var check73 = (condition, message) => {
     if (!condition) throw Error("Soulcloak: " + message);
   };
   function soulcloakStatus({ journal, campaignId: campaignId3, actorId, minute: minute9, auralShockLevels = 0 }) {
@@ -98007,23 +98189,23 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     origin: origin3,
     gmConfirmed
   } = {}) {
-    check72(
+    check73(
       typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && Number.isSafeInteger(minute9) && minute9 >= 0 && minute9 <= 1e9 && gmConfirmed === true,
       "je t\u0159eba dolo\u017Een\xE1 kampa\u0148, p\u0159\xEDjemce a potvrzen\xED GM."
     );
     const reference = typeof attemptReference === "string" ? attemptReference.trim() : "";
-    check72(reference.length >= 3 && reference.length <= 160, "pojmenujte skute\u010Dn\xFD pokus o True Sight.");
-    check72(
+    check73(reference.length >= 3 && reference.length <= 160, "pojmenujte skute\u010Dn\xFD pokus o True Sight.");
+    check73(
       !journal.some((row) => row.calendarCampaignId === campaignId3 && row.characterId === actorId && row.calendarAlchemySoulcloakDefence?.attemptReference.toLowerCase() === reference.toLowerCase()),
       "tento pokus u\u017E byl vyhodnocen. Pro nov\xFD pokus pou\u017Eijte jin\xE9 ozna\u010Den\xED."
     );
-    check72(
+    check73(
       Number.isInteger(d102) && d102 >= 1 && d102 <= 10 && ["manual", "cryptographic-software-die"].includes(origin3),
       "vy\u017Eaduje skute\u010Dn\xFD d10 v rozsahu 1\u201310."
     );
-    check72(auralShockLevels === 0, "Aural Shock pozastavuje ochranu.");
+    check73(auralShockLevels === 0, "Aural Shock pozastavuje ochranu.");
     const source5 = soulcloakStatus({ journal, campaignId: campaignId3, actorId, minute: minute9, auralShockLevels });
-    check72(source5, "chyb\xED \xFA\u010Dinn\xE1 d\xE1vka. Zkontrolujte splatn\xFD Decay.");
+    check73(source5, "chyb\xED \xFA\u010Dinn\xE1 d\xE1vka. Zkontrolujte splatn\xFD Decay.");
     const asBefore = source5.state.currentAS, blocked2 = d102 <= asBefore;
     return {
       campaignId: campaignId3,
@@ -98046,11 +98228,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const [index, row] of journal.entries()) {
       const proof2 = row.calendarAlchemySoulcloakDefence;
       if (!proof2) continue;
-      check72(
+      check73(
         row.calendarCampaignId === proof2.campaignId && row.characterId === proof2.actorId && row.campaignMinute === proof2.minute,
         "doklad pat\u0159\xED jin\xE9 kampani, postav\u011B nebo minut\u011B."
       );
-      check72(
+      check73(
         JSON.stringify(createSoulcloakDefence({ ...proof2, journal: journal.slice(0, index) })) === JSON.stringify(proof2),
         "historick\xFD doklad obrany byl zm\u011Bn\u011Bn."
       );
@@ -98059,7 +98241,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertSoulcloakAppendOnly(before, after) {
     const rows2 = new Map(after.map((row) => [row.id, row]));
     for (const old of before) if (old.calendarAlchemySoulcloakDefence)
-      check72(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "doklad obrany nelze zm\u011Bnit ani odstranit.");
+      check73(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "doklad obrany nelze zm\u011Bnit ani odstranit.");
   }
 
   // src/integration/hmk-alchemy-exsiccation.js?v=94.174
@@ -98137,7 +98319,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-alchemy-verity.js?v=94.174
-  var check73 = (condition, message) => {
+  var check74 = (condition, message) => {
     if (!condition) throw Error("Verity: " + message);
   };
   function verityStatus({ journal, campaignId: campaignId3, minute: minute9, actorId, auralShockLevels }) {
@@ -98156,15 +98338,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     distanceFeet = null,
     gmConfirmed = false
   } = {}) {
-    check73(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && Number.isSafeInteger(minute9) && minute9 >= 0 && minute9 <= 1e9, "neplatn\xE1 kampa\u0148, \u010Das nebo postava.");
-    check73(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dnou iluzi a okolnosti jej\xEDho vn\xEDm\xE1n\xED.");
-    check73(auralShockLevels === 0, "Aural Shock pozastavuje \xFA\u010Dinek.");
+    check74(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && Number.isSafeInteger(minute9) && minute9 >= 0 && minute9 <= 1e9, "neplatn\xE1 kampa\u0148, \u010Das nebo postava.");
+    check74(gmConfirmed === true, "GM mus\xED potvrdit skute\u010Dnou iluzi a okolnosti jej\xEDho vn\xEDm\xE1n\xED.");
+    check74(auralShockLevels === 0, "Aural Shock pozastavuje \xFA\u010Dinek.");
     const { ready: ready6 } = verityStatus({ journal, campaignId: campaignId3, minute: minute9, actorId, auralShockLevels });
-    check73(ready6.length, "nen\xED dostupn\xE1 \xFA\u010Dinn\xE1 d\xE1vka. Zkontrolujte Decay.");
+    check74(ready6.length, "nen\xED dostupn\xE1 \xFA\u010Dinn\xE1 d\xE1vka. Zkontrolujte Decay.");
     const reference = typeof illusionReference === "string" ? illusionReference.trim() : "";
-    check73(reference.length >= 3 && reference.length <= 160, "zadejte ozna\u010Den\xED potvrzen\xE9 iluze.");
-    check73(mode2 === "direct" && distanceFeet === null || mode2 === "visual" && Number.isFinite(distanceFeet) && distanceFeet >= 0 && distanceFeet <= 60, "iluze mus\xED p\u016Fsobit p\u0159\xEDmo na p\u0159\xEDjemce nebo se mu vizu\xE1ln\u011B jevit do 60 ft.");
-    check73(
+    check74(reference.length >= 3 && reference.length <= 160, "zadejte ozna\u010Den\xED potvrzen\xE9 iluze.");
+    check74(mode2 === "direct" && distanceFeet === null || mode2 === "visual" && Number.isFinite(distanceFeet) && distanceFeet >= 0 && distanceFeet <= 60, "iluze mus\xED p\u016Fsobit p\u0159\xEDmo na p\u0159\xEDjemce nebo se mu vizu\xE1ln\u011B jevit do 60 ft.");
+    check74(
       !journal.some((row) => row.calendarCampaignId === campaignId3 && row.campaignMinute === minute9 && row.calendarAlchemyVerityReveal?.actorId === actorId && row.calendarAlchemyVerityReveal.illusionReference === reference),
       "tato iluze u\u017E byla postav\u011B v t\xE9to minut\u011B odhalena."
     );
@@ -98186,8 +98368,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const reveal = row.calendarAlchemyVerityReveal;
       if (reveal) {
-        check73(reveal.campaignId === row.calendarCampaignId && reveal.minute === row.campaignMinute && reveal.actorId === row.characterId, "z\xE1znam pat\u0159\xED jin\xE9 kampani, minut\u011B nebo postav\u011B.");
-        check73(
+        check74(reveal.campaignId === row.calendarCampaignId && reveal.minute === row.campaignMinute && reveal.actorId === row.characterId, "z\xE1znam pat\u0159\xED jin\xE9 kampani, minut\u011B nebo postav\u011B.");
+        check74(
           JSON.stringify(createVerityReveal({ ...reveal, journal: prior })) === JSON.stringify(reveal),
           "historick\xFD doklad iluze byl zm\u011Bn\u011Bn."
         );
@@ -98199,24 +98381,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const rows2 = new Map(after.map((row) => [row.id, row]));
     for (const old of before) {
       if (old.calendarAlchemyVerityReveal)
-        check73(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "historick\xFD doklad iluze nelze zm\u011Bnit ani odstranit.");
+        check74(JSON.stringify(rows2.get(old.id)) === JSON.stringify(old), "historick\xFD doklad iluze nelze zm\u011Bnit ani odstranit.");
     }
   }
 
   // src/integration/hmk-alchemy-egosight.js
   var EGOSIGHT_TOUCH_FORMAT = "hmk-egosight-touch-v1";
-  var check74 = (condition, message) => {
+  var check75 = (condition, message) => {
     if (!condition) throw Error(message);
   };
   var minuteOK4 = (m) => Number.isSafeInteger(m) && m >= 0 && m <= 1e9;
   function egosightTouchContext({ journal = [], campaignId: campaignId3, minute: minute9, actorId, auralShockLevels = 0 } = {}) {
-    check74(
+    check75(
       typeof campaignId3 === "string" && campaignId3 && minuteOK4(minute9) && typeof actorId === "string" && actorId,
       "Egosight: chyb\xED kampa\u0148, \u010Das nebo p\u0159\xEDjemce"
     );
-    check74(Number.isSafeInteger(auralShockLevels) && auralShockLevels >= 0, "Egosight: nezn\xE1m\xFD Aural Shock");
+    check75(Number.isSafeInteger(auralShockLevels) && auralShockLevels >= 0, "Egosight: nezn\xE1m\xFD Aural Shock");
     const sources = activeEgosight2(journal, campaignId3, actorId, minute9);
-    check74(sources.every((x) => x.state.nextDueMinute > minute9), "Egosight: nejprve vyhodno\u0165te splatn\xFD Decay");
+    check75(sources.every((x) => x.state.nextDueMinute > minute9), "Egosight: nejprve vyhodno\u0165te splatn\xFD Decay");
     return {
       active: sources.length > 0 && auralShockLevels === 0,
       suspended: auralShockLevels > 0,
@@ -98237,24 +98419,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     touchedConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check74(gmConfirmed === true && touchedConfirmed === true, "Egosight: GM mus\xED potvrdit skute\u010Dn\xFD dotyk s artefaktem");
+    check75(gmConfirmed === true && touchedConfirmed === true, "Egosight: GM mus\xED potvrdit skute\u010Dn\xFD dotyk s artefaktem");
     const current2 = egosightTouchContext({ journal, campaignId: campaignId3, minute: minute9, actorId, auralShockLevels });
-    check74(current2.active, "Egosight: nen\xED vyu\u017Eiteln\xFD (chyb\xED \xFA\u010Dinek nebo trv\xE1 Aural Shock)");
-    check74(
+    check75(current2.active, "Egosight: nen\xED vyu\u017Eiteln\xFD (chyb\xED \xFA\u010Dinek nebo trv\xE1 Aural Shock)");
+    check75(
       typeof artefactReference === "string" && artefactReference.trim().length >= 3 && artefactReference.trim().length <= 160,
       "Egosight: nutn\xE9 existuj\xEDc\xED jednozna\u010Dn\xE9 ozna\u010Den\xED dot\u010Den\xE9ho artefaktu"
     );
-    check74(["minor", "major-ego", "major-will"].includes(gmClassification), "Egosight: GM mus\xED ur\u010Dit druh artefaktu");
+    check75(["minor", "major-ego", "major-will"].includes(gmClassification), "Egosight: GM mus\xED ur\u010Dit druh artefaktu");
     if (gmClassification === "major-ego") {
-      check74(
+      check75(
         Number.isSafeInteger(ego) && ego >= 0 && ego <= 1e3 && typeof egoSubversion === "boolean",
         "Egosight: v\xFDznamn\xFD artefakt vy\u017Eaduje dolo\u017Een\xE9 Ego a stav Ego Subversion"
       );
-    } else check74(
+    } else check75(
       ego === null && egoSubversion === null,
       "Egosight: minor artefakt a major Will nedovoluj\xED p\u0159idat nevysloven\xE9 Ego ani Ego Subversion"
     );
-    check74(
+    check75(
       !journal.some((j) => j.calendarCampaignId === campaignId3 && j.campaignMinute === minute9 && j.calendarAlchemyEgosightTouch?.actorId === actorId && j.calendarAlchemyEgosightTouch.artefactReference === artefactReference.trim()),
       "Egosight: tent\xFD\u017E dotyk ji\u017E m\xE1 dolo\u017Een\xFD historick\xFD v\xFDsledek"
     );
@@ -98281,7 +98463,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const p = row.calendarAlchemyEgosightTouch;
       if (p) {
-        check74(
+        check75(
           p.campaignId === row.calendarCampaignId && p.minute === row.campaignMinute && p.actorId === row.characterId,
           "Egosight: z\xE1znam pat\u0159\xED do jin\xE9 kampan\u011B \u010Di postav\u011B"
         );
@@ -98292,7 +98474,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           ego: p.ego ?? null,
           egoSubversion: p.egoSubversion ?? null
         });
-        check74(JSON.stringify(expected) === JSON.stringify(p), "Egosight: historick\xFD artefaktov\xFD d\u016Fkaz byl zm\u011Bn\u011Bn");
+        check75(JSON.stringify(expected) === JSON.stringify(p), "Egosight: historick\xFD artefaktov\xFD d\u016Fkaz byl zm\u011Bn\u011Bn");
       }
       prior.push(row);
     }
@@ -98301,7 +98483,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertEgosightTouchAppendOnly(before = [], after = []) {
     const byId2 = new Map(after.map((x) => [x.id, x]));
     for (const row of before) if (row.calendarAlchemyEgosightTouch)
-      check74(JSON.stringify(byId2.get(row.id)) === JSON.stringify(row), "Egosight: historick\xFD d\u016Fkaz nelze zm\u011Bnit ani smazat");
+      check75(JSON.stringify(byId2.get(row.id)) === JSON.stringify(row), "Egosight: historick\xFD d\u016Fkaz nelze zm\u011Bnit ani smazat");
     return true;
   }
 
@@ -98535,7 +98717,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var MENDING_FORMAT = "hmk-alchemy-mending-applied-v1";
   var AEGIS_FORMAT = "hmk-alchemy-object-aegis-applied-v1";
   var AEGIS_TEST_FORMAT = "hmk-alchemy-object-aegis-test-v1";
-  var check75 = (v, msg) => {
+  var check76 = (v, msg) => {
     if (!v) throw Error("Alchemy Applied: " + msg);
   };
   var minuteOK6 = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
@@ -98550,14 +98732,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   };
   var itemById = (inventory, id5) => inventory.find((x) => x.id === id5 && x.quantity === 1 && x.snapshot && x.slot !== "chest");
   function doseFor({ journal, inventory, campaignId: campaignId3, minute: minute9, actorId, finishId, name: name7 }) {
-    check75(typeof campaignId3 === "string" && campaignId3 && minuteOK6(minute9) && typeof actorId === "string" && actorId, "missing campaign/time/actor");
+    check76(typeof campaignId3 === "string" && campaignId3 && minuteOK6(minute9) && typeof actorId === "string" && actorId, "missing campaign/time/actor");
     const dose = alchemyElixirStrength(journal, campaignId3, finishId, minute9);
-    check75(dose.elixirName === name7 && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId, "need finished effective " + name7);
-    check75(minute9 >= dose.completedMinute && (!dose.nextDueMinute || minute9 < dose.nextDueMinute), "unresolved elixir Decay Roll");
+    check76(dose.elixirName === name7 && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId, "need finished effective " + name7);
+    check76(minute9 >= dose.completedMinute && (!dose.nextDueMinute || minute9 < dose.nextDueMinute), "unresolved elixir Decay Roll");
     const vial = alchemyVialState(journal, campaignId3, finishId, minute9);
-    check75(vial?.full && vial.ownerId === actorId && ["none", "carried"].includes(vial.slot), "original full physical vial is required");
+    check76(vial?.full && vial.ownerId === actorId && ["none", "carried"].includes(vial.slot), "original full physical vial is required");
     const iv = inventory.find((x) => x.id === vial.vialId && x.characterId === actorId && x.quantity === 1 && x.slot === vial.slot);
-    check75(iv, "physical vial missing from inventory");
+    check76(iv, "physical vial missing from inventory");
     return { dose, vial };
   }
   function activeAcidOnItem(journal, campaignId3, itemId, minute9) {
@@ -98611,12 +98793,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const catalogWQ = item6.snapshot.properties?.quality;
     const validQuality = Number.isSafeInteger(catalogWQ) && catalogWQ >= 0;
     const armourDamage = item6.acidAVDamageByLocation ?? {};
-    check75(values2(armourDamage) && Object.values(armourDamage).every((x) => Number.isSafeInteger(x) && x >= 0), "invalid armour damage");
+    check76(values2(armourDamage) && Object.values(armourDamage).every((x) => Number.isSafeInteger(x) && x >= 0), "invalid armour damage");
     const armourDamaged = Object.values(armourDamage).some((x) => x > 0);
     const weaponDamaged = category2 === "weapon" && validQuality && currentWQ !== null && currentWQ < catalogWQ;
     const notedDamage = plainCondition(item6.condition);
-    check75(weaponDamaged || armourDamaged || notedDamage || acidObjectDamage > 0, "object is not demonstrably damaged/broken");
-    if (category2 === "weapon" && currentWQ !== null) check75(validQuality && currentWQ <= catalogWQ, "unverified catalog WQ baseline");
+    check76(weaponDamaged || armourDamaged || notedDamage || acidObjectDamage > 0, "object is not demonstrably damaged/broken");
+    if (category2 === "weapon" && currentWQ !== null) check76(validQuality && currentWQ <= catalogWQ, "unverified catalog WQ baseline");
     return {
       itemId: item6.id,
       ownerId: item6.characterId,
@@ -98641,24 +98823,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     accessConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check75(accessConfirmed === true && gmConfirmed === true, "GM must confirm access and entire pouring within one round");
+    check76(accessConfirmed === true && gmConfirmed === true, "GM must confirm access and entire pouring within one round");
     const { dose, vial } = doseFor({ journal, inventory, campaignId: campaignId3, minute: minute9, actorId, finishId, name: "Mending" });
-    check75(
+    check76(
       Array.isArray(targetItemIds) && targetItemIds.length > 0 && targetItemIds.length <= 80 && new Set(targetItemIds).size === targetItemIds.length,
       "choose actual distinct damaged objects"
     );
     const targets = targetItemIds.map((id5) => {
       const item6 = itemById(inventory, id5);
-      check75(
+      check76(
         item6 && item6.id !== vial.vialId && typeof item6.snapshot.name === "string" && item6.snapshot.name.trim(),
         "target missing/unavailable/stacked or the vial itself"
       );
-      check75(itemWeight(item6) !== null, "target must have attested positive weight in lb");
-      check75(!activeAcidOnItem(journal, campaignId3, id5, minute9), "active Acid must finish before the repair");
+      check76(itemWeight(item6) !== null, "target must have attested positive weight in lb");
+      check76(!activeAcidOnItem(journal, campaignId3, id5, minute9), "active Acid must finish before the repair");
       return repairLine(item6, alchemyAcidObjectDamage(journal, campaignId3, item6.id, minute9));
     });
     const weightLb = Math.round(targets.reduce((v, r) => v + r.weightLb, 0) * 1e6) / 1e6;
-    check75(weightLb <= dose.currentAS * 2 + 1e-9, "combined object mass exceeds AS\xD72 lb");
+    check76(weightLb <= dose.currentAS * 2 + 1e-9, "combined object mass exceeds AS\xD72 lb");
     return {
       format: MENDING_FORMAT,
       campaignId: campaignId3,
@@ -98682,9 +98864,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function applyAlchemyMending(inventory = [], proof2) {
     for (const t of proof2.targets) {
       const item6 = inventory.find((x) => x.id === t.itemId);
-      check75(item6 && item6.characterId === t.ownerId && item6.quantity === 1 && itemWeight(item6) === t.weightLb && item6.snapshot.name === t.itemName && item6.snapshot.category === t.category && (item6.condition ?? "") === t.conditionBefore, "inventory object was changed before Mending commit");
-      if (Object.hasOwn(t, "wqBefore")) check75(item6.currentWQ === t.wqBefore, "weapon WQ drift");
-      if (Object.hasOwn(t, "armourDamageBefore")) check75(same22(item6.acidAVDamageByLocation, t.armourDamageBefore), "armour AV drift");
+      check76(item6 && item6.characterId === t.ownerId && item6.quantity === 1 && itemWeight(item6) === t.weightLb && item6.snapshot.name === t.itemName && item6.snapshot.category === t.category && (item6.condition ?? "") === t.conditionBefore, "inventory object was changed before Mending commit");
+      if (Object.hasOwn(t, "wqBefore")) check76(item6.currentWQ === t.wqBefore, "weapon WQ drift");
+      if (Object.hasOwn(t, "armourDamageBefore")) check76(same22(item6.acidAVDamageByLocation, t.armourDamageBefore), "armour AV drift");
     }
     for (const t of proof2.targets) {
       const item6 = inventory.find((x) => x.id === t.itemId);
@@ -98705,15 +98887,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     accessConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check75(accessConfirmed === true && gmConfirmed === true, "GM must confirm entire application within one round");
+    check76(accessConfirmed === true && gmConfirmed === true, "GM must confirm entire application within one round");
     const { dose, vial } = doseFor({ journal, inventory, campaignId: campaignId3, minute: minute9, actorId, finishId, name: "Object Aegis" });
     const item6 = itemById(inventory, targetItemId);
-    check75(item6 && item6.id !== vial.vialId && itemWeight(item6) !== null, "one physical weighted object is required");
-    check75(itemWeight(item6) <= dose.currentAS * 5 + 1e-9, "object exceeds AS\xD75 lb");
+    check76(item6 && item6.id !== vial.vialId && itemWeight(item6) !== null, "one physical weighted object is required");
+    check76(itemWeight(item6) <= dose.currentAS * 5 + 1e-9, "object exceeds AS\xD75 lb");
     for (const row of journal) {
       const a = row.calendarAlchemyObjectAegis;
       if (a?.targetItemId === targetItemId && row.calendarCampaignId === campaignId3 && row.campaignMinute <= minute9) {
-        check75(
+        check76(
           alchemyObjectAegisState(journal, campaignId3, row.id, minute9).remainingAS === 0,
           "an existing Object Aegis is still active on this object"
         );
@@ -98741,17 +98923,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function alchemyObjectAegisState(journal = [], campaignId3, applicationId, minute9 = 1e9) {
-    check75(minuteOK6(minute9), "invalid time");
+    check76(minuteOK6(minute9), "invalid time");
     const index = journal.findIndex((r) => r.id === applicationId && r.calendarCampaignId === campaignId3 && r.campaignMinute <= minute9 && r.calendarAlchemyObjectAegis);
-    check75(index >= 0, "original Object Aegis application missing");
+    check76(index >= 0, "original Object Aegis application missing");
     const a = journal[index].calendarAlchemyObjectAegis;
     let as = a.asAtApplication, rolls = 0;
     for (const row of journal.slice(index + 1)) {
       const t = row.calendarAlchemyObjectAegisTest;
       if (!t || t.applicationId !== applicationId || row.calendarCampaignId !== campaignId3 || row.campaignMinute > minute9) continue;
-      check75(as > 0 && t.asBefore === as && t.rollNumber === rolls + 1, "invalid Aegis sequence");
+      check76(as > 0 && t.asBefore === as && t.rollNumber === rolls + 1, "invalid Aegis sequence");
       const success = t.d10 <= as;
-      check75(t.success === success && t.asAfter === as - (success ? 1 : 0), "invalid Aegis d10/AS");
+      check76(t.success === success && t.asAfter === as - (success ? 1 : 0), "invalid Aegis d10/AS");
       as = t.asAfter;
       rolls++;
     }
@@ -98779,24 +98961,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     targetConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check75(targetConfirmed === true && gmConfirmed === true, "GM must confirm that actual test targets this exact object");
-    check75(
+    check76(targetConfirmed === true && gmConfirmed === true, "GM must confirm that actual test targets this exact object");
+    check76(
       ["Attunement", "Psychometry"].includes(kind2) && Number.isSafeInteger(d102) && d102 >= 1 && d102 <= 10 && originOK7(origin3) && minuteOK6(minute9),
       "actual Attunement/Psychometry test and d10 are required"
     );
     const state = alchemyObjectAegisState(journal, campaignId3, applicationId, minute9);
-    check75(state.active, "Object Aegis expired");
+    check76(state.active, "Object Aegis expired");
     const target = inventory.find((x) => x.id === state.targetItemId && x.quantity === 1);
-    check75(target, "original protected item no longer present");
+    check76(target, "original protected item no longer present");
     const s = journal.find((x) => x.id === sourceTestId && x.calendarCampaignId === campaignId3 && x.campaignMinute <= minute9 && x.skillTestProof);
-    check75(s, "a real prior saved skill test receipt is required");
-    check75(journal.indexOf(s) > journal.findIndex((r) => r.id === applicationId), "Aegis cannot protect a test recorded before application");
+    check76(s, "a real prior saved skill test receipt is required");
+    check76(journal.indexOf(s) > journal.findIndex((r) => r.id === applicationId), "Aegis cannot protect a test recorded before application");
     const p = s.skillTestProof;
     const names11 = [...p.skills ?? [], p.skill, p.primarySkill, p.name].filter(Boolean);
-    check75(names11.some((x) => String(x).toLowerCase() === kind2.toLowerCase()), "wrong skill test source for this protection");
+    check76(names11.some((x) => String(x).toLowerCase() === kind2.toLowerCase()), "wrong skill test source for this protection");
     const originalLevel = p.a?.level ?? p.result?.level;
-    check75(levels8.includes(originalLevel), "source test needs a canonical SL");
-    check75(
+    check76(levels8.includes(originalLevel), "source test needs a canonical SL");
+    check76(
       !journal.some((x) => x.calendarAlchemyObjectAegisTest?.sourceTestId === sourceTestId),
       "one Aegis response per original skill test"
     );
@@ -98829,8 +99011,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const m = row.calendarAlchemyMending, a = row.calendarAlchemyObjectAegis, t = row.calendarAlchemyObjectAegisTest;
       if (m || a) {
         const p = m ?? a;
-        check75(row.campaignMinute === p.minute && row.characterId === p.actorId && row.calendarCampaignId === p.campaignId, "application context altered");
-        check75(
+        check76(row.campaignMinute === p.minute && row.characterId === p.actorId && row.calendarCampaignId === p.campaignId, "application context altered");
+        check76(
           row.calendarAlchemyVialEmpty?.finishId === p.finishId && row.calendarAlchemyVialEmpty?.vialId === p.vialId && row.calendarAlchemyVialEmpty?.actorId === p.actorId && !row.calendarAlchemyVialEmpty?.vialShattered,
           "application requires original vial emptied atomically, not shattered"
         );
@@ -98879,10 +99061,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             gmConfirmed: p.gmConfirmed
           });
         }
-        check75(same22(expected, p), "applied elixir proof modified");
+        check76(same22(expected, p), "applied elixir proof modified");
       }
       if (t) {
-        check75(row.calendarCampaignId === t.campaignId && row.campaignMinute === t.minute, "Aegis test context altered");
+        check76(row.calendarCampaignId === t.campaignId && row.campaignMinute === t.minute, "Aegis test context altered");
         const state = alchemyObjectAegisState(prior, t.campaignId, t.applicationId, t.minute);
         const inv = [{ id: state.targetItemId, quantity: 1 }];
         const rec = createAlchemyObjectAegisTest({
@@ -98898,7 +99080,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           targetConfirmed: t.targetConfirmed,
           gmConfirmed: t.gmConfirmed
         });
-        check75(same22(rec, t), "Aegis response proof modified");
+        check76(same22(rec, t), "Aegis response proof modified");
       }
       prior.push(row);
     }
@@ -98907,7 +99089,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertAlchemyAppliedObjectAppendOnly(before = [], after = []) {
     const rows2 = new Map(after.map((r) => [r.id, r]));
     for (const r of before) if (r.calendarAlchemyMending || r.calendarAlchemyObjectAegis || r.calendarAlchemyObjectAegisTest)
-      check75(same22(rows2.get(r.id), r), "immutable Mending/Object Aegis receipt edited or removed");
+      check76(same22(rows2.get(r.id), r), "immutable Mending/Object Aegis receipt edited or removed");
     return true;
   }
   function validateAlchemyMendingInventory(database) {
@@ -98919,8 +99101,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (!item6) continue;
         const newer = database.journal.slice(database.journal.indexOf(row) + 1).some((x) => x.calendarAlchemyAcidWeaponRound?.targetItemId === t.itemId || x.calendarAlchemyAcidArmourRound?.targetItemId === t.itemId || x.calendarAlchemyMending?.targetItemIds?.includes(t.itemId));
         if (newer) continue;
-        if (Object.hasOwn(t, "wqAfter")) check75(item6.currentWQ === t.wqAfter, "repaired WQ was modified without proof");
-        if (Object.hasOwn(t, "armourDamageAfter")) check75(same22(item6.acidAVDamageByLocation, t.armourDamageAfter), "repaired AV was modified without proof");
+        if (Object.hasOwn(t, "wqAfter")) check76(item6.currentWQ === t.wqAfter, "repaired WQ was modified without proof");
+        if (Object.hasOwn(t, "armourDamageAfter")) check76(same22(item6.acidAVDamageByLocation, t.armourDamageAfter), "repaired AV was modified without proof");
       }
     }
     return true;
@@ -98929,7 +99111,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-alchemy-acid-weapon.js
   var ACID_WEAPON_APPLY = "hmk-alchemy-acid-weapon-application-v1";
   var ACID_WEAPON_ROUND = "hmk-alchemy-acid-weapon-round-v1";
-  var check76 = (ok17, msg) => {
+  var check77 = (ok17, msg) => {
     if (!ok17) throw Error("Alchemy Acid WQ: " + msg);
   };
   var time = (m) => Number.isSafeInteger(m) && m >= 0 && m <= 1e9;
@@ -98953,20 +99135,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     contactConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check76(weaponConfirmed && contactConfirmed && gmConfirmed, "GM mus\xED dolo\u017Eit skute\u010Dnou zbra\u0148 a p\u0159\xEDm\xE9 nanesen\xED Acid");
-    check76(typeof campaignId3 === "string" && campaignId3 && time(minute9) && typeof actorId === "string" && actorId, "chyb\xED kampa\u0148, postava nebo \u010Das");
+    check77(weaponConfirmed && contactConfirmed && gmConfirmed, "GM mus\xED dolo\u017Eit skute\u010Dnou zbra\u0148 a p\u0159\xEDm\xE9 nanesen\xED Acid");
+    check77(typeof campaignId3 === "string" && campaignId3 && time(minute9) && typeof actorId === "string" && actorId, "chyb\xED kampa\u0148, postava nebo \u010Das");
     const dose = alchemyElixirStrength(journal, campaignId3, finishId, minute9);
-    check76(dose.elixirName === "Acid" && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId, "chyb\xED dostupn\xFD \xFA\u010Dinn\xFD Acid");
-    check76(minute9 >= dose.completedMinute && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "splatn\xFD Decay Roll mus\xED b\xFDt dolo\u017Een");
+    check77(dose.elixirName === "Acid" && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId, "chyb\xED dostupn\xFD \xFA\u010Dinn\xFD Acid");
+    check77(minute9 >= dose.completedMinute && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "splatn\xFD Decay Roll mus\xED b\xFDt dolo\u017Een");
     const vial = alchemyVialState(journal, campaignId3, finishId, minute9);
-    check76(vial?.full && vial.ownerId === actorId && ["carried", "none"].includes(vial.slot), "nutn\xE1 skute\u010Dn\xE1 fyzick\xE1 lahvi\u010Dka vlastn\xEDka");
+    check77(vial?.full && vial.ownerId === actorId && ["carried", "none"].includes(vial.slot), "nutn\xE1 skute\u010Dn\xE1 fyzick\xE1 lahvi\u010Dka vlastn\xEDka");
     const target = inventory.find((x) => x.id === targetItemId);
-    check76(
+    check77(
       target && target.id !== vial.vialId && target.slot !== "chest" && target.snapshot?.category === "weapon" && target.quantity === 1,
       "nutn\xE1 jedin\xE1 dostupn\xE1 skute\u010Dn\xE1 zbra\u0148 mimo truhlici"
     );
     const q = acidWeaponInitialWQ(target);
-    check76(q !== null && q > 0, "zbra\u0148 vy\u017Eaduje dolo\u017Een\xE9 kladn\xE9 WQ");
+    check77(q !== null && q > 0, "zbra\u0148 vy\u017Eaduje dolo\u017Een\xE9 kladn\xE9 WQ");
     return {
       format: ACID_WEAPON_APPLY,
       campaignId: campaignId3,
@@ -98989,19 +99171,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function acidWeaponState(journal = [], campaignId3, applicationId, minute9 = 1e9) {
-    check76(time(minute9), "neplatn\xFD \u010Das");
+    check77(time(minute9), "neplatn\xFD \u010Das");
     const i = journal.findIndex((r) => r.id === applicationId && r.calendarCampaignId === campaignId3 && r.calendarAlchemyAcidWeaponApply && r.campaignMinute <= minute9);
-    check76(i >= 0, "chyb\xED p\u016Fvodn\xED aplikace Acid na zbra\u0148");
+    check77(i >= 0, "chyb\xED p\u016Fvodn\xED aplikace Acid na zbra\u0148");
     const a = journal[i].calendarAlchemyAcidWeaponApply;
     let as = a.asAtApplication, wq = a.initialWQ, rounds = 0;
     for (const row of journal.slice(i + 1)) {
       const r = row.calendarAlchemyAcidWeaponRound;
       if (!r || r.applicationId !== applicationId || row.calendarCampaignId !== campaignId3 || row.campaignMinute > minute9) continue;
-      check76(as > 0 && wq > 0, "dal\u0161\xED kolo po skon\u010Den\xED p\u016Fsoben\xED Acid");
-      check76(r.round === rounds + 1 && r.asBefore === as && r.wqBefore === wq, "zm\u011Bn\u011Bn\xE9 po\u0159ad\xED nebo z\xE1klad WQ/AS");
+      check77(as > 0 && wq > 0, "dal\u0161\xED kolo po skon\u010Den\xED p\u016Fsoben\xED Acid");
+      check77(r.round === rounds + 1 && r.asBefore === as && r.wqBefore === wq, "zm\u011Bn\u011Bn\xE9 po\u0159ad\xED nebo z\xE1klad WQ/AS");
       const success = r.d10 <= as;
-      check76(r.success === success && r.damage === (success ? 1 : 0) && r.asAfter === as - 1 && r.wqAfter === wq - (success ? 1 : 0), "neplatn\xFD pr\u016Fb\u011Bh Acid na WQ");
-      check76(r.targetItemId === a.targetItemId && r.minute === row.campaignMinute && r.minute >= a.minute, "zm\u011Bn\u011Bn\xE1 zbra\u0148 nebo \u010Das");
+      check77(r.success === success && r.damage === (success ? 1 : 0) && r.asAfter === as - 1 && r.wqAfter === wq - (success ? 1 : 0), "neplatn\xFD pr\u016Fb\u011Bh Acid na WQ");
+      check77(r.targetItemId === a.targetItemId && r.minute === row.campaignMinute && r.minute >= a.minute, "zm\u011Bn\u011Bn\xE1 zbra\u0148 nebo \u010Das");
       as--;
       wq -= success ? 1 : 0;
       rounds++;
@@ -99031,12 +99213,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     continuousContactConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check76(time(minute9) && Number.isSafeInteger(d102) && d102 >= 1 && d102 <= 10 && originOK8(origin3), "neplatn\xFD \u010Das \u010Di dolo\u017Een\xFD d10");
-    check76(continuousContactConfirmed && gmConfirmed, "GM mus\xED potvrdit dal\u0161\xED kolo kontaktu");
+    check77(time(minute9) && Number.isSafeInteger(d102) && d102 >= 1 && d102 <= 10 && originOK8(origin3), "neplatn\xFD \u010Das \u010Di dolo\u017Een\xFD d10");
+    check77(continuousContactConfirmed && gmConfirmed, "GM mus\xED potvrdit dal\u0161\xED kolo kontaktu");
     const prev = acidWeaponState(journal, campaignId3, applicationId, minute9);
-    check76(!prev.spent, "AS 0 nebo WQ 0: Acid ji\u017E nep\u016Fsob\xED");
+    check77(!prev.spent, "AS 0 nebo WQ 0: Acid ji\u017E nep\u016Fsob\xED");
     const item6 = inventory.find((x) => x.id === prev.targetItemId);
-    check76(
+    check77(
       item6?.snapshot?.category === "weapon" && item6.quantity === 1 && item6.slot !== "chest" && item6.currentWQ === prev.wq,
       "zbra\u0148 mus\xED st\xE1le existovat a skute\u010Dn\xE9 WQ mus\xED odpov\xEDdat posledn\xEDmu d\u016Fkazu"
     );
@@ -99066,8 +99248,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const a = row.calendarAlchemyAcidWeaponApply, r = row.calendarAlchemyAcidWeaponRound;
       if (a) {
-        check76(row.characterId === a.actorId && row.calendarCampaignId === a.campaignId && row.campaignMinute === a.minute, "po\u0161kozen\xFD kontext aplikace");
-        check76(row.calendarAlchemyVialEmpty?.finishId === a.finishId && row.calendarAlchemyVialEmpty?.vialId === a.vialId, "chyb\xED atomick\xE9 vypr\xE1zdn\u011Bn\xED lahvi\u010Dky");
+        check77(row.characterId === a.actorId && row.calendarCampaignId === a.campaignId && row.campaignMinute === a.minute, "po\u0161kozen\xFD kontext aplikace");
+        check77(row.calendarAlchemyVialEmpty?.finishId === a.finishId && row.calendarAlchemyVialEmpty?.vialId === a.vialId, "chyb\xED atomick\xE9 vypr\xE1zdn\u011Bn\xED lahvi\u010Dky");
         const inventory = [{
           id: a.targetItemId,
           characterId: a.targetOwnerId,
@@ -99088,11 +99270,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           contactConfirmed: a.contactConfirmed,
           gmConfirmed: a.gmConfirmed
         });
-        check76(JSON.stringify(rebuilt) === JSON.stringify(a), "po\u0161kozen\xFD d\u016Fkaz aplikace");
+        check77(JSON.stringify(rebuilt) === JSON.stringify(a), "po\u0161kozen\xFD d\u016Fkaz aplikace");
       }
       if (r) {
         const prev = acidWeaponState(prior, r.campaignId, r.applicationId, r.minute);
-        check76(row.characterId === prev.actorId && row.calendarCampaignId === r.campaignId && row.campaignMinute === r.minute, "neplatn\xFD kontext kontaktn\xEDho kola");
+        check77(row.characterId === prev.actorId && row.calendarCampaignId === r.campaignId && row.campaignMinute === r.minute, "neplatn\xFD kontext kontaktn\xEDho kola");
         const inventory = [{ id: r.targetItemId, quantity: 1, slot: "carried", currentWQ: prev.wq, snapshot: { category: "weapon" } }];
         const rebuilt = createAcidWeaponRound({
           journal: prior,
@@ -99105,7 +99287,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           continuousContactConfirmed: r.continuousContactConfirmed,
           gmConfirmed: r.gmConfirmed
         });
-        check76(JSON.stringify(rebuilt) === JSON.stringify(r), "po\u0161kozen\xFD d\u016Fkaz WQ kola");
+        check77(JSON.stringify(rebuilt) === JSON.stringify(r), "po\u0161kozen\xFD d\u016Fkaz WQ kola");
       }
       prior.push(row);
     }
@@ -99122,21 +99304,21 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     for (const [id5, wq] of targets) {
       const item6 = database.inventory.find((x) => x.id === id5);
-      if (item6) check76(item6.snapshot?.category === "weapon" && item6.currentWQ === wq, "invent\xE1rn\xED WQ nesouhlas\xED s dolo\u017Een\xFDm Acid (p\u0159edm\u011Bt " + id5 + ")");
+      if (item6) check77(item6.snapshot?.category === "weapon" && item6.currentWQ === wq, "invent\xE1rn\xED WQ nesouhlas\xED s dolo\u017Een\xFDm Acid (p\u0159edm\u011Bt " + id5 + ")");
     }
     return true;
   }
   function assertAcidWeaponAppendOnly(before = [], after = []) {
     const rows2 = new Map(after.map((x) => [x.id, x]));
     for (const x of before) if (x.calendarAlchemyAcidWeaponApply || x.calendarAlchemyAcidWeaponRound)
-      check76(JSON.stringify(rows2.get(x.id)) === JSON.stringify(x), "nem\u011Bnn\xFD d\u016Fkaz nelze zm\u011Bnit nebo odstranit");
+      check77(JSON.stringify(rows2.get(x.id)) === JSON.stringify(x), "nem\u011Bnn\xFD d\u016Fkaz nelze zm\u011Bnit nebo odstranit");
     return true;
   }
 
   // src/integration/hmk-alchemy-acid-armour.js?v=94.012
   var ACID_ARMOUR_APPLY = "hmk-alchemy-acid-armour-application-v1";
   var ACID_ARMOUR_ROUND = "hmk-alchemy-acid-armour-round-v1";
-  var check77 = (v, msg) => {
+  var check78 = (v, msg) => {
     if (!v) throw Error("Alchemy Acid AV: " + msg);
   };
   var time2 = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
@@ -99157,12 +99339,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function availableArticle(inventory, id5, location2) {
     const item6 = inventory.find((x) => x.id === id5);
-    check77(item6 && item6.quantity === 1 && ["worn", "carried"].includes(item6.slot) && item6.snapshot?.category === "armor", "nutn\xFD skute\u010Dn\xFD nesen\xFD nebo oble\u010Den\xFD jedin\xFD \u010Dl\xE1nek zbroje p118");
+    check78(item6 && item6.quantity === 1 && ["worn", "carried"].includes(item6.slot) && item6.snapshot?.category === "armor", "nutn\xFD skute\u010Dn\xFD nesen\xFD nebo oble\u010Den\xFD jedin\xFD \u010Dl\xE1nek zbroje p118");
     const verified2 = resolveOwnedArmourArticle2(item6, { allowCarried: item6.slot === "carried" });
-    check77(verified2.ready, "neov\u011B\u0159en\xFD origin\xE1ln\xED \u010Dl\xE1nek zbroje: " + verified2.reason);
-    check77(typeof location2 === "string" && verified2.article.coveredLocations.includes(location2), "GM mus\xED ur\u010Dit skute\u010Dnou pokrytou t\u011Blesnou lokaci");
+    check78(verified2.ready, "neov\u011B\u0159en\xFD origin\xE1ln\xED \u010Dl\xE1nek zbroje: " + verified2.reason);
+    check78(typeof location2 === "string" && verified2.article.coveredLocations.includes(location2), "GM mus\xED ur\u010Dit skute\u010Dnou pokrytou t\u011Blesnou lokaci");
     const cap = acidArmourMaximumAV(item6, location2), damage = acidArmourDamage4(item6, location2);
-    check77(cap !== null && cap > 0 && damage !== null && damage < cap, "chyb\xED kladn\xE1 zb\xFDvaj\xEDc\xED AV \u010Dl\xE1nku zbroje");
+    check78(cap !== null && cap > 0 && damage !== null && damage < cap, "chyb\xED kladn\xE1 zb\xFDvaj\xEDc\xED AV \u010Dl\xE1nku zbroje");
     return { item: item6, article: verified2.article, cap, damage };
   }
   function createAcidArmourApplication({
@@ -99178,20 +99360,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     contactConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check77(armourConfirmed && contactConfirmed && gmConfirmed, "GM mus\xED potvrdit ov\u011B\u0159en\xFD \u010Dl\xE1nek zbroje a p\u0159\xEDm\xE9 nanesen\xED");
-    check77(typeof campaignId3 === "string" && campaignId3 && time2(minute9) && typeof actorId === "string" && actorId, "chyb\xED kampa\u0148/\u010Das/postava");
+    check78(armourConfirmed && contactConfirmed && gmConfirmed, "GM mus\xED potvrdit ov\u011B\u0159en\xFD \u010Dl\xE1nek zbroje a p\u0159\xEDm\xE9 nanesen\xED");
+    check78(typeof campaignId3 === "string" && campaignId3 && time2(minute9) && typeof actorId === "string" && actorId, "chyb\xED kampa\u0148/\u010Das/postava");
     const dose = alchemyElixirStrength(journal, campaignId3, finishId, minute9);
-    check77(dose.elixirName === "Acid" && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId, "chyb\xED \xFA\u010Dinn\xFD Acid");
-    check77(minute9 >= dose.completedMinute && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "splatn\xFD Decay Roll");
+    check78(dose.elixirName === "Acid" && dose.currentAS > 0 && !dose.dispersed && !dose.imbibingId, "chyb\xED \xFA\u010Dinn\xFD Acid");
+    check78(minute9 >= dose.completedMinute && (!dose.nextDueMinute || dose.nextDueMinute > minute9), "splatn\xFD Decay Roll");
     const vial = alchemyVialState(journal, campaignId3, finishId, minute9);
-    check77(vial?.full && vial.ownerId === actorId && ["carried", "none"].includes(vial.slot), "chyb\xED p\u016Fvodn\xED pln\xE1 lahvi\u010Dka");
+    check78(vial?.full && vial.ownerId === actorId && ["carried", "none"].includes(vial.slot), "chyb\xED p\u016Fvodn\xED pln\xE1 lahvi\u010Dka");
     const { item: item6, article, cap, damage } = availableArticle(inventory, targetItemId, targetLocation);
-    check77(item6.id !== vial.vialId, "lahvi\u010Dka nen\xED \u010Dl\xE1nkem zbroje");
+    check78(item6.id !== vial.vialId, "lahvi\u010Dka nen\xED \u010Dl\xE1nkem zbroje");
     for (const row of journal) {
       const prev = row.calendarAlchemyAcidArmourApply;
       if (prev?.targetItemId === targetItemId && prev.targetLocation === targetLocation && row.calendarCampaignId === campaignId3) {
         const state = acidArmourState(journal, campaignId3, row.id, minute9);
-        check77(state.spent, "na stejn\xE9m \u010Dl\xE1nku je\u0161t\u011B p\u016Fsob\xED p\u0159edchoz\xED Acid");
+        check78(state.spent, "na stejn\xE9m \u010Dl\xE1nku je\u0161t\u011B p\u016Fsob\xED p\u0159edchoz\xED Acid");
       }
     }
     return {
@@ -99223,19 +99405,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function acidArmourState(journal = [], campaignId3, applicationId, minute9 = 1e9) {
-    check77(time2(minute9), "neplatn\xFD \u010Das");
+    check78(time2(minute9), "neplatn\xFD \u010Das");
     const i = journal.findIndex((r) => r.id === applicationId && r.calendarCampaignId === campaignId3 && r.calendarAlchemyAcidArmourApply && r.campaignMinute <= minute9);
-    check77(i >= 0, "chyb\xED p\u016Fvodn\xED aplikace na zbroj");
+    check78(i >= 0, "chyb\xED p\u016Fvodn\xED aplikace na zbroj");
     const a = journal[i].calendarAlchemyAcidArmourApply;
     let as = a.asAtApplication, damage = a.initialDamage, rounds = 0;
     for (const row of journal.slice(i + 1)) {
       const r = row.calendarAlchemyAcidArmourRound;
       if (!r || r.applicationId !== applicationId || row.calendarCampaignId !== campaignId3 || row.campaignMinute > minute9) continue;
-      check77(as > 0 && damage < a.maximumAV, "kolo po skon\u010Den\xED Acid");
-      check77(r.round === rounds + 1 && r.asBefore === as && r.damageBefore === damage, "zm\u011Bn\u011Bn\xE9 po\u0159ad\xED nebo AS/AV");
+      check78(as > 0 && damage < a.maximumAV, "kolo po skon\u010Den\xED Acid");
+      check78(r.round === rounds + 1 && r.asBefore === as && r.damageBefore === damage, "zm\u011Bn\u011Bn\xE9 po\u0159ad\xED nebo AS/AV");
       const success = r.d10 <= as, after = damage + (success ? 1 : 0);
-      check77(r.success === success && r.damageInflicted === (success ? 1 : 0) && r.asAfter === as - 1 && r.damageAfter === after, "neplatn\xE9 d10/AV");
-      check77(r.targetItemId === a.targetItemId && r.targetLocation === a.targetLocation && r.minute === row.campaignMinute && r.minute >= a.minute, "zm\u011Bn\u011Bn\xFD p\u0159edm\u011Bt nebo \u010Das");
+      check78(r.success === success && r.damageInflicted === (success ? 1 : 0) && r.asAfter === as - 1 && r.damageAfter === after, "neplatn\xE9 d10/AV");
+      check78(r.targetItemId === a.targetItemId && r.targetLocation === a.targetLocation && r.minute === row.campaignMinute && r.minute >= a.minute, "zm\u011Bn\u011Bn\xFD p\u0159edm\u011Bt nebo \u010Das");
       as--;
       damage = after;
       rounds++;
@@ -99267,12 +99449,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     continuousContactConfirmed = false,
     gmConfirmed = false
   } = {}) {
-    check77(time2(minute9) && Number.isSafeInteger(d102) && d102 >= 1 && d102 <= 10 && originOK9(origin3), "neplatn\xFD \u010Das nebo dolo\u017Een\xFD d10");
-    check77(continuousContactConfirmed && gmConfirmed, "GM mus\xED potvrdit dal\u0161\xED kontaktn\xED kolo");
+    check78(time2(minute9) && Number.isSafeInteger(d102) && d102 >= 1 && d102 <= 10 && originOK9(origin3), "neplatn\xFD \u010Das nebo dolo\u017Een\xFD d10");
+    check78(continuousContactConfirmed && gmConfirmed, "GM mus\xED potvrdit dal\u0161\xED kontaktn\xED kolo");
     const prev = acidArmourState(journal, campaignId3, applicationId, minute9);
-    check77(!prev.spent, "AS 0 nebo \u017E\xE1dn\xE1 zb\xFDvaj\xEDc\xED AV: Acid ji\u017E nep\u016Fsob\xED");
+    check78(!prev.spent, "AS 0 nebo \u017E\xE1dn\xE1 zb\xFDvaj\xEDc\xED AV: Acid ji\u017E nep\u016Fsob\xED");
     const { damage } = availableArticle(inventory, prev.targetItemId, prev.targetLocation);
-    check77(damage === prev.damage, "skute\u010Dn\xE9 invent\xE1rn\xED AV po\u0161kozen\xED se li\u0161\xED od posledn\xEDho d\u016Fkazu");
+    check78(damage === prev.damage, "skute\u010Dn\xE9 invent\xE1rn\xED AV po\u0161kozen\xED se li\u0161\xED od posledn\xEDho d\u016Fkazu");
     const success = d102 <= prev.as;
     return {
       format: ACID_ARMOUR_ROUND,
@@ -99300,8 +99482,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const a = row.calendarAlchemyAcidArmourApply, r = row.calendarAlchemyAcidArmourRound;
       if (a) {
-        check77(row.characterId === a.actorId && row.calendarCampaignId === a.campaignId && row.campaignMinute === a.minute, "kontext aplikace");
-        check77(row.calendarAlchemyVialEmpty?.finishId === a.finishId && row.calendarAlchemyVialEmpty?.vialId === a.vialId, "chyb\xED spole\u010Dn\xE9 vypr\xE1zdn\u011Bn\xED lahvi\u010Dky");
+        check78(row.characterId === a.actorId && row.calendarCampaignId === a.campaignId && row.campaignMinute === a.minute, "kontext aplikace");
+        check78(row.calendarAlchemyVialEmpty?.finishId === a.finishId && row.calendarAlchemyVialEmpty?.vialId === a.vialId, "chyb\xED spole\u010Dn\xE9 vypr\xE1zdn\u011Bn\xED lahvi\u010Dky");
         const inventory = [{
           id: a.targetItemId,
           characterId: a.targetOwnerId,
@@ -99325,12 +99507,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           contactConfirmed: a.contactConfirmed,
           gmConfirmed: a.gmConfirmed
         });
-        check77(JSON.stringify(rebuilt) === JSON.stringify(a), "po\u0161kozen\xFD d\u016Fkaz aplikace");
+        check78(JSON.stringify(rebuilt) === JSON.stringify(a), "po\u0161kozen\xFD d\u016Fkaz aplikace");
       }
       if (r) {
         const prev = acidArmourState(prior, r.campaignId, r.applicationId, r.minute);
         const original = prior.find((x) => x.id === r.applicationId)?.calendarAlchemyAcidArmourApply;
-        check77(original && row.characterId === prev.actorId && row.calendarCampaignId === r.campaignId && row.campaignMinute === r.minute, "kontext kola");
+        check78(original && row.characterId === prev.actorId && row.calendarCampaignId === r.campaignId && row.campaignMinute === r.minute, "kontext kola");
         const inventory = [{
           id: r.targetItemId,
           characterId: original.targetOwnerId,
@@ -99352,7 +99534,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           continuousContactConfirmed: r.continuousContactConfirmed,
           gmConfirmed: r.gmConfirmed
         });
-        check77(JSON.stringify(rebuilt) === JSON.stringify(r), "po\u0161kozen\xFD d\u016Fkaz AV kola");
+        check78(JSON.stringify(rebuilt) === JSON.stringify(r), "po\u0161kozen\xFD d\u016Fkaz AV kola");
       }
       prior.push(row);
     }
@@ -99385,18 +99567,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const actual2 = item6.acidAVDamageByLocation;
       const backed = expected.get(item6.id);
       if (actual2 === void 0) {
-        check77(!backed, "invent\xE1rn\xED AV po\u0161kozen\xED mus\xED odpov\xEDdat dolo\u017Een\xE9mu Acid: " + item6.id);
+        check78(!backed, "invent\xE1rn\xED AV po\u0161kozen\xED mus\xED odpov\xEDdat dolo\u017Een\xE9mu Acid: " + item6.id);
         continue;
       }
-      check77(
+      check78(
         item6.snapshot?.category === "armor" && actual2 && typeof actual2 === "object" && !Array.isArray(actual2),
         "po\u0161kozen\xED Acid sm\xED b\xFDt jen na skute\u010Dn\xE9 zbroji"
       );
-      check77(
+      check78(
         backed && Object.values(actual2).every(safeDamage),
         "invent\xE1rn\xED AV po\u0161kozen\xED bez p\u016Fvodn\xEDho alchymistick\xE9ho d\u016Fkazu: " + item6.id
       );
-      check77(
+      check78(
         JSON.stringify(Object.entries(actual2).sort()) === JSON.stringify(Object.entries(backed).sort()),
         "invent\xE1rn\xED AV po\u0161kozen\xED nesouhlas\xED s dolo\u017Een\xFDm Acid: " + item6.id
       );
@@ -99406,7 +99588,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertAcidArmourAppendOnly(before = [], after = []) {
     const afterIds = new Map(after.map((r) => [r.id, r]));
     for (const row of before) if (row.calendarAlchemyAcidArmourApply || row.calendarAlchemyAcidArmourRound)
-      check77(JSON.stringify(afterIds.get(row.id)) === JSON.stringify(row), "nem\u011Bnn\xFD Acid AV d\u016Fkaz nelze upravit \u010Di odstranit");
+      check78(JSON.stringify(afterIds.get(row.id)) === JSON.stringify(row), "nem\u011Bnn\xFD Acid AV d\u016Fkaz nelze upravit \u010Di odstranit");
     return true;
   }
 
@@ -100225,7 +100407,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-alchemy-area-thrown-source.js?v=94.158
-  var check78 = (v, m) => {
+  var check79 = (v, m) => {
     if (!v) throw Error("Alchemy Area Source: " + m);
   };
   var validPoint3 = (p) => p && typeof p.x === "number" && typeof p.y === "number" && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) <= 1e6 && Math.abs(p.y) <= 1e6;
@@ -100262,39 +100444,39 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false
   } = {}) {
     const seq = validateEncounterSequence2(sequence);
-    check78(
+    check79(
       gmConfirmed === true && typeof sourceId === "string" && sourceId.length >= 3,
       "GM mus\xED potvrdit jedin\xFD zdroj a skute\u010Dn\xE9 m\xEDsto rozbit\xED"
     );
-    check78(validPoint3(aimPoint) && validPoint3(center), "chyb\xED ov\u011B\u0159en\xE9 sou\u0159adnice v ft");
-    check78(
+    check79(validPoint3(aimPoint) && validPoint3(center), "chyb\xED ov\u011B\u0159en\xE9 sou\u0159adnice v ft");
+    check79(
       seq.active === true && seq.order[seq.cursor] === actorId && (!seq.interruptActiveId || seq.interruptActiveId === actorId),
       "pouze pr\xE1v\u011B jednaj\xEDc\xED \xFA\u010Dastn\xEDk Initiative sm\xED prov\xE9st vrh"
     );
-    check78(
+    check79(
       Array.isArray(seq.spatialUnits) && seq.spatialUnits.length === seq.order.length && seq.order.every((id5) => seq.spatialUnits.filter((u) => u.id === id5 && validPoint3(u)).length === 1),
       "chyb\xED skute\u010Dn\xE1 poloha n\u011Bkter\xE9ho \xFA\u010Dastn\xEDka Initiative"
     );
     const from5 = seq.spatialUnits.find((u) => u.id === actorId);
     const actingCharacter = characters?.find((c) => c.id === actorId);
-    check78(
+    check79(
       actingCharacter && characters.filter((c) => c.id === actorId).length === 1,
       "vrha\u010D nem\xE1 jednozna\u010Dnou \u017Eivou postavu"
     );
-    check78(
+    check79(
       throwDice && typeof throwDice === "object" && !Array.isArray(throwDice),
       "chyb\u011Bj\xED fyzick\xE9 hody a okolnosti Throwing"
     );
-    check78(
+    check79(
       Number.isSafeInteger(throwDice.distanceFt) && throwDice.distanceFt >= 1 && Math.abs(distance5(from5, aimPoint) - throwDice.distanceFt) < 1e-6,
       "vzd\xE1lenost Throwing neodpov\xEDd\xE1 skute\u010Dn\xE9 pozici a m\xED\u0159en\xE9mu bodu"
     );
     const liveThrowing = availableMasteries(actingCharacter).filter((m) => m.name.toLowerCase() === "throwing");
-    check78(
+    check79(
       liveThrowing.length === 1 && throwDice.throwingML === liveThrowing[0].ml && throwDice.str === actingCharacter.hmk?.attributes?.str,
       "Throwing ML a STR musej\xED odpov\xEDdat skute\u010Dn\xE9mu Skill Workbench a \u017Eiv\xFDm atribut\u016Fm"
     );
-    check78(
+    check79(
       throwDice.aimType === "grenade",
       "Direct bez samostatn\u011B dolo\u017Een\xE9ho m\xEDsta dopadu nelze ozna\u010Dit za Area v\xFDbuch"
     );
@@ -100311,7 +100493,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       gmConfirmed: true
     });
     if (!source5.discharged) {
-      check78(
+      check79(
         noExplosionDice(areaDice) && same23(center, aimPoint),
         "CF: bez vrhu nen\xED v\xFDbuch, centrum \xFA\u010Dinku ani hody zasa\u017Een\xFDch"
       );
@@ -100330,17 +100512,17 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       };
     }
     const barriers = effectiveSpatialBarriers(seq);
-    check78(
+    check79(
       !pathCrossesClosedBarrier([from5, aimPoint], barriers) && !pathCrossesClosedBarrier([from5, center], barriers),
       "trajektorie lahvi\u010Dky prot\xEDn\xE1 fyzickou st\u011Bnu nebo zav\u0159en\xE9 dve\u0159e"
     );
     const df = source5.deviation?.distanceFeet;
-    check78(Number.isSafeInteger(df) && df >= 0, "chyb\xED vyhodnocen\xE1 Grenade deviation");
-    check78(
+    check79(Number.isSafeInteger(df) && df >= 0, "chyb\xED vyhodnocen\xE1 Grenade deviation");
+    check79(
       Math.abs(distance5(aimPoint, center) - df) < 1e-6,
       "bod rozbit\xED neodpov\xEDd\xE1 fyzick\xE9 vzd\xE1lenosti odchylky (ft)"
     );
-    if (df === 0) check78(same23(aimPoint, center), "nulov\xE1 odchylka mus\xED zas\xE1hnout zam\xFD\u0161len\xFD bod");
+    if (df === 0) check79(same23(aimPoint, center), "nulov\xE1 odchylka mus\xED zas\xE1hnout zam\xFD\u0161len\xFD bod");
     const requiredKeys = [
       "rollsByTarget",
       "impactD4",
@@ -100350,7 +100532,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       "moraleByOpponent",
       "method"
     ];
-    check78(
+    check79(
       areaDice && typeof areaDice === "object" && !Array.isArray(areaDice) && Object.keys(areaDice).every((k) => requiredKeys.includes(k)),
       "nezn\xE1m\xE1 polo\u017Eka Area dice nesm\xED p\u0159epsat p\u016Fvod zdroje, Initiative \u010Di ob\u011Bti"
     );
@@ -100368,7 +100550,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       center,
       gmConfirmed: true
     });
-    check78(
+    check79(
       blast.kind === source5.elixirName && blast.vialId === source5.vialId && blast.timelineId === seq.timelineId && blast.round === seq.round,
       "nesoulad fyzick\xE9 n\xE1doby, \xFA\u010Dinku a Initiative"
     );
@@ -101318,7 +101500,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-herbal-hallucinogenic.js
-  var check79 = (ok17, message) => {
+  var check80 = (ok17, message) => {
     if (!ok17) throw Error("Hallucinogenic: " + message);
   };
   var integer45 = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
@@ -101352,7 +101534,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     // 20
   ]);
   function hallucinogenicLucidTable({ aura, d20, willIndex } = {}) {
-    check79(integer45(aura, 1, 100) && integer45(d20, 1, 20) && integer45(willIndex, 0, 100), "vy\u017Eaduje Aura, skute\u010Dn\xFD d20 a Will Index");
+    check80(integer45(aura, 1, 100) && integer45(d20, 1, 20) && integer45(willIndex, 0, 100), "vy\u017Eaduje Aura, skute\u010Dn\xFD d20 a Will Index");
     const row = d20 === 1 ? 0 : d20 <= 5 ? 1 : d20 <= 10 ? 2 : d20 <= 12 ? 3 : d20 <= 14 ? 4 : d20 - 10;
     const tableRounds = TABLE3[row][column2(aura)];
     const dreamRounds = Math.min(tableRounds, willIndex);
@@ -101370,7 +101552,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function source4(journal, campaignId3, applicationId) {
     const row = journal.find((x) => x.id === applicationId && x.calendarCampaignId === campaignId3 && x.calendarHerbPotionAdminister?.herbType === "hallucinogenic");
-    check79(row && row.calendarHerbPotionAdminister.hallucinogenicTracked === true, "nen\xED dolo\u017Een\xE9 nov\xE9 \u010Dasovan\xE9 pod\xE1n\xED");
+    check80(row && row.calendarHerbPotionAdminister.hallucinogenicTracked === true, "nen\xED dolo\u017Een\xE9 nov\xE9 \u010Dasovan\xE9 pod\xE1n\xED");
     return { row, application: row.calendarHerbPotionAdminister };
   }
   function pendingHallucinogenicDreams(journal = [], campaignId3 = "") {
@@ -101405,10 +101587,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }));
   }
   function createHallucinogenicLucidDream({ journal = [], campaignId: campaignId3, applicationId, minute: minute9, targetId, aura, willIndex, d20, dieOrigin: dieOrigin3 = "manual", gmConfirmed = false, savirisTracked = false, reembodimentTracked = false } = {}) {
-    check79(gmConfirmed === true && ORIGINS3.includes(dieOrigin3) && integer45(minute9, 0, 1e9), "chyb\xED GM potvrzen\xED, \u010Das nebo p\u016Fvod d20");
+    check80(gmConfirmed === true && ORIGINS3.includes(dieOrigin3) && integer45(minute9, 0, 1e9), "chyb\xED GM potvrzen\xED, \u010Das nebo p\u016Fvod d20");
     const { row, application: application3 } = source4(journal, campaignId3, applicationId);
-    check79(targetId === application3.targetId && minute9 === row.campaignMinute + 10, "Lucid Dream d20 je splatn\xE9 p\u0159esn\u011B po deseti minut\xE1ch");
-    check79(!journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbLucidDream?.applicationId === applicationId), "Lucid Dream d20 ji\u017E bylo pou\u017Eito");
+    check80(targetId === application3.targetId && minute9 === row.campaignMinute + 10, "Lucid Dream d20 je splatn\xE9 p\u0159esn\u011B po deseti minut\xE1ch");
+    check80(!journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbLucidDream?.applicationId === applicationId), "Lucid Dream d20 ji\u017E bylo pou\u017Eito");
     return {
       format: HALLUCINOGENIC_DREAM_FORMAT,
       campaignId: campaignId3,
@@ -101434,11 +101616,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     uninterruptedIntended = false,
     gmConfirmed = false
   } = {}) {
-    check79(gmConfirmed === true && consciousConfirmed === true && uninterruptedIntended === true && integer45(tranceSkillML, 1, 300), "nutn\xFD GM dolo\u017Een\xFD Trance ML, v\u011Bdom\xED a zah\xE1jen\xED soust\u0159ed\u011Bn\xED");
+    check80(gmConfirmed === true && consciousConfirmed === true && uninterruptedIntended === true && integer45(tranceSkillML, 1, 300), "nutn\xFD GM dolo\u017Een\xFD Trance ML, v\u011Bdom\xED a zah\xE1jen\xED soust\u0159ed\u011Bn\xED");
     const x = hallucinogenicTranceEligibility(journal, campaignId3, applicationId);
-    check79(x.targetId === targetId && x.minute === minute9, "Trance mus\xED skute\u010Dn\u011B prob\xEDhat p\u0159i pod\xE1n\xED");
-    check79(x.canAutoSchedule, "15 \u2212 Herblore SV nen\xED kladn\xFD interval; rozhodne GM");
-    check79(!journal.some((y) => y.calendarCampaignId === campaignId3 && y.calendarHerbHallucinogenicTranceStart?.applicationId === applicationId), "Trance byl ji\u017E zah\xE1jen");
+    check80(x.targetId === targetId && x.minute === minute9, "Trance mus\xED skute\u010Dn\u011B prob\xEDhat p\u0159i pod\xE1n\xED");
+    check80(x.canAutoSchedule, "15 \u2212 Herblore SV nen\xED kladn\xFD interval; rozhodne GM");
+    check80(!journal.some((y) => y.calendarCampaignId === campaignId3 && y.calendarHerbHallucinogenicTranceStart?.applicationId === applicationId), "Trance byl ji\u017E zah\xE1jen");
     return {
       format: HALLUCINOGENIC_TRANCE_FORMAT,
       campaignId: campaignId3,
@@ -101464,12 +101646,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     gmConfirmed = false,
     transcendenceTracked = false
   } = {}) {
-    check79(gmConfirmed === true && concentrationUninterrupted === true && integer45(minute9, 0, 1e9), "GM mus\xED potvrdit nep\u0159eru\u0161enou Trance");
+    check80(gmConfirmed === true && concentrationUninterrupted === true && integer45(minute9, 0, 1e9), "GM mus\xED potvrdit nep\u0159eru\u0161enou Trance");
     const row = journal.find((x) => x.id === startId && x.calendarCampaignId === campaignId3 && x.calendarHerbHallucinogenicTranceStart);
-    check79(row && row.calendarHerbHallucinogenicTranceStart.targetId === targetId, "chyb\xED p\u016Fvodn\xED Trance");
+    check80(row && row.calendarHerbHallucinogenicTranceStart.targetId === targetId, "chyb\xED p\u016Fvodn\xED Trance");
     const start = row.calendarHerbHallucinogenicTranceStart;
-    check79(start.dueMinute === minute9, "povinn\xFD term\xEDn 15 \u2212 SV nebyl dodr\u017Een");
-    check79(!journal.some((x) => x.calendarCampaignId === campaignId3 && (x.calendarHerbHallucinogenicVeil?.startId === startId || x.calendarHerbHallucinogenicTranceAbort?.startId === startId)), "Trance ji\u017E vyhodnocena nebo p\u0159eru\u0161ena");
+    check80(start.dueMinute === minute9, "povinn\xFD term\xEDn 15 \u2212 SV nebyl dodr\u017Een");
+    check80(!journal.some((x) => x.calendarCampaignId === campaignId3 && (x.calendarHerbHallucinogenicVeil?.startId === startId || x.calendarHerbHallucinogenicTranceAbort?.startId === startId)), "Trance ji\u017E vyhodnocena nebo p\u0159eru\u0161ena");
     return {
       format: HALLUCINOGENIC_TRANCE_FORMAT,
       campaignId: campaignId3,
@@ -101487,11 +101669,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function createHallucinogenicTranceAbort({ journal = [], campaignId: campaignId3, startId, minute: minute9, targetId, reason, gmConfirmed = false } = {}) {
-    check79(gmConfirmed === true && integer45(minute9, 0, 1e9) && typeof reason === "string" && reason.trim().length >= 3 && reason.length <= 400, "p\u0159eru\u0161en\xED vy\u017Eaduje d\u016Fvod a potvrzen\xED GM");
+    check80(gmConfirmed === true && integer45(minute9, 0, 1e9) && typeof reason === "string" && reason.trim().length >= 3 && reason.length <= 400, "p\u0159eru\u0161en\xED vy\u017Eaduje d\u016Fvod a potvrzen\xED GM");
     const row = journal.find((x) => x.id === startId && x.calendarCampaignId === campaignId3 && x.calendarHerbHallucinogenicTranceStart);
-    check79(row && row.calendarHerbHallucinogenicTranceStart.targetId === targetId, "chyb\xED p\u016Fvodn\xED Trance");
-    check79(minute9 >= row.campaignMinute && minute9 <= row.calendarHerbHallucinogenicTranceStart.dueMinute, "p\u0159eru\u0161en\xED mus\xED b\xFDt dolo\u017Eeno p\u0159ed splatn\xFDm dokon\u010Den\xEDm");
-    check79(!journal.some((x) => x.calendarCampaignId === campaignId3 && (x.calendarHerbHallucinogenicVeil?.startId === startId || x.calendarHerbHallucinogenicTranceAbort?.startId === startId)), "Trance u\u017E byla dokon\u010Dena \u010Di p\u0159eru\u0161ena");
+    check80(row && row.calendarHerbHallucinogenicTranceStart.targetId === targetId, "chyb\xED p\u016Fvodn\xED Trance");
+    check80(minute9 >= row.campaignMinute && minute9 <= row.calendarHerbHallucinogenicTranceStart.dueMinute, "p\u0159eru\u0161en\xED mus\xED b\xFDt dolo\u017Eeno p\u0159ed splatn\xFDm dokon\u010Den\xEDm");
+    check80(!journal.some((x) => x.calendarCampaignId === campaignId3 && (x.calendarHerbHallucinogenicVeil?.startId === startId || x.calendarHerbHallucinogenicTranceAbort?.startId === startId)), "Trance u\u017E byla dokon\u010Dena \u010Di p\u0159eru\u0161ena");
     return {
       format: HALLUCINOGENIC_TRANCE_FORMAT,
       campaignId: campaignId3,
@@ -101516,11 +101698,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }));
   }
   function createHallucinogenicSaviris({ journal = [], campaignId: campaignId3, dreamId, targetId, minute: minute9, d20, dieOrigin: dieOrigin3 = "manual", gmConfirmed = false } = {}) {
-    check79(gmConfirmed === true && ORIGINS3.includes(dieOrigin3) && integer45(d20, 1, 20), "S\xE2vir\xECs vy\u017Eaduje skute\u010Dn\xFD d20 a GM potvrzen\xED");
+    check80(gmConfirmed === true && ORIGINS3.includes(dieOrigin3) && integer45(d20, 1, 20), "S\xE2vir\xECs vy\u017Eaduje skute\u010Dn\xFD d20 a GM potvrzen\xED");
     const row = journal.find((x) => x.id === dreamId && x.calendarCampaignId === campaignId3 && x.calendarHerbLucidDream?.savirisTracked === true);
-    check79(row && row.calendarHerbLucidDream.targetId === targetId && row.calendarHerbLucidDream.dreamRounds > 0, "chyb\xED dolo\u017Een\xFD Lucid Dream");
-    check79(minute9 === row.campaignMinute, "S\xE2vir\xECs d20 mus\xED b\xFDt vyhodnocen p\u0159ed prvn\xEDm kolem snu, v minut\u011B Lucid Dream");
-    check79(!journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbSaviris?.dreamId === dreamId), "S\xE2vir\xECs d20 ji\u017E bylo pou\u017Eito");
+    check80(row && row.calendarHerbLucidDream.targetId === targetId && row.calendarHerbLucidDream.dreamRounds > 0, "chyb\xED dolo\u017Een\xFD Lucid Dream");
+    check80(minute9 === row.campaignMinute, "S\xE2vir\xECs d20 mus\xED b\xFDt vyhodnocen p\u0159ed prvn\xEDm kolem snu, v minut\u011B Lucid Dream");
+    check80(!journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbSaviris?.dreamId === dreamId), "S\xE2vir\xECs d20 ji\u017E bylo pou\u017Eito");
     return {
       format: HALLUCINOGENIC_ASTRAL_FORMAT,
       campaignId: campaignId3,
@@ -101562,19 +101744,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     willIndex = null,
     willTracked = false
   } = {}) {
-    check79(gmConfirmed === true && ORIGINS3.includes(dieOrigin3) && integer45(d1002, 1, 100), "Transcendence vy\u017Eaduje skute\u010Dn\xFD d100 a potvrzen\xED GM");
+    check80(gmConfirmed === true && ORIGINS3.includes(dieOrigin3) && integer45(d1002, 1, 100), "Transcendence vy\u017Eaduje skute\u010Dn\xFD d100 a potvrzen\xED GM");
     const veil = journal.find((x) => x.id === veilId && x.calendarCampaignId === campaignId3 && x.calendarHerbHallucinogenicVeil?.transcendenceTracked === true);
-    check79(veil && veil.calendarHerbHallucinogenicVeil.targetId === targetId, "chyb\xED nov\xE9 dolo\u017Een\xE9 Lift the Veil");
-    check79(minute9 === veil.campaignMinute, "Transcendence mus\xED n\xE1sledovat v p\u0159esn\xE9 minut\u011B dokon\u010Den\xE9 Trance");
-    check79(!journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbTranscendence?.veilId === veilId), "Transcendence ji\u017E vyhodnoceno");
+    check80(veil && veil.calendarHerbHallucinogenicVeil.targetId === targetId, "chyb\xED nov\xE9 dolo\u017Een\xE9 Lift the Veil");
+    check80(minute9 === veil.campaignMinute, "Transcendence mus\xED n\xE1sledovat v p\u0159esn\xE9 minut\u011B dokon\u010Den\xE9 Trance");
+    check80(!journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbTranscendence?.veilId === veilId), "Transcendence ji\u017E vyhodnoceno");
     const start = journal.find((x) => x.id === veil.calendarHerbHallucinogenicVeil.startId && x.calendarCampaignId === campaignId3 && x.calendarHerbHallucinogenicTranceStart);
-    check79(start && start.calendarHerbHallucinogenicTranceStart.targetId === targetId && tranceML === start.calendarHerbHallucinogenicTranceStart.tranceSkillML, "Trance ML nesouhlas\xED s p\u016Fvodn\xEDm podkladem");
-    check79(integer45(fatiguePenalty, 0, 300), "GM mus\xED dolo\u017Eit aktu\xE1ln\xED postih Fatigue");
-    if (reembodimentTracked === true) check79(integer45(willIndex, 1, 100), "nov\xE1 astr\xE1ln\xED cesta vy\u017Eaduje dolo\u017Een\xFD Will Index");
+    check80(start && start.calendarHerbHallucinogenicTranceStart.targetId === targetId && tranceML === start.calendarHerbHallucinogenicTranceStart.tranceSkillML, "Trance ML nesouhlas\xED s p\u016Fvodn\xEDm podkladem");
+    check80(integer45(fatiguePenalty, 0, 300), "GM mus\xED dolo\u017Eit aktu\xE1ln\xED postih Fatigue");
+    if (reembodimentTracked === true) check80(integer45(willIndex, 1, 100), "nov\xE1 astr\xE1ln\xED cesta vy\u017Eaduje dolo\u017Een\xFD Will Index");
     const bonus = veil.calendarHerbHallucinogenicVeil.transcendenceBonus, rawEML = tranceML - fatiguePenalty + bonus;
     const sl = ["CF", "F", "S", "CS"][successLevel(d1002, rawEML)];
-    if (sl === "CS") check79(integer45(bonusD3, 1, 3) && ORIGINS3.includes(bonusDieOrigin), "Critical Success vy\u017Eaduje skute\u010Dn\xFD d3");
-    else check79(bonusD3 === null && bonusDieOrigin === null, "d3 jen p\u0159i Critical Success");
+    if (sl === "CS") check80(integer45(bonusD3, 1, 3) && ORIGINS3.includes(bonusDieOrigin), "Critical Success vy\u017Eaduje skute\u010Dn\xFD d3");
+    else check80(bonusD3 === null && bonusDieOrigin === null, "d3 jen p\u0159i Critical Success");
     return {
       format: HALLUCINOGENIC_ASTRAL_FORMAT,
       campaignId: campaignId3,
@@ -101638,31 +101820,31 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     spiritActionsAdjudicated = false,
     gmConfirmed = false
   } = {}) {
-    check79(
+    check80(
       gmConfirmed === true && physicalStateClear === true && spiritActionsAdjudicated === true && ORIGINS3.includes(dieOrigin3),
       "GM mus\xED potvrdit astr\xE1ln\xED kola, skute\u010Dn\xFD Spirit d100 a zdravotn\xED podm\xEDnky"
     );
     const row = reemSource(journal, campaignId3, sourceId);
-    check79(row, "chyb\xED nov\xFD dolo\u017Een\xFD Lucid Dream nebo \xFAsp\u011B\u0161n\xE1 Transcendence");
+    check80(row, "chyb\xED nov\xFD dolo\u017Een\xFD Lucid Dream nebo \xFAsp\u011B\u0161n\xE1 Transcendence");
     const entry5 = pendingHallucinogenicReembodiments(journal, campaignId3).find((x) => x.sourceId === sourceId);
-    check79(entry5 && entry5.targetId === targetId, "astr\xE1ln\xED cesta ji\u017E dokon\u010Dena nebo p\u0159\xEDjemce nesouhlas\xED");
-    if (entry5.savirisRequired) check79(
+    check80(entry5 && entry5.targetId === targetId, "astr\xE1ln\xED cesta ji\u017E dokon\u010Dena nebo p\u0159\xEDjemce nesouhlas\xED");
+    if (entry5.savirisRequired) check80(
       journal.some((x) => x.calendarCampaignId === campaignId3 && x.calendarHerbSaviris?.dreamId === sourceId),
       "p\u0159ed n\xE1vratem z Lucid Dream je nutn\xFD S\xE2vir\xECs d20"
     );
-    check79(
+    check80(
       integer45(minute9, entry5.startMinute, entry5.dueMinute) && integer45(spiritRoundsSpent, 1, entry5.maxSpiritRounds),
       "nesouhlas\xED po\u010Det skute\u010Dn\xFDch astr\xE1ln\xEDch kol nebo \u010Das n\xE1vratu"
     );
-    check79(integer45(spiritML, 1, 300) && integer45(d1002, 1, 100), "Spirit ML nebo skute\u010Dn\xFD d100 nejsou dolo\u017Eeny");
+    check80(integer45(spiritML, 1, 300) && integer45(d1002, 1, 100), "Spirit ML nebo skute\u010Dn\xFD d100 nejsou dolo\u017Eeny");
     let secondarySuccess = false;
     if (entry5.kind === "trance") {
-      check79(
+      check80(
         integer45(tranceML, 1, 300) && integer45(tranceD10, 1, 10) && ORIGINS3.includes(tranceDieOrigin),
         "Trance Secondary Roll vy\u017Eaduje Trance ML a skute\u010Dn\xFD d10"
       );
       secondarySuccess = tranceD10 <= Math.floor(tranceML / 10);
-    } else check79(
+    } else check80(
       tranceML === null && tranceD10 === null && tranceDieOrigin === null,
       "Lucid Dream nem\xE1 podlo\u017Een\xFD Trance Secondary Roll"
     );
@@ -101700,15 +101882,15 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function requireHallucinogenicGMTimeMayAdvance({ journal = [], campaignId: campaignId3, beforeMinute, afterMinute } = {}) {
     if (afterMinute <= beforeMinute) return true;
     const dream = pendingHallucinogenicDreams(journal, campaignId3).find((x) => x.dueMinute < afterMinute);
-    check79(!dream, "nelze p\u0159esko\u010Dit Lucid Dream d20 v minut\u011B " + dream?.dueMinute);
+    check80(!dream, "nelze p\u0159esko\u010Dit Lucid Dream d20 v minut\u011B " + dream?.dueMinute);
     const saviris = pendingHallucinogenicSaviris(journal, campaignId3).find((x) => x.dueMinute < afterMinute);
-    check79(!saviris, "nelze p\u0159esko\u010Dit S\xE2vir\xECs d20 v minut\u011B " + saviris?.dueMinute);
+    check80(!saviris, "nelze p\u0159esko\u010Dit S\xE2vir\xECs d20 v minut\u011B " + saviris?.dueMinute);
     const transcendence = pendingHallucinogenicTranscendence(journal, campaignId3).find((x) => x.dueMinute < afterMinute);
-    check79(!transcendence, "nelze p\u0159esko\u010Dit Transcendence d100 v minut\u011B " + transcendence?.dueMinute);
+    check80(!transcendence, "nelze p\u0159esko\u010Dit Transcendence d100 v minut\u011B " + transcendence?.dueMinute);
     const reembodiment = pendingHallucinogenicReembodiments(journal, campaignId3).find((x) => x.dueMinute < afterMinute);
-    check79(!reembodiment, "nelze p\u0159esko\u010Dit n\xE1vrat z astr\xE1ln\xED cesty v minut\u011B " + reembodiment?.dueMinute);
+    check80(!reembodiment, "nelze p\u0159esko\u010Dit n\xE1vrat z astr\xE1ln\xED cesty v minut\u011B " + reembodiment?.dueMinute);
     const trance = pendingHallucinogenicTrances(journal, campaignId3).find((x) => x.dueMinute < afterMinute);
-    check79(!trance, "nelze p\u0159esko\u010Dit dokon\u010Den\xED Trance v minut\u011B " + trance?.dueMinute);
+    check80(!trance, "nelze p\u0159esko\u010Dit dokon\u010Den\xED Trance v minut\u011B " + trance?.dueMinute);
     return true;
   }
   function validateHallucinogenicJournal(journal = []) {
@@ -101717,12 +101899,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const dream = row.calendarHerbLucidDream, start = row.calendarHerbHallucinogenicTranceStart, veil = row.calendarHerbHallucinogenicVeil, abort = row.calendarHerbHallucinogenicTranceAbort, saviris = row.calendarHerbSaviris, transcendence = row.calendarHerbTranscendence, reembodiment = row.calendarHerbReembodiment;
       if (dream || start || veil || abort || saviris || transcendence || reembodiment) {
         const p = dream || start || veil || abort || saviris || transcendence || reembodiment;
-        check79(
+        check80(
           p.campaignId === row.calendarCampaignId && p.minute === row.campaignMinute && p.gmConfirmed === true && p.targetId === row.characterId,
           "\u010Das, postava nebo kampa\u0148 nesouhlas\xED s auditn\xEDm d\u016Fkazem"
         );
         const expected = dream ? createHallucinogenicLucidDream({ journal: earlier, ...dream }) : start ? createHallucinogenicTranceStart({ journal: earlier, ...start }) : veil ? createHallucinogenicVeil({ journal: earlier, ...veil }) : abort ? createHallucinogenicTranceAbort({ journal: earlier, ...abort }) : saviris ? createHallucinogenicSaviris({ journal: earlier, ...saviris }) : transcendence ? createHallucinogenicTranscendence({ journal: earlier, ...transcendence }) : createHallucinogenicReembodiment({ journal: earlier, ...reembodiment });
-        check79(JSON.stringify(p) === JSON.stringify(expected), "d\u016Fkaz nesouhlas\xED s p\u016Fvodn\xEDm skute\u010Dn\xFDm hodem nebo \u010Dasem");
+        check80(JSON.stringify(p) === JSON.stringify(expected), "d\u016Fkaz nesouhlas\xED s p\u016Fvodn\xEDm skute\u010Dn\xFDm hodem nebo \u010Dasem");
       }
       earlier.push(row);
     }
@@ -101731,12 +101913,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertHallucinogenicAppendOnly(before = [], after = []) {
     const map = new Map(after.map((x) => [x.id, x]));
     for (const row of before) if (row.calendarHerbLucidDream || row.calendarHerbHallucinogenicTranceStart || row.calendarHerbHallucinogenicVeil || row.calendarHerbHallucinogenicTranceAbort || row.calendarHerbSaviris || row.calendarHerbTranscendence || row.calendarHerbReembodiment)
-      check79(map.has(row.id) && JSON.stringify(map.get(row.id)) === JSON.stringify(row), "historick\xFD d\u016Fkaz nelze upravit nebo smazat");
+      check80(map.has(row.id) && JSON.stringify(map.get(row.id)) === JSON.stringify(row), "historick\xFD d\u016Fkaz nelze upravit nebo smazat");
     return true;
   }
 
   // src/integration/hmk-skill-activity-timeproof-537.js?v=94.005
-  var check80 = (ok17, message) => {
+  var check81 = (ok17, message) => {
     if (!ok17) throw Error(message);
   };
   function validateSkillActivityTimeProofs(journal = []) {
@@ -101744,19 +101926,19 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const p = row?.skillTestProof, t = p?.trainingExtension, w = p?.writingExtension;
       if (!t && !w) continue;
-      check80(
+      check81(
         p.type === "critical-followup" && typeof p.originId === "string",
         "P\u0159\xEDdavn\xFD \u010Das \u010Dinnosti vy\u017Eaduje p\u016Fvodn\xED Skill Test"
       );
       const source5 = byId2.get(p.originId), origin3 = source5?.skillTestProof;
       const side = p.side === "B" ? "B" : "A", originalSkill = side === "B" ? origin3?.skills?.[1] : origin3?.skills?.[0] || origin3?.skill;
       const originalResult = side === "B" ? origin3?.b : origin3?.a || origin3?.result;
-      check80(
+      check81(
         source5 && row.characterId === p.actorId && source5.calendarCampaignId === row.calendarCampaignId && Number.isSafeInteger(row.campaignMinute) && row.campaignMinute >= source5.campaignMinute && originalResult?.level === "CF",
         "\u010Casov\xFD n\xE1sledek nesm\xED pat\u0159it ciz\xEDmu akt\xE9rovi, kampani ani ne\xFAsp\u011Bchu jin\xE9ho typu"
       );
       if (t) {
-        check80(
+        check81(
           p.activity === "animal-training" && originalSkill === "Animalcraft" && t.format === "hmk-animal-training-cf-delay-p65-v1" && t.sourcePage === 65 && typeof t.animalName === "string" && t.animalName.length >= 2 && t.animalName.length <= 120 && [1, 2, 3].includes(t.dieD3) && [0, 1].includes(t.timeReductionMonths) && (t.timeReductionMonths === 0 || Number.isSafeInteger(originalResult?.sv) && originalResult.sv >= 7) && t.baseMonths === 6 - t.timeReductionMonths && t.additionalMonths === t.dieD3 && t.totalMonths === 6 - t.timeReductionMonths + t.dieD3 && t.requiresCalendarDate === true && ["manual", "cryptographic-software-die"].includes(t.dieOrigin) && !w,
           "Po\u0161kozen\xFD Animal Training d3 nebo ciz\xED Skill Test (HMK 65)"
         );
@@ -101765,7 +101947,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const isLanguage = /^Language(?:\s|\(|:|$)/.test(originalSkill || "") || /\(Language\)$/.test(originalSkill || "");
         const factor = p.result?.level === "CF" ? 2 : p.result?.level === "F" ? 1.5 : 1;
         const isPoetics = originalSkill === "Creativity" && origin3?.secondaryRollResult?.routineId === "writing-poetics" && source5.calendarSkillProjectSV591?.kind === "writing";
-        check80(
+        check81(
           p.activity === "writing-routine" && (isLanguage || isPoetics) && w.format === "hmk-writing-cf-delay-p132-v1" && w.sourcePage === 132 && ["missive", "tract", "treatise", "disquisition"].includes(w.scope) && w.completionTimeMultiplier === factor && w.requiresOriginalCalendarPlan === true && p.technique === "Will" && !t,
           "Po\u0161kozen\xFD Writing Routine time multiplier nebo ciz\xED Language CF (HMK 132)"
         );
@@ -101938,7 +102120,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   var fail31 = (message) => {
     throw Error(message);
   };
-  var check81 = (value2, message) => {
+  var check82 = (value2, message) => {
     if (!value2) fail31(message);
   };
   var isMinute3 = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
@@ -101995,14 +102177,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return lots;
   }
   function createFreshRationStocks({ inventory = [], journal = [], campaignId: campaignId3, actorId, minute: minute9, freshConfirmed = false } = {}) {
-    check81(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && isMinute3(minute9), "Neplatn\xE1 kampa\u0148, postava nebo \u010Das z\xE1sob");
+    check82(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && isMinute3(minute9), "Neplatn\xE1 kampa\u0148, postava nebo \u010Das z\xE1sob");
     const already = new Set(rationStockBalances2(journal, campaignId3, actorId).map((l) => l.itemId));
     const newLots = provenCarriedRations(inventory, actorId).filter((l) => !already.has(l.itemId));
     if (!newLots.length) return [];
-    check81(freshConfirmed === true, "GM mus\xED potvrdit dne\u0161n\xED \u010Derstvost a dostupnost skute\u010Dn\xFDch p\u0159\xEDd\u011Bl\u016F");
+    check82(freshConfirmed === true, "GM mus\xED potvrdit dne\u0161n\xED \u010Derstvost a dostupnost skute\u010Dn\xFDch p\u0159\xEDd\u011Bl\u016F");
     return newLots.map((l) => {
       const ttl = duration(l.sourceItemId);
-      check81(ttl !== null && Number.isSafeInteger(l.foodDays) && l.foodDays > 0, "Nepodlo\u017Een\xE1 d\xE1vka v invent\xE1\u0159i");
+      check82(ttl !== null && Number.isSafeInteger(l.foodDays) && l.foodDays > 0, "Nepodlo\u017Een\xE1 d\xE1vka v invent\xE1\u0159i");
       return {
         format: PHYSICAL_RATION_STOCK,
         campaignId: campaignId3,
@@ -102023,14 +102205,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return rationStockBalances2(journal, campaignId3, actorId, minute9).filter((l) => l.remaining >= 0.5 && l.minute <= minute9 && l.expiresAt >= minute9).sort((a, b) => a.expiresAt - b.expiresAt || a.minute - b.minute || a.sourceId.localeCompare(b.sourceId));
   }
   function createPhysicalRationUse3({ journal = [], campaignId: campaignId3, actorId, minute: minute9, sourceId, quantity } = {}) {
-    check81(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && isMinute3(minute9) && typeof sourceId === "string" && sourceId && isHalf2(quantity), "Neplatn\xFD fyzick\xFD v\xFDdej p\u0159\xEDd\u011Bl\u016F");
+    check82(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId && isMinute3(minute9) && typeof sourceId === "string" && sourceId && isHalf2(quantity), "Neplatn\xFD fyzick\xFD v\xFDdej p\u0159\xEDd\u011Bl\u016F");
     const source5 = journal.find((row) => row.id === sourceId && (row.calendarInventoryRationStock || row.calendarInventoryRationTransfer));
-    check81(
+    check82(
       source5 && source5.calendarCampaignId === campaignId3 && source5.campaignMinute <= minute9 && (source5.calendarInventoryRationStock ? source5.characterId === actorId && source5.calendarInventoryRationStock.expiresAt >= minute9 : source5.calendarInventoryRationTransfer.recipientId === actorId && source5.calendarInventoryRationTransfer.expiresAt >= minute9),
       "P\u0159\xEDd\u011Bl nen\xED dolo\u017Een, pat\u0159\xED jin\xE9 kampani nebo p\u0159ekro\u010Dil dolo\u017Eenou trvanlivost"
     );
     const lot = availableRationLots2(journal, campaignId3, actorId, minute9).find((x) => x.sourceId === sourceId);
-    check81(lot && lot.remaining >= quantity, "Fyzick\xE9 potravinov\xE9 d\xE1vky nesta\u010D\xED nebo ji\u017E byly vyd\xE1ny");
+    check82(lot && lot.remaining >= quantity, "Fyzick\xE9 potravinov\xE9 d\xE1vky nesta\u010D\xED nebo ji\u017E byly vyd\xE1ny");
     return {
       format: PHYSICAL_RATION_USE2,
       campaignId: campaignId3,
@@ -102056,24 +102238,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     confirmedByGM = false,
     createdAt = ""
   } = {}) {
-    check81(database && Array.isArray(database.journal) && Array.isArray(database.characters) && Array.isArray(database.inventory) && database.campaignClock, "Chyb\xED otev\u0159en\xFD invent\xE1\u0159 a kalend\xE1\u0159");
-    check81((database.campaignClock.campaignId || `legacy:${database.campaignClock.events?.[0]?.id || ""}`) === campaignId3 && database.campaignClock.minute === minute9 && isMinute3(minute9), "P\u0159ed\xE1n\xED p\u0159\xEDd\u011Bl\u016F vy\u017Eaduje aktu\xE1ln\xED \u010Das GM");
+    check82(database && Array.isArray(database.journal) && Array.isArray(database.characters) && Array.isArray(database.inventory) && database.campaignClock, "Chyb\xED otev\u0159en\xFD invent\xE1\u0159 a kalend\xE1\u0159");
+    check82((database.campaignClock.campaignId || `legacy:${database.campaignClock.events?.[0]?.id || ""}`) === campaignId3 && database.campaignClock.minute === minute9 && isMinute3(minute9), "P\u0159ed\xE1n\xED p\u0159\xEDd\u011Bl\u016F vy\u017Eaduje aktu\xE1ln\xED \u010Das GM");
     const members = database.campaignClock.characterIds ?? database.characters.map((c) => c.id);
-    check81(
+    check82(
       typeof donorId === "string" && typeof recipientId === "string" && donorId !== recipientId && members.includes(donorId) && members.includes(recipientId) && database.characters.some((c) => c.id === donorId) && database.characters.some((c) => c.id === recipientId),
       "P\u0159\xEDd\u011Bly lze p\u0159edat pouze jin\xE9mu \xFA\u010Dastn\xEDkovi stejn\xE9 kampan\u011B"
     );
-    check81(!database.combatRuntime?.sequence?.active, "B\u011Bhem aktivn\xEDho boje je nutn\xE1 p\u0159\xEDslu\u0161n\xE1 Combat akce");
-    check81(
+    check82(!database.combatRuntime?.sequence?.active, "B\u011Bhem aktivn\xEDho boje je nutn\xE1 p\u0159\xEDslu\u0161n\xE1 Combat akce");
+    check82(
       confirmedByGM === true && typeof reason === "string" && reason.trim().length >= 2 && reason.trim().length <= 160,
       "GM mus\xED potvrdit skute\u010Dn\xE9 p\u0159ed\xE1n\xED a jeho okolnosti"
     );
-    check81(
+    check82(
       isHalf2(quantity) && typeof eventId === "string" && eventId && typeof receivedItemId === "string" && receivedItemId && receivedItemId !== eventId && typeof createdAt === "string" && createdAt && !database.journal.some((j) => j.id === eventId || j.id === receivedItemId) && !database.inventory.some((i) => i.id === receivedItemId) && !database.journal.some((j) => j.calendarInventoryRationTransfer?.receivedItemId === receivedItemId),
       "Neplatn\xE9 mno\u017Estv\xED nebo duplicitn\xED identifik\xE1tor potravinov\xE9ho bal\xEDku"
     );
     const origin3 = availableRationLots2(database.journal, campaignId3, donorId, minute9).find((l) => l.sourceId === sourceId);
-    check81(origin3 && origin3.remaining >= quantity, "Zdrojov\xFD p\u0159\xEDd\u011Bl nen\xED voln\xFD, u\u017E byl spot\u0159ebov\xE1n nebo expiroval");
+    check82(origin3 && origin3.remaining >= quantity, "Zdrojov\xFD p\u0159\xEDd\u011Bl nen\xED voln\xFD, u\u017E byl spot\u0159ebov\xE1n nebo expiroval");
     const proof2 = {
       format: PHYSICAL_RATION_TRANSFER,
       campaignId: campaignId3,
@@ -102117,20 +102299,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     confirmedByGM = false,
     createdAt = ""
   } = {}) {
-    check81(database && Array.isArray(database.journal) && Array.isArray(database.inventory) && Array.isArray(database.characters) && database.campaignClock, "Chyb\xED invent\xE1\u0159 a kalend\xE1\u0159");
-    check81((database.campaignClock.campaignId || `legacy:${database.campaignClock.events?.[0]?.id || ""}`) === campaignId3 && database.campaignClock.minute === minute9 && isMinute3(minute9), "Odpis vy\u017Eaduje aktu\xE1ln\xED \u010Das GM");
-    check81(
+    check82(database && Array.isArray(database.journal) && Array.isArray(database.inventory) && Array.isArray(database.characters) && database.campaignClock, "Chyb\xED invent\xE1\u0159 a kalend\xE1\u0159");
+    check82((database.campaignClock.campaignId || `legacy:${database.campaignClock.events?.[0]?.id || ""}`) === campaignId3 && database.campaignClock.minute === minute9 && isMinute3(minute9), "Odpis vy\u017Eaduje aktu\xE1ln\xED \u010Das GM");
+    check82(
       database.characters.some((c) => c.id === actorId) && (database.campaignClock.characterIds ?? database.characters.map((c) => c.id)).includes(actorId),
       "Postava nepat\u0159\xED do aktu\xE1ln\xED kampan\u011B"
     );
-    check81(!database.combatRuntime?.sequence?.active, "B\u011Bhem Initiative \u0159e\u0161te ztr\xE1tu pravidlovou Combat akc\xED");
-    check81(
+    check82(!database.combatRuntime?.sequence?.active, "B\u011Bhem Initiative \u0159e\u0161te ztr\xE1tu pravidlovou Combat akc\xED");
+    check82(
       confirmedByGM === true && typeof reason === "string" && reason.trim().length >= 2 && reason.trim().length <= 160,
       "GM mus\xED potvrdit konkr\xE9tn\xED ztr\xE1tu a okolnosti"
     );
-    check81(isHalf2(quantity) && typeof eventId === "string" && eventId && typeof createdAt === "string" && createdAt && !database.journal.some((j) => j.id === eventId), "Neplatn\xFD objem \u010Di duplicitn\xED auditn\xED z\xE1znam");
+    check82(isHalf2(quantity) && typeof eventId === "string" && eventId && typeof createdAt === "string" && createdAt && !database.journal.some((j) => j.id === eventId), "Neplatn\xFD objem \u010Di duplicitn\xED auditn\xED z\xE1znam");
     const lot = rationStockBalances2(database.journal, campaignId3, actorId, minute9).find((x) => x.sourceId === sourceId);
-    check81(lot && lot.minute <= minute9 && lot.remaining >= quantity, "Dolo\u017Een\xE9 p\u0159\xEDd\u011Bly nesta\u010D\xED nebo ji\u017E byly vyd\xE1ny");
+    check82(lot && lot.minute <= minute9 && lot.remaining >= quantity, "Dolo\u017Een\xE9 p\u0159\xEDd\u011Bly nesta\u010D\xED nebo ji\u017E byly vyd\xE1ny");
     const proof2 = {
       format: PHYSICAL_RATION_LOSS,
       campaignId: campaignId3,
@@ -102163,7 +102345,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const s = row.calendarInventoryRationStock;
       if (s) {
         const key7 = s.campaignId + "\0" + s.actorId + "\0" + s.itemId;
-        check81(
+        check82(
           s.format === PHYSICAL_RATION_STOCK && s.campaignId === row.calendarCampaignId && s.actorId === row.characterId && isMinute3(s.minute) && s.minute === row.campaignMinute && typeof s.itemId === "string" && s.itemId && duration(s.sourceItemId) !== null && s.name === (s.sourceItemId.endsWith("026") ? "Rations, iron" : "Rations, standard") && Number.isSafeInteger(s.quantity) && s.quantity > 0 && s.quantity <= 999999 && s.unitWeightLb === 3 && s.expiresAt === s.minute + duration(s.sourceItemId) && s.freshnessAttestedByGM === true && JSON.stringify(s.sourcePages) === "[120,186]" && !usedInventoryIds.has(key7),
           "Po\u0161kozen\xFD, duplicitn\xED nebo nedolo\u017Een\xFD po\u010D\xE1te\u010Dn\xED stav fyzick\xFDch p\u0159\xEDd\u011Bl\u016F"
         );
@@ -102172,7 +102354,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           const archive = database?.calendarEvidenceArchives?.find((a) => a.sourceCampaignId === s.campaignId);
           const source5 = database ? active3 ? database.inventory : database.campaignActorBranches?.[s.campaignId]?.[s.actorId]?.inventory ?? archive?.rationInventoryBackings : inventory;
           const backing = provenCarriedRations((source5 ?? []).map((i) => i.slot === "stable" ? { ...i, slot: "carried" } : i), s.actorId).find((x) => x.itemId === s.itemId);
-          check81(
+          check82(
             backing && backing.sourceItemId === s.sourceItemId && backing.name === s.name && backing.foodDays === s.quantity,
             "Dolo\u017Een\xFD invent\xE1rn\xED bal\xEDk ji\u017E neodpov\xEDd\xE1 p\u016Fvodn\xEDmu zdroji, vlastn\xEDkovi ani po\u010Dtu kus\u016F"
           );
@@ -102182,7 +102364,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const t = row.calendarInventoryRationTransfer;
       if (t) {
         const lot = availableRationLots2(prior, t.campaignId, t.donorId, t.minute).find((l2) => l2.sourceId === t.sourceId);
-        check81(
+        check82(
           t.format === PHYSICAL_RATION_TRANSFER && t.campaignId === row.calendarCampaignId && t.minute === row.campaignMinute && isMinute3(t.minute) && row.characterId === t.donorId && typeof t.recipientId === "string" && t.recipientId && t.recipientId !== t.donorId && typeof t.receivedItemId === "string" && t.receivedItemId && typeof t.sourceId === "string" && t.sourceId && t.receivedItemId !== t.sourceInventoryItemId && isHalf2(t.quantity) && lot && lot.remaining >= t.quantity && t.sourceItemId === lot.sourceItemId && t.sourceInventoryItemId === lot.itemId && t.name === lot.name && t.expiresAt === lot.expiresAt && t.expiresAt >= t.minute && t.unit === "foodDays" && t.confirmedByGM === true && typeof t.reason === "string" && t.reason.length >= 2 && t.reason.length <= 160 && JSON.stringify(t.sourcePages) === "[120,186]" && typeof row.createdAt === "string" && row.createdAt && !prior.some((x) => x.calendarInventoryRationTransfer?.receivedItemId === t.receivedItemId || x.id === row.id),
           "Neplatn\xFD \u010Di duplicitn\xED d\u016Fkaz p\u0159ed\xE1n\xED potravin"
         );
@@ -102190,7 +102372,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const l = row.calendarInventoryRationLoss;
       if (l) {
         const lot = rationStockBalances2(prior, l.campaignId, l.actorId, l.minute).find((x) => x.sourceId === l.sourceId);
-        check81(
+        check82(
           l.format === PHYSICAL_RATION_LOSS && l.campaignId === row.calendarCampaignId && l.actorId === row.characterId && l.minute === row.campaignMinute && isMinute3(l.minute) && isHalf2(l.quantity) && lot && lot.remaining >= l.quantity && lot.itemId === l.itemId && l.unit === "foodDays" && l.confirmedByGM === true && typeof l.reason === "string" && l.reason.length >= 2 && l.reason.length <= 160 && typeof row.createdAt === "string" && row.createdAt,
           "Po\u0161kozen\xFD nebo nedolo\u017Een\xFD odpis fyzick\xFDch p\u0159\xEDd\u011Bl\u016F"
         );
@@ -102206,10 +102388,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           quantity: u.quantity
         });
         if (u.nutritionDayId !== void 0) {
-          check81(typeof u.nutritionDayId === "string" && u.nutritionDayId, "Chyb\xED denn\xED vazba v\xFDdeje p\u0159\xEDd\u011Bl\u016F");
+          check82(typeof u.nutritionDayId === "string" && u.nutritionDayId, "Chyb\xED denn\xED vazba v\xFDdeje p\u0159\xEDd\u011Bl\u016F");
           expected.nutritionDayId = u.nutritionDayId;
         }
-        check81(JSON.stringify(u) === JSON.stringify(expected), "Pozm\u011Bn\u011Bn\xFD fyzick\xFD v\xFDdej potravy");
+        check82(JSON.stringify(u) === JSON.stringify(expected), "Pozm\u011Bn\u011Bn\xFD fyzick\xFD v\xFDdej potravy");
       }
       prior.push(row);
     }
@@ -102297,7 +102479,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertPhysicalRationAppendOnly(previous = [], next = []) {
     const byId2 = new Map(next.map((x) => [x.id, x]));
     for (const row of previous) if (row.calendarInventoryRationStock || row.calendarInventoryRationUse || row.calendarInventoryRationTransfer || row.calendarInventoryRationLoss)
-      check81(byId2.has(row.id) && JSON.stringify(byId2.get(row.id)) === JSON.stringify(row), "Historick\xE9 fyzick\xE9 p\u0159\xEDd\u011Bly nelze p\u0159epsat ani smazat");
+      check82(byId2.has(row.id) && JSON.stringify(byId2.get(row.id)) === JSON.stringify(row), "Historick\xE9 fyzick\xE9 p\u0159\xEDd\u011Bly nelze p\u0159epsat ani smazat");
     return true;
   }
 
@@ -102417,7 +102599,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   // src/integration/hmk-nutrition-assisted-intake.js
   var ASSISTED_INTAKE_FORMAT = "hmk-nutrition-assisted-intake-v1";
   var DAY16 = 1440;
-  var check82 = (v, m) => {
+  var check83 = (v, m) => {
     if (!v) throw Error(m);
   };
   var minute8 = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
@@ -102427,13 +102609,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     return s.shock === "UNC" || s.shock === "INC" || s.coma?.active === true || (s.malnutritionEpisodes ?? []).some((e) => e.status === "active" && e.hr <= 2);
   }
   function createAssistedIntake({ campaignId: campaignId3, actorId, minute: now, startMinute, foodAccepted, waterAccepted, caregiver, reason } = {}) {
-    check82(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId, "Pomoc s p\u0159\xEDjmem vy\u017Eaduje postavu a kampa\u0148.");
-    check82(minute8(now) && minute8(startMinute) && now >= startMinute && now < startMinute + DAY16, "Potvrzen\xED mus\xED b\xFDt v pr\xE1v\u011B rozpracovan\xE9m 24h intervalu.");
-    check82(typeof foodAccepted === "boolean" && typeof waterAccepted === "boolean", "GM mus\xED potvrdit j\xEDdlo a vodu samostatn\u011B (ano/ne).");
+    check83(typeof campaignId3 === "string" && campaignId3 && typeof actorId === "string" && actorId, "Pomoc s p\u0159\xEDjmem vy\u017Eaduje postavu a kampa\u0148.");
+    check83(minute8(now) && minute8(startMinute) && now >= startMinute && now < startMinute + DAY16, "Potvrzen\xED mus\xED b\xFDt v pr\xE1v\u011B rozpracovan\xE9m 24h intervalu.");
+    check83(typeof foodAccepted === "boolean" && typeof waterAccepted === "boolean", "GM mus\xED potvrdit j\xEDdlo a vodu samostatn\u011B (ano/ne).");
     caregiver = String(caregiver || "").trim();
     reason = String(reason || "").trim();
-    check82(caregiver.length >= 2 && caregiver.length <= 160, "Uve\u010Fte skute\u010Dn\xE9ho pe\u010Duj\xEDc\xEDho nebo zp\u016Fsob p\xE9\u010De.");
-    check82(reason.length >= 3 && reason.length <= 400, "Uve\u010Fte skute\u010Dn\xE9 okolnosti pod\xE1n\xED \u010Di nepod\xE1n\xED d\xE1vek.");
+    check83(caregiver.length >= 2 && caregiver.length <= 160, "Uve\u010Fte skute\u010Dn\xE9ho pe\u010Duj\xEDc\xEDho nebo zp\u016Fsob p\xE9\u010De.");
+    check83(reason.length >= 3 && reason.length <= 400, "Uve\u010Fte skute\u010Dn\xE9 okolnosti pod\xE1n\xED \u010Di nepod\xE1n\xED d\xE1vek.");
     return {
       format: ASSISTED_INTAKE_FORMAT,
       campaignId: campaignId3,
@@ -102453,12 +102635,12 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     for (const row of journal) {
       const p = row.calendarNutritionAssistedIntake;
       if (!p) continue;
-      check82(
+      check83(
         JSON.stringify(createAssistedIntake({ ...p })) === JSON.stringify(p) && row.calendarCampaignId === p.campaignId && row.characterId === p.actorId && row.campaignMinute === p.minute,
         "Po\u0161kozen\xFD doklad GM o skute\u010Dn\xE9m p\u0159\xEDjmu j\xEDdla \u010Di vody."
       );
       const key7 = [p.campaignId, p.actorId, p.startMinute].join(":");
-      check82(!seen.has(key7), "Duplicitn\xED potvrzen\xED GM pro stejn\xFD nutri\u010Dn\xED den.");
+      check83(!seen.has(key7), "Duplicitn\xED potvrzen\xED GM pro stejn\xFD nutri\u010Dn\xED den.");
       seen.add(key7);
     }
     return true;
@@ -102466,7 +102648,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function assertAssistedIntakeAppendOnly(previous = [], next = []) {
     const rows2 = new Map(next.map((x) => [x.id, x]));
     for (const row of previous) if (row.calendarNutritionAssistedIntake) {
-      check82(
+      check83(
         rows2.has(row.id) && JSON.stringify(rows2.get(row.id)) === JSON.stringify(row),
         "Doklad GM o skute\u010Dn\xE9m pod\xE1n\xED d\xE1vek nelze m\u011Bnit ani mazat."
       );
@@ -103223,8 +103405,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         status: h.dueMinute <= clock.minute ? "due" : "future"
       });
     }
-    const addHerbalCheck = (check86, kind2, sourceId, minute9, description) => {
-      const patient = herbMembers.get(check86.targetId);
+    const addHerbalCheck = (check87, kind2, sourceId, minute9, description) => {
+      const patient = herbMembers.get(check87.targetId);
       if (!patient) return;
       all.push({
         id: kind2 + ":" + sourceId,
@@ -103234,22 +103416,22 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         sourceId,
         description,
         minute: minute9,
-        anchorMinute: check86.source.campaignMinute,
+        anchorMinute: check87.source.campaignMinute,
         status: minute9 <= clock.minute ? "due" : "future",
         cancellable: false
       });
     };
-    for (const check86 of pendingParalyticChecks(herbalJournal, clock.campaignId)) {
-      if (check86.potency === 3) continue;
-      const potency = check86.potency === 2 ? "Strong" : "Mild";
-      addHerbalCheck(check86, "herbal-paralytic", check86.applicationId, check86.dueMinute, "Paralytic " + potency + " \xB7 Endurance d100");
+    for (const check87 of pendingParalyticChecks(herbalJournal, clock.campaignId)) {
+      if (check87.potency === 3) continue;
+      const potency = check87.potency === 2 ? "Strong" : "Mild";
+      addHerbalCheck(check87, "herbal-paralytic", check87.applicationId, check87.dueMinute, "Paralytic " + potency + " \xB7 Endurance d100");
     }
-    for (const check86 of pendingSoporificTests(herbalJournal, clock.campaignId)) {
-      if (check86.potency < 3) addHerbalCheck(check86, "herbal-soporific-end", check86.applicationId, check86.minute, "Soporific \xB7 Endurance Success Value");
+    for (const check87 of pendingSoporificTests(herbalJournal, clock.campaignId)) {
+      if (check87.potency < 3) addHerbalCheck(check87, "herbal-soporific-end", check87.applicationId, check87.minute, "Soporific \xB7 Endurance Success Value");
     }
-    for (const check86 of pendingSoporificEffects(herbalJournal, clock.campaignId)) {
-      if (check86.potency < 3 && check86.phase === "weariness")
-        addHerbalCheck(check86, "herbal-soporific-onset", check86.testId, check86.dueMinute, check86.addIncapacitation ? "Soporific \xB7 n\xE1stup \xFAnavy a INC" : "Soporific \xB7 n\xE1stup \xFAnavy");
+    for (const check87 of pendingSoporificEffects(herbalJournal, clock.campaignId)) {
+      if (check87.potency < 3 && check87.phase === "weariness")
+        addHerbalCheck(check87, "herbal-soporific-onset", check87.testId, check87.dueMinute, check87.addIncapacitation ? "Soporific \xB7 n\xE1stup \xFAnavy a INC" : "Soporific \xB7 n\xE1stup \xFAnavy");
     }
     const running = openConcurrentProcedures(clock).filter((op) => aliveOwner(op) && !deceased.has(op.healerId));
     const busy = new Set(running.map((p) => p.characterId + "::" + p.woundId));
@@ -104768,18 +104950,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-rally.js
-  var check83 = (v, msg) => {
+  var check84 = (v, msg) => {
     if (!v) throw Error(msg);
   };
   var whole54 = (v, a = 0, b = 200) => Number.isSafeInteger(v) && v >= a && v <= b;
   var copy16 = (v) => structuredClone(v);
   function oneML(person, name7) {
     const found = (person?.hmk?.skills ?? []).filter((s) => String(s.name ?? s.key ?? "").trim().toLowerCase() === name7);
-    check83(found.length === 1 && whole54(found[0].ml), `Rally pot\u0159ebuje jedinou dolo\u017Eenou dovednost ${name7} (${person?.name ?? "?"})`);
+    check84(found.length === 1 && whole54(found[0].ml), `Rally pot\u0159ebuje jedinou dolo\u017Eenou dovednost ${name7} (${person?.name ?? "?"})`);
     return found[0].ml;
   }
   function rallyInitiativeSecondaryModifier(initiativeML) {
-    check83(whole54(initiativeML, 0, 200), "Rally pot\u0159ebuje Initiative ML pro Secondary Modifier");
+    check84(whole54(initiativeML, 0, 200), "Rally pot\u0159ebuje Initiative ML pro Secondary Modifier");
     return (Math.floor(initiativeML / 10) - 5) * 5;
   }
   function turnToken(seq, leaderId) {
@@ -104787,42 +104969,42 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function guidedRallyReadiness({ leader, participants, sequence, assessments: assessments3 } = {}) {
     const seq = validateEncounterSequence2(sequence);
-    check83(seq.active && !seq.interruptActiveId, "Rally lze pou\u017E\xEDt jen na za\u010D\xE1tku vlastn\xEDho aktivn\xEDho tahu");
+    check84(seq.active && !seq.interruptActiveId, "Rally lze pou\u017E\xEDt jen na za\u010D\xE1tku vlastn\xEDho aktivn\xEDho tahu");
     const leaderId = currentEncounterActor2(seq);
-    check83(leader?.id === leaderId, "Rally mus\xED pou\u017E\xEDt pr\xE1v\u011B jednaj\xEDc\xED velitel");
+    check84(leader?.id === leaderId, "Rally mus\xED pou\u017E\xEDt pr\xE1v\u011B jednaj\xEDc\xED velitel");
     const roster = new Set(seq.order);
-    check83(
+    check84(
       Array.isArray(participants) && participants.length === roster.size && participants.every((p) => roster.has(p.character?.id)) && new Set(participants.map((p) => p.character.id)).size === roster.size,
       "Rally vy\u017Eaduje skute\u010Dn\xFD \xFApln\xFD seznam \xFA\u010Dastn\xEDk\u016F st\u0159etnut\xED"
     );
     for (const p of participants) validateCombatState(p.state);
     const commander = participants.find((p) => p.character.id === leader.id).state;
-    check83(
+    check84(
       commander.shock === "NONE" && !commander.coma?.active && ["steady", "brave"].includes(commander.morale?.state ?? "steady"),
       "Rally nem\u016F\u017Ee v\xE9st bezvl\xE1dn\xFD, mrtv\xFD, prchaj\xEDc\xED nebo ustupuj\xEDc\xED velitel"
     );
-    check83(
+    check84(
       encounterFreeActionAvailable2(seq, leaderId),
       "Rally vy\u017Eaduje dosud nespot\u0159ebovanou volnou akci na za\u010D\xE1tku vlastn\xEDho IR"
     );
-    check83(seq.log.at(-1)?.type === "turn-start" && seq.log.at(-1)?.actorId === leaderId && seq.log.at(-1)?.round === seq.round, "Rally lze pou\u017E\xEDt pouze bezprost\u0159edn\u011B na za\u010D\xE1tku vlastn\xEDho tahu");
+    check84(seq.log.at(-1)?.type === "turn-start" && seq.log.at(-1)?.actorId === leaderId && seq.log.at(-1)?.round === seq.round, "Rally lze pou\u017E\xEDt pouze bezprost\u0159edn\u011B na za\u010D\xE1tku vlastn\xEDho tahu");
     const token = turnToken(seq, leaderId);
-    check83(!seq.log.some((e) => e.type === "rally" && e.token === token), "Rally u\u017E v tomto tahu prob\u011Bhl");
+    check84(!seq.log.some((e) => e.type === "rally" && e.token === token), "Rally u\u017E v tomto tahu prob\u011Bhl");
     const commandML = oneML(leader, "command"), initiativeML = oneML(leader, "initiative");
     const secondary = rallyInitiativeSecondaryModifier(initiativeML), fatigue2 = combatFatigueTotals(commander).total;
     const eligible3 = participants.filter((p) => p.character.id !== leader.id && ["routed", "withdrawing"].includes(p.state.morale?.state));
-    check83(
+    check84(
       Array.isArray(assessments3) && assessments3.length === eligible3.length && new Set(assessments3.map((a) => a.id)).size === assessments3.length && assessments3.every((a) => eligible3.some((p) => p.character.id === a.id)),
       "Rally vy\u017Eaduje dolo\u017Een\xE9 vyhodnocen\xED ka\u017Ed\xE9ho Routed/Withdrawing \xFA\u010Dastn\xEDka"
     );
     const matched = [];
     const awarenessDice = [];
     for (const a of assessments3) {
-      check83(typeof a.allied === "boolean", "Rally: u ka\u017Ed\xE9ho \xFA\u010Dastn\xEDka mus\xED b\xFDt dolo\u017Eeno spojenectv\xED");
+      check84(typeof a.allied === "boolean", "Rally: u ka\u017Ed\xE9ho \xFA\u010Dastn\xEDka mus\xED b\xFDt dolo\u017Eeno spojenectv\xED");
       if (!a.allied) continue;
-      check83(typeof a.leaderAware === "boolean", "Rally: velitel mus\xED skute\u010Dn\u011B v\u011Bd\u011Bt o spojenci");
+      check84(typeof a.leaderAware === "boolean", "Rally: velitel mus\xED skute\u010Dn\u011B v\u011Bd\u011Bt o spojenci");
       if (!a.leaderAware) continue;
-      check83(
+      check84(
         typeof a.earshot === "boolean" && typeof a.understands === "boolean",
         "Rally: je nutn\xE9 dolo\u017Eit doslech i porozum\u011Bn\xED velitelovu p\u0159\xEDkazu"
       );
@@ -104833,18 +105015,18 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         if (lock.timelineId === seq.timelineId) {
           if (seq.round < lock.untilRound) continue;
         } else {
-          check83(
+          check84(
             whole54(a.elapsedLockoutMinutes, lock.durationMinutes, 1e5),
             "Rally: z\xE1kaz reakce z p\u0159edchoz\xEDho st\u0159etnut\xED vy\u017Eaduje dolo\u017Een\xFD uplynul\xFD \u010Das"
           );
         }
       }
-      check83(
+      check84(
         typeof a.perceptionCertain === "boolean",
         "Rally: jist\xFD doslech nebo pochybnost o vn\xEDm\xE1n\xED mus\xED b\xFDt dolo\u017Eena"
       );
       if (!a.perceptionCertain) {
-        check83(whole54(a.awarenessRoll, 1, 100), "Nejist\xE9 vn\xEDm\xE1n\xED Rally vy\u017Eaduje skute\u010Dn\xFD Awareness d100");
+        check84(whole54(a.awarenessRoll, 1, 100), "Nejist\xE9 vn\xEDm\xE1n\xED Rally vy\u017Eaduje skute\u010Dn\xFD Awareness d100");
         const awarenessML = oneML(p.character, "awareness");
         const eml2 = awarenessML - combatFatigueTotals(p.state).total;
         awarenessDice.push({
@@ -104859,7 +105041,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       matched.push(p.character.id);
     }
-    check83(matched.length > 0, "Rally: nen\xED dolo\u017Een \u017E\xE1dn\xFD zp\u016Fsobil\xFD spojenec v doslechu");
+    check84(matched.length > 0, "Rally: nen\xED dolo\u017Een \u017E\xE1dn\xFD zp\u016Fsobil\xFD spojenec v doslechu");
     return {
       leaderId,
       round: seq.round,
@@ -104878,13 +105060,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
   }
   function resolveGuidedRally({ context: context2, roll: roll3, participants, sequence, eventId } = {}) {
-    check83(
+    check84(
       context2?.leaderId && context2?.token && whole54(roll3, 1, 100) && typeof eventId === "string" && eventId,
       "Rally vy\u017Eaduje p\u0159ipravenou posloupnost, ID a jedin\xFD fyzick\xFD Command d100"
     );
     const seq = validateEncounterSequence2(sequence);
-    check83(JSON.stringify(seq) === context2.sequenceSignature, "Rally: Initiative byla b\u011Bhem hodu zm\u011Bn\u011Bna");
-    check83(
+    check84(JSON.stringify(seq) === context2.sequenceSignature, "Rally: Initiative byla b\u011Bhem hodu zm\u011Bn\u011Bna");
+    check84(
       JSON.stringify(participants.map((p) => [p.character.id, p.state])) === context2.statesSignature,
       "Rally: stav n\u011Bkter\xE9ho \xFA\u010Dastn\xEDka se b\u011Bhem hodu zm\u011Bnil"
     );
@@ -104894,7 +105076,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const effects = [];
     for (const id5 of context2.matched) {
       const p = participants.find((x) => x.character.id === id5), state = copy16(p.state);
-      check83(state && !state.events.some((e) => e.id === eventId), "Rally: duplicitn\xED ud\xE1lost");
+      check84(state && !state.events.some((e) => e.id === eventId), "Rally: duplicitn\xED ud\xE1lost");
       const morale = state.morale ?? { state: "steady", psycheStress: 0, braveSince: null, braveTimelineId: null };
       const previous = morale.state;
       if (outcome2.lockoutMinutes) {
@@ -104986,10 +105168,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     validateCombatState(state);
     const seq = validateEncounterSequence2(sequence);
     const id5 = currentEncounterActor2(seq), pending = state.morale?.rallyPending;
-    check83(seq.active && !["INC", "UNC", "KIA"].includes(state.shock) && id5 === character2?.id && pending?.required === true && pending.timelineId === seq.timelineId, "\u017D\xE1dn\xFD splatn\xFD Rally Reaction na konci vlastn\xEDho tahu");
-    check83(pending.lastReactionRound !== seq.round, "Rally Reaction byl v tomto tahu ji\u017E vyhodnocen");
-    check83(whole54(roll3, 1, 100) && typeof eventId === "string" && eventId, "Rally Reaction vy\u017Eaduje skute\u010Dn\xFD Initiative d100");
-    check83(!state.events.some((x) => x.id === eventId), "Duplicitn\xED Rally Reaction");
+    check84(seq.active && !["INC", "UNC", "KIA"].includes(state.shock) && id5 === character2?.id && pending?.required === true && pending.timelineId === seq.timelineId, "\u017D\xE1dn\xFD splatn\xFD Rally Reaction na konci vlastn\xEDho tahu");
+    check84(pending.lastReactionRound !== seq.round, "Rally Reaction byl v tomto tahu ji\u017E vyhodnocen");
+    check84(whole54(roll3, 1, 100) && typeof eventId === "string" && eventId, "Rally Reaction vy\u017Eaduje skute\u010Dn\xFD Initiative d100");
+    check84(!state.events.some((x) => x.id === eventId), "Duplicitn\xED Rally Reaction");
     const ml2 = oneML(character2, "initiative"), fatigue2 = combatFatigueTotals(state).total;
     const rawEML = ml2 - fatigue2, sl = successLevel(roll3, rawEML), success = sl >= SL.S;
     const n = copy16(state), before = n.morale.state;
@@ -107044,25 +107226,25 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-free-actions.js
-  var check84 = (value2, message) => {
+  var check85 = (value2, message) => {
     if (!value2) throw Error(message);
   };
   var finite4 = (v) => typeof v === "number" && Number.isFinite(v);
   var copy19 = (value2) => structuredClone(value2);
   function currentTurn(sequence, states10, actorId) {
     const s = validateEncounterSequence2(sequence);
-    check84(currentEncounterActor2(s) === actorId && s.active && !s.interruptActiveId, "Volnou akci sm\xED prov\xE9st jen \xFA\u010Dastn\xEDk na vlastn\xEDm aktivn\xEDm IR");
-    check84(encounterFreeActionAvailable2(s, actorId), "Voln\xE1 akce mus\xED b\xFDt prvn\xED a pouze jedna v tomto tahu");
-    check84(dueEncounterEvents2(s, states10).length === 0, "D\u0159\xEDve mus\xED b\xFDt dokon\u010Deny povinn\xE9 bojov\xE9 ud\xE1losti");
+    check85(currentEncounterActor2(s) === actorId && s.active && !s.interruptActiveId, "Volnou akci sm\xED prov\xE9st jen \xFA\u010Dastn\xEDk na vlastn\xEDm aktivn\xEDm IR");
+    check85(encounterFreeActionAvailable2(s, actorId), "Voln\xE1 akce mus\xED b\xFDt prvn\xED a pouze jedna v tomto tahu");
+    check85(dueEncounterEvents2(s, states10).length === 0, "D\u0159\xEDve mus\xED b\xFDt dokon\u010Deny povinn\xE9 bojov\xE9 ud\xE1losti");
     const state = states10?.[actorId];
     validateCombatState(state);
-    check84(!["INC", "UNC", "KIA"].includes(state.shock) && !state.coma?.active && state.morale?.state !== "catatonic", "Bezvl\xE1dn\xE1 postava nesm\xED jednat");
+    check85(!["INC", "UNC", "KIA"].includes(state.shock) && !state.coma?.active && state.morale?.state !== "catatonic", "Bezvl\xE1dn\xE1 postava nesm\xED jednat");
     const available2 = guidedTurnChoices(s, states10);
-    check84(
+    check85(
       available2.kind === "player-choice" && available2.choices?.length > 0,
       "Povinn\xFD Pass, nepozornost nebo jin\xE9 omezen\xED zakazuje volnou akci"
     );
-    check84(!s.entryForcedPass && !state.posture?.passNextTurn, "Povinn\xFD Pass po Mishap nelze obej\xEDt");
+    check85(!s.entryForcedPass && !state.posture?.passNextTurn, "Povinn\xFD Pass po Mishap nelze obej\xEDt");
     return s;
   }
   function prepareGuidedFreeAction({
@@ -107090,34 +107272,34 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     recipientsAlliesConfirmed = false
   } = {}) {
     const s = currentTurn(sequence, states10, actorId), state = states10[actorId];
-    check84(typeof id5 === "string" && id5.length > 0 && id5.length <= 120, "Voln\xE1 akce vy\u017Eaduje platn\xE9 ID");
-    check84(Array.isArray(inventory), "Chyb\xED ov\u011B\u0159en\xFD invent\xE1\u0159");
-    check84(["draw-weapon", "ready-pocket-item", "five-foot-step", "open-unlocked-object", "command-allies"].includes(kind2), "Nepodporovan\xE1 voln\xE1 akce");
+    check85(typeof id5 === "string" && id5.length > 0 && id5.length <= 120, "Voln\xE1 akce vy\u017Eaduje platn\xE9 ID");
+    check85(Array.isArray(inventory), "Chyb\xED ov\u011B\u0159en\xFD invent\xE1\u0159");
+    check85(["draw-weapon", "ready-pocket-item", "five-foot-step", "open-unlocked-object", "command-allies"].includes(kind2), "Nepodporovan\xE1 voln\xE1 akce");
     let item6 = null, position = null, environmentAction = null, spokenCommand = null;
     if (kind2 === "open-unlocked-object") {
-      check84(
+      check85(
         typeof objectId === "string" && objectId.trim() === objectId && objectId.length > 0 && objectId.length <= 120,
         "Otev\u0159en\xED vy\u017Eaduje stabiln\xED ID skute\u010Dn\xFDch dve\u0159\xED nebo truhly"
       );
-      check84(["door", "trunk"].includes(objectKind), "Zadejte skute\u010Dn\xFD druh objektu (door/trunk)");
-      check84(
+      check85(["door", "trunk"].includes(objectKind), "Zadejte skute\u010Dn\xFD druh objektu (door/trunk)");
+      check85(
         objectClosedConfirmed === true && objectUnlockedConfirmed === true && objectInReachConfirmed === true,
         "GM mus\xED dolo\u017Eit zav\u0159en\xFD a odem\u010Den\xFD objekt v bezprost\u0159edn\xEDm dosahu"
       );
       const registry = s.interactionObjects ?? [];
-      check84(
+      check85(
         Array.isArray(registry) && registry.every((x) => x && typeof x.id === "string" && ["door", "trunk"].includes(x.kind) && typeof x.open === "boolean"),
         "Ulo\u017Een\xE1 evidence objekt\u016F je neplatn\xE1"
       );
-      check84(new Set(registry.map((x) => x.id)).size === registry.length, "Duplicitn\xED identita objektu");
+      check85(new Set(registry.map((x) => x.id)).size === registry.length, "Duplicitn\xED identita objektu");
       const recorded = registry.find((x) => x.id === objectId);
-      check84(
+      check85(
         !recorded || recorded.kind === objectKind && recorded.open === false,
         "Objekt je ji\u017E otev\u0159en\xFD nebo jeho toto\u017Enost nesouhlas\xED s ulo\u017Eenou evidenc\xED"
       );
       if (objectKind === "door") {
         if (doorSegment) validateSpatialBarriers([{ id: objectId, kind: "door", ...doorSegment }]);
-        check84(
+        check85(
           (s.spatialBarriers ?? []).some((b) => b.id === objectId && b.kind === "door") || doorSegment,
           "K otev\u0159en\xED dve\u0159\xED mus\xED b\xFDt dolo\u017Eena geometrie pr\u016Fchodu, aby navazuj\xEDc\xED pohyb skute\u010Dn\u011B respektoval jejich stav"
         );
@@ -107132,16 +107314,16 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         gmConfirmedInReach: true
       };
     } else if (kind2 === "command-allies") {
-      check84(
+      check85(
         Array.isArray(recipientIds) && recipientIds.length > 0 && recipientIds.length <= s.order.length && new Set(recipientIds).size === recipientIds.length && recipientIds.every((a) => typeof a === "string" && a !== actorId && s.order.includes(a)),
         "Ur\u010Dete konkr\xE9tn\xED jin\xE9 \xFA\u010Dastn\xEDky, kter\xFDm je p\u0159\xEDkaz adresov\xE1n"
       );
-      check84(
+      check85(
         typeof spokenWords === "string" && spokenWords.trim().length > 0 && spokenWords.length <= 500,
         "P\u0159\xEDkaz mus\xED obsahovat skute\u010Dn\u011B vysloven\xE1 slova"
       );
-      check84(recipientsAlliesConfirmed === true, "GM mus\xED dolo\u017Eit skute\u010Dn\xE9 spojenectv\xED v\u0161ech p\u0159\xEDjemc\u016F");
-      check84(recipientsHearConfirmed === true, "GM mus\xED potvrdit, \u017Ee zadan\xED spojenci p\u0159\xEDkaz sly\u0161eli");
+      check85(recipientsAlliesConfirmed === true, "GM mus\xED dolo\u017Eit skute\u010Dn\xE9 spojenectv\xED v\u0161ech p\u0159\xEDjemc\u016F");
+      check85(recipientsHearConfirmed === true, "GM mus\xED potvrdit, \u017Ee zadan\xED spojenci p\u0159\xEDkaz sly\u0161eli");
       spokenCommand = {
         recipientIds: [...recipientIds],
         spokenWords: spokenWords.trim(),
@@ -107150,39 +107332,39 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         automaticRuleEffects: false
       };
     } else if (kind2 === "five-foot-step") {
-      check84(itemId === null && hand === null, "P\u011Btistop\xFD krok nep\u0159ipravuje p\u0159edm\u011Bt");
-      check84(state.shock !== "STN" && !state.posture?.prone, "STN Difficult Movement nebo Prone vy\u017Eaduj\xED zvl\xE1\u0161tn\xED rozhodnut\xED o pohybu");
-      check84(Number.isSafeInteger(effectiveMove) && effectiveMove >= 5, "Krok vy\u017Eaduje dolo\u017Een\xFD Effective Move alespo\u0148 5 stop");
+      check85(itemId === null && hand === null, "P\u011Btistop\xFD krok nep\u0159ipravuje p\u0159edm\u011Bt");
+      check85(state.shock !== "STN" && !state.posture?.prone, "STN Difficult Movement nebo Prone vy\u017Eaduj\xED zvl\xE1\u0161tn\xED rozhodnut\xED o pohybu");
+      check85(Number.isSafeInteger(effectiveMove) && effectiveMove >= 5, "Krok vy\u017Eaduje dolo\u017Een\xFD Effective Move alespo\u0148 5 stop");
       const units2 = s.spatialUnits;
-      check84(
+      check85(
         Array.isArray(units2) && units2.length === s.order.length && s.order.every((a) => units2.filter((u) => u.id === a && finite4(u.x) && finite4(u.y)).length === 1),
         "P\u011Btistop\xFD krok vy\u017Eaduje ulo\u017Eenou \xFAplnou mapu v\u0161ech \xFA\u010Dastn\xEDk\u016F"
       );
       const from5 = units2.find((u) => u.id === actorId);
-      check84(destination && finite4(destination.x) && finite4(destination.y), "Zadejte skute\u010Dnou c\xEDlovou polohu");
+      check85(destination && finite4(destination.x) && finite4(destination.y), "Zadejte skute\u010Dnou c\xEDlovou polohu");
       const distance7 = Math.hypot(destination.x - from5.x, destination.y - from5.y);
-      check84(distance7 > 0 && distance7 <= 5 + 1e-7, "Voln\xE1 akce dovoluje pouze skute\u010Dn\xFD pohyb nejv\xFD\u0161e 5 stop");
+      check85(distance7 > 0 && distance7 <= 5 + 1e-7, "Voln\xE1 akce dovoluje pouze skute\u010Dn\xFD pohyb nejv\xFD\u0161e 5 stop");
       const collision = pathCrossesClosedBarrier([from5, destination], effectiveSpatialBarriers(s));
-      check84(!collision, "P\u011Btistop\xFD krok nesm\xED proch\xE1zet zav\u0159en\xFDmi dve\u0159mi ani st\u011Bnou: " + (collision?.id ?? ""));
+      check85(!collision, "P\u011Btistop\xFD krok nesm\xED proch\xE1zet zav\u0159en\xFDmi dve\u0159mi ani st\u011Bnou: " + (collision?.id ?? ""));
       position = { from: copy19(from5), to: copy19(destination), distanceFt: distance7 };
     } else {
-      check84(
+      check85(
         typeof itemId === "string" && itemId && ["main_hand", "off_hand"].includes(hand),
         "Je nutn\xE9 vybrat konkr\xE9tn\xED p\u0159edm\u011Bt a skute\u010Dn\u011B volnou ruku"
       );
       const found = inventory.filter((x) => x.id === itemId && x.characterId === actorId && x.slot === "carried" && !x.destroyed);
-      check84(found.length === 1 && found[0].quantity === 1, "P\u0159edm\u011Bt nen\xED jedin\xFDm dostupn\xFDm nesen\xFDm kusem");
+      check85(found.length === 1 && found[0].quantity === 1, "P\u0159edm\u011Bt nen\xED jedin\xFDm dostupn\xFDm nesen\xFDm kusem");
       item6 = found[0];
-      check84(!equipmentUnusable(item6), "Po\u0161kozen\xFD \u010Di neopraviteln\xFD p\u0159edm\u011Bt nelze p\u0159ipravit do ruky");
-      check84(
+      check85(!equipmentUnusable(item6), "Po\u0161kozen\xFD \u010Di neopraviteln\xFD p\u0159edm\u011Bt nelze p\u0159ipravit do ruky");
+      check85(
         kind2 === "draw-weapon" ? item6.snapshot?.category === "weapon" : item6.snapshot?.category === "other",
         "Vybran\xFD druh p\u0159edm\u011Btu neodpov\xEDd\xE1 voln\xE9 akci"
       );
-      check84(
+      check85(
         item6.gearStowage !== "backpack" && accessibleConfirmed === true && sourceConfirmed === true,
         "GM mus\xED dolo\u017Eit dostupnost a pochvu/p\xE1s nebo kapsu (nikoli batoh)"
       );
-      check84(
+      check85(
         !inventory.some((x) => x.characterId === actorId && x.slot === hand),
         "Vybran\xE1 ruka je obsazen\xE1"
       );
@@ -107228,7 +107410,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/integration/hmk-guided-intimidation.js
-  var check85 = (condition, message) => {
+  var check86 = (condition, message) => {
     if (!condition) throw Error(message);
   };
   var int50 = (n, min2, max) => Number.isSafeInteger(n) && n >= min2 && n <= max;
@@ -107243,11 +107425,11 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     initiativeRoll,
     tieD10 = []
   } = {}) {
-    check85(int50(commandML, 0, 200) && int50(initiativeML, 0, 200), "Intimidation pot\u0159ebuje ov\u011B\u0159en\xE9 Command a Initiative ML");
-    check85(int50(commandFatigue, 0, 9999) && int50(initiativeFatigue, 0, 9999), "Neplatn\xE1 potvrzen\xE1 Fatigue");
-    check85(int50(commandModifier, -100, 100) && int50(initiativeModifier, -100, 100), "Neplatn\xE9 GM modifik\xE1tory EML");
-    check85(int50(commandRoll, 1, 100) && int50(initiativeRoll, 1, 100), "Oba skute\u010Dn\xE9 d100 jsou povinn\xE9");
-    check85(Array.isArray(tieD10) && tieD10.length <= 30 && tieD10.every((x) => int50(x.command, 1, 10) && int50(x.initiative, 1, 10)), "Neplatn\xE9 skute\u010Dn\xE9 rozhodovac\xED d10");
+    check86(int50(commandML, 0, 200) && int50(initiativeML, 0, 200), "Intimidation pot\u0159ebuje ov\u011B\u0159en\xE9 Command a Initiative ML");
+    check86(int50(commandFatigue, 0, 9999) && int50(initiativeFatigue, 0, 9999), "Neplatn\xE1 potvrzen\xE1 Fatigue");
+    check86(int50(commandModifier, -100, 100) && int50(initiativeModifier, -100, 100), "Neplatn\xE9 GM modifik\xE1tory EML");
+    check86(int50(commandRoll, 1, 100) && int50(initiativeRoll, 1, 100), "Oba skute\u010Dn\xE9 d100 jsou povinn\xE9");
+    check86(Array.isArray(tieD10) && tieD10.length <= 30 && tieD10.every((x) => int50(x.command, 1, 10) && int50(x.initiative, 1, 10)), "Neplatn\xE9 skute\u010Dn\xE9 rozhodovac\xED d10");
     const rawCommand = commandML - commandFatigue + commandModifier, rawInitiative = initiativeML - initiativeFatigue + initiativeModifier;
     const emlCommand = effectiveMasteryLevel(rawCommand), emlInitiative = effectiveMasteryLevel(rawInitiative);
     const slCommand = successLevel(commandRoll, rawCommand), slInitiative = successLevel(initiativeRoll, rawInitiative);
@@ -107298,27 +107480,27 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     immediateConfirmed = false
   } = {}) {
     const s = validateEncounterSequence2(sequence);
-    check85(typeof id5 === "string" && id5.length > 0 && id5.length <= 120, "Intimidation vy\u017Eaduje jednozna\u010Dn\xE9 ID ud\xE1losti");
-    check85(s.active && !s.interruptActiveId && currentEncounterActor2(s) === actorId, "Intimidation pat\u0159\xED pr\xE1v\u011B jednaj\xEDc\xED postav\u011B");
-    check85(s.order.includes(targetId) && actorId !== targetId, "C\xEDl mus\xED b\xFDt jin\xFD skute\u010Dn\xFD \xFA\u010Dastn\xEDk st\u0159etnut\xED");
-    check85(encounterFreeActionAvailable2(s, actorId), "Intimidation vy\u017Eaduje dosud volnou akci na za\u010D\xE1tku tahu");
-    check85(dueEncounterEvents2(s, states10).length === 0, "Nejd\u0159\xEDve mus\xED b\xFDt vy\u0159e\u0161eny povinn\xE9 ud\xE1losti");
+    check86(typeof id5 === "string" && id5.length > 0 && id5.length <= 120, "Intimidation vy\u017Eaduje jednozna\u010Dn\xE9 ID ud\xE1losti");
+    check86(s.active && !s.interruptActiveId && currentEncounterActor2(s) === actorId, "Intimidation pat\u0159\xED pr\xE1v\u011B jednaj\xEDc\xED postav\u011B");
+    check86(s.order.includes(targetId) && actorId !== targetId, "C\xEDl mus\xED b\xFDt jin\xFD skute\u010Dn\xFD \xFA\u010Dastn\xEDk st\u0159etnut\xED");
+    check86(encounterFreeActionAvailable2(s, actorId), "Intimidation vy\u017Eaduje dosud volnou akci na za\u010D\xE1tku tahu");
+    check86(dueEncounterEvents2(s, states10).length === 0, "Nejd\u0159\xEDve mus\xED b\xFDt vy\u0159e\u0161eny povinn\xE9 ud\xE1losti");
     const permitted = guidedTurnChoices(s, states10);
-    check85(
+    check86(
       permitted.kind === "player-choice" && permitted.choices.includes("attack"),
       "Intimidation nem\u016F\u017Ee obej\xEDt povinnou akci, bezvl\xE1dn\xFD stav ani z\xE1kaz agresivn\xEDho jedn\xE1n\xED"
     );
-    check85(
+    check86(
       foeConfirmed === true && heardOrSawConfirmed === true && immediateConfirmed === true,
       "GM mus\xED potvrdit protivn\xEDka, skute\u010Dnou hrozbu a jej\xED p\u0159\xEDm\xE9 vn\xEDm\xE1n\xED"
     );
-    check85(
+    check86(
       typeof spokenThreat === "string" && spokenThreat.trim().length > 0 && spokenThreat.length <= 500,
       "Je nutn\xFD konkr\xE9tn\xED obsah vysloven\xE9 nebo bezprost\u0159edn\u011B p\u0159edveden\xE9 hrozby"
     );
     const before = states10?.[actorId], target = states10?.[targetId];
-    check85(before && target, "Chyb\xED potvrzen\xFD stav obou \xFA\u010Dastn\xEDk\u016F");
-    check85(
+    check86(before && target, "Chyb\xED potvrzen\xFD stav obou \xFA\u010Dastn\xEDk\u016F");
+    check86(
       !["KIA", "INC", "UNC"].includes(target.shock) && target.morale?.state !== "catatonic",
       "C\xEDl nen\xED schopen vn\xEDmat b\u011B\u017Enou hrozbu"
     );
@@ -107333,7 +107515,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       initiativeRoll,
       tieD10
     });
-    check85(!result4.needsTieD10, "\xDApln\xE1 rem\xEDza vy\u017Eaduje dal\u0161\xED skute\u010Dn\xFD rozhodovac\xED d10 od obou \xFA\u010Dastn\xEDk\u016F");
+    check86(!result4.needsTieD10, "\xDApln\xE1 rem\xEDza vy\u017Eaduje dal\u0161\xED skute\u010Dn\xFD rozhodovac\xED d10 od obou \xFA\u010Dastn\xEDk\u016F");
     const next = recordEncounterFreeAction2(s, { actorId, kind: "intimidate-foe" });
     next.log.push({ round: s.round, type: "intimidation-resolved", actorId, targetId, eventId: id5, winner: result4.winner, stars: result4.stars });
     const physicalDice = { rolls: [
@@ -108774,9 +108956,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     const healthBleeders = bleeding.filter((w) => isNoncombatMedicalOrigin2(medicalOriginOfWound2(w, s.events)));
     const bloodOrigin = bloodLossMedicalOrigin(s);
     if (s.bloodShockPending && s.shock !== "KIA") {
-      const check86 = (agenda?.all || []).find((e) => e.kind === "bleeding" && e.characterId === actorId && healthBleeders.some((w) => w.id === e.woundId));
+      const check87 = (agenda?.all || []).find((e) => e.kind === "bleeding" && e.characterId === actorId && healthBleeders.some((w) => w.id === e.woundId));
       const outsideCombat = isNoncombatMedicalOrigin2(bloodOrigin) || !bloodOrigin && healthBleeders.length > 0;
-      const bleedingTime = check86 ? nextTime(check86.minute, gmTime, displayMinute) : null;
+      const bleedingTime = check87 ? nextTime(check87.minute, gmTime, displayMinute) : null;
       rows2.push({
         ...item4(
           "blood-shock-pending",
@@ -108787,7 +108969,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           "Shock se p\u0159ehod\xED a\u017E po zastaven\xED v\u0161ech krv\xE1cen\xED, pokud to v\xFDsledn\xFD stav vy\u017Eaduje.",
           false
         ),
-        calendarCheck: check86
+        calendarCheck: check87
       });
     }
     if (s.asphyxiaComaPending?.active) rows2.push(item4(
@@ -109333,7 +109515,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.431";
+  var APP_VERSION = "94.432";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -112506,7 +112688,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function episodeTransportSkillIssue(v) {
     const requirement = episodeDroverRequirement93851(v);
     if (!requirement.present) return null;
-    const check86 = (field4, id5, skills3, role) => {
+    const check87 = (field4, id5, skills3, role) => {
       const missing2 = skills3.filter((skill6) => !episodeLearnedSkill93867(id5, skill6));
       if (!id5) return { field: field4, message: "Vyberte zp\u016Fsobilou postavu pro roli " + role + " (" + skills3.join(" a ") + " ML > 0)." };
       if (missing2.length) return { field: field4, message: role + " \xB7 " + (character(id5)?.name || "postava") + " \xB7 " + missing2.map((skill6) => skill6 + " ML 0").join(", ") + ". Vyberte jinou postavu nebo zm\u011B\u0148te zp\u016Fsob dopravy." };
@@ -112514,7 +112696,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
     const patient = (v.transportedMemberIds || []).length > 0;
     if (v.conveyance === "mount") {
-      const issue = patient ? check86("transportMountHandlerId", v.transportMountHandlerId, requirement.skills, "Vodi\u010D nebo jezdec u p\u0159evozu pacienta") : check86("travelRideRiderId", v.travelRideRiderId, ["Riding"], "Jezdec");
+      const issue = patient ? check87("transportMountHandlerId", v.transportMountHandlerId, requirement.skills, "Vodi\u010D nebo jezdec u p\u0159evozu pacienta") : check87("travelRideRiderId", v.travelRideRiderId, ["Riding"], "Jezdec");
       if (issue) return issue;
     }
     const accompany = ["mount", "cart", "wagon"].includes(v.conveyance) && !(v.conveyance === "mount" && patient);
@@ -112523,7 +112705,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       const field4 = "packHandler_" + id5;
       const { personId, position } = travelCompanionAssignment93956(v[field4] || "");
       if (!personId) continue;
-      const issue = check86(
+      const issue = check87(
         field4,
         personId,
         [position === "mounted" ? "Riding" : "Animalcraft"],
@@ -112533,7 +112715,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (v.conveyance === "mount" && patient) return null;
     const field3 = v.conveyance === "mount" && (v.stableAnimalIds || []).length <= 1 ? "travelRideRiderId" : "droverActorId";
-    return check86(field3, requirement.actorId, requirement.skills, "Hlavn\xED Drover");
+    return check87(field3, requirement.actorId, requirement.skills, "Hlavn\xED Drover");
   }
   function episodeSkillAuthorized(actorId, skill6) {
     const r = episodePendingSkillRequest;
@@ -112621,9 +112803,9 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   function episodeRequireTravelOperator93865(id5, memberIds2, role) {
     if (!(memberIds2 || []).includes(id5)) throw Error(role + ": postava nen\xED \u010Dlenem pr\xE1v\u011B vyhodnocovan\xE9 skupiny.");
-    const check86 = episodeTravelRoleEligibility93865(id5);
-    if (!check86.eligible) throw Error(role + ": " + (character(id5)?.name || id5) + " nem\u016F\u017Ee tuto \u010Dinnost vykon\xE1vat (" + check86.reason + "). Zvolte schopnou postavu; stav prone nejprve vy\u0159e\u0161te ve Zdrav\xED & Expozici.");
-    return check86;
+    const check87 = episodeTravelRoleEligibility93865(id5);
+    if (!check87.eligible) throw Error(role + ": " + (character(id5)?.name || id5) + " nem\u016F\u017Ee tuto \u010Dinnost vykon\xE1vat (" + check87.reason + "). Zvolte schopnou postavu; stav prone nejprve vy\u0159e\u0161te ve Zdrav\xED & Expozici.");
+    return check87;
   }
   function episodeTransportPatients93821(v) {
     if (v.kind !== "travel") return [];
@@ -112796,7 +112978,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (v.conveyance === "mount" && !(v.transportedMemberIds || []).length) {
         if (!v.travelRideAnimalId) return { field: "travelRideAnimalId", message: "J\xEDzda na zv\xED\u0159eti: vyberte konkr\xE9tn\xED j\xEDzdn\xED zv\xED\u0159e ze St\xE1je je\u0161t\u011B p\u0159ed vyhodnocen\xEDm." };
         if (!(v.stableAnimalIds || []).includes(v.travelRideAnimalId)) return { field: "stableAnimalIds", message: "J\xEDzda na zv\xED\u0159eti: zvolen\xE9 j\xEDzdn\xED zv\xED\u0159e mus\xED b\xFDt za\u0161krtnuto v seznamu St\xE1je. P\u0159ed zah\xE1jen\xEDm test\u016F z\u016Fst\xE1v\xE1 seznam aktivn\xED." };
-        const gear3 = planTravelEquipment93812(data, campaignKey4(data.campaignClock), v).checks.find((check86) => check86.status === "missing" && check86.id.startsWith("gear:"));
+        const gear3 = planTravelEquipment93812(data, campaignKey4(data.campaignClock), v).checks.find((check87) => check87.status === "missing" && check87.id.startsWith("gear:"));
         if (gear3) return { field: "transportEquipment", message: gear3.title + ". Dopl\u0148te v\xFDstroj v kontroln\xEDm seznamu dopravy a potom vyberte jezdce." };
         if (!v.travelRideRiderId || !(v.memberIds || []).includes(v.travelRideRiderId)) return { field: "travelRideRiderId", message: "J\xEDzda na zv\xED\u0159eti: vyberte konkr\xE9tn\xEDho jezdce s Riding ML z t\xE9to skupiny." };
       }
@@ -112806,7 +112988,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         const clock = data.campaignClock, cid = campaignKey4(clock);
         const occupancy = episodeOccupancy93956(v, clock);
         if (occupancy) {
-          const gear3 = planTravelEquipment93812(data, cid, v).checks.find((check86) => check86.status === "missing" && (check86.id.startsWith("gear:") || check86.id.startsWith("packHandler_")));
+          const gear3 = planTravelEquipment93812(data, cid, v).checks.find((check87) => check87.status === "missing" && (check87.id.startsWith("gear:") || check87.id.startsWith("packHandler_")));
           if (gear3) return { field: "stableAnimalIds", message: gear3.title + ". " + gear3.detail };
           const roster = travellingLivestock(data, cid);
           for (const ride of occupancy.riders) episodeMountLoad93956(ride, roster, cid);
@@ -114850,11 +115032,14 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  <p class="hc-hint">HMK 85: od p\u0159evzet\xED b\u011B\u017E\xED prvn\xED kontrola ka\u017Een\xED po nejv\xFD\u0161e jednom dni, pak podle dolo\u017Een\xE9 teploty a p\u0159\xEDpadn\xE9 konzervace. GM dod\xE1 skute\u010Dn\xFD hod d2/d4/d8/d12 pro ka\u017Ed\xFD po\u017Eivatel\xFD food-day; bez hodu nelze dal\u0161\xED \u010Das p\u0159ekro\u010Dit ani vydat neov\u011B\u0159en\xE9 j\xEDdlo. Star\xE9 \xFAlovky s GM trvanlivost\xED se nem\u011Bn\xED.</p>
  <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje fyzick\xE9 p\u0159evzet\xED, hmotnost a \u017Ee jde nyn\xED o \u010Derstv\xFD po\u017Eivatel\xFD \xFAlovek.</label>
  <button type="submit">P\u0159evz\xEDt skute\u010Dn\xFD \xFAlovek \xB7 invent\xE1\u0159 a ENC</button></form>`).join("")}
- ${carriedForagingFood.map((l) => `<form data-foraging-carry-eat><strong>${esc4(character(l.actorId)?.name || l.actorId)} \xB7 ${esc4(l.itemName)} \xB7 zb\xFDv\xE1 ${l.remaining} food-days \xB7 ${Number((l.totalWeightLb * l.remaining / l.quantity).toFixed(2))} lb ${Number.isInteger(l.freshUntilMinute) ? clock.minute > l.freshUntilMinute ? " \xB7 PO OV\u011A\u0158EN\xC9 TRVANLIVOSTI" : " \xB7 po\u017Eivateln\xE9 do minuty " + l.freshUntilMinute : ""}</strong>
+ ${carriedForagingFood.map((l) => {
+      const edible = l.edibleRemaining ?? l.remaining;
+      const canEat = edible > 0 && !l.freshnessDue && (!Number.isInteger(l.freshUntilMinute) || clock.minute <= l.freshUntilMinute);
+      return `<form data-foraging-carry-eat><strong>${esc4(character(l.actorId)?.name || l.actorId)} \xB7 ${esc4(l.itemName)} \xB7 zb\xFDv\xE1 ${l.remaining} food-days \xB7 ${Number((l.totalWeightLb * l.remaining / l.quantity).toFixed(2))} lb ${Number.isInteger(l.freshUntilMinute) ? clock.minute > l.freshUntilMinute ? " \xB7 PO OV\u011A\u0158EN\xC9 TRVANLIVOSTI" : " \xB7 po\u017Eivateln\xE9 do minuty " + l.freshUntilMinute : ""}</strong>
  <input type="hidden" name="carryId" value="${esc4(l.sourceJournalId)}"><input type="hidden" name="actorId" value="${esc4(l.actorId)}">
- <label>Skute\u010Dn\u011B sn\u011Bdeno (food-days)<input name="quantity" type="number" step="0.5" min="0.5" max="${l.remaining}" value="${Math.min(1, l.remaining)}" required></label>
+ <label>Skute\u010Dn\u011B sn\u011Bdeno (food-days)<input name="quantity" type="number" step="0.5" min="0.5" max="${edible}" value="${canEat ? Math.min(1, edible) : ""}" ${canEat ? "required" : "disabled"}></label>
  
- <button type="submit" ${l.freshnessDue || (l.edibleRemaining ?? l.remaining) <= 0 ? "disabled" : ""}>Zapsat skute\u010Dnou spot\u0159ebu z invent\xE1\u0159e</button></form>
+ <button type="submit" ${canEat ? "" : "disabled"}>Zapsat skute\u010Dnou spot\u0159ebu z invent\xE1\u0159e</button></form>
  ${l.format === WILD_FRESH_CARRY_939122 ? `<div class="hc-weather-care-card"><p class="hc-hint"><strong>HMK 85 \xB7 \u010Derstvost</strong> \xB7 jedl\xE9 ${l.edibleRemaining} food-days \xB7 zka\u017Een\xE9 a st\xE1le nesen\xE9 ${l.spoiledRemaining} food-days \xB7 dal\u0161\xED kontrola ${l.nextSpoilageMinute === null ? "nen\xED" : displayCampaignMinute2(l.nextSpoilageMinute)} \xB7 interval ${l.saltIntervalDays} d.</p>
  ${l.freshnessDue ? `<form data-hmk-wild-spoil data-hmk-wild-roll-count="${Math.ceil(l.edibleRemaining)}"><input type="hidden" name="actorId" value="${esc4(l.actorId)}"><input type="hidden" name="carryId" value="${esc4(l.sourceJournalId)}"><strong>Povinn\xFD hod zk\xE1zy \xB7 ${Math.ceil(l.edibleRemaining)} kostek</strong><label>Skute\u010Dn\xE9 po\u010Das\xED v m\xEDst\u011B skladov\xE1n\xED (potvrzuje GM)<select name="temperature"><option value="hot">Hot \xB7 d2</option><option value="warm">Warm \xB7 d4</option><option value="cool">Cool \xB7 d8</option><option value="cold">Cold \xB7 d12</option></select></label><label>Jednotliv\xE9 skute\u010Dn\xE9 hody odd\u011Blen\xE9 \u010D\xE1rkami<input name="rolls" required placeholder="Nap\u0159. 2,1,4"></label><label class="hc-check"><input type="checkbox" name="gmConfirmed" required> GM potvrzuje teplotu, v\u0161echny jednotliv\xE9 hody a term\xEDn</label><button type="submit">Ulo\u017Eit denn\xED kontrolu zk\xE1zy</button></form>` : ""}
  ${!l.saltFinished && l.edibleRemaining > 0 && !l.freshnessDue && !l.saltStartId ? `<form data-hmk-wild-salt-start><input type="hidden" name="actorId" value="${esc4(l.actorId)}"><input type="hidden" name="carryId" value="${esc4(l.sourceJournalId)}"><p>Nasolit \u010Derstv\xFD \xFAlovek \u2013 cel\xFD den podle HMK 85. Kalend\xE1\u0159 se neposouv\xE1 automaticky.</p><label class="hc-check"><input type="checkbox" name="saltConfirmed" required> GM potvrzuje skute\u010Dn\xE9 dostupn\xE9 mno\u017Estv\xED soli pro cel\xFD bal\xEDk</label><label class="hc-check"><input type="checkbox" name="gmConfirmed" required> GM potvrzuje zah\xE1jen\xED jednodenn\xED konzervace</label><button type="submit">Zah\xE1jit konzervaci</button></form>` : ""}
@@ -114863,7 +115048,8 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
   <input type="hidden" name="actorId" value="${esc4(l.actorId)}"><input type="hidden" name="carryId" value="${esc4(l.sourceJournalId)}">
   <label>Odlo\u017Een\xFD / zka\u017Een\xFD \xFAlovek (food-days)<input name="quantity" type="number" min="0.5" step="0.5" max="${l.remaining}" value="${Math.min(1, l.remaining)}" required></label>
   <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje fyzick\xE9 odstran\u011Bn\xED t\xE9to potravy z invent\xE1\u0159e.</label>
-  <button type="submit">Odlo\u017Eit skute\u010Dn\xFD \xFAlovek (ENC)</button></form>` : ""}`).join("")}
+  <button type="submit">Odlo\u017Eit skute\u010Dn\xFD \xFAlovek (ENC)</button></form>` : ""}`;
+    }).join("")}
  </details></section>`;
     const wildernessHTML = `<section class="hc-calendar hc-wilderness"><details ${forageRows.length || data.journal.some((j) => j.calendarCampaignId === campaignKey4(clock) && j.calendarTrekProof?.encounter?.encounter && !encounterGMResolution(data.journal, j.id, campaignKey4(clock))) || data.journal.some((j) => j.calendarCampaignId === campaignKey4(clock) && ["misdirection", "lost"].includes(j.calendarTrekProof?.hazards?.direction) && !j.calendarTrekProof?.reusedModeRollsFrom && !directionGMResolution(data.journal, j.id, campaignKey4(clock))) ? "open" : ""}><summary>Wilderness Tasks \xB7 Foraging / Stalking / Vigilance (HMK 147) \xB7 ${forageRows.length} k dolo\u017Een\xED</summary>
  <p class="hc-hint"><strong>Kdy se otev\u0159e formul\xE1\u0159?</strong> A\u017E po p\u0159\xEDprav\u011B a ulo\u017Een\xED intervalu, ve kter\xE9m se z\xEDskal alespo\u0148 jeden Foraging Mode, se n\xED\u017Ee uk\xE1\u017Ee formul\xE1\u0159 pro jeho skute\u010Dn\xE9 vyhodnocen\xED. Zvol\xEDte biotop a druh hledan\xE9 z\xE1soby, pak za ka\u017Ed\xFD z\xEDskan\xFD Foraging Mode zvl\xE1\u0161\u0165 hod\xEDte d10. Kdy\u017E re\u017Eimy neexistuj\xED, nic se nevypl\u0148uje. Foraging: jeden d10 za ka\u017Ed\xFD skute\u010Dn\u011B potvrzen\xFD re\u017Eim, podle okoln\xEDho biotopu a sez\xF3ny. Nalezen\xE9 j\xEDdlo/voda/byliny jsou nejprve \xFA\u010Detn\xEDm \u010Dasov\xFDm d\u016Fkazem (nikoli nezdokumentovanou fyzickou polo\u017Ekou invent\xE1\u0159e). Stalking zp\u0159\xEDstup\u0148uje Tracking ve Skill Workbench. Stalking/Vigilance se zachov\xE1vaj\xED pro vyhodnocen\xED p\u0159ekvapen\xED b\u011Bhem Encounter; bez dolo\u017Een\xE9 procedury se nep\u0159id\u011Bluje fiktivn\xED bonus.</p>
@@ -117168,6 +117354,24 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
     const isFishing = choice2.kind === "timed" && choice2.value === "fishing";
     const isTrapping = choice2.kind === "timed" && choice2.value === "trapping";
     form.classList.toggle("hsk-fishing-specific-597", isFishing);
+    if (isTrapping && !form.dataset.hmkTrapping) {
+      form.dataset.hmkTrapping = "yes";
+      const first = form.elements.namedItem("secondary1"), second = form.elements.namedItem("secondary2");
+      for (const option of first.options) {
+        option.disabled = option.hidden = !!option.value && !TRAPPING_SECONDARIES.includes(option.value);
+      }
+      if (first.selectedOptions[0]?.disabled) first.value = "";
+      second.value = "";
+      second.disabled = true;
+      const label4 = first.closest("label");
+      label4.firstChild.textContent = "Voliteln\xE1 dopl\u0148kov\xE1 dovednost pro pasti ";
+      label4.append(Object.assign(document.createElement("small"), {
+        textContent: "P\u0159i S nebo CS p\u0159id\xE1 zvolen\xE1 dovednost +1 k SV \xFAlovku podle HMK 85."
+      }));
+      const extra = form.querySelector(".hsk-sv-extras");
+      extra.before(label4);
+      extra.hidden = true;
+    }
     const title2 = form.closest('[data-skill-section="value"]')?.querySelector(":scope > h3");
     if (title2) title2.textContent = isTrapping ? "Trapping \xB7 osmihodinov\xFD Survival Success Value (d100)" : isFishing ? "Fishing \xB7 konkr\xE9tn\xED \u010Dty\u0159hodinov\xFD Success Value (d100)" : choice2.kind === "timed" && choice2.value === "drawing" ? "Drawing \xB7 kvalita d\xEDla podle Success Value" : choice2.kind === "timed" && choice2.value === "cookery" ? "Cookery \xB7 p\u0159ipraven\xE9 j\xEDdlo podle Success Value" : choice2.kind === "timed" && choice2.value === "glassworking" ? "Glassworking \xB7 kvalita v\xFDrobku podle Success Value" : choice2.kind === "timed" && choice2.value === "woodworking" ? "Woodworking \xB7 kvalita v\xFDrobku podle Success Value" : "2. Success Value \xB7 dlouhodob\xE1 \u010Dinnost";
   }
@@ -124180,8 +124384,8 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     taLedger = next;
   }
   function saveInClosePair(a, b, active3, transition) {
-    const check86 = validateInCloseTransition({ active: active3, ...transition });
-    if (!check86.ok) return { ok: false, reason: check86.reason };
+    const check87 = validateInCloseTransition({ active: active3, ...transition });
+    if (!check87.ok) return { ok: false, reason: check87.reason };
     const allowed3 = new Set(selectedEncounterCharacters().map((c) => c.id));
     if (!allowed3.has(a) || !allowed3.has(b) || a === b) return { ok: false, reason: "Vyberte dv\u011B r\u016Fzn\xE9 postavy ze st\u0159etnut\xED." };
     let nextLedger = null;
@@ -124460,8 +124664,8 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     if (d.injuryEvidence) {
       if (d.injuryEvidence.round !== combatClock.round || d.injuryEvidence.signatures?.some((x) => combatInjurySignature(x.id) !== x.signature)) throw Error("Zran\u011Bn\xED, Shock nebo kolo se zm\u011Bnily; nejprve p\u0159epo\u010D\xEDtejte Melee");
     }
-    const check86 = replayCombatDraft(d);
-    if (!check86.ok) throw Error("N\xE1vrh z\xE1sahu nepro\u0161el nez\xE1visl\xFDm kontroln\xEDm p\u0159epo\u010Dtem");
+    const check87 = replayCombatDraft(d);
+    if (!check87.ok) throw Error("N\xE1vrh z\xE1sahu nepro\u0161el nez\xE1visl\xFDm kontroln\xEDm p\u0159epo\u010Dtem");
     return d;
   }
   function firstGuidedMandatoryDue(chars) {
@@ -127270,11 +127474,14 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (!pending.length) return "";
     return '<section class="hsk-special-commits"><h3>Trapping \xB7 \xFAlovek z p\u016Fvodn\xEDho Survival SV (HMK 85)</h3>' + pending.map((j) => {
       const p = j.skillTestProof, r = p?.a || p?.result;
-      const skills3 = (p?.secondarySkills || []).filter((x) => ["Woodworking", "Metalcraft"].includes(x));
+      const skills3 = (p?.secondarySkills || []).filter((x) => TRAPPING_SECONDARIES.includes(x));
+      const secondary = p?.trappingSecondaryRule ? trappingSecondarySkill(p.secondarySkills) : null;
+      const automaticBonus = secondary && secondary !== "none" && ["S", "CS"].includes(r?.level);
       return `<form data-hmk-trapping-result class="hsk-critical-next"><input type="hidden" name="originId" value="${esc4(j.id)}">
    <p>Survival d100 ${esc4(r?.roll)} \xB7 ${esc4(r?.level)} \xB7 SV ${esc4(r?.sv)}. Osm hodin ji\u017E bylo potvrzeno v kalend\xE1\u0159i.</p>
+   ${secondary ? `<p>${secondary === "none" ? "Bez dopl\u0148kov\xE9 dovednosti" : esc4(secondary)} \xB7 ${automaticBonus ? "+1 SV za \xFAsp\u011B\u0161n\xFD Survival" : "bez bonusu k SV \xFAlovku"}</p>` : `
    <label>Ov\u011B\u0159en\xFD Secondary Modifier<select name="secondary"><option value="none">Bez bonusu</option>${skills3.map((x) => `<option value="${esc4(x)}">${esc4(x)}</option>`).join("")}</select></label>
-   <label>Je bonus +1 u S/CS u\u017E zahrnut\xFD v p\u016Fvodn\xEDm SV?<select name="bonusNotCounted"><option value="">Ano nebo bez bonusu</option><option value="yes">Ne, zapo\u010D\xEDtat jednou</option></select></label>
+   <label>Je bonus +1 u S/CS u\u017E zahrnut\xFD v p\u016Fvodn\xEDm SV?<select name="bonusNotCounted"><option value="">Ano nebo bez bonusu</option><option value="yes">Ne, zapo\u010D\xEDtat jednou</option></select></label>`}
    <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje dokon\u010Den\xFDch osm hodin a tento v\xFDsledek.</label>
    <button type="submit">Potvrdit v\xFDnos past\xED \xB7 HMK 85</button><output role="status" aria-live="polite"></output></form>`;
     }).join("") + "</section>";
@@ -127402,8 +127609,8 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         actorId: selected,
         minute: data.campaignClock.minute,
         originId: f.elements.namedItem("originId").value,
-        secondary: f.elements.namedItem("secondary").value,
-        secondaryNotAlreadyCounted: f.elements.bonusNotCounted.value === "yes",
+        secondary: f.elements.namedItem("secondary")?.value,
+        secondaryNotAlreadyCounted: f.elements.namedItem("bonusNotCounted")?.value === "yes",
         periodConfirmed: f.elements.namedItem("gmConfirmed").checked
       });
       recordSkillEvidence("Trapping \xB7 potvrzen\xFD \xFAlovek", `HMK 85 \xB7 8 hodin, Survival SV ${p.sourceSV}, bonus ${p.bonus}, ${p.foodDays} food-days masa. Potrava je pouze dolo\u017Eena; p\u0159evzet\xED mus\xED GM potvrdit zvl\xE1\u0161\u0165.`, p, null);
@@ -131006,6 +131213,10 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const gmPlan = gm2 && data.campaignClock?.plans?.find((p) => p.id === gm2.id);
       const gmLink = gmPlan && gmPlan.characterId === selected && gmPlan.destination === "skills" && gmPlan.skill === gm2.skill && (proof2?.skill === gm2.skill || proof2?.skills?.[0] === gm2.skill) && data.campaignClock.minute >= (gmPlan.trigger === "end" ? gmPlan.endMinute : gmPlan.minute) && !data.journal.some((j) => j.calendarGMTestPlanId === gmPlan.id) ? gmPlan.id : null;
       const trappingSkill = proof2?.type === "secondary-mastery-value-test" && (proof2?.skills?.[0] || proof2?.skill) === "Survival" && view === "skills" && activeSkillTab === "value" && skillSVChoice595?.actorId === selected && skillSVChoice595?.kind === "timed" && skillSVChoice595.value === "trapping";
+      if (trappingSkill) {
+        trappingSecondarySkill(proof2.secondarySkills);
+        proof2 = { ...proof2, trappingSecondaryRule: true };
+      }
       const trappingStarts = trappingSkill ? projectJournal().filter((j) => j.characterId === selected && j.calendarCampaignId === campaignKey4(data.campaignClock) && j.calendarTrappingStart93908) : [];
       const usedTrapping = new Set(projectJournal().flatMap((j) => [j.calendarTrappingSV93908?.startId, j.calendarTrappingCancel93909?.startId].filter(Boolean)));
       const trappingStart = trappingStarts.findLast((j) => !usedTrapping.has(j.id));
@@ -134979,8 +135190,9 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     if (!active3) maker.value = "";
     for (const name7 of ["secondary1", "secondary2"]) {
       const input = form.elements.namedItem(name7);
-      input.closest("label").hidden = active3 || !!timed;
-      input.disabled = active3 || !!timed;
+      const hide = active3 || !!timed || form.dataset.hmkTrapping === "yes" && name7 === "secondary2";
+      input.closest("label").hidden = hide;
+      input.disabled = hide;
     }
   }
   function selectedFletchingProject996(form) {
@@ -158427,11 +158639,11 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     return episodeTravelRoleEligibility93865(id5);
   }
   function sharedLeadEligibility(id5, kind2) {
-    const check86 = sharedActiveActorEligibility93867(id5, kind2);
+    const check87 = sharedActiveActorEligibility93867(id5, kind2);
     const skill6 = kind2 === "tracking" ? "Tracking" : ["travel", "forage"].includes(kind2) ? "Survival" : null;
-    if (check86.eligible && skill6 && !episodeLearnedSkill93867(id5, skill6))
+    if (check87.eligible && skill6 && !episodeLearnedSkill93867(id5, skill6))
       return { eligible: false, reason: "chyb\xED osvojen\xFD " + skill6 + " (ML 0)" };
-    return check86;
+    return check87;
   }
   function sharedPassengerEligibility93867(id5, plan) {
     const c = character(id5);
@@ -158550,14 +158762,14 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const testedSkill = { travel: "Survival", forage: "Survival", tracking: "Tracking", watch: "Awareness" }[r.kind];
       const actorSkillLabel = (actorId) => testedSkill ? " \xB7 " + testedSkill + " ML " + episodeTransportSkillML(actorId, testedSkill) : "";
       const actorChoices = eligible3.map((actor) => ({ actor, check: sharedLeadEligibility(actor.id, r.kind) }));
-      const blockedActors = actorChoices.filter(({ check: check86 }) => !check86.eligible);
-      const actorHelp = !locked && !r.actorId && actorChoices.length && blockedActors.length === actorChoices.length ? blockedActors.map(({ actor, check: check86 }) => actor.name + ": " + check86.reason + ".").join(" ") + (blockedActors.some(({ actor, check: check86 }) => check86.reasons?.length === 1 && persistentStateOf(actor).posture?.prone) ? " Ve Zdrav\xED & Expozici otev\u0159ete \u201ERu\u010Dn\u011B nastavit Shock stav postavy (GM)\u201C a potvr\u010Fte skute\u010Dn\xE9 vst\xE1n\xED." : "") : "";
+      const blockedActors = actorChoices.filter(({ check: check87 }) => !check87.eligible);
+      const actorHelp = !locked && !r.actorId && actorChoices.length && blockedActors.length === actorChoices.length ? blockedActors.map(({ actor, check: check87 }) => actor.name + ": " + check87.reason + ".").join(" ") + (blockedActors.some(({ actor, check: check87 }) => check87.reasons?.length === 1 && persistentStateOf(actor).posture?.prone) ? " Ve Zdrav\xED & Expozici otev\u0159ete \u201ERu\u010Dn\u011B nastavit Shock stav postavy (GM)\u201C a potvr\u010Fte skute\u010Dn\xE9 vst\xE1n\xED." : "") : "";
       const members = r.memberIds || [];
       const groupChoices = Array.from({ length: Math.max(groupLimit, groupNumber) }, (_, i) => i + 1);
       const memberHTML = `<details class="hc-episode-group-members" ${!members.length ? 'data-hmk-travel-invalid="yes"' : ""} ${sharedPlanMembersOpen93806 === r.id ? "open" : ""}><summary>${members.length} ${members.length === 1 ? "\u010Dlen" : "\u010Dlenov\xE9"} \xB7 ${esc4(members.map((id5) => character(id5)?.name || id5).join(", ") || "vybrat")}</summary><div class="hc-episode-group-member-list">${actors.map((c) => `<label class="hc-check"><input type="checkbox" data-shared-plan-member="${esc4(r.id)}" value="${esc4(c.id)}" ${members.includes(c.id) ? "checked" : ""} ${locked || reserved.has(c.id) || !(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? "disabled" : ""} title="${esc4((r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).reason || "")}">${esc4(c.name)}${!(r.kind === "travel" ? sharedPassengerEligibility93867(c.id, r) : sharedActiveActorEligibility93867(c.id, r.kind)).eligible ? " \xB7 NEZP\u016ESOBIL\xDD" : ""}${c.id === r.actorId ? " \xB7 hlavn\xED vykonavatel" : ""}${esc4(actorSkillLabel(c.id))}</label><label class="hc-episode-guide-radio"><input type="radio" name="guide-${esc4(r.id)}" data-shared-plan-guide="${esc4(r.id)}" value="${esc4(c.id)}" ${c.id === r.actorId ? "checked" : ""} ${locked || !members.includes(c.id) || !sharedLeadEligibility(c.id, r.kind).eligible ? "disabled" : ""} title="${esc4(sharedLeadEligibility(c.id, r.kind).reason || "Hlavn\xED vykonavatel")}">Hlavn\xED</label>`).join("")}</div><p class="hc-hint">Ka\u017Ed\xE1 skupina m\xE1 jednoho hlavn\xEDho vykonavatele. P\u0159\xEDtomn\xED \u010Dlenov\xE9 jsou evidov\xE1ni spole\u010Dn\u011B; jejich Assistance se neposkytuje automaticky, ale a\u017E na v\xFDslovn\u011B potvrzen\xE9m Skill Testu s vlastn\xEDm ML.</p></details>`;
       return `<tr data-shared-plan-card="${esc4(r.id)}" class="${r.done ? "hc-shared-plan-done" : ""} ${active3 ? "hc-shared-plan-active" : ""}">
   <td><select aria-label="Skupina \u0159\xE1dku ${index + 1}" data-shared-plan-group="${esc4(r.id)}" ${locked ? "disabled" : ""}>${groupChoices.map((n) => `<option value="${n}" ${n === groupNumber ? "selected" : ""} ${n !== groupNumber && usedNumbers.has(n) ? "disabled" : ""}>Skupina ${n}</option>`).join("")}</select></td>
-  <td><select aria-label="${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} skupiny ${groupNumber}" data-shared-row-actor="${esc4(r.id)}" ${!r.actorId || !members.includes(r.actorId) ? 'aria-invalid="true"' : ""} ${locked ? "disabled" : ""}><option value="">\u2014 ${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} \u2014</option>${actorChoices.map(({ actor, check: check86 }) => `<option value="${esc4(actor.id)}" ${r.actorId === actor.id ? "selected" : ""} ${check86.eligible ? "" : "disabled"} title="${esc4(check86.reason)}">${esc4(actor.name + actorSkillLabel(actor.id) + (check86.eligible ? "" : " \xB7 " + check86.reason))}</option>`).join("")}</select>${actorHelp ? `<small class="hc-shared-plan-error" role="status">${esc4(actorHelp)}</small>` : ""}</td>
+  <td><select aria-label="${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} skupiny ${groupNumber}" data-shared-row-actor="${esc4(r.id)}" ${!r.actorId || !members.includes(r.actorId) ? 'aria-invalid="true"' : ""} ${locked ? "disabled" : ""}><option value="">\u2014 ${r.kind === "travel" ? "Pr\u016Fvodce" : "Postava"} \u2014</option>${actorChoices.map(({ actor, check: check87 }) => `<option value="${esc4(actor.id)}" ${r.actorId === actor.id ? "selected" : ""} ${check87.eligible ? "" : "disabled"} title="${esc4(check87.reason)}">${esc4(actor.name + actorSkillLabel(actor.id) + (check87.eligible ? "" : " \xB7 " + check87.reason))}</option>`).join("")}</select>${actorHelp ? `<small class="hc-shared-plan-error" role="status">${esc4(actorHelp)}</small>` : ""}</td>
   <td>${memberHTML}</td>
   <td><select aria-label="\u010Cinnost skupiny ${groupNumber}" data-shared-plan-kind="${esc4(r.id)}" ${locked ? "disabled" : ""}>${SHARED_PLAN_KINDS_93771.map(([key7, name7]) => episodeTrackingOption93833(r.actorId, key7, name7, r.kind === key7)).join("")}</select></td>
   <td>${sharedFixedMode93773() ? `<strong>${sharedTimeWindowDraft.minutes} min</strong><small>Cel\xFD interval</small>` : `<input aria-label="D\xE9lka \u010Dinnosti ${index + 1}" type="number" min="1" max="${max}" value="${r.minutes || ""}" data-shared-plan-minutes="${esc4(r.id)}" ${locked ? "disabled" : ""}>`}</td>
@@ -162181,11 +162393,11 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const list3 = [...sharedTimeWindowQueue];
       const stagedSkills = sharedUncommittedSkillRows93769();
       if (sharedTimeWindowPlans.every((p) => p.episodeRowV === 3)) {
-        const check86 = planFixedEpisode93773(sharedTimeWindowDraft, sharedTimeWindowPlans, sharedWeatherSources93772().map((w) => w.id));
-        if (check86.errors.length || list3.length !== check86.scheduled.length) throw Error("Pevn\xE1 epizoda m\xE1 neplatn\xE9 nebo ne\xFApln\xE9 \u010Dinnosti.");
+        const check87 = planFixedEpisode93773(sharedTimeWindowDraft, sharedTimeWindowPlans, sharedWeatherSources93772().map((w) => w.id));
+        if (check87.errors.length || list3.length !== check87.scheduled.length) throw Error("Pevn\xE1 epizoda m\xE1 neplatn\xE9 nebo ne\xFApln\xE9 \u010Dinnosti.");
         for (const q of list3) {
           const ep = q.patch?.journal?.find((j) => j.id === q.sourceId)?.calendarTimeEpisode;
-          if (!ep || !check86.scheduled.some((r) => r.startMinute === ep.startMinute && r.endMinute === ep.endMinute && r.actorId === (ep.orientation?.guideId || ep.trackingMemory?.guideId || ep.settings?.guideId || ep.memberIds?.[0]) && JSON.stringify([...r.memberIds].sort()) === JSON.stringify([...ep.memberIds || []].sort())))
+          if (!ep || !check87.scheduled.some((r) => r.startMinute === ep.startMinute && r.endMinute === ep.endMinute && r.actorId === (ep.orientation?.guideId || ep.trackingMemory?.guideId || ep.settings?.guideId || ep.memberIds?.[0]) && JSON.stringify([...r.memberIds].sort()) === JSON.stringify([...ep.memberIds || []].sort())))
             throw Error("Doklad \u010Dinnosti neodpov\xEDd\xE1 cel\xE9mu intervalu.");
           fixedAccidentMinute93773({ startMinute: ep.startMinute, endMinute: ep.endMinute, minutes: ep.minutes, hazards: ep.hazardDetails || [] });
         }
@@ -162663,8 +162875,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
         if (sharedEpisodeAutoRun93772) {
           sharedEpisodeAutoRun93772 = false;
           const nextPlan = sharedTimeWindowPlans.find((p) => !p.done);
-          const check86 = sharedPlanState93771();
-          notice = nextPlan && check86.errors.length ? "Dokon\u010Den\xE1 skupina je zachov\xE1na. Dal\u0161\xED skupina: " + check86.errors[0].message : "Skupina potvrzena bez posunu \u010Dasu. Nyn\xED lze u dal\u0161\xED skupiny vybrat vlastn\xED potvrzen\xE9 po\u010Das\xED a krajinu p\u0159ed jej\xEDm otev\u0159en\xEDm.";
+          const check87 = sharedPlanState93771();
+          notice = nextPlan && check87.errors.length ? "Dokon\u010Den\xE1 skupina je zachov\xE1na. Dal\u0161\xED skupina: " + check87.errors[0].message : "Skupina potvrzena bez posunu \u010Dasu. Nyn\xED lze u dal\u0161\xED skupiny vybrat vlastn\xED potvrzen\xE9 po\u010Das\xED a krajinu p\u0159ed jej\xEDm otev\u0159en\xEDm.";
         }
         persistEpisodeDraftSidecar();
         render();

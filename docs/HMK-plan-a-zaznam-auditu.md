@@ -839,3 +839,9 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - Porovnány tištěné tabulky, zdroje JS a skutečné výstupy. Opraven nepřesný výklad remízy Surprise v Encyklopedii a doplněn výsledek Aware/Confused před uložením. Cestovní výpočty a uložené doklady používají dosavadní pravidlové funkce.
 - Živě prošel Fishing po odpracování 240 minut, vodorovný a svislý Jumping, 30minutový pochod až k potvrzenému setkání, shoda S/S i F/F a reload. Encyklopedie prošla na třech šířkách. Strojově ověřeno 2 052 porovnání, dalších 5 očekávaných odmítnutí a regrese dříve ověřených dat.
 - Živě zůstává otevřený celý Tracking CF s navazujícím Bearing, následky Fishing CF a Jumping CF a další specializované Skill Checky. [Úplný záznam etapy a odkazy na testovací důkazy](HMK-audit-Encyklopedie-Skill-Checky-Cestovani-v94.431.md).
+
+## Encyklopedie · pasti, čerstvost zásob a Weather Lore · v94.432
+
+- Doplněny tabulky pro Trapping, kažení a konzervaci (HMK 85) a pro Weather Lore, WF, směry d12 a dobu regionálního větru (64). Ověřeny hodnoty na obrazu PDF, ve výpočtech a podle rozsahu i v Chromium.
+- Trapping připustí jeden volitelný Secondary Modifier, Woodworking nebo Metalcraft. Při S/CS rozhoduje o +1 SV potvrzená volba v původním Survival testu. Před změnou šlo při hodu použít nesouvisející dovednosti a správný bonus pak opomenout. Spotřeba úlovku teď přímo ve formuláři respektuje množství jedlé potravy.
+- Živě ověřen postup od 480 odpracovaných minut přes výnos a převzetí masa až po kažení, konzervaci, spotřebu, odložení a reload. V projektu Weather Lore prošly všechny čtyři výsledky a regionální vítr se zápisem v Kalendáři. Strojově 1 621 porovnání a 29 odmítnutí. Otevřený zůstává živý Tracking CF s navazujícím Bearing, Fishing CF a Jumping CF. [Pravidlový rozpis a testovací důkazy](HMK-audit-Encyklopedie-Survival-a-Pocasi-v94.432.md).

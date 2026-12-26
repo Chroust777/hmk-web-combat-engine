@@ -84,7 +84,7 @@ import {criticalActivities,skillFollowupActivities,skillFailureGuidance,critical
 import {balanceWidthOutcome} from './src/integration/hmk-skill-balance-547.js?v=94.210';
 import {fishingCatchCandidate,resolveFishingCatch} from './src/integration/hmk-fishing-catch-548.js';
 import {FISH_START_V2,fishingStart93910,fishingProgress93910,fishingWork93910,fishingCancel93910,fishingSVLink93910,validateFishingTime93910} from './src/integration/hmk-fishing-time-93910.js?v=93.910';
-import {trappingStart93908,trappingStart93909,trappingProgress93909,trappingWork93909,trappingCancel93909,trappingSVLink93909,trappingResult93908,validateTrappingJournal93908} from './src/integration/hmk-trapping-93908.js?v=93.909';
+import {trappingStart93908,trappingStart93909,trappingProgress93909,trappingWork93909,trappingCancel93909,trappingSVLink93909,trappingResult93908,validateTrappingJournal93908,TRAPPING_SECONDARIES,trappingSecondarySkill} from './src/integration/hmk-trapping-93908.js?v=94.432';
 import {catchSource93908,createCatchCarry93908,createFreshCatchCarry93912,discardWildCatch93908,validateCatchCarry93908} from './src/integration/hmk-wild-catch-93908.js?v=93.914';
 import {WILD_FRESH_CARRY_93912,wildFreshState93912,wildSpoilage93912,wildSaltStart93912,wildSaltFinish93912,validateWildFreshness93912,assertWildDueBeforeAdvance93912} from './src/integration/hmk-wild-freshness-93912.js?v=93.914';
 import {animalTrainingCandidate,resolveAnimalTraining} from './src/integration/hmk-animal-training-548.js';
@@ -447,7 +447,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.431';
+const APP_VERSION='94.432';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5494,11 +5494,14 @@ function campaignCalendarView(){
  <p class="hc-hint">HMK 85: od převzetí běží první kontrola kažení po nejvýše jednom dni, pak podle doložené teploty a případné konzervace. GM dodá skutečný hod d2/d4/d8/d12 pro každý poživatelý food-day; bez hodu nelze další čas překročit ani vydat neověřené jídlo. Staré úlovky s GM trvanlivostí se nemění.</p>
  <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje fyzické převzetí, hmotnost a že jde nyní o čerstvý poživatelý úlovek.</label>
  <button type="submit">Převzít skutečný úlovek · inventář a ENC</button></form>`).join('')}
- ${carriedForagingFood.map(l=>`<form data-foraging-carry-eat><strong>${esc(character(l.actorId)?.name||l.actorId)} · ${esc(l.itemName)} · zbývá ${l.remaining} food-days · ${Number((l.totalWeightLb*l.remaining/l.quantity).toFixed(2))} lb ${Number.isInteger(l.freshUntilMinute)?(clock.minute>l.freshUntilMinute?' · PO OVĚŘENÉ TRVANLIVOSTI':' · poživatelné do minuty '+l.freshUntilMinute):''}</strong>
+ ${carriedForagingFood.map(l=>{
+ const edible=l.edibleRemaining??l.remaining;
+ const canEat=edible>0&&!l.freshnessDue&&(!Number.isInteger(l.freshUntilMinute)||clock.minute<=l.freshUntilMinute);
+ return `<form data-foraging-carry-eat><strong>${esc(character(l.actorId)?.name||l.actorId)} · ${esc(l.itemName)} · zbývá ${l.remaining} food-days · ${Number((l.totalWeightLb*l.remaining/l.quantity).toFixed(2))} lb ${Number.isInteger(l.freshUntilMinute)?(clock.minute>l.freshUntilMinute?' · PO OVĚŘENÉ TRVANLIVOSTI':' · poživatelné do minuty '+l.freshUntilMinute):''}</strong>
  <input type="hidden" name="carryId" value="${esc(l.sourceJournalId)}"><input type="hidden" name="actorId" value="${esc(l.actorId)}">
- <label>Skutečně snědeno (food-days)<input name="quantity" type="number" step="0.5" min="0.5" max="${l.remaining}" value="${Math.min(1,l.remaining)}" required></label>
+ <label>Skutečně snědeno (food-days)<input name="quantity" type="number" step="0.5" min="0.5" max="${edible}" value="${canEat?Math.min(1,edible):''}" ${canEat?'required':'disabled'}></label>
  
- <button type="submit" ${l.freshnessDue||((l.edibleRemaining??l.remaining)<=0)?'disabled':''}>Zapsat skutečnou spotřebu z inventáře</button></form>
+ <button type="submit" ${canEat?'':'disabled'}>Zapsat skutečnou spotřebu z inventáře</button></form>
  ${l.format===WILD_FRESH_CARRY_93912?`<div class="hc-weather-care-card"><p class="hc-hint"><strong>HMK 85 · čerstvost</strong> · jedlé ${l.edibleRemaining} food-days · zkažené a stále nesené ${l.spoiledRemaining} food-days · další kontrola ${l.nextSpoilageMinute===null?'není':displayCampaignMinute(l.nextSpoilageMinute)} · interval ${l.saltIntervalDays} d.</p>
  ${l.freshnessDue?`<form data-hmk-wild-spoil data-hmk-wild-roll-count="${Math.ceil(l.edibleRemaining)}"><input type="hidden" name="actorId" value="${esc(l.actorId)}"><input type="hidden" name="carryId" value="${esc(l.sourceJournalId)}"><strong>Povinný hod zkázy · ${Math.ceil(l.edibleRemaining)} kostek</strong><label>Skutečné počasí v místě skladování (potvrzuje GM)<select name="temperature"><option value="hot">Hot · d2</option><option value="warm">Warm · d4</option><option value="cool">Cool · d8</option><option value="cold">Cold · d12</option></select></label><label>Jednotlivé skutečné hody oddělené čárkami<input name="rolls" required placeholder="Např. 2,1,4"></label><label class="hc-check"><input type="checkbox" name="gmConfirmed" required> GM potvrzuje teplotu, všechny jednotlivé hody a termín</label><button type="submit">Uložit denní kontrolu zkázy</button></form>`:''}
  ${!l.saltFinished&&l.edibleRemaining>0&&!l.freshnessDue&&!l.saltStartId?`<form data-hmk-wild-salt-start><input type="hidden" name="actorId" value="${esc(l.actorId)}"><input type="hidden" name="carryId" value="${esc(l.sourceJournalId)}"><p>Nasolit čerstvý úlovek – celý den podle HMK 85. Kalendář se neposouvá automaticky.</p><label class="hc-check"><input type="checkbox" name="saltConfirmed" required> GM potvrzuje skutečné dostupné množství soli pro celý balík</label><label class="hc-check"><input type="checkbox" name="gmConfirmed" required> GM potvrzuje zahájení jednodenní konzervace</label><button type="submit">Zahájit konzervaci</button></form>`:''}
@@ -5507,7 +5510,7 @@ function campaignCalendarView(){
   <input type="hidden" name="actorId" value="${esc(l.actorId)}"><input type="hidden" name="carryId" value="${esc(l.sourceJournalId)}">
   <label>Odložený / zkažený úlovek (food-days)<input name="quantity" type="number" min="0.5" step="0.5" max="${l.remaining}" value="${Math.min(1,l.remaining)}" required></label>
   <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje fyzické odstranění této potravy z inventáře.</label>
-  <button type="submit">Odložit skutečný úlovek (ENC)</button></form>`:''}`).join('')}
+  <button type="submit">Odložit skutečný úlovek (ENC)</button></form>`:''}`;}).join('')}
  </details></section>`;
  const wildernessHTML=`<section class="hc-calendar hc-wilderness"><details ${forageRows.length||data.journal.some(j=>j.calendarCampaignId===campaignKey(clock)&&j.calendarTrekProof?.encounter?.encounter&&!encounterGMResolution(data.journal,j.id,campaignKey(clock)))||data.journal.some(j=>j.calendarCampaignId===campaignKey(clock)&&['misdirection','lost'].includes(j.calendarTrekProof?.hazards?.direction)&&!j.calendarTrekProof?.reusedModeRollsFrom&&!directionGMResolution(data.journal,j.id,campaignKey(clock)))?'open':''}><summary>Wilderness Tasks · Foraging / Stalking / Vigilance (HMK 147) · ${forageRows.length} k doložení</summary>
  <p class="hc-hint"><strong>Kdy se otevře formulář?</strong> Až po přípravě a uložení intervalu, ve kterém se získal alespoň jeden Foraging Mode, se níže ukáže formulář pro jeho skutečné vyhodnocení. Zvolíte biotop a druh hledané zásoby, pak za každý získaný Foraging Mode zvlášť hodíte d10. Když režimy neexistují, nic se nevyplňuje. Foraging: jeden d10 za každý skutečně potvrzený režim, podle okolního biotopu a sezóny. Nalezené jídlo/voda/byliny jsou nejprve účetním časovým důkazem (nikoli nezdokumentovanou fyzickou položkou inventáře). Stalking zpřístupňuje Tracking ve Skill Workbench. Stalking/Vigilance se zachovávají pro vyhodnocení překvapení během Encounter; bez doložené procedury se nepřiděluje fiktivní bonus.</p>
@@ -7590,6 +7593,23 @@ function applySelectedSV595(root){
  const isFishing=choice.kind==='timed'&&choice.value==='fishing';
  const isTrapping=choice.kind==='timed'&&choice.value==='trapping';
  form.classList.toggle('hsk-fishing-specific-597',isFishing);
+ if(isTrapping&&!form.dataset.hmkTrapping){
+  form.dataset.hmkTrapping='yes';
+  const first=form.elements.namedItem('secondary1'),second=form.elements.namedItem('secondary2');
+  for(const option of first.options){
+   option.disabled=option.hidden=!!option.value&&!TRAPPING_SECONDARIES.includes(option.value);
+  }
+  if(first.selectedOptions[0]?.disabled)first.value='';
+  second.value='';second.disabled=true;
+  const label=first.closest('label');
+  label.firstChild.textContent='Volitelná doplňková dovednost pro pasti ';
+  label.append(Object.assign(document.createElement('small'),{
+   textContent:'Při S nebo CS přidá zvolená dovednost +1 k SV úlovku podle HMK 85.',
+  }));
+  const extra=form.querySelector('.hsk-sv-extras');
+  extra.before(label);
+  extra.hidden=true;
+ }
  const title=form.closest('[data-skill-section="value"]')?.querySelector(':scope > h3');
  if(title)title.textContent=isTrapping?'Trapping · osmihodinový Survival Success Value (d100)':isFishing?'Fishing · konkrétní čtyřhodinový Success Value (d100)':choice.kind==='timed'&&choice.value==='drawing'?'Drawing · kvalita díla podle Success Value':choice.kind==='timed'&&choice.value==='cookery'?'Cookery · připravené jídlo podle Success Value':choice.kind==='timed'&&choice.value==='glassworking'?'Glassworking · kvalita výrobku podle Success Value':choice.kind==='timed'&&choice.value==='woodworking'?'Woodworking · kvalita výrobku podle Success Value':'2. Success Value · dlouhodobá činnost';
 }
@@ -16708,11 +16728,14 @@ function trappingResultNextHTML93908(journal,actorId,campaignId,originId=null){
  if(!pending.length)return '';
  return '<section class="hsk-special-commits"><h3>Trapping · úlovek z původního Survival SV (HMK 85)</h3>'+pending.map(j=>{
   const p=j.skillTestProof,r=p?.a||p?.result;
-  const skills=(p?.secondarySkills||[]).filter(x=>['Woodworking','Metalcraft'].includes(x));
+  const skills=(p?.secondarySkills||[]).filter(x=>TRAPPING_SECONDARIES.includes(x));
+  const secondary=p?.trappingSecondaryRule?trappingSecondarySkill(p.secondarySkills):null;
+  const automaticBonus=secondary&&secondary!=='none'&&['S','CS'].includes(r?.level);
   return `<form data-hmk-trapping-result class="hsk-critical-next"><input type="hidden" name="originId" value="${esc(j.id)}">
    <p>Survival d100 ${esc(r?.roll)} · ${esc(r?.level)} · SV ${esc(r?.sv)}. Osm hodin již bylo potvrzeno v kalendáři.</p>
+   ${secondary?`<p>${secondary==='none'?'Bez doplňkové dovednosti':esc(secondary)} · ${automaticBonus?'+1 SV za úspěšný Survival':'bez bonusu k SV úlovku'}</p>`:`
    <label>Ověřený Secondary Modifier<select name="secondary"><option value="none">Bez bonusu</option>${skills.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label>
-   <label>Je bonus +1 u S/CS už zahrnutý v původním SV?<select name="bonusNotCounted"><option value="">Ano nebo bez bonusu</option><option value="yes">Ne, započítat jednou</option></select></label>
+   <label>Je bonus +1 u S/CS už zahrnutý v původním SV?<select name="bonusNotCounted"><option value="">Ano nebo bez bonusu</option><option value="yes">Ne, započítat jednou</option></select></label>`}
    <label><input type="checkbox" name="gmConfirmed" required> GM potvrzuje dokončených osm hodin a tento výsledek.</label>
    <button type="submit">Potvrdit výnos pastí · HMK 85</button><output role="status" aria-live="polite"></output></form>`;
  }).join('')+'</section>';
@@ -16803,8 +16826,8 @@ document.addEventListener('submit',e=>{
   if(combatInitiativeSequence||!data.campaignClock)throw Error('Dokončení pastí nepatří do aktivního boje.');
   const cid=campaignKey(data.campaignClock),p=trappingResult93908({journal:projectJournal(),campaignId:cid,
    actorId:selected,minute:data.campaignClock.minute,originId:f.elements.namedItem('originId').value,
-   secondary:f.elements.namedItem('secondary').value,
-   secondaryNotAlreadyCounted:f.elements.bonusNotCounted.value==='yes',
+   secondary:f.elements.namedItem('secondary')?.value,
+   secondaryNotAlreadyCounted:f.elements.namedItem('bonusNotCounted')?.value==='yes',
    periodConfirmed:f.elements.namedItem('gmConfirmed').checked});
   recordSkillEvidence('Trapping · potvrzený úlovek',`HMK 85 · 8 hodin, Survival SV ${p.sourceSV}, bonus ${p.bonus}, ${p.foodDays} food-days masa. Potrava je pouze doložena; převzetí musí GM potvrdit zvlášť.`,p,null);
   if(out)out.textContent='Výsledek uložen: '+p.foodDays+' food-days. Převzetí v Kalendáři / Zásobování.';
@@ -20076,6 +20099,10 @@ function recordSkillEvidence(title,body,proof,slotId=null,extra=null){
   const trappingSkill=proof?.type==='secondary-mastery-value-test'&&(proof?.skills?.[0]||proof?.skill)==='Survival'&&
    view==='skills'&&activeSkillTab==='value'&&skillSVChoice595?.actorId===selected&&
    skillSVChoice595?.kind==='timed'&&skillSVChoice595.value==='trapping';
+  if(trappingSkill){
+   trappingSecondarySkill(proof.secondarySkills);
+   proof={...proof,trappingSecondaryRule:true};
+  }
   const trappingStarts=trappingSkill?projectJournal().filter(j=>j.characterId===selected&&j.calendarCampaignId===campaignKey(data.campaignClock)&&j.calendarTrappingStart93908):[];
   const usedTrapping=new Set(projectJournal().flatMap(j=>[j.calendarTrappingSV93908?.startId,j.calendarTrappingCancel93909?.startId].filter(Boolean)));
   const trappingStart=trappingStarts.findLast(j=>!usedTrapping.has(j.id));
@@ -23068,7 +23095,8 @@ function hskRefreshFletchingSecondary(form){
  if(!active)maker.value='';
  for(const name of ['secondary1','secondary2']){
   const input=form.elements.namedItem(name);
-  input.closest('label').hidden=active||!!timed;input.disabled=active||!!timed;
+  const hide=active||!!timed||form.dataset.hmkTrapping==='yes'&&name==='secondary2';
+  input.closest('label').hidden=hide;input.disabled=hide;
  }
 }
 function selectedFletchingProject996(form){

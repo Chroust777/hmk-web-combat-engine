@@ -1,0 +1,23 @@
+PASS fishing/trapping wild-catch receipts: 42 assertions
+{
+  "assertions": 2052,
+  "expectedRejections": 5,
+  "counts": {
+    "Fishing TN": 400,
+    "Fishing output": 212,
+    "Fishing technique": 6,
+    "Fishing CF": 5,
+    "Jumping horizontal": 8,
+    "Jumping vertical": 4,
+    "Foraging food and water": 360,
+    "Foraging herbs": 360,
+    "Tracking modifier": 12,
+    "Tracking outcome": 22,
+    "Encounter TN": 85,
+    "Minute Encounter": 12,
+    "Encounter distance": 480,
+    "Watchfulness": 20,
+    "Surprise": 66
+  }
+}
+PASS HMK p147–148 Tracking CF free Bearing / v93.904 29 assertion groups
