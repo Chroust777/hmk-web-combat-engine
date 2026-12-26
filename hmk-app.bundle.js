@@ -1153,10 +1153,10 @@
     ["postava", "Tvorba postavy", CREATION.map(([, label4], index) => [CREATION_ANCHORS[index], label4])],
     ["skilly", "Dovednosti a protihody", [["skupiny", "Skupiny a z\xE1klady"], ["protikatalog", "Katalog protihod\u016F"], ["specializace", "Specializace a odvozen\xE9 dovednosti"]]],
     ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["fate", "Fate"]]],
-    ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"]]],
-    ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"]]],
-    ["vystroj", "V\xFDstroj", [["zbrane", "Zbran\u011B"], ["strelne", "St\u0159eln\xE9 zbran\u011B"], ["stity", "\u0160t\xEDty"], ["zbroje", "Zbroje a vrstvy"]]],
-    ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["dilny", "D\xEDlny a v\xFDrobky"], ["zamky", "Lockcraft"], ["plavidla", "Shipwright"], ["psani", "Psan\xED a d\xEDla"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
+    ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"], ["vzdalenost", "Vzd\xE1lenost setk\xE1n\xED"]]],
+    ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"], ["kuze", "Omrzliny a sp\xE1len\xED"], ["nemoci", "Nemoci a pr\u016Fb\u011Bh"]]],
+    ["vystroj", "V\xFDstroj", [["zbrane", "Zbran\u011B"], ["strelne", "St\u0159eln\xE9 zbran\u011B"], ["stity", "\u0160t\xEDty"], ["zbroje", "Zbroje a vrstvy"], ["preprava", "Doprava a nosnost"]]],
+    ["obory", "Obory a projekty", [["vyroba", "V\xFDrobn\xED postupy"], ["dilny", "D\xEDlny a v\xFDrobky"], ["kvalita-dilny", "Kvalita d\xEDlny"], ["zamky", "Lockcraft"], ["plavidla", "Shipwright"], ["psani", "Psan\xED a d\xEDla"], ["elixiry", "P\u0159\xEDprava elix\xEDru"]]]
   ];
   var escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   var esc = (value2) => String(value2).replace(/[&<>"']/g, (character2) => escapes[character2]);
@@ -1364,6 +1364,14 @@
       ["CS", "Bez dodate\u010Dn\xE9 \xFAjmy", "+5 Weariness na \u010Dty\u0159hodinov\xFD z\xE1klad"]
     ])}
     <p>Vznikl\xE9 term\xEDny a l\xE9\u010Dba pokra\u010Duj\xED v odd\xEDlu ${link("zdravi", "Zran\u011Bn\xED a zdrav\xED")}. ${source("149, 185\u2013186")}</p>
+    ${table("Cold a Heat Hazard \xB7 HMK 149", ["Podm\xEDnka", "B\u011B\u017En\xE1 kostka", "Rod\xE1k z hork\xE9ho klimatu", "Kdy h\xE1zet END (Survival)"], [
+      ["Cold \xB7 b\u011B\u017En\xE9 podm\xEDnky nebo \xFAkryt", "d6", "d6", "Hod > \xFA\u010Dinn\xE9 Cold AV"],
+      ["Cold \xB7 souvisl\xE1 pl\xEDskanice bez \xFAkrytu", "d10", "d10", "Hod > \xFA\u010Dinn\xE9 Cold AV"],
+      ["Heat \xB7 bez odpo\u010Dinku", "d4", "d6", "Hod \u2264 \xFA\u010Dinn\xE9 Area AV, z\xE1klad nejm\xE9n\u011B 1"],
+      ["Heat \xB7 klid bez pohybu", "d6", "d8", "Hod \u2264 \xFA\u010Dinn\xE9 Area AV, z\xE1klad nejm\xE9n\u011B 1"],
+      ["Heat \xB7 odpo\u010Dinek ve st\xEDnu", "d10", "d12", "Hod \u2264 \xFA\u010Dinn\xE9 Area AV, z\xE1klad nejm\xE9n\u011B 1"]
+    ])}
+    <p>U chladu je z\xE1klad men\u0161\xED z Area AV a 4. Bedroll, p\u0159ikr\xFDvka nebo pl\xE1\u0161\u0165 p\u0159id\xE1 1, t\u011B\u017Ek\xFD bedroll nebo polstrovan\xFD pl\xE1\u0161\u0165 2, stan 2, m\u011Blk\xE1 jeskyn\u011B 3 a ohe\u0148 svou hodnotu FS. V\xFDstroj a ohe\u0148 zvy\u0161uj\xED AV. d6 p\u0159i pl\xEDskanici vy\u017Eaduje skute\u010Dn\xFD \xFAkryt. ${source("149")}</p>
     ${heading("mody", "Hv\u011Bzdy a re\u017Eimy")}
     ${table("\xDApravy Survival SV pr\u016Fvodce \xB7 HMK 145", ["Podm\xEDnka", "\xDAprava SV"], [
       ["Znalost oblasti", "+1"],
@@ -1412,6 +1420,20 @@
       ["Alert", "Automaticky", "Samostatn\xFD hod", "Protihod"]
     ])}
     <p>P\u0159i samostatn\xE9m hodu testuje ostra\u017Eit\u011Bj\u0161\xED pr\u016Fvodce. Alert ve Stalking h\xE1z\xED Stealth, Alert ve Vigilance nebo Normal h\xE1z\xED Awareness. P\u0159i shodn\xE9 ostra\u017Eitosti porovnej ob\u011B strany podle pravidel ${link("opposed", "protihod\u016F")}. Pokud m\xE1 jedna strana Alert a druh\xE1 Lax, v\xFDhodu z\xEDsk\xE1 Alert automaticky. ${source("150")}</p>
+    ${heading("vzdalenost", "Vzd\xE1lenost zpozorov\xE1n\xED")}
+    ${table("Viditelnost za dne \xB7 d4 \xD7 vzd\xE1lenost \xB7 HMK 150", ["Ter\xE9n", "Z\xE1klad (ft)"], [
+      ["Alpine Vegetation", 200],
+      ["Cropland / Pasture", 250],
+      ["Dunes", 100],
+      ["Grassland", 250],
+      ["Heath / Moor", 250],
+      ["Ice / Snow / Rockfield", 300],
+      ["Mixed Forest", 50],
+      ["Mixed Woodland", 100],
+      ["Needleleaf Forest", 100],
+      ["Wetlands", 150]
+    ])}
+    <p>Za soumraku pou\u017Eij polovinu denn\xEDho v\xFDsledku. V noci p\u0159i jasn\xE9m m\u011Bs\xEDci \u010Dtvrtinu, p\u0159i \u010Dtvrtm\u011Bs\xEDci desetinu, za tmav\xE9 noci dvacetinu. V lese a lesnat\xE9 krajin\u011B vyn\xE1sob takto zji\u0161t\u011Bnou vzd\xE1lenost d10 pro doslech. ${source("142, 150")}</p>
     <p><strong>Plavba podle HMK.</strong> Voyage Routine m\xE1 denn\xED krok. Nejprve ur\u010Di lo\u010F, vodn\xED plochu, podm\xEDnky a kvalitu pos\xE1dky. Seamanship popisuje pr\xE1ci pos\xE1dky, Piloting znalost navigace. Denn\xED odhad plavby vyu\u017E\xEDv\xE1 vlastn\xED tabulky prost\u0159ed\xED a trasy. ${source("82\u201384, 151\u2013153")}</p>
     <p>Pro zdravotn\xED v\xFDsledek nehody nebo expozice navazuje kapitola ${link("zdravi", "Zran\u011Bn\xED a zdrav\xED")}. Obecn\xFD zp\u016Fsob po\u010D\xEDt\xE1n\xED hv\u011Bzd je v kapitole ${link("testy", "Skill Checky")}.</p>
   `;
@@ -1469,8 +1491,51 @@
       ["Heat Exposure", "Po\u010D\xE1te\u010Dn\xED stav podle prost\u0159ed\xED a kontrola Advance po 4 hodin\xE1ch. Sunburn m\u016F\u017Ee zas\xE1hnout jednotliv\xE9 lokace a vede ke zvl\xE1\u0161tn\xEDmu vyhodnocen\xED.", "185\u2013186"],
       ["Sleep Deprivation", "Za 24 hodin bez sp\xE1nku p\u0159ib\xFDv\xE1 15 weariness, \xFAsp\u011Bch END SR sni\u017Euje p\u0159\xEDr\u016Fstek na 10. Dlouhodob\xE1 ztr\xE1ta sp\xE1nku m\u016F\u017Ee vyvolat Psyche Stress.", "186"]
     ])}
-    <p>Starvation a Thirst sleduj odd\u011Blen\u011B. Zhor\u0161en\xED z Advance m\u016F\u017Ee sn\xED\u017Eit HR na nulu a stav je smrteln\xFD. P\u0159i vzniku d\xE1v\xE1 Starvation s HR 5 slabost 5 a Thirst s HR 4 slabost 10. U obou roste slabost se zhor\u0161ov\xE1n\xEDm podle tabulky Outcome. ${source("184\u2013186")}</p>
+    <p>Starvation a Thirst sleduj odd\u011Blen\u011B. Zhor\u0161en\xED z Advance m\u016F\u017Ee sn\xED\u017Eit HR na nulu a stav je smrteln\xFD. P\u0159i vzniku d\xE1v\xE1 Starvation s HR 5 slabost 5 a Thirst s HR 4 slabost 10. P\u0159i HR 3 a m\xE9n\u011B projevy slabosti z tohoto zdroje vyst\u0159\xEDd\xE1 odpov\xEDdaj\xEDc\xED Shock podle tabulky Outcome. ${source("184\u2013186")}</p>
     <p>Pln\xE1 denn\xED d\xE1vka j\xEDdla \u010Di vody dovol\xED Healing Roll odpov\xEDdaj\xEDc\xEDho stavu. B\u011B\u017En\xE1 pot\u0159eba p\u0159i aktivn\xEDm cestov\xE1n\xED je p\u0159ibli\u017En\u011B 3 lb potravy a v m\xEDrn\xFDch podm\xEDnk\xE1ch 1 gal vody za den. Klid ji sni\u017Euje a horko zvy\u0161uje n\xE1roky na vodu. ${source("186")}</p>
+    ${heading("kuze", "Omrzliny a sp\xE1len\xED sluncem")}
+    ${table("Frostbite \xB7 v\xEDtr a doba expozice \xB7 HMK 185", ["Hod", "d20 na v\xEDtr \xB7 z\xE1kladn\xED obdob\xED", "d20 na d\xE9lku expozice"], [
+      ["1\u20133", "Klid \xB7 120 min", "60 min"],
+      ["4\u201312", "B\u011B\u017En\xFD v\xEDtr \xB7 60 min", "60 min"],
+      ["13\u201317", "B\u011B\u017En\xFD v\xEDtr \xB7 60 min", "120 min"],
+      ["18\u201319", "Vichr \xB7 30 min", "180 min"],
+      ["20", "Vichr \xB7 30 min", "240 min"]
+    ])}
+    <p>H\xE1zej d20 na v\xEDtr a druhou d20 na dobu. AV0 dostane 1 IL za ka\u017Ed\xE9 cel\xE9 obdob\xED, AV1\u20133 za ka\u017Ed\xE1 dv\u011B cel\xE1 obdob\xED a AV4+ je chr\xE1n\u011Bno. Keeper\u2019s Ledger u kr\xE1tk\xE9ho intervalu omez\xED skute\u010Dnou dobu na potvrzen\xE9 minuty epizody. U v\xFDsledku vy\u0161\u0161\xEDho ne\u017E IL5 vy\u017Eaduje v\xFDslovn\xE9 rozhodnut\xED GM. ${source("185")}</p>
+    ${table("Sunburn \xB7 d10 na ka\u017Edou exponovanou lokaci \xB7 HMK 185", ["Ple\u0165", "TN", "M1", "S2"], [
+      ["Very Light", 10, "1\u20136", "7\u201310"],
+      ["Light", 7, "1\u20136", "7"],
+      ["Medium", 4, "1\u20134", "\u2014"],
+      ["Dark", 2, "1\u20132", "\u2014"],
+      ["Very Dark", 1, "1", "\u2014"]
+    ])}
+    <p>Stejn\xFD d10 rozhodne, jestli do\u0161lo ke sp\xE1len\xED i jak\xE9 je z\xE1va\u017Enosti. Hod nad TN je bez zran\u011Bn\xED. ${source("185")}</p>
+    ${heading("nemoci", "Nemoci a pr\u016Fb\u011Bh expozice")}
+    ${table("Disease \xB7 dva nez\xE1visl\xE9 d20 \xB7 HMK 183", ["V\xFDsledek", "Contagion Index \xB7 d20", "Po\u010D\xE1te\u010Dn\xED Virulence HR \xB7 d20"], [
+      [1, "1\u20133", "1\u20132"],
+      [2, "4\u20139", "3\u20135"],
+      [3, "10\u201317", "6\u201312"],
+      [4, "18\u201319", "13\u201316"],
+      [5, "20", "17\u201320"]
+    ])}
+    <p>Po dolo\u017Een\xE9 expozici h\xE1zej proti CI \xD7 END. CF zp\u016Fsob\xED n\xE1kazu a zkr\xE1t\xED inkubaci na polovinu z d6 dn\xED. F zp\u016Fsob\xED n\xE1kazu s plnou inkubac\xED. S a CS n\xE1kaze zabr\xE1n\xED. CS nav\xEDc zvy\u0161uje CI o 1 p\u0159i p\u0159\xED\u0161t\xED expozici t\xE9\u017Ee nemoci. \u010Cty\u0159i d10 na p\u0159\xEDznaky se h\xE1z\xED samostatn\u011B a duplicity mohou z\u016Fstat. ${source("183")}</p>
+    ${table("Outcome podle aktu\xE1ln\xEDho HR \xB7 HMK 184\u2013186", ["HR", "Stav", "Weakness z t\xE9to p\u0159\xED\u010Diny"], [
+      ["6+", "P\u0159ekon\xE1no", 0],
+      [5, "Slabost", 5],
+      [4, "Slabost", 10],
+      [3, "Stunned", 0],
+      [2, "Incapacitated", 0],
+      [1, "Unconscious", 0],
+      ["0 nebo m\xE9n\u011B", "Smrt u b\u011B\u017En\xE9ho smrteln\xE9ho pr\u016Fb\u011Bhu", 0]
+    ])}
+    <p>Nov\xFD stav nahrazuje p\u0159edchoz\xED stav t\xE9\u017Ee nemoci nebo expozice. Nemoc m\xE1 obvykle denn\xED Course proti HB \xD7 HR s p\u0159\xEDpadn\xFDm bonusem za l\xE9\u010Dbu. ${source("184")}</p>
+    ${table("Course, Advance a Healing \xB7 HMK 184\u2013185", ["V\xFDsledek", "Disease Course", "Exposure Advance", "Exposure Healing"], [
+      ["CF", "\u22122 HR", "\u22122 HR", "Beze zm\u011Bny, p\u0159esko\u010D p\u0159\xED\u0161t\xED Healing"],
+      ["F", "\u22121 HR", "\u22121 HR", "Beze zm\u011Bny"],
+      ["S", "+1 HR", "Beze zm\u011Bny", "+1 HR"],
+      ["CS", "+2 HR", "Beze zm\u011Bny, p\u0159esko\u010D p\u0159\xED\u0161t\xED Advance", "+2 HR"]
+    ])}
+    <p>P\u0159i l\xE9\u010Db\u011B expozice odstra\u0148 jej\xED p\u0159\xED\u010Dinu. Warming pou\u017E\xEDv\xE1 HB \xD7 5 po 120 minut\xE1ch. Compress po 15 minut\xE1ch, p\u0159i ochlazov\xE1n\xED ve vod\u011B po 5. Advance pou\u017E\xEDv\xE1 aktu\xE1ln\xED HB \xD7 HR. ${source("185")}</p>
   `;
   }
   function gear() {
@@ -1507,6 +1572,31 @@
       ["P\u0159\xEDklad pro hlavu", "Plate jako z\xE1klad m\u016F\u017Ee m\xEDt Padded Cap pod p\u0159ilbou a Cloth pod n\xEDm. Pou\u017Eij jen vrstvy, kter\xE9 chr\xE1n\xED danou lokaci."]
     ])}
     ${table("Referen\u010Dn\xED v\xFDpis od\u011Bv\u016F a kus\u016F zbroje \xB7 HMK 118", ["Kus", "Materi\xE1l", "d", "lb", "ENC", "Kryt\xE9 lokace"], ARTICLE_REFERENCE)}
+    ${heading("preprava", "Vozidla a v\xFDstroj zv\xED\u0159at")}
+    ${table("Vozidla a postroje \xB7 HMK 122", ["Polo\u017Eka", "V\xFDrobn\xED dovednost", "Hmotnost (lb)", "Cena (d)"], [
+      ["Bit & Bridle", "Metalcraft", 1, 12],
+      ["Horse Blanket", "Textilecraft", 3, 36],
+      ["Cart, 2-wheel", "Woodworking", 200, 84],
+      ["Horse Collar", "Hideworking", 15, 20],
+      ["Harness, horse", "Hideworking", 8, 20],
+      ["Harness, ox", "Hideworking", 7, 20],
+      ["Horseshoes, 4", "Metalcraft", 2, 6],
+      ["Pack Harness", "Hideworking", 10, 24],
+      ["Saddle Bags, 15 lb", "Hideworking", 3, 36],
+      ["Riding Saddle", "Hideworking", 10, 80],
+      ["War Saddle", "Hideworking", 20, 240],
+      ["Sled", "Woodworking", 200, 80],
+      ["Wagon, 4-wheel", "Woodworking", 800, 220],
+      ["Wheel", "Woodworking", 20, 18]
+    ])}
+    <p>K\xE1ra b\u011B\u017En\u011B uveze 2 500 lb s jedn\xEDm volem nebo 2 000 lb s jedn\xEDm ta\u017En\xFDm kon\u011Bm. V\u016Fz zvl\xE1dne 8 000 lb se dv\u011Bma voly nebo 6 400 lb se dv\u011Bma ta\u017En\xFDmi ko\u0148mi. Na sn\u011Bhu pou\u017E\xEDvaj\xED san\u011B rychlost k\xE1ry a obvykl\xE9 limity 2 000 lb s jedn\xEDm a 3 000 lb se dv\u011Bma ta\u017En\xFDmi ko\u0148mi. U vol\u016F se po\u010D\xEDt\xE1 vrozen\xFD Slow Mode. ${source("122")}</p>
+    ${table("Rozd\xEDln\xE9 hmotnosti v ti\u0161t\u011Bn\xFDch tabulk\xE1ch HMK", ["P\u0159edm\u011Bt", "Knihovna \xB7 str. 121", "\u0158emesln\xFD projekt"], [
+      ["Barrel, 10 gallon", "8 lb", "30 lb \xB7 Woodworking, str. 91"],
+      ["Barrel, 50 gallon", "40 lb", "90 lb \xB7 Woodworking, str. 91"],
+      ["Zdoben\xE1 d\u0159ev\u011Bn\xE1 krabi\u010Dka 12 \xD7 8 \xD7 6 in", "1 lb", "3 lb \xB7 Woodworking, str. 91"],
+      ["Keramick\xE1 n\xE1doba s v\xEDkem, 1 quart", "2 lb", "3 lb \xB7 Ceramics, str. 66"]
+    ])}
+    <p>P\u0159i kontrole hmotnosti pou\u017E\xEDvej hodnotu dolo\u017Eenou u toho konkr\xE9tn\xEDho p\u0159edm\u011Btu. Na stran\u011B 121 a v \u0159emesln\xFDch tabulk\xE1ch jsou u t\u011Bchto polo\u017Eek vyti\u0161t\u011Bn\xE9 odli\u0161n\xE9 hmotnosti. ${source("66, 91, 121")}</p>
     <p>Invent\xE1\u0159 m\u016F\u017Ee uchov\xE1vat vlastn\xED kopii zakoupen\xE9ho kusu. Stav, aktu\xE1ln\xED WQ a modifikace se u konkr\xE9tn\xEDho p\u0159edm\u011Btu mohou li\u0161it od z\xE1kladn\xEDho katalogov\xE9ho \u0159\xE1dku.</p>
   `;
   }
@@ -1531,6 +1621,15 @@
       ["Pe\u010Den\xED chleba", "Mouka a vybaven\xED k pe\u010Den\xED.", "Doba podle proveden\xED, bez univerz\xE1ln\xED doby v tabulce.", "Cookery SV hodnot\xED kvalitu.", "80"]
     ])}
     <p><strong>P\u0159\xEDklad.</strong> Skl\xE1\u0159sk\xE1 l\xE1hev za 6 d m\xE1 1 den pr\xE1ce a 2,5 d materi\xE1lu. D\u0159ev\u011Bn\xFD soudek o 10 galonech m\xE1 cenu 12 d a v\xE1\u017E\xED 30 lb. V\xFDroba zabere 40 hodin a materi\xE1l stoj\xED 1 d. ${source("73, 91")}</p>
+    ${heading("kvalita-dilny", "D\xEDlna podle Wealth a odbornosti")}
+    ${table("Kvalita d\xEDlny \xB7 HMK 51 a 121", ["Hv\u011Bzdy", "B\u011B\u017En\xE1 d\xEDlna \xB7 Wealth", "Alchymistick\xE1 d\xEDlna \xB7 Wealth"], [
+      [1, "0\u20134", "10\u201312"],
+      [2, "5\u20136", "13\u201316"],
+      [3, "7\u201312", "17\u201319"],
+      [4, "13\u201316", "20\u201329"],
+      [5, "17+", "30+"]
+    ])}
+    <p>Vlastn\xED profesn\xED d\xEDlna se odvozuje p\u0159i ML alespo\u0148 50 v odpov\xEDdaj\xEDc\xEDm oboru. Z\xE1znam profesn\xED d\xEDlny neur\u010Duje, kter\xE9 m\xEDsto m\xE1 postava aktu\xE1ln\u011B k dispozici. Kvalita zvolen\xE9 d\xEDlny je TN tam, kde ji pravidla v\xFDslovn\u011B pou\u017E\xEDvaj\xED, nap\u0159\xEDklad u d10 na cenu v\xEDna. ${source("51, 66, 121")}</p>
     ${heading("zamky", "Lockcraft \xB7 v\xFDroba a otev\xEDr\xE1n\xED")}
     ${table("Slo\u017Eitost a z\xE1klad projektu \xB7 HMK 78", ["Complexity", "Materi\xE1l (d)", "Pr\xE1ce (h)"], [
       [1, 2, 50],
@@ -1544,6 +1643,13 @@
       [9, 120, 1e3]
     ])}
     <p>V\xFDroba pou\u017E\xEDv\xE1 vybavenou d\xEDlnu a Lockcraft (Metalcraft) SV. SV pod 3 znamen\xE1 nepou\u017Eiteln\xFD v\xFDsledek a ztr\xE1tu 2d6 dn\xED. Se SV 3\u20134 lze vyrobit Complexity 1\u20134, ka\u017Ed\xFD pou\u017Eiteln\xFD MWS umo\u017En\xED bod nav\xEDc. Z\xE1kladn\xED prodejn\xED hodnota je \u0161estin\xE1sobek materi\xE1lov\xFDch n\xE1klad\u016F. P\u0159i otev\xEDr\xE1n\xED spr\xE1vn\xFDm n\xE1\u010Din\xEDm je postih 10 za ka\u017Ed\xFD stupe\u0148 Complexity a CF p\u0159id\xE1v\xE1 kumulativn\xEDch \u221220 pro dal\u0161\xED pokusy o stejn\xFD z\xE1mek. Jeden pokus trv\xE1 3d6 kol, p\u0159i CS polovinu. ${source("78, 88")}</p>
+    ${table("Otev\xEDr\xE1n\xED z\xE1mku \xB7 d100 \xB7 HMK 78", ["V\xFDsledek", "Z\xE1mek", "N\xE1sledky", "Doba"], [
+      ["CF", "Zav\u0159en\xFD", "Dal\u0161\xED pokus stejn\xE9ho z\xE1me\u010Dn\xEDka m\xE1 dal\u0161\xED \u221220 ML.", "3d6 kol"],
+      ["F", "Zav\u0159en\xFD", "Lze zkusit znovu.", "3d6 kol"],
+      ["S", "Otev\u0159en\xFD", "B\u011B\u017En\xE9 otev\u0159en\xED.", "3d6 kol"],
+      ["CS", "Otev\u0159en\xFD", "Rychl\xE9 otev\u0159en\xED.", "Polovina 3d6 kol"]
+    ])}
+    <p>Keeper\u2019s Ledger zaokrouhluje zlomkov\xE9 kolo p\u0159i CS nahoru. ML 65 proti Complexity 3 d\xE1v\xE1 p\u0159ed dal\u0161\xEDmi vlivy ML 35. Po jednom CF zb\xFDv\xE1 ML 15, po druh\xE9m ML klesne na \u22125 a dal\u0161\xED pokus se neotev\u0159e. ${source("7, 78")}</p>
     ${heading("plavidla", "Shipwright \xB7 stavba lod\xED")}
     ${table("Plavidla \xB7 z\xE1klad na jednoho pracovn\xEDka \xB7 HMK 84", ["Plavidlo", "D\xE9lka ft", "Pracovn\xED m\u011Bs\xEDce", "Z\xE1kladn\xED cena \xA3"], [
       ["Dak", 48, 110, 68],
@@ -5620,6 +5726,9 @@
     if (!ok17) throw Error(message);
   };
   var WEATHER_ROLL_FORMAT = "hmk-trekking-weather-roll-v1";
+  function coldHazardDieSides(continuousSleet, shelteredFromSleet = false) {
+    return continuousSleet && !shelteredFromSleet ? 10 : 6;
+  }
   function evaluateTrekkingWeatherRoll({
     kind: kind2,
     areaAV,
@@ -5627,6 +5736,7 @@
     shelterAV = 0,
     fireFS = 0,
     continuousSleet = false,
+    shelteredFromSleet = false,
     resting = false,
     shadedRest = false,
     nativeHotClimate = false,
@@ -5642,6 +5752,10 @@
     must(valid2(fireshieldAV, 0, 6) && (kind2 === "heat" || fireshieldAV === 0), "Fireshield plat\xED pouze pro Heat Hazard.");
     must(valid2(iceshieldAV, 0, 6) && (kind2 === "cold" || iceshieldAV === 0), "Iceshield plat\xED pouze pro Cold Hazard.");
     must(valid2(warmthAV, 0, 2) && (!warmthAV || kind2 === "cold" && iceshieldAV === 0), "Warmth plat\xED pouze pro Cold Hazard, samostatn\u011B.");
+    must(
+      typeof shelteredFromSleet === "boolean" && (!shelteredFromSleet || kind2 === "cold" && continuousSleet && [2, 3].includes(shelterAV)),
+      "Ochrana p\u0159ed pl\xEDskanic\xED vy\u017Eaduje dolo\u017Een\xFD \xFAkryt."
+    );
     let av, sides2, exposed;
     if (kind2 === "cold") {
       must(
@@ -5649,7 +5763,7 @@
         "Neplatn\xE9 ochrann\xE9 podm\xEDnky Cold Hazard"
       );
       av = Math.min(areaAV + iceshieldAV + warmthAV, 4) + gearAV + shelterAV + fireFS;
-      sides2 = continuousSleet ? 10 : 6;
+      sides2 = coldHazardDieSides(continuousSleet, shelteredFromSleet);
       exposed = roll3 > av;
     } else {
       must(gearAV === 0 && shelterAV === 0 && fireFS === 0 && continuousSleet === false && typeof resting === "boolean" && typeof shadedRest === "boolean" && typeof nativeHotClimate === "boolean" && (!shadedRest || resting), "Shade vy\u017Eaduje skute\u010Dn\xFD odpo\u010Dinek bez pohybu");
@@ -5666,6 +5780,7 @@
       shelterAV,
       fireFS,
       continuousSleet,
+      ...shelteredFromSleet ? { shelteredFromSleet } : {},
       resting,
       shadedRest,
       nativeHotClimate,
@@ -5707,7 +5822,10 @@
       input.kind !== "cold" || (input.continuousSleet ?? false) === (w.precipitation === "sleet" && w.continuous === true),
       "Kostka pro Continuous Sleet mus\xED odpov\xEDdat ulo\u017Een\xE9mu po\u010Das\xED"
     );
-    const result4 = evaluateTrekkingWeatherRoll(input);
+    const result4 = evaluateTrekkingWeatherRoll({
+      ...input,
+      shelteredFromSleet: input.kind === "cold" && input.continuousSleet === true && [2, 3].includes(input.shelterAV)
+    });
     must(typeof entryId === "string" && entryId, "Chyb\xED identita dokladu");
     return {
       id: entryId,
@@ -6248,6 +6366,9 @@
     if (!ok17) throw Error(message);
   };
   var WEATHER_ROLL_FORMAT2 = "hmk-trekking-weather-roll-v1";
+  function coldHazardDieSides2(continuousSleet, shelteredFromSleet = false) {
+    return continuousSleet && !shelteredFromSleet ? 10 : 6;
+  }
   function evaluateTrekkingWeatherRoll2({
     kind: kind2,
     areaAV,
@@ -6255,6 +6376,7 @@
     shelterAV = 0,
     fireFS = 0,
     continuousSleet = false,
+    shelteredFromSleet = false,
     resting = false,
     shadedRest = false,
     nativeHotClimate = false,
@@ -6270,6 +6392,10 @@
     must2(valid3(fireshieldAV, 0, 6) && (kind2 === "heat" || fireshieldAV === 0), "Fireshield plat\xED pouze pro Heat Hazard.");
     must2(valid3(iceshieldAV, 0, 6) && (kind2 === "cold" || iceshieldAV === 0), "Iceshield plat\xED pouze pro Cold Hazard.");
     must2(valid3(warmthAV, 0, 2) && (!warmthAV || kind2 === "cold" && iceshieldAV === 0), "Warmth plat\xED pouze pro Cold Hazard, samostatn\u011B.");
+    must2(
+      typeof shelteredFromSleet === "boolean" && (!shelteredFromSleet || kind2 === "cold" && continuousSleet && [2, 3].includes(shelterAV)),
+      "Ochrana p\u0159ed pl\xEDskanic\xED vy\u017Eaduje dolo\u017Een\xFD \xFAkryt."
+    );
     let av, sides2, exposed;
     if (kind2 === "cold") {
       must2(
@@ -6277,7 +6403,7 @@
         "Neplatn\xE9 ochrann\xE9 podm\xEDnky Cold Hazard"
       );
       av = Math.min(areaAV + iceshieldAV + warmthAV, 4) + gearAV + shelterAV + fireFS;
-      sides2 = continuousSleet ? 10 : 6;
+      sides2 = coldHazardDieSides2(continuousSleet, shelteredFromSleet);
       exposed = roll3 > av;
     } else {
       must2(gearAV === 0 && shelterAV === 0 && fireFS === 0 && continuousSleet === false && typeof resting === "boolean" && typeof shadedRest === "boolean" && typeof nativeHotClimate === "boolean" && (!shadedRest || resting), "Shade vy\u017Eaduje skute\u010Dn\xFD odpo\u010Dinek bez pohybu");
@@ -6294,6 +6420,7 @@
       shelterAV,
       fireFS,
       continuousSleet,
+      ...shelteredFromSleet ? { shelteredFromSleet } : {},
       resting,
       shadedRest,
       nativeHotClimate,
@@ -46629,6 +46756,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     iceshieldAV = 0,
     warmthAV = 0,
     continuousSleet = false,
+    shelteredFromSleet = false,
     resting = false,
     shade = false,
     tropicalNative = false,
@@ -46646,9 +46774,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     requireTrue4(Number.isSafeInteger(fireshieldAV) && fireshieldAV >= 0 && fireshieldAV <= 6 && (kind2 === "heat" || !fireshieldAV), "Fireshield plat\xED pouze proti Heat.");
     requireTrue4(Number.isSafeInteger(iceshieldAV) && iceshieldAV >= 0 && iceshieldAV <= 6 && (kind2 === "cold" || !iceshieldAV), "Iceshield plat\xED pouze proti Cold.");
     requireTrue4(Number.isSafeInteger(warmthAV) && warmthAV >= 0 && warmthAV <= 2 && (!warmthAV || kind2 === "cold" && !iceshieldAV), "Warmth plat\xED pouze proti Cold, samostatn\u011B.");
+    requireTrue4(
+      typeof shelteredFromSleet === "boolean" && (!shelteredFromSleet || kind2 === "cold" && continuousSleet),
+      "\xDAkryt p\u0159ed pl\xEDskanic\xED pat\u0159\xED pouze k Cold Hazard p\u0159i souvisl\xE9 pl\xEDskanici."
+    );
     let faces, tn, trigger;
     if (kind2 === "cold") {
-      faces = continuousSleet ? 10 : 6;
+      faces = coldHazardDieSides2(continuousSleet, shelteredFromSleet);
       tn = Math.min(areaAV + iceshieldAV + warmthAV, 4) + protection + fireStrength;
       trigger = (n) => n > tn;
     } else {
@@ -46670,6 +46802,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       protection,
       fireStrength,
       continuousSleet,
+      ...shelteredFromSleet ? { shelteredFromSleet } : {},
       resting,
       shade,
       tropicalNative,
@@ -91417,6 +91550,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             protection: w.protection,
             fireStrength: w.fireStrength,
             continuousSleet: w.continuousSleet,
+            shelteredFromSleet: w.shelteredFromSleet,
             fireshieldAV: w.fireshieldAV,
             iceshieldAV: w.iceshieldAV,
             warmthAV: w.warmthAV,
@@ -91461,6 +91595,10 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             );
             protectionEvidence = { coldProtection: cp23 };
           }
+          must13(
+            !w.shelteredFromSleet || Boolean(w.coldProtection?.shelterSourceId),
+            "Kostka d6 p\u0159i pl\xEDskanici vy\u017Eaduje dolo\u017Een\xFD \xFAkryt postavy."
+          );
           const newProof = w.proofId !== void 0;
           must13(JSON.stringify(w) === JSON.stringify(newProof ? {
             id: w.id,
@@ -108528,7 +108666,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_600);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS2), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.424";
+  var APP_VERSION = "94.425";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -136983,7 +137121,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
         gearAV: number8("gearAV"),
         shelterAV: Number(element("shelterAV")?.value || 0),
         fireFS: number8("fireFS"),
-        continuousSleet: source5.calendarTrekProof.weatherWatch.continuous === true && !Number(element("shelterAV")?.value || 0)
+        continuousSleet: source5.calendarTrekProof.weatherWatch.precipitation === "sleet" && source5.calendarTrekProof.weatherWatch.continuous === true && !Number(element("shelterAV")?.value || 0)
       } : { resting: false, shadedRest: false, nativeHotClimate: element("nativeHot")?.value === "yes" }
     };
     return { actor, source: source5, kind: kind2, risk, origin: origin3 };
@@ -142936,7 +143074,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
  <label>Skute\u010Dn\u011B ho\u0159\xEDc\xED ohe\u0148 FS (0 = \u017E\xE1dn\xFD)<input name="fireFS" type="number" min="0" max="20" value="0" step="1"></label>
 </div>`;
     })()}
- <p>Kontinu\xE1ln\xED pl\xEDskanice: ${continuous ? "ano, povinn\xFD d10" : "ne, povinn\xFD d6"}. Cold AV = min(Area AV, 4) + nejvy\u0161\u0161\xED pou\u017E\xEDvan\xE1 ochrana + \xFAkryt + ohe\u0148. Bonusy n\u011Bkolika pl\xE1\u0161\u0165\u016F/p\u0159ikr\xFDvek se bez dal\u0161\xEDho nes\u010D\xEDtaj\xED.</p>` : `<label>Podm\xEDnky intervalu<select name="heatCondition"><option value="moving">Pohyb / bez odpo\u010Dinku \xB7 d4</option><option value="resting">Klid bez pohybu \xB7 d6</option><option value="shade">Odpo\u010Dinek ve st\xEDnu \xB7 d10</option></select></label>
+ <p>Kontinu\xE1ln\xED pl\xEDskanice: ${continuous ? "ano, bez \xFAkrytu d10 a v \xFAkrytu d6" : "ne, povinn\xFD d6"}. Cold AV = min(Area AV, 4) + nejvy\u0161\u0161\xED pou\u017E\xEDvan\xE1 ochrana + \xFAkryt + ohe\u0148. Bonusy n\u011Bkolika pl\xE1\u0161\u0165\u016F/p\u0159ikr\xFDvek se bez dal\u0161\xEDho nes\u010D\xEDtaj\xED.</p>` : `<label>Podm\xEDnky intervalu<select name="heatCondition"><option value="moving">Pohyb / bez odpo\u010Dinku \xB7 d4</option><option value="resting">Klid bez pohybu \xB7 d6</option><option value="shade">Odpo\u010Dinek ve st\xEDnu \xB7 d10</option></select></label>
  <label>P\u016Fvod ze subtropick\xE9ho nebo tropick\xE9ho klimatu<select name="native"><option value="no">Ne</option><option value="yes">Ano \xB7 vy\u0161\u0161\xED kostka d6/d8/d12</option></select></label>
  <p>Heat AV = max(Area AV, 1). P\u0159i hodu men\u0161\xEDm nebo rovn\xE9m AV n\xE1sleduje Endurance.</p>`}
  <label>Skute\u010Dn\xFD Weather Hazard hod<input name="roll" type="number" min="1" max="${kind2 === "cold" ? continuous ? 10 : 6 : 4}" step="1" required ${verifiedAreaAV.ready ? "" : 'disabled title="Nejd\u0159\xEDv dolo\u017Ete ochranu oble\u010Den\xE9 v\xFDstroje"'}></label></div>
@@ -142953,14 +143091,18 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
     const kind2 = form.elements.namedItem("kind").value;
     if (kind2 === "cold") {
       const source5 = data.journal.find((x) => x.id === form.elements.namedItem("sourceId").value);
-      return source5?.calendarTrekProof?.weatherWatch?.continuous === true && source5.calendarTrekProof.weatherWatch.precipitation === "sleet" ? 10 : 6;
+      const weather = source5?.calendarTrekProof?.weatherWatch;
+      return coldHazardDieSides(
+        weather?.continuous === true && weather.precipitation === "sleet",
+        Boolean(form.elements.namedItem("coldShelterId")?.value)
+      );
     }
     const rest = form.elements.namedItem("heatCondition")?.value, native = form.elements.namedItem("native")?.value === "yes";
     return (rest === "shade" ? 10 : rest === "resting" ? 6 : 4) + (native ? 2 : 0);
   }
   document.addEventListener("change", (e) => {
     const form = e.target.closest?.("form[data-trek-weather-roll]");
-    if (!form || !["native", "heatCondition"].includes(e.target.name)) return;
+    if (!form || !["native", "heatCondition", "coldShelterId"].includes(e.target.name)) return;
     const sides2 = weatherFormSides(form), die15 = form.elements.namedItem("roll");
     die15.max = String(sides2);
     die15.value = "";
@@ -156373,6 +156515,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
           shelterId: String(field3("whShelterId") || ""),
           fireFS: Number(field3("whFire") || 0)
         }) : null;
+        const continuousSleet = hazard === "cold" && !!precipitation?.continuous && seasonWeather.hasPrecipitation && seasonWeather.precipitationRoll === seasonWeather.precipitationTN;
         let item6 = episodeWeatherExposure({
           kind: hazard,
           areaAV: area2.value,
@@ -156380,7 +156523,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
           ...hazard === "cold" ? alchemyColdModifiers(character(id5)) : {},
           protection: coldProof ? coldProof.gearAV + coldProof.shelterAV : 0,
           fireStrength: coldProof?.fireFS ?? 0,
-          continuousSleet: hazard === "cold" && !!precipitation?.continuous && seasonWeather.hasPrecipitation && seasonWeather.precipitationRoll === seasonWeather.precipitationTN,
+          continuousSleet,
+          shelteredFromSleet: continuousSleet && Boolean(coldProof?.shelterAV),
           resting: ["rest", "sleep", "winded"].includes(kind2),
           shade: !!field3("whShade"),
           tropicalNative: !!field3("whNative"),
@@ -156401,7 +156545,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
               ...hazard === "cold" ? alchemyColdModifiers(character(id5)) : {},
               protection: coldProof ? coldProof.gearAV + coldProof.shelterAV : 0,
               fireStrength: coldProof?.fireFS ?? 0,
-              continuousSleet: hazard === "cold" && !!precipitation?.continuous && seasonWeather.hasPrecipitation && seasonWeather.precipitationRoll === seasonWeather.precipitationTN,
+              continuousSleet,
+              shelteredFromSleet: continuousSleet && Boolean(coldProof?.shelterAV),
               resting: ["rest", "sleep", "winded"].includes(kind2),
               shade: !!field3("whShade"),
               tropicalNative: !!field3("whNative"),
@@ -158920,17 +159065,24 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
         kind: hazard,
         areaAV: 0,
         roll: null,
-        continuousSleet: preliminarySleet,
+        continuousSleet: hazard === "cold" && preliminarySleet,
+        shelteredFromSleet: hazard === "cold" && preliminarySleet && Boolean(form.elements.namedItem("whShelterId_" + hazard + "_" + id5)?.value),
         resting: weatherResting,
         shade: !!form.elements.namedItem("whShade_" + hazard + "_" + id5)?.checked,
         tropicalNative: !!form.elements.namedItem("whNative_" + hazard + "_" + id5)?.checked
       });
+      if (hazard === "cold" && form.dataset.episodeWeatherShelterChanged === id5 && Number(button2.dataset.episodeFaces) !== dieSetup.faces) {
+        input.value = "";
+        episodeDiceAccepted93849.delete(name6);
+        v[name6] = "";
+      }
       button2.dataset.episodeFaces = String(dieSetup.faces);
       button2.textContent = "\u2684 d" + dieSetup.faces;
       button2.setAttribute("aria-label", "Hodit skute\u010Dnou Hazard kostkou d" + dieSetup.faces);
       input.max = String(dieSetup.faces);
       input.placeholder = "1\u2013" + dieSetup.faces;
     }
+    delete form.dataset.episodeWeatherShelterChanged;
     const out = document.querySelector(".hc-episode-spread-right [data-episode-preview]") || form.closest(".hc-episode-shell")?.querySelector("[data-episode-preview]");
     if (!out) return;
     if (travel2 && /^[123]$/.test(String(v.survivalD10 ?? "").trim())) {
@@ -159703,6 +159855,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const form = e.target?.closest?.("#hmk-time-episode-form");
     if (!form) return;
     resetEpisodeAreaAttestations(form, e.target);
+    if (e.target.name?.startsWith("whShelterId_cold_"))
+      form.dataset.episodeWeatherShelterChanged = e.target.name.slice("whShelterId_cold_".length);
     if (e.target?.name === "trackingRoad") e.target.dataset.episodeAutoSource = "gm";
     if (["generalEventKind93869", "generalEventMinute93869", "generalEventDescription93869"].includes(e.target?.name)) {
       const accepted2 = form.elements.namedItem("generalEventProof93869");
@@ -159763,6 +159917,8 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       if (area2?.readOnly) area2.value = "";
     }
     resetEpisodeAreaAttestations(form, e.target);
+    if (e.target.name?.startsWith("whShelterId_cold_"))
+      form.dataset.episodeWeatherShelterChanged = e.target.name.slice("whShelterId_cold_".length);
     if (!episodeEvaluationRequested && ["cart", "wagon"].includes(form.elements.namedItem("conveyance")?.value)) {
       const name6 = e.target.name;
       if (name6 === "vehicleMemberIds" || name6 === "transportedMemberIds") {

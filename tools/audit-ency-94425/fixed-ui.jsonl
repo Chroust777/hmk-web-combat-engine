@@ -1,0 +1,2 @@
+{"status": "PASS", "baseline": false, "width": 1510, "sleetShelteredDie": "d6", "unshelteredDie": "d10", "minuteForm": "d10 \u2192 d6 \u2192 d10", "storageUntouched": true}
+{"status": "PASS", "baseline": false, "width": 390, "sleetShelteredDie": "d6", "unshelteredDie": "d10", "minuteForm": "d10 \u2192 d6 \u2192 d10", "storageUntouched": true}

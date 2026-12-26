@@ -294,7 +294,7 @@ import {WEATHER_SHIFT_FORMAT,latestWeatherShift,createWeatherShift,validateWeath
 import {runningTravelForWeatherChange,splitRunningTravelOnWeatherChange} from './src/integration/hmk-trekking-weather-travel-split.js';
 import {latestTrekDayPlan,validateTrekDayHistory,assertTrekDayAppendOnly} from './src/integration/hmk-trekking-day-planner.js';
 import {trekkingSkillLinkForNewProof,validateTrekLinkedEvidence,TREK_TEST_SKILLS,trekkingModeHardLimit} from './src/integration/hmk-trekking-handoff.js';
-import {certifyTrekkingWeatherRoll,weatherRollEvidence,evaluateTrekkingWeatherRoll} from './src/integration/hmk-trekking-weather-roll.js?v=94.160';
+import {certifyTrekkingWeatherRoll,weatherRollEvidence,evaluateTrekkingWeatherRoll,coldHazardDieSides} from './src/integration/hmk-trekking-weather-roll.js?v=94.160';
 import {assessTrekkingReadiness} from './src/integration/hmk-trekking-readiness.js';
 import {eligibleTrekOrientationReuse,mayReuseTrekMovement} from './src/integration/hmk-trekking-orienteering-continuation.js';
 import {previewTrekCorrection,createTrekCorrection,latestTrekCorrection,effectiveTrekSource} from './src/integration/hmk-trekking-correction.js';
@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.424';
+const APP_VERSION='94.425';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -25148,7 +25148,8 @@ function animalWeatherFormInput(form){
  const origin=name=>element(name).dataset.animalWeatherAuto===element(name).value?'cryptographic-software-die':'manual';
  const risk={kind,areaAV:ANIMAL_AREA_AV[actor.hmk.verifiedMountedBreed],roll:number('hazardRoll'),origin:origin('hazardRoll'),
   ...(kind==='cold'?{gearAV:number('gearAV'),shelterAV:Number(element('shelterAV')?.value||0),fireFS:number('fireFS'),
-   continuousSleet:source.calendarTrekProof.weatherWatch.continuous===true&&!Number(element('shelterAV')?.value||0)}:
+   continuousSleet:source.calendarTrekProof.weatherWatch.precipitation==='sleet'&&
+    source.calendarTrekProof.weatherWatch.continuous===true&&!Number(element('shelterAV')?.value||0)}:
    {resting:false,shadedRest:false,nativeHotClimate:element('nativeHot')?.value==='yes'})};
  return {actor,source,kind,risk,origin};
 }
@@ -28469,7 +28470,7 @@ function openCalendarWeatherRoll(actor,source){
  <label>Skutečně používaný úkryt<select name="coldShelterId"><option value="">Bez úkrytu</option>${cold.shelters.map(x=>`<option value="${esc(x.item.id)}">${esc(x.item.snapshot.name)} · +2</option>`).join('')}${!cold.shelters.length?'<option disabled>Stan · +2 · vyžaduje skutečný stan v inventáři</option>':''}<option value="cave">Mělká jeskyně · +3</option></select></label>
  <label>Skutečně hořící oheň FS (0 = žádný)<input name="fireFS" type="number" min="0" max="20" value="0" step="1"></label>
 </div>`;})()}
- <p>Kontinuální plískanice: ${continuous?'ano, povinný d10':'ne, povinný d6'}. Cold AV = min(Area AV, 4) + nejvyšší používaná ochrana + úkryt + oheň. Bonusy několika plášťů/přikrývek se bez dalšího nesčítají.</p>`:
+ <p>Kontinuální plískanice: ${continuous?'ano, bez úkrytu d10 a v úkrytu d6':'ne, povinný d6'}. Cold AV = min(Area AV, 4) + nejvyšší používaná ochrana + úkryt + oheň. Bonusy několika plášťů/přikrývek se bez dalšího nesčítají.</p>`:
  `<label>Podmínky intervalu<select name="heatCondition"><option value="moving">Pohyb / bez odpočinku · d4</option><option value="resting">Klid bez pohybu · d6</option><option value="shade">Odpočinek ve stínu · d10</option></select></label>
  <label>Původ ze subtropického nebo tropického klimatu<select name="native"><option value="no">Ne</option><option value="yes">Ano · vyšší kostka d6/d8/d12</option></select></label>
  <p>Heat AV = max(Area AV, 1). Při hodu menším nebo rovném AV následuje Endurance.</p>`}
@@ -28485,12 +28486,14 @@ function openCalendarWeatherRoll(actor,source){
 function weatherFormSides(form){
  const kind=form.elements.namedItem('kind').value;
  if(kind==='cold'){const source=data.journal.find(x=>x.id===form.elements.namedItem('sourceId').value);
-  return source?.calendarTrekProof?.weatherWatch?.continuous===true&&source.calendarTrekProof.weatherWatch.precipitation==='sleet'?10:6;}
+  const weather=source?.calendarTrekProof?.weatherWatch;
+  return coldHazardDieSides(weather?.continuous===true&&weather.precipitation==='sleet',
+   Boolean(form.elements.namedItem('coldShelterId')?.value));}
  const rest=form.elements.namedItem('heatCondition')?.value,native=form.elements.namedItem('native')?.value==='yes';
  return (rest==='shade'?10:rest==='resting'?6:4)+(native?2:0);
 }
 document.addEventListener('change',e=>{
- const form=e.target.closest?.('form[data-trek-weather-roll]');if(!form||!['native','heatCondition'].includes(e.target.name))return;
+ const form=e.target.closest?.('form[data-trek-weather-roll]');if(!form||!['native','heatCondition','coldShelterId'].includes(e.target.name))return;
  const sides=weatherFormSides(form),die=form.elements.namedItem('roll');die.max=String(sides);die.value='';delete die.dataset.weatherAuto;
  form.querySelector('[data-trek-weather-auto]').textContent='⚄ Hodit d'+sides;
 },true);
@@ -37918,11 +37921,14 @@ function episodePreviewFromForm(form,clock){
    const coldProof=hazard==='cold'?resolveColdHazardEquipment({inventory:data.inventory,actorId:id,
     gearId:String(field('whGearId')||''),shelterId:String(field('whShelterId')||''),
     fireFS:Number(field('whFire')||0)}):null;
+   const continuousSleet=hazard==='cold'&&!!precipitation?.continuous&&seasonWeather.hasPrecipitation&&
+    seasonWeather.precipitationRoll===seasonWeather.precipitationTN;
    let item=episodeWeatherExposure({kind:hazard,areaAV:area.value,
     fireshieldAV:hazard==='heat'?alchemyFireProtection(character(id)).av:0,
     ...(hazard==='cold'?alchemyColdModifiers(character(id)):{}),
     protection:coldProof?coldProof.gearAV+coldProof.shelterAV:0,fireStrength:coldProof?.fireFS??0,
-    continuousSleet:hazard==='cold'&&!!precipitation?.continuous&&seasonWeather.hasPrecipitation&&seasonWeather.precipitationRoll===seasonWeather.precipitationTN,
+    continuousSleet,
+    shelteredFromSleet:continuousSleet&&Boolean(coldProof?.shelterAV),
     resting:['rest','sleep','winded'].includes(kind),shade:!!field('whShade'),tropicalNative:!!field('whNative'),
     roll:String(field('whRoll')||'').trim()?Number(field('whRoll')):null,
     endLevel:field('whEnd')||null});
@@ -37939,7 +37945,8 @@ function episodePreviewFromForm(form,clock){
     fireshieldAV:hazard==='heat'?alchemyFireProtection(character(id)).av:0,
     ...(hazard==='cold'?alchemyColdModifiers(character(id)):{}),
       protection:coldProof?coldProof.gearAV+coldProof.shelterAV:0,fireStrength:coldProof?.fireFS??0,
-      continuousSleet:hazard==='cold'&&!!precipitation?.continuous&&seasonWeather.hasPrecipitation&&seasonWeather.precipitationRoll===seasonWeather.precipitationTN,
+      continuousSleet,
+      shelteredFromSleet:continuousSleet&&Boolean(coldProof?.shelterAV),
       resting:['rest','sleep','winded'].includes(kind),shade:!!field('whShade'),tropicalNative:!!field('whNative'),
       roll:item.roll,endLevel:passive.level});
     }
@@ -40346,15 +40353,23 @@ function updateEpisodePreview(form){
   const button=form.querySelector('[data-episode-die="'+name+'"]'),input=form.elements.namedItem(name);
   if(!button||!input)continue;
   const dieSetup=episodeWeatherExposure({kind:hazard,areaAV:0,roll:null,
-   continuousSleet:preliminarySleet,resting:weatherResting,
+   continuousSleet:hazard==='cold'&&preliminarySleet,
+   shelteredFromSleet:hazard==='cold'&&preliminarySleet&&Boolean(form.elements.namedItem('whShelterId_'+hazard+'_'+id)?.value),
+   resting:weatherResting,
    shade:!!form.elements.namedItem('whShade_'+hazard+'_'+id)?.checked,
    tropicalNative:!!form.elements.namedItem('whNative_'+hazard+'_'+id)?.checked});
+  if(hazard==='cold'&&form.dataset.episodeWeatherShelterChanged===id&&Number(button.dataset.episodeFaces)!==dieSetup.faces){
+   input.value='';
+   episodeDiceAccepted93849.delete(name);
+   v[name]='';
+  }
   button.dataset.episodeFaces=String(dieSetup.faces);
   button.textContent='⚄ d'+dieSetup.faces;
   button.setAttribute('aria-label','Hodit skutečnou Hazard kostkou d'+dieSetup.faces);
   input.max=String(dieSetup.faces);
   input.placeholder='1–'+dieSetup.faces;
  }
+ delete form.dataset.episodeWeatherShelterChanged;
  const out=document.querySelector('.hc-episode-spread-right [data-episode-preview]')||form.closest('.hc-episode-shell')?.querySelector('[data-episode-preview]');if(!out)return;
  // Hidden Complication delay is not a current-watch Equipment expense.
  if(travel&&/^[123]$/.test(String(v.survivalD10??'').trim())){
@@ -40954,6 +40969,8 @@ function resetEpisodeAreaAttestations(form,field){
 document.addEventListener('input',e=>{
  const form=e.target?.closest?.('#hmk-time-episode-form');if(!form)return;
  resetEpisodeAreaAttestations(form,e.target);
+ if(e.target.name?.startsWith('whShelterId_cold_'))
+  form.dataset.episodeWeatherShelterChanged=e.target.name.slice('whShelterId_cold_'.length);
  if(e.target?.name==='trackingRoad')e.target.dataset.episodeAutoSource='gm';
  if(['generalEventKind93869','generalEventMinute93869','generalEventDescription93869'].includes(e.target?.name)){
   const accepted=form.elements.namedItem('generalEventProof93869');if(accepted)accepted.value='';
@@ -41014,6 +41031,8 @@ document.addEventListener('change',e=>{
   if(area?.readOnly)area.value='';
  }
  resetEpisodeAreaAttestations(form,e.target);
+ if(e.target.name?.startsWith('whShelterId_cold_'))
+  form.dataset.episodeWeatherShelterChanged=e.target.name.slice('whShelterId_cold_'.length);
  if(!episodeEvaluationRequested&&['cart','wagon'].includes(form.elements.namedItem('conveyance')?.value)){
   const name=e.target.name;
   if(name==='vehicleMemberIds'||name==='transportedMemberIds'){

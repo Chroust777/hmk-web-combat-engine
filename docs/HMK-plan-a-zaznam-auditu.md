@@ -794,3 +794,9 @@ Průchody proběhly v lokálně spuštěné aplikaci v izolovaných testovacích
 ### Stav revize Encyklopedie v94.419–v94.424
 
 Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & Expozice, Výstroj a Obory a projekty. Záznam u každé verze rozlišuje ověřené oblasti a zbývající rozsah nového auditu. Mezi otevřené celoplošné kontroly patří úplné kombinace tabulek původu a povolání, nový živý audit jednotlivých cestovních a zdravotních epizod, zbylé režimy, značky a komplety Výstroje, dokončení všech projektů do inventáře a cloud. Předělávka Combatu zůstává samostatná.
+
+## Encyklopedie · kontrola pravidlových tabulek · v94.425
+
+- Rozšířeny Cold/Heat Hazard, vzdálenost setkání, nemoci a expozice, omrzliny, spálení, Lockcraft, kvalita dílen a výstroj zvířat. Vypsány čtyři rozdílné hmotnosti přímo z tištěných tabulek.
+- Opraveno d6 v úkrytu při plískanici a výjimka v náhledu minutového Pochodu. Prošlo 2 161 strojových porovnání, 57 odkazů na třech šířkách, před/po formuláře počasí a regrese projektu a inventáře.
+- [Rozsah a důkazy](HMK-audit-Encyklopedie-Pravidlove-Tabulky-v94.425.md). Kompletní uložení intervalového scénáře s následky, živá zvířecí větev, zbylé Skill Checky, komplety Výstroje, výroba a katalogové řádky zůstávají otevřené.

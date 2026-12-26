@@ -1239,7 +1239,7 @@ export function validateTimeEpisodes(journal=[]){
     must(e.memberIds.includes(w.id)&&!safeAtStart.includes(w.id)&&e.weatherHazards.includes(w.kind)&&!w.pending,
      'Weather Hazard se vztahuje na cizí nebo bezpečně krytou postavu či nemá doložený hod.');
     const expected=episodeWeatherExposure({kind:w.kind,areaAV:w.areaAV,roll:w.roll,
-     protection:w.protection,fireStrength:w.fireStrength,continuousSleet:w.continuousSleet,fireshieldAV:w.fireshieldAV,iceshieldAV:w.iceshieldAV,warmthAV:w.warmthAV,
+     protection:w.protection,fireStrength:w.fireStrength,continuousSleet:w.continuousSleet,shelteredFromSleet:w.shelteredFromSleet,fireshieldAV:w.fireshieldAV,iceshieldAV:w.iceshieldAV,warmthAV:w.warmthAV,
      resting:w.resting,shade:w.shade,tropicalNative:w.tropicalNative,endLevel:w.endLevel});
     if(w.passiveResistance!==undefined){
      must(w.exposed===true&&w.proofId===null&&verifyPassiveWeatherResistance(w.passiveResistance)&&
@@ -1289,6 +1289,8 @@ export function validateTimeEpisodes(journal=[]){
       'Weather Cold: doklad vybavení neodpovídá ochraně nebo postavě.');
      protectionEvidence={coldProtection:cp};
     }
+    must(!w.shelteredFromSleet||Boolean(w.coldProtection?.shelterSourceId),
+     'Kostka d6 při plískanici vyžaduje doložený úkryt postavy.');
     const newProof=w.proofId!==undefined;
     must(JSON.stringify(w)===JSON.stringify(newProof?{id:w.id,...expected,proofId:w.exposed?w.proofId:null,
      ...(w.passiveResistance?{passiveResistance:w.passiveResistance}:{}),

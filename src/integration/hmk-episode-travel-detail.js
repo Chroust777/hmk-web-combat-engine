@@ -2,6 +2,7 @@
  * Pure/append-only data. Never fabricates a Skill Test, injury or weather roll.
  */
 import {trekWatchfulness,trekSurpriseProcedure} from './hmk-trekking-wilderness-tasks.js';
+import {coldHazardDieSides} from './hmk-trekking-weather-roll.js';
 import {successLevel,successValue} from '../rules/tests.js';
 const requireTrue=(v,message)=>{if(!v)throw Error(message)};
 const die=(n,s)=>Number.isSafeInteger(n)&&n>=1&&n<=s;
@@ -264,7 +265,7 @@ export function episodeAnimalScentTracking93936({animalId,name,breed,awarenessML
  * protective shelter and genuine dice. Exposure must be committed in the
  * existing Health/Trauma system; an episode receipt cannot mutate injuries. */
 export function episodeWeatherExposure({kind,areaAV,roll,protection=0,fireStrength=0,fireshieldAV=0,iceshieldAV=0,warmthAV=0,
- continuousSleet=false,resting=false,shade=false,tropicalNative=false,endLevel=null}={}){
+ continuousSleet=false,shelteredFromSleet=false,resting=false,shade=false,tropicalNative=false,endLevel=null}={}){
  requireTrue(['cold','heat'].includes(kind)&&Number.isInteger(areaAV)&&areaAV>=0&&areaAV<=20&&
   Number.isInteger(protection)&&protection>=0&&protection<=5&&
   Number.isInteger(fireStrength)&&fireStrength>=0&&fireStrength<=10&&
@@ -279,9 +280,11 @@ export function episodeWeatherExposure({kind,areaAV,roll,protection=0,fireStreng
  requireTrue(Number.isSafeInteger(fireshieldAV)&&fireshieldAV>=0&&fireshieldAV<=6&&(kind==='heat'||!fireshieldAV),'Fireshield platí pouze proti Heat.');
  requireTrue(Number.isSafeInteger(iceshieldAV)&&iceshieldAV>=0&&iceshieldAV<=6&&(kind==='cold'||!iceshieldAV),'Iceshield platí pouze proti Cold.');
  requireTrue(Number.isSafeInteger(warmthAV)&&warmthAV>=0&&warmthAV<=2&&(!warmthAV||kind==='cold'&&!iceshieldAV),'Warmth platí pouze proti Cold, samostatně.');
+ requireTrue(typeof shelteredFromSleet==='boolean'&&(!shelteredFromSleet||kind==='cold'&&continuousSleet),
+  'Úkryt před plískanicí patří pouze k Cold Hazard při souvislé plískanici.');
  let faces,tn,trigger;
  if(kind==='cold'){
-  faces=continuousSleet?10:6;
+  faces=coldHazardDieSides(continuousSleet,shelteredFromSleet);
   tn=Math.min(areaAV+iceshieldAV+warmthAV,4)+protection+fireStrength;
   trigger=(n)=>n>tn;
  }else{
@@ -295,7 +298,7 @@ export function episodeWeatherExposure({kind,areaAV,roll,protection=0,fireStreng
  const effects={cold:{CF:'cold-exposure-frostbite',F:'cold-exposure',S:'fatigue-5',CS:'none'},
   heat:{CF:'heat-exposure-HR4-sunburn',F:'heat-exposure-HR5',S:'fatigue-10',CS:'fatigue-5'}};
  return {format:'hmk-episode-weather-exposure-v1',kind,areaAV,protection,fireStrength,
-  continuousSleet,resting,shade,tropicalNative,...(fireshieldAV?{fireshieldAV}:{}),...(iceshieldAV?{iceshieldAV}:{}),...(warmthAV?{warmthAV}:{}),faces,tn,roll,exposed,
+  continuousSleet,...(shelteredFromSleet?{shelteredFromSleet}:{}),resting,shade,tropicalNative,...(fireshieldAV?{fireshieldAV}:{}),...(iceshieldAV?{iceshieldAV}:{}),...(warmthAV?{warmthAV}:{}),faces,tn,roll,exposed,
   endLevel,effect:exposed===null?'pending':!exposed?'none':endLevel===null?'pending-endurance':effects[kind][endLevel],
   sourcePage:149};
 }

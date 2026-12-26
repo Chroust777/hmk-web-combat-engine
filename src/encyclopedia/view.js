@@ -26,10 +26,10 @@ const CHAPTERS = [
   ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
   ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
   ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['fate','Fate']]],
-  ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise']]],
-  ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby']]],
-  ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy']]],
-  ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['dilny','Dílny a výrobky'],['zamky','Lockcraft'],['plavidla','Shipwright'],['psani','Psaní a díla'],['elixiry','Příprava elixíru']]],
+  ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise'],['vzdalenost','Vzdálenost setkání']]],
+  ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby'],['kuze','Omrzliny a spálení'],['nemoci','Nemoci a průběh']]],
+  ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy'],['preprava','Doprava a nosnost']]],
+  ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['dilny','Dílny a výrobky'],['kvalita-dilny','Kvalita dílny'],['zamky','Lockcraft'],['plavidla','Shipwright'],['psani','Psaní a díla'],['elixiry','Příprava elixíru']]],
 ];
 
 const escapes = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -225,6 +225,14 @@ function travel() {
       ['CS','Bez dodatečné újmy','+5 Weariness na čtyřhodinový základ'],
     ])}
     <p>Vzniklé termíny a léčba pokračují v oddílu ${link('zdravi','Zranění a zdraví')}. ${source('149, 185–186')}</p>
+    ${table('Cold a Heat Hazard · HMK 149', ['Podmínka','Běžná kostka','Rodák z horkého klimatu','Kdy házet END (Survival)'], [
+      ['Cold · běžné podmínky nebo úkryt','d6','d6','Hod > účinné Cold AV'],
+      ['Cold · souvislá plískanice bez úkrytu','d10','d10','Hod > účinné Cold AV'],
+      ['Heat · bez odpočinku','d4','d6','Hod ≤ účinné Area AV, základ nejméně 1'],
+      ['Heat · klid bez pohybu','d6','d8','Hod ≤ účinné Area AV, základ nejméně 1'],
+      ['Heat · odpočinek ve stínu','d10','d12','Hod ≤ účinné Area AV, základ nejméně 1'],
+    ])}
+    <p>U chladu je základ menší z Area AV a 4. Bedroll, přikrývka nebo plášť přidá 1, těžký bedroll nebo polstrovaný plášť 2, stan 2, mělká jeskyně 3 a oheň svou hodnotu FS. Výstroj a oheň zvyšují AV. d6 při plískanici vyžaduje skutečný úkryt. ${source('149')}</p>
     ${heading('mody','Hvězdy a režimy')}
     ${table('Úpravy Survival SV průvodce · HMK 145', ['Podmínka','Úprava SV'], [
       ['Znalost oblasti','+1'],['Stacionární Foraging v původním hexu','+2'],
@@ -266,6 +274,13 @@ function travel() {
       ['Alert','Automaticky','Samostatný hod','Protihod'],
     ])}
     <p>Při samostatném hodu testuje ostražitější průvodce. Alert ve Stalking hází Stealth, Alert ve Vigilance nebo Normal hází Awareness. Při shodné ostražitosti porovnej obě strany podle pravidel ${link('opposed','protihodů')}. Pokud má jedna strana Alert a druhá Lax, výhodu získá Alert automaticky. ${source('150')}</p>
+    ${heading('vzdalenost','Vzdálenost zpozorování')}
+    ${table('Viditelnost za dne · d4 × vzdálenost · HMK 150', ['Terén','Základ (ft)'], [
+      ['Alpine Vegetation',200],['Cropland / Pasture',250],['Dunes',100],['Grassland',250],
+      ['Heath / Moor',250],['Ice / Snow / Rockfield',300],['Mixed Forest',50],
+      ['Mixed Woodland',100],['Needleleaf Forest',100],['Wetlands',150],
+    ])}
+    <p>Za soumraku použij polovinu denního výsledku. V noci při jasném měsíci čtvrtinu, při čtvrtměsíci desetinu, za tmavé noci dvacetinu. V lese a lesnaté krajině vynásob takto zjištěnou vzdálenost d10 pro doslech. ${source('142, 150')}</p>
     <p><strong>Plavba podle HMK.</strong> Voyage Routine má denní krok. Nejprve urči loď, vodní plochu, podmínky a kvalitu posádky. Seamanship popisuje práci posádky, Piloting znalost navigace. Denní odhad plavby využívá vlastní tabulky prostředí a trasy. ${source('82–84, 151–153')}</p>
     <p>Pro zdravotní výsledek nehody nebo expozice navazuje kapitola ${link('zdravi','Zranění a zdraví')}. Obecný způsob počítání hvězd je v kapitole ${link('testy','Skill Checky')}.</p>
   `;
@@ -324,8 +339,34 @@ function health() {
       ['Heat Exposure','Počáteční stav podle prostředí a kontrola Advance po 4 hodinách. Sunburn může zasáhnout jednotlivé lokace a vede ke zvláštnímu vyhodnocení.','185–186'],
       ['Sleep Deprivation','Za 24 hodin bez spánku přibývá 15 weariness, úspěch END SR snižuje přírůstek na 10. Dlouhodobá ztráta spánku může vyvolat Psyche Stress.','186'],
     ])}
-    <p>Starvation a Thirst sleduj odděleně. Zhoršení z Advance může snížit HR na nulu a stav je smrtelný. Při vzniku dává Starvation s HR 5 slabost 5 a Thirst s HR 4 slabost 10. U obou roste slabost se zhoršováním podle tabulky Outcome. ${source('184–186')}</p>
+    <p>Starvation a Thirst sleduj odděleně. Zhoršení z Advance může snížit HR na nulu a stav je smrtelný. Při vzniku dává Starvation s HR 5 slabost 5 a Thirst s HR 4 slabost 10. Při HR 3 a méně projevy slabosti z tohoto zdroje vystřídá odpovídající Shock podle tabulky Outcome. ${source('184–186')}</p>
     <p>Plná denní dávka jídla či vody dovolí Healing Roll odpovídajícího stavu. Běžná potřeba při aktivním cestování je přibližně 3 lb potravy a v mírných podmínkách 1 gal vody za den. Klid ji snižuje a horko zvyšuje nároky na vodu. ${source('186')}</p>
+    ${heading('kuze','Omrzliny a spálení sluncem')}
+    ${table('Frostbite · vítr a doba expozice · HMK 185', ['Hod','d20 na vítr · základní období','d20 na délku expozice'], [
+      ['1–3','Klid · 120 min','60 min'],['4–12','Běžný vítr · 60 min','60 min'],
+      ['13–17','Běžný vítr · 60 min','120 min'],['18–19','Vichr · 30 min','180 min'],['20','Vichr · 30 min','240 min'],
+    ])}
+    <p>Házej d20 na vítr a druhou d20 na dobu. AV0 dostane 1 IL za každé celé období, AV1–3 za každá dvě celá období a AV4+ je chráněno. Keeper’s Ledger u krátkého intervalu omezí skutečnou dobu na potvrzené minuty epizody. U výsledku vyššího než IL5 vyžaduje výslovné rozhodnutí GM. ${source('185')}</p>
+    ${table('Sunburn · d10 na každou exponovanou lokaci · HMK 185', ['Pleť','TN','M1','S2'], [
+      ['Very Light',10,'1–6','7–10'],['Light',7,'1–6','7'],['Medium',4,'1–4','—'],['Dark',2,'1–2','—'],['Very Dark',1,'1','—'],
+    ])}
+    <p>Stejný d10 rozhodne, jestli došlo ke spálení i jaké je závažnosti. Hod nad TN je bez zranění. ${source('185')}</p>
+    ${heading('nemoci','Nemoci a průběh expozice')}
+    ${table('Disease · dva nezávislé d20 · HMK 183', ['Výsledek','Contagion Index · d20','Počáteční Virulence HR · d20'],[
+      [1,'1–3','1–2'],[2,'4–9','3–5'],[3,'10–17','6–12'],[4,'18–19','13–16'],[5,'20','17–20'],
+    ])}
+    <p>Po doložené expozici házej proti CI × END. CF způsobí nákazu a zkrátí inkubaci na polovinu z d6 dní. F způsobí nákazu s plnou inkubací. S a CS nákaze zabrání. CS navíc zvyšuje CI o 1 při příští expozici téže nemoci. Čtyři d10 na příznaky se hází samostatně a duplicity mohou zůstat. ${source('183')}</p>
+    ${table('Outcome podle aktuálního HR · HMK 184–186', ['HR','Stav','Weakness z této příčiny'],[
+      ['6+','Překonáno',0],[5,'Slabost',5],[4,'Slabost',10],[3,'Stunned',0],
+      [2,'Incapacitated',0],[1,'Unconscious',0],['0 nebo méně','Smrt u běžného smrtelného průběhu',0],
+    ])}
+    <p>Nový stav nahrazuje předchozí stav téže nemoci nebo expozice. Nemoc má obvykle denní Course proti HB × HR s případným bonusem za léčbu. ${source('184')}</p>
+    ${table('Course, Advance a Healing · HMK 184–185', ['Výsledek','Disease Course','Exposure Advance','Exposure Healing'],[
+      ['CF','−2 HR','−2 HR','Beze změny, přeskoč příští Healing'],
+      ['F','−1 HR','−1 HR','Beze změny'],
+      ['S','+1 HR','Beze změny','+1 HR'],['CS','+2 HR','Beze změny, přeskoč příští Advance','+2 HR'],
+    ])}
+    <p>Při léčbě expozice odstraň její příčinu. Warming používá HB × 5 po 120 minutách. Compress po 15 minutách, při ochlazování ve vodě po 5. Advance používá aktuální HB × HR. ${source('185')}</p>
   `;
 }
 
@@ -363,6 +404,22 @@ function gear() {
       ['Příklad pro hlavu','Plate jako základ může mít Padded Cap pod přilbou a Cloth pod ním. Použij jen vrstvy, které chrání danou lokaci.'],
     ])}
     ${table('Referenční výpis oděvů a kusů zbroje · HMK 118', ['Kus','Materiál','d','lb','ENC','Kryté lokace'], ARTICLE_REFERENCE)}
+    ${heading('preprava','Vozidla a výstroj zvířat')}
+    ${table('Vozidla a postroje · HMK 122', ['Položka','Výrobní dovednost','Hmotnost (lb)','Cena (d)'],[
+      ['Bit & Bridle','Metalcraft',1,12],['Horse Blanket','Textilecraft',3,36],['Cart, 2-wheel','Woodworking',200,84],
+      ['Horse Collar','Hideworking',15,20],['Harness, horse','Hideworking',8,20],['Harness, ox','Hideworking',7,20],
+      ['Horseshoes, 4','Metalcraft',2,6],['Pack Harness','Hideworking',10,24],['Saddle Bags, 15 lb','Hideworking',3,36],
+      ['Riding Saddle','Hideworking',10,80],['War Saddle','Hideworking',20,240],['Sled','Woodworking',200,80],
+      ['Wagon, 4-wheel','Woodworking',800,220],['Wheel','Woodworking',20,18],
+    ])}
+    <p>Kára běžně uveze 2 500 lb s jedním volem nebo 2 000 lb s jedním tažným koněm. Vůz zvládne 8 000 lb se dvěma voly nebo 6 400 lb se dvěma tažnými koňmi. Na sněhu používají saně rychlost káry a obvyklé limity 2 000 lb s jedním a 3 000 lb se dvěma tažnými koňmi. U volů se počítá vrozený Slow Mode. ${source('122')}</p>
+    ${table('Rozdílné hmotnosti v tištěných tabulkách HMK', ['Předmět','Knihovna · str. 121','Řemeslný projekt'],[
+      ['Barrel, 10 gallon','8 lb','30 lb · Woodworking, str. 91'],
+      ['Barrel, 50 gallon','40 lb','90 lb · Woodworking, str. 91'],
+      ['Zdobená dřevěná krabička 12 × 8 × 6 in','1 lb','3 lb · Woodworking, str. 91'],
+      ['Keramická nádoba s víkem, 1 quart','2 lb','3 lb · Ceramics, str. 66'],
+    ])}
+    <p>Při kontrole hmotnosti používej hodnotu doloženou u toho konkrétního předmětu. Na straně 121 a v řemeslných tabulkách jsou u těchto položek vytištěné odlišné hmotnosti. ${source('66, 91, 121')}</p>
     <p>Inventář může uchovávat vlastní kopii zakoupeného kusu. Stav, aktuální WQ a modifikace se u konkrétního předmětu mohou lišit od základního katalogového řádku.</p>
   `;
 }
@@ -388,11 +445,22 @@ function projects() {
       ['Pečení chleba','Mouka a vybavení k pečení.','Doba podle provedení, bez univerzální doby v tabulce.','Cookery SV hodnotí kvalitu.','80'],
     ])}
     <p><strong>Příklad.</strong> Sklářská láhev za 6 d má 1 den práce a 2,5 d materiálu. Dřevěný soudek o 10 galonech má cenu 12 d a váží 30 lb. Výroba zabere 40 hodin a materiál stojí 1 d. ${source('73, 91')}</p>
+    ${heading('kvalita-dilny','Dílna podle Wealth a odbornosti')}
+    ${table('Kvalita dílny · HMK 51 a 121', ['Hvězdy','Běžná dílna · Wealth','Alchymistická dílna · Wealth'],[
+      [1,'0–4','10–12'],[2,'5–6','13–16'],[3,'7–12','17–19'],[4,'13–16','20–29'],[5,'17+','30+'],
+    ])}
+    <p>Vlastní profesní dílna se odvozuje při ML alespoň 50 v odpovídajícím oboru. Záznam profesní dílny neurčuje, které místo má postava aktuálně k dispozici. Kvalita zvolené dílny je TN tam, kde ji pravidla výslovně používají, například u d10 na cenu vína. ${source('51, 66, 121')}</p>
     ${heading('zamky','Lockcraft · výroba a otevírání')}
     ${table('Složitost a základ projektu · HMK 78', ['Complexity','Materiál (d)','Práce (h)'], [
       [1,2,50],[2,3,75],[3,4,100],[4,6,150],[5,12,240],[6,24,400],[7,36,450],[8,60,600],[9,120,1000],
     ])}
     <p>Výroba používá vybavenou dílnu a Lockcraft (Metalcraft) SV. SV pod 3 znamená nepoužitelný výsledek a ztrátu 2d6 dní. Se SV 3–4 lze vyrobit Complexity 1–4, každý použitelný MWS umožní bod navíc. Základní prodejní hodnota je šestinásobek materiálových nákladů. Při otevírání správným náčiním je postih 10 za každý stupeň Complexity a CF přidává kumulativních −20 pro další pokusy o stejný zámek. Jeden pokus trvá 3d6 kol, při CS polovinu. ${source('78, 88')}</p>
+    ${table('Otevírání zámku · d100 · HMK 78', ['Výsledek','Zámek','Následky','Doba'],[
+      ['CF','Zavřený','Další pokus stejného zámečníka má další −20 ML.','3d6 kol'],
+      ['F','Zavřený','Lze zkusit znovu.','3d6 kol'],['S','Otevřený','Běžné otevření.','3d6 kol'],
+      ['CS','Otevřený','Rychlé otevření.','Polovina 3d6 kol'],
+    ])}
+    <p>Keeper’s Ledger zaokrouhluje zlomkové kolo při CS nahoru. ML 65 proti Complexity 3 dává před dalšími vlivy ML 35. Po jednom CF zbývá ML 15, po druhém ML klesne na −5 a další pokus se neotevře. ${source('7, 78')}</p>
     ${heading('plavidla','Shipwright · stavba lodí')}
     ${table('Plavidla · základ na jednoho pracovníka · HMK 84', ['Plavidlo','Délka ft','Pracovní měsíce','Základní cena £'], [
       ['Dak',48,110,68],['Karúnè',60,200,120],['Kárvik',54,100,60],['Larú',60,125,75],['Larúmar',90,340,203],
