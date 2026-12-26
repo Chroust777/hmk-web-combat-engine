@@ -42,7 +42,7 @@ const concepts=[
  {category:'occupation',key:'Woodcrafter',profile:'artisan',re:'truhlar(?:\\w*)|rezbar(?:\\w*)'},
  {category:'occupation',key:'Potter',profile:'artisan',re:'hrncir(?:\\w*)'},
  {category:'occupation',key:'Physician',profile:'scholar',re:'lekar(?:\\w*)|lecitel(?:\\w*)'},
- {category:'occupation',key:'Apothecary',profile:'scholar',re:'lekarnik(?:\\w*)'},
+ {category:'occupation',key:'Apothecary',profile:'scholar',re:'lekarnik(?:\\w*)|apotekar(?:\\w*)'},
  {category:'occupation',key:'Scholar',profile:'scholar',re:'ucenec(?:\\w*)|badatel(?:\\w*)|historik(?:\\w*)|vedec(?:\\w*)'},
  {category:'occupation',key:'Scribe',profile:'scholar',re:'pisar(?:\\w*)'},
  {category:'occupation',key:'Astrologer',profile:'mystic',re:'astrolog(?:\\w*)|hvezdopravec(?:\\w*)'},
@@ -51,7 +51,7 @@ const concepts=[
  {category:'occupation',key:'Priest',profile:'mystic',re:'knez(?:\\w*)|knezk(?:\\w*)|duchovni(?:\\w*)'},
  {category:'occupation',key:'Alchemist',profile:'mystic',re:'alchymist(?:\\w*)'},
  {category:'occupation',key:'Herald',profile:'social',re:'herold(?:\\w*)'},
- {category:'occupation',key:'Mercantyler',profile:'social',re:'obchodnik(?:\\w*)|kupec(?:\\w*)'},
+ {category:'occupation',key:'Mercantyler',profile:'social',re:'obchodnik(?:\\w*)|kupec(?:\\w*)|mercantyler(?:\\w*)'},
  {category:'occupation',key:'Harper',profile:'social',re:'bard(?:\\w*)|hudebnik(?:\\w*)|harfist(?:\\w*)'},
  {category:'occupation',key:'Innkeeper',profile:'social',re:'hostinsk(?:\\w*)|hospodsk(?:\\w*)'},
  {category:'occupation',key:'Thespian',profile:'social',re:'herec(?:\\w*)'},
@@ -98,10 +98,10 @@ const concepts=[
  {category:'skill',key:'Riding',re:'jezdec(?:\\w*)|jezdit na koni|jizd(?:\\w*) na koni'},
  {category:'skill',key:'Tracking',re:'stopar(?:\\w*)|stopov(?:\\w*)|stopuj(?:\\w*)'},
  {category:'skill',key:'Survival',re:'prezit(?:\\w*)|preziv(?:\\w*)|divocin(?:\\w*)'},
- {category:'skill',key:'Folklore',re:'povest(?:\\w*)|dejepis(?:\\w*)|legenda(?:\\w*)|histor(?:\\w*)'},
- {category:'skill',key:'Script',re:'pis(?:\\w*)|rukopis(?:\\w*)|cist(?:\\w*)|cteni|knih(?:\\w*)'},
+ {category:'skill',key:'Folklore',re:'vypravi(?:\\w*) povest(?:\\w*)|star(?:\\w*) povest(?:\\w*)|dejepis(?:\\w*)|legenda(?:\\w*)|histor(?:\\w*)'},
+ {category:'skill',key:'Script',re:'pisar(?:\\w*)|pise|pisou|psani|pisemnictv(?:\\w*)|rukopis(?:\\w*)|cist|cte|ctou|cteni|runov(?:\\w*) zapis(?:\\w*)'},
  {category:'skill',key:'Language',re:'jazyk(?:\\w*)|rec(?:i|mi|ech)?|preklad(?:\\w*)'},
- {category:'skill',key:'Herblore',re:'bylink(?:\\w*)|leciv(?:\\w*) rostlin(?:\\w*)'},
+ {category:'skill',key:'Herblore',re:'bylin(?:\\w*)|leciv(?:\\w*) rostlin(?:\\w*)'},
  {category:'skill',key:'Physician',re:'lecit(?:\\w*)|zranen(?:\\w*)|lekarsk(?:\\w*)'},
  {category:'skill',key:'Intrigue',re:'intrik(?:\\w*)|spikn(?:\\w*)|tajne jednan(?:\\w*)'},
  {category:'skill',key:'Discourse',re:'vyjednav(?:\\w*)|recnik(?:\\w*)'},
@@ -111,6 +111,8 @@ const concepts=[
  {category:'skill',key:'Drawing',re:'mal(?:\\w*)|kresl(?:\\w*)'},
  {category:'skill',key:'Singing',re:'zpiv(?:\\w*)|hudeb(?:\\w*)'},
  {category:'skill',key:'Seamanship',re:'plavb(?:\\w*)|lodi(?:\\w*)|namorn(?:\\w*)'},
+ {category:'skill',key:'Mathematics',re:'vede(?:\\w*) skladov(?:\\w*) poct(?:\\w*)|orientuje se v uctech|dobre zvlada runove zapisy a pocty'},
+ {category:'skill',key:'Command',re:'veli rear guard|rear guard jiz veli|velitel(?:\\w*) kings guard'},
  {category:'skill',key:'Awareness',re:'pozorn(?:\\w*)|ostražit(?:\\w*)|vsimav(?:\\w*)'},
  {category:'trait',key:'patient',re:'trpeliv(?:\\w*)'},
  {category:'trait',key:'confident',re:'sebevedom(?:\\w*)'},
@@ -132,7 +134,7 @@ const concepts=[
  {category:'folk',key:'Sinái',re:'sinai|elf(?:\\w*)'},
  {category:'folk',key:'Sidhé',re:'sidhe'},
  {category:'folk',key:'Ænarin',re:'aenarin|poloelf(?:\\w*)|pul[ -]?elf(?:\\w*)'},
- {category:'folk',key:'Human',re:'clovek(?:\\w*)|lidsk(?:\\w*)'},
+ {category:'folk',key:'Human',re:'human|clovek|lidsk(?:y|a)'},
  {category:'folk',key:'Malákta',re:'malakta|malak(?:\\w*)'},
  {category:'folk',key:'Nâdi',re:'nadi(?:\\w*)'},
  {category:'age',key:'Old',re:'starec|starena|stary|stara|stari|staric(?:\\w*)|letit(?:\\w*)'},
@@ -194,7 +196,7 @@ function contextFor(clause,start,category){
  const preceding=clause.slice(0,start).trim(),words=preceding.split(/\s+/).slice(-16).join(' ');
  const family=nearestSubject(words)==='family'||/\b(?:syn|dcera|potomek|dit[e]?)\s+(?:kovare|lekare|pisare|rytire|kneze)\b/.test(words);
  const recentPivot=/\b(?:nyni|ted|dnes|aktualne|ale ted|ale nyni|stal\w* se)\b/.test(words);
- const former=category==='occupation'&&!recentPivot&&/\b(?:byval\w*|(?:drive|kdysi|predtim|pred lety|v minulosti)\s+(?:(?:jsem|uz|jeste|drive|nejdrive)\s+){0,3}(?:byl|byla|pracoval\w*|slouzil\w*|zivil\w* se)?|jako mladik|jako mlada)\b/.test(words);
+ const former=category==='occupation'&&!recentPivot&&/\b(?:byl|byla|byval\w*|(?:drive|kdysi|predtim|pred lety|v minulosti)\s+(?:(?:jsem|uz|jeste|drive|nejdrive)\s+){0,3}(?:byl|byla|pracoval\w*|slouzil\w*|zivil\w* se)?|jako mladik|jako mlada)\b/.test(words);
  // A wish, rumor, prediction, conditional or impersonation is not a
  // proven CURRENT occupation. Expose it in the evidence as uncertain.
  const hypothetical=category==='occupation'&&/\b(?:mohl\s+by|chtel\w*\s+by|preje\s+si|prej\w*\s+si|snil\w*\s+o|rad\s+by|touzi\s+(?:se\s+stat|byt)|chce\s+(?:se\s+stat|byt)|chci\s+(?:se\s+stat|byt)|chtel\w*\s+(?:se\s+stat|byt)|uvazuj\w*\s+o|kdyby\s+(?:byl|byla)|mohl\s+se\s+stat|udajne|pry|mozna|snad|predstir\w*|vydava\w*\s+se\s+za|hraje\s+si\s+na|tvrd\w*\s*,?\s*ze|ric\w*\s*,?\s*ze|rikal\w*\s*,?\s*ze|(?:jednou\s+)?bude)\b/.test(words);
@@ -204,6 +206,7 @@ function implausibleFolk(clause,hit,folkKey){
  const matched=hit[0].trim();
  // Describing elven objects or talking about groups of elves is not evidence
  // that the PERSON being generated belongs to that Folk.
+ if(folkKey==='Human'&&/^lidsk/.test(matched)&&/^\s+(?:kultur|jazyk|rec|povest|dejin|oblast|zem|mest|osad|panstv|kralovstv)\w*/.test(clause.slice(hit.index+hit[0].length)))return true;
  if(folkKey==='Sinái'&&/^(?:elfsk\w*|elfov\w*|elfu|elfum|elfy|elfech|elfove)$/.test(matched))return true;
  if(folkKey==='Kúzhai'&&/^(?:trpaslici|trpaslicich|trpasliku|trpaslikum|trpaslicim)$/.test(matched))return true;
  const before=clause.slice(0,hit.index).trim().split(/\s+/).slice(-4).join(' ');
@@ -235,7 +238,93 @@ function implausibleTrait(clause,hit,key){
     /^(?:hrad\w*|vez\w*|dum|dom\w*|strom\w*|hor\w*|budov\w*|knih\w*|mec\w*|most\w*|panstv\w*|svatyn\w*|predmet\w*)\b/.test(tail))return true;
  return false;
 }
-function splitClauses(description){return fold(description).replace(/[—–]/g,',').split(/(?:[.!?;\n]+|,(?!\s*(?:ze|aby|kdyz|pokud)\b)|\b(?:ale|avsak|presto|zatimco|nicmene|nybrz|ovsem)\b|\ba\s+(?=(?:ja|nyni|ted|dnes)\b))/g).map(s=>s.trim()).filter(Boolean).slice(0,100);}
+function splitClauses(description){return fold(description.replace(/[„“][^“”]+[“”]|"[^"\n]+"/g,' ')).replace(/[—–]/g,',').split(/(?:[.!?;\n]+|,(?!\s*(?:ze|aby|kdyz|pokud)\b)|\b(?:ale|avsak|presto|zatimco|nicmene|nybrz|ovsem)\b|\ba\s+(?=(?:ja|nyni|ted|dnes)\b))/g).map(s=>s.trim()).filter(Boolean).slice(0,100);}
+const ageSpan=/\b(?:(temer|skoro|asi|priblizne|okolo|kolem|zhruba|pres)\s+)?(?:(\d{1,3})(?:\s*(?:-|az|do)\s*(\d{1,3}))?\s*(?:let(?:y|a|e|emu|ou|eho)?|rok(?:y|u)?)|((?:dvou|tri|ctyr|pet)setlet(?:y|a|e)))\b/g;
+const hundreds=Object.freeze({dvou:200,tri:300,ctyr:400,pet:500});
+const officeNames=[
+ ['korunní princ',/\bkorunni princ\b/g],['korunní princezna',/\bkorunni princezna\b/g],
+ ['král',/\bkral\b/g],['královna',/\bkralovna\b/g],
+ ['baron',/\bbaron\b/g],['baronka',/\bbaronka\b/g],
+ ['High Justiciar',/\bhigh justiciar\b/g],['soudkyně',/\bsoudkyne\b/g],
+ ['královská pokladnice',/\bkralovska pokladnice\b/g],
+ ['představená klanu',/\bpredstavena klanu\b/g],
+ ['správce královského domu',/\bspravce kralovskeho domu\b/g],
+ ['správce',/\bspravce\b/g],
+ ['velení Rear Guard',/\b(?:veli\s+(?:\w+\s+){0,3}rear guard|velitel\w* rear guard|rear guard\s+\w+\s+veli)\b/g],
+ ['velení King’s Guard',/\b(?:veli|velitel\w*) king.s guard\b/g],
+];
+function ownDescriptionMatch(clause,hit,category){
+ const context=contextFor(clause,hit.index,'occupation');
+ return !context.family&&!context.former&&!context.hypothetical&&!isNegated(clause,hit.index)&&
+  !isThirdPartyReference(clause,hit.index,'occupation')&&!isDepictionOfAnotherPerson(clause,hit,category);
+}
+function readDescriptionBiography(description){
+ const ages=[],offices=new Set(),languages=new Map(),places=new Map(),experience=new Set();
+ let ageUnknown=false,unusual=null;
+ const clauses=splitClauses(description.replace(/[—–]/g,'-').replace(/,\s+(?=jíž\s|které\s)/gi,' '));
+ for(const clause of clauses){
+  if(/^(?:(?:ledovy|ohnivy|prastary|skutecny)\s+)?(?:drak|dhiverin)\b/.test(clause)||
+     /\b(?:je|jsem)\s+(?:skutecny\s+)?(?:drak|dhiverin)\b/.test(clause))unusual='Bestiář';
+  if(/^(?:dite|detska npc|nezletila postava)\b/.test(clause))unusual??='Dětská NPC';
+  if(/^(?:vek (?:neurcen\w*|neznam\w*|neuveden\w*)|presny vek neuveden\w*)\b/.test(clause))ageUnknown=true;
+  for(const hit of clause.matchAll(ageSpan)){
+   const before=clause.slice(0,hit.index),after=clause.slice(hit.index+hit[0].length);
+   if(!ownDescriptionMatch(clause,hit,'age')||
+      /\b(?:po|pred|za|behem|od|poslednich|prvnich|dalsich|uz|dele nez|vice nez|nejmene|cestoval[ay]?|slouzil[ay]?|pracoval[ay]?|studoval[ay]?|zil[ay]?|trvalo|stravil[ay]?)\s*$/.test(before)||
+      /^\s+(?:praxe|cest\w*|prace|studia|sluzby|zpet|u dvora|u vojska)\b/.test(after))continue;
+   const value=hit[4]?hundreds[hit[4].split('set')[0]]:Number(hit[2]);
+   const upper=hit[3]?Number(hit[3]):null;
+   if(!Number.isInteger(value)||value<1||upper!==null&&upper<=value)continue;
+   const kind=upper!==null?'range':hit[1]?'approximate':'exact';
+   if(hit[4]&&!hit[1])continue;
+   const qualifier={temer:'téměř',skoro:'téměř',asi:'asi',priblizne:'přibližně',okolo:'kolem',kolem:'kolem',zhruba:'zhruba',pres:'přes'}[hit[1]];
+   const label=kind==='range'?value+'–'+upper+' let':(qualifier?qualifier+' ':'')+value+' let';
+   ages.push({kind,value,upper,label,qualifier});
+  }
+  for(const [role,pattern] of officeNames)for(const hit of clause.matchAll(pattern)){
+   if(role==='správce'&&/^\s+kralovskeho domu\b/.test(clause.slice(hit.index+hit[0].length)))continue;
+   if(ownDescriptionMatch(clause,hit,'occupation'))offices.add(role);
+  }
+  for(const hit of clause.matchAll(/\b(?:mluvi|hovori|umi|ovlada|rozumi)\s+(?:(vyborne|plynne|dobre|obstojne|castecne|trochu)\s+)?(harnsky|harnic|kuzhansky|kuzhan|jarinsky|jarin|sinaisky|sinain|azeri)\b/g)){
+   if(!ownDescriptionMatch(clause,hit,'skill'))continue;
+   const language=({harnsky:'Hârnic',harnic:'Hârnic',kuzhansky:'Kúzhan',kuzhan:'Kúzhan',jarinsky:'Járin',jarin:'Járin',sinaisky:'Sináin',sinain:'Sináin',azeri:'Azéri'})[hit[2]];
+   const proficiency={vyborne:'výborně',plynne:'plynně',dobre:'dobře',obstojne:'obstojně',castecne:'částečně',trochu:'trochu'}[hit[1]]||null;
+   languages.set(language,{language,proficiency});
+  }
+  if(/\b(?:uctech|ucetnictv\w*|skladov\w* doklad\w*|skladov\w* poct\w*)\b/.test(clause))experience.add('účty a evidence');
+  if(/\b(?:runov\w* zapis\w*|pise runy)\b/.test(clause))experience.add('runové zápisy');
+  if(/\b(?:znalost|zna|zkusen\w*).{0,32}\b(?:bylin\w*|pigment\w*)\b/.test(clause))experience.add('byliny a materiály');
+ }
+ for(const match of description.matchAll(/(?:^|[\s,.;])(?:([Nn]arodil[ay]? se|[Pp]ochází)|([Bb]ydlí|[Žž]ije|[Ss]ídlí)|([Pp]racuje|[Ss]louží)|([Cc]estoval[ay]?|[Pp]obýval[ay]?))\s+(?:v|ve|z|ze|do|na)\s+([\p{Lu}][\p{L}\d’'\-]*(?:\s+[\p{Lu}][\p{L}’'\-]*){0,2})/gu)){
+  const clause=fold(description.slice(Math.max(description.lastIndexOf('.',match.index),description.lastIndexOf(';',match.index))+1,match.index+match[0].length));
+  if(!ownDescriptionMatch(clause,{index:Math.max(0,clause.lastIndexOf(fold(match[0].trim()))),0:fold(match[0])},'place'))continue;
+  const kind=match[1]?'rodiště / původ':match[2]?'bydliště':match[3]?'pracoviště':'navštívené místo';
+  places.set(kind+' '+match[5],{kind,name:match[5]});
+ }
+ for(const hit of description.matchAll(/\b(?:apotékářka|skladový písař|skladník|High Justiciar)(?: klanu [\p{Lu}][\p{L}]+)?\s+v\s+([\p{Lu}][\p{L}\d’'-]*)/gu)){
+  const start=Math.max(description.lastIndexOf('.',hit.index),description.lastIndexOf(';',hit.index),description.lastIndexOf(',',hit.index))+1;
+  const clause=fold(description.slice(start,hit.index+hit[0].length));
+  const index=fold(description.slice(start,hit.index)).length;
+  if(ownDescriptionMatch(clause,{index,0:fold(hit[0])},'occupation'))
+   places.set('pracoviště '+hit[1],{kind:'pracoviště',name:hit[1]});
+ }
+ const exact=[...new Set(ages.filter(age=>age.kind==='exact').map(age=>age.value))];
+ const age=exact.length>1?{kind:'conflict',values:exact,label:exact.join(' / ')+' let'}:
+  ages.find(a=>a.kind==='exact')||ages[0]||(ageUnknown?{kind:'unknown',label:'věk výslovně neurčen'}:null);
+ if(age?.kind==='exact'&&age.value<17)unusual??='Dětská NPC';
+ const scripts=experience.has('runové zápisy')?['Runic']:[];
+ return {age,offices:[...offices],languages:[...languages.values()],scripts,places:[...places.values()],experience:[...experience],unusual};
+}
+
+export function describedAgeGroup(age,hint,folk){
+ if(folk==='Kúzhai')return 'Mature';
+ if(['Sinái','Sidhé','Malákta'].includes(folk))return 'Young';
+ // HMK 1.2 p.21: the human age-group cutoffs also apply to Ænarin and Nâdi.
+ const group=years=>years<30?'Young':years<50?'Mature':'Old';
+ if(age?.kind==='exact')return group(age.value);
+ if(age?.kind==='range'&&group(age.value)===group(age.upper))return group(age.value);
+ return hint||null;
+}
 function addScore(map,key,points){map[key]=(map[key]||0)+points}
 export function interpretCharacterDescription(text='',selectedTraits=[]){
  const description=String(text??'').slice(0,3000);
@@ -244,6 +333,7 @@ export function interpretCharacterDescription(text='',selectedTraits=[]){
  const polarity=new Map(),frequency=new Map();
  const occupation={},skill={},trait={},folk={},age={};
  const map={occupation,skill,trait,folk,age};
+ const formerOccupations=new Set();
  const traitTags=new Map();
  const addTag=(key,source,expression,negative=false)=>{if(negative)return;let tag=traitTags.get(key);if(!tag){tag={name:key,group:checkboxGroups.get(key),source,expression};traitTags.set(key,tag);}};
  const read=(clause,source)=>{
@@ -268,6 +358,7 @@ export function interpretCharacterDescription(text='',selectedTraits=[]){
     evidence.push({source,category:concept.category,key:concept.key,expression:matched,negated:negative,context:contextKind});
     const polkey=`${concept.category}:${concept.key}`;
     if(weight>0){const signs=polarity.get(polkey)||new Set();signs.add(negative?'-':'+');polarity.set(polkey,signs);}
+    if(contextKind==='former'&&concept.category==='occupation'&&!negative)formerOccupations.add(concept.key);
     if(!weight)continue;
     if(concept.category==='profile')addScore(score,concept.key,negative?-weight:weight);
     else {addScore(map[concept.category],concept.key,negative?-weight:weight);
@@ -278,7 +369,7 @@ export function interpretCharacterDescription(text='',selectedTraits=[]){
   if(source==='text')for(const entry of [...checkboxExpressions,...paraphraseExpressions]){
    entry.rx.lastIndex=0;const hit=entry.rx.exec(clause);if(!hit)continue;
    const negative=isNegated(clause,hit.index),context=contextFor(clause,hit.index,'trait');
-   if(!negative&&!context.family&&!implausibleTrait(clause,hit,entry.key))addTag(entry.key,'text',hit[0].trim());
+   if(!negative&&!context.family&&!isThirdPartyReference(clause,hit.index,'occupation')&&!implausibleTrait(clause,hit,entry.key))addTag(entry.key,'text',hit[0].trim());
   }
  };
  for(const selected of chosen){read(fold(selected),'checkbox');addTag(selected,'checkbox',selected);}
@@ -297,17 +388,21 @@ export function interpretCharacterDescription(text='',selectedTraits=[]){
  const primary=ranks[0]?.[0]||'random';
  const gap=(ranks[0]?.[1]||0)-(ranks[1]?.[1]||0);
  const confidence=ranks.length===0?'unknown':ranks[0][1]<5||gap<=1?'low':gap<5?'medium':'high';
+ const biography=readDescriptionBiography(description);
+ biography.formerOccupations=[...formerOccupations];
+ const folkCandidates=folks.map(([name])=>name);
  const contradictions=[...polarity.entries()].filter(([,signs])=>signs.size>1).map(([key])=>key);
  if(contradictions.length)uncertainties.push('Protikladné indicie: '+contradictions.join(', '));
  const traitOppositions=[['Odvážný','Bojácný'],['Pracovitý','Líný'],['Tichý','Výřečný'],['Trpělivý','Netrpělivý'],['Vysoký','Nízký'],['Společenský','Samotářský'],['Skromný','Marnotratný'],['Klidný','Vznětlivý']];
  for(const [a,b] of traitOppositions)if(traitTags.has(a)&&traitTags.has(b))uncertainties.push(`Protikladné osobnostní indicie: ${a} × ${b} (mohou být záměrné, vyžadují výklad)`);
  if(occupations.length>1&&occupations[0][1]===occupations[1][1])uncertainties.push('Více stejně podpořených povolání, není jednoznačná volba');
  for(const [job] of occupations){if(!Object.keys(OCCUPATIONS).some(x=>x===job||x.startsWith(job+' (')||x.startsWith(job+':')))uncertainties.push('Povolání '+job+' je rozpoznáno v textu, ale nemá přímý profil v dostupném katalogu HMK; nelze je automaticky vynutit.');}
- if(folks.length>1&&folks[0][1]===folks[1][1])uncertainties.push('Nejednoznačný Folk');
+ if(folkCandidates.length>1)uncertainties.push('Více původů v popisu: '+folkCandidates.join(' / '));
+ if(biography.age?.kind==='conflict')uncertainties.push('Rozpor v přesném věku postavy: '+biography.age.values.join(' / '));
  if(ages.length>1&&ages[0][1]===ages[1][1])uncertainties.push('Nejednoznačná věková skupina');
- return {engine:'deterministic-czech-offline-v5',traits:chosen,description,score,primary,ranking:ranks.map(x=>x[0]),confidence,
+ return {engine:'deterministic-czech-offline-v6',traits:chosen,description,score,primary,ranking:ranks.map(x=>x[0]),confidence,
   occupationCandidates:occupations.map(x=>x[0]),skillPreferences:skills.map(x=>x[0]),
-  sunsignTraitPreferences:traits.map(x=>x[0]),folkPreference:folks.length>1&&folks[0][1]===folks[1][1]?null:folks[0]?.[0]||null,
+  sunsignTraitPreferences:traits.map(x=>x[0]),folkPreference:folkCandidates.length===1?folkCandidates[0]:null,folkCandidates,biography,
   agePreference:ages.length>1&&ages[0][1]===ages[1][1]?null:ages[0]?.[0]||null,
   narrativeTraits:[...traitTags.values()],attributeAspirations,moralityPreference,evidence:evidence.slice(0,150),contradictions,uncertainties,
   disclaimer:'Čistě lokální pravidlový rozbor českého textu, bez síťové komunikace. Nezaručuje porozumění libovolným větám. HMK hody a numerické atributy nejsou přepisovány.'};

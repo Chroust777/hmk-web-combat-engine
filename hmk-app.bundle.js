@@ -50342,6 +50342,671 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     throw Error("Nelze v pl\xE1novac\xEDm limitu z\xEDskat po\u017Eadovan\xFD d\xEDl\u010D\xED hod");
   }
 
+  // src/integration/hmk-generator-lexicon-cs.js
+  var entries = [
+    // Trades, social roles, professions: only identifiers from the original HMK tables.
+    ["occupation", "Mercenary", "warrior", "najemn(?:\\w*) vojak(?:\\w*)|vojensk(?:\\w*) zold(?:\\w*)"],
+    ["occupation", "Man-at-arms", "warrior", "ozbrojen(?:\\w*) straz(?:\\w*)|pechotn(?:\\w*)|pesi vojak(?:\\w*)|zbrojnos(?:\\w*)"],
+    ["occupation", "Man-at-arms (Archer)", "warrior", "strel(?:\\w*) z luku|lukostrel(?:\\w*)|luku znal(?:\\w*)"],
+    ["occupation", "Swordmaster", "warrior", "mistr sermu|vyucuj(?:\\w*) serm(?:\\w*)"],
+    ["occupation", "Hunter", "explorer", "lovkyn(?:\\w*)|lov(?:\\w*) divok(?:\\w*) zver(?:\\w*)"],
+    ["occupation", "Forester", "explorer", "lesn(?:\\w*) spravc(?:\\w*)|spravce hvozd(?:\\w*)|hlidac lesa"],
+    ["occupation", "Trapper", "explorer", "lov(?:\\w*) do pasti|nastrah(?:\\w*) past(?:\\w*) na zver(?:\\w*)"],
+    ["occupation", "Pilot", "explorer", "lodn(?:\\w*) navigator(?:\\w*)|kormidelnic(?:\\w*)|lodivodk(?:\\w*)"],
+    ["occupation", "Seaman", "explorer", "namornic(?:\\w*)|plavc(?:\\w*)|lodn(?:\\w*) posadk(?:\\w*)"],
+    ["occupation", "Fisher", "explorer", "rybark(?:\\w*)|lovkyn ryb"],
+    ["occupation", "Herder", "explorer", "pastevkyn(?:\\w*)|pastevec|chovatel(?:\\w*) stad(?:\\w*)"],
+    ["occupation", "Farmer", "artisan", "farmar(?:\\w*)|orac(?:\\w*)|statkar(?:\\w*)|hospodar(?:\\w*) na poli"],
+    ["occupation", "Metalsmith", "artisan", "kovark(?:\\w*)|kovar(?:\\w*)|mistr kovarsk(?:\\w*)"],
+    ["occupation", "Weaponcrafter", "artisan", "vyrobkyn(?:\\w*) zbran(?:\\w*)|vyrob(?:\\w*) mec(?:\\w*)|vyrob(?:\\w*) luku"],
+    ["occupation", "Timberwright", "artisan", "tesark(?:\\w*)|stav(?:\\w*) dreven(?:\\w*) domu"],
+    ["occupation", "Woodcrafter", "artisan", "truhlark(?:\\w*)|rezbark(?:\\w*)|drevo(?:\\w*) remeslnik(?:\\w*)"],
+    ["occupation", "Potter", "artisan", "hrncirk(?:\\w*)|keramik(?:\\w*)"],
+    ["occupation", "Mason", "artisan", "zednic(?:\\w*)|kamenick(?:\\w*)|stav(?:\\w*) z kamene"],
+    ["occupation", "Clothier", "artisan", "krejcova|svadlena|svadl(?:\\w*)|tkadl(?:\\w*)|soukenic(?:\\w*)"],
+    ["occupation", "Jeweller", "artisan", "zlatnic(?:\\w*)|sperkar(?:\\w*)|klenotnic(?:\\w*)"],
+    ["occupation", "Locksmith", "artisan", "zamecnic(?:\\w*)|vyrob(?:\\w*) zamk(?:\\w*)"],
+    ["occupation", "Hideworker", "artisan", "kozeluh(?:\\w*)|sedlar(?:\\w*)|kozesnik(?:\\w*)|kuzeprac(?:\\w*)"],
+    ["occupation", "Glassworker", "artisan", "sklar(?:\\w*)|sklark(?:\\w*)|foukac(?:\\w*) skla"],
+    ["occupation", "Charcoaler", "artisan", "uhlir(?:\\w*)|palic(?:\\w*) dreven(?:\\w*) uhli"],
+    ["occupation", "Chandler", "artisan", "svickar(?:\\w*)|svickark(?:\\w*)|vyrob(?:\\w*) svicek"],
+    ["occupation", "Perfumer", "artisan", "vonavkark(?:\\w*)|vyrob(?:\\w*) parfem(?:\\w*)"],
+    ["occupation", "Salter", "artisan", "solark(?:\\w*)|solnic(?:\\w*)"],
+    ["occupation", "Miller", "artisan", "mlynark(?:\\w*)|mlynar(?:\\w*)"],
+    ["occupation", "Miner", "artisan", "havir(?:\\w*)|hornic(?:\\w*)|tez(?:\\w*) v dole"],
+    ["occupation", "Woodcutter", "artisan", "drevorubk(?:\\w*)|drvorubk(?:\\w*)|kaci(?:\\w*) stromy"],
+    ["occupation", "Cook", "artisan", "kuchark(?:\\w*)|kuchar(?:\\w*)|vari v hostinci"],
+    ["occupation", "Physician", "scholar", "lekark(?:\\w*)|ranhojic(?:\\w*)|medik(?:\\w*)|felcar(?:\\w*)"],
+    ["occupation", "Apothecary", "scholar", "bylinkark(?:\\w*)|lekarnic(?:\\w*)|leky pripravuj(?:\\w*)"],
+    ["occupation", "Scribe", "scholar", "pisark(?:\\w*)|opisovac(?:\\w*) listin|prepisovac(?:\\w*) rukopis(?:\\w*)"],
+    ["occupation", "Scholar", "scholar", "ucenkyn(?:\\w*)|badatelk(?:\\w*)|ucen(?:\\w*) clovek|filozof(?:\\w*)"],
+    ["occupation", "Cartographer/Artist", "scholar", "mapark(?:\\w*)|kreslic(?:\\w*) map(?:\\w*)|tvurce map"],
+    ["occupation", "Lexigrapher", "scholar", "pisemnik(?:\\w*)|jazykoved(?:\\w*)|slovnikar(?:\\w*)"],
+    ["occupation", "Astrologer", "mystic", "astrologk(?:\\w*)|vykladac(?:\\w*) hvezd"],
+    ["occupation", "Shaman", "mystic", "samank(?:\\w*)|kmenov(?:\\w*) saman(?:\\w*)"],
+    ["occupation", "Priest", "mystic", "knezn(?:\\w*)|kn\u011B\u017Eka|knezka|duchovn(?:\\w*)|chramov(?:\\w*) knez(?:\\w*)"],
+    ["occupation", "Alchemist", "mystic", "alchymistk(?:\\w*)|alchymist(?:\\w*)|mistr lektvar(?:\\w*)"],
+    ["occupation", "Invoker", "mystic", "vyvolavack(?:\\w*)|vyvolavaj(?:\\w*) duch(?:\\w*)"],
+    ["occupation", "Runemaster", "mystic", "runar(?:\\w*)|ryj(?:\\w*) run(?:\\w*)"],
+    ["occupation", "Herald", "social", "heroldk(?:\\w*)|hlasat(?:\\w*) pana"],
+    ["occupation", "Mercantyler", "social", "obchodnic(?:\\w*)|kupkyn(?:\\w*)|kupeck(?:\\w*)|trhovec|trhovkyn(?:\\w*)|handlir(?:\\w*)"],
+    ["occupation", "Innkeeper", "social", "hostinska|hospodsk(?:\\w*)|majitel(?:\\w*) hostince|provozuj(?:\\w*) hostinec"],
+    ["occupation", "Harper", "social", "harfen(?:\\w*)|potuln(?:\\w*) bard(?:\\w*)|skald(?:\\w*)"],
+    ["occupation", "Thespian", "social", "hereck(?:\\w*)|hereck(?:\\w*) spolecnost|divadelnik(?:\\w*)|hereck(?:\\w*)"],
+    ["occupation", "Jester", "social", "sasice|dvorn(?:\\w*) sasek"],
+    ["occupation", "Courtesan", "social", "kurtizan(?:\\w*)|dvoran(?:\\w*)"],
+    ["occupation", "Bureaucrat", "social", "urednic(?:\\w*)|spravce dan(?:\\w*)|pisar na urade"],
+    ["occupation", "Teamster", "explorer", "povoznic(?:\\w*)|vozka|vozkov(?:\\w*)"],
+    ["occupation", "Ostler", "explorer", "podkon(?:\\w*)|stajnik(?:\\w*)|stajn(?:\\w*) spravce"],
+    ["occupation", "Animal Trainer", "explorer", "cvicitelk(?:\\w*) zvirat|krotitelk(?:\\w*)|drezir(?:\\w*)"],
+    ["occupation", "Gladiator", "warrior", "gladiatork(?:\\w*)"],
+    ["occupation", "Legionnaire", "warrior", "legionark(?:\\w*)"],
+    ["occupation", "Huscarl", "warrior", "huskarl(?:\\w*)|huscarl(?:\\w*)"],
+    ["occupation", "Servant, Domestic", "social", "sluzebn(?:\\w*)|sluzk(?:\\w*)|komorna|komornik(?:\\w*)"],
+    ["occupation", "Labourer, Unskilled", "artisan", "najemn(?:\\w*) delnik(?:\\w*)|pomocn(?:\\w*) delnik(?:\\w*)"],
+    // Conservative role synonyms: identify CURRENT role only when context allows it.
+    ["occupation", "Knight Bachelor", "warrior", "pasovan(?:\\w*) rytir(?:\\w*)|svobodn(?:\\w*) rytir(?:\\w*)|rytirsk(?:\\w*) stav(?:\\w*)"],
+    ["occupation", "Mercenary", "warrior", "zoldack(?:\\w*)|slouzi za zold|bojuje za penize"],
+    ["occupation", "Man-at-arms", "warrior", "ozbrojen(?:\\w*) doprovod|hradn(?:\\w*) straz(?:\\w*)|str(?:a|a)zn(?:\\w*) zbrojn(?:\\w*)"],
+    ["occupation", "Hunter", "explorer", "lovkyn(?:\\w*) zvere|lov(?:\\w*) v les(?:\\w*)"],
+    ["occupation", "Physician", "scholar", "chirurg(?:\\w*)|hoji rany|osetruj(?:\\w*) nemocn(?:\\w*)"],
+    ["occupation", "Mason", "artisan", "kameno(?:\\w*) stavitel(?:\\w*)|stavitel(?:\\w*) z kamene"],
+    ["occupation", "Scribe", "scholar", "pisar(?:\\w*) na pergamen|opisuj(?:\\w*) listin(?:\\w*)"],
+    ["occupation", "Scholar", "scholar", "u\u010Denec|ucenec|ucen(?:\\w*) badatel(?:\\w*)|filosof(?:\\w*)|filozof(?:\\w*)"],
+    ["occupation", "Bureaucrat", "social", "spravce bern(?:\\w*)|vyberc(?:\\w*) dan(?:\\w*)"],
+    ["occupation", "Harper", "social", "dvorn(?:\\w*) pevec|potuln(?:\\w*) vypravec"],
+    ["occupation", "Fisher", "explorer", "rybolov(?:\\w*) se zivi|siti na ryby vyrab(?:\\w*)"],
+    ["occupation", "Herder", "explorer", "pas(?:\\w*) ovce|pase kozy|pase stada"],
+    ["occupation", "Woodcrafter", "artisan", "rezb(?:a|a)rk(?:\\w*)|tvor(?:\\w*) drevorez(?:\\w*)"],
+    ["occupation", "Pilot", "explorer", "lod(?:\\w*) vede mezi utesy|vede plavidlo"],
+    ["occupation", "Priest", "mystic", "chramov(?:\\w*) sluzebnik(?:\\w*)|vysvecen(?:\\w*) knez(?:\\w*)"],
+    ["occupation", "Seaman", "explorer", "lodn(?:\\w*) plavc(?:\\w*)|lodnik(?:\\w*)"],
+    ["skill", "Melee", null, "sermuje|sermuj(?:\\w*)|cvic(?:\\w*) s mecem|bojuje mecem"],
+    ["skill", "Riding", null, "osedl(?:\\w*) kone|jezdeck(?:\\w*) umeni"],
+    ["skill", "Command", null, "vel(?:i|e)(?:\\w*) vojak(?:\\w*)|vede druzi(?:\\w*)|ridi jednotk(?:\\w*)"],
+    ["skill", "Heraldry", null, "slechtick(?:\\w*) erb(?:\\w*)|vyzna(?:\\w*) se v erbech|rozlisuj(?:\\w*) slechtick(?:\\w*) erby"],
+    ["skill", "Weaponcraft", null, "umi vyrob(?:\\w*) zbran(?:\\w*)|zbrojirsk(?:\\w*) vyroba"],
+    ["skill", "Physician", null, "sesiv(?:\\w*) ran(?:\\w*)|zastav(?:\\w*) krvacen(?:\\w*)|hoj(?:\\w*) rany"],
+    ["skill", "Law", null, "vyklad(?:\\w*) zakona|pravn(?:\\w*) rad(?:\\w*)"],
+    ["skill", "Survival", null, "dokaz(?:\\w*) prespat v divocin(?:\\w*)|vybuduj(?:\\w*) pristres(?:\\w*)"],
+    ["skill", "Stealth", null, "nepozorovan(?:\\w*) se pohybuj(?:\\w*)|pohybuje se tise"],
+    ["skill", "Intrigue", null, "intrikuje|tajne ovlivnuj(?:\\w*) dvor"],
+    ["skill", "Script", null, "prepisuj(?:\\w*) kronik(?:\\w*)|opisuj(?:\\w*) listiny"],
+    ["skill", "Mathematics", null, "sect(?:\\w*) a nasob(?:\\w*)|umi pocitat"],
+    ["skill", "Tracking", null, "najde stop(?:\\w*) v blate|sleduj(?:\\w*) otisky stop"],
+    ["skill", "Folklore", null, "zna star(?:\\w*) legend(?:\\w*)|zna stare povesti|zapisuj(?:\\w*) legendy"],
+    ["skill", "Musician", null, "hraje na housle|hraje na buben|hraje na citeru"],
+    ["skill", "Singing", null, "prozp(?:e|i)v(?:\\w*)|zpiva pri slavnostech"],
+    ["skill", "Mercantilism", null, "smlouv(?:\\w*) cen(?:\\w*)|obchoduj(?:\\w*) na trz(?:\\w*)"],
+    ["skill", "Animalcraft", null, "rozumi konim|osetruj(?:\\w*) kon(?:\\w*)"],
+    ["skill", "Masonry", null, "opravuj(?:\\w*) kamenn(?:\\w*) zdi|opravu(?:\\w*) kamenn(?:\\w*) zdi|stav(?:\\w*) hradb(?:\\w*)"],
+    ["skill", "Seamanship", null, "uvazuj(?:\\w*) namorn(?:\\w*) uzly|ovlad(?:\\w*) placht(?:\\w*)"],
+    ["skill", "Lockcraft", null, "odemykat zamk(?:\\w*)|umi odemykat zamk(?:\\w*)|odemyka zamek|vyra[b|b](?:\\w*) klic(?:\\w*)"],
+    ["skill", "Discourse", null, "vede verejn(?:\\w*) reci|presvedcuj(?:\\w*) debat(?:\\w*)"],
+    ["profile", "scholar", null, "marn(?:\\w*) hled(?:\\w*) odpovedi|sbir(?:\\w*) star(?:\\w*) texty"],
+    ["profile", "warrior", null, "stavi(?:\\w*) se na obranu|ochotn(?:\\w*) riskuj(?:\\w*) zivot"],
+    ["profile", "explorer", null, "neznam(?:\\w*) kraj(?:\\w*) zkoum(?:\\w*)|po horach putuj(?:\\w*)"],
+    // Skills are never synonyms for a current profession; use the actual HMK p.46 keys.
+    ["skill", "Agriculture", null, "orba|orani|seti|osev(?:\\w*)|pestov(?:\\w*) obili|pestuj(?:\\w*) obili|obdelav(?:\\w*) pole"],
+    ["skill", "Animalcraft", null, "cvic(?:\\w*) zvir(?:\\w*)|chov(?:\\w*) zvir(?:\\w*)|pece o kone|zvirat(?:\\w*) rozumi"],
+    ["skill", "Fishing", null, "lov(?:\\w*) ryb|chyt(?:\\w*) ryb|rybar(?:\\w*)"],
+    ["skill", "Piloting", null, "navig(?:\\w*)|navigac(?:\\w*)|urc(?:\\w*) kurz(?:\\w*)"],
+    ["skill", "Seamanship", null, "lodn(?:\\w*) lan(?:\\w*)|obsluh(?:\\w*) placht(?:\\w*)"],
+    ["skill", "Survival", null, "preziv(?:\\w*) v divocin(?:\\w*)|vyzit(?:\\w*) v lese|tabor(?:\\w*)"],
+    ["skill", "Tracking", null, "stop(?:\\w*) zver(?:\\w*)|cist(?:\\w*) stopy|sledov(?:\\w*) stopy"],
+    ["skill", "Timbercraft", null, "zn(?:\\w*) drevin(?:\\w*)|lesn(?:\\w*) hospodar(?:\\w*)"],
+    ["skill", "Mineralogy", null, "rozpozn(?:\\w*) rud(?:\\w*)|zn(?:\\w*) mineraly|nerost(?:\\w*)"],
+    ["skill", "Herblore", null, "zn(?:\\w*) bylin(?:\\w*)|leciv(?:\\w*) bylin(?:\\w*)|sbir(?:\\w*) bylink(?:\\w*)"],
+    ["skill", "Folklore", null, "lidov(?:\\w*) povest(?:\\w*)|stary legend(?:\\w*)|ustn(?:\\w*) tradic(?:\\w*)"],
+    ["skill", "Mathematics", null, "pocit(?:\\w*)|ciseln(?:\\w*) vypoct(?:\\w*)|matematik(?:\\w*)"],
+    ["skill", "Law", null, "vyzn(?:\\w*) v zakonech|pravni(?:\\w*) znalost(?:\\w*)|zn(?:\\w*) zakon(?:\\w*)"],
+    ["skill", "Heraldry", null, "erby|erb(?:\\w*) rod(?:\\w*)|heraldik(?:\\w*)"],
+    ["skill", "Engineering", null, "stav(?:\\w*) most(?:\\w*)|inzenyr(?:\\w*)|strojn(?:\\w*) navrh(?:\\w*)"],
+    ["skill", "Script", null, "cist(?:\\w*) listin(?:\\w*)|opisovat(?:\\w*)|prepisovat(?:\\w*)|krasopis(?:\\w*)"],
+    ["skill", "Language", null, "mnoho jazyku|cizi rec(?:\\w*)|preklad(?:\\w*) jazyk(?:\\w*)|tlumoc(?:\\w*)"],
+    ["skill", "Mercantilism", null, "smlouv(?:\\w*) o obchodu|obchodn(?:\\w*) jednani|ucetnictv(?:\\w*)"],
+    ["skill", "Brewing", null, "var(?:\\w*) pivo|sladov(?:\\w*)|pivovar(?:\\w*)"],
+    ["skill", "Embalming", null, "balzam(?:\\w*)|mumifik(?:\\w*)"],
+    ["skill", "Perfumery", null, "mich(?:\\w*) vuni|vyrob(?:\\w*) vonav(?:\\w*)"],
+    ["skill", "Shipwright", null, "stav(?:\\w*) lod(?:\\w*)|navrh(?:\\w*) plavid(?:\\w*)"],
+    ["skill", "Acrobatics", null, "akrobaci(?:\\w*)|salto|prehod(?:\\w*) pres hlavu"],
+    ["skill", "Climbing", null, "splh(?:\\w*)|leze po skal(?:\\w*)|horolez(?:\\w*)"],
+    ["skill", "Dancing", null, "tanec(?:\\w*)|tanc(?:\\w*)"],
+    ["skill", "Jumping", null, "skoc(?:\\w*)|skak(?:\\w*)"],
+    ["skill", "Legerdemain", null, "kapsar(?:\\w*)|triky s rukama|obratn(?:\\w*) prsty"],
+    ["skill", "Riding", null, "jezdi na koni|jizd(?:\\w*) na koni|osedl(?:\\w*)"],
+    ["skill", "Stealth", null, "pliz(?:\\w*)|neslysne chod(?:\\w*)|chod(?:\\w*) neslysne|chod(?:\\w*) potichu|ukryv(?:\\w*) se ve stinu"],
+    ["skill", "Swimming", null, "plav(?:\\w*) v rece|preplav(?:\\w*) v rece|plav(?:\\w*) v mori|plavec"],
+    ["skill", "Slings", null, "prak(?:u|em|y|um|ach|ama)?|strel(?:\\w*) z praku"],
+    ["skill", "Throwing", null, "hazi noze|vrh(?:\\w*) ostep(?:\\w*)|vrh(?:\\w*) kamen(?:\\w*)"],
+    ["skill", "Fletching", null, "sipar(?:\\w*)|vyrab(?:\\w*) sipy|vyrob(?:\\w*) sip(?:\\w*)|ope(?:\\w*) sip(?:\\w*)"],
+    ["skill", "Ceramics", null, "keramik(?:\\w*)|hrncir(?:\\w*)"],
+    ["skill", "Glassworking", null, "sklar(?:\\w*)|sklo fouk(?:\\w*)"],
+    ["skill", "Hideworking", null, "kuze zpracov(?:\\w*)|zpracov(?:\\w*) kuz(?:\\w*)|kozeluz(?:\\w*)|sedlar(?:\\w*)"],
+    ["skill", "Jewelcraft", null, "sperkar(?:\\w*)|zlatnic(?:\\w*)|klenot(?:\\w*)"],
+    ["skill", "Lockcraft", null, "zamk(?:\\w*) oprav(?:\\w*)|zamk(?:\\w*) otevir(?:\\w*)"],
+    ["skill", "Milling", null, "mlet(?:\\w*) obil(?:\\w*)|mlyn(?:\\w*)"],
+    ["skill", "Musician", null, "hraje na loutnu|hraje na fl(e|e)tnu|hraje na harfu|hudebn(?:\\w*) nastroj(?:\\w*)"],
+    ["skill", "Textilecraft", null, "tkani|tkac(?:\\w*)|siti odev(?:\\w*)|svadl(?:\\w*)"],
+    ["skill", "Woodworking", null, "pracuj(?:\\w*) se drevem|drevo obrab(?:\\w*)|tesarsk(?:\\w*) prace|truhlarsk(?:\\w*)"],
+    ["skill", "Metalcraft", null, "kova z(?:\\w*) kov(?:\\w*)|kovarsk(?:\\w*) prace|zpracov(?:\\w*) kov(?:\\w*)"],
+    ["skill", "Weaponcraft", null, "oprav(?:\\w*) mece|vyrab(?:\\w*) mec(?:\\w*)|vyrob(?:\\w*) mec(?:\\w*)|vyrob(?:\\w*) mec(?:\\w*)|vyrab(?:\\w*) zbran(?:\\w*)"],
+    ["skill", "Alchemy", null, "destil(?:\\w*) lektvar(?:\\w*)|alchymick(?:\\w*) pokus(?:\\w*)"],
+    ["skill", "Astrology", null, "pozoruj(?:\\w*) hvezd(?:\\w*)|vyklad(?:\\w*) z hvezd"],
+    ["skill", "Runecraft", null, "vyr(?:\\w*) run(?:\\w*)|runov(?:\\w*) znamen(?:\\w*)|runov(?:\\w*) pism(?:\\w*)"],
+    ["skill", "Tarotry", null, "vyklad(?:\\w*) kart(?:\\w*)|tarot(?:\\w*)"],
+    ["skill", "Summoning", null, "privolav(?:\\w*) duch(?:\\w*)|vyvolav(?:\\w*) bytost(?:\\w*)"],
+    ["skill", "Trance", null, "upada do transu|meditativn(?:\\w*) trans"],
+    ["skill", "Command", null, "veli jednotce|rozkazuj(?:\\w*) vojsk(?:\\w*)|velitel(?:\\w*)"],
+    ["skill", "Discourse", null, "um(?:\\w*) vyjednavat|recnic(?:\\w*)"],
+    ["skill", "Intrigue", null, "zakulisn(?:\\w*) intrik(?:\\w*)|spiklenc(?:\\w*)"],
+    ["skill", "Guile", null, "podvodn(?:\\w*) trik(?:\\w*)|oklam(?:\\w*)"],
+    ["skill", "Theatrics", null, "hereck(?:\\w*)|vystupuj(?:\\w*) na jevisti|divadeln(?:\\w*)"],
+    ["skill", "Singing", null, "zpiv(?:\\w*)|zpev(?:\\w*)"],
+    // Explicit Folk names and common alternate transcriptions.
+    ["folk", "\xC6narin", null, "pul elf(?:\\w*)|poloelf(?:\\w*)|pul-elf(?:\\w*)|aenarin"],
+    ["folk", "Sin\xE1i", null, "elfk(?:\\w*)|elf(?:\\w*)|sinai"],
+    ["folk", "K\xFAzhai", null, "trpaslic(?:\\w*)|trpaslik(?:\\w*)|kuzhai"],
+    ["folk", "Sidh\xE9", null, "sidhe|sidhe(?:\\w*)"],
+    ["folk", "N\xE2di", null, "nadi"],
+    ["age", "Mature", null, "dospel(?:\\w*)|stredn(?:\\w*) vek(?:\\w*)"],
+    // Style/motive clues are soft profile preferences, not hidden occupation assertions.
+    ["profile", "explorer", null, "rad(?:\\w*) bloud(?:\\w*) les(?:\\w*)|objev(?:\\w*) nove kraje|putuj(?:\\w*) po svete"],
+    ["profile", "scholar", null, "sbir(?:\\w*) vedomost(?:\\w*)|zkoum(?:\\w*) minulost(?:\\w*)|studuj(?:\\w*) uceni"],
+    ["profile", "artisan", null, "rad(?:\\w*) remeslo|rad(?:\\w*) tvor(?:\\w*)|ziv(?:\\w*) se rukama"],
+    ["profile", "social", null, "rad(?:\\w*) vyjednava|ziska(?:\\w*) si lidi|poutav(?:\\w*) vypravi"],
+    ["profile", "mystic", null, "zajim(?:\\w*) o magii|cti boh(?:\\w*)|duchovn(?:\\w*) hledan(?:\\w*)"],
+    ["profile", "warrior", null, "brani slab(?:\\w*)|ochran(?:\\w*) pocestn(?:\\w*)|cvic(?:\\w*) ve zbrani"]
+  ];
+  var EXTENDED_CZECH_CONCEPTS = Object.freeze(entries.map(([category2, key7, profile6, re]) => Object.freeze({ category: category2, key: key7, profile: profile6 || void 0, re })));
+  var CZECH_TRAIT_PARAPHRASES = Object.freeze([
+    ["\u0160t\xEDhl\xFD", "utl(?:\\w*) postav(?:\\w*)|stihl(?:\\w*) postav(?:\\w*)"],
+    ["Svalnat\xFD", "vypracovan(?:\\w*) sval(?:\\w*)|siln(?:\\w*) sval(?:\\w*)"],
+    ["Mohutn\xFD", "sirok(?:\\w*) ramen(?:\\w*)|urostl(?:\\w*)"],
+    ["Mr\u0161tn\xFD", "hbity|hbit(?:\\w*)|rychl(?:\\w*) reflex(?:\\w*)"],
+    ["Nemotorn\xFD", "neobratn(?:\\w*)|neohraban(?:\\w*)"],
+    ["K\u0159ehk\xFD", "krehk(?:\\w*)|chat(r|rn)(?:\\w*)|telesn(?:\\w*) slaby"],
+    ["Vysok\xFD", "vysok(?:\\w*) postav(?:\\w*)|vysok(?:\\w*) vzrust(?:\\w*)"],
+    ["N\xEDzk\xFD", "mal(?:\\w*) vzrust(?:\\w*)|nizk(?:\\w*) postav(?:\\w*)"],
+    ["Jizva na tv\xE1\u0159i", "jizv(?:\\w*) na oblicej(?:\\w*)|zjizven(?:\\w*) tvar(?:\\w*)"],
+    ["Pihovat\xFD", "pih(?:\\w*) ve tvari|pihovat(?:\\w*)"],
+    ["O\u0161lehan\xFD v\u011Btrem", "oseleh(?:\\w*) povetr(?:\\w*)|ostrihan(?:\\w*) vetrem"],
+    ["Dobr\xE1 pam\u011B\u0165", "vynikajic(?:\\w*) pamet|vyborn(?:\\w*) pamet|pamatuj(?:\\w*) si vse|nezapomin(?:\\w*)"],
+    ["\u0160ikovn\xE9 ruce", "sikovn(?:\\w*) prst(?:\\w*)|zrucn(?:\\w*) ruk(?:\\w*)|obratn(?:\\w*) ruk(?:\\w*)"],
+    ["Znal\xFD p\u0159\xEDrody", "vyzna(?:\\w*) se v lese|rozumi prirode|zna rostliny a zvireta"],
+    ["V\xFDborn\xFD stopa\u0159", "vytecn(?:\\w*) stopar(?:\\w*)|dokaz(?:\\w*) sledov(?:\\w*) stopy"],
+    ["Zdatn\xFD jezdec", "vyborn(?:\\w*) jezdec(?:\\w*)|zdatn(?:\\w*) na koni"],
+    ["Zku\u0161en\xFD vyjednava\u010D", "obratn(?:\\w*) vyjednavac(?:\\w*)|umi vyjednavat"],
+    ["Laskav\xFD", "dobrosrdecn(?:\\w*)|dobrotiv(?:\\w*)"],
+    ["Soucitn\xFD", "citliv(?:\\w*) k utrpeni|ma soucit"],
+    ["Odv\xE1\u017En\xFD", "nebojacn(?:\\w*)|statecn(?:\\w*)"],
+    ["Boj\xE1cn\xFD", "zbabel(?:\\w*)|strasliv(?:\\w*) bojazliv(?:\\w*)"],
+    ["Plach\xFD", "ostychav(?:\\w*)|stydliv(?:\\w*)"],
+    ["Tich\xFD", "mlcenliv(?:\\w*)|malo mluv(?:\\w*)|malomluvn(?:\\w*)"],
+    ["V\xFD\u0159e\u010Dn\xFD", "upovidan(?:\\w*)|hovorn(?:\\w*)"],
+    ["Pracovit\xFD", "piln(?:\\w*)|cinorod(?:\\w*)"],
+    ["L\xEDn\xFD", "leniv(?:\\w*)|zahalciv(?:\\w*)"],
+    ["Pe\u010Dliv\xFD", "dusledn(?:\\w*)|puntickar(?:\\w*)"],
+    ["Rozv\xE1\u017En\xFD", "uvazliv(?:\\w*)|premysliv(?:\\w*)"],
+    ["Netrp\u011Bliv\xFD", "netrpeliv(?:\\w*)"],
+    ["Ned\u016Fv\u011B\u0159iv\xFD", "neduverciv(?:\\w*)|neduveriv(?:\\w*)"],
+    ["Podez\xEDrav\xFD", "podezriv(?:\\w*)|vsechny podezira"],
+    ["Zv\xEDdav\xFD", "zvedav(?:\\w*)|touzi poznat"],
+    ["Vynal\xE9zav\xFD", "duvtipn(?:\\w*)|vynalezav(?:\\w*)"],
+    ["Pomstychtiv\xFD", "mstiv(?:\\w*)|touzi po pomste"],
+    ["Milosrdn\xFD", "odpoust(?:\\w*) vinik(?:\\w*)|milosrd(?:\\w*)"],
+    ["Skromn\xFD", "nenarocn(?:\\w*)|spokoji se s malem"],
+    ["Marnotratn\xFD", "rozhazovacn(?:\\w*)|utraci bez rozmyslu"],
+    ["Poutn\xEDk", "tulak(?:\\w*)|tulack(?:\\w*)|potuln(?:\\w*)|do hor kvuli novym zazitkum"],
+    ["Zbo\u017En\xFD", "nabozn(?:\\w*)|siln(?:\\w*) veric(?:\\w*)"],
+    ["Tou\u017E\xED cestovat", "touzi po cestach|chce poznat svet"],
+    ["Tou\u017E\xED po moci", "chce vladnout|touzi po vlade"],
+    ["Hled\xE1 v\u011Bd\u011Bn\xED", "prahne po vedomostech|hleda poznani"],
+    ["\u010Cestn\xFD", "drzi slovo|dodrzuj(?:\\w*) (?:vsechny )?sliby|dodrzuje sliby|jedna cestne"],
+    ["V\u011Brn\xFD", "zustava verny|nezradi sve druhy"],
+    ["Sebev\u011Bdom\xFD", "veri ve sve schopnosti|ma sebeduveru"],
+    ["Empatick\xFD", "vciti se do druhych|rozumi citum ostatnich"],
+    ["Disciplinovan\xFD", "dodrzuje vycvik|ma zeleznou disciplinu"],
+    ["Vzpurn\xFD", "vzdoruje autoritam|odmita poslouchat rozkazy"],
+    ["Usazen\xFD", "nikdy neopousti domov|zije stale v jednom miste"],
+    ["P\u0159irozen\xFD v\u016Fdce", "ostatni ho nasleduji|lidi ho nasleduji"],
+    ["Tou\u017E\xED po sl\xE1v\u011B", "chce se proslavit|touzi po proslaveni"],
+    ["Tou\u017E\xED po bohatstv\xED", "chce zbohatnout|hromadi majetek"],
+    ["Marnotratn\xFD", "prohaji svuj majetek|utraci lehkovazne"],
+    ["Boj\xE1cn\xFD", "ma strach z boje|boji se boje"],
+    ["Odv\xE1\u017En\xFD", "postavi se nebezpeci|riskuje pro druhe"]
+  ].map(([key7, re]) => Object.freeze({ key: key7, re })));
+
+  // src/integration/hmk-generator-traits.js
+  var groups = {
+    "T\u011Blesn\xE1 stavba": ["\u0160t\xEDhl\xFD", "Huben\xFD", "Podsadit\xFD", "Mohutn\xFD", "Svalnat\xFD", "Ob\xE9zn\xED", "Vysok\xFD", "N\xEDzk\xFD", "Drobn\xE9 postavy", "Zavalit\xFD", "Mr\u0161tn\xFD", "Nemotorn\xFD", "Vytrval\xFD", "K\u0159ehk\xFD"],
+    "Vzhled": ["Jizva na tv\xE1\u0159i", "Pihovat\xFD", "O\u0161lehan\xFD v\u011Btrem", "Upraven\xFD", "Zanedban\xFD", "V\xFDrazn\xE9 o\u010Di", "Bled\xFD", "Op\xE1len\xFD", "Hust\xE9 vousy", "Dlouh\xE9 vlasy", "Kr\xE1tk\xE9 vlasy", "Neobvykl\xE9 oble\u010Den\xED"],
+    "Vystupov\xE1n\xED a energie": ["Tich\xFD", "V\xFD\u0159e\u010Dn\xFD", "Spole\u010Densk\xFD", "Samot\xE1\u0159sk\xFD", "Sebev\u011Bdom\xFD", "Plach\xFD", "Dominantn\xED", "Nen\xE1padn\xFD", "Energick\xFD", "Klidn\xFD", "Impulzivn\xED", "Rozv\xE1\u017En\xFD"],
+    "Sv\u011Bdomitost a n\xE1vyky": ["Pracovit\xFD", "L\xEDn\xFD", "Pe\u010Dliv\xFD", "Po\u0159\xE1dn\xFD", "Chaotick\xFD", "Trp\u011Bliv\xFD", "Netrp\u011Bliv\xFD", "Disciplinovan\xFD", "Spolehliv\xFD", "Tvrdohlav\xFD", "P\u0159izp\u016Fsobiv\xFD", "Perfekcionista"],
+    "Vztah k ostatn\xEDm": ["Soucitn\xFD", "Empatick\xFD", "Ob\u011Btav\xFD", "Laskav\xFD", "Ned\u016Fv\u011B\u0159iv\xFD", "Podez\xEDrav\xFD", "Manipulativn\xED", "Diplomatick\xFD", "P\u0159\xE1telsk\xFD", "Konfliktn\xED", "\u010Cestn\xFD", "Lstiv\xFD"],
+    "Zv\xEDdavost a my\u0161len\xED": ["Zv\xEDdav\xFD", "U\u010Denliv\xFD", "Analytick\xFD", "Vynal\xE9zav\xFD", "Kreativn\xED", "Pragmatick\xFD", "Sn\xEDlek", "Skeptick\xFD", "Tradi\u010Dn\xED", "Dobrodru\u017En\xFD", "Zbo\u017En\xFD", "Pov\u011Br\u010Div\xFD"],
+    "Emoce a mor\xE1lka": ["Odv\xE1\u017En\xFD", "Boj\xE1cn\xFD", "Optimistick\xFD", "Pesimistick\xFD", "\xDAzkostn\xFD", "Vzn\u011Btliv\xFD", "Pomstychtiv\xFD", "Milosrdn\xFD", "Cti\u017E\xE1dostiv\xFD", "Pokorn\xFD", "V\u011Brn\xFD", "Vzpurn\xFD"],
+    "Schopnosti a vlohy": ["\u0160ikovn\xE9 ruce", "Dobr\xE1 pam\u011B\u0165", "Pozorn\xFD", "Zru\u010Dn\xFD \u0159emesln\xEDk", "Talent na jazyky", "Hudebn\xED nad\xE1n\xED", "Dobr\xFD vyprav\u011B\u010D", "V\xFDborn\xFD stopa\u0159", "P\u0159irozen\xFD v\u016Fdce", "Zdatn\xFD jezdec", "Zku\u0161en\xFD vyjednava\u010D", "Znal\xFD p\u0159\xEDrody"],
+    "\u017Divotn\xED styl": ["Skromn\xFD", "Marnotratn\xFD", "Poutn\xEDk", "Usazen\xFD", "M\u011Bstsk\xFD \u010Dlov\u011Bk", "Venkovan", "Asketick\xFD", "Po\u017Eitk\xE1\u0159sk\xFD", "Z\xE1mo\u017En\xFD", "Chud\xFD", "Prost\u011B oble\u010Den\xFD", "N\xE1ro\u010Dn\xFD na pohodl\xED"],
+    "Motivace a zku\u0161enosti": ["Hled\xE1 v\u011Bd\u011Bn\xED", "Tou\u017E\xED po moci", "Chr\xE1n\xED slab\xE9", "Tou\u017E\xED po bohatstv\xED", "Hled\xE1 pomstu", "Tou\u017E\xED cestovat", "Odd\xE1n v\xED\u0159e", "Miluje p\u0159\xEDrodu", "\u017Dije pro \u0159emeslo", "Tou\u017E\xED po sl\xE1v\u011B", "Vyhled\xE1v\xE1 samotu", "D\xE1v\xE1 p\u0159ednost rodin\u011B"]
+  };
+  var GENERATOR_TRAIT_GROUPS = Object.freeze(Object.entries(groups).map(([name6, traits]) => ({ name: name6, traits: Object.freeze(traits) })));
+  var GENERATOR_TRAITS = Object.freeze(Object.values(groups).flat());
+  var GENERATOR_FOLKS = Object.freeze(["N\xE1hodn\u011B podle HMK", "Human", "K\xFAzhai", "\xC6narin", "Sin\xE1i", "Sidh\xE9", "Mal\xE1kta", "N\xE2di"]);
+  var GENERATOR_OCCUPATION_PREFERENCES = Object.freeze(["Bez preference", ...Object.keys(OCCUPATIONS).sort((a, b) => a.localeCompare(b, "cs"))]);
+  var fold2 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/æ/g, "ae").replace(/œ/g, "oe");
+  var boundary = (expr) => new RegExp("(?:^|[^a-z])(?:" + expr + ")(?=$|[^a-z])", "gu");
+  var concepts = [
+    { category: "occupation", key: "Mercenary", profile: "warrior", re: "zoldner(?:\\w*)|mercenar(?:\\w*)" },
+    { category: "occupation", key: "Man-at-arms", profile: "warrior", re: "vojak(?:\\w*)|ozbrojen(?:\\w*)|bojovnik(?:\\w*)|valecnik(?:\\w*)" },
+    { category: "occupation", key: "Swordmaster", profile: "warrior", re: "sermir(?:\\w*)|mistr mec(?:\\w*)" },
+    { category: "occupation", key: "Man-at-arms (Archer)", profile: "warrior", re: "lucist(?:\\w*)|lukostrel(?:\\w*)" },
+    { category: "occupation", key: "Knight Bachelor", profile: "warrior", re: "rytir(?:\\w*)|knight bachelor" },
+    { category: "occupation", key: "Hunter", profile: "explorer", re: "lovec(?:\\w*)|mysliv(?:\\w*)" },
+    { category: "occupation", key: "Forester", profile: "explorer", re: "hajny(?:\\w*)|lesnik(?:\\w*)" },
+    { category: "occupation", key: "Trapper", profile: "explorer", re: "traper(?:\\w*)|lovec kozesin(?:\\w*)" },
+    { category: "occupation", key: "Pilot", profile: "explorer", re: "kormidelnik(?:\\w*)|lodivod(?:\\w*)" },
+    { category: "occupation", key: "Seaman", profile: "explorer", re: "namornik(?:\\w*)|moreplavec(?:\\w*)" },
+    { category: "occupation", key: "Herder", profile: "explorer", re: "pastyr(?:\\w*)" },
+    { category: "occupation", key: "Farmer", profile: "artisan", re: "rolnik(?:\\w*)|zemedel(?:\\w*)|sedlak(?:\\w*)" },
+    { category: "occupation", key: "Metalsmith", profile: "artisan", re: "kovar(?:\\w*)|kovarstv(?:\\w*)" },
+    { category: "occupation", key: "Weaponcrafter", profile: "artisan", re: "zbrojir(?:\\w*)|vyrobce zbran(?:\\w*)|mecir(?:\\w*)" },
+    { category: "occupation", key: "Timberwright", profile: "artisan", re: "tesar(?:\\w*)" },
+    { category: "occupation", key: "Woodcrafter", profile: "artisan", re: "truhlar(?:\\w*)|rezbar(?:\\w*)" },
+    { category: "occupation", key: "Potter", profile: "artisan", re: "hrncir(?:\\w*)" },
+    { category: "occupation", key: "Physician", profile: "scholar", re: "lekar(?:\\w*)|lecitel(?:\\w*)" },
+    { category: "occupation", key: "Apothecary", profile: "scholar", re: "lekarnik(?:\\w*)|apotekar(?:\\w*)" },
+    { category: "occupation", key: "Scholar", profile: "scholar", re: "ucenec(?:\\w*)|badatel(?:\\w*)|historik(?:\\w*)|vedec(?:\\w*)" },
+    { category: "occupation", key: "Scribe", profile: "scholar", re: "pisar(?:\\w*)" },
+    { category: "occupation", key: "Astrologer", profile: "mystic", re: "astrolog(?:\\w*)|hvezdopravec(?:\\w*)" },
+    { category: "occupation", key: "Sh\xE8k-Pv\xE2r", profile: "mystic", re: "mag(?:a|em|ovi|ove|u|um|ovu|oveho|icky|icka|icka)?|carodej(?:\\w*)|kouzelnik(?:\\w*)|s(e|h)ek[ -]?pvar(?:\\w*)" },
+    { category: "occupation", key: "Shaman", profile: "mystic", re: "saman(?:\\w*)" },
+    { category: "occupation", key: "Priest", profile: "mystic", re: "knez(?:\\w*)|knezk(?:\\w*)|duchovni(?:\\w*)" },
+    { category: "occupation", key: "Alchemist", profile: "mystic", re: "alchymist(?:\\w*)" },
+    { category: "occupation", key: "Herald", profile: "social", re: "herold(?:\\w*)" },
+    { category: "occupation", key: "Mercantyler", profile: "social", re: "obchodnik(?:\\w*)|kupec(?:\\w*)|mercantyler(?:\\w*)" },
+    { category: "occupation", key: "Harper", profile: "social", re: "bard(?:\\w*)|hudebnik(?:\\w*)|harfist(?:\\w*)" },
+    { category: "occupation", key: "Innkeeper", profile: "social", re: "hostinsk(?:\\w*)|hospodsk(?:\\w*)" },
+    { category: "occupation", key: "Thespian", profile: "social", re: "herec(?:\\w*)" },
+    { category: "occupation", key: "Jester", profile: "social", re: "sasek(?:\\w*)|komediant(?:\\w*)" },
+    { category: "occupation", key: "Apothecary", profile: "scholar", re: "bylinkar(?:\\w*)|michac lektvar(?:\\w*)" },
+    { category: "skill", key: "Weaponcraft", re: "opravuj(?:\\w*) zbran(?:\\w*)|vyrob(?:\\w*) zbran(?:\\w*)" },
+    { category: "occupation", key: "Fisher", profile: "explorer", re: "rybar(?:\\w*)" },
+    { category: "occupation", key: "Cook", profile: "artisan", re: "kuchar(?:\\w*)" },
+    { category: "occupation", key: "Mason", profile: "artisan", re: "zednik(?:\\w*)|kamenik(?:\\w*)" },
+    { category: "occupation", key: "Miller", profile: "artisan", re: "mlynar(?:\\w*)" },
+    { category: "occupation", key: "Miner", profile: "artisan", re: "hornik(?:\\w*)" },
+    { category: "occupation", key: "Clothier", profile: "artisan", re: "krejci(?:\\w*)|soukenik(?:\\w*)" },
+    { category: "occupation", key: "Jeweller", profile: "artisan", re: "zlatnik(?:\\w*)|sperkar(?:\\w*)" },
+    { category: "occupation", key: "Locksmith", profile: "artisan", re: "zamecnik(?:\\w*)" },
+    { category: "occupation", key: "Shipwright", profile: "artisan", re: "lodar(?:\\w*)|stavitel lodi" },
+    { category: "occupation", key: "Animal Trainer", profile: "explorer", re: "cvicitel zvirat|krotitel(?:\\w*)" },
+    { category: "occupation", key: "Cartographer/Artist", profile: "scholar", re: "kartograf(?:\\w*)|mapar(?:\\w*)" },
+    { category: "occupation", key: "Runemaster", profile: "mystic", re: "runopisec(?:\\w*)|mistr run" },
+    { category: "occupation", key: "Invoker", profile: "mystic", re: "vyvolavac(?:\\w*)|invoker" },
+    { category: "occupation", key: "Bureaucrat", profile: "social", re: "urednik(?:\\w*)|byrokrat(?:\\w*)" },
+    { category: "occupation", key: "Gladiator", profile: "warrior", re: "gladiator(?:\\w*)" },
+    { category: "occupation", key: "Huscarl", profile: "warrior", re: "huskarl(?:\\w*)" },
+    { category: "occupation", key: "Legionnaire", profile: "warrior", re: "legionar(?:\\w*)" },
+    { category: "occupation", key: "Woodcutter", profile: "artisan", re: "drvorubec|drevorubec" },
+    { category: "occupation", key: "Teamster", profile: "explorer", re: "forman(?:\\w*)|povoznik(?:\\w*)" },
+    { category: "occupation", key: "Ostler", profile: "explorer", re: "podkon(?:\\w*)" },
+    { category: "occupation", key: "Salter", profile: "artisan", re: "solinar(?:\\w*)" },
+    { category: "occupation", key: "Perfumer", profile: "artisan", re: "vo[nn]avkar(?:\\w*)|parfumer(?:\\w*)" },
+    { category: "occupation", key: "Beggar", profile: "social", re: "zebrak(?:\\w*)" },
+    { category: "skill", key: "Cookery", re: "vareni|vari(?:\\w*)|kuchar(?:\\w*)" },
+    { category: "skill", key: "Masonry", re: "zednic(?:\\w*)|kamenic(?:\\w*)" },
+    { category: "skill", key: "Metalcraft", re: "kovan(?:\\w*)|kovarst(?:\\w*)" },
+    { category: "skill", key: "Physician", re: "o\u0161etrov(?:\\w*)|obvazov(?:\\w*)" },
+    { category: "skill", key: "Guile", re: "lstiv(?:\\w*)|klam(?:\\w*)|podvod(?:\\w*)" },
+    { category: "profile", key: "warrior", re: "odvazn(?:\\w*)|statecn(?:\\w*)|bojov(?:\\w*)|valecn(?:\\w*)|souboj(?:\\w*)|chran(?:\\w*) slab(?:\\w*)" },
+    { category: "profile", key: "scholar", re: "ucen(?:\\w*)|zvidav(?:\\w*)|vzdelan(?:\\w*)|stud(?:\\w*)|knih(?:\\w*)|rukopis(?:\\w*)|vedomost(?:\\w*)|filosof(?:\\w*)|filozof(?:\\w*)" },
+    { category: "profile", key: "mystic", re: "magick(?:\\w*)|magick(?:\\w*)|kouzl(?:\\w*)|mystic(?:\\w*)|ritual(?:\\w*)|viz(e|i)(?:\\w*)|duchov(?:\\w*)|vir(?:\\w*)|zbozn(?:\\w*)" },
+    { category: "profile", key: "artisan", re: "remesl(?:\\w*)|vyrab(?:\\w*)|tvor(?:\\w*)|kovar(?:\\w*)|kreativn(?:\\w*)|vynalez(?:\\w*)|pracovit(?:\\w*)" },
+    { category: "profile", key: "explorer", re: "cestov(?:\\w*)|putov(?:\\w*)|dobrodruz(?:\\w*)|pruzkum(?:\\w*)|stopov(?:\\w*)|toulav(?:\\w*)|les(?:\\w*)|prirod(?:\\w*)|divocin(?:\\w*)" },
+    { category: "profile", key: "social", re: "vyrecn(?:\\w*)|spolecensk(?:\\w*)|diplomat(?:\\w*)|vyjednav(?:\\w*)|obchod(?:\\w*)|politick(?:\\w*)" },
+    { category: "profile", key: "covenant", re: "covenant|kult smlouvy|emhl(?:\\w*)" },
+    { category: "skill", key: "Melee", re: "mec(?:\\w*)|serm(?:\\w*)|souboj(?:\\w*)|boj zblizka" },
+    { category: "skill", key: "Archery", re: "luk(?:\\w*)|strelb(?:\\w*)|sip(?:\\w*)" },
+    { category: "skill", key: "Riding", re: "jezdec(?:\\w*)|jezdit na koni|jizd(?:\\w*) na koni" },
+    { category: "skill", key: "Tracking", re: "stopar(?:\\w*)|stopov(?:\\w*)|stopuj(?:\\w*)" },
+    { category: "skill", key: "Survival", re: "prezit(?:\\w*)|preziv(?:\\w*)|divocin(?:\\w*)" },
+    { category: "skill", key: "Folklore", re: "vypravi(?:\\w*) povest(?:\\w*)|star(?:\\w*) povest(?:\\w*)|dejepis(?:\\w*)|legenda(?:\\w*)|histor(?:\\w*)" },
+    { category: "skill", key: "Script", re: "pisar(?:\\w*)|pise|pisou|psani|pisemnictv(?:\\w*)|rukopis(?:\\w*)|cist|cte|ctou|cteni|runov(?:\\w*) zapis(?:\\w*)" },
+    { category: "skill", key: "Language", re: "jazyk(?:\\w*)|rec(?:i|mi|ech)?|preklad(?:\\w*)" },
+    { category: "skill", key: "Herblore", re: "bylin(?:\\w*)|leciv(?:\\w*) rostlin(?:\\w*)" },
+    { category: "skill", key: "Physician", re: "lecit(?:\\w*)|zranen(?:\\w*)|lekarsk(?:\\w*)" },
+    { category: "skill", key: "Intrigue", re: "intrik(?:\\w*)|spikn(?:\\w*)|tajne jednan(?:\\w*)" },
+    { category: "skill", key: "Discourse", re: "vyjednav(?:\\w*)|recnik(?:\\w*)" },
+    { category: "skill", key: "Charm", re: "okouzlov(?:\\w*)|presvedc(?:\\w*)" },
+    { category: "skill", key: "Spirit", re: "duch(?:\\w*)|saman(?:\\w*)" },
+    { category: "skill", key: "Pv\xE2rism", re: "magick(?:\\w*)|kouzl(?:\\w*)|carodej(?:\\w*)|mag(?:\\w*)" },
+    { category: "skill", key: "Drawing", re: "mal(?:\\w*)|kresl(?:\\w*)" },
+    { category: "skill", key: "Singing", re: "zpiv(?:\\w*)|hudeb(?:\\w*)" },
+    { category: "skill", key: "Seamanship", re: "plavb(?:\\w*)|lodi(?:\\w*)|namorn(?:\\w*)" },
+    { category: "skill", key: "Mathematics", re: "vede(?:\\w*) skladov(?:\\w*) poct(?:\\w*)|orientuje se v uctech|dobre zvlada runove zapisy a pocty" },
+    { category: "skill", key: "Command", re: "veli rear guard|rear guard jiz veli|velitel(?:\\w*) kings guard" },
+    { category: "skill", key: "Awareness", re: "pozorn(?:\\w*)|ostra\u017Eit(?:\\w*)|vsimav(?:\\w*)" },
+    { category: "trait", key: "patient", re: "trpeliv(?:\\w*)" },
+    { category: "trait", key: "confident", re: "sebevedom(?:\\w*)" },
+    { category: "trait", key: "calm", re: "klidn(?:\\w*)|rozvazn(?:\\w*)" },
+    { category: "trait", key: "energetic", re: "energick(?:\\w*)" },
+    { category: "trait", key: "optimistic", re: "optimist(?:\\w*)" },
+    { category: "trait", key: "hard-working", re: "pracovit(?:\\w*)" },
+    { category: "trait", key: "impulsive", re: "impulzivn(?:\\w*)" },
+    { category: "trait", key: "idealistic", re: "idealist(?:\\w*)" },
+    { category: "trait", key: "perfectionist", re: "perfekcionist(?:\\w*)" },
+    { category: "trait", key: "aggressive", re: "agresivn(?:\\w*)|utocn(?:\\w*)" },
+    { category: "trait", key: "imaginative", re: "predstaviv(?:\\w*)|snilek(?:\\w*)" },
+    { category: "trait", key: "free-spirited", re: "svobodomysln(?:\\w*)|nespoutan(?:\\w*)" },
+    { category: "trait", key: "truthful", re: "pravdomluvn(?:\\w*)|pravdiv(?:\\w*)" },
+    { category: "trait", key: "dedicated", re: "oddann(?:\\w*)|verna?(?:\\w*)" },
+    { category: "trait", key: "curious", re: "zvidav(?:\\w*)" },
+    { category: "trait", key: "personable", re: "pratelsk(?:\\w*)|spolecensk(?:\\w*)" },
+    { category: "folk", key: "K\xFAzhai", re: "kuzhai|trpaslik(?:\\w*)" },
+    { category: "folk", key: "Sin\xE1i", re: "sinai|elf(?:\\w*)" },
+    { category: "folk", key: "Sidh\xE9", re: "sidhe" },
+    { category: "folk", key: "\xC6narin", re: "aenarin|poloelf(?:\\w*)|pul[ -]?elf(?:\\w*)" },
+    { category: "folk", key: "Human", re: "human|clovek|lidsk(?:y|a)" },
+    { category: "folk", key: "Mal\xE1kta", re: "malakta|malak(?:\\w*)" },
+    { category: "folk", key: "N\xE2di", re: "nadi(?:\\w*)" },
+    { category: "age", key: "Old", re: "starec|starena|stary|stara|stari|staric(?:\\w*)|letit(?:\\w*)" },
+    { category: "age", key: "Young", re: "mladik(?:\\w*)|mlad(?:\\w*)|jinoch(?:\\w*)" },
+    { category: "age", key: "Mature", re: "zral(?:\\w*)|ve strednim veku" }
+  ].concat(EXTENDED_CZECH_CONCEPTS).map((e, i) => ({ ...e, re: boundary(e.re), priority: i }));
+  var checkboxGroups = new Map(Object.entries(groups).flatMap(([group, values3]) => values3.map((value2) => [value2, group])));
+  var groupFocus = {
+    warrior: ["Odv\xE1\u017En\xFD", "Konfliktn\xED", "Pomstychtiv\xFD", "Vzn\u011Btliv\xFD", "Chr\xE1n\xED slab\xE9", "Tou\u017E\xED po sl\xE1v\u011B"],
+    scholar: ["Hled\xE1 v\u011Bd\u011Bn\xED", "Dobr\xE1 pam\u011B\u0165", "Analytick\xFD", "U\u010Denliv\xFD", "Zv\xEDdav\xFD"],
+    mystic: ["Odd\xE1n v\xED\u0159e", "Zbo\u017En\xFD", "Pov\u011Br\u010Div\xFD", "Asketick\xFD"],
+    artisan: ["Zru\u010Dn\xFD \u0159emesln\xEDk", "\u0160ikovn\xE9 ruce", "\u017Dije pro \u0159emeslo", "Pe\u010Dliv\xFD", "Vynal\xE9zav\xFD"],
+    explorer: ["Poutn\xEDk", "Tou\u017E\xED cestovat", "Miluje p\u0159\xEDrodu", "Vyhled\xE1v\xE1 samotu", "Vytrval\xFD", "Mr\u0161tn\xFD"],
+    social: ["Dobr\xFD vyprav\u011B\u010D", "Zku\u0161en\xFD vyjednava\u010D", "Spole\u010Densk\xFD", "P\u0159irozen\xFD v\u016Fdce", "Tou\u017E\xED po moci"]
+  };
+  var aspirations = {
+    STR: { high: ["Svalnat\xFD", "Mohutn\xFD"], low: ["K\u0159ehk\xFD"] },
+    END: { high: ["Vytrval\xFD"], low: ["K\u0159ehk\xFD"] },
+    DEX: { high: ["\u0160ikovn\xE9 ruce", "Zru\u010Dn\xFD \u0159emesln\xEDk"], low: ["Nemotorn\xFD"] },
+    AGL: { high: ["Mr\u0161tn\xFD"], low: ["Nemotorn\xFD"] },
+    PER: { high: ["Pozorn\xFD", "V\xFDborn\xFD stopa\u0159"], low: [] },
+    REA: { high: ["Analytick\xFD", "Dobr\xE1 pam\u011B\u0165"], low: [] },
+    CRE: { high: ["Kreativn\xED", "Vynal\xE9zav\xFD"], low: [] },
+    EMP: { high: ["Empatick\xFD", "Soucitn\xFD"], low: ["Manipulativn\xED"] },
+    ELO: { high: ["V\xFD\u0159e\u010Dn\xFD", "Dobr\xFD vyprav\u011B\u010D"], low: ["Tich\xFD"] },
+    WIL: { high: ["Disciplinovan\xFD", "Vytrval\xFD"], low: ["Impulzivn\xED"] }
+  };
+  function traitExpression(value2) {
+    const w = fold2(value2).split(/\s+/);
+    if (w.length > 1) return boundary(w.map((x) => x.replace(/[yea]$/, "") + "[a-z]*").join("\\s+"));
+    const stem = w[0].replace(/[aeiy]$/, "");
+    return boundary(stem.length >= 4 ? stem + "[a-z]*" : w[0]);
+  }
+  var checkboxExpressions = GENERATOR_TRAITS.map((key7) => ({ key: key7, group: checkboxGroups.get(key7), rx: traitExpression(key7) }));
+  var paraphraseExpressions = CZECH_TRAIT_PARAPHRASES.map(({ key: key7, re }) => ({ key: key7, rx: boundary(re) }));
+  var negation = /\b(?:ne|neni|nejsem|nebyl|nebyla|nejsou|nenarodil\w*|nenavid\w*|nesnas\w*|nechc\w*|nechtel\w*|neumela|neumim|neumi|nema|odmita\w*|vyhyba\s+se|boji\s+se|bez|nikdy|zadn\w*|nerad|nerada|nikoli|nikoliv|odmit\w*|nesmi|nemi\w*)\b/g;
+  function isNegated(clause, start) {
+    const nearest = clause.slice(0, start).trim().split(/\s+/).slice(-5).join(" ");
+    negation.lastIndex = 0;
+    return [...nearest.matchAll(negation)].some((m) => nearest.slice(m.index + m[0].length).trim().split(/\s+/).filter(Boolean).length <= 3);
+  }
+  var familySubject = /\b(?:otec|otce|otcuv|otcova|matka|matku|matciny|muj tata|muj tatinek|maminka|rodic\w*|prarodic\w*|ded(?:a|ecek)?|babick\w*|bratr\w*|sestr\w*|syn\w*|dcer\w*|manzel\w*|manzelk\w*|stryc\w*|teta|pribuzn\w*|predk\w*|rodin\w*|ditetem|ditem|pritel\w*|spolecnik\w*|soused\w*|ucitel\w*)\b/g;
+  var selfSubject = /\b(?:ja|jsem|sam|sama|moje|muj|postava|hrdina|hrdinka|nyni|ted|dnes|aktualne|osobne)\b/g;
+  function nearestSubject(words2) {
+    familySubject.lastIndex = 0;
+    selfSubject.lastIndex = 0;
+    let lastFamily = -1, lastSelf = -1;
+    for (const m of words2.matchAll(familySubject)) lastFamily = m.index;
+    for (const m of words2.matchAll(selfSubject)) lastSelf = m.index;
+    return lastFamily >= 0 && lastFamily > lastSelf ? "family" : "current";
+  }
+  function contextFor(clause, start, category2) {
+    const preceding = clause.slice(0, start).trim(), words2 = preceding.split(/\s+/).slice(-16).join(" ");
+    const family = nearestSubject(words2) === "family" || /\b(?:syn|dcera|potomek|dit[e]?)\s+(?:kovare|lekare|pisare|rytire|kneze)\b/.test(words2);
+    const recentPivot = /\b(?:nyni|ted|dnes|aktualne|ale ted|ale nyni|stal\w* se)\b/.test(words2);
+    const former = category2 === "occupation" && !recentPivot && /\b(?:byl|byla|byval\w*|(?:drive|kdysi|predtim|pred lety|v minulosti)\s+(?:(?:jsem|uz|jeste|drive|nejdrive)\s+){0,3}(?:byl|byla|pracoval\w*|slouzil\w*|zivil\w* se)?|jako mladik|jako mlada)\b/.test(words2);
+    const hypothetical = category2 === "occupation" && /\b(?:mohl\s+by|chtel\w*\s+by|preje\s+si|prej\w*\s+si|snil\w*\s+o|rad\s+by|touzi\s+(?:se\s+stat|byt)|chce\s+(?:se\s+stat|byt)|chci\s+(?:se\s+stat|byt)|chtel\w*\s+(?:se\s+stat|byt)|uvazuj\w*\s+o|kdyby\s+(?:byl|byla)|mohl\s+se\s+stat|udajne|pry|mozna|snad|predstir\w*|vydava\w*\s+se\s+za|hraje\s+si\s+na|tvrd\w*\s*,?\s*ze|ric\w*\s*,?\s*ze|rikal\w*\s*,?\s*ze|(?:jednou\s+)?bude)\b/.test(words2);
+    return { family, former, hypothetical };
+  }
+  function implausibleFolk(clause, hit, folkKey) {
+    const matched = hit[0].trim();
+    if (folkKey === "Human" && /^lidsk/.test(matched) && /^\s+(?:kultur|jazyk|rec|povest|dejin|oblast|zem|mest|osad|panstv|kralovstv)\w*/.test(clause.slice(hit.index + hit[0].length))) return true;
+    if (folkKey === "Sin\xE1i" && /^(?:elfsk\w*|elfov\w*|elfu|elfum|elfy|elfech|elfove)$/.test(matched)) return true;
+    if (folkKey === "K\xFAzhai" && /^(?:trpaslici|trpaslicich|trpasliku|trpaslikum|trpaslicim)$/.test(matched)) return true;
+    const before = clause.slice(0, hit.index).trim().split(/\s+/).slice(-4).join(" ");
+    if (/\b(?:proti|mezi|od|mezi nimi|setkal se s|pratele jsou|bojuje s)\s*$/.test(before)) return true;
+    return false;
+  }
+  function isDepictionOfAnotherPerson(clause, hit, category2) {
+    if (category2 !== "occupation" && category2 !== "folk") return false;
+    const after = clause.slice(hit.index + hit[0].length).trim();
+    return /^(?:(?:stal|byl|byla|je|stoji|vyobrazen\w*|zobrazen\w*|nakreslen\w*|namalovan\w*)\s+){0,3}(?:na\s+(?:obrazu|obraze|fresce|tapiserii|sose)|v\s+(?:pribehu|povidce|knize|kronice))\b/.test(after);
+  }
+  function isThirdPartyReference(clause, start, category2) {
+    if (!["occupation", "folk"].includes(category2)) return false;
+    const words2 = clause.slice(0, start).trim().split(/\s+/).slice(-6).join(" ");
+    return /\b(?:mel\w* rad|ma\w* rad|obdivuj\w*|zabil\w*|zavrazdil\w*|potkal\w*|setkal\w* se s|bojoval\w* proti|bojuje proti|pise o|vypravi o)\b/.test(words2);
+  }
+  function implausibleAge(clause, hit, ageKey) {
+    const tail = clause.slice(hit.index + hit[0].length).trim();
+    const before = clause.slice(0, hit.index);
+    if (!tail && /\b(?:knih\w*|map\w*|zbran\w*|listin\w*|vesnic\w*|hrad\w*|zricenin\w*|pribeh\w*|pisen\w*)\b/.test(before) && !/\b(?:postava|hrdina|hrdinka|ona|on|ja|jsem|je to)\b/.test(before)) return true;
+    if (!/^(?:stary|stara|mlady|mlada)$/.test(hit[0].trim())) return false;
+    return /^(?:(?:elfsk\w*|kuzhansk\w*|stredovek\w*|zlat\w*)\s+)?(?:rukopis\w*|knih\w*|me[cč]\w*|dum|hrad\w*|les\w*|strom\w*|otec|matk\w*|pribuzn\w*|mesto|map\w*|zbr[ao]n\w*|budov\w*|klaster\w*|listin\w*|legenda|pribeh\w*|prastary)\b/.test(tail);
+  }
+  function implausibleTrait(clause, hit, key7) {
+    const tail = clause.slice(hit.index + hit[0].length).trim();
+    if (["Vysok\xFD", "N\xEDzk\xFD", "Mohutn\xFD", "Skromn\xFD", "Zanedban\xFD", "Upraven\xFD"].includes(key7) && /^(?:hrad\w*|vez\w*|dum|dom\w*|strom\w*|hor\w*|budov\w*|knih\w*|mec\w*|most\w*|panstv\w*|svatyn\w*|predmet\w*)\b/.test(tail)) return true;
+    return false;
+  }
+  function splitClauses(description) {
+    return fold2(description.replace(/[„“][^“”]+[“”]|"[^"\n]+"/g, " ")).replace(/[—–]/g, ",").split(/(?:[.!?;\n]+|,(?!\s*(?:ze|aby|kdyz|pokud)\b)|\b(?:ale|avsak|presto|zatimco|nicmene|nybrz|ovsem)\b|\ba\s+(?=(?:ja|nyni|ted|dnes)\b))/g).map((s) => s.trim()).filter(Boolean).slice(0, 100);
+  }
+  var ageSpan = /\b(?:(temer|skoro|asi|priblizne|okolo|kolem|zhruba|pres)\s+)?(?:(\d{1,3})(?:\s*(?:-|az|do)\s*(\d{1,3}))?\s*(?:let(?:y|a|e|emu|ou|eho)?|rok(?:y|u)?)|((?:dvou|tri|ctyr|pet)setlet(?:y|a|e)))\b/g;
+  var hundreds = Object.freeze({ dvou: 200, tri: 300, ctyr: 400, pet: 500 });
+  var officeNames = [
+    ["korunn\xED princ", /\bkorunni princ\b/g],
+    ["korunn\xED princezna", /\bkorunni princezna\b/g],
+    ["kr\xE1l", /\bkral\b/g],
+    ["kr\xE1lovna", /\bkralovna\b/g],
+    ["baron", /\bbaron\b/g],
+    ["baronka", /\bbaronka\b/g],
+    ["High Justiciar", /\bhigh justiciar\b/g],
+    ["soudkyn\u011B", /\bsoudkyne\b/g],
+    ["kr\xE1lovsk\xE1 pokladnice", /\bkralovska pokladnice\b/g],
+    ["p\u0159edstaven\xE1 klanu", /\bpredstavena klanu\b/g],
+    ["spr\xE1vce kr\xE1lovsk\xE9ho domu", /\bspravce kralovskeho domu\b/g],
+    ["spr\xE1vce", /\bspravce\b/g],
+    ["velen\xED Rear Guard", /\b(?:veli\s+(?:\w+\s+){0,3}rear guard|velitel\w* rear guard|rear guard\s+\w+\s+veli)\b/g],
+    ["velen\xED King\u2019s Guard", /\b(?:veli|velitel\w*) king.s guard\b/g]
+  ];
+  function ownDescriptionMatch(clause, hit, category2) {
+    const context2 = contextFor(clause, hit.index, "occupation");
+    return !context2.family && !context2.former && !context2.hypothetical && !isNegated(clause, hit.index) && !isThirdPartyReference(clause, hit.index, "occupation") && !isDepictionOfAnotherPerson(clause, hit, category2);
+  }
+  function readDescriptionBiography(description) {
+    const ages = [], offices = /* @__PURE__ */ new Set(), languages = /* @__PURE__ */ new Map(), places = /* @__PURE__ */ new Map(), experience = /* @__PURE__ */ new Set();
+    let ageUnknown = false, unusual = null;
+    const clauses = splitClauses(description.replace(/[—–]/g, "-").replace(/,\s+(?=jíž\s|které\s)/gi, " "));
+    for (const clause of clauses) {
+      if (/^(?:(?:ledovy|ohnivy|prastary|skutecny)\s+)?(?:drak|dhiverin)\b/.test(clause) || /\b(?:je|jsem)\s+(?:skutecny\s+)?(?:drak|dhiverin)\b/.test(clause)) unusual = "Besti\xE1\u0159";
+      if (/^(?:dite|detska npc|nezletila postava)\b/.test(clause)) unusual ??= "D\u011Btsk\xE1 NPC";
+      if (/^(?:vek (?:neurcen\w*|neznam\w*|neuveden\w*)|presny vek neuveden\w*)\b/.test(clause)) ageUnknown = true;
+      for (const hit of clause.matchAll(ageSpan)) {
+        const before = clause.slice(0, hit.index), after = clause.slice(hit.index + hit[0].length);
+        if (!ownDescriptionMatch(clause, hit, "age") || /\b(?:po|pred|za|behem|od|poslednich|prvnich|dalsich|uz|dele nez|vice nez|nejmene|cestoval[ay]?|slouzil[ay]?|pracoval[ay]?|studoval[ay]?|zil[ay]?|trvalo|stravil[ay]?)\s*$/.test(before) || /^\s+(?:praxe|cest\w*|prace|studia|sluzby|zpet|u dvora|u vojska)\b/.test(after)) continue;
+        const value2 = hit[4] ? hundreds[hit[4].split("set")[0]] : Number(hit[2]);
+        const upper = hit[3] ? Number(hit[3]) : null;
+        if (!Number.isInteger(value2) || value2 < 1 || upper !== null && upper <= value2) continue;
+        const kind2 = upper !== null ? "range" : hit[1] ? "approximate" : "exact";
+        if (hit[4] && !hit[1]) continue;
+        const qualifier = { temer: "t\xE9m\u011B\u0159", skoro: "t\xE9m\u011B\u0159", asi: "asi", priblizne: "p\u0159ibli\u017En\u011B", okolo: "kolem", kolem: "kolem", zhruba: "zhruba", pres: "p\u0159es" }[hit[1]];
+        const label4 = kind2 === "range" ? value2 + "\u2013" + upper + " let" : (qualifier ? qualifier + " " : "") + value2 + " let";
+        ages.push({ kind: kind2, value: value2, upper, label: label4, qualifier });
+      }
+      for (const [role, pattern2] of officeNames) for (const hit of clause.matchAll(pattern2)) {
+        if (role === "spr\xE1vce" && /^\s+kralovskeho domu\b/.test(clause.slice(hit.index + hit[0].length))) continue;
+        if (ownDescriptionMatch(clause, hit, "occupation")) offices.add(role);
+      }
+      for (const hit of clause.matchAll(/\b(?:mluvi|hovori|umi|ovlada|rozumi)\s+(?:(vyborne|plynne|dobre|obstojne|castecne|trochu)\s+)?(harnsky|harnic|kuzhansky|kuzhan|jarinsky|jarin|sinaisky|sinain|azeri)\b/g)) {
+        if (!ownDescriptionMatch(clause, hit, "skill")) continue;
+        const language = { harnsky: "H\xE2rnic", harnic: "H\xE2rnic", kuzhansky: "K\xFAzhan", kuzhan: "K\xFAzhan", jarinsky: "J\xE1rin", jarin: "J\xE1rin", sinaisky: "Sin\xE1in", sinain: "Sin\xE1in", azeri: "Az\xE9ri" }[hit[2]];
+        const proficiency = { vyborne: "v\xFDborn\u011B", plynne: "plynn\u011B", dobre: "dob\u0159e", obstojne: "obstojn\u011B", castecne: "\u010D\xE1ste\u010Dn\u011B", trochu: "trochu" }[hit[1]] || null;
+        languages.set(language, { language, proficiency });
+      }
+      if (/\b(?:uctech|ucetnictv\w*|skladov\w* doklad\w*|skladov\w* poct\w*)\b/.test(clause)) experience.add("\xFA\u010Dty a evidence");
+      if (/\b(?:runov\w* zapis\w*|pise runy)\b/.test(clause)) experience.add("runov\xE9 z\xE1pisy");
+      if (/\b(?:znalost|zna|zkusen\w*).{0,32}\b(?:bylin\w*|pigment\w*)\b/.test(clause)) experience.add("byliny a materi\xE1ly");
+    }
+    for (const match of description.matchAll(/(?:^|[\s,.;])(?:([Nn]arodil[ay]? se|[Pp]ochází)|([Bb]ydlí|[Žž]ije|[Ss]ídlí)|([Pp]racuje|[Ss]louží)|([Cc]estoval[ay]?|[Pp]obýval[ay]?))\s+(?:v|ve|z|ze|do|na)\s+([\p{Lu}][\p{L}\d’'\-]*(?:\s+[\p{Lu}][\p{L}’'\-]*){0,2})/gu)) {
+      const clause = fold2(description.slice(Math.max(description.lastIndexOf(".", match.index), description.lastIndexOf(";", match.index)) + 1, match.index + match[0].length));
+      if (!ownDescriptionMatch(clause, { index: Math.max(0, clause.lastIndexOf(fold2(match[0].trim()))), 0: fold2(match[0]) }, "place")) continue;
+      const kind2 = match[1] ? "rodi\u0161t\u011B / p\u016Fvod" : match[2] ? "bydli\u0161t\u011B" : match[3] ? "pracovi\u0161t\u011B" : "nav\u0161t\xEDven\xE9 m\xEDsto";
+      places.set(kind2 + " " + match[5], { kind: kind2, name: match[5] });
+    }
+    for (const hit of description.matchAll(/\b(?:apotékářka|skladový písař|skladník|High Justiciar)(?: klanu [\p{Lu}][\p{L}]+)?\s+v\s+([\p{Lu}][\p{L}\d’'-]*)/gu)) {
+      const start = Math.max(description.lastIndexOf(".", hit.index), description.lastIndexOf(";", hit.index), description.lastIndexOf(",", hit.index)) + 1;
+      const clause = fold2(description.slice(start, hit.index + hit[0].length));
+      const index = fold2(description.slice(start, hit.index)).length;
+      if (ownDescriptionMatch(clause, { index, 0: fold2(hit[0]) }, "occupation"))
+        places.set("pracovi\u0161t\u011B " + hit[1], { kind: "pracovi\u0161t\u011B", name: hit[1] });
+    }
+    const exact2 = [...new Set(ages.filter((age2) => age2.kind === "exact").map((age2) => age2.value))];
+    const age = exact2.length > 1 ? { kind: "conflict", values: exact2, label: exact2.join(" / ") + " let" } : ages.find((a) => a.kind === "exact") || ages[0] || (ageUnknown ? { kind: "unknown", label: "v\u011Bk v\xFDslovn\u011B neur\u010Den" } : null);
+    if (age?.kind === "exact" && age.value < 17) unusual ??= "D\u011Btsk\xE1 NPC";
+    const scripts = experience.has("runov\xE9 z\xE1pisy") ? ["Runic"] : [];
+    return { age, offices: [...offices], languages: [...languages.values()], scripts, places: [...places.values()], experience: [...experience], unusual };
+  }
+  function describedAgeGroup(age, hint, folk) {
+    if (folk === "K\xFAzhai") return "Mature";
+    if (["Sin\xE1i", "Sidh\xE9", "Mal\xE1kta"].includes(folk)) return "Young";
+    const group = (years) => years < 30 ? "Young" : years < 50 ? "Mature" : "Old";
+    if (age?.kind === "exact") return group(age.value);
+    if (age?.kind === "range" && group(age.value) === group(age.upper)) return group(age.value);
+    return hint || null;
+  }
+  function addScore(map, key7, points) {
+    map[key7] = (map[key7] || 0) + points;
+  }
+  function interpretCharacterDescription(text2 = "", selectedTraits = []) {
+    const description = String(text2 ?? "").slice(0, 3e3);
+    const chosen = [...new Set((Array.isArray(selectedTraits) ? selectedTraits : []).filter((v) => GENERATOR_TRAITS.includes(v)))];
+    const evidence3 = [], uncertainties = [], score2 = { warrior: 0, scholar: 0, mystic: 0, artisan: 0, explorer: 0, social: 0, covenant: 0 };
+    const polarity = /* @__PURE__ */ new Map(), frequency = /* @__PURE__ */ new Map();
+    const occupation = {}, skill6 = {}, trait = {}, folk = {}, age = {};
+    const map = { occupation, skill: skill6, trait, folk, age };
+    const formerOccupations = /* @__PURE__ */ new Set();
+    const traitTags = /* @__PURE__ */ new Map();
+    const addTag = (key7, source5, expression, negative = false) => {
+      if (negative) return;
+      let tag = traitTags.get(key7);
+      if (!tag) {
+        tag = { name: key7, group: checkboxGroups.get(key7), source: source5, expression };
+        traitTags.set(key7, tag);
+      }
+    };
+    const read = (clause, source5) => {
+      const seen = /* @__PURE__ */ new Set();
+      for (const concept of concepts) {
+        concept.re.lastIndex = 0;
+        for (const hit of clause.matchAll(concept.re)) {
+          const matched = hit[0].trim(), context2 = source5 === "text" ? contextFor(clause, hit.index, concept.category) : { family: false, former: false, hypothetical: false };
+          if (concept.category === "age" && source5 === "text" && implausibleAge(clause, hit, concept.key)) continue;
+          if (concept.category === "folk" && source5 === "text" && implausibleFolk(clause, hit, concept.key)) continue;
+          const negative = source5 === "text" && isNegated(clause, hit.index);
+          if (source5 === "text" && (isThirdPartyReference(clause, hit.index, concept.category) || isDepictionOfAnotherPerson(clause, hit, concept.category))) continue;
+          const unique8 = `${concept.category}:${concept.key}:${negative}:${context2.family}:${context2.former}:${context2.hypothetical}`;
+          if (seen.has(unique8)) continue;
+          seen.add(unique8);
+          const fkey = `${source5}:${concept.category}:${concept.key}:${negative}`;
+          const count = frequency.get(fkey) || 0;
+          if (count >= 3) continue;
+          frequency.set(fkey, count + 1);
+          let weight3 = source5 === "checkbox" ? 3 : concept.category === "occupation" ? 9 : concept.category === "profile" ? 2 : concept.category === "skill" ? 3 : 4;
+          const contextKind = context2.family ? "family" : context2.former ? "former" : context2.hypothetical ? "hypothetical" : "current";
+          if (context2.family || concept.category === "occupation" && (context2.former || context2.hypothetical)) {
+            weight3 = 0;
+            if (uncertainties.length < 20 && concept.category === "occupation") uncertainties.push(`${matched}: ${contextKind === "family" ? "povol\xE1n\xED jin\xE9 osoby" : contextKind === "former" ? "d\u0159\xEDv\u011Bj\u0161\xED povol\xE1n\xED" : "p\u0159\xE1n\xED, domn\u011Bnka \u010Di neov\u011B\u0159en\xE1 role \u2014 nikoli dolo\u017Een\xE9 sou\u010Dasn\xE9 povol\xE1n\xED"}`);
+          }
+          evidence3.push({ source: source5, category: concept.category, key: concept.key, expression: matched, negated: negative, context: contextKind });
+          const polkey = `${concept.category}:${concept.key}`;
+          if (weight3 > 0) {
+            const signs = polarity.get(polkey) || /* @__PURE__ */ new Set();
+            signs.add(negative ? "-" : "+");
+            polarity.set(polkey, signs);
+          }
+          if (contextKind === "former" && concept.category === "occupation" && !negative) formerOccupations.add(concept.key);
+          if (!weight3) continue;
+          if (concept.category === "profile") addScore(score2, concept.key, negative ? -weight3 : weight3);
+          else {
+            addScore(map[concept.category], concept.key, negative ? -weight3 : weight3);
+            if (concept.profile) addScore(score2, concept.profile, negative ? -weight3 : weight3);
+          }
+        }
+      }
+      if (source5 === "text") for (const entry5 of [...checkboxExpressions, ...paraphraseExpressions]) {
+        entry5.rx.lastIndex = 0;
+        const hit = entry5.rx.exec(clause);
+        if (!hit) continue;
+        const negative = isNegated(clause, hit.index), context2 = contextFor(clause, hit.index, "trait");
+        if (!negative && !context2.family && !isThirdPartyReference(clause, hit.index, "occupation") && !implausibleTrait(clause, hit, entry5.key)) addTag(entry5.key, "text", hit[0].trim());
+      }
+    };
+    for (const selected2 of chosen) {
+      read(fold2(selected2), "checkbox");
+      addTag(selected2, "checkbox", selected2);
+    }
+    for (const clause of splitClauses(description)) read(clause, "text");
+    for (const t of traitTags.values()) for (const [profile6, keys] of Object.entries(groupFocus)) if (keys.includes(t.name)) addScore(score2, profile6, t.source === "checkbox" ? 2 : 1);
+    const attributeAspirations = Object.fromEntries(Object.entries(aspirations).flatMap(([name6, targets]) => {
+      const positive3 = targets.high.filter((x) => traitTags.has(x)), negative = targets.low.filter((x) => traitTags.has(x));
+      return positive3.length || negative.length ? [[name6, { higher: positive3, lower: negative }]] : [];
+    }));
+    const moralityTraits = [...traitTags.keys()];
+    const moralityPreference = moralityTraits.some((x) => ["Milosrdn\xFD", "Ob\u011Btav\xFD", "Soucitn\xFD", "Laskav\xFD"].includes(x)) ? 17 : moralityTraits.some((x) => ["Manipulativn\xED", "Lstiv\xFD", "Pomstychtiv\xFD"].includes(x)) ? 7 : moralityTraits.some((x) => ["\u010Cestn\xFD", "V\u011Brn\xFD"].includes(x)) ? 15 : null;
+    const rank2 = (o) => Object.entries(o).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "cs"));
+    const ranks = rank2(score2), occupations = rank2(occupation), skills3 = rank2(skill6), traits = rank2(trait), folks = rank2(folk), ages = rank2(age);
+    const primary = ranks[0]?.[0] || "random";
+    const gap = (ranks[0]?.[1] || 0) - (ranks[1]?.[1] || 0);
+    const confidence = ranks.length === 0 ? "unknown" : ranks[0][1] < 5 || gap <= 1 ? "low" : gap < 5 ? "medium" : "high";
+    const biography = readDescriptionBiography(description);
+    biography.formerOccupations = [...formerOccupations];
+    const folkCandidates = folks.map(([name6]) => name6);
+    const contradictions = [...polarity.entries()].filter(([, signs]) => signs.size > 1).map(([key7]) => key7);
+    if (contradictions.length) uncertainties.push("Protikladn\xE9 indicie: " + contradictions.join(", "));
+    const traitOppositions = [["Odv\xE1\u017En\xFD", "Boj\xE1cn\xFD"], ["Pracovit\xFD", "L\xEDn\xFD"], ["Tich\xFD", "V\xFD\u0159e\u010Dn\xFD"], ["Trp\u011Bliv\xFD", "Netrp\u011Bliv\xFD"], ["Vysok\xFD", "N\xEDzk\xFD"], ["Spole\u010Densk\xFD", "Samot\xE1\u0159sk\xFD"], ["Skromn\xFD", "Marnotratn\xFD"], ["Klidn\xFD", "Vzn\u011Btliv\xFD"]];
+    for (const [a, b] of traitOppositions) if (traitTags.has(a) && traitTags.has(b)) uncertainties.push(`Protikladn\xE9 osobnostn\xED indicie: ${a} \xD7 ${b} (mohou b\xFDt z\xE1m\u011Brn\xE9, vy\u017Eaduj\xED v\xFDklad)`);
+    if (occupations.length > 1 && occupations[0][1] === occupations[1][1]) uncertainties.push("V\xEDce stejn\u011B podpo\u0159en\xFDch povol\xE1n\xED, nen\xED jednozna\u010Dn\xE1 volba");
+    for (const [job] of occupations) {
+      if (!Object.keys(OCCUPATIONS).some((x) => x === job || x.startsWith(job + " (") || x.startsWith(job + ":"))) uncertainties.push("Povol\xE1n\xED " + job + " je rozpozn\xE1no v textu, ale nem\xE1 p\u0159\xEDm\xFD profil v dostupn\xE9m katalogu HMK; nelze je automaticky vynutit.");
+    }
+    if (folkCandidates.length > 1) uncertainties.push("V\xEDce p\u016Fvod\u016F v popisu: " + folkCandidates.join(" / "));
+    if (biography.age?.kind === "conflict") uncertainties.push("Rozpor v p\u0159esn\xE9m v\u011Bku postavy: " + biography.age.values.join(" / "));
+    if (ages.length > 1 && ages[0][1] === ages[1][1]) uncertainties.push("Nejednozna\u010Dn\xE1 v\u011Bkov\xE1 skupina");
+    return {
+      engine: "deterministic-czech-offline-v6",
+      traits: chosen,
+      description,
+      score: score2,
+      primary,
+      ranking: ranks.map((x) => x[0]),
+      confidence,
+      occupationCandidates: occupations.map((x) => x[0]),
+      skillPreferences: skills3.map((x) => x[0]),
+      sunsignTraitPreferences: traits.map((x) => x[0]),
+      folkPreference: folkCandidates.length === 1 ? folkCandidates[0] : null,
+      folkCandidates,
+      biography,
+      agePreference: ages.length > 1 && ages[0][1] === ages[1][1] ? null : ages[0]?.[0] || null,
+      narrativeTraits: [...traitTags.values()],
+      attributeAspirations,
+      moralityPreference,
+      evidence: evidence3.slice(0, 150),
+      contradictions,
+      uncertainties,
+      disclaimer: "\u010Cist\u011B lok\xE1ln\xED pravidlov\xFD rozbor \u010Desk\xE9ho textu, bez s\xED\u0165ov\xE9 komunikace. Nezaru\u010Duje porozum\u011Bn\xED libovoln\xFDm v\u011Bt\xE1m. HMK hody a numerick\xE9 atributy nejsou p\u0159episov\xE1ny."
+    };
+  }
+
   // src/integration/hmk-auto-character-generator.js?v=94.221
   var AUTO_TRAIT_PROFILES = Object.freeze({
     random: { label: "\u010Cist\u011B n\xE1hodn\xE1 postava", skills: [], jobs: [], traits: [] },
@@ -50467,7 +51132,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     }
     if (step === 2) {
       if (["Human", "\xC6narin", "N\xE2di"].includes(h.folk)) {
-        const agePref = preferences.semantic?.agePreference;
+        const semantic = preferences.semantic;
+        const agePref = semantic ? describedAgeGroup(semantic.biography?.age, semantic.agePreference, h.folk) : null;
         if (agePref && opts(form, "ageGroup").includes(agePref)) put(form, "ageGroup", agePref);
         else {
           const roll3 = die15(100);
@@ -50638,6 +51304,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       if (!Object.hasOwn(OCCUPATIONS, job)) throw Error("Profese nem\xE1 dolo\u017Een\xE1 Occupational DP: " + job);
       if (!put(form, "occupation", job)) throw Error("Nelze vybrat profesi " + job);
       const printed = occupationProfile(character2, job).skills;
+      const preferredScript = preferences.semantic?.biography.scripts?.[0];
       if (printed.Script || printed["2nd Script"] || printed["3rd Script"]) {
         const chosen = [];
         for (const field3 of ["occupationScriptChoice", "occupationSecondScriptChoice", "occupationThirdScriptChoice"]) {
@@ -50645,14 +51312,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           if (field3 === "occupationSecondScriptChoice" && !("2nd Script" in printed)) continue;
           if (field3 === "occupationThirdScriptChoice" && !("3rd Script" in printed)) continue;
           const allowed3 = opts(form, field3).filter((x) => !chosen.includes(x) && !(job === "Priest (M\xF4rgath)" && field3 === "occupationScriptChoice" && x === "N\xF9ves\xE2rl"));
-          if (!allowed3.length || !put(form, field3, pick(allowed3, die15))) throw Error("Chyb\xED unik\xE1tn\xED Script specializace pro " + job);
+          if (!allowed3.length || !put(form, field3, allowed3.includes(preferredScript) ? preferredScript : pick(allowed3, die15))) throw Error("Chyb\xED unik\xE1tn\xED Script specializace pro " + job);
           chosen.push(val(form, field3));
         }
       }
       if (printed.Scripts) {
-        const options = SCRIPTS.filter((x) => opts(form, "occupationScriptsDistribution").length === 0 || SCRIPTS.includes(x));
+        const options = SCRIPTS;
         if (!options.length) throw Error("Chyb\xED katalog konkr\xE9tn\xEDch Scripts");
-        const selected2 = pick(options, die15), budget = printed.Scripts;
+        const selected2 = options.includes(preferredScript) ? preferredScript : pick(options, die15), budget = printed.Scripts;
         if (!Number.isSafeInteger(budget) || budget < 1 || budget > 5) throw Error("Nepodporovan\xFD ti\u0161t\u011Bn\xFD Scripts pool " + job);
         const box = form.querySelector?.('[data-hmk-dp-pool="occupationScriptsDistribution"]');
         const slots = box?.querySelectorAll?.("[data-pool-choice]") ?? [];
@@ -50666,7 +51333,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         }
         if (!put(form, "occupationScriptsDistribution", selected2 + "=" + budget)) throw Error("Nelze ulo\u017Eit konkr\xE9tn\xED Scripts pool");
       }
-      if (printed.Language && !choice(form, "occupationLanguageChoice", die15)) throw Error("Chyb\xED v\xFDb\u011Br profesn\xEDho jazyka pro " + job);
+      const languagePreference = (preferences.semantic?.biography.languages || []).find((x) => opts(form, "occupationLanguageChoice").includes(x.language));
+      if (printed.Language && !choice(form, "occupationLanguageChoice", die15, languagePreference?.language)) throw Error("Chyb\xED v\xFDb\u011Br profesn\xEDho jazyka pro " + job);
       if (printed.Ritual && !choice(form, "occupationRitualChoice", die15, priestReligionOf(job))) throw Error("Chyb\xED ov\u011B\u0159en\xFD Ritual pro " + job);
       return "next";
     }
@@ -50695,7 +51363,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           if (slots.length !== 3) throw Error("Chyb\xED t\u0159i volby rodov\xFDch jazyk\u016F K\xFAzhai");
           const regional = slots[0].querySelectorAll("option");
           const available2 = [...regional].map((option) => option.value).filter(Boolean);
-          const language = pick(available2.filter((name6) => name6 !== h.nativeLanguage), die15) ?? available2[0];
+          const declared = (preferences.semantic?.biography.languages || []).find((x) => available2.includes(x.language) && x.language !== h.nativeLanguage);
+          const language = declared?.language ?? pick(available2.filter((name6) => name6 !== h.nativeLanguage), die15) ?? available2[0];
           for (const slot of slots) {
             if (slot.value) continue;
             slot.value = language;
@@ -51293,577 +51962,6 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       startingCoinsPence,
       note: budget === 0 ? "Wealth 0: pravidla nepovoluj\xED n\xE1kup po\u010D\xE1te\u010Dn\xEDch p\u0159edm\u011Bt\u016F; oble\u010Den\xED se \u0159\xEDd\xED \u017Eivotn\xED \xFArovn\xED, nikoli fiktivn\xEDmi bezplatn\xFDmi polo\u017Ekami." : "V\xFDbava je automaticky navr\u017Een\xE1, ceny podle origin\xE1ln\xEDho katalogu; zbroj je nasazena jen p\u0159i ov\u011B\u0159en\xE9m vrstven\xED HMK p.117 (v\u010Detn\u011B dovolen\xE9 automatick\xE9 Cloth/Padded Bulk v\xFDjimky), jinak z\u016Fst\xE1v\xE1 nesen\xE1. Nejde o p\u0159edepsan\xFD bal\xED\u010Dek HMK."
     } };
-  }
-
-  // src/integration/hmk-generator-lexicon-cs.js
-  var entries = [
-    // Trades, social roles, professions: only identifiers from the original HMK tables.
-    ["occupation", "Mercenary", "warrior", "najemn(?:\\w*) vojak(?:\\w*)|vojensk(?:\\w*) zold(?:\\w*)"],
-    ["occupation", "Man-at-arms", "warrior", "ozbrojen(?:\\w*) straz(?:\\w*)|pechotn(?:\\w*)|pesi vojak(?:\\w*)|zbrojnos(?:\\w*)"],
-    ["occupation", "Man-at-arms (Archer)", "warrior", "strel(?:\\w*) z luku|lukostrel(?:\\w*)|luku znal(?:\\w*)"],
-    ["occupation", "Swordmaster", "warrior", "mistr sermu|vyucuj(?:\\w*) serm(?:\\w*)"],
-    ["occupation", "Hunter", "explorer", "lovkyn(?:\\w*)|lov(?:\\w*) divok(?:\\w*) zver(?:\\w*)"],
-    ["occupation", "Forester", "explorer", "lesn(?:\\w*) spravc(?:\\w*)|spravce hvozd(?:\\w*)|hlidac lesa"],
-    ["occupation", "Trapper", "explorer", "lov(?:\\w*) do pasti|nastrah(?:\\w*) past(?:\\w*) na zver(?:\\w*)"],
-    ["occupation", "Pilot", "explorer", "lodn(?:\\w*) navigator(?:\\w*)|kormidelnic(?:\\w*)|lodivodk(?:\\w*)"],
-    ["occupation", "Seaman", "explorer", "namornic(?:\\w*)|plavc(?:\\w*)|lodn(?:\\w*) posadk(?:\\w*)"],
-    ["occupation", "Fisher", "explorer", "rybark(?:\\w*)|lovkyn ryb"],
-    ["occupation", "Herder", "explorer", "pastevkyn(?:\\w*)|pastevec|chovatel(?:\\w*) stad(?:\\w*)"],
-    ["occupation", "Farmer", "artisan", "farmar(?:\\w*)|orac(?:\\w*)|statkar(?:\\w*)|hospodar(?:\\w*) na poli"],
-    ["occupation", "Metalsmith", "artisan", "kovark(?:\\w*)|kovar(?:\\w*)|mistr kovarsk(?:\\w*)"],
-    ["occupation", "Weaponcrafter", "artisan", "vyrobkyn(?:\\w*) zbran(?:\\w*)|vyrob(?:\\w*) mec(?:\\w*)|vyrob(?:\\w*) luku"],
-    ["occupation", "Timberwright", "artisan", "tesark(?:\\w*)|stav(?:\\w*) dreven(?:\\w*) domu"],
-    ["occupation", "Woodcrafter", "artisan", "truhlark(?:\\w*)|rezbark(?:\\w*)|drevo(?:\\w*) remeslnik(?:\\w*)"],
-    ["occupation", "Potter", "artisan", "hrncirk(?:\\w*)|keramik(?:\\w*)"],
-    ["occupation", "Mason", "artisan", "zednic(?:\\w*)|kamenick(?:\\w*)|stav(?:\\w*) z kamene"],
-    ["occupation", "Clothier", "artisan", "krejcova|svadlena|svadl(?:\\w*)|tkadl(?:\\w*)|soukenic(?:\\w*)"],
-    ["occupation", "Jeweller", "artisan", "zlatnic(?:\\w*)|sperkar(?:\\w*)|klenotnic(?:\\w*)"],
-    ["occupation", "Locksmith", "artisan", "zamecnic(?:\\w*)|vyrob(?:\\w*) zamk(?:\\w*)"],
-    ["occupation", "Hideworker", "artisan", "kozeluh(?:\\w*)|sedlar(?:\\w*)|kozesnik(?:\\w*)|kuzeprac(?:\\w*)"],
-    ["occupation", "Glassworker", "artisan", "sklar(?:\\w*)|sklark(?:\\w*)|foukac(?:\\w*) skla"],
-    ["occupation", "Charcoaler", "artisan", "uhlir(?:\\w*)|palic(?:\\w*) dreven(?:\\w*) uhli"],
-    ["occupation", "Chandler", "artisan", "svickar(?:\\w*)|svickark(?:\\w*)|vyrob(?:\\w*) svicek"],
-    ["occupation", "Perfumer", "artisan", "vonavkark(?:\\w*)|vyrob(?:\\w*) parfem(?:\\w*)"],
-    ["occupation", "Salter", "artisan", "solark(?:\\w*)|solnic(?:\\w*)"],
-    ["occupation", "Miller", "artisan", "mlynark(?:\\w*)|mlynar(?:\\w*)"],
-    ["occupation", "Miner", "artisan", "havir(?:\\w*)|hornic(?:\\w*)|tez(?:\\w*) v dole"],
-    ["occupation", "Woodcutter", "artisan", "drevorubk(?:\\w*)|drvorubk(?:\\w*)|kaci(?:\\w*) stromy"],
-    ["occupation", "Cook", "artisan", "kuchark(?:\\w*)|kuchar(?:\\w*)|vari v hostinci"],
-    ["occupation", "Physician", "scholar", "lekark(?:\\w*)|ranhojic(?:\\w*)|medik(?:\\w*)|felcar(?:\\w*)"],
-    ["occupation", "Apothecary", "scholar", "bylinkark(?:\\w*)|lekarnic(?:\\w*)|leky pripravuj(?:\\w*)"],
-    ["occupation", "Scribe", "scholar", "pisark(?:\\w*)|opisovac(?:\\w*) listin|prepisovac(?:\\w*) rukopis(?:\\w*)"],
-    ["occupation", "Scholar", "scholar", "ucenkyn(?:\\w*)|badatelk(?:\\w*)|ucen(?:\\w*) clovek|filozof(?:\\w*)"],
-    ["occupation", "Cartographer/Artist", "scholar", "mapark(?:\\w*)|kreslic(?:\\w*) map(?:\\w*)|tvurce map"],
-    ["occupation", "Lexigrapher", "scholar", "pisemnik(?:\\w*)|jazykoved(?:\\w*)|slovnikar(?:\\w*)"],
-    ["occupation", "Astrologer", "mystic", "astrologk(?:\\w*)|vykladac(?:\\w*) hvezd"],
-    ["occupation", "Shaman", "mystic", "samank(?:\\w*)|kmenov(?:\\w*) saman(?:\\w*)"],
-    ["occupation", "Priest", "mystic", "knezn(?:\\w*)|kn\u011B\u017Eka|knezka|duchovn(?:\\w*)|chramov(?:\\w*) knez(?:\\w*)"],
-    ["occupation", "Alchemist", "mystic", "alchymistk(?:\\w*)|alchymist(?:\\w*)|mistr lektvar(?:\\w*)"],
-    ["occupation", "Invoker", "mystic", "vyvolavack(?:\\w*)|vyvolavaj(?:\\w*) duch(?:\\w*)"],
-    ["occupation", "Runemaster", "mystic", "runar(?:\\w*)|ryj(?:\\w*) run(?:\\w*)"],
-    ["occupation", "Herald", "social", "heroldk(?:\\w*)|hlasat(?:\\w*) pana"],
-    ["occupation", "Mercantyler", "social", "obchodnic(?:\\w*)|kupkyn(?:\\w*)|kupeck(?:\\w*)|trhovec|trhovkyn(?:\\w*)|handlir(?:\\w*)"],
-    ["occupation", "Innkeeper", "social", "hostinska|hospodsk(?:\\w*)|majitel(?:\\w*) hostince|provozuj(?:\\w*) hostinec"],
-    ["occupation", "Harper", "social", "harfen(?:\\w*)|potuln(?:\\w*) bard(?:\\w*)|skald(?:\\w*)"],
-    ["occupation", "Thespian", "social", "hereck(?:\\w*)|hereck(?:\\w*) spolecnost|divadelnik(?:\\w*)|hereck(?:\\w*)"],
-    ["occupation", "Jester", "social", "sasice|dvorn(?:\\w*) sasek"],
-    ["occupation", "Courtesan", "social", "kurtizan(?:\\w*)|dvoran(?:\\w*)"],
-    ["occupation", "Bureaucrat", "social", "urednic(?:\\w*)|spravce dan(?:\\w*)|pisar na urade"],
-    ["occupation", "Teamster", "explorer", "povoznic(?:\\w*)|vozka|vozkov(?:\\w*)"],
-    ["occupation", "Ostler", "explorer", "podkon(?:\\w*)|stajnik(?:\\w*)|stajn(?:\\w*) spravce"],
-    ["occupation", "Animal Trainer", "explorer", "cvicitelk(?:\\w*) zvirat|krotitelk(?:\\w*)|drezir(?:\\w*)"],
-    ["occupation", "Gladiator", "warrior", "gladiatork(?:\\w*)"],
-    ["occupation", "Legionnaire", "warrior", "legionark(?:\\w*)"],
-    ["occupation", "Huscarl", "warrior", "huskarl(?:\\w*)|huscarl(?:\\w*)"],
-    ["occupation", "Servant, Domestic", "social", "sluzebn(?:\\w*)|sluzk(?:\\w*)|komorna|komornik(?:\\w*)"],
-    ["occupation", "Labourer, Unskilled", "artisan", "najemn(?:\\w*) delnik(?:\\w*)|pomocn(?:\\w*) delnik(?:\\w*)"],
-    // Conservative role synonyms: identify CURRENT role only when context allows it.
-    ["occupation", "Knight Bachelor", "warrior", "pasovan(?:\\w*) rytir(?:\\w*)|svobodn(?:\\w*) rytir(?:\\w*)|rytirsk(?:\\w*) stav(?:\\w*)"],
-    ["occupation", "Mercenary", "warrior", "zoldack(?:\\w*)|slouzi za zold|bojuje za penize"],
-    ["occupation", "Man-at-arms", "warrior", "ozbrojen(?:\\w*) doprovod|hradn(?:\\w*) straz(?:\\w*)|str(?:a|a)zn(?:\\w*) zbrojn(?:\\w*)"],
-    ["occupation", "Hunter", "explorer", "lovkyn(?:\\w*) zvere|lov(?:\\w*) v les(?:\\w*)"],
-    ["occupation", "Physician", "scholar", "chirurg(?:\\w*)|hoji rany|osetruj(?:\\w*) nemocn(?:\\w*)"],
-    ["occupation", "Mason", "artisan", "kameno(?:\\w*) stavitel(?:\\w*)|stavitel(?:\\w*) z kamene"],
-    ["occupation", "Scribe", "scholar", "pisar(?:\\w*) na pergamen|opisuj(?:\\w*) listin(?:\\w*)"],
-    ["occupation", "Scholar", "scholar", "u\u010Denec|ucenec|ucen(?:\\w*) badatel(?:\\w*)|filosof(?:\\w*)|filozof(?:\\w*)"],
-    ["occupation", "Bureaucrat", "social", "spravce bern(?:\\w*)|vyberc(?:\\w*) dan(?:\\w*)"],
-    ["occupation", "Harper", "social", "dvorn(?:\\w*) pevec|potuln(?:\\w*) vypravec"],
-    ["occupation", "Fisher", "explorer", "rybolov(?:\\w*) se zivi|siti na ryby vyrab(?:\\w*)"],
-    ["occupation", "Herder", "explorer", "pas(?:\\w*) ovce|pase kozy|pase stada"],
-    ["occupation", "Woodcrafter", "artisan", "rezb(?:a|a)rk(?:\\w*)|tvor(?:\\w*) drevorez(?:\\w*)"],
-    ["occupation", "Pilot", "explorer", "lod(?:\\w*) vede mezi utesy|vede plavidlo"],
-    ["occupation", "Priest", "mystic", "chramov(?:\\w*) sluzebnik(?:\\w*)|vysvecen(?:\\w*) knez(?:\\w*)"],
-    ["occupation", "Seaman", "explorer", "lodn(?:\\w*) plavc(?:\\w*)|lodnik(?:\\w*)"],
-    ["skill", "Melee", null, "sermuje|sermuj(?:\\w*)|cvic(?:\\w*) s mecem|bojuje mecem"],
-    ["skill", "Riding", null, "osedl(?:\\w*) kone|jezdeck(?:\\w*) umeni"],
-    ["skill", "Command", null, "vel(?:i|e)(?:\\w*) vojak(?:\\w*)|vede druzi(?:\\w*)|ridi jednotk(?:\\w*)"],
-    ["skill", "Heraldry", null, "slechtick(?:\\w*) erb(?:\\w*)|vyzna(?:\\w*) se v erbech|rozlisuj(?:\\w*) slechtick(?:\\w*) erby"],
-    ["skill", "Weaponcraft", null, "umi vyrob(?:\\w*) zbran(?:\\w*)|zbrojirsk(?:\\w*) vyroba"],
-    ["skill", "Physician", null, "sesiv(?:\\w*) ran(?:\\w*)|zastav(?:\\w*) krvacen(?:\\w*)|hoj(?:\\w*) rany"],
-    ["skill", "Law", null, "vyklad(?:\\w*) zakona|pravn(?:\\w*) rad(?:\\w*)"],
-    ["skill", "Survival", null, "dokaz(?:\\w*) prespat v divocin(?:\\w*)|vybuduj(?:\\w*) pristres(?:\\w*)"],
-    ["skill", "Stealth", null, "nepozorovan(?:\\w*) se pohybuj(?:\\w*)|pohybuje se tise"],
-    ["skill", "Intrigue", null, "intrikuje|tajne ovlivnuj(?:\\w*) dvor"],
-    ["skill", "Script", null, "prepisuj(?:\\w*) kronik(?:\\w*)|opisuj(?:\\w*) listiny"],
-    ["skill", "Mathematics", null, "sect(?:\\w*) a nasob(?:\\w*)|umi pocitat"],
-    ["skill", "Tracking", null, "najde stop(?:\\w*) v blate|sleduj(?:\\w*) otisky stop"],
-    ["skill", "Folklore", null, "zna star(?:\\w*) legend(?:\\w*)|zna stare povesti|zapisuj(?:\\w*) legendy"],
-    ["skill", "Musician", null, "hraje na housle|hraje na buben|hraje na citeru"],
-    ["skill", "Singing", null, "prozp(?:e|i)v(?:\\w*)|zpiva pri slavnostech"],
-    ["skill", "Mercantilism", null, "smlouv(?:\\w*) cen(?:\\w*)|obchoduj(?:\\w*) na trz(?:\\w*)"],
-    ["skill", "Animalcraft", null, "rozumi konim|osetruj(?:\\w*) kon(?:\\w*)"],
-    ["skill", "Masonry", null, "opravuj(?:\\w*) kamenn(?:\\w*) zdi|opravu(?:\\w*) kamenn(?:\\w*) zdi|stav(?:\\w*) hradb(?:\\w*)"],
-    ["skill", "Seamanship", null, "uvazuj(?:\\w*) namorn(?:\\w*) uzly|ovlad(?:\\w*) placht(?:\\w*)"],
-    ["skill", "Lockcraft", null, "odemykat zamk(?:\\w*)|umi odemykat zamk(?:\\w*)|odemyka zamek|vyra[b|b](?:\\w*) klic(?:\\w*)"],
-    ["skill", "Discourse", null, "vede verejn(?:\\w*) reci|presvedcuj(?:\\w*) debat(?:\\w*)"],
-    ["profile", "scholar", null, "marn(?:\\w*) hled(?:\\w*) odpovedi|sbir(?:\\w*) star(?:\\w*) texty"],
-    ["profile", "warrior", null, "stavi(?:\\w*) se na obranu|ochotn(?:\\w*) riskuj(?:\\w*) zivot"],
-    ["profile", "explorer", null, "neznam(?:\\w*) kraj(?:\\w*) zkoum(?:\\w*)|po horach putuj(?:\\w*)"],
-    // Skills are never synonyms for a current profession; use the actual HMK p.46 keys.
-    ["skill", "Agriculture", null, "orba|orani|seti|osev(?:\\w*)|pestov(?:\\w*) obili|pestuj(?:\\w*) obili|obdelav(?:\\w*) pole"],
-    ["skill", "Animalcraft", null, "cvic(?:\\w*) zvir(?:\\w*)|chov(?:\\w*) zvir(?:\\w*)|pece o kone|zvirat(?:\\w*) rozumi"],
-    ["skill", "Fishing", null, "lov(?:\\w*) ryb|chyt(?:\\w*) ryb|rybar(?:\\w*)"],
-    ["skill", "Piloting", null, "navig(?:\\w*)|navigac(?:\\w*)|urc(?:\\w*) kurz(?:\\w*)"],
-    ["skill", "Seamanship", null, "lodn(?:\\w*) lan(?:\\w*)|obsluh(?:\\w*) placht(?:\\w*)|placht(?:\\w*)"],
-    ["skill", "Survival", null, "preziv(?:\\w*) v divocin(?:\\w*)|vyzit(?:\\w*) v lese|tabor(?:\\w*)"],
-    ["skill", "Tracking", null, "stop(?:\\w*) zver(?:\\w*)|cist(?:\\w*) stopy|sledov(?:\\w*) stopy"],
-    ["skill", "Timbercraft", null, "zn(?:\\w*) drevin(?:\\w*)|lesn(?:\\w*) hospodar(?:\\w*)"],
-    ["skill", "Mineralogy", null, "rozpozn(?:\\w*) rud(?:\\w*)|zn(?:\\w*) mineraly|nerost(?:\\w*)"],
-    ["skill", "Herblore", null, "zn(?:\\w*) bylin(?:\\w*)|leciv(?:\\w*) bylin(?:\\w*)|sbir(?:\\w*) bylink(?:\\w*)"],
-    ["skill", "Folklore", null, "lidov(?:\\w*) povest(?:\\w*)|stary legend(?:\\w*)|ustn(?:\\w*) tradic(?:\\w*)"],
-    ["skill", "Mathematics", null, "pocit(?:\\w*)|ciseln(?:\\w*) vypoct(?:\\w*)|matematik(?:\\w*)"],
-    ["skill", "Law", null, "vyzn(?:\\w*) v zakonech|pravni(?:\\w*) znalost(?:\\w*)|zn(?:\\w*) zakon(?:\\w*)"],
-    ["skill", "Heraldry", null, "erby|erb(?:\\w*) rod(?:\\w*)|heraldik(?:\\w*)"],
-    ["skill", "Engineering", null, "stav(?:\\w*) most(?:\\w*)|inzenyr(?:\\w*)|strojn(?:\\w*) navrh(?:\\w*)"],
-    ["skill", "Script", null, "cist(?:\\w*) listin(?:\\w*)|opisovat(?:\\w*)|prepisovat(?:\\w*)|krasopis(?:\\w*)"],
-    ["skill", "Language", null, "mnoho jazyku|cizi rec(?:\\w*)|preklad(?:\\w*) jazyk(?:\\w*)|tlumoc(?:\\w*)"],
-    ["skill", "Mercantilism", null, "smlouv(?:\\w*) o obchodu|obchodn(?:\\w*) jednani|ucetnictv(?:\\w*)"],
-    ["skill", "Brewing", null, "var(?:\\w*) pivo|sladov(?:\\w*)|pivovar(?:\\w*)"],
-    ["skill", "Embalming", null, "balzam(?:\\w*)|mumifik(?:\\w*)"],
-    ["skill", "Perfumery", null, "mich(?:\\w*) vuni|vyrob(?:\\w*) vonav(?:\\w*)"],
-    ["skill", "Shipwright", null, "stav(?:\\w*) lod(?:\\w*)|navrh(?:\\w*) plavid(?:\\w*)"],
-    ["skill", "Acrobatics", null, "akrobaci(?:\\w*)|salto|prehod(?:\\w*) pres hlavu"],
-    ["skill", "Climbing", null, "splh(?:\\w*)|leze po skal(?:\\w*)|horolez(?:\\w*)"],
-    ["skill", "Dancing", null, "tanec(?:\\w*)|tanc(?:\\w*)"],
-    ["skill", "Jumping", null, "skoc(?:\\w*)|skak(?:\\w*)"],
-    ["skill", "Legerdemain", null, "kapsar(?:\\w*)|triky s rukama|obratn(?:\\w*) prsty"],
-    ["skill", "Riding", null, "jezdi na koni|jizd(?:\\w*) na koni|osedl(?:\\w*)"],
-    ["skill", "Stealth", null, "pliz(?:\\w*)|neslysne chod(?:\\w*)|chod(?:\\w*) neslysne|chod(?:\\w*) potichu|ukryv(?:\\w*) se ve stinu"],
-    ["skill", "Swimming", null, "plav(?:\\w*) v rece|preplav(?:\\w*) v rece|plav(?:\\w*) v mori|plavec"],
-    ["skill", "Slings", null, "prak(?:\\w*)|strel(?:\\w*) z praku"],
-    ["skill", "Throwing", null, "hazi noze|vrh(?:\\w*) ostep(?:\\w*)|vrh(?:\\w*) kamen(?:\\w*)"],
-    ["skill", "Fletching", null, "sipar(?:\\w*)|vyrab(?:\\w*) sipy|vyrob(?:\\w*) sip(?:\\w*)|ope(?:\\w*) sip(?:\\w*)"],
-    ["skill", "Ceramics", null, "keramik(?:\\w*)|hrncir(?:\\w*)"],
-    ["skill", "Glassworking", null, "sklar(?:\\w*)|sklo fouk(?:\\w*)"],
-    ["skill", "Hideworking", null, "kuze zpracov(?:\\w*)|zpracov(?:\\w*) kuz(?:\\w*)|kozeluz(?:\\w*)|sedlar(?:\\w*)"],
-    ["skill", "Jewelcraft", null, "sperkar(?:\\w*)|zlatnic(?:\\w*)|klenot(?:\\w*)"],
-    ["skill", "Lockcraft", null, "zamk(?:\\w*) oprav(?:\\w*)|zamk(?:\\w*) otevir(?:\\w*)"],
-    ["skill", "Milling", null, "mlet(?:\\w*) obil(?:\\w*)|mlyn(?:\\w*)"],
-    ["skill", "Musician", null, "hraje na loutnu|hraje na fl(e|e)tnu|hraje na harfu|hudebn(?:\\w*) nastroj(?:\\w*)"],
-    ["skill", "Textilecraft", null, "tkani|tkac(?:\\w*)|siti odev(?:\\w*)|svadl(?:\\w*)"],
-    ["skill", "Woodworking", null, "pracuj(?:\\w*) se drevem|drevo obrab(?:\\w*)|tesarsk(?:\\w*) prace|truhlarsk(?:\\w*)"],
-    ["skill", "Metalcraft", null, "kova z(?:\\w*) kov(?:\\w*)|kovarsk(?:\\w*) prace|zpracov(?:\\w*) kov(?:\\w*)"],
-    ["skill", "Weaponcraft", null, "oprav(?:\\w*) mece|vyrab(?:\\w*) mec(?:\\w*)|vyrob(?:\\w*) mec(?:\\w*)|vyrob(?:\\w*) mec(?:\\w*)|vyrab(?:\\w*) zbran(?:\\w*)"],
-    ["skill", "Alchemy", null, "destil(?:\\w*) lektvar(?:\\w*)|alchymick(?:\\w*) pokus(?:\\w*)"],
-    ["skill", "Astrology", null, "pozoruj(?:\\w*) hvezd(?:\\w*)|vyklad(?:\\w*) z hvezd"],
-    ["skill", "Runecraft", null, "vyr(?:\\w*) run(?:\\w*)|runov(?:\\w*) znamen(?:\\w*)|runov(?:\\w*) pism(?:\\w*)"],
-    ["skill", "Tarotry", null, "vyklad(?:\\w*) kart(?:\\w*)|tarot(?:\\w*)"],
-    ["skill", "Summoning", null, "privolav(?:\\w*) duch(?:\\w*)|vyvolav(?:\\w*) bytost(?:\\w*)"],
-    ["skill", "Trance", null, "upada do transu|meditativn(?:\\w*) trans"],
-    ["skill", "Command", null, "veli jednotce|rozkazuj(?:\\w*) vojsk(?:\\w*)|velitel(?:\\w*)"],
-    ["skill", "Discourse", null, "um(?:\\w*) vyjednavat|recnic(?:\\w*)"],
-    ["skill", "Intrigue", null, "zakulisn(?:\\w*) intrik(?:\\w*)|spiklenc(?:\\w*)"],
-    ["skill", "Guile", null, "podvodn(?:\\w*) trik(?:\\w*)|oklam(?:\\w*)"],
-    ["skill", "Theatrics", null, "hereck(?:\\w*)|vystupuj(?:\\w*) na jevisti|divadeln(?:\\w*)"],
-    ["skill", "Singing", null, "zpiv(?:\\w*)|zpev(?:\\w*)"],
-    // Explicit Folk names and common alternate transcriptions.
-    ["folk", "\xC6narin", null, "pul elf(?:\\w*)|poloelf(?:\\w*)|pul-elf(?:\\w*)|aenarin"],
-    ["folk", "Sin\xE1i", null, "elfk(?:\\w*)|elf(?:\\w*)|sinai"],
-    ["folk", "K\xFAzhai", null, "trpaslic(?:\\w*)|trpaslik(?:\\w*)|kuzhai"],
-    ["folk", "Sidh\xE9", null, "sidhe|sidhe(?:\\w*)"],
-    ["folk", "N\xE2di", null, "nadi"],
-    ["age", "Mature", null, "dospel(?:\\w*)|stredn(?:\\w*) vek(?:\\w*)"],
-    // Style/motive clues are soft profile preferences, not hidden occupation assertions.
-    ["profile", "explorer", null, "rad(?:\\w*) bloud(?:\\w*) les(?:\\w*)|objev(?:\\w*) nove kraje|putuj(?:\\w*) po svete"],
-    ["profile", "scholar", null, "sbir(?:\\w*) vedomost(?:\\w*)|zkoum(?:\\w*) minulost(?:\\w*)|studuj(?:\\w*) uceni"],
-    ["profile", "artisan", null, "rad(?:\\w*) remeslo|rad(?:\\w*) tvor(?:\\w*)|ziv(?:\\w*) se rukama"],
-    ["profile", "social", null, "rad(?:\\w*) vyjednava|ziska(?:\\w*) si lidi|poutav(?:\\w*) vypravi"],
-    ["profile", "mystic", null, "zajim(?:\\w*) o magii|cti boh(?:\\w*)|duchovn(?:\\w*) hledan(?:\\w*)"],
-    ["profile", "warrior", null, "brani slab(?:\\w*)|ochran(?:\\w*) pocestn(?:\\w*)|cvic(?:\\w*) ve zbrani"]
-  ];
-  var EXTENDED_CZECH_CONCEPTS = Object.freeze(entries.map(([category2, key7, profile6, re]) => Object.freeze({ category: category2, key: key7, profile: profile6 || void 0, re })));
-  var CZECH_TRAIT_PARAPHRASES = Object.freeze([
-    ["\u0160t\xEDhl\xFD", "utl(?:\\w*) postav(?:\\w*)|stihl(?:\\w*) postav(?:\\w*)"],
-    ["Svalnat\xFD", "vypracovan(?:\\w*) sval(?:\\w*)|siln(?:\\w*) sval(?:\\w*)"],
-    ["Mohutn\xFD", "sirok(?:\\w*) ramen(?:\\w*)|urostl(?:\\w*)"],
-    ["Mr\u0161tn\xFD", "hbity|hbit(?:\\w*)|rychl(?:\\w*) reflex(?:\\w*)"],
-    ["Nemotorn\xFD", "neobratn(?:\\w*)|neohraban(?:\\w*)"],
-    ["K\u0159ehk\xFD", "krehk(?:\\w*)|chat(r|rn)(?:\\w*)|telesn(?:\\w*) slaby"],
-    ["Vysok\xFD", "vysok(?:\\w*) postav(?:\\w*)|vysok(?:\\w*) vzrust(?:\\w*)"],
-    ["N\xEDzk\xFD", "mal(?:\\w*) vzrust(?:\\w*)|nizk(?:\\w*) postav(?:\\w*)"],
-    ["Jizva na tv\xE1\u0159i", "jizv(?:\\w*) na oblicej(?:\\w*)|zjizven(?:\\w*) tvar(?:\\w*)"],
-    ["Pihovat\xFD", "pih(?:\\w*) ve tvari|pihovat(?:\\w*)"],
-    ["O\u0161lehan\xFD v\u011Btrem", "oseleh(?:\\w*) povetr(?:\\w*)|ostrihan(?:\\w*) vetrem"],
-    ["Dobr\xE1 pam\u011B\u0165", "vynikajic(?:\\w*) pamet|vyborn(?:\\w*) pamet|pamatuj(?:\\w*) si vse|nezapomin(?:\\w*)"],
-    ["\u0160ikovn\xE9 ruce", "sikovn(?:\\w*) prst(?:\\w*)|zrucn(?:\\w*) ruk(?:\\w*)|obratn(?:\\w*) ruk(?:\\w*)"],
-    ["Znal\xFD p\u0159\xEDrody", "vyzna(?:\\w*) se v lese|rozumi prirode|zna rostliny a zvireta"],
-    ["V\xFDborn\xFD stopa\u0159", "vytecn(?:\\w*) stopar(?:\\w*)|dokaz(?:\\w*) sledov(?:\\w*) stopy"],
-    ["Zdatn\xFD jezdec", "vyborn(?:\\w*) jezdec(?:\\w*)|zdatn(?:\\w*) na koni"],
-    ["Zku\u0161en\xFD vyjednava\u010D", "obratn(?:\\w*) vyjednavac(?:\\w*)|umi vyjednavat"],
-    ["Laskav\xFD", "dobrosrdecn(?:\\w*)|dobrotiv(?:\\w*)"],
-    ["Soucitn\xFD", "citliv(?:\\w*) k utrpeni|ma soucit"],
-    ["Odv\xE1\u017En\xFD", "nebojacn(?:\\w*)|statecn(?:\\w*)"],
-    ["Boj\xE1cn\xFD", "zbabel(?:\\w*)|strasliv(?:\\w*) bojazliv(?:\\w*)"],
-    ["Plach\xFD", "ostychav(?:\\w*)|stydliv(?:\\w*)"],
-    ["Tich\xFD", "mlcenliv(?:\\w*)|malo mluv(?:\\w*)|malomluvn(?:\\w*)"],
-    ["V\xFD\u0159e\u010Dn\xFD", "upovidan(?:\\w*)|hovorn(?:\\w*)"],
-    ["Pracovit\xFD", "piln(?:\\w*)|cinorod(?:\\w*)"],
-    ["L\xEDn\xFD", "leniv(?:\\w*)|zahalciv(?:\\w*)"],
-    ["Pe\u010Dliv\xFD", "dusledn(?:\\w*)|puntickar(?:\\w*)"],
-    ["Rozv\xE1\u017En\xFD", "uvazliv(?:\\w*)|premysliv(?:\\w*)"],
-    ["Netrp\u011Bliv\xFD", "netrpeliv(?:\\w*)"],
-    ["Ned\u016Fv\u011B\u0159iv\xFD", "neduverciv(?:\\w*)|neduveriv(?:\\w*)"],
-    ["Podez\xEDrav\xFD", "podezriv(?:\\w*)|vsechny podezira"],
-    ["Zv\xEDdav\xFD", "zvedav(?:\\w*)|touzi poznat"],
-    ["Vynal\xE9zav\xFD", "duvtipn(?:\\w*)|vynalezav(?:\\w*)"],
-    ["Pomstychtiv\xFD", "mstiv(?:\\w*)|touzi po pomste"],
-    ["Milosrdn\xFD", "odpoust(?:\\w*) vinik(?:\\w*)|milosrd(?:\\w*)"],
-    ["Skromn\xFD", "nenarocn(?:\\w*)|spokoji se s malem"],
-    ["Marnotratn\xFD", "rozhazovacn(?:\\w*)|utraci bez rozmyslu"],
-    ["Poutn\xEDk", "tulak(?:\\w*)|tulack(?:\\w*)|potuln(?:\\w*)|do hor kvuli novym zazitkum"],
-    ["Zbo\u017En\xFD", "nabozn(?:\\w*)|siln(?:\\w*) veric(?:\\w*)"],
-    ["Tou\u017E\xED cestovat", "touzi po cestach|chce poznat svet"],
-    ["Tou\u017E\xED po moci", "chce vladnout|touzi po vlade"],
-    ["Hled\xE1 v\u011Bd\u011Bn\xED", "prahne po vedomostech|hleda poznani"],
-    ["\u010Cestn\xFD", "drzi slovo|dodrzuj(?:\\w*) (?:vsechny )?sliby|dodrzuje sliby|jedna cestne"],
-    ["V\u011Brn\xFD", "zustava verny|nezradi sve druhy"],
-    ["Sebev\u011Bdom\xFD", "veri ve sve schopnosti|ma sebeduveru"],
-    ["Empatick\xFD", "vciti se do druhych|rozumi citum ostatnich"],
-    ["Disciplinovan\xFD", "dodrzuje vycvik|ma zeleznou disciplinu"],
-    ["Vzpurn\xFD", "vzdoruje autoritam|odmita poslouchat rozkazy"],
-    ["Usazen\xFD", "nikdy neopousti domov|zije stale v jednom miste"],
-    ["P\u0159irozen\xFD v\u016Fdce", "ostatni ho nasleduji|lidi ho nasleduji"],
-    ["Tou\u017E\xED po sl\xE1v\u011B", "chce se proslavit|touzi po proslaveni"],
-    ["Tou\u017E\xED po bohatstv\xED", "chce zbohatnout|hromadi majetek"],
-    ["Marnotratn\xFD", "prohaji svuj majetek|utraci lehkovazne"],
-    ["Boj\xE1cn\xFD", "ma strach z boje|boji se boje"],
-    ["Odv\xE1\u017En\xFD", "postavi se nebezpeci|riskuje pro druhe"]
-  ].map(([key7, re]) => Object.freeze({ key: key7, re })));
-
-  // src/integration/hmk-generator-traits.js
-  var groups = {
-    "T\u011Blesn\xE1 stavba": ["\u0160t\xEDhl\xFD", "Huben\xFD", "Podsadit\xFD", "Mohutn\xFD", "Svalnat\xFD", "Ob\xE9zn\xED", "Vysok\xFD", "N\xEDzk\xFD", "Drobn\xE9 postavy", "Zavalit\xFD", "Mr\u0161tn\xFD", "Nemotorn\xFD", "Vytrval\xFD", "K\u0159ehk\xFD"],
-    "Vzhled": ["Jizva na tv\xE1\u0159i", "Pihovat\xFD", "O\u0161lehan\xFD v\u011Btrem", "Upraven\xFD", "Zanedban\xFD", "V\xFDrazn\xE9 o\u010Di", "Bled\xFD", "Op\xE1len\xFD", "Hust\xE9 vousy", "Dlouh\xE9 vlasy", "Kr\xE1tk\xE9 vlasy", "Neobvykl\xE9 oble\u010Den\xED"],
-    "Vystupov\xE1n\xED a energie": ["Tich\xFD", "V\xFD\u0159e\u010Dn\xFD", "Spole\u010Densk\xFD", "Samot\xE1\u0159sk\xFD", "Sebev\u011Bdom\xFD", "Plach\xFD", "Dominantn\xED", "Nen\xE1padn\xFD", "Energick\xFD", "Klidn\xFD", "Impulzivn\xED", "Rozv\xE1\u017En\xFD"],
-    "Sv\u011Bdomitost a n\xE1vyky": ["Pracovit\xFD", "L\xEDn\xFD", "Pe\u010Dliv\xFD", "Po\u0159\xE1dn\xFD", "Chaotick\xFD", "Trp\u011Bliv\xFD", "Netrp\u011Bliv\xFD", "Disciplinovan\xFD", "Spolehliv\xFD", "Tvrdohlav\xFD", "P\u0159izp\u016Fsobiv\xFD", "Perfekcionista"],
-    "Vztah k ostatn\xEDm": ["Soucitn\xFD", "Empatick\xFD", "Ob\u011Btav\xFD", "Laskav\xFD", "Ned\u016Fv\u011B\u0159iv\xFD", "Podez\xEDrav\xFD", "Manipulativn\xED", "Diplomatick\xFD", "P\u0159\xE1telsk\xFD", "Konfliktn\xED", "\u010Cestn\xFD", "Lstiv\xFD"],
-    "Zv\xEDdavost a my\u0161len\xED": ["Zv\xEDdav\xFD", "U\u010Denliv\xFD", "Analytick\xFD", "Vynal\xE9zav\xFD", "Kreativn\xED", "Pragmatick\xFD", "Sn\xEDlek", "Skeptick\xFD", "Tradi\u010Dn\xED", "Dobrodru\u017En\xFD", "Zbo\u017En\xFD", "Pov\u011Br\u010Div\xFD"],
-    "Emoce a mor\xE1lka": ["Odv\xE1\u017En\xFD", "Boj\xE1cn\xFD", "Optimistick\xFD", "Pesimistick\xFD", "\xDAzkostn\xFD", "Vzn\u011Btliv\xFD", "Pomstychtiv\xFD", "Milosrdn\xFD", "Cti\u017E\xE1dostiv\xFD", "Pokorn\xFD", "V\u011Brn\xFD", "Vzpurn\xFD"],
-    "Schopnosti a vlohy": ["\u0160ikovn\xE9 ruce", "Dobr\xE1 pam\u011B\u0165", "Pozorn\xFD", "Zru\u010Dn\xFD \u0159emesln\xEDk", "Talent na jazyky", "Hudebn\xED nad\xE1n\xED", "Dobr\xFD vyprav\u011B\u010D", "V\xFDborn\xFD stopa\u0159", "P\u0159irozen\xFD v\u016Fdce", "Zdatn\xFD jezdec", "Zku\u0161en\xFD vyjednava\u010D", "Znal\xFD p\u0159\xEDrody"],
-    "\u017Divotn\xED styl": ["Skromn\xFD", "Marnotratn\xFD", "Poutn\xEDk", "Usazen\xFD", "M\u011Bstsk\xFD \u010Dlov\u011Bk", "Venkovan", "Asketick\xFD", "Po\u017Eitk\xE1\u0159sk\xFD", "Z\xE1mo\u017En\xFD", "Chud\xFD", "Prost\u011B oble\u010Den\xFD", "N\xE1ro\u010Dn\xFD na pohodl\xED"],
-    "Motivace a zku\u0161enosti": ["Hled\xE1 v\u011Bd\u011Bn\xED", "Tou\u017E\xED po moci", "Chr\xE1n\xED slab\xE9", "Tou\u017E\xED po bohatstv\xED", "Hled\xE1 pomstu", "Tou\u017E\xED cestovat", "Odd\xE1n v\xED\u0159e", "Miluje p\u0159\xEDrodu", "\u017Dije pro \u0159emeslo", "Tou\u017E\xED po sl\xE1v\u011B", "Vyhled\xE1v\xE1 samotu", "D\xE1v\xE1 p\u0159ednost rodin\u011B"]
-  };
-  var GENERATOR_TRAIT_GROUPS = Object.freeze(Object.entries(groups).map(([name6, traits]) => ({ name: name6, traits: Object.freeze(traits) })));
-  var GENERATOR_TRAITS = Object.freeze(Object.values(groups).flat());
-  var GENERATOR_FOLKS = Object.freeze(["N\xE1hodn\u011B podle HMK", "Human", "K\xFAzhai", "\xC6narin", "Sin\xE1i", "Sidh\xE9", "Mal\xE1kta", "N\xE2di"]);
-  var GENERATOR_OCCUPATION_PREFERENCES = Object.freeze(["Bez preference", ...Object.keys(OCCUPATIONS).sort((a, b) => a.localeCompare(b, "cs"))]);
-  var fold2 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/æ/g, "ae").replace(/œ/g, "oe");
-  var boundary = (expr) => new RegExp("(?:^|[^a-z])(?:" + expr + ")(?=$|[^a-z])", "gu");
-  var concepts = [
-    { category: "occupation", key: "Mercenary", profile: "warrior", re: "zoldner(?:\\w*)|mercenar(?:\\w*)" },
-    { category: "occupation", key: "Man-at-arms", profile: "warrior", re: "vojak(?:\\w*)|ozbrojen(?:\\w*)|bojovnik(?:\\w*)|valecnik(?:\\w*)" },
-    { category: "occupation", key: "Swordmaster", profile: "warrior", re: "sermir(?:\\w*)|mistr mec(?:\\w*)" },
-    { category: "occupation", key: "Man-at-arms (Archer)", profile: "warrior", re: "lucist(?:\\w*)|lukostrel(?:\\w*)" },
-    { category: "occupation", key: "Knight Bachelor", profile: "warrior", re: "rytir(?:\\w*)|knight bachelor" },
-    { category: "occupation", key: "Hunter", profile: "explorer", re: "lovec(?:\\w*)|mysliv(?:\\w*)" },
-    { category: "occupation", key: "Forester", profile: "explorer", re: "hajny(?:\\w*)|lesnik(?:\\w*)" },
-    { category: "occupation", key: "Trapper", profile: "explorer", re: "traper(?:\\w*)|lovec kozesin(?:\\w*)" },
-    { category: "occupation", key: "Pilot", profile: "explorer", re: "kormidelnik(?:\\w*)|lodivod(?:\\w*)" },
-    { category: "occupation", key: "Seaman", profile: "explorer", re: "namornik(?:\\w*)|moreplavec(?:\\w*)" },
-    { category: "occupation", key: "Herder", profile: "explorer", re: "pastyr(?:\\w*)" },
-    { category: "occupation", key: "Farmer", profile: "artisan", re: "rolnik(?:\\w*)|zemedel(?:\\w*)|sedlak(?:\\w*)" },
-    { category: "occupation", key: "Metalsmith", profile: "artisan", re: "kovar(?:\\w*)|kovarstv(?:\\w*)" },
-    { category: "occupation", key: "Weaponcrafter", profile: "artisan", re: "zbrojir(?:\\w*)|vyrobce zbran(?:\\w*)|mecir(?:\\w*)" },
-    { category: "occupation", key: "Timberwright", profile: "artisan", re: "tesar(?:\\w*)" },
-    { category: "occupation", key: "Woodcrafter", profile: "artisan", re: "truhlar(?:\\w*)|rezbar(?:\\w*)" },
-    { category: "occupation", key: "Potter", profile: "artisan", re: "hrncir(?:\\w*)" },
-    { category: "occupation", key: "Physician", profile: "scholar", re: "lekar(?:\\w*)|lecitel(?:\\w*)" },
-    { category: "occupation", key: "Apothecary", profile: "scholar", re: "lekarnik(?:\\w*)" },
-    { category: "occupation", key: "Scholar", profile: "scholar", re: "ucenec(?:\\w*)|badatel(?:\\w*)|historik(?:\\w*)|vedec(?:\\w*)" },
-    { category: "occupation", key: "Scribe", profile: "scholar", re: "pisar(?:\\w*)" },
-    { category: "occupation", key: "Astrologer", profile: "mystic", re: "astrolog(?:\\w*)|hvezdopravec(?:\\w*)" },
-    { category: "occupation", key: "Sh\xE8k-Pv\xE2r", profile: "mystic", re: "mag(?:a|em|ovi|ove|u|um|ovu|oveho|icky|icka|icka)?|carodej(?:\\w*)|kouzelnik(?:\\w*)|s(e|h)ek[ -]?pvar(?:\\w*)" },
-    { category: "occupation", key: "Shaman", profile: "mystic", re: "saman(?:\\w*)" },
-    { category: "occupation", key: "Priest", profile: "mystic", re: "knez(?:\\w*)|knezk(?:\\w*)|duchovni(?:\\w*)" },
-    { category: "occupation", key: "Alchemist", profile: "mystic", re: "alchymist(?:\\w*)" },
-    { category: "occupation", key: "Herald", profile: "social", re: "herold(?:\\w*)" },
-    { category: "occupation", key: "Mercantyler", profile: "social", re: "obchodnik(?:\\w*)|kupec(?:\\w*)" },
-    { category: "occupation", key: "Harper", profile: "social", re: "bard(?:\\w*)|hudebnik(?:\\w*)|harfist(?:\\w*)" },
-    { category: "occupation", key: "Innkeeper", profile: "social", re: "hostinsk(?:\\w*)|hospodsk(?:\\w*)" },
-    { category: "occupation", key: "Thespian", profile: "social", re: "herec(?:\\w*)" },
-    { category: "occupation", key: "Jester", profile: "social", re: "sasek(?:\\w*)|komediant(?:\\w*)" },
-    { category: "occupation", key: "Apothecary", profile: "scholar", re: "bylinkar(?:\\w*)|michac lektvar(?:\\w*)" },
-    { category: "skill", key: "Weaponcraft", re: "opravuj(?:\\w*) zbran(?:\\w*)|vyrob(?:\\w*) zbran(?:\\w*)" },
-    { category: "occupation", key: "Fisher", profile: "explorer", re: "rybar(?:\\w*)" },
-    { category: "occupation", key: "Cook", profile: "artisan", re: "kuchar(?:\\w*)" },
-    { category: "occupation", key: "Mason", profile: "artisan", re: "zednik(?:\\w*)|kamenik(?:\\w*)" },
-    { category: "occupation", key: "Miller", profile: "artisan", re: "mlynar(?:\\w*)" },
-    { category: "occupation", key: "Miner", profile: "artisan", re: "hornik(?:\\w*)" },
-    { category: "occupation", key: "Clothier", profile: "artisan", re: "krejci(?:\\w*)|soukenik(?:\\w*)" },
-    { category: "occupation", key: "Jeweller", profile: "artisan", re: "zlatnik(?:\\w*)|sperkar(?:\\w*)" },
-    { category: "occupation", key: "Locksmith", profile: "artisan", re: "zamecnik(?:\\w*)" },
-    { category: "occupation", key: "Shipwright", profile: "artisan", re: "lodar(?:\\w*)|stavitel lodi" },
-    { category: "occupation", key: "Animal Trainer", profile: "explorer", re: "cvicitel zvirat|krotitel(?:\\w*)" },
-    { category: "occupation", key: "Cartographer/Artist", profile: "scholar", re: "kartograf(?:\\w*)|mapar(?:\\w*)" },
-    { category: "occupation", key: "Runemaster", profile: "mystic", re: "runopisec(?:\\w*)|mistr run" },
-    { category: "occupation", key: "Invoker", profile: "mystic", re: "vyvolavac(?:\\w*)|invoker" },
-    { category: "occupation", key: "Bureaucrat", profile: "social", re: "urednik(?:\\w*)|byrokrat(?:\\w*)" },
-    { category: "occupation", key: "Gladiator", profile: "warrior", re: "gladiator(?:\\w*)" },
-    { category: "occupation", key: "Huscarl", profile: "warrior", re: "huskarl(?:\\w*)" },
-    { category: "occupation", key: "Legionnaire", profile: "warrior", re: "legionar(?:\\w*)" },
-    { category: "occupation", key: "Woodcutter", profile: "artisan", re: "drvorubec|drevorubec" },
-    { category: "occupation", key: "Teamster", profile: "explorer", re: "forman(?:\\w*)|povoznik(?:\\w*)" },
-    { category: "occupation", key: "Ostler", profile: "explorer", re: "podkon(?:\\w*)" },
-    { category: "occupation", key: "Salter", profile: "artisan", re: "solinar(?:\\w*)" },
-    { category: "occupation", key: "Perfumer", profile: "artisan", re: "vo[nn]avkar(?:\\w*)|parfumer(?:\\w*)" },
-    { category: "occupation", key: "Beggar", profile: "social", re: "zebrak(?:\\w*)" },
-    { category: "skill", key: "Cookery", re: "vareni|vari(?:\\w*)|kuchar(?:\\w*)" },
-    { category: "skill", key: "Masonry", re: "zednic(?:\\w*)|kamenic(?:\\w*)" },
-    { category: "skill", key: "Metalcraft", re: "kovan(?:\\w*)|kovarst(?:\\w*)" },
-    { category: "skill", key: "Physician", re: "o\u0161etrov(?:\\w*)|obvazov(?:\\w*)" },
-    { category: "skill", key: "Guile", re: "lstiv(?:\\w*)|klam(?:\\w*)|podvod(?:\\w*)" },
-    { category: "profile", key: "warrior", re: "odvazn(?:\\w*)|statecn(?:\\w*)|bojov(?:\\w*)|valecn(?:\\w*)|souboj(?:\\w*)|chran(?:\\w*) slab(?:\\w*)" },
-    { category: "profile", key: "scholar", re: "ucen(?:\\w*)|zvidav(?:\\w*)|vzdelan(?:\\w*)|stud(?:\\w*)|knih(?:\\w*)|rukopis(?:\\w*)|vedomost(?:\\w*)|filosof(?:\\w*)|filozof(?:\\w*)" },
-    { category: "profile", key: "mystic", re: "magick(?:\\w*)|magick(?:\\w*)|kouzl(?:\\w*)|mystic(?:\\w*)|ritual(?:\\w*)|viz(e|i)(?:\\w*)|duchov(?:\\w*)|vir(?:\\w*)|zbozn(?:\\w*)" },
-    { category: "profile", key: "artisan", re: "remesl(?:\\w*)|vyrab(?:\\w*)|tvor(?:\\w*)|kovar(?:\\w*)|kreativn(?:\\w*)|vynalez(?:\\w*)|pracovit(?:\\w*)" },
-    { category: "profile", key: "explorer", re: "cestov(?:\\w*)|putov(?:\\w*)|dobrodruz(?:\\w*)|pruzkum(?:\\w*)|stopov(?:\\w*)|toulav(?:\\w*)|les(?:\\w*)|prirod(?:\\w*)|divocin(?:\\w*)" },
-    { category: "profile", key: "social", re: "vyrecn(?:\\w*)|spolecensk(?:\\w*)|diplomat(?:\\w*)|vyjednav(?:\\w*)|obchod(?:\\w*)|politick(?:\\w*)" },
-    { category: "profile", key: "covenant", re: "covenant|kult smlouvy|emhl(?:\\w*)" },
-    { category: "skill", key: "Melee", re: "mec(?:\\w*)|serm(?:\\w*)|souboj(?:\\w*)|boj zblizka" },
-    { category: "skill", key: "Archery", re: "luk(?:\\w*)|strelb(?:\\w*)|sip(?:\\w*)" },
-    { category: "skill", key: "Riding", re: "jezdec(?:\\w*)|jezdit na koni|jizd(?:\\w*) na koni" },
-    { category: "skill", key: "Tracking", re: "stopar(?:\\w*)|stopov(?:\\w*)|stopuj(?:\\w*)" },
-    { category: "skill", key: "Survival", re: "prezit(?:\\w*)|preziv(?:\\w*)|divocin(?:\\w*)" },
-    { category: "skill", key: "Folklore", re: "povest(?:\\w*)|dejepis(?:\\w*)|legenda(?:\\w*)|histor(?:\\w*)" },
-    { category: "skill", key: "Script", re: "pis(?:\\w*)|rukopis(?:\\w*)|cist(?:\\w*)|cteni|knih(?:\\w*)" },
-    { category: "skill", key: "Language", re: "jazyk(?:\\w*)|rec(?:i|mi|ech)?|preklad(?:\\w*)" },
-    { category: "skill", key: "Herblore", re: "bylink(?:\\w*)|leciv(?:\\w*) rostlin(?:\\w*)" },
-    { category: "skill", key: "Physician", re: "lecit(?:\\w*)|zranen(?:\\w*)|lekarsk(?:\\w*)" },
-    { category: "skill", key: "Intrigue", re: "intrik(?:\\w*)|spikn(?:\\w*)|tajne jednan(?:\\w*)" },
-    { category: "skill", key: "Discourse", re: "vyjednav(?:\\w*)|recnik(?:\\w*)" },
-    { category: "skill", key: "Charm", re: "okouzlov(?:\\w*)|presvedc(?:\\w*)" },
-    { category: "skill", key: "Spirit", re: "duch(?:\\w*)|saman(?:\\w*)" },
-    { category: "skill", key: "Pv\xE2rism", re: "magick(?:\\w*)|kouzl(?:\\w*)|carodej(?:\\w*)|mag(?:\\w*)" },
-    { category: "skill", key: "Drawing", re: "mal(?:\\w*)|kresl(?:\\w*)" },
-    { category: "skill", key: "Singing", re: "zpiv(?:\\w*)|hudeb(?:\\w*)" },
-    { category: "skill", key: "Seamanship", re: "plavb(?:\\w*)|lodi(?:\\w*)|namorn(?:\\w*)" },
-    { category: "skill", key: "Awareness", re: "pozorn(?:\\w*)|ostra\u017Eit(?:\\w*)|vsimav(?:\\w*)" },
-    { category: "trait", key: "patient", re: "trpeliv(?:\\w*)" },
-    { category: "trait", key: "confident", re: "sebevedom(?:\\w*)" },
-    { category: "trait", key: "calm", re: "klidn(?:\\w*)|rozvazn(?:\\w*)" },
-    { category: "trait", key: "energetic", re: "energick(?:\\w*)" },
-    { category: "trait", key: "optimistic", re: "optimist(?:\\w*)" },
-    { category: "trait", key: "hard-working", re: "pracovit(?:\\w*)" },
-    { category: "trait", key: "impulsive", re: "impulzivn(?:\\w*)" },
-    { category: "trait", key: "idealistic", re: "idealist(?:\\w*)" },
-    { category: "trait", key: "perfectionist", re: "perfekcionist(?:\\w*)" },
-    { category: "trait", key: "aggressive", re: "agresivn(?:\\w*)|utocn(?:\\w*)" },
-    { category: "trait", key: "imaginative", re: "predstaviv(?:\\w*)|snilek(?:\\w*)" },
-    { category: "trait", key: "free-spirited", re: "svobodomysln(?:\\w*)|nespoutan(?:\\w*)" },
-    { category: "trait", key: "truthful", re: "pravdomluvn(?:\\w*)|pravdiv(?:\\w*)" },
-    { category: "trait", key: "dedicated", re: "oddann(?:\\w*)|verna?(?:\\w*)" },
-    { category: "trait", key: "curious", re: "zvidav(?:\\w*)" },
-    { category: "trait", key: "personable", re: "pratelsk(?:\\w*)|spolecensk(?:\\w*)" },
-    { category: "folk", key: "K\xFAzhai", re: "kuzhai|trpaslik(?:\\w*)" },
-    { category: "folk", key: "Sin\xE1i", re: "sinai|elf(?:\\w*)" },
-    { category: "folk", key: "Sidh\xE9", re: "sidhe" },
-    { category: "folk", key: "\xC6narin", re: "aenarin|poloelf(?:\\w*)|pul[ -]?elf(?:\\w*)" },
-    { category: "folk", key: "Human", re: "clovek(?:\\w*)|lidsk(?:\\w*)" },
-    { category: "folk", key: "Mal\xE1kta", re: "malakta|malak(?:\\w*)" },
-    { category: "folk", key: "N\xE2di", re: "nadi(?:\\w*)" },
-    { category: "age", key: "Old", re: "starec|starena|stary|stara|stari|staric(?:\\w*)|letit(?:\\w*)" },
-    { category: "age", key: "Young", re: "mladik(?:\\w*)|mlad(?:\\w*)|jinoch(?:\\w*)" },
-    { category: "age", key: "Mature", re: "zral(?:\\w*)|ve strednim veku" }
-  ].concat(EXTENDED_CZECH_CONCEPTS).map((e, i) => ({ ...e, re: boundary(e.re), priority: i }));
-  var checkboxGroups = new Map(Object.entries(groups).flatMap(([group, values3]) => values3.map((value2) => [value2, group])));
-  var groupFocus = {
-    warrior: ["Odv\xE1\u017En\xFD", "Konfliktn\xED", "Pomstychtiv\xFD", "Vzn\u011Btliv\xFD", "Chr\xE1n\xED slab\xE9", "Tou\u017E\xED po sl\xE1v\u011B"],
-    scholar: ["Hled\xE1 v\u011Bd\u011Bn\xED", "Dobr\xE1 pam\u011B\u0165", "Analytick\xFD", "U\u010Denliv\xFD", "Zv\xEDdav\xFD"],
-    mystic: ["Odd\xE1n v\xED\u0159e", "Zbo\u017En\xFD", "Pov\u011Br\u010Div\xFD", "Asketick\xFD"],
-    artisan: ["Zru\u010Dn\xFD \u0159emesln\xEDk", "\u0160ikovn\xE9 ruce", "\u017Dije pro \u0159emeslo", "Pe\u010Dliv\xFD", "Vynal\xE9zav\xFD"],
-    explorer: ["Poutn\xEDk", "Tou\u017E\xED cestovat", "Miluje p\u0159\xEDrodu", "Vyhled\xE1v\xE1 samotu", "Vytrval\xFD", "Mr\u0161tn\xFD"],
-    social: ["Dobr\xFD vyprav\u011B\u010D", "Zku\u0161en\xFD vyjednava\u010D", "Spole\u010Densk\xFD", "P\u0159irozen\xFD v\u016Fdce", "Tou\u017E\xED po moci"]
-  };
-  var aspirations = {
-    STR: { high: ["Svalnat\xFD", "Mohutn\xFD"], low: ["K\u0159ehk\xFD"] },
-    END: { high: ["Vytrval\xFD"], low: ["K\u0159ehk\xFD"] },
-    DEX: { high: ["\u0160ikovn\xE9 ruce", "Zru\u010Dn\xFD \u0159emesln\xEDk"], low: ["Nemotorn\xFD"] },
-    AGL: { high: ["Mr\u0161tn\xFD"], low: ["Nemotorn\xFD"] },
-    PER: { high: ["Pozorn\xFD", "V\xFDborn\xFD stopa\u0159"], low: [] },
-    REA: { high: ["Analytick\xFD", "Dobr\xE1 pam\u011B\u0165"], low: [] },
-    CRE: { high: ["Kreativn\xED", "Vynal\xE9zav\xFD"], low: [] },
-    EMP: { high: ["Empatick\xFD", "Soucitn\xFD"], low: ["Manipulativn\xED"] },
-    ELO: { high: ["V\xFD\u0159e\u010Dn\xFD", "Dobr\xFD vyprav\u011B\u010D"], low: ["Tich\xFD"] },
-    WIL: { high: ["Disciplinovan\xFD", "Vytrval\xFD"], low: ["Impulzivn\xED"] }
-  };
-  function traitExpression(value2) {
-    const w = fold2(value2).split(/\s+/);
-    if (w.length > 1) return boundary(w.map((x) => x.replace(/[yea]$/, "") + "[a-z]*").join("\\s+"));
-    const stem = w[0].replace(/[aeiy]$/, "");
-    return boundary(stem.length >= 4 ? stem + "[a-z]*" : w[0]);
-  }
-  var checkboxExpressions = GENERATOR_TRAITS.map((key7) => ({ key: key7, group: checkboxGroups.get(key7), rx: traitExpression(key7) }));
-  var paraphraseExpressions = CZECH_TRAIT_PARAPHRASES.map(({ key: key7, re }) => ({ key: key7, rx: boundary(re) }));
-  var negation = /\b(?:ne|neni|nejsem|nebyl|nebyla|nejsou|nenarodil\w*|nenavid\w*|nesnas\w*|nechc\w*|nechtel\w*|neumela|neumim|neumi|nema|odmita\w*|vyhyba\s+se|boji\s+se|bez|nikdy|zadn\w*|nerad|nerada|nikoli|nikoliv|odmit\w*|nesmi|nemi\w*)\b/g;
-  function isNegated(clause, start) {
-    const nearest = clause.slice(0, start).trim().split(/\s+/).slice(-5).join(" ");
-    negation.lastIndex = 0;
-    return [...nearest.matchAll(negation)].some((m) => nearest.slice(m.index + m[0].length).trim().split(/\s+/).filter(Boolean).length <= 3);
-  }
-  var familySubject = /\b(?:otec|otce|otcuv|otcova|matka|matku|matciny|muj tata|muj tatinek|maminka|rodic\w*|prarodic\w*|ded(?:a|ecek)?|babick\w*|bratr\w*|sestr\w*|syn\w*|dcer\w*|manzel\w*|manzelk\w*|stryc\w*|teta|pribuzn\w*|predk\w*|rodin\w*|ditetem|ditem|pritel\w*|spolecnik\w*|soused\w*|ucitel\w*)\b/g;
-  var selfSubject = /\b(?:ja|jsem|sam|sama|moje|muj|postava|hrdina|hrdinka|nyni|ted|dnes|aktualne|osobne)\b/g;
-  function nearestSubject(words2) {
-    familySubject.lastIndex = 0;
-    selfSubject.lastIndex = 0;
-    let lastFamily = -1, lastSelf = -1;
-    for (const m of words2.matchAll(familySubject)) lastFamily = m.index;
-    for (const m of words2.matchAll(selfSubject)) lastSelf = m.index;
-    return lastFamily >= 0 && lastFamily > lastSelf ? "family" : "current";
-  }
-  function contextFor(clause, start, category2) {
-    const preceding = clause.slice(0, start).trim(), words2 = preceding.split(/\s+/).slice(-16).join(" ");
-    const family = nearestSubject(words2) === "family" || /\b(?:syn|dcera|potomek|dit[e]?)\s+(?:kovare|lekare|pisare|rytire|kneze)\b/.test(words2);
-    const recentPivot = /\b(?:nyni|ted|dnes|aktualne|ale ted|ale nyni|stal\w* se)\b/.test(words2);
-    const former = category2 === "occupation" && !recentPivot && /\b(?:byval\w*|(?:drive|kdysi|predtim|pred lety|v minulosti)\s+(?:(?:jsem|uz|jeste|drive|nejdrive)\s+){0,3}(?:byl|byla|pracoval\w*|slouzil\w*|zivil\w* se)?|jako mladik|jako mlada)\b/.test(words2);
-    const hypothetical = category2 === "occupation" && /\b(?:mohl\s+by|chtel\w*\s+by|preje\s+si|prej\w*\s+si|snil\w*\s+o|rad\s+by|touzi\s+(?:se\s+stat|byt)|chce\s+(?:se\s+stat|byt)|chci\s+(?:se\s+stat|byt)|chtel\w*\s+(?:se\s+stat|byt)|uvazuj\w*\s+o|kdyby\s+(?:byl|byla)|mohl\s+se\s+stat|udajne|pry|mozna|snad|predstir\w*|vydava\w*\s+se\s+za|hraje\s+si\s+na|tvrd\w*\s*,?\s*ze|ric\w*\s*,?\s*ze|rikal\w*\s*,?\s*ze|(?:jednou\s+)?bude)\b/.test(words2);
-    return { family, former, hypothetical };
-  }
-  function implausibleFolk(clause, hit, folkKey) {
-    const matched = hit[0].trim();
-    if (folkKey === "Sin\xE1i" && /^(?:elfsk\w*|elfov\w*|elfu|elfum|elfy|elfech|elfove)$/.test(matched)) return true;
-    if (folkKey === "K\xFAzhai" && /^(?:trpaslici|trpaslicich|trpasliku|trpaslikum|trpaslicim)$/.test(matched)) return true;
-    const before = clause.slice(0, hit.index).trim().split(/\s+/).slice(-4).join(" ");
-    if (/\b(?:proti|mezi|od|mezi nimi|setkal se s|pratele jsou|bojuje s)\s*$/.test(before)) return true;
-    return false;
-  }
-  function isDepictionOfAnotherPerson(clause, hit, category2) {
-    if (category2 !== "occupation" && category2 !== "folk") return false;
-    const after = clause.slice(hit.index + hit[0].length).trim();
-    return /^(?:(?:stal|byl|byla|je|stoji|vyobrazen\w*|zobrazen\w*|nakreslen\w*|namalovan\w*)\s+){0,3}(?:na\s+(?:obrazu|obraze|fresce|tapiserii|sose)|v\s+(?:pribehu|povidce|knize|kronice))\b/.test(after);
-  }
-  function isThirdPartyReference(clause, start, category2) {
-    if (!["occupation", "folk"].includes(category2)) return false;
-    const words2 = clause.slice(0, start).trim().split(/\s+/).slice(-6).join(" ");
-    return /\b(?:mel\w* rad|ma\w* rad|obdivuj\w*|zabil\w*|zavrazdil\w*|potkal\w*|setkal\w* se s|bojoval\w* proti|bojuje proti|pise o|vypravi o)\b/.test(words2);
-  }
-  function implausibleAge(clause, hit, ageKey) {
-    const tail = clause.slice(hit.index + hit[0].length).trim();
-    const before = clause.slice(0, hit.index);
-    if (!tail && /\b(?:knih\w*|map\w*|zbran\w*|listin\w*|vesnic\w*|hrad\w*|zricenin\w*|pribeh\w*|pisen\w*)\b/.test(before) && !/\b(?:postava|hrdina|hrdinka|ona|on|ja|jsem|je to)\b/.test(before)) return true;
-    if (!/^(?:stary|stara|mlady|mlada)$/.test(hit[0].trim())) return false;
-    return /^(?:(?:elfsk\w*|kuzhansk\w*|stredovek\w*|zlat\w*)\s+)?(?:rukopis\w*|knih\w*|me[cč]\w*|dum|hrad\w*|les\w*|strom\w*|otec|matk\w*|pribuzn\w*|mesto|map\w*|zbr[ao]n\w*|budov\w*|klaster\w*|listin\w*|legenda|pribeh\w*|prastary)\b/.test(tail);
-  }
-  function implausibleTrait(clause, hit, key7) {
-    const tail = clause.slice(hit.index + hit[0].length).trim();
-    if (["Vysok\xFD", "N\xEDzk\xFD", "Mohutn\xFD", "Skromn\xFD", "Zanedban\xFD", "Upraven\xFD"].includes(key7) && /^(?:hrad\w*|vez\w*|dum|dom\w*|strom\w*|hor\w*|budov\w*|knih\w*|mec\w*|most\w*|panstv\w*|svatyn\w*|predmet\w*)\b/.test(tail)) return true;
-    return false;
-  }
-  function splitClauses(description) {
-    return fold2(description).replace(/[—–]/g, ",").split(/(?:[.!?;\n]+|,(?!\s*(?:ze|aby|kdyz|pokud)\b)|\b(?:ale|avsak|presto|zatimco|nicmene|nybrz|ovsem)\b|\ba\s+(?=(?:ja|nyni|ted|dnes)\b))/g).map((s) => s.trim()).filter(Boolean).slice(0, 100);
-  }
-  function addScore(map, key7, points) {
-    map[key7] = (map[key7] || 0) + points;
-  }
-  function interpretCharacterDescription(text2 = "", selectedTraits = []) {
-    const description = String(text2 ?? "").slice(0, 3e3);
-    const chosen = [...new Set((Array.isArray(selectedTraits) ? selectedTraits : []).filter((v) => GENERATOR_TRAITS.includes(v)))];
-    const evidence3 = [], uncertainties = [], score2 = { warrior: 0, scholar: 0, mystic: 0, artisan: 0, explorer: 0, social: 0, covenant: 0 };
-    const polarity = /* @__PURE__ */ new Map(), frequency = /* @__PURE__ */ new Map();
-    const occupation = {}, skill6 = {}, trait = {}, folk = {}, age = {};
-    const map = { occupation, skill: skill6, trait, folk, age };
-    const traitTags = /* @__PURE__ */ new Map();
-    const addTag = (key7, source5, expression, negative = false) => {
-      if (negative) return;
-      let tag = traitTags.get(key7);
-      if (!tag) {
-        tag = { name: key7, group: checkboxGroups.get(key7), source: source5, expression };
-        traitTags.set(key7, tag);
-      }
-    };
-    const read = (clause, source5) => {
-      const seen = /* @__PURE__ */ new Set();
-      for (const concept of concepts) {
-        concept.re.lastIndex = 0;
-        for (const hit of clause.matchAll(concept.re)) {
-          const matched = hit[0].trim(), context2 = source5 === "text" ? contextFor(clause, hit.index, concept.category) : { family: false, former: false, hypothetical: false };
-          if (concept.category === "age" && source5 === "text" && implausibleAge(clause, hit, concept.key)) continue;
-          if (concept.category === "folk" && source5 === "text" && implausibleFolk(clause, hit, concept.key)) continue;
-          const negative = source5 === "text" && isNegated(clause, hit.index);
-          if (source5 === "text" && (isThirdPartyReference(clause, hit.index, concept.category) || isDepictionOfAnotherPerson(clause, hit, concept.category))) continue;
-          const unique8 = `${concept.category}:${concept.key}:${negative}:${context2.family}:${context2.former}:${context2.hypothetical}`;
-          if (seen.has(unique8)) continue;
-          seen.add(unique8);
-          const fkey = `${source5}:${concept.category}:${concept.key}:${negative}`;
-          const count = frequency.get(fkey) || 0;
-          if (count >= 3) continue;
-          frequency.set(fkey, count + 1);
-          let weight3 = source5 === "checkbox" ? 3 : concept.category === "occupation" ? 9 : concept.category === "profile" ? 2 : concept.category === "skill" ? 3 : 4;
-          const contextKind = context2.family ? "family" : context2.former ? "former" : context2.hypothetical ? "hypothetical" : "current";
-          if (context2.family || concept.category === "occupation" && (context2.former || context2.hypothetical)) {
-            weight3 = 0;
-            if (uncertainties.length < 20 && concept.category === "occupation") uncertainties.push(`${matched}: ${contextKind === "family" ? "povol\xE1n\xED jin\xE9 osoby" : contextKind === "former" ? "d\u0159\xEDv\u011Bj\u0161\xED povol\xE1n\xED" : "p\u0159\xE1n\xED, domn\u011Bnka \u010Di neov\u011B\u0159en\xE1 role \u2014 nikoli dolo\u017Een\xE9 sou\u010Dasn\xE9 povol\xE1n\xED"}`);
-          }
-          evidence3.push({ source: source5, category: concept.category, key: concept.key, expression: matched, negated: negative, context: contextKind });
-          const polkey = `${concept.category}:${concept.key}`;
-          if (weight3 > 0) {
-            const signs = polarity.get(polkey) || /* @__PURE__ */ new Set();
-            signs.add(negative ? "-" : "+");
-            polarity.set(polkey, signs);
-          }
-          if (!weight3) continue;
-          if (concept.category === "profile") addScore(score2, concept.key, negative ? -weight3 : weight3);
-          else {
-            addScore(map[concept.category], concept.key, negative ? -weight3 : weight3);
-            if (concept.profile) addScore(score2, concept.profile, negative ? -weight3 : weight3);
-          }
-        }
-      }
-      if (source5 === "text") for (const entry5 of [...checkboxExpressions, ...paraphraseExpressions]) {
-        entry5.rx.lastIndex = 0;
-        const hit = entry5.rx.exec(clause);
-        if (!hit) continue;
-        const negative = isNegated(clause, hit.index), context2 = contextFor(clause, hit.index, "trait");
-        if (!negative && !context2.family && !implausibleTrait(clause, hit, entry5.key)) addTag(entry5.key, "text", hit[0].trim());
-      }
-    };
-    for (const selected2 of chosen) {
-      read(fold2(selected2), "checkbox");
-      addTag(selected2, "checkbox", selected2);
-    }
-    for (const clause of splitClauses(description)) read(clause, "text");
-    for (const t of traitTags.values()) for (const [profile6, keys] of Object.entries(groupFocus)) if (keys.includes(t.name)) addScore(score2, profile6, t.source === "checkbox" ? 2 : 1);
-    const attributeAspirations = Object.fromEntries(Object.entries(aspirations).flatMap(([name6, targets]) => {
-      const positive3 = targets.high.filter((x) => traitTags.has(x)), negative = targets.low.filter((x) => traitTags.has(x));
-      return positive3.length || negative.length ? [[name6, { higher: positive3, lower: negative }]] : [];
-    }));
-    const moralityTraits = [...traitTags.keys()];
-    const moralityPreference = moralityTraits.some((x) => ["Milosrdn\xFD", "Ob\u011Btav\xFD", "Soucitn\xFD", "Laskav\xFD"].includes(x)) ? 17 : moralityTraits.some((x) => ["Manipulativn\xED", "Lstiv\xFD", "Pomstychtiv\xFD"].includes(x)) ? 7 : moralityTraits.some((x) => ["\u010Cestn\xFD", "V\u011Brn\xFD"].includes(x)) ? 15 : null;
-    const rank2 = (o) => Object.entries(o).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "cs"));
-    const ranks = rank2(score2), occupations = rank2(occupation), skills3 = rank2(skill6), traits = rank2(trait), folks = rank2(folk), ages = rank2(age);
-    const primary = ranks[0]?.[0] || "random";
-    const gap = (ranks[0]?.[1] || 0) - (ranks[1]?.[1] || 0);
-    const confidence = ranks.length === 0 ? "unknown" : ranks[0][1] < 5 || gap <= 1 ? "low" : gap < 5 ? "medium" : "high";
-    const contradictions = [...polarity.entries()].filter(([, signs]) => signs.size > 1).map(([key7]) => key7);
-    if (contradictions.length) uncertainties.push("Protikladn\xE9 indicie: " + contradictions.join(", "));
-    const traitOppositions = [["Odv\xE1\u017En\xFD", "Boj\xE1cn\xFD"], ["Pracovit\xFD", "L\xEDn\xFD"], ["Tich\xFD", "V\xFD\u0159e\u010Dn\xFD"], ["Trp\u011Bliv\xFD", "Netrp\u011Bliv\xFD"], ["Vysok\xFD", "N\xEDzk\xFD"], ["Spole\u010Densk\xFD", "Samot\xE1\u0159sk\xFD"], ["Skromn\xFD", "Marnotratn\xFD"], ["Klidn\xFD", "Vzn\u011Btliv\xFD"]];
-    for (const [a, b] of traitOppositions) if (traitTags.has(a) && traitTags.has(b)) uncertainties.push(`Protikladn\xE9 osobnostn\xED indicie: ${a} \xD7 ${b} (mohou b\xFDt z\xE1m\u011Brn\xE9, vy\u017Eaduj\xED v\xFDklad)`);
-    if (occupations.length > 1 && occupations[0][1] === occupations[1][1]) uncertainties.push("V\xEDce stejn\u011B podpo\u0159en\xFDch povol\xE1n\xED, nen\xED jednozna\u010Dn\xE1 volba");
-    for (const [job] of occupations) {
-      if (!Object.keys(OCCUPATIONS).some((x) => x === job || x.startsWith(job + " (") || x.startsWith(job + ":"))) uncertainties.push("Povol\xE1n\xED " + job + " je rozpozn\xE1no v textu, ale nem\xE1 p\u0159\xEDm\xFD profil v dostupn\xE9m katalogu HMK; nelze je automaticky vynutit.");
-    }
-    if (folks.length > 1 && folks[0][1] === folks[1][1]) uncertainties.push("Nejednozna\u010Dn\xFD Folk");
-    if (ages.length > 1 && ages[0][1] === ages[1][1]) uncertainties.push("Nejednozna\u010Dn\xE1 v\u011Bkov\xE1 skupina");
-    return {
-      engine: "deterministic-czech-offline-v5",
-      traits: chosen,
-      description,
-      score: score2,
-      primary,
-      ranking: ranks.map((x) => x[0]),
-      confidence,
-      occupationCandidates: occupations.map((x) => x[0]),
-      skillPreferences: skills3.map((x) => x[0]),
-      sunsignTraitPreferences: traits.map((x) => x[0]),
-      folkPreference: folks.length > 1 && folks[0][1] === folks[1][1] ? null : folks[0]?.[0] || null,
-      agePreference: ages.length > 1 && ages[0][1] === ages[1][1] ? null : ages[0]?.[0] || null,
-      narrativeTraits: [...traitTags.values()],
-      attributeAspirations,
-      moralityPreference,
-      evidence: evidence3.slice(0, 150),
-      contradictions,
-      uncertainties,
-      disclaimer: "\u010Cist\u011B lok\xE1ln\xED pravidlov\xFD rozbor \u010Desk\xE9ho textu, bez s\xED\u0165ov\xE9 komunikace. Nezaru\u010Duje porozum\u011Bn\xED libovoln\xFDm v\u011Bt\xE1m. HMK hody a numerick\xE9 atributy nejsou p\u0159episov\xE1ny."
-    };
   }
 
   // src/integration/hmk-sheet-legacy-authority.js
@@ -108873,7 +108971,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.428";
+  var APP_VERSION = "94.429";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -114646,16 +114744,23 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
       const generatorProfile = mode2 === "traits" ? Object.hasOwn(AUTO_TRAIT_PROFILES, traitProfile) && traitProfile !== "random" ? traitProfile : interpreted.primary : "random";
       const requestedKind = preferences.kind === "NPC" ? "NPC" : "PC";
       const generationPreferences = mode2 === "traits" ? { ...preferences, kind: requestedKind, semantic: interpreted, semanticRanking: interpreted.ranking } : { kind: requestedKind };
-      const wanted = mode2 === "traits" ? String(preferences.occupation || "").trim() : "";
       let plan = null;
-      if (wanted) {
-        if (!preferences.folk && interpreted.folkPreference) {
+      if (mode2 === "traits") {
+        const intent2 = generatorIntent(interpreted, preferences);
+        if (intent2.errors.length) throw Error(intent2.errors.join(" "));
+        generationPreferences.folk = intent2.folk;
+        const requestedJob = intent2.job;
+        if (requestedJob) {
           try {
-            plan = chooseOccupationTarget(wanted, interpreted.folkPreference);
-          } catch {
+            plan = chooseOccupationTarget(requestedJob, intent2.folk);
+          } catch (error) {
+            const fallback2 = intent2.roleJob && intent2.roleJob !== requestedJob ? intent2.roleJob : null;
+            if (!uiConfirm(requestedJob + " \xB7 " + error.message + " Pokra\u010Dovat " + (fallback2 ? "s profilem " + fallback2 : "s p\u0159\xEDpustn\xFDm povol\xE1n\xEDm") + " a zachovat zam\xFD\u0161lenou profesi v den\xEDku?")) return false;
+            generationPreferences.unavailableOccupation = requestedJob;
+            if (fallback2) plan = chooseOccupationTarget(fallback2, intent2.folk);
+            else generationPreferences.occupation = "";
           }
         }
-        plan ??= chooseOccupationTarget(wanted, preferences.folk || "");
       }
       if (plan) generationPreferences.targetPlan = plan;
       if (mode2 === "traits") {
@@ -114702,31 +114807,36 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
                 if (data.inventory.some((x) => x.characterId === id5)) throw Error("Gener\xE1tor nesm\xED nahradit existuj\xEDc\xED invent\xE1\u0159");
                 data.inventory.push(...kit.items);
                 labelAutoGeneratedProof(t, { profile: generatorProfile, mode: mode2, attempt });
-                if (plan) t.hmk.creation.values.autoTargetPlan = { occupation: plan.occupation, folk: plan.folk, region: plan.region, realm: plan.realm, parentClass: plan.socialClass, classMode: "software d20 candidate trials", regionMode: "explicit HMK p.24 selection", discardedClassRolls: plan.rejectedClassRolls.slice(), discardedTribeRolls: (plan.rejectedTribeRolls || []).slice(), discardedParentRolls: plan.rejectedParentRolls.slice(), discardedRegionRolls: plan.rejectedRegionRolls.slice(), discardedTalentTrials: plan.rejectedTalentTrials };
+                const values3 = t.hmk.creation.values;
+                if (plan) values3.autoTargetPlan = {
+                  occupation: plan.occupation,
+                  folk: plan.folk,
+                  region: plan.region,
+                  realm: plan.realm,
+                  parentClass: plan.socialClass,
+                  classMode: "software d20 candidate trials",
+                  regionMode: "explicit HMK p.24 selection",
+                  discardedClassRolls: plan.rejectedClassRolls.slice(),
+                  discardedTribeRolls: (plan.rejectedTribeRolls || []).slice(),
+                  discardedParentRolls: plan.rejectedParentRolls.slice(),
+                  discardedRegionRolls: plan.rejectedRegionRolls.slice(),
+                  discardedTalentTrials: plan.rejectedTalentTrials
+                };
                 t.kind = requestedKind;
-                t.hmk.creation.values.autoGeneration.preferences = { name: requestedName, kind: requestedKind, folk: generationPreferences.folk || "", occupation: generationPreferences.occupation || "", traits: interpreted.traits, description: interpreted.description };
-                t.hmk.creation.values.autoGeneration.semantic = mode2 === "traits" ? { engine: interpreted.engine || "deterministic-czech-offline-v3", primary: interpreted.primary, ranking: interpreted.ranking, confidence: interpreted.confidence, occupationCandidates: interpreted.occupationCandidates, skillPreferences: interpreted.skillPreferences, folkPreference: interpreted.folkPreference, agePreference: interpreted.agePreference, narrativeTraits: interpreted.narrativeTraits, attributeAspirations: interpreted.attributeAspirations, moralityPreference: interpreted.moralityPreference, evidence: interpreted.evidence, disclaimer: interpreted.disclaimer, summary: interpreted.summary || "", uncertainties: interpreted.uncertainties || interpreted.contradictions || [] } : null;
-                t.hmk.creation.values.autoStartingKit = { ...kit.summary, source: "HMK p.51 + ti\u0161t\u011Bn\xFD katalog pp.99\u2013121; pravidlov\u011B omezen\xE1 n\xE1vrhov\xE1 v\xFDbava, ne pevn\xFD p\u0159\xEDd\u011Bl" };
-                if (mode2 === "traits") {
-                  const sem = t.hmk.creation.values.autoGeneration.semantic;
-                  sem.realizedOccupation = t.hmk.occupation || t.occupation || "";
-                  sem.unfulfilledOccupation = sem.occupationCandidates.length > 0 && !sem.occupationCandidates.some((o) => sem.realizedOccupation === o || sem.realizedOccupation.startsWith(o + " ("));
-                  sem.realizedFolk = t.hmk.folk;
-                  sem.unfulfilledFolk = Boolean(sem.folkPreference && sem.realizedFolk !== sem.folkPreference);
-                  sem.realizedAgeGroup = t.hmk.ageGroup;
-                  sem.unfulfilledAge = Boolean(sem.agePreference && sem.realizedAgeGroup !== sem.agePreference);
-                }
+                const generated = values3.autoGeneration;
+                generated.preferences = {
+                  name: requestedName,
+                  kind: requestedKind,
+                  folk: preferences.folk || "",
+                  occupation: preferences.occupation || "",
+                  traits: interpreted.traits,
+                  description: interpreted.description
+                };
+                generated.semantic = mode2 === "traits" ? generatorOutcome(t, interpreted, generationPreferences) : null;
+                values3.autoStartingKit = { ...kit.summary, source: "HMK p.51 + ti\u0161t\u011Bn\xFD katalog pp.99\u2013121; pravidlov\u011B omezen\xE1 n\xE1vrhov\xE1 v\xFDbava, ne pevn\xFD p\u0159\xEDd\u011Bl" };
                 t.hmk.creation.status = "auto-generated";
                 t.hmk.creation.reviewRequired = false;
                 t.description = mode2 === "traits" ? "Vygenerovan\xE1 postava podle rys\u016F" : "\u010Cist\u011B vygenerovan\xE1 postava";
-                if (mode2 === "traits") {
-                  const sem = t.hmk.creation.values.autoGeneration.semantic;
-                  const cautions = [];
-                  if (sem.unfulfilledOccupation) cautions.push("profese z popisu nebyla podle pravidel dostupn\xE1");
-                  if (sem.unfulfilledFolk) cautions.push("Folk neodpov\xEDd\xE1 z\xE1m\u011Bru");
-                  if (sem.unfulfilledAge) cautions.push("v\u011Bk z popisu nen\xED pro tento Folk povolen");
-                  if (cautions.length) t.hmk.creation.values.autoGeneration.semantic.generatorWarnings = cautions;
-                }
               })) throw Error("Nelze ulo\u017Eit d\u016Fkaz automatick\xE9ho generov\xE1n\xED a po\u010D\xE1te\u010Dn\xEDho vybaven\xED" + (lastAutomaticGenerationMutationError ? " \xB7 " + lastAutomaticGenerationMutationError : ""));
               const readiness3 = characterJournalReadiness(character(id5));
               if (!readiness3.ready) throw Error("Gener\xE1tor: z\xE1v\u011Bre\u010Dn\xE1 revize selhala \u2013 " + readiness3.issues.map((i) => "krok " + i.step + ": " + i.message).join(" | ") + (readiness3.missingSteps.length ? " Chyb\xED kroky " + readiness3.missingSteps.join(",") : ""));
@@ -114829,7 +114939,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  <p>Generov\xE1n\xED po jednom kliknut\xED bez ru\u010Dn\xEDch hod\u016F. Popis se rozeb\xEDr\xE1 <strong>v\xFDhradn\u011B ve va\u0161em prohl\xED\u017Ee\u010Di</strong> pomoc\xED \u010Desk\xE9ho slovn\xEDku, pravidel pro z\xE1por, kontextu v\u011Bt a dohledateln\xFDch indici\xED. Neodes\xEDl\xE1 se na \u017E\xE1dn\xFD AI server a nen\xED pot\u0159eba API kl\xED\u010D ani platba. \u010Cist\u011B n\xE1hodn\xFD re\u017Eim je dostupn\xFD zvl\xE1\u0161\u0165 v registru.</p><form id="hmk-generator-config" autocomplete="off">
  <label class="hmk-generator-name">Jm\xE9no postavy<input type="text" name="name" maxlength="120" minlength="1" required autocomplete="off" placeholder="Zadejte jm\xE9no postavy"></label>
  <label>Typ postavy<select name="kind"><option value="PC">PC</option><option value="NPC">NPC</option></select></label>
- <div class="field-grid"><label>Folk (v\xFDchoz\xED Human)<select name="folk"><option value="">Human (v\xFDchoz\xED)</option>${GENERATOR_FOLKS.filter((x) => x !== "N\xE1hodn\u011B podle HMK" && x !== "Human").map(option).join("")}</select></label>
+ <div class="field-grid"><label>Folk<select name="folk"><option value="">Odvodit z popisu (v\xFDchoz\xED Human)</option>${GENERATOR_FOLKS.filter((x) => x !== "N\xE1hodn\u011B podle HMK").map(option).join("")}</select></label>
  <label>Preferovan\xE9 povol\xE1n\xED<select name="occupation">${GENERATOR_OCCUPATION_PREFERENCES.map((v) => `<option value="${v === "Bez preference" ? "" : esc4(v)}">${esc4(v)}</option>`).join("")}</select></label>
  <label>Povahov\xE9 zam\u011B\u0159en\xED<select name="profile"><option value="random">Odvodit z rys\u016F a popisu</option>${Object.entries(AUTO_TRAIT_PROFILES).filter(([k]) => k !== "random").map(([k, v]) => `<option value="${esc4(k)}">${esc4(v.label)}</option>`).join("")}</select></label></div>
  <p class="muted">Libovoln\xFD po\u010Det vlastnost\xED. Jsou to popisn\xE9 charakterov\xE9 rysy; fyzick\xE1 stavba sama nep\u0159episuje n\xE1hodn\u011B ur\u010Den\xFD STR, END ani jin\xE9 HMK atributy.</p>
@@ -114837,7 +114947,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  ${GENERATOR_TRAIT_GROUPS.map((g) => `<fieldset><legend>${esc4(g.name)}</legend><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:4px">${g.traits.map((t) => `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="trait" value="${esc4(t)}" autocomplete="off">${esc4(t)}</label>`).join("")}</div></fieldset>`).join("")}
  <label>Voln\xFD popis postavy, max. 3000 znak\u016F<textarea name="description" maxlength="3000" rows="4" placeholder="Nap\u0159. huben\xE1 vzd\u011Blan\xE1 samot\xE1\u0159ka, kter\xE1 r\xE1da zkoum\xE1 star\xE9 rukopisy a ob\xE1v\xE1 se boje."></textarea></label>
  <p class="tiny">V\xFDklad je lok\xE1ln\xED a orienta\u010Dn\xED. Rozpozn\xE1van\xE9 indicie a nejistoty uvid\xEDte n\xED\u017Ee je\u0161t\u011B p\u0159ed generov\xE1n\xEDm. Nen\xED to jazykov\xFD model; slo\u017Eit\xE9 metafory \u010Di nejednozna\u010Dn\xE9 v\u011Bty mohou vy\u017Eadovat checkboxy nebo explicitn\xED v\xFDb\u011Br profese. Hody, Wealth a z\xE1kazy HMK se nem\u011Bn\xED.</p>
- <div class="notice tiny" id="generator-semantic-preview" aria-live="polite">Anal\xFDza popisu se objev\xED p\u0159i psan\xED. N\xE1hodn\xE9 hodnoty atribut\u016F, soci\xE1ln\xED t\u0159\xEDda a Wealth se nem\u011Bn\xED.</div><div class="actions"><button type="submit">\u2726 Vygenerovat bez dal\u0161\xEDch dotaz\u016F</button><button type="button" class="secondary" data-action="cancel-editor">Zru\u0161it</button></div></form></section></div>`;
+ <div class="notice tiny" id="generator-semantic-preview" aria-live="polite">P\u0159i psan\xED se zobraz\xED \xFAdaje z popisu a jejich vyu\u017Eit\xED. V\xFDchoz\xED Folk je Human.</div><div class="actions"><button type="submit">\u2726 Vygenerovat bez dal\u0161\xEDch dotaz\u016F</button><button type="button" class="secondary" data-action="cancel-editor">Zru\u0161it</button></div></form></section></div>`;
   }
   var activeSkillTab = "secondary";
   var skillSVChoice595 = null;
@@ -118111,15 +118221,16 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
   function characterJournalHero(c, inv, editing = false) {
     const h = c.hmk || {}, creation2 = h.creation?.values || {}, state = persistentStateOf(c), attrs = h.attributes || {};
     const bio = (key7, ...fallbacks) => firstPresent(h[key7], ...fallbacks, creation2[key7], "\u2014");
-    const lineageRows = [["Name", c.name], ["Race / Folk", bio("folk")], ["Age group", bio("ageGroup")], ["Birthdate", bio("birthdate")], ["Sunsign", bio("sunsign")], ["Birthplace", bio("birthplace")], ["Social Class", bio("socialClass")], ["Background", bio("background")]];
+    const generated = creation2.autoGeneration?.semantic, biography = generated?.biography;
+    const lineageRows = [["Name", c.name], ["Race / Folk", bio("folk")], ...biography?.age ? [["V\u011Bk z popisu", biography.age.label]] : [], ["Age group", bio("ageGroup")], ["Birthdate", bio("birthdate")], ["Sunsign", bio("sunsign")], ["Birthplace", bio("birthplace")], ["Social Class", bio("socialClass")], ["Background", bio("background")]];
     const appearanceRows = [["Height", bio("height")], ["Weight", bio("weight")], ["Hair", bio("hair")], ["Eyes", bio("eyes")], ["Complexion", bio("complexion")], ["Handedness", bio("handedness")], ["Deportment", bio("deportment")]];
     const cash = cashForCharacter(c);
-    const familyRows = [["Society", bio("society")], ["Family", bio("familyOccupation")], ["Occupation", firstPresent(c.occupation, bio("occupation"))], ["Home", bio("home")], ["Realm", bio("realm")], ["Settlement", bio("settlement")], ["Wealth", bio("wealth")], ["Coins", cash.ok ? editing ? cash.balance : cash.availablePence.toLocaleString("cs-CZ", { maximumFractionDigits: 6 }) : bio("coins")], ["Estrangement", bio("estrangement")], ["Pantheon", bio("pantheon")], ["Region", bio("birthRegion")], ["Languages", h.regionalLanguages?.length ? listPresent(h.regionalLanguages) : bio("nativeLanguage")]];
+    const familyRows = [["Society", bio("society")], ["Family", bio("familyOccupation")], ...biography?.offices?.length ? [["Titul a funkce", biography.offices.join(", ")]] : [], ["Occupation", firstPresent(c.occupation, bio("occupation"))], ["Home", bio("home")], ["Realm", bio("realm")], ["Settlement", bio("settlement")], ["Wealth", bio("wealth")], ["Coins", cash.ok ? editing ? cash.balance : cash.availablePence.toLocaleString("cs-CZ", { maximumFractionDigits: 6 }) : bio("coins")], ["Estrangement", bio("estrangement")], ["Pantheon", bio("pantheon")], ["Region", bio("birthRegion")], ["Languages", h.regionalLanguages?.length ? listPresent(h.regionalLanguages) : bio("nativeLanguage")]];
     const traitEntries = [
-      ...creation2.autoGeneration?.mode === "traits" ? (creation2.autoGeneration.preferences?.traits ?? []).map((value2) => ({
-        value: value2,
+      ...creation2.autoGeneration?.mode === "traits" ? (generated?.narrativeTraits ?? (creation2.autoGeneration.preferences?.traits ?? []).map((name6) => ({ name: name6, source: "checkbox" }))).map(({ name: name6, source: source5 }) => ({
+        value: name6,
         selectedTrait: true,
-        help: "Zvolen\xFD popisn\xFD rys. \u010C\xEDseln\xE9 \xFAdaje postavy ur\u010Duje tvorba podle HMK."
+        help: source5 === "text" ? "Rys rozpoznan\xFD ve voln\xE9m popisu." : "Za\u0161krtnut\xFD popisn\xFD rys."
       })) : [],
       { value: bio("psyche"), help: "Psyche (HMK str. 40, 188): psychick\xFD rys, impuls nebo porucha. None znamen\xE1, \u017Ee p\u0159i tvorb\u011B nevznikl \u017E\xE1dn\xFD takov\xFD rys; nen\xED to z\xE1kaz budouc\xEDho psychick\xE9ho traumatu." },
       { value: bio("estrangement"), help: "Estrangement (HMK str. 34): vztah postavy k rodin\u011B a klanu. Popular znamen\xE1 obl\xEDben\xE9ho \u010Dlena rodiny; p\u0159ipojen\xE9 \u010D\xEDslo je hodnota Estrangement pro p\u0159\xEDpadn\xFD Kinship Roll d100, nikoli po\u010Det rodinn\xFDch p\u0159\xEDslu\u0161n\xEDk\u016F." },
@@ -154216,18 +154327,75 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     }
     mutate(() => Object.assign(character(selected), patched));
   }, true);
+  function generatorIntent(parsed, preferences) {
+    const folk = preferences.folk || parsed.folkPreference || "Human";
+    const errors = [], warnings = [];
+    if (parsed.biography.unusual === "Besti\xE1\u0159") errors.push("Pro tuto bytost pou\u017Eijte Besti\xE1\u0159 nebo ru\u010Dn\xED tvorbu.");
+    if (parsed.biography.unusual === "D\u011Btsk\xE1 NPC") errors.push("Pro d\u011Btskou NPC je pot\u0159eba ru\u010Dn\xED tvorba. Automatick\xFD pr\u016Fvodce pou\u017E\xEDv\xE1 skupiny dosp\u011Bl\xFDch postav.");
+    if (parsed.biography.age?.kind === "conflict") errors.push("Upravte rozporn\xE9 \xFAdaje o v\u011Bku v popisu.");
+    if (parsed.folkCandidates.length > 1 && !preferences.folk) errors.push("Popis uv\xE1d\xED v\xEDce p\u016Fvod\u016F. Vyberte Folk ve formul\xE1\u0159i.");
+    if (preferences.folk && parsed.folkCandidates.some((x) => x !== folk)) warnings.push("Folk " + folk + " m\xE1 p\u0159ednost podle v\xFDb\u011Bru ve formul\xE1\u0159i. V popisu je " + parsed.folkCandidates.join(" / ") + ".");
+    if (preferences.occupation && parsed.occupationCandidates.length && !parsed.occupationCandidates.includes(preferences.occupation))
+      warnings.push("P\u0159ednost m\xE1 povol\xE1n\xED z formul\xE1\u0159e " + preferences.occupation + ".");
+    const offices = parsed.biography.offices;
+    const roleJob = folk === "K\xFAzhai" && offices.includes("kr\xE1l") ? "Clanhead (Royal)" : offices.includes("velen\xED Rear Guard") || offices.includes("velen\xED King\u2019s Guard") ? "Man-at-arms" : offices.includes("kr\xE1lovsk\xE1 pokladnice") ? "Mercantyler" : null;
+    const job = preferences.occupation || parsed.occupationCandidates[0] || roleJob;
+    const ageGroup = describedAgeGroup(parsed.biography.age, parsed.agePreference, folk);
+    if (folk === "K\xFAzhai" && parsed.biography.age?.kind === "exact" && (parsed.biography.age.value < 75 || parsed.biography.age.value > 125))
+      warnings.push("V\u011Bk z\u016Fstane v den\xEDku. Pr\u016Fvodce pro K\xFAzhai pou\u017Eije pravidlovou skupinu Mature.");
+    return { folk, ageGroup, job, roleJob, errors, warnings };
+  }
+  function generatorOutcome(actor, parsed, preferences) {
+    const h = actor.hmk;
+    const { description, traits, score: score2, primary, ranking, ...evidence3 } = parsed;
+    const intent2 = generatorIntent(parsed, preferences);
+    const job = preferences.unavailableOccupation || parsed.occupationCandidates[0];
+    const actual2 = h.occupation || actor.occupation || "";
+    const jobMatches = actual2 === job || actual2.startsWith(job + " (") || actual2.startsWith(job + ":");
+    const warnings = [...intent2.warnings];
+    if (job && !jobMatches) warnings.push(job + " z\u016Fst\xE1v\xE1 profesn\xEDm z\xE1m\u011Brem z popisu. Pravidlov\xE9 povol\xE1n\xED je " + actual2 + ".");
+    const trained = (name6) => (h.skills || []).some((skill6) => (skill6.name === name6 || skill6.name === "Language (" + name6 + ")") && Number(skill6.ml) > 0);
+    const scripts = parsed.biography.scripts.map((name6) => ({ name: name6, applied: trained(name6) || ["occupationScriptChoice", "occupationSecondScriptChoice", "occupationThirdScriptChoice"].some((key7) => h.creation.values[key7] === name6) || String(h.creation.values.occupationScriptsDistribution || "").includes(name6 + "=") }));
+    const spoken = parsed.biography.languages.map((item6) => ({ ...item6, applied: h.nativeLanguage === item6.language || trained(item6.language) || String(h.creation.values.folkLanguageDistribution || "").includes(item6.language + "=") || h.creation.values.occupationLanguageChoice === item6.language }));
+    return {
+      ...evidence3,
+      primary,
+      ranking,
+      biography: { ...parsed.biography, languages: spoken, scripts },
+      realizedOccupation: actual2,
+      realizedFolk: h.folk,
+      realizedAgeGroup: h.ageGroup,
+      appliedSkills: parsed.skillPreferences.filter(trained),
+      generatorWarnings: warnings
+    };
+  }
   function updateGeneratorSemanticPreview(form) {
     const target = form?.querySelector("#generator-semantic-preview");
     if (!target) return;
-    const v = new FormData(form), parsed = interpretCharacterDescription(String(v.get("description") || ""), v.getAll("trait").map(String));
-    const label4 = { warrior: "bojovn\xEDk", scholar: "u\u010Denec", mystic: "mystik", artisan: "\u0159emesln\xEDk", explorer: "cestovatel", social: "spole\u010Densk\xFD", covenant: "Covenant", random: "nerozpozn\xE1no" };
-    const certainty = { unknown: "bez dostate\u010Dn\xFDch indici\xED", low: "n\xEDzk\xE1", medium: "st\u0159edn\xED", high: "vy\u0161\u0161\xED" };
-    const occupation = String(v.get("occupation") || "") || parsed.occupationCandidates.slice(0, 3).join(", ") || "neur\u010Deno";
-    const skills3 = parsed.skillPreferences.slice(0, 7).join(", ") || "neur\u010Deny";
-    const physical5 = Object.entries(parsed.attributeAspirations).map(([key7, v2]) => key7 + ": " + [v2.higher.length ? "vy\u0161\u0161\xED" : "", v2.lower.length ? "ni\u017E\u0161\xED" : ""].filter(Boolean).join(" i ")).join(", ") || "neuvedeny";
-    const contradictory = parsed.contradictions.length ? `<p>Rozpor / negace: ${esc4(parsed.contradictions.join(", "))}</p>` : "";
-    const matches2 = parsed.evidence.filter((e) => e.source === "text").slice(0, 9).map((e) => (e.negated ? "[z\xE1por] " : "") + e.expression + " \u2192 " + e.key).join("; ");
-    target.innerHTML = `<strong>Lok\xE1ln\xED v\xFDklad:</strong> ${esc4(v.get("profile") && v.get("profile") !== "random" ? label4[v.get("profile")] : label4[parsed.primary])} \xB7 jistota ${esc4(certainty[parsed.confidence])}.<p>Rozpoznan\xE1 profese: ${esc4(occupation)}. Preferovan\xE9 dovednosti: ${esc4(skills3)}.</p><p>Folk: ${esc4(v.get("folk") || parsed.folkPreference || "Human")} \xB7 v\u011Bk: ${esc4(parsed.agePreference || "neur\u010Den")} \xB7 popisn\xE9 rysy: ${parsed.narrativeTraits.length} \xB7 s\xE9mantick\xE9 indicie: ${parsed.evidence.length}.</p><p data-generator-selected-traits>${parsed.traits.length ? "Zvolen\xE9 rysy: " + esc4(parsed.traits.join(" \xB7 ")) : "Zvolen\xE9 rysy: \u017E\xE1dn\xE9."}</p><p>Po\u017Eadovan\xE9 vlastnosti (nep\u0159episuj\xED kostky): ${esc4(physical5)}.</p><p><strong>Rozpoznan\xE9 v\xFDrazy:</strong> ${esc4(matches2 || "zat\xEDm \u017E\xE1dn\xE9")}.</p>${contradictory}${parsed.uncertainties?.length ? `<p><strong>Nejistoty:</strong> ${esc4(parsed.uncertainties.slice(0, 4).join("; "))}</p>` : ""}<p>Jen m\xEDstn\xED pravidla a slovn\xEDky, bez AI a s\xEDt\u011B. V\xFDklad m\u016F\u017Ee b\xFDt chybn\xFD; platnost povol\xE1n\xED a dovednost\xED ov\u011B\u0159uje HMK pr\u016Fvodce.</p>`;
+    const v = new FormData(form), parsed = interpretCharacterDescription(v.get("description"), v.getAll("trait").map(String));
+    const preferences = { folk: String(v.get("folk") || ""), occupation: String(v.get("occupation") || "") };
+    const intent2 = generatorIntent(parsed, preferences), bio = parsed.biography;
+    const profile6 = v.get("profile") === "random" ? parsed.primary : v.get("profile");
+    const focus = AUTO_TRAIT_PROFILES[profile6]?.label;
+    const job = intent2.job ? intent2.job + (preferences.occupation ? " (formul\xE1\u0159)" : parsed.occupationCandidates.length ? " (popis)" : " (n\xE1vrh podle funkce)") : "ur\u010D\xED pr\u016Fvodce";
+    const rows2 = [
+      ["Folk", intent2.folk + (preferences.folk ? " (formul\xE1\u0159)" : parsed.folkPreference ? " (popis)" : " (v\xFDchoz\xED)")],
+      ["V\u011Bk z popisu", bio.age?.label || parsed.agePreference],
+      ["Pravidlov\xE1 skupina", intent2.ageGroup || "ur\u010D\xED pr\u016Fvodce"],
+      ["Titul a funkce", bio.offices.join(", ")],
+      ["Povol\xE1n\xED", job],
+      ["D\u0159\xEDv\u011Bj\u0161\xED povol\xE1n\xED", bio.formerOccupations.join(", ")],
+      ["Jazyky z popisu", bio.languages.map((x) => x.language + (x.proficiency ? " (" + x.proficiency + ")" : "")).join(", ")],
+      ["P\xEDsma z popisu", bio.scripts.join(", ")],
+      ["M\xEDsta z popisu", bio.places.map((place2) => place2.kind + " \u2013 " + place2.name).join(", ")],
+      ["Zku\u0161enosti z popisu", bio.experience.join(", ")],
+      ["Kandid\xE1ti na dovednosti", parsed.skillPreferences.join(", ")],
+      ["Povahov\xE9 zam\u011B\u0159en\xED", profile6 === "random" ? "bez p\u0159i\u0159azen\xE9ho profilu" : focus],
+      ["Rysy", parsed.narrativeTraits.map((x) => x.name + " (" + (x.source === "checkbox" ? "v\xFDb\u011Br" : "popis") + ")").join(", ")]
+    ].filter(([, value2]) => value2);
+    target.innerHTML = `<strong>Lok\xE1ln\xED v\xFDklad p\u0159ed generov\xE1n\xEDm</strong>
+  ${rows2.map(([label4, value2]) => `<p><b>${esc4(label4)}</b> \xB7 ${esc4(value2)}</p>`).join("")}
+  ${[...intent2.errors, ...intent2.warnings, ...parsed.uncertainties].map((value2) => `<p class="hmk-generator-warning">${esc4(value2)}</p>`).join("")}`;
   }
   document.addEventListener("input", (e) => {
     const f = e.target?.closest?.("#hmk-generator-config");
@@ -154255,6 +154423,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     if (e.target?.getAttribute("id") !== "hmk-generator-config") return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (!e.target.reportValidity()) return;
     const v = new FormData(e.target);
     const traits = v.getAll("trait").map(String);
     const preferences = { name: String(v.get("name") || "").trim(), kind: v.get("kind") === "NPC" ? "NPC" : "PC", folk: String(v.get("folk") || ""), occupation: String(v.get("occupation") || ""), traits, description: String(v.get("description") || "") };

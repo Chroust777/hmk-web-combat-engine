@@ -11,6 +11,7 @@ import {parentOccupationFromRoll as verifyParentSelection} from './hmk-parent-oc
 import {creationPsycheCount,psycheIntensity,CREATION_PSYCHE_TRAITS} from './hmk-creation-psyche.js?v=94.217';
 import {folkFromDie,ageFromDie,skillDefinition} from './hmk-character-creation.js?v=94.221';
 import {OCCUPATIONS,occupationProfile,priestReligionOf,familyOccupationProfile,wealthDiceCounts} from './hmk-creation-tables.js';
+import {describedAgeGroup} from './hmk-generator-traits.js';
 import {SCRIPTS} from './hmk-skill-instances.js';
 import {regionHarnTribeDieRequired,regionSubDieRequired,regionDialectDieRequired,regionFromD1000,classFromRoll,tribalFreeOccupation} from './hmk-creation-tables.js';
 import {PARENT_OCCUPATION_TABLES,parentOccupationFromRoll} from './hmk-parent-occupation-tables.js';
@@ -103,7 +104,8 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   // HMK p.21: for humans, half-elves and Nâdi record the actual age d100.
   // The remaining Elder Folk have prescribed age groups, not a d100 choice.
   if(['Human','Ænarin','Nâdi'].includes(h.folk)){
-   const agePref=preferences.semantic?.agePreference;if(agePref&&opts(form,'ageGroup').includes(agePref))put(form,'ageGroup',agePref);else{const roll=die(100);put(form,'ageRoll',roll);put(form,'ageGroup',ageFromDie(roll,h.folk));}
+   const semantic=preferences.semantic;
+   const agePref=semantic?describedAgeGroup(semantic.biography?.age,semantic.agePreference,h.folk):null;if(agePref&&opts(form,'ageGroup').includes(agePref))put(form,'ageGroup',agePref);else{const roll=die(100);put(form,'ageRoll',roll);put(form,'ageGroup',ageFromDie(roll,h.folk));}
   }else choice(form,'ageGroup',die,h.folk==='Kúzhai'?'Mature':'Young');
   return 'next';
  }
@@ -278,6 +280,7 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   if(!Object.hasOwn(OCCUPATIONS,job))throw Error('Profese nemá doložená Occupational DP: '+job);
   if(!put(form,'occupation',job))throw Error('Nelze vybrat profesi '+job);
   const printed=occupationProfile(character,job).skills;
+  const preferredScript=preferences.semantic?.biography.scripts?.[0];
   // Singular Script / 2nd Script / 3rd Script are independent fixed grants;
   // plural Scripts is ONE divisible pool (HMK p.47). Never combine both.
   if(printed.Script||printed['2nd Script']||printed['3rd Script']){
@@ -287,14 +290,14 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
     if(field==='occupationSecondScriptChoice'&&!('2nd Script' in printed))continue;
     if(field==='occupationThirdScriptChoice'&&!('3rd Script' in printed))continue;
     const allowed=opts(form,field).filter(x=>!chosen.includes(x)&&!(job==='Priest (Môrgath)'&&field==='occupationScriptChoice'&&x==='Nùvesârl')); 
-    if(!allowed.length||!put(form,field,pick(allowed,die)))throw Error('Chybí unikátní Script specializace pro '+job);
+    if(!allowed.length||!put(form,field,allowed.includes(preferredScript)?preferredScript:pick(allowed,die)))throw Error('Chybí unikátní Script specializace pro '+job);
     chosen.push(val(form,field));
    }
   }
   if(printed.Scripts){
-   const options=SCRIPTS.filter(x=>opts(form,'occupationScriptsDistribution').length===0||SCRIPTS.includes(x));
+   const options=SCRIPTS;
    if(!options.length)throw Error('Chybí katalog konkrétních Scripts');
-   const selected=pick(options,die),budget=printed.Scripts;
+   const selected=options.includes(preferredScript)?preferredScript:pick(options,die),budget=printed.Scripts;
    if(!Number.isSafeInteger(budget)||budget<1||budget>5)throw Error('Nepodporovaný tištěný Scripts pool '+job);
    const box=form.querySelector?.('[data-hmk-dp-pool="occupationScriptsDistribution"]');
    const slots=box?.querySelectorAll?.('[data-pool-choice]')??[];
@@ -308,7 +311,8 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   }
   // A printed Language (plural skill designation) may be allocated to one
   // concrete language. This is a legal full-pool allocation, not a new DP.
-  if(printed.Language&&!choice(form,'occupationLanguageChoice',die))throw Error('Chybí výběr profesního jazyka pro '+job);
+  const languagePreference=(preferences.semantic?.biography.languages||[]).find(x=>opts(form,'occupationLanguageChoice').includes(x.language));
+  if(printed.Language&&!choice(form,'occupationLanguageChoice',die,languagePreference?.language))throw Error('Chybí výběr profesního jazyka pro '+job);
   if(printed.Ritual&&!choice(form,'occupationRitualChoice',die,priestReligionOf(job)))throw Error('Chybí ověřený Ritual pro '+job);
   return 'next';
  }
@@ -336,7 +340,8 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
     if(slots.length!==3)throw Error('Chybí tři volby rodových jazyků Kúzhai');
     const regional=slots[0].querySelectorAll('option');
     const available=[...regional].map(option=>option.value).filter(Boolean);
-    const language=pick(available.filter(name=>name!==h.nativeLanguage),die)??available[0];
+    const declared=(preferences.semantic?.biography.languages||[]).find(x=>available.includes(x.language)&&x.language!==h.nativeLanguage);
+    const language=declared?.language??pick(available.filter(name=>name!==h.nativeLanguage),die)??available[0];
     for(const slot of slots){
      if(slot.value)continue;
      slot.value=language;

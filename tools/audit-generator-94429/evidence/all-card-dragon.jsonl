@@ -1,0 +1,3 @@
+{"stage": "traits", "case": "dragon", "checked": [], "unavailable": []}
+{"stage": "preview", "mode": "card", "case": "dragon", "text": "Lokální výklad před generováním\n\nFolk · Human (výchozí)\n\nPravidlová skupina · určí průvodce\n\nPovolání · určí průvodce\n\nPovahové zaměření · bez přiřazeného profilu\n\nPro tuto bytost použijte Bestiář nebo ruční tvorbu."}
+{"status": "PASS", "case": "dragon", "mode": "card", "blockedWithGuidance": true, "dialogs": ["Automatický generátor: Pro tuto bytost použijte Bestiář nebo ruční tvorbu."]}
