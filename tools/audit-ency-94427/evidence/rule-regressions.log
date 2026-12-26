@@ -1,0 +1,11 @@
+PASS v93.845 GM-managed equipment: 38 assertions
+PASS SOURCE / v93.846 accident, tracking, draught team, complication: 49 assertions
+PASS verified original coma causal anatomy 9 assertions {
+  ready: true,
+  locationShock: 4,
+  injuryLevel: 3,
+  woundId: 'wound:skill-injury:survival-accident:causal-753',
+  sourceEventId: 'skill-injury:survival-accident:causal-753',
+  initialHR: 5
+}
+{"status":"PASS","comparisons":188}

@@ -307,6 +307,14 @@ function travel() {
       ['Survival', '7–10', 'Další komplikace podle okolností.'],
     ])}
     <p>Může-li družina improvizovaně opravovat výstroj, vyber dovednost podle poškození. Hideworking patří k postroji či měchu, Metalcraft k podkově, Textilecraft k lanu a Woodworking ke kolu či nápravě. ${source('148')}</p>
+    ${table('Equipment a Complication · důsledky hodu', ['Výsledek','Oprava výstroje','Překonání překážky'], [
+      ['CS','Rychlá oprava bez ztráty času.','Družina projde bez ztráty času.'],
+      ['S','Oprava se podaří, v příštím úseku přibude jeden Slow.','Družina projde, v příštím úseku přibude jeden Slow.'],
+      ['F','Oprava zabere celý příští úsek.','Překonání zabere zbytek aktuálního a celý příští úsek.'],
+      ['CF','Příští úsek zabere neúspěšná oprava. Předmět vyřaď z používání.','Zbytek aktuálního a celý příští úsek se ztratí. Změň trasu.'],
+    ])}
+    <p>Tabulka používá „úsek“ pro tištěnou časovou jednotku. V Keeper’s Ledgeru se zdržení vztahuje k minutám potvrzeného intervalu. Zdržení z překážky přechází do dalšího intervalu. U Equipment Hazard eviduje aplikace výsledek opravy a další práci řídí GM v Inventáři. U překážky GM určí, zda rozhoduje jeden řešitel, nebo testují všichni. Animalcraft řeší například paniku zvířat, Timbercraft uvolnění stezky a Swimming překonání hluboké či prudké vody. ${source('148–149')}</p>
+    <p>Při nehodě losuj z původní skupiny včetně zvířat. U zasaženého zvířete použij jeho Agility, Shock, přirozenou ochranu a druhovou tabulku zón a lokací. Warpony používá tabulku B. Náhodná lokace může být například přední noha. Po uložení následku se zdravotní karta otevře ve Stáji majitele. ${source('148, 354–355')}</p>
     ${heading('foraging','Foraging a stopy')}
     <p>Na každý získaný Foraging před hodem d10 rozhodni, jestli družina hledá jídlo s vodou, nebo určitý druh byliny. Kladné číslo udává počet osobodnů jídla i vody, případně počet dávek bylin. Při 0 lze najít jeden osoboden vody, ale žádné jídlo ani byliny. Pomlčka znamená nulový nález. ${source('147')}</p>
     ${table('Podmínky hledání podle sezóny', ['Terén','Jaro','Léto','Podzim','Zima'], FORAGE_SEASONS)}
@@ -341,6 +349,13 @@ function health() {
     ${heading('shock','Shock, Morale a zotavení psychiky')}
     ${table('Zdravotní postup podle příčiny', ['Stav nebo úkon','Vyhodnocení','HMK'], HEALTH)}
     <p>Bezprostřední Shock, Shock Reroll, následný Course a Morale jsou různé kontroly. Sleduj stav STN, INC nebo UNC, jeho zdroj a splatný termín. Při kómatu se dál vyhodnocuje i případný souběžný Extended Shock. Morale patří k předepsanému spouštěči Injury Morale nebo jiné konkrétní situaci. Psychické reakce mohou později vyžadovat samostatný Psyche Recovery. ${source('162, 169–170, 179, 187–189')}</p>
+    ${table('Shock Reroll po zranění · HMK 169', ['Výsledek','Předchozí INC','Předchozí UNC'], [
+      ['CS','Shock končí.','Shock končí.'],
+      ['S','Přechod na STN.','Přechod na STN.'],
+      ['F','Extended Shock začíná s HR 5.','Extended Shock začíná s HR 5.'],
+      ['CF','Extended Shock začíná s HR 4.','Extended Shock začíná s HR 4 a současně nastává Coma.'],
+    ])}
+    <p>Pro INC a UNC odečti 20 a aktuální únavu od Shock ML. Při UNC je Shock Reroll splatný za 10 minut. Při INC odpovídá konci příštího tahu. Příklad. Zranění s Location Shock 4 a IL 3 dává při následném kómatu počáteční HR 5. Pokud Extended Shock skončí dříve, postava zůstává UNC, dokud neskončí také Coma. ${source('169, 179')}</p>
     ${heading('lecba','Ošetření a další průběh')}
     <p>Při volbě Treatment zohledni předepsaný postup, náčiní, ML léčitele a dobu od vzniku rány. Příklady z pravidel jsou +10 EML za zmrazený obklad u Compress a +10 EML při příštím Staunch po výsledku F stejného léčitele na stejném krvácení. ${source('178–180')}</p>
     ${table('Course podle zdravotního stavu', ['Stupeň','Změna HR','Jak pokračovat'],[
@@ -490,6 +505,13 @@ function projects() {
     ${table('Dílenské a terénní projekty', ['Projekt','Čas a rozsah','Hod','Dokončení','HMK'], PROJECT_PROCEDURES)}
     ${table('Brewing · náklady a čas na várku o 5 galonech · HMK 66', ['Nápoj','Náklady','Práce','Čas do použití','Základní cena'], BREWING)}
     <p>Lihoviny lze běžně nechat dále zrát 3–6 měsíců. Při sběru bylin určí d10 účinnost nově získané dávky. 1–6 dává Mild, 7–9 Strong a 10 Great. Strong přidá +1 SV při použití v běžném receptu, Great +2 SV. ${source('66, 74')}</p>
+    <p>Ve výrobě nápojů eviduj dobu práce a dobu zrání zvlášť. Brewing SV určuje kvalitu pěti galonů. U vína po dozrání házej jeden d10 za každou hvězdu z původního SV proti TN dílny. Za každý úspěch přidej 5 d k základním 20 d. Třeba pět hvězd a hody 1, 10, 1, 10, 1 dají v dílně s TN 3 cenu 35 d. Keeper’s Ledger uloží várku do inventáře s doloženou celkovou hmotností v přepravní nádobě. ${source('66')}</p>
+    ${table('Fletching · výroba dvanácti střel · HMK 71–72', ['Výrobek','Materiál (d)','Práce (h)','Povinné Secondary Modifiers'],[
+      ['Lehké šípy',2,20,'Woodworking a Metalcraft'],['Těžké šípy',3,25,'Woodworking a Metalcraft'],
+      ['Lehké střely do kuše',3,20,'Woodworking a Metalcraft'],['Těžké střely do kuše',3,25,'Woodworking a Metalcraft'],
+    ])}
+    <p>Dělí-li se práce s dodavatelem hrotů, použij jeho Metalcraft, zdvojnásob cenu materiálu a zkrať práci na polovinu. Běžný pracovní den má pro tento postup nejvýše 10 hodin. CF prodlužuje práci o polovinu. Hvězdy rozděl mezi Masterwork d10 proti TN dílny a zkrácení práce o 10 % za hvězdu až do 30 %. Na střely se použijí nejvýše dva Masterwork úspěchy. Dva použité úspěchy dávají střelám +1 Impact a trojnásobnou hodnotu. Při fyzickém předání eviduj typ hrotu a skutečnou hmotnost celé sady. ${source('71–72, 108')}</p>
+
     ${heading('dilny','Dílny, čas a cena výrobku')}
     <p>Nejprve rozliš spotřebu materiálu, dobu práce a prodejní hodnotu. Orientační výpočet ze základní ceny výrobku má každý obor vlastní. Čas zpracování nemusí být stejný jako okamžik, kdy lze hotový výrobek použít. ${source('66, 73, 80, 91')}</p>
     ${table('Dílenské postupy', ['Obor','Vstupy a pomůcky','Čas a materiál','Hod a výsledek','HMK'],[

@@ -11527,6 +11527,14 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["Survival", "7\u201310", "Dal\u0161\xED komplikace podle okolnost\xED."]
     ])}
     <p>M\u016F\u017Ee-li dru\u017Eina improvizovan\u011B opravovat v\xFDstroj, vyber dovednost podle po\u0161kozen\xED. Hideworking pat\u0159\xED k postroji \u010Di m\u011Bchu, Metalcraft k podkov\u011B, Textilecraft k lanu a Woodworking ke kolu \u010Di n\xE1prav\u011B. ${source("148")}</p>
+    ${table2("Equipment a Complication \xB7 d\u016Fsledky hodu", ["V\xFDsledek", "Oprava v\xFDstroje", "P\u0159ekon\xE1n\xED p\u0159ek\xE1\u017Eky"], [
+      ["CS", "Rychl\xE1 oprava bez ztr\xE1ty \u010Dasu.", "Dru\u017Eina projde bez ztr\xE1ty \u010Dasu."],
+      ["S", "Oprava se poda\u0159\xED, v p\u0159\xED\u0161t\xEDm \xFAseku p\u0159ibude jeden Slow.", "Dru\u017Eina projde, v p\u0159\xED\u0161t\xEDm \xFAseku p\u0159ibude jeden Slow."],
+      ["F", "Oprava zabere cel\xFD p\u0159\xED\u0161t\xED \xFAsek.", "P\u0159ekon\xE1n\xED zabere zbytek aktu\xE1ln\xEDho a cel\xFD p\u0159\xED\u0161t\xED \xFAsek."],
+      ["CF", "P\u0159\xED\u0161t\xED \xFAsek zabere ne\xFAsp\u011B\u0161n\xE1 oprava. P\u0159edm\u011Bt vy\u0159a\u010F z pou\u017E\xEDv\xE1n\xED.", "Zbytek aktu\xE1ln\xEDho a cel\xFD p\u0159\xED\u0161t\xED \xFAsek se ztrat\xED. Zm\u011B\u0148 trasu."]
+    ])}
+    <p>Tabulka pou\u017E\xEDv\xE1 \u201E\xFAsek\u201C pro ti\u0161t\u011Bnou \u010Dasovou jednotku. V Keeper\u2019s Ledgeru se zdr\u017Een\xED vztahuje k minut\xE1m potvrzen\xE9ho intervalu. Zdr\u017Een\xED z p\u0159ek\xE1\u017Eky p\u0159ech\xE1z\xED do dal\u0161\xEDho intervalu. U Equipment Hazard eviduje aplikace v\xFDsledek opravy a dal\u0161\xED pr\xE1ci \u0159\xEDd\xED GM v Invent\xE1\u0159i. U p\u0159ek\xE1\u017Eky GM ur\u010D\xED, zda rozhoduje jeden \u0159e\u0161itel, nebo testuj\xED v\u0161ichni. Animalcraft \u0159e\u0161\xED nap\u0159\xEDklad paniku zv\xED\u0159at, Timbercraft uvoln\u011Bn\xED stezky a Swimming p\u0159ekon\xE1n\xED hlubok\xE9 \u010Di prudk\xE9 vody. ${source("148\u2013149")}</p>
+    <p>P\u0159i nehod\u011B losuj z p\u016Fvodn\xED skupiny v\u010Detn\u011B zv\xED\u0159at. U zasa\u017Een\xE9ho zv\xED\u0159ete pou\u017Eij jeho Agility, Shock, p\u0159irozenou ochranu a druhovou tabulku z\xF3n a lokac\xED. Warpony pou\u017E\xEDv\xE1 tabulku B. N\xE1hodn\xE1 lokace m\u016F\u017Ee b\xFDt nap\u0159\xEDklad p\u0159edn\xED noha. Po ulo\u017Een\xED n\xE1sledku se zdravotn\xED karta otev\u0159e ve St\xE1ji majitele. ${source("148, 354\u2013355")}</p>
     ${heading("foraging", "Foraging a stopy")}
     <p>Na ka\u017Ed\xFD z\xEDskan\xFD Foraging p\u0159ed hodem d10 rozhodni, jestli dru\u017Eina hled\xE1 j\xEDdlo s vodou, nebo ur\u010Dit\xFD druh byliny. Kladn\xE9 \u010D\xEDslo ud\xE1v\xE1 po\u010Det osobodn\u016F j\xEDdla i vody, p\u0159\xEDpadn\u011B po\u010Det d\xE1vek bylin. P\u0159i 0 lze naj\xEDt jeden osoboden vody, ale \u017E\xE1dn\xE9 j\xEDdlo ani byliny. Poml\u010Dka znamen\xE1 nulov\xFD n\xE1lez. ${source("147")}</p>
     ${table2("Podm\xEDnky hled\xE1n\xED podle sez\xF3ny", ["Ter\xE9n", "Jaro", "L\xE9to", "Podzim", "Zima"], FORAGE_SEASONS)}
@@ -11571,6 +11579,13 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     ${heading("shock", "Shock, Morale a zotaven\xED psychiky")}
     ${table2("Zdravotn\xED postup podle p\u0159\xED\u010Diny", ["Stav nebo \xFAkon", "Vyhodnocen\xED", "HMK"], HEALTH)}
     <p>Bezprost\u0159edn\xED Shock, Shock Reroll, n\xE1sledn\xFD Course a Morale jsou r\u016Fzn\xE9 kontroly. Sleduj stav STN, INC nebo UNC, jeho zdroj a splatn\xFD term\xEDn. P\u0159i k\xF3matu se d\xE1l vyhodnocuje i p\u0159\xEDpadn\xFD soub\u011B\u017En\xFD Extended Shock. Morale pat\u0159\xED k p\u0159edepsan\xE9mu spou\u0161t\u011B\u010Di Injury Morale nebo jin\xE9 konkr\xE9tn\xED situaci. Psychick\xE9 reakce mohou pozd\u011Bji vy\u017Eadovat samostatn\xFD Psyche Recovery. ${source("162, 169\u2013170, 179, 187\u2013189")}</p>
+    ${table2("Shock Reroll po zran\u011Bn\xED \xB7 HMK 169", ["V\xFDsledek", "P\u0159edchoz\xED INC", "P\u0159edchoz\xED UNC"], [
+      ["CS", "Shock kon\u010D\xED.", "Shock kon\u010D\xED."],
+      ["S", "P\u0159echod na STN.", "P\u0159echod na STN."],
+      ["F", "Extended Shock za\u010D\xEDn\xE1 s HR 5.", "Extended Shock za\u010D\xEDn\xE1 s HR 5."],
+      ["CF", "Extended Shock za\u010D\xEDn\xE1 s HR 4.", "Extended Shock za\u010D\xEDn\xE1 s HR 4 a sou\u010Dasn\u011B nast\xE1v\xE1 Coma."]
+    ])}
+    <p>Pro INC a UNC ode\u010Dti 20 a aktu\xE1ln\xED \xFAnavu od Shock ML. P\u0159i UNC je Shock Reroll splatn\xFD za 10 minut. P\u0159i INC odpov\xEDd\xE1 konci p\u0159\xED\u0161t\xEDho tahu. P\u0159\xEDklad. Zran\u011Bn\xED s Location Shock 4 a IL 3 d\xE1v\xE1 p\u0159i n\xE1sledn\xE9m k\xF3matu po\u010D\xE1te\u010Dn\xED HR 5. Pokud Extended Shock skon\u010D\xED d\u0159\xEDve, postava z\u016Fst\xE1v\xE1 UNC, dokud neskon\u010D\xED tak\xE9 Coma. ${source("169, 179")}</p>
     ${heading("lecba", "O\u0161et\u0159en\xED a dal\u0161\xED pr\u016Fb\u011Bh")}
     <p>P\u0159i volb\u011B Treatment zohledni p\u0159edepsan\xFD postup, n\xE1\u010Din\xED, ML l\xE9\u010Ditele a dobu od vzniku r\xE1ny. P\u0159\xEDklady z pravidel jsou +10 EML za zmrazen\xFD obklad u Compress a +10 EML p\u0159i p\u0159\xED\u0161t\xEDm Staunch po v\xFDsledku F stejn\xE9ho l\xE9\u010Ditele na stejn\xE9m krv\xE1cen\xED. ${source("178\u2013180")}</p>
     ${table2("Course podle zdravotn\xEDho stavu", ["Stupe\u0148", "Zm\u011Bna HR", "Jak pokra\u010Dovat"], [
@@ -11747,6 +11762,15 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     ${table2("D\xEDlensk\xE9 a ter\xE9nn\xED projekty", ["Projekt", "\u010Cas a rozsah", "Hod", "Dokon\u010Den\xED", "HMK"], PROJECT_PROCEDURES)}
     ${table2("Brewing \xB7 n\xE1klady a \u010Das na v\xE1rku o 5 galonech \xB7 HMK 66", ["N\xE1poj", "N\xE1klady", "Pr\xE1ce", "\u010Cas do pou\u017Eit\xED", "Z\xE1kladn\xED cena"], BREWING)}
     <p>Lihoviny lze b\u011B\u017En\u011B nechat d\xE1le zr\xE1t 3\u20136 m\u011Bs\xEDc\u016F. P\u0159i sb\u011Bru bylin ur\u010D\xED d10 \xFA\u010Dinnost nov\u011B z\xEDskan\xE9 d\xE1vky. 1\u20136 d\xE1v\xE1 Mild, 7\u20139 Strong a 10 Great. Strong p\u0159id\xE1 +1 SV p\u0159i pou\u017Eit\xED v b\u011B\u017En\xE9m receptu, Great +2 SV. ${source("66, 74")}</p>
+    <p>Ve v\xFDrob\u011B n\xE1poj\u016F eviduj dobu pr\xE1ce a dobu zr\xE1n\xED zvl\xE1\u0161\u0165. Brewing SV ur\u010Duje kvalitu p\u011Bti galon\u016F. U v\xEDna po dozr\xE1n\xED h\xE1zej jeden d10 za ka\u017Edou hv\u011Bzdu z p\u016Fvodn\xEDho SV proti TN d\xEDlny. Za ka\u017Ed\xFD \xFAsp\u011Bch p\u0159idej 5 d k z\xE1kladn\xEDm 20 d. T\u0159eba p\u011Bt hv\u011Bzd a hody 1, 10, 1, 10, 1 daj\xED v d\xEDln\u011B s TN 3 cenu 35 d. Keeper\u2019s Ledger ulo\u017E\xED v\xE1rku do invent\xE1\u0159e s dolo\u017Eenou celkovou hmotnost\xED v p\u0159epravn\xED n\xE1dob\u011B. ${source("66")}</p>
+    ${table2("Fletching \xB7 v\xFDroba dvan\xE1cti st\u0159el \xB7 HMK 71\u201372", ["V\xFDrobek", "Materi\xE1l (d)", "Pr\xE1ce (h)", "Povinn\xE9 Secondary Modifiers"], [
+      ["Lehk\xE9 \u0161\xEDpy", 2, 20, "Woodworking a Metalcraft"],
+      ["T\u011B\u017Ek\xE9 \u0161\xEDpy", 3, 25, "Woodworking a Metalcraft"],
+      ["Lehk\xE9 st\u0159ely do ku\u0161e", 3, 20, "Woodworking a Metalcraft"],
+      ["T\u011B\u017Ek\xE9 st\u0159ely do ku\u0161e", 3, 25, "Woodworking a Metalcraft"]
+    ])}
+    <p>D\u011Bl\xED-li se pr\xE1ce s dodavatelem hrot\u016F, pou\u017Eij jeho Metalcraft, zdvojn\xE1sob cenu materi\xE1lu a zkra\u0165 pr\xE1ci na polovinu. B\u011B\u017En\xFD pracovn\xED den m\xE1 pro tento postup nejv\xFD\u0161e 10 hodin. CF prodlu\u017Euje pr\xE1ci o polovinu. Hv\u011Bzdy rozd\u011Bl mezi Masterwork d10 proti TN d\xEDlny a zkr\xE1cen\xED pr\xE1ce o 10 % za hv\u011Bzdu a\u017E do 30 %. Na st\u0159ely se pou\u017Eij\xED nejv\xFD\u0161e dva Masterwork \xFAsp\u011Bchy. Dva pou\u017Eit\xE9 \xFAsp\u011Bchy d\xE1vaj\xED st\u0159el\xE1m +1 Impact a trojn\xE1sobnou hodnotu. P\u0159i fyzick\xE9m p\u0159ed\xE1n\xED eviduj typ hrotu a skute\u010Dnou hmotnost cel\xE9 sady. ${source("71\u201372, 108")}</p>
+
     ${heading("dilny", "D\xEDlny, \u010Das a cena v\xFDrobku")}
     <p>Nejprve rozli\u0161 spot\u0159ebu materi\xE1lu, dobu pr\xE1ce a prodejn\xED hodnotu. Orienta\u010Dn\xED v\xFDpo\u010Det ze z\xE1kladn\xED ceny v\xFDrobku m\xE1 ka\u017Ed\xFD obor vlastn\xED. \u010Cas zpracov\xE1n\xED nemus\xED b\xFDt stejn\xFD jako okam\u017Eik, kdy lze hotov\xFD v\xFDrobek pou\u017E\xEDt. ${source("66, 73, 80, 91")}</p>
     ${table2("D\xEDlensk\xE9 postupy", ["Obor", "Vstupy a pom\u016Fcky", "\u010Cas a materi\xE1l", "Hod a v\xFDsledek", "HMK"], [
@@ -108838,7 +108862,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.426";
+  var APP_VERSION = "94.427";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";

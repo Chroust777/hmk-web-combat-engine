@@ -1,0 +1,26 @@
+# Audit cestovních a výrobních návazností v94.427
+
+Výchozí FULL v94.426 z Knihovny má SHA-256 `0dbc92d5316c1b25013a6260a4245ce824685b9d8ab36eaca7fe01045b69d7a6`. Pravidlový zdroj je přiložené HMK 1.2 se SHA-256 `598c8eeb76251abc9707c81f82b490a7ce7950b630e24dd4156378969f8a99ca`. V obrazu stránek jsem ověřil tabulky na str. 66, 71–72, 148–149, 169, 179 a 355. Použité struktury a výsledky jsou v [reprodukčních skriptech](../tools/audit-ency-94427/README.md).
+
+Chromium 131 s produkčním bundle nad lokálním HTTP, oddělené testovací relace, deterministické ručně zadané kostky. Příprava používá platnou izolovanou postavu s vybranými dovednostmi a kampaň. Pomocný vstup pouze otevře kartu Přehled a čas. Ostatní spouštěče, potvrzení, persistenční zápisy, posuny času a obnovení proběhly přes skutečné rozhraní. Celkem 20 herních scénářů a 492 zaznamenaných kliknutí na tlačítka. Přehled obsahu Encyklopedie ověřen zvlášť. Živá data a GitHub nebyly součástí tohoto lokálního auditu.
+
+| Oblast | HMK | Doložený rozsah | Stav |
+|---|---|---|---|
+| Equipment Hazard | 148 | 30minutový pochod, Survival CF, d10 (2) a Textilecraft s výsledky CS, S, F, CF. Zachován stejný předmět a opravářský doklad. F označí předmět za rozbitý, CF za neopravitelný. Při S/CS nezůstane rozbitý stav. Ověřen inventář a reload. Schválená úprava v93.845 nepřidává automatický pracovní čas či zdržení. | PASS |
+| Complication | 149 | 30minutový pochod, Survival CF a d10 (9). Jeden skutečný Animalcraft test v každém ze čtyř výsledků. S zapsal Slow na dalších 30 minut pohybu, CS žádné zdržení. F a CF zastavily pohyb v minutě 15, ponechaly konec kalendářového okna a uložily dalších 30 minut zdržení. U CF uloženo potvrzení změny trasy. | PASS |
+| Nehoda Warpony | 122, 148, 355 | Skutečné pořízení ve Stáji, zařazení do skupiny, Drover Test, Survival CF, d10 (5) a potvrzení nehody v minutě 15. Výběr oběti obsahoval původního průvodce i zvíře. Při doloženém výběru poníka dala Agility F a zvířecí anatomie pravou přední nohu, S2 Blunt. Shock CS bez dalšího Shock stavu. Tlačítko otevřelo zdravotní kartu zvířete ve Stáji. Zachována jediná rána po reloadu. | PASS |
+| Extended Shock | 169, 179 | Pochod s nehodou, poranění obličeje S3 a Shock CF → UNC. Před termínem nelze házet. Po 10 min dal Shock Reroll F stav Extended Shock s HR 5. Ve splatné minutě o 4 h později výsledek S zvýšil HR na hranici zotavení a UNC skončil. | PASS |
+| Coma souběžně s Extended Shock | 169, 179 | Při UNC a CF v Shock Rerollu se odemkl dodatečný d10. Bez potvrzeného d10 chyběl zápis Coma a tlačítko zůstalo zablokované. Location Shock 4 a IL 3 daly HR 5. d10 (4) stanovil první Coma Course za 4 dny. Extended Course po 4 h ukončil Extended Shock a ponechal UNC během Coma. Coma Course CS v klidném úkrytu ukončil stav. Uložení zachováno po reloadu. | PASS |
+| Brewing | 66 | Čtyři zakázky až po předání do inventáře. Ale 2 dny zrání a cena 8 d, Mead 30 dní a 15 d, Spirits 96 dní včetně volitelných 3 měsíců a 120 d, Wine 80 dní a 35 d po třech úspěších proti TN 3. Zrání před termínem nelze potvrdit. U Ale s CF a SV −1 zůstala várka nepoužitelná i po termínu a bez inventárního výstupu. | PASS |
+| Fletching | 71–72, 108 | Tři sady 12 lehkých šípů, samostatně pro Bodkin, Blunt a Broad. Započtena jedna hvězda na čas a čtyři Masterwork hody v dílně TN 3. Použity nejvýše dva úspěchy, výsledkem +1 Impact a 36 d za sadu. Po výběru hrotu ověřeny množství, přenos typu hrotu, cena za tucet a zadaná hmotnost. U samostatného CF se SV 4 vznikla základní sada za 12 d a práce se prodloužila z 20 na 30 pracovních hodin. Dokončení před termínem je neaktivní. | PASS |
+| Encyklopedie | 66, 71–72, 148–149, 169, 179, 355 | Doplněny čtyřstupňové výsledky nebezpečí, Shock Reroll, losování zvířat a výroba nápojů a střel. V Chromium ověřeno 61 odkazů při šířkách 1510, 390 a 320 px. | PASS |
+
+## Pravidlové porovnání a hranice
+
+- Cestovní doklady a minutový přenos používají `app.js` a `hmk-time-episodes.js`. Anatomii zvířete ověřuje `hmk-skill-physical-consequences.js`. Rozdíl mezi vytištěným zpožděním při Equipment a volbou GM je v Encyklopedii vyznačen.
+- Souběžné zdravotní termíny a výsledky se ověřily přes kalendář a původní formuláře. Strojově prošlo 9 tvrzení o anatomickém původu Coma a 49 tvrzení pro cestovní návaznosti.
+- Výrobní průchody čtou výpočty v `hmk-skill-crafts-600.js`, `hmk-fletching-work.js` a `hmk-skill-timed-work-591.js`. Množství, ceny a hmotnost se ověřily až na skutečném výsledném předmětu. Stávající pramenný výrobní audit přidal 188 kontrol.
+- Starý test `test_93844_equipment_time.mjs` stále očekává automatickou blokaci skupiny. Jeho očekávání odpovídá dřívějšímu chování. Pro platnou schválenou úpravu GM prošel nástupnický `test_93845_gm_equipment.mjs` s 38 kontrolami.
+- Změny v této verzi se týkají referenčního obsahu, vydání a auditních důkazů. Výpočty ve zkoušených scénářích odpovídaly očekávání.
+
+**NEOVĚŘENO živě v této sadě** další anatomické skupiny zvířat a jejich komplikace, oprava výstroje po pozdějším rozhodnutí GM, Complication testovaná všemi členy a spotřebování jejího uloženého zdržení v navazujícím intervalu, opakované či smrtelné průběhy Course, výroba luků a kuší, vada střely a externí výrobce hrotů. Pro všechna tato místa se eviduje pouze skutečný uvedený rozsah.

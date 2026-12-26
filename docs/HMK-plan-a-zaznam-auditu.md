@@ -807,3 +807,9 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - V Knihovně ověřeno převzetí všech 12 kompletů jako 113 kusů a oblečení Plate & Mail včetně ENC 40. V Oborech a projektech dokončeny a po obnově dohledány sklářská lahvička a dřevěný soudek.
 - Živě ověřen celý 30minutový pochod od počasí po uložení Accidentu a nástup zdravotních následků pro Agility CS/S/F/CF. U F ověřen také Injury Morale a zahájení hojení bez ošetření. Po zranění přibylo tlačítko do zdravotní karty osoby s uloženou ránou.
 - [Rozsah a důkazy](HMK-audit-Encyklopedie-Navaznosti-v94.426.md). Dále ověřit jiné druhy cestovního nebezpečí, zvířecí následky, Extended Shock a Coma, další specializované testy a zbývající výrobní řetězce podle uvedeného rozsahu.
+
+## Encyklopedie · nebezpečí, Course a dokončení zakázek · v94.427
+
+- Živě ověřena nehoda Warpony od pořízení a přidání do původní skupiny po anatomickou ránu, otevření stáje a reload. Equipment Hazard a Complication ověřeny pro CS, S, F a CF. Výjimka oprav řízených GM byla porovnána s platným standardem. U Complication zkontrolován zapsaný přenos zdržení a Slow.
+- Prošel samostatný Extended Shock i souběh Extended Shock a Coma od nehody přes skutečné kalendářní termíny až po zotavení a obnovení stránky. U Brewing prošly čtyři druhy nápojů a nepoužitelná várka. U Fletching prošlo předání lehkých šípů se třemi typy hrotů a scénář CF s prodloužením práce.
+- Encyklopedie rozšířena o porovnání následků, termínů a ukázky výroby. [Rozsah a důkazy](HMK-audit-Encyklopedie-Nasledky-v94.427.md). Otevřeny další anatomie, navazující interval po překážce, ostatní dílenské varianty a dlouhodobější Course.

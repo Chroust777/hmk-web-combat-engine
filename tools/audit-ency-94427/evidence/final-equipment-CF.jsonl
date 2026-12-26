@@ -1,0 +1,7 @@
+{"field": "orientationProofId", "message": "Pro nový Orienteering připojte skutečný Survival Success Value průvodce z aktuální minuty."}
+{"field": "survivalD10", "message": "Survival CF: navazuje povinný Survival Hazard. Doložte skutečný d10 (1–10); původní Survival test je uložen."}
+{"field": "end_b8138ce1-d075-44d9-8c45-25286e331fae", "message": "QA pacient · Chybí platný END SR d10."}
+{"field": "", "message": ""}
+{"detail": {"format": "hmk-episode-hazard-followup-v1", "hazard": "equipment", "repairSkill": "Textilecraft", "repairLevel": "CF", "equipmentDisposition": "repair", "complicationDecision": "test", "accidentAgility": null, "accidentD6": null, "accidentZD10": null, "complicationSkill": null, "complicationLevel": null, "directionTurn": null, "directionD10": null, "directionAwareness": null, "result": "irreparable", "requiresGMCompletion": false, "sourcePages": [148, 149], "evidenceId": "ffb25160-bf02-4243-892c-7672eeb85626", "workerId": "b8138ce1-d075-44d9-8c45-25286e331fae", "complicationScope": "single", "itemId": "qa-tunic", "itemOwnerId": "b8138ce1-d075-44d9-8c45-25286e331fae", "itemName": "QA Cloth Tunic", "repairProofId": "ffb25160-bf02-4243-892c-7672eeb85626", "equipmentGMPolicy": "gm-controlled-v93.845", "automationVersion": "v93.635"}, "movement": 30}
+{"equipmentStatus": "irreparable", "result": "CF", "repairProofMatched": true}
+{"status": "PASS", "clicks": 24, "scenario": "equipment-CF", "reload": true, "dialogs": [], "errors": []}

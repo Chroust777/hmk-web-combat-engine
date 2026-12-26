@@ -1,0 +1,8 @@
+{"field": "orientationProofId", "message": "Pro nový Orienteering připojte skutečný Survival Success Value průvodce z aktuální minuty."}
+{"field": "survivalD10", "message": "Survival CF: navazuje povinný Survival Hazard. Doložte skutečný d10 (1–10); původní Survival test je uložen."}
+{"field": "end_b8138ce1-d075-44d9-8c45-25286e331fae", "message": "QA pacient · Chybí platný END SR d10."}
+{"field": "", "message": ""}
+{"field": "", "message": ""}
+{"detail": {"format": "hmk-episode-hazard-followup-v1", "hazard": "complication", "repairSkill": null, "repairLevel": null, "equipmentDisposition": "repair", "complicationDecision": "test", "accidentAgility": null, "accidentD6": null, "accidentZD10": null, "complicationSkill": "Animalcraft", "complicationLevel": "CS", "directionTurn": null, "directionD10": null, "directionAwareness": null, "result": "no-delay", "requiresGMCompletion": false, "sourcePages": [148, 149], "evidenceId": "68594ef0-b968-40c1-b411-ef825a9e1f78", "workerId": "b8138ce1-d075-44d9-8c45-25286e331fae", "complicationScope": "single", "complicationProofId": "68594ef0-b968-40c1-b411-ef825a9e1f78", "automationVersion": "v93.681", "hazardAtMinute": null, "routeChangeConfirmed": false}, "movement": 30}
+{"movementMinutes": 30, "travelDelay": {"format": "hmk-episode-minute-delay-v1", "incoming": 0, "current": 0, "future": 0, "applied": 0, "movementMinutes": 30, "carryOut": 0, "sourcePages": [148, 149], "method": "gm-complication-participant-delay-v93.944"}, "slowCarry": 0}
+{"status": "PASS", "clicks": 23, "scenario": "complication-CS", "reload": true, "dialogs": [], "errors": []}
