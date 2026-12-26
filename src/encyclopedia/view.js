@@ -314,7 +314,17 @@ function travel() {
       ['CF','Příští úsek zabere neúspěšná oprava. Předmět vyřaď z používání.','Zbytek aktuálního a celý příští úsek se ztratí. Změň trasu.'],
     ])}
     <p>Tabulka používá „úsek“ pro tištěnou časovou jednotku. V Keeper’s Ledgeru se zdržení vztahuje k minutám potvrzeného intervalu. Zdržení z překážky přechází do dalšího intervalu. U Equipment Hazard eviduje aplikace výsledek opravy a další práci řídí GM v Inventáři. U překážky GM určí, zda rozhoduje jeden řešitel, nebo testují všichni. Animalcraft řeší například paniku zvířat, Timbercraft uvolnění stezky a Swimming překonání hluboké či prudké vody. ${source('148–149')}</p>
-    <p>Při nehodě losuj z původní skupiny včetně zvířat. U zasaženého zvířete použij jeho Agility, Shock, přirozenou ochranu a druhovou tabulku zón a lokací. Warpony používá tabulku B. Náhodná lokace může být například přední noha. Po uložení následku se zdravotní karta otevře ve Stáji majitele. ${source('148, 354–355')}</p>
+    <p><strong>Příklad navazujícího pochodu.</strong> Po překážce zbývá 30 minut zdržení. Následující intervaly 10 a 20 minut spotřebují celé zdržení. Kalendář posune čas v obou případech, vzdálenost je 0 km. Při jediném navazujícím intervalu 40 minut připadá na zdržení 30 minut a na pohyb zbývá 10 minut. Při výsledku S přechází do dalšího intervalu jeden režim Slow. V Keeper’s Ledgeru se jeho zůstatek odčítá podle minut skutečného pohybu.</p>
+    <p>Při nehodě losuj z původní skupiny včetně zvířat. U zasaženého zvířete použij jeho Agility, Shock, přirozenou ochranu a druhovou tabulku. Jestliže ZD d10 padne mimo rozsah zón, zvíře není zasažené a Shock se nehází. Po uložení rány otevři zdravotní kartu zvířete ve Stáji majitele. ${source('148, 355, 357')}</p>
+    ${table('Příklady anatomie a přirozené ochrany', ['Zvíře','Tabulka','Zóny','Blunt AV','Shock ML'], [
+      ['Osel / Warpony','B','1–16',4,'39 / 36'],
+      ['Vůl / velbloud / mula','C','1–20','6 / 5 / 4','51 / 42 / 39'],
+      ['Krysař','D','1–3',-1,25],
+      ['Lovecký / strážní pes','E','1–6','2 / 3','40 / 55'],
+      ['Jestřáb nebo sokol','I','1–3',-6,20],
+      ['Slon','J','1–40',18,90],
+    ])}
+    <p>Slon má přirozené Blunt AV 18. Běžný pád podle Accident i při CF na Agility dává nejvýš 15 Blunt. V rámci tohoto postupu ochrana pohltí dopad. ${source('148, 357')}</p>
     ${heading('foraging','Foraging a stopy')}
     <p>Na každý získaný Foraging před hodem d10 rozhodni, jestli družina hledá jídlo s vodou, nebo určitý druh byliny. Kladné číslo udává počet osobodnů jídla i vody, případně počet dávek bylin. Při 0 lze najít jeden osoboden vody, ale žádné jídlo ani byliny. Pomlčka znamená nulový nález. ${source('147')}</p>
     ${table('Podmínky hledání podle sezóny', ['Terén','Jaro','Léto','Podzim','Zima'], FORAGE_SEASONS)}
@@ -372,6 +382,7 @@ function health() {
       ['Injury Healing','Za 5 dní','S ubere 1 IL, CS ubere 2 IL. Při IL 0 je rána vyhojená. U rány náchylné k infekci ji může spustit CF.'],
       ['Blood Loss Healing','Za 10 dní','Endurance na obnovení krevních bodů. Započti weakness z jiných příčin než z anémie.'],
     ])}
+    <p>U opakovaných Course se používá aktuální HR z minulého hodu. Extended Shock pokračuje po dalších 4 hodinách. Při pokračujícím kómatu hoď nový d10 a počítej termín od právě vyhodnocené kontroly. Ukončený Course další termín nevytváří. Příklad. S Coma HR 5 sníží CF hodnotu na 3. Padne-li na d10 hodnota 2, čekají pacienta dva dny do dalšího Course. Další CF sníží HR na 1 a následné F na 0. Tím nastává úmrtí a další d10 se nehází. ${source('179')}</p>
     ${table('Doby a podmínky ošetření · HMK 178', ['Postup','Doba','Podmínka nebo účinek'], HLTH_TREATMENT)}
     ${heading('krvaceni','Krvácení')}
     <p>Blood Stoppage používá Physician. Blood Loss Advance používá Strength bez únavy a impairmentu. Ověř ho u každé trvající krvácivé rány jednou za 5 minut, po případném hodu léčitele. Více ran ošetřovaných jedním léčitelem v téže pětiminutovce znamená postih 10 EML za každou ránu nad první. ${source('178')}</p>

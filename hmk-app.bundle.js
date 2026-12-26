@@ -11534,7 +11534,17 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["CF", "P\u0159\xED\u0161t\xED \xFAsek zabere ne\xFAsp\u011B\u0161n\xE1 oprava. P\u0159edm\u011Bt vy\u0159a\u010F z pou\u017E\xEDv\xE1n\xED.", "Zbytek aktu\xE1ln\xEDho a cel\xFD p\u0159\xED\u0161t\xED \xFAsek se ztrat\xED. Zm\u011B\u0148 trasu."]
     ])}
     <p>Tabulka pou\u017E\xEDv\xE1 \u201E\xFAsek\u201C pro ti\u0161t\u011Bnou \u010Dasovou jednotku. V Keeper\u2019s Ledgeru se zdr\u017Een\xED vztahuje k minut\xE1m potvrzen\xE9ho intervalu. Zdr\u017Een\xED z p\u0159ek\xE1\u017Eky p\u0159ech\xE1z\xED do dal\u0161\xEDho intervalu. U Equipment Hazard eviduje aplikace v\xFDsledek opravy a dal\u0161\xED pr\xE1ci \u0159\xEDd\xED GM v Invent\xE1\u0159i. U p\u0159ek\xE1\u017Eky GM ur\u010D\xED, zda rozhoduje jeden \u0159e\u0161itel, nebo testuj\xED v\u0161ichni. Animalcraft \u0159e\u0161\xED nap\u0159\xEDklad paniku zv\xED\u0159at, Timbercraft uvoln\u011Bn\xED stezky a Swimming p\u0159ekon\xE1n\xED hlubok\xE9 \u010Di prudk\xE9 vody. ${source("148\u2013149")}</p>
-    <p>P\u0159i nehod\u011B losuj z p\u016Fvodn\xED skupiny v\u010Detn\u011B zv\xED\u0159at. U zasa\u017Een\xE9ho zv\xED\u0159ete pou\u017Eij jeho Agility, Shock, p\u0159irozenou ochranu a druhovou tabulku z\xF3n a lokac\xED. Warpony pou\u017E\xEDv\xE1 tabulku B. N\xE1hodn\xE1 lokace m\u016F\u017Ee b\xFDt nap\u0159\xEDklad p\u0159edn\xED noha. Po ulo\u017Een\xED n\xE1sledku se zdravotn\xED karta otev\u0159e ve St\xE1ji majitele. ${source("148, 354\u2013355")}</p>
+    <p><strong>P\u0159\xEDklad navazuj\xEDc\xEDho pochodu.</strong> Po p\u0159ek\xE1\u017Ece zb\xFDv\xE1 30 minut zdr\u017Een\xED. N\xE1sleduj\xEDc\xED intervaly 10 a 20 minut spot\u0159ebuj\xED cel\xE9 zdr\u017Een\xED. Kalend\xE1\u0159 posune \u010Das v obou p\u0159\xEDpadech, vzd\xE1lenost je 0 km. P\u0159i jedin\xE9m navazuj\xEDc\xEDm intervalu 40 minut p\u0159ipad\xE1 na zdr\u017Een\xED 30 minut a na pohyb zb\xFDv\xE1 10 minut. P\u0159i v\xFDsledku S p\u0159ech\xE1z\xED do dal\u0161\xEDho intervalu jeden re\u017Eim Slow. V Keeper\u2019s Ledgeru se jeho z\u016Fstatek od\u010D\xEDt\xE1 podle minut skute\u010Dn\xE9ho pohybu.</p>
+    <p>P\u0159i nehod\u011B losuj z p\u016Fvodn\xED skupiny v\u010Detn\u011B zv\xED\u0159at. U zasa\u017Een\xE9ho zv\xED\u0159ete pou\u017Eij jeho Agility, Shock, p\u0159irozenou ochranu a druhovou tabulku. Jestli\u017Ee ZD d10 padne mimo rozsah z\xF3n, zv\xED\u0159e nen\xED zasa\u017Een\xE9 a Shock se neh\xE1z\xED. Po ulo\u017Een\xED r\xE1ny otev\u0159i zdravotn\xED kartu zv\xED\u0159ete ve St\xE1ji majitele. ${source("148, 355, 357")}</p>
+    ${table2("P\u0159\xEDklady anatomie a p\u0159irozen\xE9 ochrany", ["Zv\xED\u0159e", "Tabulka", "Z\xF3ny", "Blunt AV", "Shock ML"], [
+      ["Osel / Warpony", "B", "1\u201316", 4, "39 / 36"],
+      ["V\u016Fl / velbloud / mula", "C", "1\u201320", "6 / 5 / 4", "51 / 42 / 39"],
+      ["Krysa\u0159", "D", "1\u20133", -1, 25],
+      ["Loveck\xFD / str\xE1\u017En\xED pes", "E", "1\u20136", "2 / 3", "40 / 55"],
+      ["Jest\u0159\xE1b nebo sokol", "I", "1\u20133", -6, 20],
+      ["Slon", "J", "1\u201340", 18, 90]
+    ])}
+    <p>Slon m\xE1 p\u0159irozen\xE9 Blunt AV 18. B\u011B\u017En\xFD p\xE1d podle Accident i p\u0159i CF na Agility d\xE1v\xE1 nejv\xFD\u0161 15 Blunt. V r\xE1mci tohoto postupu ochrana pohlt\xED dopad. ${source("148, 357")}</p>
     ${heading("foraging", "Foraging a stopy")}
     <p>Na ka\u017Ed\xFD z\xEDskan\xFD Foraging p\u0159ed hodem d10 rozhodni, jestli dru\u017Eina hled\xE1 j\xEDdlo s vodou, nebo ur\u010Dit\xFD druh byliny. Kladn\xE9 \u010D\xEDslo ud\xE1v\xE1 po\u010Det osobodn\u016F j\xEDdla i vody, p\u0159\xEDpadn\u011B po\u010Det d\xE1vek bylin. P\u0159i 0 lze naj\xEDt jeden osoboden vody, ale \u017E\xE1dn\xE9 j\xEDdlo ani byliny. Poml\u010Dka znamen\xE1 nulov\xFD n\xE1lez. ${source("147")}</p>
     ${table2("Podm\xEDnky hled\xE1n\xED podle sez\xF3ny", ["Ter\xE9n", "Jaro", "L\xE9to", "Podzim", "Zima"], FORAGE_SEASONS)}
@@ -11602,6 +11612,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["Injury Healing", "Za 5 dn\xED", "S ubere 1 IL, CS ubere 2 IL. P\u0159i IL 0 je r\xE1na vyhojen\xE1. U r\xE1ny n\xE1chyln\xE9 k infekci ji m\u016F\u017Ee spustit CF."],
       ["Blood Loss Healing", "Za 10 dn\xED", "Endurance na obnoven\xED krevn\xEDch bod\u016F. Zapo\u010Dti weakness z jin\xFDch p\u0159\xED\u010Din ne\u017E z an\xE9mie."]
     ])}
+    <p>U opakovan\xFDch Course se pou\u017E\xEDv\xE1 aktu\xE1ln\xED HR z minul\xE9ho hodu. Extended Shock pokra\u010Duje po dal\u0161\xEDch 4 hodin\xE1ch. P\u0159i pokra\u010Duj\xEDc\xEDm k\xF3matu ho\u010F nov\xFD d10 a po\u010D\xEDtej term\xEDn od pr\xE1v\u011B vyhodnocen\xE9 kontroly. Ukon\u010Den\xFD Course dal\u0161\xED term\xEDn nevytv\xE1\u0159\xED. P\u0159\xEDklad. S Coma HR 5 sn\xED\u017E\xED CF hodnotu na 3. Padne-li na d10 hodnota 2, \u010Dekaj\xED pacienta dva dny do dal\u0161\xEDho Course. Dal\u0161\xED CF sn\xED\u017E\xED HR na 1 a n\xE1sledn\xE9 F na 0. T\xEDm nast\xE1v\xE1 \xFAmrt\xED a dal\u0161\xED d10 se neh\xE1z\xED. ${source("179")}</p>
     ${table2("Doby a podm\xEDnky o\u0161et\u0159en\xED \xB7 HMK 178", ["Postup", "Doba", "Podm\xEDnka nebo \xFA\u010Dinek"], HLTH_TREATMENT)}
     ${heading("krvaceni", "Krv\xE1cen\xED")}
     <p>Blood Stoppage pou\u017E\xEDv\xE1 Physician. Blood Loss Advance pou\u017E\xEDv\xE1 Strength bez \xFAnavy a impairmentu. Ov\u011B\u0159 ho u ka\u017Ed\xE9 trvaj\xEDc\xED krv\xE1civ\xE9 r\xE1ny jednou za 5 minut, po p\u0159\xEDpadn\xE9m hodu l\xE9\u010Ditele. V\xEDce ran o\u0161et\u0159ovan\xFDch jedn\xEDm l\xE9\u010Ditelem v t\xE9\u017Ee p\u011Btiminutovce znamen\xE1 postih 10 EML za ka\u017Edou r\xE1nu nad prvn\xED. ${source("178")}</p>
@@ -108862,7 +108873,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.427";
+  var APP_VERSION = "94.428";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -122517,7 +122528,8 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
   }
   function stableHubAnimalHTML(a, campaignId3) {
     const p = stableBurden2(data, campaignId3, a), dead = !!p.exit;
-    const liveHealthActor = data.characters.find((c) => c.id === a.id && c.hmk?.verifiedMountedBreed === a.spec.breed && c.hmk?.healthState);
+    const healthBreed = a.spec.breed || a.spec.bestiaryId;
+    const liveHealthActor = healthBreed && data.characters.find((c) => c.id === a.id && c.hmk?.verifiedMountedBreed === healthBreed && c.hmk?.healthState);
     const encounters = encounterBeastHistory(data, campaignId3).filter((x) => x.ownerAnimalId === a.id && x.ownerId === a.ownerId);
     const last = encounters.at(-1), encounterHealth = last ? animalHealthProjection567(data.journal, campaignId3, last.id) : null;
     const health2 = liveHealthActor ? persistentStateOf(liveHealthActor) : encounterHealth;
@@ -122557,7 +122569,7 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
  <div class="hc-fields">
  <section class="hmk-stable-block"><h4>Identita \xB7 parametry \xB7 historie</h4>${chronicleLanguagePanel961(a.ownerId, a.name, character(a.ownerId)?.hmk?.chronicleAnimalLanguage?.[a.id], a.id)}<p><strong>Pravidla:</strong> HMK str. 122, ${esc4(a.spec.bestiaryPage ?? "355")} \xB7 ${a.mode === "buy" ? `zakoupeno ${a.priceD}d` : "p\u0159evzato bezplatn\u011B"} \xB7 <span class="hmk-stable-stat-tip" tabindex="0" data-hmk-help="MB = Mastery Boost. HMK 65: po dolo\u017Een\xE9m v\xFDcviku 6 m\u011Bs\xEDc\u016F a testu Animalcraft se h\xE1z\xED jednotliv\xE9 d10 proti REA zv\xED\u0159ete. Ka\u017Ed\xFD \xFAsp\u011Bch p\u0159in\xE1\u0161\xED 1 MB do Initiative, Shock, Dodge, Press a p\u0159irozen\xFDch \xFAtok\u016F; v\xFDsledn\xE9 zv\xFD\u0161en\xED ML ur\u010Duje tabulka Mastery Boost (HMK 46). Limit druhu je maximum MB, nikoliv automatick\xFD bonus.">limit v\xFDcviku ${a.maxMB} MB</span></p>
  <div class="catalog-scroll"><table class="catalog-spec hmk-stable-identity-stats"><tbody><tr><th>Velikost / v\xE1ha</th><td>${esc4(a.spec.size ?? "\u2014")} / ${a.spec.bodyWeightLb ?? "nezn\xE1m\xE1"} lb</td></tr><tr><th class="hmk-stable-stat-tip" tabindex="0" data-hmk-help="V\xFDchoz\xED Move druhu dle besti\xE1\u0159e; skute\u010Dn\xE9 omezen\xED mohou p\u0159idat zran\u011Bn\xED, amputace a zat\xED\u017Een\xED. Nen\xED to automaticky ji\u017E p\u0159epo\u010Dten\xE1 bojov\xE1 rychlost.">Move</th><td>${a.spec.move ?? "nezn\xE1m\xFD"} ${last ? "(p\u0159ed n\xE1sledky; ov\u011B\u0159te zdrav\xED)" : ""}</td></tr>${Object.entries(statNames).map(([k, label4]) => `<tr><th class="hmk-stable-stat-tip" tabindex="0" data-hmk-help="${esc4(statHelp[k])}">${esc4(label4)}</th><td>${a.spec[k] ?? "\u2014"}</td></tr>`).join("")}<tr><th>\xDAtoky</th><td>${esc4(a.spec.attack || "Viz profil besti\xE1\u0159e")}</td></tr></tbody></table></div>
- ${liveHealthActor ? `<p class="hc-hint"><strong>Autoritativn\xED Health State:</strong> ov\u011B\u0159en\xFD \u017Eiv\xFD profil ${esc4(liveHealthActor.hmk.verifiedMountedBreed)}.</p>` : !dead && a.spec.breed ? `<p class="hc-hint">Zakoupen\xE9 nebo p\u0159evzat\xE9 zv\xED\u0159e lze pou\u017E\xEDvat pro b\u011B\u017En\xE9 cestov\xE1n\xED, tah a n\xE1klad i bez zdravotn\xEDho profilu. Pokud je vybr\xE1no p\u0159i nehod\u011B, GM nejprve potvrd\xED dolo\u017Een\xFD v\xFDchoz\xED zdravotn\xED stav p\u0159\xEDmo v n\xE1sledku Accident; jinak jej nelze bezpe\u010Dn\u011B zranit ani vynechat z losov\xE1n\xED.</p>` : `<p class="hc-hint">Zdravotn\xED registraci tohoto druhu nelze bezpe\u010Dn\u011B dolo\u017Eit.</p>`}
+ ${liveHealthActor ? `<p class="hc-hint"><strong>Autoritativn\xED Health State:</strong> ov\u011B\u0159en\xFD \u017Eiv\xFD profil ${esc4(liveHealthActor.hmk.verifiedMountedBreed)}.</p>` : !dead && healthBreed ? `<p class="hc-hint">Zv\xED\u0159e m\xE1 dolo\u017Een\xFD druhov\xFD profil. Pokud zat\xEDm nem\xE1 vlastn\xED zdravotn\xED evidenci, p\u0159i nehod\u011B lze potvrdit jeho v\xFDchoz\xED stav v kroku Accident.</p>` : `<p class="hc-hint">Zdravotn\xED registraci tohoto druhu nelze bezpe\u010Dn\u011B dolo\u017Eit.</p>`}
  <div class="hmk-stable-zones"><h4>Mapa anatomick\xFDch z\xF3n \xB7 HMK ${z.sourcePage ?? "\u2014"}</h4>
  ${z.table ? `<p>Z\xE1sahov\xE1 tabulka <b>${esc4(z.table.toUpperCase())}</b> \xB7 ZN 1\u2013${z.maxZN}. N\xE1sleduj\xED v\u0161echny lokality druhu; ozna\u010Den\xED lev\xE9/prav\xE9 strany je z\xE1visl\xE9 na skute\u010Dn\xE9m Location Die. Zdravotn\xED doklad se vede pro stejn\xE9 zv\xED\u0159e nap\u0159\xED\u010D encountery.</p>
  <div class="catalog-scroll"><table class="catalog-spec"><thead><tr><th>Lokace</th><th>ZN / LN</th><th>SHK</th><th>R\xE1ny v historii</th><th>Stav nyn\xED</th></tr></thead><tbody>
@@ -122685,7 +122697,8 @@ V\u0161echna ostatn\xED pole snapshotu, WQ, stav, vlastn\xEDk, slot a po\u010Det
     }
     const lastVisit = encounterBeastHistory(data, cid).filter((x) => x.ownerAnimalId === selectedAnimal.id && x.ownerId === owner.id).at(-1);
     const healthDetails = lastVisit ? animalHealthProjection567(data.journal, cid, lastVisit.id) : null;
-    const canonicalAnimal = data.characters.find((c) => c.id === selectedAnimal.id && c.hmk?.verifiedMountedBreed === selectedAnimal.spec.breed && c.hmk?.healthState);
+    const healthBreed = selectedAnimal.spec.breed || selectedAnimal.spec.bestiaryId;
+    const canonicalAnimal = healthBreed && data.characters.find((c) => c.id === selectedAnimal.id && c.hmk?.verifiedMountedBreed === healthBreed && c.hmk?.healthState);
     let canonicalText = "";
     if (canonicalAnimal) {
       try {

@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.427';
+const APP_VERSION='94.428';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -13012,7 +13012,9 @@ function stableEquipmentReference93839(ownerId){
 
 function stableHubAnimalHTML(a,campaignId){
  const p=stableBurden(data,campaignId,a),dead=!!p.exit;
- const liveHealthActor=data.characters.find(c=>c.id===a.id&&c.hmk?.verifiedMountedBreed===a.spec.breed&&c.hmk?.healthState);
+ const healthBreed=a.spec.breed||a.spec.bestiaryId;
+ const liveHealthActor=healthBreed&&data.characters.find(c=>c.id===a.id&&
+  c.hmk?.verifiedMountedBreed===healthBreed&&c.hmk?.healthState);
  const encounters=encounterBeastHistory(data,campaignId).filter(x=>x.ownerAnimalId===a.id&&x.ownerId===a.ownerId);
  const last=encounters.at(-1),encounterHealth=last?animalHealthProjection567(data.journal,campaignId,last.id):null;
  const health=liveHealthActor?persistentStateOf(liveHealthActor):encounterHealth;
@@ -13055,7 +13057,7 @@ function stableHubAnimalHTML(a,campaignId){
  <section class="hmk-stable-block"><h4>Identita · parametry · historie</h4>${chronicleLanguagePanel961(a.ownerId,a.name,character(a.ownerId)?.hmk?.chronicleAnimalLanguage?.[a.id],a.id)}<p><strong>Pravidla:</strong> HMK str. 122, ${esc(a.spec.bestiaryPage??'355')} · ${a.mode==='buy'?`zakoupeno ${a.priceD}d`:'převzato bezplatně'} · <span class="hmk-stable-stat-tip" tabindex="0" data-hmk-help="MB = Mastery Boost. HMK 65: po doloženém výcviku 6 měsíců a testu Animalcraft se hází jednotlivé d10 proti REA zvířete. Každý úspěch přináší 1 MB do Initiative, Shock, Dodge, Press a přirozených útoků; výsledné zvýšení ML určuje tabulka Mastery Boost (HMK 46). Limit druhu je maximum MB, nikoliv automatický bonus.">limit výcviku ${a.maxMB} MB</span></p>
  <div class="catalog-scroll"><table class="catalog-spec hmk-stable-identity-stats"><tbody><tr><th>Velikost / váha</th><td>${esc(a.spec.size??'—')} / ${a.spec.bodyWeightLb??'neznámá'} lb</td></tr><tr><th class="hmk-stable-stat-tip" tabindex="0" data-hmk-help="Výchozí Move druhu dle bestiáře; skutečné omezení mohou přidat zranění, amputace a zatížení. Není to automaticky již přepočtená bojová rychlost.">Move</th><td>${a.spec.move??'neznámý'} ${last?'(před následky; ověřte zdraví)':''}</td></tr>${Object.entries(statNames).map(([k,label])=>`<tr><th class="hmk-stable-stat-tip" tabindex="0" data-hmk-help="${esc(statHelp[k])}">${esc(label)}</th><td>${a.spec[k]??'—'}</td></tr>`).join('')}<tr><th>Útoky</th><td>${esc(a.spec.attack||'Viz profil bestiáře')}</td></tr></tbody></table></div>
  ${liveHealthActor?`<p class="hc-hint"><strong>Autoritativní Health State:</strong> ověřený živý profil ${esc(liveHealthActor.hmk.verifiedMountedBreed)}.</p>`:
- !dead&&a.spec.breed?`<p class="hc-hint">Zakoupené nebo převzaté zvíře lze používat pro běžné cestování, tah a náklad i bez zdravotního profilu. Pokud je vybráno při nehodě, GM nejprve potvrdí doložený výchozí zdravotní stav přímo v následku Accident; jinak jej nelze bezpečně zranit ani vynechat z losování.</p>`:
+ !dead&&healthBreed?`<p class="hc-hint">Zvíře má doložený druhový profil. Pokud zatím nemá vlastní zdravotní evidenci, při nehodě lze potvrdit jeho výchozí stav v kroku Accident.</p>`:
  `<p class="hc-hint">Zdravotní registraci tohoto druhu nelze bezpečně doložit.</p>`}
  <div class="hmk-stable-zones"><h4>Mapa anatomických zón · HMK ${z.sourcePage??'—'}</h4>
  ${z.table?`<p>Zásahová tabulka <b>${esc(z.table.toUpperCase())}</b> · ZN 1–${z.maxZN}. Následují všechny lokality druhu; označení levé/pravé strany je závislé na skutečném Location Die. Zdravotní doklad se vede pro stejné zvíře napříč encountery.</p>
@@ -13169,8 +13171,9 @@ function characterStableView(owner){
  }catch(error){console.error('HMK stable owner:',error);folioLeft=`<p role="alert" class="notice error">Kartu zvířete nelze bezpečně otevřít: ${esc(error?.message||String(error))}</p>`;}
  const lastVisit=encounterBeastHistory(data,cid).filter(x=>x.ownerAnimalId===selectedAnimal.id&&x.ownerId===owner.id).at(-1);
  const healthDetails=lastVisit?animalHealthProjection567(data.journal,cid,lastVisit.id):null;
- const canonicalAnimal=data.characters.find(c=>c.id===selectedAnimal.id&&
-  c.hmk?.verifiedMountedBreed===selectedAnimal.spec.breed&&c.hmk?.healthState);
+ const healthBreed=selectedAnimal.spec.breed||selectedAnimal.spec.bestiaryId;
+ const canonicalAnimal=healthBreed&&data.characters.find(c=>c.id===selectedAnimal.id&&
+  c.hmk?.verifiedMountedBreed===healthBreed&&c.hmk?.healthState);
  let canonicalText='';
  if(canonicalAnimal){
   try{const h=trekRegisteredAnimalHealth(canonicalAnimal);
