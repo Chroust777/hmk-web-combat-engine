@@ -1,0 +1,2 @@
+{"status": "PASS", "project": "glassworking", "scope": "vial4oz", "costD": 1.666667, "minutes": 960, "weightLb": 0.25, "inventoryCount": 1, "reload": true, "dialogs": ["Posunout celou kampaň na Den 2 · 00:00? Splatné dokončené činnosti budou vyhodnoceny automaticky."], "errors": []}
+{"status": "PASS", "project": "woodworking", "scope": "barrel10", "costD": 1.0, "minutes": 2400, "weightLb": 30, "inventoryCount": 1, "reload": true, "dialogs": ["Posunout celou kampaň na Den 3 · 00:00? Splatné dokončené činnosti budou vyhodnoceny automaticky."], "errors": []}

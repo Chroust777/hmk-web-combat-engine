@@ -1,3 +1,6 @@
+import {PRINTED_ARMOUR_SUITS_P113_116} from '../rules/armour-suit-printed.js';
+import {CRAFT_WORK_600} from '../integration/hmk-skill-crafts-600.js';
+import {TIMED_CRAFT_ITEMS_599, printedCraftMaterialCost, timedSkillBaseMinutes591} from '../integration/hmk-skill-timed-work-591.js';
 import {MELEE_REFERENCE, THROWN_REFERENCE, SHIELD_REFERENCE, RANGED_REFERENCE, MATERIAL_REFERENCE, ARTICLE_REFERENCE} from './gear-reference.js';
 import {TREATMENT_OUTCOMES} from './treatment-reference.js';
 import {CREATION_ANCHORS, CREATION_REFERENCE} from './creation-reference.js';
@@ -25,11 +28,11 @@ const NOTES = {
 const CHAPTERS = [
   ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
   ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
-  ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['fate','Fate']]],
+  ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['lezeni','Lezení a pád'],['plavani','Plavání'],['fate','Fate']]],
   ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise'],['vzdalenost','Vzdálenost setkání']]],
   ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby'],['kuze','Omrzliny a spálení'],['nemoci','Nemoci a průběh']]],
-  ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy'],['preprava','Doprava a nosnost']]],
-  ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['dilny','Dílny a výrobky'],['kvalita-dilny','Kvalita dílny'],['zamky','Lockcraft'],['plavidla','Shipwright'],['psani','Psaní a díla'],['elixiry','Příprava elixíru']]],
+  ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy'],['komplety','Komplety zbrojí'],['preprava','Doprava a nosnost']]],
+  ['obory','Obory a projekty',[['vyroba','Výrobní postupy'],['dilny','Dílny a výrobky'],['predani','Předání výrobku'],['kvalita-dilny','Kvalita dílny'],['zamky','Lockcraft'],['plavidla','Shipwright'],['psani','Psaní a díla'],['elixiry','Příprava elixíru']]],
 ];
 
 const escapes = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -188,6 +191,51 @@ function tests() {
     <p>Secondary Modifier se počítá po pěti bodech od Indexu 5. Index 3 dává −10, Index 5 dává 0 a Index 7 dává +10. Předepsaný Secondary Modifier může v některých řemeslech dodat spolupracující odborník nebo doložený výrobek. Asistence při hlavní dovednosti je jiná možnost. Pomocník potřebuje alespoň polovinu ML hlavní postavy a přidá svůj Index. Celkový bonus asistence má strop +10. ${source('60–62')}</p>
     ${table('Secondary Modifier · HMK 62', ['Index','Úprava hlavní EML'],
       [...Array.from({length:11}, (_, index)=>[index, new Intl.NumberFormat('cs', {signDisplay:'exceptZero'}).format((index - 5) * 5)]),['Každý další Index nad 10','dalších +5']])}
+    ${heading('lezeni','Specializované testy lezení a pádu')}
+    ${table('Snadný výstup · HMK 67', ['Climbing d100','Co následuje'], [
+      ['CF','Výstup selže po 1 kole. Proveď Stumble Roll.'],
+      ['F','Zvol neúspěch po 1 turnu, nebo zkus po 1 kole uspět testem Strength.'],
+      ['S','Výstup uspěje jako Difficult Movement, nejvýše za polovinu Move.'],
+      ['CS','Výstup uspěje, nejvýše za polovinu Move.'],
+    ])}
+    ${table('Náročný výstup · Climbing (Endurance SR) každou minutu · HMK 67', ['Podmínky','Minimální SV'], [
+      ['Sklon 20° až pod 40°','SV 2 nebo méně podle okolností.'],
+      ['Sklon 40° až pod 60°','SV 3–4.'],
+      ['Sklon od 60°, velké a četné úchyty','SV 5.'],
+      ['Sklon od 60°, drobné nebo řídké úchyty','SV 6.'],
+      ['Sklon od 60°, občasné převisy','SV 7.'],
+      ['Sklon od 60°, časté převisy','SV 8.'],
+      ['Sklon od 60°, bez úchytů','SV 9+, vyžaduje pomůcky.'],
+    ])}
+    <p>Při dosažení potřebného SV urazí lezec 30 ft za minutu, za každý bod navíc dalších 30 ft. Za každý test přičti Windedness podle PF. Úspěšný Endurance SR sníží přírůstek o 5. CF vyžaduje Fumble (CF 0) nebo Stumble (CF 5). Pokud tento hod selže, lezec padá. ${source('67')}</p>
+    <p>Osazení skob zabere 10 minut na 30 ft a končí testem Survival (Climbing) SV. Každá získaná hvězda přidá dalším lezcům +1 SV v tomto úseku. Pomocné lano přidá +2 SV. Při šplhu po samotném laně použij Strength (Climbing) SV a potřebuješ SV 4 s uzly nebo SV 6 bez nich. ${source('67')}</p>
+    ${table('Nečekaný pád z více než 5 ft · úpravy Blunt Impact · HMK 67', ['Vzdálenost','Úprava d10','Povrch','Úprava d10'], [
+      ['6–10 ft','−2','Voda hluboká alespoň 6 ft','−16'],
+      ['11–20 ft','+2','Bláto nebo bažina','−12'],
+      ['21–30 ft','+4','Seno nebo sníh','−8'],
+      ['31–40 ft','+8','Tráva nebo hlína','−4'],
+      ['41–50 ft','+12','Dlažba','−2'],
+      ['Každých dalších započatých 10 ft','+4','Skála','0'],
+    ])}
+    ${table('Test při nečekaném pádu · úprava Impact podle výsledku', ['Technika','CF','F','S','CS'], [
+      ['Jumping','+4 a další zásah',0,'−2','−4'],
+      ['Acrobatics','+2 a další zásah',0,'−4','−6'],
+      ['Swimming · dopad do vody','+4',0,'−2','−4'],
+    ])}
+    <p>U výstupu na strmém svahu výsledek S nebo CS v testu při pádu zruší Impact. Po F nebo CF jej sniž na polovinu. Velmi strmý svah Impact půlí při každém výsledku. Poté odečti skutečnou Blunt AV lokace a případný následek urči podle pravidel zranění. Úmyslný skok má vlastní modifikátory. ${source('67, 167–168')}</p>
+    ${heading('plavani','Swimming · vítr, zatížení a únava')}
+    <p>Za každou minutu vyhodnoť Swimming SV. Před hodem vynásob základní ENC zbroje a výbavy čtyřmi, přičti případnou zátěž mokrého oděvu a použij úpravu podle Strength. Mokrý Clothing Suit přidá 10 ENC, Heavy Clothing Suit přidá 20. Pokud EML před omezením klesne pod 0, postava se potápí bez hodu. ${source('86')}</p>
+    ${table('Úprava SV podle Wind Force · HMK 86', ['Voda a vzdálenost od břehu','WF 0','WF 1','WF 2','WF 3','WF 4'], [
+      ['Vnitrozemí nebo kryté pobřeží do 1 league',0,'−1','−2','−3','−4'],
+      ['Otevřená voda 1–5 league',0,'−1','−3','−4','−6'],
+      ['Otevřená voda 6–19 league',0,'−1','−4','−6','−8'],
+      ['Otevřená voda od 20 league',0,'−1','−6','−8','−8'],
+    ])}
+    ${table('Vzdálenost po úpravě SV · HMK 86', ['Upravené SV','Výsledek za minutu'], [
+      ['Pod 0','Potápí se'],[0,'Drží se na hladině'],
+      ...[80,100,120,140,160,180,200,230,260,300].map((feet,index)=>[index===9?'10+':index+1,feet+' ft']),
+    ])}
+    <p>Plný výkon přidává Windedness každou minutu. Při upraveném SV alespoň 1 lze plavat nanejvýš poloviční rychlostí s Weariness jednou za hodinu. Příklad. SV 8 na otevřené vodě 7 league od břehu při WF 3 klesne na SV 2, tedy 100 ft rychle nebo nejvýše 50 ft pomalu. ${source('86, 176')}</p>
     ${heading('fate','Fate')}
     ${table('Fate Roll a spotřeba FP · HMK 276', ['Výsledek','Změna původního výsledku','Spotřeba'], [
       ['CF','Žádná','1 FP'],['F','Žádná','0 FP'],['S','+1 stupeň','1 FP'],
@@ -249,6 +297,7 @@ function travel() {
     <p>Každý Progress nejdřív vyruší jeden Slow. Za zbývající Progress hoď d10 proti dvojnásobku výchozí sazby. Jeden nebo více úspěchů přidává nanejvýš 1 league ke čtyřhodinové sazbě. Zbývající Slow půlí sazbu opakovaně, Loaded ji půlí ještě jednou. ${source('146')}</p>
     ${heading('cestovni-vetve','Činnosti a následky')}
     ${referenceList(TRAVEL_BRANCHES)}
+    <p>Accident se použije při Survival Hazard d10 4–6. Urči náhodného účastníka původní skupiny a otestuj Agility. S a CS nehodu odvrátí. F dává d6 + 4 Blunt, CF d6 + 9 Blunt. Náhodná zóna používá d10. Po odečtení skutečné ochrany následují případné hody na zranění a Shock. Keeper’s Ledger eviduje skutečnou minutu nehody a zdravotní vyhodnocení otevírá na konci uloženého intervalu. ${source('148, 167–169')}</p>
     ${table('Hody na nebezpečí · HMK 148', ['Druh','d10','Následek'], [
       ['Direction', '1–4', 'Lost Time přidá Slow v aktuálním intervalu. Volný Progress ho může vyrovnat.'],
       ['Direction', '5–9', 'Misdirection vede mimo trasu. Průvodce může při vstupu do každého dalšího hexu zkusit Awareness.'],
@@ -404,6 +453,12 @@ function gear() {
       ['Příklad pro hlavu','Plate jako základ může mít Padded Cap pod přilbou a Cloth pod ním. Použij jen vrstvy, které chrání danou lokaci.'],
     ])}
     ${table('Referenční výpis oděvů a kusů zbroje · HMK 118', ['Kus','Materiál','d','lb','ENC','Kryté lokace'], ARTICLE_REFERENCE)}
+    ${heading('komplety','Tištěné komplety zbrojí')}
+    <p>Souhrn platí pro celou vyobrazenou sestavu. PER je velikost postihu k Perception, Area udává referenční ochranu proti plošnému Fire/Frost. Při změně součástí ověř znovu zatížení, vrstvení a ochranu skutečně kryté lokace. ${source('112–119')}</p>
+    ${table('Souhrny Armour Suits · HMK 113–116', ['Komplet','Cena (d)','ENC','Postih PER','Area','Hmotnost (lb)','HMK'],
+      PRINTED_ARMOUR_SUITS_P113_116.map(suit=>[suit.name,suit.price,suit.enc,suit.per?'−'+suit.per:'0',suit.area,suit.weightLb,suit.page]))}
+    ${PRINTED_ARMOUR_SUITS_P113_116.map(suit=>`<details class="hmk-ency-details"><summary>${esc(suit.name)} · ${suit.articles.length} součástí</summary><p>${esc(suit.articles.join(', '))} ${source(suit.page)}</p></details>`).join('')}
+    <p>Cena Clothing a Heavy Clothing se může měnit podle společenské vrstvy. Tabulka uvádí cenu zobrazené sestavy. Převzetí kompletu v aplikaci vytvoří samostatné nesené kusy. Postava je může oblékat jednotlivě podle pravidel v oddílu ${link('zbroje','Zbroje a vrstvy')}. ${source('113, 117–119')}</p>
     ${heading('preprava','Vozidla a výstroj zvířat')}
     ${table('Vozidla a postroje · HMK 122', ['Položka','Výrobní dovednost','Hmotnost (lb)','Cena (d)'],[
       ['Bit & Bridle','Metalcraft',1,12],['Horse Blanket','Textilecraft',3,36],['Cart, 2-wheel','Woodworking',200,84],
@@ -445,6 +500,29 @@ function projects() {
       ['Pečení chleba','Mouka a vybavení k pečení.','Doba podle provedení, bez univerzální doby v tabulce.','Cookery SV hodnotí kvalitu.','80'],
     ])}
     <p><strong>Příklad.</strong> Sklářská láhev za 6 d má 1 den práce a 2,5 d materiálu. Dřevěný soudek o 10 galonech má cenu 12 d a váží 30 lb. Výroba zabere 40 hodin a materiál stojí 1 d. ${source('73, 91')}</p>
+    ${heading('predani','Od zakázky k předmětu v inventáři')}
+    <p>Při založení vznikne termín a výdaj za materiál. Po uplynutí práce proveď Success Value příslušného oboru. Výsledný předmět se řídí záznamem dané zakázky.</p>
+    ${[['glassworking','Glassworking',73],['woodworking','Woodworking',91]].map(([kind,label,page])=>{
+      const rows=Object.entries(TIMED_CRAFT_ITEMS_599[kind]).map(([scope,item])=>[
+        item.name,item.weightLb,item.priceD,timedSkillBaseMinutes591(kind,scope)/60,
+        printedCraftMaterialCost(kind,scope).toLocaleString('cs-CZ',{maximumFractionDigits:4}),
+      ]);
+      return `<details class="hmk-ency-details"><summary>${label} · ${rows.length} výrobků</summary>
+        ${table(label+' · HMK '+page,['Výrobek','lb','Cena (d)','Práce (h)','Materiál (d)'],rows)}</details>`;
+    }).join('')}
+    ${[['hideworking','Hideworking',76],['metalcraft','Metalcraft',80],['textilecraft','Textilecraft',86]].map(([kind,label,page])=>{
+      const rows=Object.values(CRAFT_WORK_600[kind]).map(item=>[
+        item.name,item.durationDays?item.durationDays+' dní':item.hours+' h',item.costD,
+      ]);
+      return `<details class="hmk-ency-details"><summary>${label} · ${rows.length} výrobků</summary>
+        ${table(label+' · HMK '+page,['Výrobek','Práce','Materiál (d)'],rows)}</details>`;
+    }).join('')}
+
+    ${table('Příklady navazujícího použití výrobků', ['Zakázka','Práce a materiál','Po úspěšném dokončení','HMK'], [
+      ['Glassworking · Vial, 4 oz','16 h a 1⅔ d','Převzatá lahvička váží 0,25 lb a odpovídá běžné lahvičce pro uložení alchymistického nebo bylinného přípravku.','73'],
+      ['Woodworking · Barrel, 10 gal','40 h a 1 d','Převzatý soudek z této zakázky váží 30 lb. Pro koupený kus platí hmotnost z jeho katalogové položky.','91, 121'],
+      ['Fletching · výroba střel','Výrobní dávka podle receptu a dokladu materiálu','Při předání sady se doloží typ hrotu, protože Bodkin, Blunt a Broad mají rozdílné účinky.','71, 108'],
+    ])}
     ${heading('kvalita-dilny','Dílna podle Wealth a odbornosti')}
     ${table('Kvalita dílny · HMK 51 a 121', ['Hvězdy','Běžná dílna · Wealth','Alchymistická dílna · Wealth'],[
       [1,'0–4','10–12'],[2,'5–6','13–16'],[3,'7–12','17–19'],[4,'13–16','20–29'],[5,'17+','30+'],

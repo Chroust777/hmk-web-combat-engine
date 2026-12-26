@@ -800,3 +800,10 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - Rozšířeny Cold/Heat Hazard, vzdálenost setkání, nemoci a expozice, omrzliny, spálení, Lockcraft, kvalita dílen a výstroj zvířat. Vypsány čtyři rozdílné hmotnosti přímo z tištěných tabulek.
 - Opraveno d6 v úkrytu při plískanici a výjimka v náhledu minutového Pochodu. Prošlo 2 161 strojových porovnání, 57 odkazů na třech šířkách, před/po formuláře počasí a regrese projektu a inventáře.
 - [Rozsah a důkazy](HMK-audit-Encyklopedie-Pravidlove-Tabulky-v94.425.md). Kompletní uložení intervalového scénáře s následky, živá zvířecí větev, zbylé Skill Checky, komplety Výstroje, výroba a katalogové řádky zůstávají otevřené.
+
+## Encyklopedie · specializované testy, komplety, výrobky a cesta ke zdraví · v94.426
+
+- Přibyly tabulky lezení a pádu, plavání, 12 kompletů a 78 řemeslných řádků. Prošlo jejich cílené pramenné ověření proti HMK 67, 73, 76, 80, 86, 91 a 113–118. V prohlížeči potvrzena kombinace skob, lana a Endurance SR.
+- V Knihovně ověřeno převzetí všech 12 kompletů jako 113 kusů a oblečení Plate & Mail včetně ENC 40. V Oborech a projektech dokončeny a po obnově dohledány sklářská lahvička a dřevěný soudek.
+- Živě ověřen celý 30minutový pochod od počasí po uložení Accidentu a nástup zdravotních následků pro Agility CS/S/F/CF. U F ověřen také Injury Morale a zahájení hojení bez ošetření. Po zranění přibylo tlačítko do zdravotní karty osoby s uloženou ránou.
+- [Rozsah a důkazy](HMK-audit-Encyklopedie-Navaznosti-v94.426.md). Dále ověřit jiné druhy cestovního nebezpečí, zvířecí následky, Extended Shock a Coma, další specializované testy a zbývající výrobní řetězce podle uvedeného rozsahu.

@@ -446,7 +446,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.425';
+const APP_VERSION='94.426';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -3412,7 +3412,7 @@ function episodeTravelRoleEligibility93865(id){
 function episodeRequireTravelOperator93865(id,memberIds,role){
  if(!(memberIds||[]).includes(id))throw Error(role+': postava není členem právě vyhodnocované skupiny.');
  const check=episodeTravelRoleEligibility93865(id);
- if(!check.eligible)throw Error(role+': '+(character(id)?.name||id)+' nemůže tuto činnost vykonávat ('+check.reason+'). Zvolte schopnou postavu; stav prone nejprve vyřešte ve zdravotním/bojovém modulu.');
+ if(!check.eligible)throw Error(role+': '+(character(id)?.name||id)+' nemůže tuto činnost vykonávat ('+check.reason+'). Zvolte schopnou postavu; stav prone nejprve vyřešte ve Zdraví & Expozici.');
  return check;
 }
 function episodeTransportPatients93821(v){
@@ -21089,6 +21089,7 @@ document.addEventListener('submit',async event=>{
     throw Error('Agility d100 nebylo samostatně potvrzeno GM, nebo se změnil jeho původní výsledek / zdravotní stav.');
   }
 
+  let showHealth=false;
   // Non-accident branches are GM follow-ups, not invented injuries.
   if(kind==='survival-accident'&&hazardD10!=null&&(hazardD10<=3||hazardD10>=7)){
    if(!Number.isSafeInteger(hazardD10)||hazardD10<1||hazardD10>10)throw Error('Neplatný fyzický hazard d10');
@@ -21152,6 +21153,7 @@ document.addEventListener('submit',async event=>{
      skillTestProof:{type:'skill-physical-consequence',sourceId,kind,actorId:target.id,
       agilityGMConfirmation:accident?acceptedAgilityProof:null,report:{...report,state:undefined}}});
    }))throw Error('Zranění nebylo uloženo');
+   showHealth=Boolean(report.injury||report.shock);
   }
   const result=document.createElement('p');
   result.textContent='Následek byl potvrzen a uložen do historie a příslušného stavu.';
@@ -21163,7 +21165,14 @@ document.addEventListener('submit',async event=>{
     const back=document.createElement('button');
     back.type='button';back.dataset.hmkExclusiveReturn='';back.textContent='← Vrátit se do Cestování';
     display.replaceChildren(result,back);
-    back.focus();
+    if(showHealth){
+     const health=document.createElement('button');
+     health.type='button';
+     health.textContent=isStableAnimalProfile93813(target)?'Otevřít zdravotní kartu zvířete':'Otevřít Zdraví & Expozici';
+     health.addEventListener('click',()=>openHealthPatient952(character(target.id)||target));
+     back.before(health);
+     health.focus();
+    }else back.focus();
     return;
    }
   }
