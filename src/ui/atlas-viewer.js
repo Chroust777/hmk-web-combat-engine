@@ -645,7 +645,8 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
   openMarkerEditor(previous,position);
   status.textContent='Pozice družiny je připravena. Název i popisek můžete nechat prázdné; dokončete tlačítkem Uložit značku.';
  };
- workspace.querySelector('[data-atlas-marker-cancel]').addEventListener('click',()=>{
+ const cancelMarker=workspace.querySelector('[data-atlas-marker-cancel]');
+ cancelMarker.addEventListener('click',()=>{
   closeMarkerEditor();markerPlacement=false;refreshMarkerAdd();
  });
  markerForm.addEventListener('submit',e=>{
@@ -1148,7 +1149,11 @@ export function mountAtlasView(root,persistence=null,partyTarget=null){
  };
  const escapeListener=new AbortController();
  window.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||!workspace.isConnected||e.target?.closest?.('[data-hmk-gm-dialog]'))return;
+  if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||e.repeat||!workspace.isConnected||
+     document.querySelector('dialog[open], #app > .editor-backdrop'))return;
+  if(!markerEditor.hidden){
+   e.preventDefault();e.stopImmediatePropagation();cancelMarker.click();return;
+  }
   if(escapeAtlas()){e.preventDefault();e.stopImmediatePropagation();}
  },{capture:true,signal:escapeListener.signal});
  viewport.addEventListener('keydown',e=>{

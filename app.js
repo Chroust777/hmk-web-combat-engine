@@ -62,7 +62,7 @@ import {generateAppearance,verifyAppearance,appearanceOptions} from './src/integ
 import {chooseOccupationTarget} from './src/integration/hmk-occupation-target-planner.js?v=94.218';
 import {PRINTED_STARTER_GEAR_P120,prepareStartingKit} from './src/integration/hmk-auto-starting-kit.js';
 import {describedBirthRealm} from './src/integration/hmk-generator-npc-context.js';
-import {GENERATOR_TRAIT_GROUPS,GENERATOR_FOLKS,GENERATOR_OCCUPATION_PREFERENCES,describedAgeGroup,interpretCharacterDescription} from './src/integration/hmk-generator-traits.js';
+import {GENERATOR_TRAIT_GROUPS,GENERATOR_TRAITS,GENERATOR_FOLKS,GENERATOR_OCCUPATION_PREFERENCES,describedAgeGroup,interpretCharacterDescription} from './src/integration/hmk-generator-traits.js';
 import {isCreationOwned,assertLegacyMutationAllowed,inspectLegacySkillRecords} from './src/integration/hmk-sheet-legacy-authority.js';
 import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/hmk-character-sheet-audit.js';
 import {FAERIE_ARMOUR_ARTICLES,faerieArmourItem,FAERIE_CRAFTS,FAERIE_SPAN,FAERIE_TOTAL,faerieWorkshopKind,faerieWorkshopState,faerieWorkshopPlan,faerieWorkshopItem,isFaerieCrafter,faerieState,faerieNext,resolveFaerieStep,validateFaeriecraft,assertFaerieAppendOnly} from './src/integration/hmk-faeriecraft.js?v=94.012';
@@ -447,7 +447,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.432';
+const APP_VERSION='94.433';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5872,6 +5872,7 @@ function creationCardAction(c){
 function creationWizardView(){const c=character(selected);if(!c){view='characters';return charactersView()}try{sessionStorage.setItem(CREATION_LAST_ID,c.id)}catch{}return creationWizardHTML(c,{editAttribute:creationAttributeChoice,reachableStep:creationReachableStep(c,creationOf(c))})}
 function generatorConfigDialog(){
  const option=(v)=>`<option value="${esc(v)}">${esc(v)}</option>`;
+ const compareTraits=new Intl.Collator('cs').compare;
  return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" style="max-width:790px;max-height:90vh;overflow:auto"><h2>Generátor · původ, povolání a osobnost</h2>
  <p>Generování po jednom kliknutí bez ručních hodů. Popis se rozebírá <strong>výhradně ve vašem prohlížeči</strong> pomocí českého slovníku, pravidel pro zápor, kontextu vět a dohledatelných indicií. Neodesílá se na žádný AI server a není potřeba API klíč ani platba. Čistě náhodný režim je dostupný zvlášť v registru.</p><form id="hmk-generator-config" autocomplete="off">
  <label class="hmk-generator-name">Jméno postavy<input type="text" name="name" maxlength="120" minlength="1" required autocomplete="off" placeholder="Zadejte jméno postavy"></label>
@@ -5880,8 +5881,8 @@ function generatorConfigDialog(){
  <label>Preferované povolání<select name="occupation">${GENERATOR_OCCUPATION_PREFERENCES.map(v=>`<option value="${v==='Bez preference'?'':esc(v)}">${esc(v)}</option>`).join('')}</select></label>
  <label>Povahové zaměření<select name="profile"><option value="random">Odvodit z rysů a popisu</option>${Object.entries(AUTO_TRAIT_PROFILES).filter(([k])=>k!=='random').map(([k,v])=>`<option value="${esc(k)}">${esc(v.label)}</option>`).join('')}</select></label></div>
  <p class="muted">Libovolný počet vlastností. Jsou to popisné charakterové rysy; fyzická stavba sama nepřepisuje náhodně určený STR, END ani jiné HMK atributy.</p>
- <div class="actions"><button type="button" class="secondary" data-generator-reset-traits>Reset rysů – odškrtnout vše</button><span class="tiny">Rozpracované rysy zůstanou vybrané i po zavření tohoto menu. Reset vymaže pouze výběr rysů.</span></div>
- ${GENERATOR_TRAIT_GROUPS.map(g=>`<fieldset><legend>${esc(g.name)}</legend><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:4px">${g.traits.map(t=>`<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="trait" value="${esc(t)}" autocomplete="off">${esc(t)}</label>`).join('')}</div></fieldset>`).join('')}
+ <div class="actions"><button type="button" class="secondary" data-generator-reset-traits>Reset rysů – odškrtnout vše</button><span class="tiny">Reset vymaže pouze výběr rysů.</span></div>
+ ${GENERATOR_TRAIT_GROUPS.map(g=>`<fieldset><legend>${esc(g.name)}</legend><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:4px">${[...g.traits].sort(compareTraits).map(t=>`<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="trait" value="${esc(t)}" autocomplete="off">${esc(t)}</label>`).join('')}</div></fieldset>`).join('')}
  <label>Volný popis postavy, max. 3000 znaků<textarea name="description" maxlength="3000" rows="4" placeholder="Např. hubená vzdělaná samotářka, která ráda zkoumá staré rukopisy a obává se boje."></textarea></label>
  <p class="tiny">Výklad je lokální a orientační. Rozpoznávané indicie a nejistoty uvidíte níže ještě před generováním. Není to jazykový model; složité metafory či nejednoznačné věty mohou vyžadovat checkboxy nebo explicitní výběr profese. Hody, Wealth a zákazy HMK se nemění.</p>
  <div class="notice tiny" id="generator-semantic-preview" aria-live="polite">Při psaní se zobrazí údaje z popisu a jejich využití. Výchozí Folk je Human.</div><div class="actions"><button type="submit">✦ Vygenerovat bez dalších dotazů</button><button type="button" class="secondary" data-action="cancel-editor">Zrušit</button></div></form></section></div>`;
@@ -24453,8 +24454,9 @@ async function hmkFateModal93866({actor,skill,group,original,attributeTest=false
  try{return await new Promise(resolve=>{
   let done=false;
   const finish=v=>{if(done)return;done=true;resolve(v)};
-  dlg.addEventListener('cancel',e=>{e.preventDefault();finish({cancelled:true})});
-  dlg.querySelector('[data-fate-cancel]').addEventListener('click',()=>finish({cancelled:true}));
+  const cancel=dlg.querySelector('[data-fate-cancel]');
+  dlg.addEventListener('cancel',e=>{e.preventDefault();cancel.click()});
+  cancel.addEventListener('click',()=>finish({cancelled:true}));
   dlg.querySelector('[data-fate-skip]').addEventListener('click',()=>finish(null));
   const updateCS=()=>{
    const roll=Number(dlg.querySelector('[name=fateRoll]').value);
@@ -35788,9 +35790,13 @@ function generatorBiographyHTML(semantic,description){
   ${classifiedNpcDetailsHTML(b.details)}
   ${description?`<details><summary>Původní volný popis</summary><p>${esc(description)}</p></details>`:''}</details>`;
 }
+function selectedGeneratorTraits(values){
+ const selectedTraits=new Set(values.getAll('trait'));
+ return GENERATOR_TRAITS.filter(trait=>selectedTraits.has(trait));
+}
 function updateGeneratorSemanticPreview(form){
  const target=form?.querySelector('#generator-semantic-preview');if(!target)return;
- const v=new FormData(form),parsed=interpretCharacterDescription(v.get('description'),v.getAll('trait').map(String));
+ const v=new FormData(form),parsed=interpretCharacterDescription(v.get('description'),selectedGeneratorTraits(v));
  const preferences={folk:String(v.get('folk')||''),occupation:String(v.get('occupation')||'')};
  const intent=generatorIntent(parsed,preferences),bio=parsed.biography;
  const profile=v.get('profile')==='random'?parsed.primary:v.get('profile');
@@ -35839,7 +35845,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();e.stopImmediatePropagation();
  if(!e.target.reportValidity())return;
  const v=new FormData(e.target);
- const traits=v.getAll('trait').map(String);
+ const traits=selectedGeneratorTraits(v);
  const preferences={name:String(v.get('name')||'').trim(),kind:v.get('kind')==='NPC'?'NPC':'PC',folk:String(v.get('folk')||''),occupation:String(v.get('occupation')||''),traits,description:String(v.get('description')||'')};
  const profile=String(v.get('profile')||'random');
  void generateCharacterFullyAutomatically('traits',profile,preferences);
@@ -42009,13 +42015,17 @@ function restoreLastCommittedEpisode93784(){
  data=durable;
  episodeStageBaseline=null;
 }
-// v93.784: All editor-backdrop forms have an explicit Cancel action. ESC is a
-// second non-committing exit path, scoped to the ordinary editor overlay only.
-// It never terminates a medical due, Combat guide or active Travel sequence.
+// Route Escape through the existing cancel action of the open editor.
+// Native dialogs handle their own cancellation in the browser's top layer.
 document.addEventListener('keydown',event=>{
- if(event.key!=='Escape'||!overlay||!event.target?.closest?.('.editor-backdrop'))return;
+ if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||event.repeat||document.querySelector('dialog[open]'))return;
+ const cancel=automaticGenerationPanel?.querySelector('[data-auto-generation-stop]')||
+  (overlay?app.querySelector('.editor-backdrop :is([data-action="cancel-editor"],[data-chronicle-cancel])')
+   :view==='sheet'&&sheetEditingId?app.querySelector('[data-sheet-cancel]')
+    :view==='creation'?app.querySelector('[data-creation-leave]'):null);
+ if(!cancel||cancel.disabled)return;
  event.preventDefault();event.stopImmediatePropagation();
- overlay=null;render();
+ cancel.click();
 },true);
 // Emergency recovery is intentionally a DRAFT-ONLY operation. It cannot forge
 // completion of HMK rules, skip medical deadlines or advance the campaign clock.

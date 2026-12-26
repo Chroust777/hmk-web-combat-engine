@@ -1,5 +1,6 @@
 """Commit a real travel interval, then verify both Surprise tie readouts."""
 from pathlib import Path
+import os
 import re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'audit-ency-94427'))
@@ -134,5 +135,21 @@ with isolated_browser(fixture, hook) as (page, dialogs, errors):
     assert 'Bez překvapení' in second and 'Obě strany jsou zaskočené (Confused)' in second,second
     assert 'Obě strany jsou zaskočené (Confused)' in new['body']
     assert not errors,errors
+    if os.environ.get('QA_CHRONICLE_ESCAPE'):
+        page.locator('[data-nav=characters]').first.click()
+        page.locator('.castle-character',has_text='QA pacient').click()
+        page.locator('[data-sheet-section=notes]').click()
+        episode=page.locator(f'[data-personal-episode-id="{journey["id"]}"]')
+        outer=page.locator('details[data-personal-chronicle]')
+        if outer.count() and outer.get_attribute('open') is None: outer.locator(':scope > summary').press('Enter')
+        if episode.get_attribute('open') is None: episode.locator(':scope > summary').press('Enter')
+        episode.locator('[data-chronicle-edit]').click()
+        form=page.locator('#hmk-chronicle-edit-form')
+        form.locator('textarea').first.fill('QA · neuložené vyprávění')
+        form.locator('textarea').first.press('Escape')
+        assert form.count()==0
+        assert episode.get_attribute('open') is not None
+        assert stored(page)['journal']==final['journal'] and not errors
+        emit({'status':'PASS','chronicleEscape':True,'episodeReopened':True,'unchangedJournal':True})
     emit({'status':'PASS','d100': [journey['calendarTimeEpisode']['encounter']['d100'],journey['calendarTimeEpisode']['encounter']['d100Sub']],
         'first':first,'second':second,'distance':proof['distance'],'start':start,'end':start+30,'reload':True})

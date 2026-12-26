@@ -303,8 +303,15 @@ export function installChat({gameDate=()=>null,bookShell,connection,storage=loca
   if(e.target.closest('[data-hmk-gm-login],[data-hmk-gm-logout]'))return;
   if(busy){e.preventDefault();e.stopImmediatePropagation();feedback('Počkejte na potvrzení zápisu.',true);return;}close({focus:false});
  },true);
- // Escape belongs to the chat, not to the preserved underlying form or GM login.
- window.addEventListener('keydown',e=>{if(!active||e.key!=='Escape'||$('[data-chat-photo-viewer]').open||document.querySelector('[data-hmk-gm-dialog][open]'))return;e.preventDefault();e.stopImmediatePropagation();if(!busy)close();else feedback('Počkejte na potvrzení zápisu.',true);},true);
+ window.addEventListener('keydown',e=>{
+  if(!active||e.key!=='Escape'||e.defaultPrevented||e.isComposing||e.repeat||document.querySelector('dialog[open]'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(busy){feedback('Počkejte na potvrzení zápisu.',true);return;}
+  const editor=e.target.closest?.('[data-chat-message],[data-chat-chronicle],.hmk-chat-profile-panel');
+  const cancel=editor?.querySelector('button[data-chat-action^="cancel-"]:not([hidden]):not(:disabled)');
+  if(cancel&&dlg.contains(cancel)&&cancel.getClientRects().length){cancel.click();return;}
+  close();
+ },true);
  new MutationObserver(()=>{if(active){paint(true);}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-hmk-gm']});
  window.addEventListener('storage',e=>{if(active)void sync();});
  return {open,remount};

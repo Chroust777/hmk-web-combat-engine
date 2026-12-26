@@ -40289,11 +40289,20 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       close({ focus: false });
     }, true);
     window.addEventListener("keydown", (e) => {
-      if (!active3 || e.key !== "Escape" || $("[data-chat-photo-viewer]").open || document.querySelector("[data-hmk-gm-dialog][open]")) return;
+      if (!active3 || e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.repeat || document.querySelector("dialog[open]")) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (!busy) close();
-      else feedback("Po\u010Dkejte na potvrzen\xED z\xE1pisu.", true);
+      if (busy) {
+        feedback("Po\u010Dkejte na potvrzen\xED z\xE1pisu.", true);
+        return;
+      }
+      const editor = e.target.closest?.("[data-chat-message],[data-chat-chronicle],.hmk-chat-profile-panel");
+      const cancel = editor?.querySelector('button[data-chat-action^="cancel-"]:not([hidden]):not(:disabled)');
+      if (cancel && dlg.contains(cancel) && cancel.getClientRects().length) {
+        cancel.click();
+        return;
+      }
+      close();
     }, true);
     new MutationObserver(() => {
       if (active3) {
@@ -42929,7 +42938,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       openMarkerEditor(previous, position);
       status2.textContent = "Pozice dru\u017Einy je p\u0159ipravena. N\xE1zev i popisek m\u016F\u017Eete nechat pr\xE1zdn\xE9; dokon\u010Dete tla\u010D\xEDtkem Ulo\u017Eit zna\u010Dku.";
     };
-    workspace.querySelector("[data-atlas-marker-cancel]").addEventListener("click", () => {
+    const cancelMarker = workspace.querySelector("[data-atlas-marker-cancel]");
+    cancelMarker.addEventListener("click", () => {
       closeMarkerEditor();
       markerPlacement = false;
       refreshMarkerAdd();
@@ -43644,7 +43654,13 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
     };
     const escapeListener = new AbortController();
     window.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || !workspace.isConnected || e.target?.closest?.("[data-hmk-gm-dialog]")) return;
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.repeat || !workspace.isConnected || document.querySelector("dialog[open], #app > .editor-backdrop")) return;
+      if (!markerEditor.hidden) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        cancelMarker.click();
+        return;
+      }
       if (escapeAtlas()) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -109515,7 +109531,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.432";
+  var APP_VERSION = "94.433";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -115494,6 +115510,7 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
   }
   function generatorConfigDialog() {
     const option = (v) => `<option value="${esc4(v)}">${esc4(v)}</option>`;
+    const compareTraits = new Intl.Collator("cs").compare;
     return `<div class="editor-backdrop"><section class="panel editor-dialog" role="dialog" aria-modal="true" style="max-width:790px;max-height:90vh;overflow:auto"><h2>Gener\xE1tor \xB7 p\u016Fvod, povol\xE1n\xED a osobnost</h2>
  <p>Generov\xE1n\xED po jednom kliknut\xED bez ru\u010Dn\xEDch hod\u016F. Popis se rozeb\xEDr\xE1 <strong>v\xFDhradn\u011B ve va\u0161em prohl\xED\u017Ee\u010Di</strong> pomoc\xED \u010Desk\xE9ho slovn\xEDku, pravidel pro z\xE1por, kontextu v\u011Bt a dohledateln\xFDch indici\xED. Neodes\xEDl\xE1 se na \u017E\xE1dn\xFD AI server a nen\xED pot\u0159eba API kl\xED\u010D ani platba. \u010Cist\u011B n\xE1hodn\xFD re\u017Eim je dostupn\xFD zvl\xE1\u0161\u0165 v registru.</p><form id="hmk-generator-config" autocomplete="off">
  <label class="hmk-generator-name">Jm\xE9no postavy<input type="text" name="name" maxlength="120" minlength="1" required autocomplete="off" placeholder="Zadejte jm\xE9no postavy"></label>
@@ -115502,8 +115519,8 @@ ${data.journal.filter((j) => j.calendarCampaignId === campaignKey4(clock) && j.c
  <label>Preferovan\xE9 povol\xE1n\xED<select name="occupation">${GENERATOR_OCCUPATION_PREFERENCES.map((v) => `<option value="${v === "Bez preference" ? "" : esc4(v)}">${esc4(v)}</option>`).join("")}</select></label>
  <label>Povahov\xE9 zam\u011B\u0159en\xED<select name="profile"><option value="random">Odvodit z rys\u016F a popisu</option>${Object.entries(AUTO_TRAIT_PROFILES).filter(([k]) => k !== "random").map(([k, v]) => `<option value="${esc4(k)}">${esc4(v.label)}</option>`).join("")}</select></label></div>
  <p class="muted">Libovoln\xFD po\u010Det vlastnost\xED. Jsou to popisn\xE9 charakterov\xE9 rysy; fyzick\xE1 stavba sama nep\u0159episuje n\xE1hodn\u011B ur\u010Den\xFD STR, END ani jin\xE9 HMK atributy.</p>
- <div class="actions"><button type="button" class="secondary" data-generator-reset-traits>Reset rys\u016F \u2013 od\u0161krtnout v\u0161e</button><span class="tiny">Rozpracovan\xE9 rysy z\u016Fstanou vybran\xE9 i po zav\u0159en\xED tohoto menu. Reset vyma\u017Ee pouze v\xFDb\u011Br rys\u016F.</span></div>
- ${GENERATOR_TRAIT_GROUPS.map((g) => `<fieldset><legend>${esc4(g.name)}</legend><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:4px">${g.traits.map((t) => `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="trait" value="${esc4(t)}" autocomplete="off">${esc4(t)}</label>`).join("")}</div></fieldset>`).join("")}
+ <div class="actions"><button type="button" class="secondary" data-generator-reset-traits>Reset rys\u016F \u2013 od\u0161krtnout v\u0161e</button><span class="tiny">Reset vyma\u017Ee pouze v\xFDb\u011Br rys\u016F.</span></div>
+ ${GENERATOR_TRAIT_GROUPS.map((g) => `<fieldset><legend>${esc4(g.name)}</legend><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:4px">${[...g.traits].sort(compareTraits).map((t) => `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" name="trait" value="${esc4(t)}" autocomplete="off">${esc4(t)}</label>`).join("")}</div></fieldset>`).join("")}
  <label>Voln\xFD popis postavy, max. 3000 znak\u016F<textarea name="description" maxlength="3000" rows="4" placeholder="Nap\u0159. huben\xE1 vzd\u011Blan\xE1 samot\xE1\u0159ka, kter\xE1 r\xE1da zkoum\xE1 star\xE9 rukopisy a ob\xE1v\xE1 se boje."></textarea></label>
  <p class="tiny">V\xFDklad je lok\xE1ln\xED a orienta\u010Dn\xED. Rozpozn\xE1van\xE9 indicie a nejistoty uvid\xEDte n\xED\u017Ee je\u0161t\u011B p\u0159ed generov\xE1n\xEDm. Nen\xED to jazykov\xFD model; slo\u017Eit\xE9 metafory \u010Di nejednozna\u010Dn\xE9 v\u011Bty mohou vy\u017Eadovat checkboxy nebo explicitn\xED v\xFDb\u011Br profese. Hody, Wealth a z\xE1kazy HMK se nem\u011Bn\xED.</p>
  <div class="notice tiny" id="generator-semantic-preview" aria-live="polite">P\u0159i psan\xED se zobraz\xED \xFAdaje z popisu a jejich vyu\u017Eit\xED. V\xFDchoz\xED Folk je Human.</div><div class="actions"><button type="submit">\u2726 Vygenerovat bez dal\u0161\xEDch dotaz\u016F</button><button type="button" class="secondary" data-action="cancel-editor">Zru\u0161it</button></div></form></section></div>`;
@@ -136897,11 +136914,12 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           done = true;
           resolve(v);
         };
+        const cancel = dlg.querySelector("[data-fate-cancel]");
         dlg.addEventListener("cancel", (e) => {
           e.preventDefault();
-          finish3({ cancelled: true });
+          cancel.click();
         });
-        dlg.querySelector("[data-fate-cancel]").addEventListener("click", () => finish3({ cancelled: true }));
+        cancel.addEventListener("click", () => finish3({ cancelled: true }));
         dlg.querySelector("[data-fate-skip]").addEventListener("click", () => finish3(null));
         const updateCS = () => {
           const roll3 = Number(dlg.querySelector("[name=fateRoll]").value);
@@ -155020,10 +155038,14 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
   ${classifiedNpcDetailsHTML(b.details)}
   ${description ? `<details><summary>P\u016Fvodn\xED voln\xFD popis</summary><p>${esc4(description)}</p></details>` : ""}</details>`;
   }
+  function selectedGeneratorTraits(values3) {
+    const selectedTraits = new Set(values3.getAll("trait"));
+    return GENERATOR_TRAITS.filter((trait) => selectedTraits.has(trait));
+  }
   function updateGeneratorSemanticPreview(form) {
     const target = form?.querySelector("#generator-semantic-preview");
     if (!target) return;
-    const v = new FormData(form), parsed = interpretCharacterDescription(v.get("description"), v.getAll("trait").map(String));
+    const v = new FormData(form), parsed = interpretCharacterDescription(v.get("description"), selectedGeneratorTraits(v));
     const preferences = { folk: String(v.get("folk") || ""), occupation: String(v.get("occupation") || "") };
     const intent2 = generatorIntent(parsed, preferences), bio = parsed.biography;
     const profile6 = v.get("profile") === "random" ? parsed.primary : v.get("profile");
@@ -155082,7 +155104,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     e.stopImmediatePropagation();
     if (!e.target.reportValidity()) return;
     const v = new FormData(e.target);
-    const traits = v.getAll("trait").map(String);
+    const traits = selectedGeneratorTraits(v);
     const preferences = { name: String(v.get("name") || "").trim(), kind: v.get("kind") === "NPC" ? "NPC" : "PC", folk: String(v.get("folk") || ""), occupation: String(v.get("occupation") || ""), traits, description: String(v.get("description") || "") };
     const profile6 = String(v.get("profile") || "random");
     void generateCharacterFullyAutomatically("traits", profile6, preferences);
@@ -162046,11 +162068,12 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     episodeStageBaseline = null;
   }
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !overlay || !event.target?.closest?.(".editor-backdrop")) return;
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat || document.querySelector("dialog[open]")) return;
+    const cancel = automaticGenerationPanel?.querySelector("[data-auto-generation-stop]") || (overlay ? app.querySelector('.editor-backdrop :is([data-action="cancel-editor"],[data-chronicle-cancel])') : view === "sheet" && sheetEditingId ? app.querySelector("[data-sheet-cancel]") : view === "creation" ? app.querySelector("[data-creation-leave]") : null);
+    if (!cancel || cancel.disabled) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    overlay = null;
-    render();
+    cancel.click();
   }, true);
   document.addEventListener("change", (e) => {
     const confirm3 = e.target.closest?.("[data-episode-emergency-confirm]");

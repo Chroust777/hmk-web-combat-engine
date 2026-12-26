@@ -845,3 +845,9 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - Doplněny tabulky pro Trapping, kažení a konzervaci (HMK 85) a pro Weather Lore, WF, směry d12 a dobu regionálního větru (64). Ověřeny hodnoty na obrazu PDF, ve výpočtech a podle rozsahu i v Chromium.
 - Trapping připustí jeden volitelný Secondary Modifier, Woodworking nebo Metalcraft. Při S/CS rozhoduje o +1 SV potvrzená volba v původním Survival testu. Před změnou šlo při hodu použít nesouvisející dovednosti a správný bonus pak opomenout. Spotřeba úlovku teď přímo ve formuláři respektuje množství jedlé potravy.
 - Živě ověřen postup od 480 odpracovaných minut přes výnos a převzetí masa až po kažení, konzervaci, spotřebu, odložení a reload. V projektu Weather Lore prošly všechny čtyři výsledky a regionální vítr se zápisem v Kalendáři. Strojově 1 621 porovnání a 29 odmítnutí. Otevřený zůstává živý Tracking CF s navazujícím Bearing, Fishing CF a Jumping CF. [Pravidlový rozpis a testovací důkazy](HMK-audit-Encyklopedie-Survival-a-Pocasi-v94.432.md).
+
+## Generátor dle rysů a zrušení klávesou Esc · v94.433
+
+- Všech deset skupin rysů je ve formuláři seřazeno českou abecedou. Výklad a generování dostávají stejnou sadu voleb v původním katalogovém pořadí.
+- Esc volá stávající akci Zrušit otevřeného editoru. Ověřeno v generátoru, ruční tvorbě, editaci deníku, inventáři, Fate, cestovní kronice, Chat a editoru značky Atlasu. V chatu se zruší upravovaný formulář a chat zůstane otevřený.
+- [Audit, reprodukce a testovací důkazy](HMK-audit-Generator-Rysy-a-Escape-v94.433.md).
