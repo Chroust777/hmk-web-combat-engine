@@ -131,32 +131,33 @@ export function prepareAutomaticStep(form,character,{profile='random',die=secure
   return 'next';
  }
  if(step===5){
-  if(plan){
+  const origin=plan||preferences.birthRealm;
+  if(origin){
    // HMK p.24: explicit choice of birthplace is lawful and requires no
    // fictitious regional dice. Tribal subgroup, when compulsory, still uses
    // actual software d100 and stores preselection trials separately.
-   if(!put(form,'birthRegion',plan.region)||!put(form,'birthplace',plan.realm))
+   if(!put(form,'birthRegion',origin.region)||!put(form,'birthplace',origin.realm))
     throw Error('Plánované regionální místo není ve skutečném průvodci');
-   if(plan.regionRolls?.length){
+   if(origin.regionRolls?.length){
     // Hârn Orbáal: the printed d100 disambiguates ruling Ivínian vs Jarin.
     // A legitimate software d100 is used; rejected candidate rolls are
     // NOT attributed to the final character.
-    const regionRoll=chooseMatchingTrial(die,100,plan.regionRolls,plan.rejectedRegionRolls);
+    const regionRoll=chooseMatchingTrial(die,100,origin.regionRolls,origin.rejectedRegionRolls);
     if(!put(form,'regionRoll',regionRoll))throw Error('Povinný Hârn d100 není dostupný');
    }
-   if(plan.tribeRolls?.length){
+   if(origin.tribeRolls?.length){
     // The region-specific numeric field is disabled until the manual wizard
     // recalculates visibility after the initial region selection. Activate
     // only the verified obligatory Altic/Harn tribe die; the normal CAS
     // still checks both realm and the resulting tribe/subsistence.
     const tribe=form.elements.namedItem('regionTribeRoll');
-    if(tribe?.disabled&&['Áltôr','Hârn'].includes(plan.region))tribe.disabled=false;
-    const r=chooseMatchingTrial(die,100,plan.tribeRolls,plan.rejectedTribeRolls??=[]);
+    if(tribe?.disabled&&['Áltôr','Hârn'].includes(origin.region))tribe.disabled=false;
+    const r=chooseMatchingTrial(die,100,origin.tribeRolls,origin.rejectedTribeRolls??=[]);
     if(!put(form,'regionTribeRoll',r))throw Error('Plán: nelze zaznamenat povinný Áltôr tribe d100');
    }
-   if(plan.regionCommunityChoice&&!plan.regionRolls?.length)put(form,'regionCommunityChoice',plan.regionCommunityChoice);
+   if(origin.regionCommunityChoice&&!origin.regionRolls?.length)put(form,'regionCommunityChoice',origin.regionCommunityChoice);
    for(const name of ['nativeLanguageChoice','regionDialectChoice','regionAzeriDialectChoice','regionCommunityChoice']){
-    if(name==='regionCommunityChoice'&&plan.regionCommunityChoice)continue;
+    if(name==='regionCommunityChoice'&&origin.regionCommunityChoice)continue;
     choice(form,name,die);
    }
    if(form.elements.namedItem('nativeLanguageRoll'))put(form,'nativeLanguageRoll',die(2));

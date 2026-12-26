@@ -76,7 +76,7 @@ function hairColumnFor(complexion){return hairColumn(complexion);}
 /** Deliberate selections never create fictitious dice. `mode=manual` leaves
  * unprovided values empty; `mode=auto` rolls all unselected fields.
  * A manually supplied d100 remains a real die, distinct from a choice. */
-export function generateAppearance(character,die,preferences=character?.hmk?.creation?.values?.appearancePreferences||{},mode='auto'){
+export function generateAppearance(character,die,preferences=character?.hmk?.creation?.values?.appearancePreferences||{},mode='auto',narrativeChoices={}){
  const h=character?.hmk||{},creation=h.creation||{},rawSTR=creation.attributeProof?.str?.adultMinimum;
  const folk=h.folk||creation.values?.folk||'Human';
  const opts=preferences||{},automatic=mode==='auto';
@@ -84,8 +84,10 @@ export function generateAppearance(character,die,preferences=character?.hmk?.cre
  const d=(label,sides)=>{const n=roll(die,sides);result.rolls[label]=n;return n};
  const chosen=(field,column,rollName,table)=>{
   if(!column)return null;
-  const choice=String(opts[field+'Choice']||'');
   const raw=String(opts[rollName]??'').trim();
+  const requested=narrativeChoices[field];
+  const choice=String(opts[field+'Choice']||
+   (automatic&&!raw&&labels(table[column]).includes(requested)?requested:''));
   if(choice&&raw)throw Error('Appearance '+field+': zvolte buď výsledek, nebo hod d100 (ne obojí).');
   if(choice){if(!labels(table[column]).includes(choice))throw Error('Appearance '+field+': vybraná hodnota není v tabulce '+column);result.methods[field]='choice';return choice;}
   if(raw){const n=Number(raw);if(!Number.isInteger(n)||n<1||n>100)throw Error('Appearance: neplatný fyzický '+rollName);result.methods[field]='physical-d100';result.rolls[rollName]=n;return fromTable(table[column],n);}
@@ -105,7 +107,11 @@ export function generateAppearance(character,die,preferences=character?.hmk?.cre
  result.handColumn=options.handColumn;
  const hand=chosen('handedness',options.handColumn,'handD100',HAND);if(hand)result.values.handedness=hand;
  if(Number.isSafeInteger(rawSTR)){
-  const raw=String(opts.buildD100??'').trim(),height=String(opts.heightChoice??'').trim();
+  const raw=String(opts.buildD100??'').trim();
+  const ordered=options.heightRows;
+  const hinted=automatic&&!raw?(narrativeChoices.heightPreference==='tall'?ordered.at(-1):
+   narrativeChoices.heightPreference==='short'?ordered[0]:null):null;
+  const height=String(opts.heightChoice??'').trim()||(hinted?hinted.heightIn+' in':'');
   if(raw&&height)throw Error('Appearance Build: buď přímá výška, nebo d100 (ne obojí).');
   let build=null;
   if(height){

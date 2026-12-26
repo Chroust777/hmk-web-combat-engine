@@ -9,6 +9,14 @@ import {OCCUPATIONS,classFromRoll,VERIFIED_REGIONS,SOCIETY_TABLES,regionAllowedF
 import {eligibleOccupations} from './hmk-creation-eligibility.js';
 import {TALENT_NAMES} from './hmk-arcane-talent.js';
 function acceptableName(actual,request){return actual===request||actual.startsWith(request+' (')||actual.startsWith(request+':');}
+function witnessesFromSelectedRealm(folk,selection){
+ if(!folk||!selection||selection.region==='Dalkésh'||!regionAllowedForFolk(selection.region,folk))return [];
+ let proof;
+ try{proof=realmFromRegionSelection(selection.region,selection.realm);}
+ catch{return [];}
+ return [...new Set((SOCIETY_TABLES[proof.society]?.d20||[]).map(([,value])=>value))]
+  .map(socialClass=>({...selection,folk,society:proof.society,socialClass,pantheon:proof.pantheon,subsistence:proof.subsistence}));
+}
 function witnessesForFolk(name,folk){
  const recorded=TARGET_WITNESSES[name]??[];
  if(!folk||folk==='Human')return recorded;
@@ -23,13 +31,14 @@ function witnessesForFolk(name,folk){
   [...new Set(SOCIETY_TABLES[row.society].d20.map(([,socialClass])=>socialClass))]
    .map(socialClass=>({folk,region,realm:row.realm,society:row.society,socialClass,pantheon:row.pantheon})));
 }
-export function chooseOccupationTarget(request,preferredFolk=''){
+export function chooseOccupationTarget(request,preferredFolk='',preferredRealm=null){
  const desired=String(request??'').trim();if(!desired)return null;
  const keys=Object.hasOwn(OCCUPATIONS,desired)?[desired]:Object.keys(OCCUPATIONS).filter(n=>acceptableName(n,desired));
  if(!keys.length)throw Error('Požadované povolání nemá katalogový profil: '+desired);
- const options=[];
- for(const name of keys)for(const w of witnessesForFolk(name,preferredFolk)){
+ const options=[],explicitWitnesses=witnessesFromSelectedRealm(preferredFolk,preferredRealm);
+ for(const name of keys)for(const w of (explicitWitnesses.length?explicitWitnesses:witnessesForFolk(name,preferredFolk))){
   if(preferredFolk&&preferredFolk!==w.folk)continue;
+  if(preferredRealm&&(w.realm!==preferredRealm.realm||w.region!==preferredRealm.region))continue;
   if(!regionAllowedForFolk(w.region,w.folk)||!VERIFIED_REGIONS[w.region])continue;
   // Revalidate the *selected* realm against current rules; reject stale witness.
   let realm, tribeRolls=[],regionRolls=[],regionCommunityChoice='';

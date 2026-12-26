@@ -1,0 +1,1 @@
+{"status": "PASS", "case": "wrong-birth", "page": null, "occupation": "Farmer", "actualBirthplace": "Nárolis Military Province", "age": {"kind": "exact", "value": 35, "upper": null, "label": "35 let"}, "categories": ["chronology"], "appearance": [], "reload": true, "dialogs": []}

@@ -1,0 +1,343 @@
+{"type":"summary","count":342,"metrics":{"folk":87,"age":102,"office":111,"job":146,"skill":153,"trait":212,"place":27,"exception":42,"relationships":57,"birthYear":20,"looks":1,"context":334}}
+{"page":4,"folk":"Kúzhai","age":"215 let","job":[],"offices":["král"],"places":[],"unusual":null,"categories":["appearance","expertise","temperament","assets","motives"],"birthYear":null,"language":["Hârnic"]}
+{"page":5,"folk":"Kúzhai","age":"163 let","job":[],"offices":["královna","velení Rear Guard"],"places":[],"unusual":null,"categories":["appearance","temperament","expertise","affiliation","relationships","motives","assets"],"birthYear":null,"language":[]}
+{"page":6,"folk":"Kúzhai","age":"111 let","job":["Mercantyler"],"offices":["korunní princ"],"places":[],"unusual":null,"categories":["expertise","appearance","temperament","interests","motives"],"birthYear":null,"language":[]}
+{"page":7,"folk":"Kúzhai","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","temperament","expertise","interests","motives"],"birthYear":null,"language":[]}
+{"page":8,"folk":"Kúzhai","age":"99 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","chronology","appearance","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":9,"folk":"Kúzhai","age":"90 let","job":["Man-at-arms"],"offices":["velení King’s Guard"],"places":[],"unusual":null,"categories":["affiliation","appearance","temperament","expertise","motives"],"birthYear":null,"language":[]}
+{"page":10,"folk":"Kúzhai","job":[],"offices":["správce královského domu"],"places":[],"unusual":null,"categories":["expertise","appearance","temperament","motives"],"birthYear":null,"language":[]}
+{"page":11,"folk":"Kúzhai","age":"téměř 300 let","job":[],"offices":["královská pokladnice"],"places":[],"unusual":null,"categories":["assets","interests"],"birthYear":null,"language":[]}
+{"page":12,"folk":"Kúzhai","job":[],"offices":["High Justiciar","soudkyně"],"places":[{"kind":"pracoviště","name":"Arinchone"}],"unusual":null,"categories":["appearance","temperament","motives","expertise"],"birthYear":null,"language":[]}
+{"page":13,"folk":"Human","age":"39 let","job":[],"offices":["baron"],"places":[],"unusual":null,"categories":["appearance","temperament","motives","expertise","assets"],"birthYear":null,"language":[]}
+{"page":14,"folk":"Kúzhai","age":"86 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["assets","appearance","expertise"],"birthYear":null,"language":[]}
+{"page":15,"folk":"Human","age":"33 let","job":["Apothecary"],"offices":[],"places":[{"kind":"pracoviště","name":"Azadmere"}],"unusual":null,"categories":["relationships","affiliation","temperament","appearance","expertise","motives"],"birthYear":null,"language":[]}
+{"page":16,"folk":"Kúzhai","age":"104 let","job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","assets","appearance","temperament","motives"],"birthYear":null,"language":[]}
+{"page":17,"folk":"Kúzhai","age":"79 let","job":["Scribe"],"offices":[],"places":[{"kind":"pracoviště","name":"C3"}],"unusual":null,"categories":["assets","appearance","relationships","motives","affiliation"],"birthYear":null,"language":[]}
+{"page":18,"folk":"Kúzhai","age":"98 let","job":["Glassworker"],"offices":[],"places":[],"unusual":null,"categories":["relationships","affiliation","appearance","motives","temperament","interests"],"birthYear":null,"language":[]}
+{"page":19,"folk":"Kúzhai","age":"126 let","job":["Herald"],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":20,"folk":"Human","age":"42 let","job":["Innkeeper"],"offices":[],"places":[],"unusual":null,"categories":["appearance","motives","expertise","temperament"],"birthYear":null,"language":[]}
+{"page":21,"folk":"Human","age":"46 let","job":["Fisher"],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":22,"folk":"Human","age":"32 let","job":["Hunter"],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","motives","expertise","chronology","affiliation"],"birthYear":null,"language":[]}
+{"page":23,"folk":"Human","age":"37 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","expertise","relationships","motives"],"birthYear":null,"language":[]}
+{"page":24,"folk":"Human","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","motives","appearance","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":25,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["motives","appearance","assets","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":26,"folk":null,"job":["Herder"],"offices":[],"places":[],"unusual":null,"categories":["expertise","temperament","relationships"],"birthYear":null,"language":[]}
+{"page":27,"folk":null,"job":["Locksmith"],"offices":[],"places":[],"unusual":null,"categories":["temperament","appearance","assets"],"birthYear":null,"language":[]}
+{"page":28,"folk":null,"job":[],"offices":["člen Low Guard"],"places":[],"unusual":null,"categories":["affiliation","interests","temperament","expertise","appearance","assets"],"birthYear":null,"language":[]}
+{"page":29,"folk":null,"age":"79 let","job":["Mason"],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","appearance","interests","assets"],"birthYear":null,"language":[]}
+{"page":30,"folk":null,"age":"69 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","motives","expertise","interests"],"birthYear":null,"language":[]}
+{"page":31,"folk":null,"age":"45 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":32,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","chronology","appearance","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":33,"folk":"Human","job":["Bureaucrat","Fisher"],"offices":["správce"],"places":[],"unusual":null,"categories":["expertise","temperament","interests"],"birthYear":null,"language":[]}
+{"page":34,"folk":"Kúzhai","age":"122 let","job":["Alchemist"],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament"],"birthYear":null,"language":[]}
+{"page":35,"folk":null,"job":["Metalsmith"],"offices":[],"places":[],"unusual":null,"categories":["expertise","affiliation","appearance","temperament","interests","chronology"],"birthYear":null,"language":[]}
+{"page":36,"folk":null,"age":"téměř 250 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["expertise","appearance","motives"],"birthYear":null,"language":[]}
+{"page":37,"folk":"Human","job":["Mason"],"offices":[],"places":[],"unusual":null,"categories":["expertise","appearance","temperament","assets","interests"],"birthYear":null,"language":[]}
+{"page":38,"folk":null,"job":["Embalmer"],"offices":[],"places":[],"unusual":null,"categories":["expertise","appearance","temperament","relationships","interests"],"birthYear":null,"language":[]}
+{"page":39,"folk":null,"age":"50 let","job":[],"offices":["hrabě"],"places":[],"unusual":null,"categories":["temperament","relationships","affiliation"],"birthYear":null,"language":[]}
+{"page":40,"folk":null,"job":[],"offices":["klanová hlava"],"places":[],"unusual":null,"categories":["relationships","expertise","assets","affiliation","appearance","temperament","interests"],"birthYear":null,"language":[]}
+{"page":41,"folk":null,"job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","assets"],"birthYear":null,"language":[]}
+{"page":42,"folk":null,"job":["Apothecary"],"offices":[],"places":[],"unusual":null,"categories":["health","appearance","temperament"],"birthYear":null,"language":[]}
+{"page":43,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["motives","appearance","expertise","temperament","chronology","interests"],"birthYear":null,"language":[]}
+{"page":44,"folk":null,"job":["Litigant"],"offices":[],"places":[],"unusual":null,"categories":["assets","appearance","expertise","temperament","chronology","interests"],"birthYear":null,"language":[]}
+{"page":45,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":46,"folk":null,"job":["Hunter"],"offices":["baron"],"places":[],"unusual":null,"categories":["expertise","appearance"],"birthYear":null,"language":[]}
+{"page":47,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","assets","appearance","interests","temperament"],"birthYear":null,"language":[]}
+{"page":48,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["motives","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":49,"folk":null,"job":["Physician"],"offices":[],"places":[],"unusual":null,"categories":["chronology","appearance","temperament","health","relationships","interests"],"birthYear":null,"language":[]}
+{"page":50,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["temperament","appearance","interests","motives","relationships"],"birthYear":null,"language":[]}
+{"page":51,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["interests","temperament"],"birthYear":null,"language":[]}
+{"page":52,"folk":"Kúzhai","age":"156 let","job":["Mercantyler"],"offices":["klanová hlava"],"places":[],"unusual":null,"categories":["relationships","affiliation","appearance","temperament","expertise","motives"],"birthYear":null,"language":["Hârnic"]}
+{"page":53,"folk":"Kúzhai","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","interests","temperament","affiliation"],"birthYear":null,"language":[]}
+{"page":54,"folk":"Human","job":["Apothecary"],"offices":["představená klanu"],"places":[],"unusual":null,"categories":["relationships","expertise","affiliation","temperament","assets"],"birthYear":null,"language":[]}
+{"page":55,"folk":"Kúzhai","age":"60 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","expertise","temperament"],"birthYear":null,"language":[]}
+{"page":56,"folk":"Human","age":"přes 70 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["expertise","relationships"],"birthYear":null,"language":[]}
+{"page":57,"folk":"Kúzhai","age":"přes 200 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","health"],"birthYear":null,"language":[]}
+{"page":58,"folk":"Human","age":"19 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","motives","assets"],"birthYear":null,"language":[]}
+{"page":59,"folk":"Kúzhai","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","expertise","interests","temperament","relationships","motives","affiliation"],"birthYear":null,"language":[]}
+{"page":60,"folk":"Kúzhai","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","motives","expertise"],"birthYear":null,"language":[]}
+{"page":61,"folk":"Kúzhai","job":["Metalsmith"],"offices":[],"places":[],"unusual":null,"categories":["appearance","expertise","motives"],"birthYear":null,"language":[]}
+{"page":62,"folk":"Kúzhai","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","interests","assets"],"birthYear":null,"language":[]}
+{"page":63,"folk":"Kúzhai","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","interests"],"birthYear":null,"language":[]}
+{"page":64,"folk":"Human","age":"37 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["temperament","relationships","interests","expertise"],"birthYear":null,"language":[]}
+{"page":65,"folk":"Human","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","expertise","relationships","interests"],"birthYear":null,"language":[]}
+{"page":66,"folk":"Human","age":"43 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","relationships","motives","expertise"],"birthYear":null,"language":[]}
+{"page":67,"folk":"Human","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","expertise","motives","relationships","assets"],"birthYear":null,"language":[]}
+{"page":68,"folk":"Human","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","motives","interests","relationships"],"birthYear":null,"language":[]}
+{"page":69,"folk":"Human","job":["Seaman"],"offices":[],"places":[],"unusual":null,"categories":["appearance","relationships","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":70,"folk":"Human","job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":71,"folk":null,"age":"24 let","job":[],"offices":["přístavní správce"],"places":[],"unusual":null,"categories":["expertise","chronology","appearance","interests"],"birthYear":null,"language":[]}
+{"page":72,"folk":"Human","age":"55 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":73,"folk":"Human","job":["Seaman"],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","assets","interests","motives"],"birthYear":null,"language":[]}
+{"page":74,"folk":"Kúzhai","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","relationships","interests","motives"],"birthYear":null,"language":[]}
+{"page":75,"folk":"Kúzhai","age":"211 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","expertise","temperament","relationships","interests"],"birthYear":null,"language":[]}
+{"page":76,"folk":"Kúzhai","age":"68 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","relationships","temperament","interests","motives"],"birthYear":null,"language":[]}
+{"page":77,"folk":"Kúzhai","age":"90 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","relationships","affiliation","interests","motives"],"birthYear":null,"language":[]}
+{"page":78,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","expertise","assets","relationships","affiliation","temperament","interests"],"birthYear":null,"language":[]}
+{"page":79,"folk":"Kúzhai","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","assets","health","interests"],"birthYear":null,"language":[]}
+{"page":80,"folk":"Human","age":"12 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["appearance","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":81,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["expertise"],"birthYear":null,"language":[]}
+{"page":82,"folk":"Human","age":"17 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","assets","interests","chronology"],"birthYear":null,"language":[]}
+{"page":83,"folk":"Human","age":"věk výslovně neurčen","job":["Priest"],"offices":[],"places":[],"unusual":null,"categories":["appearance","expertise","interests"],"birthYear":null,"language":[]}
+{"page":84,"folk":"Human","age":"43 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","relationships","affiliation","expertise","interests"],"birthYear":null,"language":[]}
+{"page":85,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","interests","temperament","motives","expertise"],"birthYear":null,"language":[]}
+{"page":86,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","relationships","affiliation","health","interests","expertise"],"birthYear":null,"language":[]}
+{"page":87,"folk":"Human","age":"věk výslovně neurčen","job":["Litigant"],"offices":[],"places":[],"unusual":null,"categories":["relationships","affiliation","appearance","expertise","interests"],"birthYear":null,"language":[]}
+{"page":88,"folk":"Kúzhai","job":[],"offices":["klanová hlava"],"places":[],"unusual":null,"categories":["relationships","affiliation","appearance","interests","motives"],"birthYear":null,"language":[]}
+{"page":89,"folk":"Kúzhai","age":"méně než 30 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","affiliation","appearance","temperament","motives","interests","expertise"],"birthYear":null,"language":[]}
+{"page":90,"folk":"Human","age":"věk výslovně neurčen","job":["Mercantyler"],"offices":["klanová hlava"],"places":[],"unusual":null,"categories":["relationships","affiliation","appearance","expertise","interests"],"birthYear":null,"language":[]}
+{"page":91,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[{"kind":"působiště","name":"Norstane"}],"unusual":null,"categories":["relationships","temperament","motives","assets"],"birthYear":null,"language":[]}
+{"page":92,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","temperament","assets","interests","affiliation"],"birthYear":null,"language":[]}
+{"page":93,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[{"kind":"působiště","name":"Ulvanu"}],"unusual":null,"categories":["relationships","temperament","interests"],"birthYear":null,"language":[]}
+{"page":94,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":["klanová hlava"],"places":[],"unusual":null,"categories":["health","relationships","affiliation","temperament","assets"],"birthYear":null,"language":[]}
+{"page":95,"folk":"Human","age":"věk výslovně neurčen","job":["Ostler","Hideworker"],"offices":["správce"],"places":[],"unusual":null,"categories":["relationships","affiliation","appearance","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":96,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","interests"],"birthYear":null,"language":[]}
+{"page":97,"folk":"Human","age":"19 let","job":["Ostler"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":98,"folk":"Human","age":"17 let","job":["Ostler"],"offices":[],"places":[],"unusual":null,"categories":["motives","expertise"],"birthYear":null,"language":[]}
+{"page":99,"folk":"Human","age":"15 let","job":["Fisher"],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["appearance","temperament","interests","expertise","assets"],"birthYear":null,"language":[]}
+{"page":100,"folk":"Kúzhai","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":101,"folk":"Kúzhai","age":"věk výslovně neurčen","job":["Herald"],"offices":["správce"],"places":[],"unusual":null,"categories":["relationships","appearance","expertise","temperament","interests","motives"],"birthYear":null,"language":[]}
+{"page":102,"folk":"Human","age":"věk výslovně neurčen","job":["Metalsmith"],"offices":[],"places":[],"unusual":null,"categories":["appearance","assets","temperament","expertise","motives","interests"],"birthYear":null,"language":[]}
+{"page":103,"folk":"Human","age":"věk výslovně neurčen","job":["Salter"],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","interests","motives"],"birthYear":null,"language":[]}
+{"page":104,"folk":"Human","age":"věk výslovně neurčen","job":["Woodcrafter"],"offices":[],"places":[],"unusual":null,"categories":["appearance","motives","relationships","interests","expertise"],"birthYear":null,"language":[]}
+{"page":105,"folk":"Human","age":"věk výslovně neurčen","job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament","health","interests"],"birthYear":null,"language":[]}
+{"page":106,"folk":"Kúzhai","age":"21 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["appearance","temperament","motives","interests","expertise"],"birthYear":null,"language":[]}
+{"page":107,"folk":"Kúzhai","age":"11 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","appearance","assets","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":108,"folk":"Kúzhai","age":"194 let","job":["Salter"],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","interests"],"birthYear":null,"language":[]}
+{"page":109,"folk":"Kúzhai","age":"121 let","job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","temperament","relationships","interests"],"birthYear":null,"language":[]}
+{"page":110,"folk":"Kúzhai","age":"85 let","job":["Potter"],"offices":[],"places":[],"unusual":null,"categories":["relationships","interests"],"birthYear":null,"language":[]}
+{"page":111,"folk":null,"age":"36 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","appearance","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":112,"folk":null,"age":"26 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","appearance","assets","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":113,"folk":null,"age":"13 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","appearance","temperament","assets","motives","expertise"],"birthYear":null,"language":[]}
+{"page":114,"folk":null,"age":"6 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","assets","expertise"],"birthYear":null,"language":[]}
+{"page":115,"folk":null,"age":"17 let","job":["Hunter"],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":116,"folk":null,"age":"15 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","motives","expertise"],"birthYear":null,"language":[]}
+{"page":117,"folk":null,"age":"7 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":118,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":119,"folk":null,"job":[],"offices":["seržant"],"places":[],"unusual":null,"categories":["expertise","temperament"],"birthYear":null,"language":[]}
+{"page":120,"folk":null,"job":[],"offices":["rytíř","velitel posádky"],"places":[],"unusual":null,"categories":["relationships","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":121,"folk":null,"job":["Cook"],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise"],"birthYear":null,"language":[]}
+{"page":122,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","temperament","motives","interests"],"birthYear":null,"language":[]}
+{"page":123,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","assets","interests"],"birthYear":null,"language":[]}
+{"page":124,"folk":null,"job":[],"offices":["korunní princ"],"places":[],"unusual":null,"categories":["temperament","motives","expertise"],"birthYear":null,"language":[]}
+{"page":125,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Bestiář","categories":["temperament"],"birthYear":null,"language":[]}
+{"page":126,"folk":"Kúzhai","job":["Shèk-Pvâr (Jmôrvi)"],"offices":[],"places":[],"unusual":null,"categories":["expertise","motives"],"birthYear":null,"language":[]}
+{"page":127,"folk":null,"job":[],"offices":["rytíř","Reblena"],"places":[],"unusual":null,"categories":["relationships","appearance","expertise","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":128,"folk":null,"job":["Hunter","Priest"],"offices":[],"places":[],"unusual":null,"categories":["appearance","health","expertise"],"birthYear":null,"language":[]}
+{"page":129,"folk":null,"age":"65 let","job":["Bureaucrat"],"offices":["rytíř","bailiff"],"places":[{"kind":"působiště","name":"Teverlu"}],"unusual":null,"categories":["appearance","assets"],"birthYear":null,"language":[]}
+{"page":130,"folk":null,"age":"47 let","job":["Priest (Laráni)","Priest"],"offices":["Serolan"],"places":[],"unusual":null,"categories":["relationships","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":131,"folk":null,"job":["Priest (Peóni)","Priest"],"offices":["Pelnala"],"places":[],"unusual":null,"categories":["affiliation","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":132,"folk":null,"job":["Priest (Ilvîr: Ceramics)","Priest (Ilvîr: Drawing)","Priest (Ilvîr: Textilecraft)","Priest"],"offices":[],"places":[],"unusual":null,"categories":["relationships","affiliation","temperament","expertise","chronology","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":133,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","interests","affiliation","motives"],"birthYear":null,"language":[]}
+{"page":134,"folk":null,"job":["Priest (Haléa)","Priest"],"offices":["Aramia"],"places":[],"unusual":null,"categories":["expertise","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":135,"folk":"Human","job":["Mercenary"],"offices":["rytíř","správce hradu","správce"],"places":[],"unusual":null,"categories":["expertise","temperament"],"birthYear":null,"language":[]}
+{"page":136,"folk":null,"job":["Innkeeper"],"offices":["radní"],"places":[],"unusual":null,"categories":["affiliation"],"birthYear":null,"language":[]}
+{"page":137,"folk":null,"job":["Innkeeper"],"offices":[],"places":[],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":138,"folk":null,"job":["Innkeeper"],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","temperament","assets"],"birthYear":null,"language":[]}
+{"page":139,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":140,"folk":null,"job":["Seaman"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":141,"folk":null,"job":["Shipwright"],"offices":[],"places":[],"unusual":null,"categories":["temperament"],"birthYear":null,"language":[]}
+{"page":142,"folk":null,"job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","temperament","assets"],"birthYear":null,"language":[]}
+{"page":143,"folk":null,"job":["Mercantyler","Salter"],"offices":[],"places":[],"unusual":null,"categories":["expertise","affiliation","appearance","assets"],"birthYear":null,"language":[]}
+{"page":144,"folk":null,"job":["Timberwright"],"offices":[],"places":[],"unusual":null,"categories":[],"birthYear":null,"language":[]}
+{"page":145,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":146,"folk":null,"job":["Mason"],"offices":["radní"],"places":[],"unusual":null,"categories":["affiliation","expertise","temperament","interests"],"birthYear":null,"language":[]}
+{"page":147,"folk":null,"job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","motives","interests"],"birthYear":null,"language":[]}
+{"page":148,"folk":null,"job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","assets"],"birthYear":null,"language":[]}
+{"page":149,"folk":null,"job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","temperament","motives","assets","interests"],"birthYear":null,"language":[]}
+{"page":150,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["expertise","relationships","interests"],"birthYear":null,"language":[]}
+{"page":151,"folk":null,"job":["Hideworker"],"offices":[],"places":[],"unusual":null,"categories":[],"birthYear":null,"language":[]}
+{"page":152,"folk":null,"job":["Teamster"],"offices":[],"places":[],"unusual":null,"categories":["temperament","expertise"],"birthYear":null,"language":[]}
+{"page":153,"folk":null,"job":["Metalsmith"],"offices":["radní"],"places":[],"unusual":null,"categories":["affiliation","motives"],"birthYear":null,"language":[]}
+{"page":154,"folk":null,"job":["Miller"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests"],"birthYear":null,"language":[]}
+{"page":155,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","interests"],"birthYear":null,"language":[]}
+{"page":156,"folk":null,"job":["Weaponcrafter"],"offices":["radní"],"places":[],"unusual":null,"categories":["affiliation","interests","motives"],"birthYear":null,"language":[]}
+{"page":157,"folk":null,"job":["Clothier"],"offices":[],"places":[],"unusual":null,"categories":["appearance"],"birthYear":null,"language":[]}
+{"page":158,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["appearance","interests"],"birthYear":null,"language":[]}
+{"page":159,"folk":null,"job":["Physician"],"offices":[],"places":[],"unusual":null,"categories":["health","assets"],"birthYear":null,"language":[]}
+{"page":160,"folk":null,"job":["Clothier"],"offices":[],"places":[],"unusual":null,"categories":["temperament","expertise"],"birthYear":null,"language":[]}
+{"page":161,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["assets","expertise","temperament","interests"],"birthYear":null,"language":[]}
+{"page":162,"folk":null,"job":["Woodcrafter"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests","relationships","expertise"],"birthYear":null,"language":[]}
+{"page":163,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","interests","expertise"],"birthYear":null,"language":[]}
+{"page":164,"folk":null,"job":["Tentmaker"],"offices":[],"places":[],"unusual":null,"categories":["motives","interests"],"birthYear":null,"language":[]}
+{"page":165,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["affiliation","temperament","assets","interests","expertise"],"birthYear":null,"language":[]}
+{"page":166,"folk":null,"job":["Lexigrapher","Scribe","Scholar"],"offices":[],"places":[],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":167,"folk":null,"job":["Toymaker"],"offices":[],"places":[],"unusual":null,"categories":["temperament"],"birthYear":null,"language":[]}
+{"page":168,"folk":null,"age":"18 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","motives","assets"],"birthYear":null,"language":[]}
+{"page":169,"folk":null,"job":["Embalmer"],"offices":[],"places":[],"unusual":null,"categories":[],"birthYear":null,"language":[]}
+{"page":170,"folk":null,"job":["Locksmith"],"offices":[],"places":[],"unusual":null,"categories":["temperament"],"birthYear":null,"language":[]}
+{"page":171,"folk":null,"job":["Woodcrafter"],"offices":[],"places":[],"unusual":null,"categories":["expertise","interests","affiliation","temperament"],"birthYear":null,"language":[]}
+{"page":172,"folk":null,"job":["Jeweller"],"offices":["radní"],"places":[],"unusual":null,"categories":["affiliation","interests"],"birthYear":null,"language":[]}
+{"page":173,"folk":null,"job":["Ratter"],"offices":[],"places":[],"unusual":null,"categories":["appearance","temperament"],"birthYear":null,"language":[]}
+{"page":174,"folk":null,"job":["Miller"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests"],"birthYear":null,"language":[]}
+{"page":175,"folk":null,"job":["Apothecary"],"offices":[],"places":[],"unusual":null,"categories":["expertise"],"birthYear":null,"language":["Taeldan"]}
+{"page":176,"folk":null,"job":["Thespian"],"offices":[],"places":[],"unusual":null,"categories":["expertise"],"birthYear":null,"language":[]}
+{"page":177,"folk":null,"job":["Innkeeper"],"offices":[],"places":[],"unusual":null,"categories":["temperament","assets","interests","motives"],"birthYear":null,"language":[]}
+{"page":178,"folk":null,"job":["Cook"],"offices":[],"places":[],"unusual":null,"categories":["appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":179,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":180,"folk":null,"age":"17 let","job":[],"offices":["panoš"],"places":[],"unusual":"Dětská NPC","categories":["relationships","affiliation","motives","temperament","expertise"],"birthYear":null,"language":[]}
+{"page":181,"folk":null,"age":"31 let","job":[],"offices":["rytíř","konstábl"],"places":[],"unusual":null,"categories":["relationships","temperament","affiliation"],"birthYear":null,"language":[]}
+{"page":182,"folk":null,"age":"26 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","health","interests"],"birthYear":693,"language":[]}
+{"page":183,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":184,"folk":null,"age":"21 let","job":[],"offices":["vdova"],"places":[],"unusual":null,"categories":["relationships","health","interests"],"birthYear":null,"language":[]}
+{"page":185,"folk":null,"age":"8 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":186,"folk":null,"age":"30 let","job":[],"offices":["bailiff"],"places":[{"kind":"působiště","name":"Tisbury"}],"unusual":null,"categories":["relationships","temperament","expertise","assets","appearance","interests"],"birthYear":689,"language":[]}
+{"page":187,"folk":null,"job":[],"offices":["rytíř","baron"],"places":[],"unusual":null,"categories":["relationships","temperament","expertise","assets"],"birthYear":null,"language":[]}
+{"page":188,"folk":null,"age":"29 let","job":["Scholar"],"offices":["rytíř","Serolan"],"places":[],"unusual":null,"categories":["relationships","temperament","interests"],"birthYear":null,"language":[]}
+{"page":189,"folk":null,"job":[],"offices":["rytíř","Royal Seneschal"],"places":[],"unusual":null,"categories":["relationships","expertise","interests"],"birthYear":null,"language":[]}
+{"page":190,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","temperament","assets","interests"],"birthYear":null,"language":[]}
+{"page":191,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":192,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["relationships","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":193,"folk":null,"age":"18 let","job":["Herald"],"offices":[],"places":[],"unusual":null,"categories":["relationships"],"birthYear":null,"language":[]}
+{"page":194,"folk":null,"age":"45 let","job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["relationships","assets","health","interests"],"birthYear":null,"language":[]}
+{"page":195,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","temperament","interests"],"birthYear":null,"language":[]}
+{"page":196,"folk":null,"job":[],"offices":["rytíř","šerif","baron"],"places":[],"unusual":null,"categories":["relationships","temperament","interests"],"birthYear":null,"language":[]}
+{"page":197,"folk":null,"age":"45 let","job":[],"offices":["rytíř","velení Lion’s Claws"],"places":[],"unusual":null,"categories":["affiliation","expertise","interests"],"birthYear":null,"language":[]}
+{"page":198,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["affiliation","expertise","relationships","motives","interests"],"birthYear":null,"language":[]}
+{"page":199,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["relationships","affiliation","temperament","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":200,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["affiliation","expertise","motives","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":201,"folk":null,"job":["Knight Bachelor"],"offices":["rytíř"],"places":[],"unusual":null,"categories":["affiliation","expertise","temperament","relationships","interests"],"birthYear":null,"language":[]}
+{"page":202,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","expertise","assets","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":203,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","chronology","temperament","motives","expertise"],"birthYear":718,"language":[]}
+{"page":204,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships"],"birthYear":null,"language":[]}
+{"page":205,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","temperament"],"birthYear":null,"language":[]}
+{"page":206,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["temperament","motives","chronology"],"birthYear":null,"language":[]}
+{"page":207,"folk":"Human","job":["Jeweller"],"offices":[],"places":[],"unusual":null,"categories":[],"birthYear":null,"language":[]}
+{"page":208,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests"],"birthYear":null,"language":[]}
+{"page":209,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":210,"folk":null,"job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["temperament","expertise"],"birthYear":null,"language":[]}
+{"page":211,"folk":null,"job":["Ostler"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests"],"birthYear":null,"language":[]}
+{"page":212,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["temperament","affiliation","expertise","interests"],"birthYear":null,"language":[]}
+{"page":213,"folk":null,"job":["Farmer","Innkeeper"],"offices":[],"places":[],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":214,"folk":null,"job":["Apothecary"],"offices":[],"places":[],"unusual":null,"categories":["expertise"],"birthYear":null,"language":[]}
+{"page":215,"folk":null,"job":["Chandler","Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["affiliation","temperament","expertise","motives"],"birthYear":null,"language":[]}
+{"page":216,"folk":null,"job":["Clothier"],"offices":[],"places":[],"unusual":null,"categories":["appearance","assets"],"birthYear":null,"language":[]}
+{"page":217,"folk":null,"job":["Mason"],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","temperament","interests"],"birthYear":null,"language":[]}
+{"page":218,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","assets","temperament","appearance","interests"],"birthYear":null,"language":[]}
+{"page":219,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","chronology","appearance","expertise","assets","interests"],"birthYear":null,"language":[]}
+{"page":220,"folk":null,"job":["Hideworker"],"offices":[],"places":[],"unusual":null,"categories":["motives","expertise","assets"],"birthYear":null,"language":[]}
+{"page":221,"folk":null,"job":["Metalsmith"],"offices":[],"places":[],"unusual":null,"categories":["motives","expertise","temperament"],"birthYear":null,"language":[]}
+{"page":222,"folk":null,"job":["Miller"],"offices":[],"places":[],"unusual":null,"categories":["motives","interests"],"birthYear":null,"language":[]}
+{"page":223,"folk":null,"job":["Salter"],"offices":[],"places":[],"unusual":null,"categories":["motives","assets","expertise","interests"],"birthYear":null,"language":[]}
+{"page":224,"folk":null,"job":["Weaponcrafter"],"offices":[],"places":[],"unusual":null,"categories":["appearance","assets"],"birthYear":null,"language":[]}
+{"page":225,"folk":null,"job":["Timberwright"],"offices":[],"places":[],"unusual":null,"categories":["motives","temperament"],"birthYear":null,"language":[]}
+{"page":226,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["assets","interests","expertise"],"birthYear":null,"language":[]}
+{"page":227,"folk":null,"job":["Knight Bachelor"],"offices":["rytíř"],"places":[],"unusual":null,"categories":["appearance","expertise","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":228,"folk":null,"job":["Cook"],"offices":["správce"],"places":[{"kind":"působiště","name":"Lady Adel"}],"unusual":null,"categories":["expertise","temperament","interests"],"birthYear":null,"language":[]}
+{"page":229,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":230,"folk":null,"job":[],"offices":["panoš"],"places":[],"unusual":"Dětská NPC","categories":["relationships","temperament","expertise","motives","interests"],"birthYear":null,"language":[]}
+{"page":231,"folk":null,"job":["Knight Bachelor"],"offices":["rytíř","konstábl"],"places":[],"unusual":null,"categories":["relationships","interests","affiliation"],"birthYear":null,"language":[]}
+{"page":232,"folk":null,"job":[],"offices":["bailiff"],"places":[{"kind":"působiště","name":"Fethael"}],"unusual":null,"categories":["temperament","motives","appearance","assets"],"birthYear":null,"language":[]}
+{"page":233,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":234,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","expertise"],"birthYear":null,"language":[]}
+{"page":235,"folk":null,"job":["Knight Bachelor"],"offices":["rytíř"],"places":[],"unusual":"Historická postava","categories":[],"birthYear":null,"language":[]}
+{"page":236,"folk":null,"job":[],"offices":["Rekela"],"places":[],"unusual":null,"categories":["expertise","temperament","interests"],"birthYear":null,"language":[]}
+{"page":237,"folk":null,"age":"56 let","job":[],"offices":["Serolan"],"places":[],"unusual":null,"categories":["motives","affiliation","temperament","appearance","assets"],"birthYear":null,"language":[]}
+{"page":238,"folk":null,"job":[],"offices":["Reblena"],"places":[],"unusual":null,"categories":[],"birthYear":null,"language":[]}
+{"page":239,"folk":null,"job":[],"offices":["rytíř","Turlana"],"places":[],"unusual":null,"categories":["temperament","expertise"],"birthYear":null,"language":[]}
+{"page":240,"folk":null,"age":"55 let","job":[],"offices":["rytíř","Reblena"],"places":[],"unusual":null,"categories":["motives","expertise","interests"],"birthYear":null,"language":[]}
+{"page":241,"folk":null,"job":[],"offices":["rytíř"],"places":[{"kind":"působiště","name":"Denwaldu"}],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":242,"folk":null,"job":["Priest (Peóni)","Priest"],"offices":["Pelnala"],"places":[],"unusual":null,"categories":["temperament","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":243,"folk":null,"job":["Priest (Peóni)"],"offices":["Avasana"],"places":[],"unusual":null,"categories":["affiliation","temperament"],"birthYear":null,"language":[]}
+{"page":244,"folk":null,"job":["Priest (Haléa)","Priest"],"offices":["Aramia"],"places":[],"unusual":null,"categories":["temperament","interests","affiliation","expertise"],"birthYear":null,"language":[]}
+{"page":245,"folk":null,"age":"65 let","job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["relationships","expertise","assets","temperament","interests","chronology"],"birthYear":null,"language":[]}
+{"page":246,"folk":null,"age":"60 let","job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Metald"}],"unusual":null,"categories":["relationships","expertise","motives","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":247,"folk":"Human","age":"23 let","job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Blixth"}],"unusual":null,"categories":["relationships","motives","expertise","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":248,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["temperament","relationships","interests"],"birthYear":null,"language":[]}
+{"page":249,"folk":null,"job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Emerule"}],"unusual":null,"categories":["relationships","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":250,"folk":null,"job":[],"offices":["rytíř"],"places":[{"kind":"působiště","name":"Elmeze"}],"unusual":null,"categories":["chronology","appearance","interests"],"birthYear":null,"language":[]}
+{"page":251,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships"],"birthYear":null,"language":[]}
+{"page":252,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":253,"folk":null,"age":"16 let","job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships"],"birthYear":null,"language":[]}
+{"page":254,"folk":null,"job":["Tenant Officer (Reeve)"],"offices":["reeve"],"places":[{"kind":"působiště","name":"Hakstynu"}],"unusual":null,"categories":["temperament","interests"],"birthYear":null,"language":[]}
+{"page":255,"folk":null,"job":["Potter"],"offices":[],"places":[],"unusual":null,"categories":["temperament","motives"],"birthYear":null,"language":[]}
+{"page":256,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","interests","assets"],"birthYear":null,"language":[]}
+{"page":257,"folk":null,"job":["Innkeeper"],"offices":[],"places":[],"unusual":null,"categories":["appearance","interests","expertise"],"birthYear":null,"language":[]}
+{"page":258,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["expertise","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":259,"folk":null,"job":[],"offices":["Obasaran"],"places":[],"unusual":null,"categories":["temperament","interests"],"birthYear":null,"language":[]}
+{"page":260,"folk":null,"age":"39 let","job":["Tenant Officer (Reeve)"],"offices":["reeve"],"places":[{"kind":"působiště","name":"Lethyl"}],"unusual":null,"categories":["motives","temperament","interests","affiliation"],"birthYear":null,"language":[]}
+{"page":261,"folk":null,"job":["Hideworker"],"offices":[],"places":[],"unusual":null,"categories":["temperament","expertise"],"birthYear":null,"language":[]}
+{"page":262,"folk":null,"job":["Priest","Scholar"],"offices":[],"places":[],"unusual":null,"categories":["affiliation","temperament","motives"],"birthYear":null,"language":[]}
+{"page":263,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":264,"folk":null,"job":["Tenant Officer (Woodward)"],"offices":["správce lesa"],"places":[],"unusual":null,"categories":["expertise","temperament"],"birthYear":null,"language":[]}
+{"page":265,"folk":null,"job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Sezaze"}],"unusual":null,"categories":["relationships","expertise","temperament","motives","interests"],"birthYear":null,"language":[]}
+{"page":266,"folk":null,"job":["Mercantyler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","assets","interests"],"birthYear":null,"language":[]}
+{"page":267,"folk":null,"job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Asintina"}],"unusual":null,"categories":["relationships","expertise","interests"],"birthYear":null,"language":[]}
+{"page":268,"folk":null,"job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Tirachane"}],"unusual":null,"categories":["relationships","expertise","appearance","motives","assets","interests"],"birthYear":null,"language":[]}
+{"page":269,"folk":null,"job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Navintas Hundred"}],"unusual":null,"categories":["relationships","expertise","assets","interests"],"birthYear":null,"language":[]}
+{"page":270,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":271,"folk":null,"job":[],"offices":["rytíř","bailiff","správce"],"places":[{"kind":"působiště","name":"Kirden"},{"kind":"působiště","name":"Kirdenu"}],"unusual":null,"categories":["relationships","appearance","expertise","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":272,"folk":null,"job":["Mercenary"],"offices":[],"places":[],"unusual":null,"categories":["chronology","temperament"],"birthYear":null,"language":[]}
+{"page":273,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","affiliation","assets","temperament"],"birthYear":null,"language":[]}
+{"page":274,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["affiliation","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":275,"folk":null,"job":["Cook"],"offices":[],"places":[],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":276,"folk":null,"job":[],"offices":["strážce vstupu"],"places":[],"unusual":null,"categories":["relationships","affiliation","appearance","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":277,"folk":null,"job":["Bureaucrat"],"offices":[],"places":[],"unusual":null,"categories":["relationships","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":278,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["affiliation","interests","motives"],"birthYear":null,"language":[]}
+{"page":279,"folk":null,"job":["Litigant"],"offices":[],"places":[],"unusual":null,"categories":["expertise","motives","interests"],"birthYear":null,"language":[]}
+{"page":280,"folk":null,"job":[],"offices":["král"],"places":[],"unusual":null,"categories":["expertise"],"birthYear":652,"language":[]}
+{"page":281,"folk":null,"job":[],"offices":["král"],"places":[],"unusual":"Bestiář","categories":["temperament"],"birthYear":null,"language":[]}
+{"page":282,"folk":null,"age":"58 let","job":[],"offices":["král"],"places":[],"unusual":null,"categories":["relationships","appearance","expertise","assets","interests"],"birthYear":null,"language":[]}
+{"page":283,"folk":null,"job":["Ostler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","interests","temperament"],"birthYear":null,"language":[]}
+{"page":284,"folk":null,"job":["Mason"],"offices":[],"places":[],"unusual":null,"categories":["expertise","temperament","interests"],"birthYear":null,"language":[]}
+{"page":285,"folk":null,"job":["Scribe"],"offices":[],"places":[],"unusual":null,"categories":["expertise","affiliation","temperament","interests"],"birthYear":null,"language":[]}
+{"page":286,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["motives","expertise","assets","affiliation","appearance","temperament","interests"],"birthYear":null,"language":[]}
+{"page":287,"folk":null,"job":["Servant, Domestic"],"offices":[],"places":[],"unusual":null,"categories":["temperament","interests","chronology"],"birthYear":null,"language":[]}
+{"page":288,"folk":null,"job":["Ostler"],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","health","temperament","appearance","assets","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":289,"folk":null,"job":["Charcoaler"],"offices":[],"places":[],"unusual":null,"categories":["relationships","motives","expertise","interests"],"birthYear":null,"language":[]}
+{"page":290,"folk":null,"job":["Charcoaler"],"offices":[],"places":[],"unusual":null,"categories":["appearance","expertise","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":291,"folk":null,"job":["Potter"],"offices":[],"places":[],"unusual":null,"categories":["expertise","assets"],"birthYear":null,"language":[]}
+{"page":292,"folk":null,"job":["Woodcutter"],"offices":[],"places":[],"unusual":null,"categories":["interests"],"birthYear":null,"language":[]}
+{"page":293,"folk":null,"job":["Animal Trainer"],"offices":[],"places":[],"unusual":null,"categories":["relationships","temperament","interests"],"birthYear":null,"language":[]}
+{"page":294,"folk":null,"job":["Tenant Officer (Reeve)"],"offices":["reeve"],"places":[],"unusual":null,"categories":["relationships","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":295,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","expertise","interests"],"birthYear":null,"language":[]}
+{"page":296,"folk":null,"job":["Man-at-arms (Archer)","Tenant Officer (Beadle)"],"offices":["beadle"],"places":[],"unusual":null,"categories":["assets","expertise","interests"],"birthYear":null,"language":[]}
+{"page":297,"folk":null,"job":["Thatcher"],"offices":[],"places":[],"unusual":null,"categories":["assets","relationships","temperament","interests"],"birthYear":null,"language":[]}
+{"page":298,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","interests"],"birthYear":null,"language":[]}
+{"page":299,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["assets","expertise","interests"],"birthYear":null,"language":[]}
+{"page":300,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","assets","appearance","temperament","interests"],"birthYear":null,"language":[]}
+{"page":301,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["chronology","expertise","relationships","interests"],"birthYear":null,"language":[]}
+{"page":302,"folk":null,"job":["Herder"],"offices":[],"places":[],"unusual":null,"categories":["appearance","relationships","expertise","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":303,"folk":null,"job":["Gaoler","Servant, Domestic"],"offices":[],"places":[],"unusual":null,"categories":["expertise","motives","affiliation"],"birthYear":null,"language":[]}
+{"page":304,"folk":null,"job":[],"offices":["Matakea"],"places":[],"unusual":null,"categories":["relationships","chronology","appearance","assets","interests"],"birthYear":700,"language":[]}
+{"page":305,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","chronology","interests"],"birthYear":700,"language":[]}
+{"page":306,"folk":null,"age":"13 let","job":[],"offices":["páže"],"places":[],"unusual":"Dětská NPC","categories":["relationships","motives","temperament","expertise","interests"],"birthYear":null,"language":[]}
+{"page":307,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","chronology","appearance","assets","temperament","interests","expertise"],"birthYear":704,"language":[]}
+{"page":308,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","chronology","appearance","assets","interests","temperament","expertise"],"birthYear":706,"language":[]}
+{"page":309,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","chronology","temperament","expertise"],"birthYear":719,"language":[]}
+{"page":310,"folk":null,"job":[],"offices":["rytíř","konstábl","šerif"],"places":[{"kind":"působiště","name":"Meselyne"}],"unusual":null,"categories":["relationships","assets","temperament","motives","interests"],"birthYear":673,"language":[]}
+{"page":311,"folk":null,"job":[],"offices":["rytíř","maršál Royal Guard"],"places":[],"unusual":null,"categories":["affiliation","relationships","health","appearance","temperament","assets","expertise","interests"],"birthYear":675,"language":[]}
+{"page":312,"folk":null,"job":[],"offices":["rytíř","šerif"],"places":[{"kind":"působiště","name":"Vemionu"}],"unusual":null,"categories":["relationships","temperament","assets","interests","expertise"],"birthYear":696,"language":[]}
+{"page":313,"folk":null,"age":"46 let","job":[],"offices":["rytíř","hrabě"],"places":[],"unusual":null,"categories":["interests","assets"],"birthYear":673,"language":[]}
+{"page":314,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","temperament","appearance","assets","interests","expertise"],"birthYear":699,"language":[]}
+{"page":315,"folk":null,"job":[],"offices":["princezna"],"places":[],"unusual":null,"categories":["relationships","appearance","assets","temperament","interests"],"birthYear":703,"language":[]}
+{"page":316,"folk":null,"job":[],"offices":["princezna"],"places":[],"unusual":null,"categories":["relationships","appearance","expertise","assets","chronology","interests"],"birthYear":672,"language":[]}
+{"page":317,"folk":null,"job":["Knight Bachelor"],"offices":["rytíř","šerif"],"places":[{"kind":"působiště","name":"Semeth"}],"unusual":null,"categories":["assets","temperament","interests","expertise"],"birthYear":null,"language":[]}
+{"page":318,"folk":null,"job":["Man-at-arms"],"offices":["rytíř","baron"],"places":[],"unusual":null,"categories":["relationships","health","chronology","temperament","interests","motives","expertise"],"birthYear":674,"language":[]}
+{"page":319,"folk":null,"job":[],"offices":["rytíř","baron"],"places":[],"unusual":null,"categories":["relationships","appearance","temperament","assets","interests","expertise"],"birthYear":675,"language":[]}
+{"page":320,"folk":null,"job":[],"offices":["rytíř","baron"],"places":[],"unusual":null,"categories":["relationships","expertise","appearance","temperament","assets","interests"],"birthYear":672,"language":[]}
+{"page":321,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","appearance","assets","interests"],"birthYear":676,"language":[]}
+{"page":322,"folk":null,"job":[],"offices":["rytíř","konstábl"],"places":[{"kind":"působiště","name":"Jedes"}],"unusual":null,"categories":["relationships","chronology","expertise","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":323,"folk":null,"job":["Ostler"],"offices":[],"places":[],"unusual":null,"categories":["expertise","affiliation","temperament","appearance","interests","assets"],"birthYear":null,"language":[]}
+{"page":324,"folk":null,"job":[],"offices":["rytíř","konstábl","správce"],"places":[{"kind":"působiště","name":"Zoben"}],"unusual":null,"categories":["expertise","health","chronology","appearance","assets","temperament","interests"],"birthYear":null,"language":[]}
+{"page":325,"folk":null,"job":["Knight Bachelor"],"offices":["rytíř"],"places":[],"unusual":null,"categories":["relationships","temperament","expertise","affiliation"],"birthYear":null,"language":[]}
+{"page":326,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Bestiář","categories":["health","temperament"],"birthYear":null,"language":[]}
+{"page":327,"folk":null,"job":[],"offices":["hrabě"],"places":[{"kind":"bydliště","name":"Minarsas"}],"unusual":null,"categories":["temperament","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":328,"folk":null,"job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","health","temperament","appearance","assets","interests"],"birthYear":null,"language":[]}
+{"page":329,"folk":null,"age":"23 let","job":[],"offices":[],"places":[],"unusual":null,"categories":["relationships","temperament","expertise","motives","affiliation","interests"],"birthYear":null,"language":[]}
+{"page":330,"folk":null,"job":["Knight Bachelor","Man-at-arms"],"offices":["rytíř"],"places":[],"unusual":null,"categories":["relationships","interests","expertise"],"birthYear":null,"language":[]}
+{"page":331,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Dětská NPC","categories":["relationships","interests","expertise"],"birthYear":null,"language":[]}
+{"page":332,"folk":null,"age":"27 let","job":[],"offices":["hrabě"],"places":[],"unusual":null,"categories":["temperament"],"birthYear":null,"language":[]}
+{"page":333,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Bestiář","categories":["relationships","temperament"],"birthYear":null,"language":[]}
+{"page":334,"folk":null,"job":[],"offices":["rytíř"],"places":[],"unusual":"Historická postava","categories":["relationships","temperament"],"birthYear":null,"language":[]}
+{"page":335,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Situační karta","categories":["relationships","chronology"],"birthYear":null,"language":[]}
+{"page":336,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Situační karta","categories":["relationships","chronology","affiliation","appearance","assets"],"birthYear":null,"language":[]}
+{"page":337,"folk":null,"job":["Mason"],"offices":[],"places":[],"unusual":"Situační karta","categories":["chronology","temperament"],"birthYear":null,"language":[]}
+{"page":338,"folk":"Human","job":[],"offices":[],"places":[],"unusual":"Bestiář","categories":["assets","temperament"],"birthYear":null,"language":[]}
+{"page":339,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Bestiář","categories":["temperament"],"birthYear":null,"language":[]}
+{"page":340,"folk":null,"job":[],"offices":[],"places":[],"unusual":"Bestiář","categories":["relationships","chronology","affiliation","temperament"],"birthYear":null,"language":[]}
+{"page":341,"folk":null,"job":[],"offices":["král"],"places":[],"unusual":"Bestiář","categories":["chronology","health","temperament"],"birthYear":null,"language":[]}
+{"page":342,"folk":null,"job":["Shèk-Pvâr"],"offices":[],"places":[],"unusual":"Historická postava","categories":["health","assets"],"birthYear":null,"language":[]}
+{"page":343,"folk":null,"job":["Scholar"],"offices":[],"places":[],"unusual":"Situační karta","categories":[],"birthYear":null,"language":[]}
+{"page":344,"folk":null,"job":[],"offices":["král"],"places":[],"unusual":"Bestiář","categories":[],"birthYear":null,"language":[]}
+{"page":345,"folk":null,"job":[],"offices":["vévoda"],"places":[],"unusual":"Situační karta","categories":["temperament"],"birthYear":null,"language":[]}

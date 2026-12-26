@@ -826,3 +826,9 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - **Oddělený životopis a pravidlové kroky.** Volný popis rozpoznává konkrétní, přibližný, rozporný nebo výslovně neznámý věk, Folk, tituly, úřady, doložené jazykové a písemné preference, dřívější povolání a typy míst. Explicitní volby formuláře mají přednost. Generátor používá stávající pravidlové ověření všech 14 kroků. Výsledek je vidět v náhledu i po uložení v Chronicle Spread.
 - **Opravené falešné shody.** „Praktická“ už nepřidává Slings, „čistou“ nepřidává Script a zmínka o lidských kulturách nevyruší explicitní Kúzhai. Přesný věk je uložený vedle skupiny HMK. Výslovný spor o původ či věk a profily pro ruční tvorbu nebo Bestiář jsou označené před uložením.
 - **Živá regrese.** Případy karet Azadmere včetně Hazmadula, Khazara, Eldy, Fadrini, dítěte a draka, volby náhradní profese, ruční a náhodné tvorby, zrušení a obnovy. Tabulka očekávání a důkazů je v [HMK-audit-Generator-Dle-Rysu-v94.429.md](HMK-audit-Generator-Dle-Rysu-v94.429.md).
+
+## Generátor dle rysů · průchod korpusem NPC karet · v94.430
+
+- Zpracován každý ze 342 bloků volného popisu v kartách Azadmere. Rozšíření řeší další zápisy věku a roku narození, služební dobu, specializovaná povolání a úřady, náboženské role, jazykové obraty, rodinné vztahy, kulturní původ, organizace, motivace, zájmy a vzhled.
+- Průvodce využívá popsaný Realm a profesi při doložené slučitelnosti. Povolené volby vzhledu v Appendix III jsou evidovány jako skutečné volby. Chronicle Spread má rozbalitelné **Podklady z generátoru** s původním popisem a přehledem použitých či životopisných informací.
+- Živá regrese zahrnula například Koru, Dregalda, Jamyse, specialisty, dětskou kartu, ducha, historickou i situační postavu, dále dřívější průchody generátoru. [Záznam, rozsah a výsledky](HMK-audit-Generator-NPC-Korpus-v94.430.md).

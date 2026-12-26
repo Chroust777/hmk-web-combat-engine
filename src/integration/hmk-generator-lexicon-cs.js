@@ -45,7 +45,7 @@ const entries = [
  ['occupation','Lexigrapher','scholar','pisemnik(?:\\w*)|jazykoved(?:\\w*)|slovnikar(?:\\w*)'],
  ['occupation','Astrologer','mystic','astrologk(?:\\w*)|vykladac(?:\\w*) hvezd'],
  ['occupation','Shaman','mystic','samank(?:\\w*)|kmenov(?:\\w*) saman(?:\\w*)'],
- ['occupation','Priest','mystic','knezn(?:\\w*)|kněžka|knezka|duchovn(?:\\w*)|chramov(?:\\w*) knez(?:\\w*)'],
+ ['occupation','Priest','mystic','knezka|knezky|chramov(?:\\w*) knez(?:u|em|i)?'],
  ['occupation','Alchemist','mystic','alchymistk(?:\\w*)|alchymist(?:\\w*)|mistr lektvar(?:\\w*)'],
  ['occupation','Invoker','mystic','vyvolavack(?:\\w*)|vyvolavaj(?:\\w*) duch(?:\\w*)'],
  ['occupation','Runemaster','mystic','runar(?:\\w*)|ryj(?:\\w*) run(?:\\w*)'],
@@ -63,7 +63,7 @@ const entries = [
  ['occupation','Gladiator','warrior','gladiatork(?:\\w*)'],
  ['occupation','Legionnaire','warrior','legionark(?:\\w*)'],
  ['occupation','Huscarl','warrior','huskarl(?:\\w*)|huscarl(?:\\w*)'],
- ['occupation','Servant, Domestic','social','sluzebn(?:\\w*)|sluzk(?:\\w*)|komorna|komornik(?:\\w*)'],
+ ['occupation','Servant, Domestic','social','sluzebnik(?:\\w*)|sluzebnic(?:\\w*)|sluzk(?:\\w*)|komorna|komornik(?:\\w*)'],
  ['occupation','Labourer, Unskilled','artisan','najemn(?:\\w*) delnik(?:\\w*)|pomocn(?:\\w*) delnik(?:\\w*)'],
  // Conservative role synonyms: identify CURRENT role only when context allows it.
  ['occupation','Knight Bachelor','warrior','pasovan(?:\\w*) rytir(?:\\w*)|svobodn(?:\\w*) rytir(?:\\w*)|rytirsk(?:\\w*) stav(?:\\w*)'],

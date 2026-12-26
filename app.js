@@ -61,6 +61,7 @@ import {AUTO_TRAIT_PROFILES,secureAutoDie,prepareAutomaticStep,labelAutoGenerate
 import {generateAppearance,verifyAppearance,appearanceOptions} from './src/integration/hmk-appearance-p427.js';
 import {chooseOccupationTarget} from './src/integration/hmk-occupation-target-planner.js?v=94.218';
 import {PRINTED_STARTER_GEAR_P120,prepareStartingKit} from './src/integration/hmk-auto-starting-kit.js';
+import {describedBirthRealm} from './src/integration/hmk-generator-npc-context.js';
 import {GENERATOR_TRAIT_GROUPS,GENERATOR_FOLKS,GENERATOR_OCCUPATION_PREFERENCES,describedAgeGroup,interpretCharacterDescription} from './src/integration/hmk-generator-traits.js';
 import {isCreationOwned,assertLegacyMutationAllowed,inspectLegacySkillRecords} from './src/integration/hmk-sheet-legacy-authority.js';
 import {auditCharacterSheet,characterSheetSummaryHTML} from './src/integration/hmk-character-sheet-audit.js';
@@ -446,7 +447,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.429';
+const APP_VERSION='94.430';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -5722,13 +5723,15 @@ async function generateCharacterFullyAutomatically(mode='random',traitProfile='r
    const intent=generatorIntent(interpreted,preferences);
    if(intent.errors.length)throw Error(intent.errors.join(' '));
    generationPreferences.folk=intent.folk;
+   generationPreferences.birthRealm=intent.birthRealm;
    const requestedJob=intent.job;
    if(requestedJob){
-    try{plan=chooseOccupationTarget(requestedJob,intent.folk)}
+    try{plan=chooseOccupationTarget(requestedJob,intent.folk,intent.birthRealm)}
     catch(error){
-     const fallback=intent.roleJob&&intent.roleJob!==requestedJob?intent.roleJob:null;
-     if(!uiConfirm(requestedJob+' · '+error.message+' Pokračovat '+(fallback?'s profilem '+fallback:'s přípustným povoláním')+
-      ' a zachovat zamýšlenou profesi v deníku?'))return false;
+     const fallback=!intent.birthRealm&&intent.roleJob&&intent.roleJob!==requestedJob?intent.roleJob:null;
+     const prompt=intent.birthRealm?'Pro '+requestedJob+' a '+intent.birthRealm.realm+' nelze spojit doložený původ a profesi. Pokračovat s tímto původem a povolání určit průvodcem?':
+      requestedJob+' · '+error.message+' Pokračovat '+(fallback?'s profilem '+fallback:'s přípustným povoláním')+' a zachovat zamýšlenou profesi v deníku?';
+     if(!uiConfirm(prompt))return false;
      generationPreferences.unavailableOccupation=requestedJob;
      if(fallback)plan=chooseOccupationTarget(fallback,intent.folk);
      else generationPreferences.occupation='';
@@ -5767,7 +5770,16 @@ async function generateCharacterFullyAutomatically(mode='random',traitProfile='r
       if(!mutate(()=>{const t=character(id);const kit=prepareStartingKit(t,allCatalogItems(),uuid);
       // Optional Appendix III appearance only AFTER the HMK 14-step character has
       // completed. All actual dice and printed table lookups remain auditable.
-      const appearance=generateAppearance(t,secureAutoDie,t.hmk.creation?.values?.appearancePreferences||{});
+      const looks=mode==='traits'?interpreted.biography.appearance:{};
+      const heightPreference=mode==='traits'?interpreted.biography.heightPreference:null;
+      const appearancePreferences=t.hmk.creation.values.appearancePreferences||{};
+      const appearance=generateAppearance(t,secureAutoDie,appearancePreferences,'auto',{...looks,heightPreference});
+      if(heightPreference&&appearance.methods.height==='choice')appearancePreferences.heightChoice=appearance.values.height;
+      for(const field of Object.keys(looks)){
+       if(appearance.methods[field]==='choice'&&appearance.values[field]===looks[field])
+        appearancePreferences[field+'Choice']=looks[field];
+      }
+      t.hmk.creation.values.appearancePreferences=appearancePreferences;
       t.hmk.appearanceProof=appearance;
       for(const [key,value] of Object.entries(appearance.values))t.hmk[key]=value;
       const appearanceCheck=verifyAppearance(t);
@@ -9092,7 +9104,7 @@ function characterJournalHero(c,inv,editing=false){
  const conditionRows=projectChronicleConditions(state,{campaignId:data.campaignClock?campaignKey(data.campaignClock):null,auralShockLevels:h.arcane?.auralShockLevels});
  const generalTraits=traitEntries.filter(entry=>!entry.selectedTrait);
  const notes=[c.description,generalTraits[0]?.value,generalTraits[1]?.value].filter(Boolean).join(' · ')||'No personal notes entered.';
- return journalShell(`${editing?'<form id="sheet-inline-form" class="sheet-inline-form journal-edit-spread">':''}<div class="journal-book-spread"><section class="journal-book-page journal-book-page--left"><header class="journal-nameplate"><div class="journal-crest">⚜</div><div class="journal-nameplate-copy"><h3>${editing?`<label class="journal-name-edit-label">Jméno postavy<input class="journal-name-edit-input" name="sheet_character_name" type="text" maxlength="120" required value="${esc(c.name)}" aria-label="Jméno postavy"></label>`:esc(c.name)}</h3><p>${esc((c.occupation||bio('standing')||'Wayfarer')).toUpperCase()}</p><div class="journal-nameplate-minor">${esc(bio('folk'))} &nbsp; ✦ &nbsp; ${esc(bio('society'))} &nbsp; ✦ &nbsp; ${esc(bio('background'))}</div></div></header><div class="journal-left-top">${journalSectionTable('Birth & Origins',lineageRows)}${chroniclePortraitHTML(c,editing)}${journalSectionTable('Appearance',appearanceRows,'journal-appearance')}</div><div class="journal-left-mid">${journalSectionTable('Family & Links',familyRows,'',editing)}<div class="journal-traits-status-column"><section class="journal-book-section">${journalRuleTitle('Traits & Character')}${traitEntries.length?`<ul class="journal-trait-list" role="list">${traitEntries.map((t,i)=>`<li ${t.selectedTrait?'data-generator-character-trait':''} data-hmk-help="${esc(t.help+' Aktuální záznam: '+t.value)}" tabindex="0" aria-label="${esc(t.help+' Aktuální záznam: '+t.value)}">${esc(t.value)}${i<traitEntries.length-1?',':''}</li>`).join(' ')}</ul>`:'<p class="muted">Bez zaznamenaných rysů.</p>'}</section>${journalChronicleStatusHTML(c,state)}${hmkTravelEncounterHintHTML(c)}</div></div><div class="journal-attributes-row">${journalStatBoxes('Physical Attributes',physical,editing)}${journalStatBoxes('Mental Attributes',mental,editing)}${journalGracePietyBoxes(gracePiety,fateRoll,fateFP)}</div>${editing?`<section class="journal-book-section journal-book-section--skills journal-inline-skills"><div class="journal-book-title">Skills · Edit <span class="journal-book-hint">DP, SB, SM a ML</span></div>${characterCalculationHTML(c,{editing:true,embedded:true})}</section>`:journalSkillColumnsHTML(c)}${journalConvocationsHTML(c)}</section><section class="journal-book-page journal-book-page--right"><div class="journal-right-top-grid">${journalSectionTable('Combat Skills',combatSkills,'journal-book-section--tight')}${journalSectionTable('Encumbrance',encumbrance,'journal-book-section--tight')}${journalSectionTable('Movement',movement,'journal-book-section--tight').replace(/<\/section>$/,movementCaption+'</section>')}${journalSectionTable('Trauma & Conditions',trauma,'journal-book-section--tight')}</div>${journalInventoryTable('Melee Weapons',['Weapon','WQ','HFT','RCH','ATK','DEF','ZD','IMP','TA'],meleeRows,'journal-weapon-table')}${journalInventoryTable('Missile Weapons',['Weapon','WQ','DRW','BR','ATK','PRJ','ZD','IMP','TA'],missileRows,'journal-weapon-table')}<div class="journal-right-mid-grid">${journalInventoryTable('Armour & Clothing',['Item','ENC','WQ','Notes'],armourRows,'journal-right-card')}${journalBodyLocationsHTML(c)}${editing?'<div class="journal-wound-gm-action"><button type="button" class="secondary" data-open-gm-wounds>✚ / − Správa skutečných ran · GM</button><p class="tiny muted">Výběr anatomické lokality, vytvoření a vyřešení rány přes společnou zdravotní evidenci. Nejde o volnou editaci Combat důkazů.</p></div>':''}</div><div class="journal-right-low-grid">${journalInventoryTable('Possessions',['Item','Qty','lb','Notes'],possessionRows,'journal-right-card')}${journalInventoryTable('Spells & Abilities',['Name','Notes'],abilityRows,'journal-right-card')}</div><div class="journal-right-bottom-grid">${journalSectionTable('Shock & Injury',injuryStateRows,'journal-right-card')}${journalSimpleChecklist('Conditions',conditionRows)}<section class="journal-book-section journal-notes-card">${journalRuleTitle('Notes')}<p>${esc(notes)}</p></section></div>${journalConditionDetailsHTML(c,state,load,editing)}</section></div>${editing?'</form>':''}`,`journal-book--overview`)
+ return journalShell(`${editing?'<form id="sheet-inline-form" class="sheet-inline-form journal-edit-spread">':''}<div class="journal-book-spread"><section class="journal-book-page journal-book-page--left"><header class="journal-nameplate"><div class="journal-crest">⚜</div><div class="journal-nameplate-copy"><h3>${editing?`<label class="journal-name-edit-label">Jméno postavy<input class="journal-name-edit-input" name="sheet_character_name" type="text" maxlength="120" required value="${esc(c.name)}" aria-label="Jméno postavy"></label>`:esc(c.name)}</h3><p>${esc((c.occupation||bio('standing')||'Wayfarer')).toUpperCase()}</p><div class="journal-nameplate-minor">${esc(bio('folk'))} &nbsp; ✦ &nbsp; ${esc(bio('society'))} &nbsp; ✦ &nbsp; ${esc(bio('background'))}</div></div></header><div class="journal-left-top">${journalSectionTable('Birth & Origins',lineageRows)}${chroniclePortraitHTML(c,editing)}${journalSectionTable('Appearance',appearanceRows,'journal-appearance')}</div><div class="journal-left-mid">${journalSectionTable('Family & Links',familyRows,'',editing)}<div class="journal-traits-status-column"><section class="journal-book-section">${journalRuleTitle('Traits & Character')}${traitEntries.length?`<ul class="journal-trait-list" role="list">${traitEntries.map((t,i)=>`<li ${t.selectedTrait?'data-generator-character-trait':''} data-hmk-help="${esc(t.help+' Aktuální záznam: '+t.value)}" tabindex="0" aria-label="${esc(t.help+' Aktuální záznam: '+t.value)}">${esc(t.value)}${i<traitEntries.length-1?',':''}</li>`).join(' ')}</ul>`:'<p class="muted">Bez zaznamenaných rysů.</p>'}</section>${journalChronicleStatusHTML(c,state)}${hmkTravelEncounterHintHTML(c)}</div></div><div class="journal-attributes-row">${journalStatBoxes('Physical Attributes',physical,editing)}${journalStatBoxes('Mental Attributes',mental,editing)}${journalGracePietyBoxes(gracePiety,fateRoll,fateFP)}</div>${editing?`<section class="journal-book-section journal-book-section--skills journal-inline-skills"><div class="journal-book-title">Skills · Edit <span class="journal-book-hint">DP, SB, SM a ML</span></div>${characterCalculationHTML(c,{editing:true,embedded:true})}</section>`:journalSkillColumnsHTML(c)}${journalConvocationsHTML(c)}</section><section class="journal-book-page journal-book-page--right"><div class="journal-right-top-grid">${journalSectionTable('Combat Skills',combatSkills,'journal-book-section--tight')}${journalSectionTable('Encumbrance',encumbrance,'journal-book-section--tight')}${journalSectionTable('Movement',movement,'journal-book-section--tight').replace(/<\/section>$/,movementCaption+'</section>')}${journalSectionTable('Trauma & Conditions',trauma,'journal-book-section--tight')}</div>${journalInventoryTable('Melee Weapons',['Weapon','WQ','HFT','RCH','ATK','DEF','ZD','IMP','TA'],meleeRows,'journal-weapon-table')}${journalInventoryTable('Missile Weapons',['Weapon','WQ','DRW','BR','ATK','PRJ','ZD','IMP','TA'],missileRows,'journal-weapon-table')}<div class="journal-right-mid-grid">${journalInventoryTable('Armour & Clothing',['Item','ENC','WQ','Notes'],armourRows,'journal-right-card')}${journalBodyLocationsHTML(c)}${editing?'<div class="journal-wound-gm-action"><button type="button" class="secondary" data-open-gm-wounds>✚ / − Správa skutečných ran · GM</button><p class="tiny muted">Výběr anatomické lokality, vytvoření a vyřešení rány přes společnou zdravotní evidenci. Nejde o volnou editaci Combat důkazů.</p></div>':''}</div><div class="journal-right-low-grid">${journalInventoryTable('Possessions',['Item','Qty','lb','Notes'],possessionRows,'journal-right-card')}${journalInventoryTable('Spells & Abilities',['Name','Notes'],abilityRows,'journal-right-card')}</div><div class="journal-right-bottom-grid">${journalSectionTable('Shock & Injury',injuryStateRows,'journal-right-card')}${journalSimpleChecklist('Conditions',conditionRows)}<section class="journal-book-section journal-notes-card">${journalRuleTitle('Notes')}<p>${esc(notes)}</p>${generatorBiographyHTML(generated,creation.autoGeneration?.preferences?.description)}</section></div>${journalConditionDetailsHTML(c,state,load,editing)}</section></div>${editing?'</form>':''}`,`journal-book--overview`)
 }
 function equippedHandsPanel(inv,character){
  const handedness=character?.hmk?.handedness;
@@ -35652,6 +35664,8 @@ function generatorIntent(parsed,preferences){
  const folk=preferences.folk||parsed.folkPreference||'Human';
  const errors=[],warnings=[];
  if(parsed.biography.unusual==='Bestiář')errors.push('Pro tuto bytost použijte Bestiář nebo ruční tvorbu.');
+ if(parsed.biography.unusual==='Historická postava')errors.push('Popis označuje historickou nebo zemřelou postavu. Pro archivní podobu použijte ruční tvorbu.');
+ if(parsed.biography.unusual==='Situační karta')errors.push('Popis je určen pro konkrétní scénu. Vytvořte postavu ručně po ověření podmínek uvedených v kartě.');
  if(parsed.biography.unusual==='Dětská NPC')errors.push('Pro dětskou NPC je potřeba ruční tvorba. Automatický průvodce používá skupiny dospělých postav.');
  if(parsed.biography.age?.kind==='conflict')errors.push('Upravte rozporné údaje o věku v popisu.');
  if(parsed.folkCandidates.length>1&&!preferences.folk)errors.push('Popis uvádí více původů. Vyberte Folk ve formuláři.');
@@ -35660,14 +35674,23 @@ function generatorIntent(parsed,preferences){
   warnings.push('Přednost má povolání z formuláře '+preferences.occupation+'.');
  const offices=parsed.biography.offices;
  // A narrative office remains visible independently of these catalog suggestions.
+ const proxies=[
+  [['velení Rear Guard','velení King’s Guard','velitel posádky','velení Lion’s Claws','maršál Royal Guard','člen Low Guard'],'Man-at-arms'],
+  [['královská pokladnice'],'Mercantyler'],
+  [['High Justiciar','soudkyně'],'Litigant'],
+  [['přístavní správce','Royal Seneschal','bailiff'],'Bureaucrat'],
+ ];
  const roleJob=folk==='Kúzhai'&&offices.includes('král')?'Clanhead (Royal)':
-  offices.includes('velení Rear Guard')||offices.includes('velení King’s Guard')?'Man-at-arms':
-  offices.includes('královská pokladnice')?'Mercantyler':null;
+  proxies.find(([titles])=>titles.some(title=>offices.includes(title)))?.[1]||null;
  const job=preferences.occupation||parsed.occupationCandidates[0]||roleJob;
+ const birthRealm=describedBirthRealm(parsed.biography.places,folk);
+ if(!birthRealm&&parsed.biography.places.some(place=>place.kind==='rodiště / původ'))
+  warnings.push('Popsaný původ zůstane v životopisu. Přípustný Realm určí průvodce.');
+ if(parsed.declaredFaith)warnings.push('V popisu je vyznání '+parsed.declaredFaith+'. Pravidlová volba závisí na přípustné profesi a náboženských možnostech.');
  const ageGroup=describedAgeGroup(parsed.biography.age,parsed.agePreference,folk);
  if(folk==='Kúzhai'&&parsed.biography.age?.kind==='exact'&&(parsed.biography.age.value<75||parsed.biography.age.value>125))
   warnings.push('Věk zůstane v deníku. Průvodce pro Kúzhai použije pravidlovou skupinu Mature.');
- return {folk,ageGroup,job,roleJob,errors,warnings};
+ return {folk,ageGroup,job,roleJob,birthRealm,errors,warnings};
 }
 function generatorOutcome(actor,parsed,preferences){
  const h=actor.hmk;
@@ -35682,20 +35705,53 @@ function generatorOutcome(actor,parsed,preferences){
  const scripts=parsed.biography.scripts.map(name=>({name,applied:trained(name)||
   ['occupationScriptChoice','occupationSecondScriptChoice','occupationThirdScriptChoice'].some(key=>h.creation.values[key]===name)||
   String(h.creation.values.occupationScriptsDistribution||'').includes(name+'=')}));
+ const looks=Object.entries(parsed.biography.appearance).map(([field,value])=>({
+  field,value,applied:h.appearanceProof?.methods?.[field]==='choice'&&h.appearanceProof.values?.[field]===value
+ }));
+ if(parsed.biography.heightPreference)looks.push({field:'height',value:parsed.biography.heightPreference==='tall'?'vyšší postava':'nižší postava',
+  applied:h.appearanceProof?.methods?.height==='choice'});
  const spoken=parsed.biography.languages.map(item=>({...item,applied:h.nativeLanguage===item.language||trained(item.language)||
   String(h.creation.values.folkLanguageDistribution||'').includes(item.language+'=')||
   h.creation.values.occupationLanguageChoice===item.language}));
- return {...evidence,primary,ranking,biography:{...parsed.biography,languages:spoken,scripts},realizedOccupation:actual,
+ return {...evidence,primary,ranking,biography:{...parsed.biography,languages:spoken,scripts,appearanceUse:looks},realizedOccupation:actual,
+  realizedBirthplace:h.birthplace,
   realizedFolk:h.folk,realizedAgeGroup:h.ageGroup,appliedSkills:parsed.skillPreferences.filter(trained),generatorWarnings:warnings};
+}
+const npcDetailLabels={
+ appearance:'Vzhled a oděv',temperament:'Povaha a jednání',relationships:'Vztahy',interests:'Zájmy',motives:'Motivace',
+ expertise:'Schopnosti a práce',assets:'Zázemí a majetkové zmínky',health:'Zdravotní popis',chronology:'Životní události',affiliation:'Příslušnost'
+};
+const npcAppearanceLabels={hair:'Vlasy',eyes:'Oči',complexion:'Pleť',handedness:'Dominantní ruka',height:'Výška'};
+function npcBiographyIdentityRows(b){
+ return [
+  ['Pohlaví z popisu',b.attributes?.gender],
+  ['Rok narození z popisu',b.attributes?.birthYear],
+  ['Kulturní původ z popisu',b.cultures?.join(', ')],
+  ['Rod a příslušnost',b.origin?.map(x=>x.kind+' '+x.name).join(', ')],
+  ['Rodinné vazby',b.kinship?.map(x=>x.relation+' '+x.person).join(', ')],
+  ['Organizace zmíněné v popisu',b.institutions?.join(', ')],
+ ].filter(([,value])=>value);
+}
+function classifiedNpcDetailsHTML(details){
+ return (details||[]).filter(detail=>detail.categories.length||detail.status==='qualification').map(detail=>
+  `<p><b>${esc(detail.categories.map(k=>npcDetailLabels[k]).join(', ')||'Podmínka v popisu')}</b> · ${esc(detail.text)}</p>`).join('');
+}
+function npcLanguageLabel(x){
+ return x.language+(x.proficiency?' ('+x.proficiency+(x.accent?', s přízvukem':'')+')':x.accent?' (s přízvukem)':'');
 }
 function generatorBiographyHTML(semantic,description){
  const b=semantic?.biography;if(!b)return '';
  const rows=[
   ['Pravidlový výsledek',[semantic.realizedFolk,semantic.realizedAgeGroup,semantic.realizedOccupation].filter(Boolean).join(' · ')],
+  ...npcBiographyIdentityRows(b),
+  ['Pravidlový Realm',semantic.realizedBirthplace],
   ['Dřívější povolání',b.formerOccupations?.join(', ')],
+  ['Vyznání z popisu',semantic.declaredFaith],
+  ['Vzhled z popisu',b.appearanceUse?.map(x=>npcAppearanceLabels[x.field]+' · '+x.value+
+   (x.applied?' · použito':' · popisný údaj')).join(', ')],
   ['Místa z popisu',b.places?.map(p=>p.kind+' – '+p.name).join(', ')],
   ['Zkušenosti z popisu',b.experience?.join(', ')],
-  ['Jazyky z popisu',b.languages?.map(x=>x.language+(x.proficiency?' ('+x.proficiency+')':'')+
+  ['Jazyky z popisu',b.languages?.map(x=>npcLanguageLabel(x)+
    (x.applied?' · zohledněno v tvorbě':' · životopisný údaj')).join(', ')],
   ['Písma z popisu',b.scripts?.map(x=>x.name+(x.applied?' · zohledněno v tvorbě':' · životopisný údaj')).join(', ')],
   ['Dovednosti v deníku',semantic.appliedSkills?.join(', ')],
@@ -35704,7 +35760,8 @@ function generatorBiographyHTML(semantic,description){
  return `<details data-generator-biography><summary>Podklady z generátoru</summary>
   ${rows.map(([label,value])=>`<p><strong>${esc(label)}</strong> · ${esc(value)}</p>`).join('')}
   ${(semantic.generatorWarnings||[]).map(value=>`<p>${esc(value)}</p>`).join('')}
-  ${description?`<p>${esc(description)}</p>`:''}</details>`;
+  ${classifiedNpcDetailsHTML(b.details)}
+  ${description?`<details><summary>Původní volný popis</summary><p>${esc(description)}</p></details>`:''}</details>`;
 }
 function updateGeneratorSemanticPreview(form){
  const target=form?.querySelector('#generator-semantic-preview');if(!target)return;
@@ -35720,8 +35777,13 @@ function updateGeneratorSemanticPreview(form){
   ['Pravidlová skupina',intent.ageGroup||'určí průvodce'],
   ['Titul a funkce',bio.offices.join(', ')],
   ['Povolání',job],
+  ...npcBiographyIdentityRows(bio),
+  ['Pravidlový návrh původu',intent.birthRealm?.realm],
+  ['Vyznání z popisu',parsed.declaredFaith],
+  ['Zadaný vzhled',Object.entries(bio.appearance).map(([key,value])=>npcAppearanceLabels[key]+' · '+value).join(', ')],
+  ['Další životopisné údaje',bio.categories.map(k=>npcDetailLabels[k]).join(', ')],
   ['Dřívější povolání',bio.formerOccupations.join(', ')],
-  ['Jazyky z popisu',bio.languages.map(x=>x.language+(x.proficiency?' ('+x.proficiency+')':'')).join(', ')],
+  ['Jazyky z popisu',bio.languages.map(npcLanguageLabel).join(', ')],
   ['Písma z popisu',bio.scripts.join(', ')],
   ['Místa z popisu',bio.places.map(place=>place.kind+' – '+place.name).join(', ')],
   ['Zkušenosti z popisu',bio.experience.join(', ')],
@@ -35731,7 +35793,8 @@ function updateGeneratorSemanticPreview(form){
  ].filter(([,value])=>value);
  target.innerHTML=`<strong>Lokální výklad před generováním</strong>
   ${rows.map(([label,value])=>`<p><b>${esc(label)}</b> · ${esc(value)}</p>`).join('')}
-  ${[...intent.errors,...intent.warnings,...parsed.uncertainties].map(value=>`<p class="hmk-generator-warning">${esc(value)}</p>`).join('')}`;
+  ${[...intent.errors,...intent.warnings,...bio.cautions,...parsed.uncertainties].map(value=>`<p class="hmk-generator-warning">${esc(value)}</p>`).join('')}
+  ${bio.categories.length?`<details><summary>Podrobnosti z popisu</summary>${classifiedNpcDetailsHTML(bio.details)}</details>`:''}`;
 }
 document.addEventListener('input',e=>{const f=e.target?.closest?.('#hmk-generator-config');if(f)updateGeneratorSemanticPreview(f);},true);
 document.addEventListener('change',e=>{const f=e.target?.closest?.('#hmk-generator-config');if(f)updateGeneratorSemanticPreview(f);},true);
