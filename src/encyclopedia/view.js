@@ -28,7 +28,7 @@ const NOTES = {
 const CHAPTERS = [
   ['postava','Tvorba postavy',CREATION.map(([,label], index)=>[CREATION_ANCHORS[index],label])],
   ['skilly','Dovednosti a protihody',[['skupiny','Skupiny a základy'],['protikatalog','Katalog protihodů'],['specializace','Specializace a odvozené dovednosti']]],
-  ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['lezeni','Lezení a pád'],['plavani','Plavání'],['rybolov','Rybolov'],['skok','Skok a dosah'],['fate','Fate']]],
+  ['testy','Skill Checky',[['eml','ML, EML a asistence'],['opposed','Protihody a remízy'],['sv','Success Value'],['secondary','Secondary Mastery'],['rovnovaha','Rovnováha a gymnastika'],['lezeni','Lezení a pád'],['plavani','Plavání'],['rybolov','Rybolov'],['skok','Skok a dosah'],['fate','Fate']]],
   ['cesty','Cestování',[['cestovni-role','Doprava a role'],['pocasi','Počasí'],['predpoved','Předpověď a vítr'],['mody','Hvězdy a režimy'],['teren','Rychlost v terénu'],['cestovni-vetve','Činnosti a následky'],['foraging','Foraging a stopy'],['pasti','Pasti a výnos'],['cerstvost','Kažení a konzervace'],['unava','Únava a zotavení'],['setkani','Setkání a Surprise'],['vzdalenost','Vzdálenost setkání']]],
   ['zdravi','Zdraví & Expozice',[['shock','Shock a reakce'],['lecba','Ošetření'],['krvaceni','Krvácení'],['infekce','Infekce a trvalé následky'],['expozice','Expozice a zásoby'],['kuze','Omrzliny a spálení'],['nemoci','Nemoci a průběh']]],
   ['vystroj','Výstroj',[['zbrane','Zbraně'],['strelne','Střelné zbraně'],['stity','Štíty'],['zbroje','Zbroje a vrstvy'],['komplety','Komplety zbrojí'],['preprava','Doprava a nosnost']]],
@@ -191,6 +191,23 @@ function tests() {
     <p>Secondary Modifier se počítá po pěti bodech od Indexu 5. Index 3 dává −10, Index 5 dává 0 a Index 7 dává +10. Předepsaný Secondary Modifier může v některých řemeslech dodat spolupracující odborník nebo doložený výrobek. Asistence při hlavní dovednosti je jiná možnost. Pomocník potřebuje alespoň polovinu ML hlavní postavy a přidá svůj Index. Celkový bonus asistence má strop +10. ${source('60–62')}</p>
     ${table('Secondary Modifier · HMK 62', ['Index','Úprava hlavní EML'],
       [...Array.from({length:11}, (_, index)=>[index, new Intl.NumberFormat('cs', {signDisplay:'exceptZero'}).format((index - 5) * 5)]),['Každý další Index nad 10','dalších +5']])}
+    ${heading('rovnovaha','Balance a Gymnastics')}
+    <p>Balance je test SV pro přesun po úzké cestě. Pro cestu širokou nejvýše 3 palce použij Acrobatics a odečti 1 SV za každý palec pod 4. Pro šířku 4–6 palců lze použít Agility SV bez této úpravy. Keeper’s Ledger používá celé palce. ${source('64')}</p>
+    ${table('Balance · posun podle upraveného SV · HMK 64', ['Upravené SV','Pohyb'],[
+      ['2 a méně','Žádný pohyb.'],['3–4','Úspěšný Will d100 dá 1 hvězdu, jinak žádný pohyb.'],
+      [5,'1 ★ · 5 ft'],[6,'2 ★ · 10 ft'],[7,'3 ★ · 15 ft'],[8,'4 ★ · 20 ft'],['9 a více','5 ★ · 25 ft'],
+    ])}
+    <p>Pohyb nesmí překročit Half Move, tedy polovinu účinného Move zaokrouhlenou dolů na násobek 5 ft. Při původním SV 9 a šířce 3 palce vyjde SV 8 a 20 ft. Při účinném Move 35 ft je v tomto příkladu strop 15 ft. ${source('64, 160')}</p>
+    ${table('Balance CF · následný Agility Test · HMK 64', ['Agility','Následek'],[
+      ['CF nebo F','Postava padá. Případný dopad řeší pravidla pádu.'],
+      ['S','Následující tah je bez pohybu, postava obnovuje rovnováhu.'],['CS','Žádný dodatečný následek.'],
+    ])}
+    <p>Počet hvězd při několikaminutovém gymnastickém vystoupení určuje jeho kvalitu. V pětisekundovém tahu při pohybu je přemet nebo salto samostatný Acrobatics Test s výsledkem podle tabulky. ${source('64, 68')}</p>
+    ${table('Gymnastics · manévr během pohybu · HMK 64', ['Výsledek','Následek'],[
+      ['CF','Manévr selže a postava spadne na zem (Prone).'],
+      ['F','Manévr selže. Strength při S/CS udrží postavu na nohou.'],
+      ['S','Manévr uspěje jako Difficult Movement.'],['CS','Manévr uspěje jako běžný pohyb.'],
+    ])}
     ${heading('lezeni','Specializované testy lezení a pádu')}
     ${table('Snadný výstup · HMK 67', ['Climbing d100','Co následuje'], [
       ['CF','Výstup selže po 1 kole. Proveď Stumble Roll.'],
@@ -261,6 +278,7 @@ function tests() {
       ['CF','Nejprve Stumble Mishap','Při úspěšném Stumble lze dopočítat skok z původního SV.'],
     ])}
     <p>Rozběh, skok a ostatní přesun se vejdou do povoleného pohybu téhož tahu. Při SV 7, rozběhu 10 ft a zbývajícím pohybu alespoň 14 ft skočí postava 14 ft daleko. Při svislém skoku s výškou 6 ft a SV 3 dosáhne na 7,5 ft, pokud jí zbývá aspoň 1,5 ft pohybu pro výskok. ${source('77, 160–161')}</p>
+    <p>Stumble po Jumping CF se testuje před odrazem pomocí Agility nebo osvojeného Acrobatics. Po S či CS pokračuj s původním Jumping SV. Po F nebo CF postava upadne a skok se neprovede. U pádu z více než 5 ft pokračuj podle ${link('lezeni','pravidel pádu')}. ${source('67, 77, 161')}</p>
     ${heading('fate','Fate')}
     ${table('Fate Roll a spotřeba FP · HMK 276', ['Výsledek','Změna původního výsledku','Spotřeba'], [
       ['CF','Žádná','1 FP'],['F','Žádná','0 FP'],['S','+1 stupeň','1 FP'],
@@ -378,6 +396,7 @@ function travel() {
       ['Alpská vegetace','−1'],['Soumrak','−1'],['Noc','−3'],['Nezpevněná cesta','−2'],['Zpevněná cesta','−4'],
     ])}
     ${table('Sledování stopy · HMK 147', ['Výsledek','Čtení stopy'], TRACKING)}
+    <p>Po Tracking CF Keeper’s Ledger přidá původní družině jeden bezplatný Bearing pro příští skutečný pochod. Hvězdy z Orienteering zůstávají k rozdělení. Například pokud terén vyžaduje jeden Bearing, získaný režim ho pokryje i při nulovém počtu hvězd. ${source('145–148')}</p>
     <p>Orientační náročnost stopy je 1 pro člověka či medvěda, 2 pro vlka a 3 pro lišku. Například při původním SV 6, sledování 11 osob na nezpevněné cestě a za soumraku vyjde SV 6 + 2 − 2 − 1 = 5, tedy jedna Spoor hvězda. ${source('147')}</p>
     ${heading('pasti','Trapping · lov do pastí')}
     <p>Rozmístění, kontrola a vybrání pastí na ploše přibližně jedné čtvereční league trvá 8 hodin práce. Poté hoď jeden Survival SV. Zvolit lze nejvýše jeden Secondary Modifier, Woodworking nebo Metalcraft. Ten podle pravidel ${link('secondary','Secondary Mastery')} upraví EML. Při S nebo CS navíc zvyšuje SV pro výnos o 1. ${source('61–62, 85')}</p>

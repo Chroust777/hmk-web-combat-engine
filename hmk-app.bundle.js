@@ -11141,7 +11141,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     ["2 a m\xE9n\u011B", "Stopu v tomto intervalu nelze sledovat."],
     ["3\u20134", "\xDAsp\u011B\u0161n\xE9 Awareness dovol\xED sledovat stopu n\xE1ro\u010Dnosti 1."],
     ["5\u20139+", "V\xFDsledek 1\u20135 hv\u011Bzd dovol\xED sledovat stopu se stejnou nebo ni\u017E\u0161\xED n\xE1ro\u010Dnost\xED. Hv\u011Bzdy lze pou\u017E\xEDt i ke zt\xED\u017Een\xED vlastn\xED stopy."],
-    ["CF", "P\u0159id\xE1 po\u017Eadavek na Bearing v n\xE1sleduj\xEDc\xEDm intervalu."]
+    ["CF", "Dru\u017Eina z\xEDsk\xE1 jeden bezplatn\xFD Bearing pro n\xE1sleduj\xEDc\xED hl\xEDdku."]
   ];
   var TRAVEL_FATIGUE = [
     ["Pochod p\u011B\u0161ky", "+5 weariness za 4 h, \xFAsp\u011Bch v END SR p\u0159\xEDr\u016Fstek sn\xED\u017E\xED o 5."],
@@ -11232,7 +11232,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   var CHAPTERS = [
     ["postava", "Tvorba postavy", CREATION.map(([, label4], index) => [CREATION_ANCHORS[index], label4])],
     ["skilly", "Dovednosti a protihody", [["skupiny", "Skupiny a z\xE1klady"], ["protikatalog", "Katalog protihod\u016F"], ["specializace", "Specializace a odvozen\xE9 dovednosti"]]],
-    ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["lezeni", "Lezen\xED a p\xE1d"], ["plavani", "Plav\xE1n\xED"], ["rybolov", "Rybolov"], ["skok", "Skok a dosah"], ["fate", "Fate"]]],
+    ["testy", "Skill Checky", [["eml", "ML, EML a asistence"], ["opposed", "Protihody a rem\xEDzy"], ["sv", "Success Value"], ["secondary", "Secondary Mastery"], ["rovnovaha", "Rovnov\xE1ha a gymnastika"], ["lezeni", "Lezen\xED a p\xE1d"], ["plavani", "Plav\xE1n\xED"], ["rybolov", "Rybolov"], ["skok", "Skok a dosah"], ["fate", "Fate"]]],
     ["cesty", "Cestov\xE1n\xED", [["cestovni-role", "Doprava a role"], ["pocasi", "Po\u010Das\xED"], ["predpoved", "P\u0159edpov\u011B\u010F a v\xEDtr"], ["mody", "Hv\u011Bzdy a re\u017Eimy"], ["teren", "Rychlost v ter\xE9nu"], ["cestovni-vetve", "\u010Cinnosti a n\xE1sledky"], ["foraging", "Foraging a stopy"], ["pasti", "Pasti a v\xFDnos"], ["cerstvost", "Ka\u017Een\xED a konzervace"], ["unava", "\xDAnava a zotaven\xED"], ["setkani", "Setk\xE1n\xED a Surprise"], ["vzdalenost", "Vzd\xE1lenost setk\xE1n\xED"]]],
     ["zdravi", "Zdrav\xED & Expozice", [["shock", "Shock a reakce"], ["lecba", "O\u0161et\u0159en\xED"], ["krvaceni", "Krv\xE1cen\xED"], ["infekce", "Infekce a trval\xE9 n\xE1sledky"], ["expozice", "Expozice a z\xE1soby"], ["kuze", "Omrzliny a sp\xE1len\xED"], ["nemoci", "Nemoci a pr\u016Fb\u011Bh"]]],
     ["vystroj", "V\xFDstroj", [["zbrane", "Zbran\u011B"], ["strelne", "St\u0159eln\xE9 zbran\u011B"], ["stity", "\u0160t\xEDty"], ["zbroje", "Zbroje a vrstvy"], ["komplety", "Komplety zbroj\xED"], ["preprava", "Doprava a nosnost"]]],
@@ -11401,6 +11401,30 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["Index", "\xDAprava hlavn\xED EML"],
       [...Array.from({ length: 11 }, (_, index) => [index, new Intl.NumberFormat("cs", { signDisplay: "exceptZero" }).format((index - 5) * 5)]), ["Ka\u017Ed\xFD dal\u0161\xED Index nad 10", "dal\u0161\xEDch +5"]]
     )}
+    ${heading("rovnovaha", "Balance a Gymnastics")}
+    <p>Balance je test SV pro p\u0159esun po \xFAzk\xE9 cest\u011B. Pro cestu \u0161irokou nejv\xFD\u0161e 3 palce pou\u017Eij Acrobatics a ode\u010Dti 1 SV za ka\u017Ed\xFD palec pod 4. Pro \u0161\xED\u0159ku 4\u20136 palc\u016F lze pou\u017E\xEDt Agility SV bez t\xE9to \xFApravy. Keeper\u2019s Ledger pou\u017E\xEDv\xE1 cel\xE9 palce. ${source("64")}</p>
+    ${table2("Balance \xB7 posun podle upraven\xE9ho SV \xB7 HMK 64", ["Upraven\xE9 SV", "Pohyb"], [
+      ["2 a m\xE9n\u011B", "\u017D\xE1dn\xFD pohyb."],
+      ["3\u20134", "\xDAsp\u011B\u0161n\xFD Will d100 d\xE1 1 hv\u011Bzdu, jinak \u017E\xE1dn\xFD pohyb."],
+      [5, "1 \u2605 \xB7 5 ft"],
+      [6, "2 \u2605 \xB7 10 ft"],
+      [7, "3 \u2605 \xB7 15 ft"],
+      [8, "4 \u2605 \xB7 20 ft"],
+      ["9 a v\xEDce", "5 \u2605 \xB7 25 ft"]
+    ])}
+    <p>Pohyb nesm\xED p\u0159ekro\u010Dit Half Move, tedy polovinu \xFA\u010Dinn\xE9ho Move zaokrouhlenou dol\u016F na n\xE1sobek 5 ft. P\u0159i p\u016Fvodn\xEDm SV 9 a \u0161\xED\u0159ce 3 palce vyjde SV 8 a 20 ft. P\u0159i \xFA\u010Dinn\xE9m Move 35 ft je v tomto p\u0159\xEDkladu strop 15 ft. ${source("64, 160")}</p>
+    ${table2("Balance CF \xB7 n\xE1sledn\xFD Agility Test \xB7 HMK 64", ["Agility", "N\xE1sledek"], [
+      ["CF nebo F", "Postava pad\xE1. P\u0159\xEDpadn\xFD dopad \u0159e\u0161\xED pravidla p\xE1du."],
+      ["S", "N\xE1sleduj\xEDc\xED tah je bez pohybu, postava obnovuje rovnov\xE1hu."],
+      ["CS", "\u017D\xE1dn\xFD dodate\u010Dn\xFD n\xE1sledek."]
+    ])}
+    <p>Po\u010Det hv\u011Bzd p\u0159i n\u011Bkolikaminutov\xE9m gymnastick\xE9m vystoupen\xED ur\u010Duje jeho kvalitu. V p\u011Btisekundov\xE9m tahu p\u0159i pohybu je p\u0159emet nebo salto samostatn\xFD Acrobatics Test s v\xFDsledkem podle tabulky. ${source("64, 68")}</p>
+    ${table2("Gymnastics \xB7 man\xE9vr b\u011Bhem pohybu \xB7 HMK 64", ["V\xFDsledek", "N\xE1sledek"], [
+      ["CF", "Man\xE9vr sel\u017Ee a postava spadne na zem (Prone)."],
+      ["F", "Man\xE9vr sel\u017Ee. Strength p\u0159i S/CS udr\u017E\xED postavu na nohou."],
+      ["S", "Man\xE9vr usp\u011Bje jako Difficult Movement."],
+      ["CS", "Man\xE9vr usp\u011Bje jako b\u011B\u017En\xFD pohyb."]
+    ])}
     ${heading("lezeni", "Specializovan\xE9 testy lezen\xED a p\xE1du")}
     ${table2("Snadn\xFD v\xFDstup \xB7 HMK 67", ["Climbing d100", "Co n\xE1sleduje"], [
       ["CF", "V\xFDstup sel\u017Ee po 1 kole. Prove\u010F Stumble Roll."],
@@ -11482,6 +11506,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["CF", "Nejprve Stumble Mishap", "P\u0159i \xFAsp\u011B\u0161n\xE9m Stumble lze dopo\u010D\xEDtat skok z p\u016Fvodn\xEDho SV."]
     ])}
     <p>Rozb\u011Bh, skok a ostatn\xED p\u0159esun se vejdou do povolen\xE9ho pohybu t\xE9ho\u017E tahu. P\u0159i SV 7, rozb\u011Bhu 10 ft a zb\xFDvaj\xEDc\xEDm pohybu alespo\u0148 14 ft sko\u010D\xED postava 14 ft daleko. P\u0159i svisl\xE9m skoku s v\xFD\u0161kou 6 ft a SV 3 dos\xE1hne na 7,5 ft, pokud j\xED zb\xFDv\xE1 aspo\u0148 1,5 ft pohybu pro v\xFDskok. ${source("77, 160\u2013161")}</p>
+    <p>Stumble po Jumping CF se testuje p\u0159ed odrazem pomoc\xED Agility nebo osvojen\xE9ho Acrobatics. Po S \u010Di CS pokra\u010Duj s p\u016Fvodn\xEDm Jumping SV. Po F nebo CF postava upadne a skok se neprovede. U p\xE1du z v\xEDce ne\u017E 5 ft pokra\u010Duj podle ${link("lezeni", "pravidel p\xE1du")}. ${source("67, 77, 161")}</p>
     ${heading("fate", "Fate")}
     ${table2("Fate Roll a spot\u0159eba FP \xB7 HMK 276", ["V\xFDsledek", "Zm\u011Bna p\u016Fvodn\xEDho v\xFDsledku", "Spot\u0159eba"], [
       ["CF", "\u017D\xE1dn\xE1", "1 FP"],
@@ -11623,6 +11648,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["Zpevn\u011Bn\xE1 cesta", "\u22124"]
     ])}
     ${table2("Sledov\xE1n\xED stopy \xB7 HMK 147", ["V\xFDsledek", "\u010Cten\xED stopy"], TRACKING)}
+    <p>Po Tracking CF Keeper\u2019s Ledger p\u0159id\xE1 p\u016Fvodn\xED dru\u017Ein\u011B jeden bezplatn\xFD Bearing pro p\u0159\xED\u0161t\xED skute\u010Dn\xFD pochod. Hv\u011Bzdy z Orienteering z\u016Fst\xE1vaj\xED k rozd\u011Blen\xED. Nap\u0159\xEDklad pokud ter\xE9n vy\u017Eaduje jeden Bearing, z\xEDskan\xFD re\u017Eim ho pokryje i p\u0159i nulov\xE9m po\u010Dtu hv\u011Bzd. ${source("145\u2013148")}</p>
     <p>Orienta\u010Dn\xED n\xE1ro\u010Dnost stopy je 1 pro \u010Dlov\u011Bka \u010Di medv\u011Bda, 2 pro vlka a 3 pro li\u0161ku. Nap\u0159\xEDklad p\u0159i p\u016Fvodn\xEDm SV 6, sledov\xE1n\xED 11 osob na nezpevn\u011Bn\xE9 cest\u011B a za soumraku vyjde SV 6 + 2 \u2212 2 \u2212 1 = 5, tedy jedna Spoor hv\u011Bzda. ${source("147")}</p>
     ${heading("pasti", "Trapping \xB7 lov do past\xED")}
     <p>Rozm\xEDst\u011Bn\xED, kontrola a vybr\xE1n\xED past\xED na plo\u0161e p\u0159ibli\u017En\u011B jedn\xE9 \u010Dtvere\u010Dn\xED league trv\xE1 8 hodin pr\xE1ce. Pot\xE9 ho\u010F jeden Survival SV. Zvolit lze nejv\xFD\u0161e jeden Secondary Modifier, Woodworking nebo Metalcraft. Ten podle pravidel ${link("secondary", "Secondary Mastery")} uprav\xED EML. P\u0159i S nebo CS nav\xEDc zvy\u0161uje SV pro v\xFDnos o 1. ${source("61\u201362, 85")}</p>
@@ -18301,6 +18327,9 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
   function skillFollowupActivities(skill6, level3, { climbingMode, writingPoetics, acrobaticsContext } = {}) {
     if (skill6 === "Agility" && level3 === "CF" && acrobaticsContext === "agility-balance") return [CF_ACTIVITIES.Acrobatics[0]];
     const options = level3 === "CF" ? skill6 === "Creativity" && writingPoetics ? CF_ACTIVITIES.Language : criticalActivities(skill6) : level3 === "F" ? FAILURE_ACTIVITIES[String(skill6)] || [] : [];
+    if (skill6 === "Acrobatics" && acrobaticsContext === "acrobatics-performance") return [];
+    if (skill6 === "Acrobatics" && acrobaticsContext === "acrobatics-balance")
+      return options.filter((option) => option.id.startsWith("acro-balance"));
     if (skill6 === "Acrobatics" && acrobaticsContext === "gymnastics")
       return options.filter((option) => option.id.startsWith("acro-gymnastics"));
     if (skill6 !== "Climbing" || !climbingMode) return options;
@@ -18310,18 +18339,21 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     const name7 = String(skill6);
     return CF_ACTIVITIES[name7] || (/^Language(?:\s|\(|:|$)/.test(name7) || /\(Language\)$/.test(name7) ? CF_ACTIVITIES.Language : []);
   }
-  function skillFailureGuidance(skill6, level3) {
+  function skillFailureGuidance(skill6, level3, { acrobaticsContext } = {}) {
     if (!["F", "CF"].includes(level3)) return null;
     const base3 = String(skill6 || "").split(" (")[0].trim();
     if (["Charm", "Command", "Discourse", "Guile", "Theatrics"].includes(base3))
       return { page: 138, kind: "persuasion", text: level3 === "CF" ? "Persuasion CF: c\xEDl nebyl p\u0159esv\u011Bd\u010Den, pokus nelze opakovat; GM posoud\xED mo\u017Enou nep\u0159\xE1telskou reakci. Bez automatick\xE9ho nov\xE9ho Skill Testu." : "Persuasion F: nep\u0159esv\u011Bd\u010Deno; p\u0159\xEDpadn\xE9 opakov\xE1n\xED GM m\u016F\u017Ee v\xE9st jako nov\xFD Opposed Test, nikoli jako automatick\xFD dodate\u010Dn\xFD hod." };
     if (base3 === "Stealth") return { page: 84, kind: "stealth", text: level3 === "CF" ? "Stealth CF: c\xEDl o postav\u011B v\xED; dal\u0161\xED hod nen\xED sou\u010D\xE1st\xED tohoto testu." : "Stealth F: podez\u0159en\xED; p\u0159\xEDpadn\xFD nov\xFD pokus p\u0159i alertn\xEDm c\xEDli se \u0159e\u0161\xED Opposed Stealth vs Awareness." };
-    if (base3 === "Tracking") return { page: 147, kind: "trekking-tracking", text: level3 === "CF" ? "Tracking CF p\u0159i Stalking: dal\u0161\xED hl\xEDdka vy\u017Eaduje Bearing Mode; vyhodnocuje p\u016Fvodn\xED Trekking/Tracking ledger, ne nov\xFD d100." : "Tracking F p\u0159i Stalking: zhodno\u0165te skute\u010Dn\xE9 SV; Awareness se nab\xEDz\xED a\u017E p\u0159i dolo\u017Een\xE9m SV 3\u20134 (HMK str.147)." };
+    if (base3 === "Tracking") return { page: 147, kind: "trekking-tracking", text: level3 === "CF" ? "Tracking CF p\u0159i Stalking: p\u016Fvodn\xED dru\u017Eina z\xEDsk\xE1 pro p\u0159\xED\u0161t\xED pochod 1 Bearing zdarma v cestovn\xEDm vyhodnocen\xED." : "Tracking F p\u0159i Stalking: zhodno\u0165te skute\u010Dn\xE9 SV; Awareness se nab\xEDz\xED a\u017E p\u0159i dolo\u017Een\xE9m SV 3\u20134 (HMK str.147)." };
     if (base3 === "Lockcraft") return { page: 78, kind: "lockcraft", text: level3 === "CF" ? "Lockcraft CF: z\xE1mek neotev\u0159en; na dal\u0161\xED pokusy kumulativn\xED \u221220 ML." : "Lockcraft F: z\xE1mek neotev\u0159en; pravidla dovoluj\xED dal\u0161\xED samostatn\xFD pokus." };
     if (base3 === "Animalcraft" && level3 === "CF") return { page: 65, kind: "training", text: "Animalcraft CF p\u0159i Training Routine: prodlu\u017Euje v\xFDcvik o d3 m\u011Bs\xEDc\u016F; skute\u010Dn\xFD d3 a zv\xED\u0159e dolo\u017Ete v navazuj\xEDc\xED \u010Dinnosti." };
     if ((base3 === "Language" || /\(Language\)$/.test(String(skill6))) && level3 === "CF") return { page: 132, kind: "writing", text: "Writing Routine CF je Language (Creativity SR) Success Value test a vy\u017Eaduje Will test. F/CF Will prodlu\u017Euje \u010Das o 50/100 %. Samotn\xE9 Script CF toto pravidlo nespou\u0161t\xED." };
     if (base3 === "Climbing" && level3 === "F") return { page: 67, kind: "activity-dependent", text: "Easy Climbing F: GM vol\xED ne\xFAsp\u011Bch po jednom turnu, nebo pokus po jednom roundu se Strength d100; Difficult Climbing F se vyhodnot\xED podle SV bez tohoto hodu." };
-    if (base3 === "Acrobatics") return { page: 64, kind: "activity-dependent", text: "Acrobatics: p\u0159i Gymnastics F n\xE1sleduje Strength Test; p\u0159i CF se typ n\xE1sledku li\u0161\xED podle Balance/Gymnastics." };
+    if (base3 === "Acrobatics") {
+      const text2 = acrobaticsContext === "acrobatics-performance" ? "V\xFDsledek vystoupen\xED ur\u010Duje po\u010Det hv\u011Bzd SV." : acrobaticsContext === "acrobatics-balance" ? level3 === "CF" ? "Balance CF: ov\u011B\u0159te rovnov\xE1hu testem Agility." : "Balance F: vyhodno\u0165te SV po \xFAprav\u011B za \u0161\xED\u0159ku cesty." : "Acrobatics: p\u0159i Gymnastics F n\xE1sleduje Strength Test; p\u0159i CF se typ n\xE1sledku li\u0161\xED podle Balance/Gymnastics.";
+      return { page: 64, kind: "activity-dependent", text: text2 };
+    }
     if (criticalActivities(base3).length && level3 === "CF") return { page: criticalActivities(base3)[0].page, kind: "activity-dependent", text: "CF m\u016F\u017Ee spustit konkr\xE9tn\xED pravidlov\xFD n\xE1sledek. Vyberte skute\u010Dn\u011B prov\xE1d\u011Bnou \u010Dinnost v navazuj\xEDc\xEDm formul\xE1\u0159i." };
     return { page: 60, kind: "gm-context", text: "HMK nep\u0159edepisuje univerz\xE1ln\xED dal\u0161\xED d100 za F/CF u t\xE9to dovednosti. GM mus\xED ov\u011B\u0159it konkr\xE9tn\xED \u010Dinnost \u010Di jej\xED samostatnou rutinu; bez takov\xE9ho p\u0159edpisu nov\xFD hod nevznik\xE1." };
   }
@@ -54717,6 +54749,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   function acrobaticsContextField() {
     return `<label data-acrobatics-context hidden style="display:none!important">\u010Cinnost \xB7 HMK 64<select name="acrobaticsContext" disabled>
  <option value="">B\u011B\u017En\xFD test</option><option value="agility-balance">Balance \xB7 cesta \u0161irok\xE1 4\u20136 palc\u016F</option>
+ <option value="acrobatics-balance">Balance \xB7 cesta \u0161irok\xE1 1\u20133 palce</option>
  <option value="gymnastics">Gymnastics \xB7 pohybov\xFD man\xE9vr</option></select></label>`;
   }
   function swimmingPreflightField(side = "A") {
@@ -68692,8 +68725,8 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
 
   // src/vendor/pako-1.0.11.js
-  var pako = (function() {
-    return (function r(s, o, l) {
+  var pako = function() {
+    return function r(s, o, l) {
       function h(e, t2) {
         if (!o[e]) {
           if (!s[e]) {
@@ -68712,7 +68745,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       }
       for (var d = "function" == typeof __require && __require, t = 0; t < l.length; t++) h(l[t]);
       return h;
-    })({ 1: [function(t, e, a) {
+    }({ 1: [function(t, e, a) {
       "use strict";
       var s = t("./zlib/deflate"), o = t("./utils/common"), l = t("./utils/strings"), n = t("./zlib/messages"), r = t("./zlib/zstream"), h = Object.prototype.toString, d = 0, f = -1, _ = 0, u = 8;
       function c(t2) {
@@ -68872,14 +68905,14 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       e.exports = { Z_NO_FLUSH: 0, Z_PARTIAL_FLUSH: 1, Z_SYNC_FLUSH: 2, Z_FULL_FLUSH: 3, Z_FINISH: 4, Z_BLOCK: 5, Z_TREES: 6, Z_OK: 0, Z_STREAM_END: 1, Z_NEED_DICT: 2, Z_ERRNO: -1, Z_STREAM_ERROR: -2, Z_DATA_ERROR: -3, Z_BUF_ERROR: -5, Z_NO_COMPRESSION: 0, Z_BEST_SPEED: 1, Z_BEST_COMPRESSION: 9, Z_DEFAULT_COMPRESSION: -1, Z_FILTERED: 1, Z_HUFFMAN_ONLY: 2, Z_RLE: 3, Z_FIXED: 4, Z_DEFAULT_STRATEGY: 0, Z_BINARY: 0, Z_TEXT: 1, Z_UNKNOWN: 2, Z_DEFLATED: 8 };
     }, {}], 7: [function(t, e, a) {
       "use strict";
-      var o = (function() {
+      var o = function() {
         for (var t2, e2 = [], a2 = 0; a2 < 256; a2++) {
           t2 = a2;
           for (var i = 0; i < 8; i++) t2 = 1 & t2 ? 3988292384 ^ t2 >>> 1 : t2 >>> 1;
           e2[a2] = t2;
         }
         return e2;
-      })();
+      }();
       e.exports = function(t2, e2, a2, i) {
         var n = o, r = i + a2;
         t2 ^= -1;
@@ -69048,7 +69081,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         } else if (0 === t2.avail_in && O(e2) <= O(a2) && e2 !== f) return N(t2, -5);
         if (666 === i2.status && 0 !== t2.avail_in) return N(t2, -5);
         if (0 !== t2.avail_in || 0 !== i2.lookahead || e2 !== d && 666 !== i2.status) {
-          var o2 = 2 === i2.strategy ? (function(t3, e3) {
+          var o2 = 2 === i2.strategy ? function(t3, e3) {
             for (var a3; ; ) {
               if (0 === t3.lookahead && (H(t3), 0 === t3.lookahead)) {
                 if (e3 === d) return A2;
@@ -69057,7 +69090,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               if (t3.match_length = 0, a3 = h._tr_tally(t3, 0, t3.window[t3.strstart]), t3.lookahead--, t3.strstart++, a3 && (U(t3, false), 0 === t3.strm.avail_out)) return A2;
             }
             return t3.insert = 0, e3 === f ? (U(t3, true), 0 === t3.strm.avail_out ? R4 : C) : t3.last_lit && (U(t3, false), 0 === t3.strm.avail_out) ? A2 : Z;
-          })(i2, e2) : 3 === i2.strategy ? (function(t3, e3) {
+          }(i2, e2) : 3 === i2.strategy ? function(t3, e3) {
             for (var a3, i3, n3, r3, s3 = t3.window; ; ) {
               if (t3.lookahead <= z) {
                 if (H(t3), t3.lookahead <= z && e3 === d) return A2;
@@ -69072,7 +69105,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
               if (t3.match_length >= x ? (a3 = h._tr_tally(t3, 1, t3.match_length - x), t3.lookahead -= t3.match_length, t3.strstart += t3.match_length, t3.match_length = 0) : (a3 = h._tr_tally(t3, 0, t3.window[t3.strstart]), t3.lookahead--, t3.strstart++), a3 && (U(t3, false), 0 === t3.strm.avail_out)) return A2;
             }
             return t3.insert = 0, e3 === f ? (U(t3, true), 0 === t3.strm.avail_out ? R4 : C) : t3.last_lit && (U(t3, false), 0 === t3.strm.avail_out) ? A2 : Z;
-          })(i2, e2) : l[i2.level].func(i2, e2);
+          }(i2, e2) : l[i2.level].func(i2, e2);
           if (o2 !== R4 && o2 !== C || (i2.status = 666), o2 === A2 || o2 === R4) return 0 === t2.avail_out && (i2.last_flush = -1), b;
           if (o2 === Z && (1 === e2 ? h._tr_align(i2) : 5 !== e2 && (h._tr_stored_block(i2, 0, 0, false), 3 === e2 && (D(i2.head), 0 === i2.lookahead && (i2.strstart = 0, i2.block_start = 0, i2.insert = 0))), I2(t2), 0 === t2.avail_out)) return i2.last_flush = -1, b;
         }
@@ -69687,7 +69720,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         for (; t2.heap_len < 2; ) r2[2 * (n2 = t2.heap[++t2.heap_len] = h2 < 2 ? ++h2 : 0)] = 1, t2.depth[n2] = 0, t2.opt_len--, o2 && (t2.static_len -= s2[2 * n2 + 1]);
         for (e2.max_code = h2, a2 = t2.heap_len >> 1; 1 <= a2; a2--) Y(t2, r2, a2);
         for (n2 = l2; a2 = t2.heap[1], t2.heap[1] = t2.heap[t2.heap_len--], Y(t2, r2, 1), i2 = t2.heap[1], t2.heap[--t2.heap_max] = a2, t2.heap[--t2.heap_max] = i2, r2[2 * n2] = r2[2 * a2] + r2[2 * i2], t2.depth[n2] = (t2.depth[a2] >= t2.depth[i2] ? t2.depth[a2] : t2.depth[i2]) + 1, r2[2 * a2 + 1] = r2[2 * i2 + 1] = n2, t2.heap[1] = n2++, Y(t2, r2, 1), 2 <= t2.heap_len; ) ;
-        t2.heap[--t2.heap_max] = t2.heap[1], (function(t3, e3) {
+        t2.heap[--t2.heap_max] = t2.heap[1], function(t3, e3) {
           var a3, i3, n3, r3, s3, o3, l3 = e3.dyn_tree, h3 = e3.max_code, d2 = e3.stat_desc.static_tree, f2 = e3.stat_desc.has_stree, _2 = e3.stat_desc.extra_bits, u2 = e3.stat_desc.extra_base, c2 = e3.stat_desc.max_length, b2 = 0;
           for (r3 = 0; r3 <= m; r3++) t3.bl_count[r3] = 0;
           for (l3[2 * t3.heap[t3.heap_max] + 1] = 0, a3 = t3.heap_max + 1; a3 < g; a3++) c2 < (r3 = l3[2 * l3[2 * (i3 = t3.heap[a3]) + 1] + 1] + 1) && (r3 = c2, b2++), l3[2 * i3 + 1] = r3, h3 < i3 || (t3.bl_count[r3]++, s3 = 0, u2 <= i3 && (s3 = _2[i3 - u2]), o3 = l3[2 * i3], t3.opt_len += o3 * (r3 + s3), f2 && (t3.static_len += o3 * (d2[2 * i3 + 1] + s3)));
@@ -69698,7 +69731,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
             } while (0 < b2);
             for (r3 = c2; 0 !== r3; r3--) for (i3 = t3.bl_count[r3]; 0 !== i3; ) h3 < (n3 = t3.heap[--a3]) || (l3[2 * n3 + 1] !== r3 && (t3.opt_len += (r3 - l3[2 * n3 + 1]) * l3[2 * n3], l3[2 * n3 + 1] = r3), i3--);
           }
-        })(t2, e2), j(r2, h2, t2.bl_count);
+        }(t2, e2), j(r2, h2, t2.bl_count);
       }
       function X(t2, e2, a2) {
         var i2, n2, r2 = -1, s2 = e2[1], o2 = 0, l2 = 7, h2 = 4;
@@ -69719,7 +69752,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
         F3(t2, (d << 1) + (i2 ? 1 : 0), 3), r2 = e2, s2 = a2, o2 = true, M(n2 = t2), o2 && (T(n2, s2), T(n2, ~s2)), l.arraySet(n2.pending_buf, n2.window, r2, s2, n2.pending), n2.pending += s2;
       }
       a._tr_init = function(t2) {
-        J || ((function() {
+        J || (function() {
           var t3, e2, a2, i2, n2, r2 = new Array(m + 1);
           for (i2 = a2 = 0; i2 < s - 1; i2++) for (R4[i2] = a2, t3 = 0; t3 < 1 << y[i2]; t3++) Z[a2++] = i2;
           for (Z[a2 - 1] = i2, i2 = n2 = 0; i2 < 16; i2++) for (D[i2] = n2, t3 = 0; t3 < 1 << x[i2]; t3++) A2[n2++] = i2;
@@ -69731,24 +69764,24 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
           for (; t3 <= 287; ) S2[2 * t3 + 1] = 8, t3++, r2[8]++;
           for (j(S2, _ + 1, r2), t3 = 0; t3 < u; t3++) E3[2 * t3 + 1] = 5, E3[2 * t3] = H(t3, 5);
           C = new I2(S2, y, f + 1, _, m), N = new I2(E3, x, 0, u, m), O = new I2(new Array(0), z, 0, c, b);
-        })(), J = true), t2.l_desc = new r(t2.dyn_ltree, C), t2.d_desc = new r(t2.dyn_dtree, N), t2.bl_desc = new r(t2.bl_tree, O), t2.bi_buf = 0, t2.bi_valid = 0, K(t2);
+        }(), J = true), t2.l_desc = new r(t2.dyn_ltree, C), t2.d_desc = new r(t2.dyn_dtree, N), t2.bl_desc = new r(t2.bl_tree, O), t2.bi_buf = 0, t2.bi_valid = 0, K(t2);
       }, a._tr_stored_block = Q, a._tr_flush_block = function(t2, e2, a2, i2) {
         var n2, r2, s2 = 0;
-        0 < t2.level ? (2 === t2.strm.data_type && (t2.strm.data_type = (function(t3) {
+        0 < t2.level ? (2 === t2.strm.data_type && (t2.strm.data_type = function(t3) {
           var e3, a3 = 4093624447;
           for (e3 = 0; e3 <= 31; e3++, a3 >>>= 1) if (1 & a3 && 0 !== t3.dyn_ltree[2 * e3]) return o;
           if (0 !== t3.dyn_ltree[18] || 0 !== t3.dyn_ltree[20] || 0 !== t3.dyn_ltree[26]) return h;
           for (e3 = 32; e3 < f; e3++) if (0 !== t3.dyn_ltree[2 * e3]) return h;
           return o;
-        })(t2)), G(t2, t2.l_desc), G(t2, t2.d_desc), s2 = (function(t3) {
+        }(t2)), G(t2, t2.l_desc), G(t2, t2.d_desc), s2 = function(t3) {
           var e3;
           for (X(t3, t3.dyn_ltree, t3.l_desc.max_code), X(t3, t3.dyn_dtree, t3.d_desc.max_code), G(t3, t3.bl_desc), e3 = c - 1; 3 <= e3 && 0 === t3.bl_tree[2 * B[e3] + 1]; e3--) ;
           return t3.opt_len += 3 * (e3 + 1) + 5 + 5 + 4, e3;
-        })(t2), n2 = t2.opt_len + 3 + 7 >>> 3, (r2 = t2.static_len + 3 + 7 >>> 3) <= n2 && (n2 = r2)) : n2 = r2 = a2 + 5, a2 + 4 <= n2 && -1 !== e2 ? Q(t2, e2, a2, i2) : 4 === t2.strategy || r2 === n2 ? (F3(t2, 2 + (i2 ? 1 : 0), 3), q(t2, S2, E3)) : (F3(t2, 4 + (i2 ? 1 : 0), 3), (function(t3, e3, a3, i3) {
+        }(t2), n2 = t2.opt_len + 3 + 7 >>> 3, (r2 = t2.static_len + 3 + 7 >>> 3) <= n2 && (n2 = r2)) : n2 = r2 = a2 + 5, a2 + 4 <= n2 && -1 !== e2 ? Q(t2, e2, a2, i2) : 4 === t2.strategy || r2 === n2 ? (F3(t2, 2 + (i2 ? 1 : 0), 3), q(t2, S2, E3)) : (F3(t2, 4 + (i2 ? 1 : 0), 3), function(t3, e3, a3, i3) {
           var n3;
           for (F3(t3, e3 - 257, 5), F3(t3, a3 - 1, 5), F3(t3, i3 - 4, 4), n3 = 0; n3 < i3; n3++) F3(t3, t3.bl_tree[2 * B[n3] + 1], 3);
           W4(t3, t3.dyn_ltree, e3 - 1), W4(t3, t3.dyn_dtree, a3 - 1);
-        })(t2, t2.l_desc.max_code + 1, t2.d_desc.max_code + 1, s2 + 1), q(t2, t2.dyn_ltree, t2.dyn_dtree)), K(t2), i2 && M(t2);
+        }(t2, t2.l_desc.max_code + 1, t2.d_desc.max_code + 1, s2 + 1), q(t2, t2.dyn_ltree, t2.dyn_dtree)), K(t2), i2 && M(t2);
       }, a._tr_tally = function(t2, e2, a2) {
         return t2.pending_buf[t2.d_buf + 2 * t2.last_lit] = e2 >>> 8 & 255, t2.pending_buf[t2.d_buf + 2 * t2.last_lit + 1] = 255 & e2, t2.pending_buf[t2.l_buf + t2.last_lit] = 255 & a2, t2.last_lit++, 0 === e2 ? t2.dyn_ltree[2 * a2]++ : (t2.matches++, e2--, t2.dyn_ltree[2 * (Z[a2] + f + 1)]++, t2.dyn_dtree[2 * U(e2)]++), t2.last_lit === t2.lit_bufsize - 1;
       }, a._tr_align = function(t2) {
@@ -69765,7 +69798,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
       var i = {};
       (0, t("./lib/utils/common").assign)(i, t("./lib/deflate"), t("./lib/inflate"), t("./lib/zlib/constants")), e.exports = i;
     }, { "./lib/deflate": 1, "./lib/inflate": 2, "./lib/utils/common": 3, "./lib/zlib/constants": 6 }] }, {}, [])("/");
-  })();
+  }();
   var { gzip, ungzip } = pako;
 
   // src/integration/hmk-campaign-storage.js?v=94.138
@@ -109531,7 +109564,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.433";
+  var APP_VERSION = "94.434";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -128966,7 +128999,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       const options = skillFollowupActivities(x.skill, x.result.level, hskFollowupContext(proof2, data.journal.find((row) => row.id === originalId)));
       if (!options.length) {
         if (!includeAdvisory) return "";
-        const note2 = skillFailureGuidance(x.skill, x.result.level);
+        const note2 = skillFailureGuidance(x.skill, x.result.level, { acrobaticsContext: proof2.acrobaticsContext });
         return '<p class="hsk-followup-advisory"><strong>' + esc4(x.skill) + " " + esc4(x.result.level) + " \xB7 HMK " + (note2?.page || 60) + ":</strong> " + esc4(note2?.text || "Dal\u0161\xED test nen\xED dolo\u017Een.") + "</p>";
       }
       const choices = options.map((a) => '<option value="' + esc4(a.id) + '">' + esc4(a.label) + " \xB7 HMK str. " + a.page + "</option>").join("");
@@ -129191,7 +129224,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }, true);
   function balanceMovementSource(row, actorId) {
     const p = row?.skillTestProof, skill6 = p?.skills?.[0] || p?.skill, result4 = p?.a || p?.result;
-    if (p?.type !== "secondary-mastery-value-test" || p.actorId !== actorId || row.characterId !== actorId || p.acrobaticsContext === "gymnastics" || !["Acrobatics", "Agility"].includes(skill6) || !Number.isSafeInteger(result4?.sv) || result4.forcedCF || row.calendarEpisodeSkillLink || (row.calendarCampaignId ?? null) !== (data.campaignClock ? campaignKey4(data.campaignClock) : null) || data.journal.some((entry5) => ["balance-nerves-will", "balance-movement"].includes(entry5.skillTestProof?.type) && entry5.skillTestProof.originId === row.id)) return null;
+    if (p?.type !== "secondary-mastery-value-test" || p.actorId !== actorId || row.characterId !== actorId || ["gymnastics", "acrobatics-performance"].includes(p.acrobaticsContext) || !["Acrobatics", "Agility"].includes(skill6) || !Number.isSafeInteger(result4?.sv) || result4.forcedCF || row.calendarEpisodeSkillLink || (row.calendarCampaignId ?? null) !== (data.campaignClock ? campaignKey4(data.campaignClock) : null) || data.journal.some((entry5) => ["balance-nerves-will", "balance-movement"].includes(entry5.skillTestProof?.type) && entry5.skillTestProof.originId === row.id)) return null;
     const follow = data.journal.find((entry5) => entry5.skillTestProof?.type === "critical-followup" && entry5.skillTestProof.actorId === actorId && entry5.skillTestProof.originId === row.id)?.skillTestProof;
     if (result4.level === "CF" && (follow?.activity !== "acro-balance" || !["S", "CS"].includes(follow.result?.level))) return null;
     if (result4.level === "F" && skill6 === "Acrobatics" && follow?.activity !== "acro-balance-failure") return null;
@@ -135799,7 +135832,7 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
   }
   function skillAcrobaticsContext(form, skill6) {
     if (form.elements.namedItem("opposed")?.checked) return "";
-    if (skill6 === "Acrobatics") return "gymnastics";
+    if (skill6 === "Acrobatics") return form.id === "skill-value-form" ? "acrobatics-balance" : "gymnastics";
     if (skill6 === "Agility" && form.id === "skill-value-form" && !episodeSkillAuthorized(selected, skill6)) return "agility-balance";
     return "";
   }
@@ -137596,12 +137629,13 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
       }
       for (const side of [a, b]) if (side?.olfactory) body2 += "\n" + side.person.name + " \xB7 " + hskOlfactoryText(side.olfactory);
       const requestedContext = form.elements.namedItem("acrobaticsContext")?.value;
-      const acrobaticsContext = requestedContext === skillAcrobaticsContext(form, a.info.primary) ? requestedContext : "";
+      const allowedContext = skillAcrobaticsContext(form, a.info.primary);
+      const acrobaticsContext = requestedContext && requestedContext === allowedContext ? requestedContext : allowedContext === "acrobatics-balance" ? "acrobatics-performance" : "";
       const gymnasticsMovement = acrobaticsContext === "gymnastics" && ["S", "CS"].includes(a.result.level) ? { difficultSourcesAdded: a.result.level === "S" ? 1 : 0 } : null;
       if (gymnasticsMovement) body2 += "\n" + gymnasticsMovementText(gymnasticsMovement);
       const makingLock = sv && selectedFletchingProject996(form)?.kind === "lockcraft";
       const alchemyPreparationCF = a.info.primary === "Alchemy" && a.result.level === "CF" && data.journal.some((j) => j.id === characterProjectReturn?.source && j.calendarAlchemyStart);
-      const followA = alchemyPreparationCF ? { page: 267, text: "V projektu n\xE1sleduje povinn\xFD Will SR d10." } : makingLock ? a.result.level === "CF" || a.result.sv < 3 ? { page: 78, text: "V\xFDrobn\xED n\xE1sledek \u0159e\u0161\xED \u010Dasovan\xE1 zak\xE1zka Lockcraft." } : null : acrobaticsContext === "agility-balance" && a.result.level === "CF" ? { page: 64, text: "Balance CF vy\u017Eaduje navazuj\xEDc\xED Agility test." } : skillFailureGuidance(a.info.primary, a.result.level);
+      const followA = alchemyPreparationCF ? { page: 267, text: "V projektu n\xE1sleduje povinn\xFD Will SR d10." } : makingLock ? a.result.level === "CF" || a.result.sv < 3 ? { page: 78, text: "V\xFDrobn\xED n\xE1sledek \u0159e\u0161\xED \u010Dasovan\xE1 zak\xE1zka Lockcraft." } : null : acrobaticsContext === "agility-balance" && a.result.level === "CF" ? { page: 64, text: "Balance CF vy\u017Eaduje navazuj\xEDc\xED Agility test." } : skillFailureGuidance(a.info.primary, a.result.level, { acrobaticsContext });
       const followB = b ? skillFailureGuidance(b.info.primary, b.result.level) : null;
       if (followA) body2 += "\nGM pokra\u010Dov\xE1n\xED A \xB7 HMK " + followA.page + ": " + followA.text;
       if (followB) body2 += "\nGM pokra\u010Dov\xE1n\xED B \xB7 HMK " + followB.page + ": " + followB.text;

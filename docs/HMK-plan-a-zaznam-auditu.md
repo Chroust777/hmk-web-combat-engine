@@ -851,3 +851,9 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - Všech deset skupin rysů je ve formuláři seřazeno českou abecedou. Výklad a generování dostávají stejnou sadu voleb v původním katalogovém pořadí.
 - Esc volá stávající akci Zrušit otevřeného editoru. Ověřeno v generátoru, ruční tvorbě, editaci deníku, inventáři, Fate, cestovní kronice, Chat a editoru značky Atlasu. V chatu se zruší upravovaný formulář a chat zůstane otevřený.
 - [Audit, reprodukce a testovací důkazy](HMK-audit-Generator-Rysy-a-Escape-v94.433.md).
+
+## Encyklopedie · Acrobatics, Jumping CF a Tracking CF · v94.434
+
+- Doplněny tabulky šířky a pohybu Balance, Will při SV 3–4, následný Agility Test a krátké gymnastické manévry. Acrobatics SV nyní nabízí vlastní volbu Balance. Gymnastický pohybový manévr zůstává u obyčejného Acrobatics Testu a běžný SV vyhodnocuje hvězdy bez pohybových důsledků.
+- Živě ověřeny obě šířkové větve Balance, Gymnastics S/CS, Balance CF s následným Agility S a Jumping CF s následným Stumble S i F. U cestování ověřen samostatný Tracking CF → jeden bezplatný Bearing v příštím pochodu → bez dalšího přenosu. V Encyklopedii upraven popis bezplatného režimu podle HMK 147.
+- Otevřeno zůstává Stalking a výměna stopaře v družině, Fishing CF a záporný SV u svislého dosahu. [Pravidla, reprodukce a testovací důkazy](HMK-audit-Encyklopedie-Rovnovaha-a-Stopy-v94.434.md).

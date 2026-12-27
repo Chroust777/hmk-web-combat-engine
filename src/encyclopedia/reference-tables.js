@@ -92,7 +92,7 @@ export const TRACKING = [
   ['2 a méně','Stopu v tomto intervalu nelze sledovat.'],
   ['3–4','Úspěšné Awareness dovolí sledovat stopu náročnosti 1.'],
   ['5–9+','Výsledek 1–5 hvězd dovolí sledovat stopu se stejnou nebo nižší náročností. Hvězdy lze použít i ke ztížení vlastní stopy.'],
-  ['CF','Přidá požadavek na Bearing v následujícím intervalu.'],
+  ['CF','Družina získá jeden bezplatný Bearing pro následující hlídku.'],
 ];
 
 export const TRAVEL_FATIGUE = [

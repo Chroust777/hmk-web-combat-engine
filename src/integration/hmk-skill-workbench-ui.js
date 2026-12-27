@@ -503,6 +503,7 @@ function situationalValueFields(){
 }
 function acrobaticsContextField(){return `<label data-acrobatics-context hidden style="display:none!important">Činnost · HMK 64<select name="acrobaticsContext" disabled>
  <option value="">Běžný test</option><option value="agility-balance">Balance · cesta široká 4–6 palců</option>
+ <option value="acrobatics-balance">Balance · cesta široká 1–3 palce</option>
  <option value="gymnastics">Gymnastics · pohybový manévr</option></select></label>`;}
 function swimmingPreflightField(side='A'){return `<label data-swimming-preflight hidden style="display:none!important">Mokrý oděv · HMK 86<select name="swimmingWetENC${side==='B'?'B':''}" disabled>
  <option value="">Vyberte výstroj ve vodě…</option><option value="0">0 · bez oděvního kompletu</option>

@@ -447,7 +447,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.433';
+const APP_VERSION='94.434';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -17912,7 +17912,7 @@ function hskCriticalNextHTML(originalId,proof,{includeAdvisory=false,actorId=nul
    return '<p class="hsk-followup-advisory"><strong>Survival CF · HMK str. 148:</strong> Survival Hazard d10 je povinný pouze při doloženém Orienteering CF v Trekking. Nelze jej vyhodnotit pouhým uložením obecného následku Skill Testu. Použijte původní cestovní rutinu a její důkaz události; nový d100 se zde nehází.</p>';
   }
   const options=skillFollowupActivities(x.skill,x.result.level,hskFollowupContext(proof,data.journal.find(row=>row.id===originalId)));
-  if(!options.length){if(!includeAdvisory)return '';const note=skillFailureGuidance(x.skill,x.result.level);return '<p class="hsk-followup-advisory"><strong>'+esc(x.skill)+' '+esc(x.result.level)+' · HMK '+(note?.page||60)+':</strong> '+esc(note?.text||'Další test není doložen.')+'</p>';}
+  if(!options.length){if(!includeAdvisory)return '';const note=skillFailureGuidance(x.skill,x.result.level,{acrobaticsContext:proof.acrobaticsContext});return '<p class="hsk-followup-advisory"><strong>'+esc(x.skill)+' '+esc(x.result.level)+' · HMK '+(note?.page||60)+':</strong> '+esc(note?.text||'Další test není doložen.')+'</p>';}
   const choices=options.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.label)+' · HMK str. '+a.page+'</option>').join('');
   const trainingAnimalId=proof.animalTrainingSV590?.animalId;
   const trainingAnimals=bestiaryKnownAnimals().filter(a=>a.ownerId===x.id&&a.id===trainingAnimalId&&!stableBurden(data,campaignKey(data.campaignClock),a).exit);
@@ -18107,7 +18107,7 @@ document.addEventListener('submit',event=>{
 function balanceMovementSource(row,actorId){
  const p=row?.skillTestProof,skill=p?.skills?.[0]||p?.skill,result=p?.a||p?.result;
  if(p?.type!=='secondary-mastery-value-test'||p.actorId!==actorId||row.characterId!==actorId||
-  p.acrobaticsContext==='gymnastics'||!['Acrobatics','Agility'].includes(skill)||!Number.isSafeInteger(result?.sv)||result.forcedCF||row.calendarEpisodeSkillLink||
+  ['gymnastics','acrobatics-performance'].includes(p.acrobaticsContext)||!['Acrobatics','Agility'].includes(skill)||!Number.isSafeInteger(result?.sv)||result.forcedCF||row.calendarEpisodeSkillLink||
   (row.calendarCampaignId??null)!==(data.campaignClock?campaignKey(data.campaignClock):null)||
   data.journal.some(entry=>['balance-nerves-will','balance-movement'].includes(entry.skillTestProof?.type)&&
    entry.skillTestProof.originId===row.id))return null;
@@ -23575,7 +23575,7 @@ function hskRefreshSRTarget(form,person,side){
 }
 function skillAcrobaticsContext(form,skill){
  if(form.elements.namedItem('opposed')?.checked)return '';
- if(skill==='Acrobatics')return 'gymnastics';
+ if(skill==='Acrobatics')return form.id==='skill-value-form'?'acrobatics-balance':'gymnastics';
  if(skill==='Agility'&&form.id==='skill-value-form'&&!episodeSkillAuthorized(selected,skill))return 'agility-balance';
  return '';
 }
@@ -24930,7 +24930,9 @@ document.addEventListener('submit',async event=>{
   }
   for(const side of [a,b])if(side?.olfactory)body+='\n'+side.person.name+' · '+hskOlfactoryText(side.olfactory);
   const requestedContext=form.elements.namedItem('acrobaticsContext')?.value;
-  const acrobaticsContext=requestedContext===skillAcrobaticsContext(form,a.info.primary)?requestedContext:'';
+  const allowedContext=skillAcrobaticsContext(form,a.info.primary);
+  const acrobaticsContext=requestedContext&&requestedContext===allowedContext?requestedContext:
+   allowedContext==='acrobatics-balance'?'acrobatics-performance':'';
   const gymnasticsMovement=acrobaticsContext==='gymnastics'&&['S','CS'].includes(a.result.level)
    ?{difficultSourcesAdded:a.result.level==='S'?1:0}:null;
   if(gymnasticsMovement)body+='\n'+gymnasticsMovementText(gymnasticsMovement);
@@ -24940,7 +24942,7 @@ document.addEventListener('submit',async event=>{
   const followA=alchemyPreparationCF?{page:267,text:'V projektu následuje povinný Will SR d10.'}:makingLock?(a.result.level==='CF'||a.result.sv<3?{page:78,text:'Výrobní následek řeší časovaná zakázka Lockcraft.'}:null):
    acrobaticsContext==='agility-balance'&&a.result.level==='CF'
     ?{page:64,text:'Balance CF vyžaduje navazující Agility test.'}
-    :skillFailureGuidance(a.info.primary,a.result.level);
+    :skillFailureGuidance(a.info.primary,a.result.level,{acrobaticsContext});
   const followB=b?skillFailureGuidance(b.info.primary,b.result.level):null;
   if(followA)body+='\nGM pokračování A · HMK '+followA.page+': '+followA.text;
   if(followB)body+='\nGM pokračování B · HMK '+followB.page+': '+followB.text;

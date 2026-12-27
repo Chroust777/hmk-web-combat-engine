@@ -31,6 +31,9 @@ export const FAILURE_ACTIVITIES=Object.freeze({
 export function skillFollowupActivities(skill,level,{climbingMode,writingPoetics,acrobaticsContext}={}){
  if(skill==='Agility'&&level==='CF'&&acrobaticsContext==='agility-balance')return [CF_ACTIVITIES.Acrobatics[0]];
  const options=level==='CF'?(skill==='Creativity'&&writingPoetics?CF_ACTIVITIES.Language:criticalActivities(skill)):level==='F'?(FAILURE_ACTIVITIES[String(skill)]||[]):[];
+ if(skill==='Acrobatics'&&acrobaticsContext==='acrobatics-performance')return [];
+ if(skill==='Acrobatics'&&acrobaticsContext==='acrobatics-balance')
+  return options.filter(option=>option.id.startsWith('acro-balance'));
  if(skill==='Acrobatics'&&acrobaticsContext==='gymnastics')
   return options.filter(option=>option.id.startsWith('acro-gymnastics'));
  if(skill!=='Climbing'||!climbingMode)return options;
@@ -40,18 +43,23 @@ export function criticalActivities(skill){const name=String(skill);return CF_ACT
 /** HMK p.60–61 gives no universal reroll on F/CF. Only source-backed
  * consequences are stated; separate activity subsystems remain authoritative.
  */
-export function skillFailureGuidance(skill,level){
+export function skillFailureGuidance(skill,level,{acrobaticsContext}={}){
  if(!['F','CF'].includes(level))return null;
  const base=String(skill||'').split(' (')[0].trim();
  if(['Charm','Command','Discourse','Guile','Theatrics'].includes(base))
   return {page:138,kind:'persuasion',text:level==='CF'?'Persuasion CF: cíl nebyl přesvědčen, pokus nelze opakovat; GM posoudí možnou nepřátelskou reakci. Bez automatického nového Skill Testu.':'Persuasion F: nepřesvědčeno; případné opakování GM může vést jako nový Opposed Test, nikoli jako automatický dodatečný hod.'};
  if(base==='Stealth')return {page:84,kind:'stealth',text:level==='CF'?'Stealth CF: cíl o postavě ví; další hod není součástí tohoto testu.':'Stealth F: podezření; případný nový pokus při alertním cíli se řeší Opposed Stealth vs Awareness.'};
- if(base==='Tracking')return {page:147,kind:'trekking-tracking',text:level==='CF'?'Tracking CF při Stalking: další hlídka vyžaduje Bearing Mode; vyhodnocuje původní Trekking/Tracking ledger, ne nový d100.':'Tracking F při Stalking: zhodnoťte skutečné SV; Awareness se nabízí až při doloženém SV 3–4 (HMK str.147).'};
+ if(base==='Tracking')return {page:147,kind:'trekking-tracking',text:level==='CF'?'Tracking CF při Stalking: původní družina získá pro příští pochod 1 Bearing zdarma v cestovním vyhodnocení.':'Tracking F při Stalking: zhodnoťte skutečné SV; Awareness se nabízí až při doloženém SV 3–4 (HMK str.147).'};
  if(base==='Lockcraft')return {page:78,kind:'lockcraft',text:level==='CF'?'Lockcraft CF: zámek neotevřen; na další pokusy kumulativní −20 ML.':'Lockcraft F: zámek neotevřen; pravidla dovolují další samostatný pokus.'};
  if(base==='Animalcraft'&&level==='CF')return {page:65,kind:'training',text:'Animalcraft CF při Training Routine: prodlužuje výcvik o d3 měsíců; skutečný d3 a zvíře doložte v navazující činnosti.'};
  if((base==='Language'||/\(Language\)$/.test(String(skill)))&&level==='CF')return {page:132,kind:'writing',text:'Writing Routine CF je Language (Creativity SR) Success Value test a vyžaduje Will test. F/CF Will prodlužuje čas o 50/100 %. Samotné Script CF toto pravidlo nespouští.'};
  if(base==='Climbing'&&level==='F')return {page:67,kind:'activity-dependent',text:'Easy Climbing F: GM volí neúspěch po jednom turnu, nebo pokus po jednom roundu se Strength d100; Difficult Climbing F se vyhodnotí podle SV bez tohoto hodu.'};
- if(base==='Acrobatics')return {page:64,kind:'activity-dependent',text:'Acrobatics: při Gymnastics F následuje Strength Test; při CF se typ následku liší podle Balance/Gymnastics.'};
+ if(base==='Acrobatics'){
+  const text=acrobaticsContext==='acrobatics-performance'?'Výsledek vystoupení určuje počet hvězd SV.':
+   acrobaticsContext==='acrobatics-balance'?(level==='CF'?'Balance CF: ověřte rovnováhu testem Agility.':'Balance F: vyhodnoťte SV po úpravě za šířku cesty.') :
+   'Acrobatics: při Gymnastics F následuje Strength Test; při CF se typ následku liší podle Balance/Gymnastics.';
+  return {page:64,kind:'activity-dependent',text};
+ }
  if(criticalActivities(base).length&&level==='CF')return {page:criticalActivities(base)[0].page,kind:'activity-dependent',text:'CF může spustit konkrétní pravidlový následek. Vyberte skutečně prováděnou činnost v navazujícím formuláři.'};
  return {page:60,kind:'gm-context',text:'HMK nepředepisuje univerzální další d100 za F/CF u této dovednosti. GM musí ověřit konkrétní činnost či její samostatnou rutinu; bez takového předpisu nový hod nevzniká.'};
 }
