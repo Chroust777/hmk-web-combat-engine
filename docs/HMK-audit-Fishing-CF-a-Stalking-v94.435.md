@@ -1,0 +1,31 @@
+# Fishing CF a výměna stopaře při Stalking · v94.435
+
+Výchozí FULL v94.434 obsahoval 2 304 souborů. Ověřen SHA-256 `c17a0a4b36eb422f94c373545ccda9e20d8c070c3b817ddf41cff2e5fcdb5df4` i manifest archivu. Pravidla byla porovnána s obrazem str. 71 a 147 projektového PDF HMK 1.2 se SHA-256 `598c8eeb76251abc9707c81f82b490a7ce7950b630e24dd4156378969f8a99ca`. Rozsah B zahrnuje dvě navazující větve a jejich přímé regrese.
+
+## Nálezy a opravy
+
+| Oblast | HMK nebo pravidlo aplikace | Co se dělo | Oprava |
+| --- | --- | --- | --- |
+| Fishing CF | HMK 71 | Po CF0 formulář nabízel Dexterity i Legerdemain. Po CF5 nabízel Agility i Acrobatics. | `criticalFollowupPlan` v `src/integration/hmk-skill-critical-activities.js` předává přímo Dexterity nebo Agility. Stávající vyhodnocení v `app.js` používá stejný výběr pro formulář, ML i kontrolu uložení. |
+| Zdravotní následek Fishing CF | HMK 71, 167–169 | Výsledek se uložil, ale překreslení po zápisu odstranilo původní formulář dřív, než se uživateli zobrazilo potvrzení. | Stávající zpracování `skill-physical-impact` vloží potvrzení do vykreslené stránky. Po vzniku rány či Shock nabídne přímý přechod do Zdraví & Expozice konkrétní postavy. |
+| Stalking a bezplatný Bearing | HMK 147–148, časované intervaly Keeper’s Ledger | Po prvním ručně rozděleném pochodu s Tracking CF přenesl druhý pochod režim ručního přidělení bez čísel. Vyhodnocení se zastavilo na povinném Bearing před zpřístupněním rozdělení. Navíc šlo před potvrzením rozdělení zadat Progress d10 z předběžného výpočtu. | `episodeCarrySettingsFromLast` nepřebírá volbu ručního přidělení pro nový Survival. `episodeAllocationTask93850` počítá bezplatný Bearing při ručním potvrzení mimo rozpočet hvězd. Progress a Direction se zpřístupní až po potvrzení rozdělení. |
+| Změna stopaře | HMK 147 připouští člena družiny jako stopaře. Aplikace spojuje převzatý SV s původním stopařem. | Pokus převzít SV po změně stopaře zamkl volbu a nabídnul obecné chybové hlášení. | Před uzamčením formuláře se ověří autor návazného SV. Volba zůstane editovatelná s červeným navedením k novému testu nebo výběru původního stopaře. Doklad nového testu patří vybrané postavě. |
+
+Encyklopedie ve `src/encyclopedia/view.js` uvádí výsledek úspěšného záchranného testu po Fishing CF a odlišuje průvodce od člena družiny, který provede Tracking.
+
+## Ověření
+
+- **PASS · Chromium, Fishing.** Pro každý pokus byla založena čistá lokální kampaň, spuštěn Fishing, posunut herní čas o 240 minut a potvrzena skutečná práce. CF0 d100 (100) otevřel Dexterity. F d100 (99) zapsalo poškození konkrétní sítě. CF5 d100 (95) otevřel Agility. F d100 (99) zapsalo ztrátu sítě a odebralo ji z inventáře. Následné CF d100 (100) zpracovalo d10 (8) Edge, ZD d10 (4), LD d10 (5) a Shock d100 (21). Vznikla jedna rána a přímé tlačítko do Zdraví & Expozice. S a CS uzavřely následek bez rány a ztráty výbavy. Původní hod i všechny doklady vydržely obnovení stránky. [Záznam](../tools/audit-ency-94435/evidence/fishing.jsonl) · [Poškození výbavy](../tools/audit-ency-94435/evidence/fishing-gear-damaged.png) · [Ztráta výbavy](../tools/audit-ency-94435/evidence/fishing-gear-lost.png) · [Zranění](../tools/audit-ency-94435/evidence/fishing-agility-injury.png)
+- **PASS · Chromium, Stalking.** Tři postavy v téže skupině dokončily dva 30minutové pochody. Oba způsobilí stopaři měli v seznamu vlastní Tracking ML a člen s ML 0 byl vidět jako nedostupný. V prvním intervalu průvodce získal Stalking ručním přidělením, hodil Tracking CF d100 (100) a dokončil vyžádaný Awareness. Ve druhém intervalu byl u stejné stopy zvolen druhý člen. Pokus převzít identický SV z prvního intervalu zobrazil červené navedení na volbu, přenesl fokus a ponechal ji editovatelnou. Nový stopař uložil vlastní CS d100 (5) při nezměněném průvodci a stejné družině. Bezplatný Bearing pokryl požadavek terénu, takže nevznikl Direction Hazard. Doklady mají různá ID, správné autory a prošly skutečným obnovením stránky. [Záznam](../tools/audit-ency-94435/evidence/stalking.jsonl) · [Navedení](../tools/audit-ency-94435/evidence/stalking-reuse-rejected.png) · [Výběr stopaře](../tools/audit-ency-94435/evidence/stalking-5.png)
+- **PASS · Chromium, návazné regrese.** Samostatné Tracking CF stále propůjčilo Bearing právě jednomu následujícímu pochodu. Přehrány také uložené průchody Gymnastics, Balance a Jumping CF se Stumble S a F. [Tracking](../tools/audit-ency-94435/evidence/tracking-regression.jsonl) · [Skill Checky](../tools/audit-ency-94435/evidence/skills-regression.jsonl)
+- **PASS · Chromium, Encyklopedie.** Obsah odkazuje na Fishing i Foraging a stopy při šířkách 1510 a 390 px. Test ověřil aktivní odkaz, dostupnost textu, šířku dokumentu a shodu dat kampaně. [Záznam](../tools/audit-ency-94435/evidence/encyclopedia.jsonl)
+- **PASS · Strojově.** 20 původních CF hodů a 80 návazných výsledků Fishing, existující validace inventáře, 29 skupin Tracking CF/Bearing, 1 447 kontrol rozdělení hvězd a 2 052 dřívějších rozhodovacích porovnání. Produkční bundle i změněné zdroje prošly syntaktickou kontrolou. [Výstup](../tools/audit-ency-94435/evidence/checks.log)
+- **FAIL · Archivní statická kontrola.** `test_fishing_cf_ui_538.cjs` porovnává natvrdo verzi 93.538 a očekává tehdejší URL `app.js`. Selhal stejně na výchozím v94.434 i na v94.435. Aktuální interakci ověřují výše uvedené Chromium průchody. [Reprodukce původních nálezů](../tools/audit-ency-94435/evidence/baseline.jsonl)
+
+Testy v `tools/audit-ency-94435` se spouštějí s absolutní cestou k rozbalené aplikaci jako prvním argumentem. Proměnná `CHROMIUM` ukazuje na lokální binárku a `QA_SCREENS` na adresář pro snímky. Pro současnou verzi nastavte u `fishing-browser.py` také `QA_FIXED=1`. Zkušební postavy pocházejí z lokálních dat fixture a hody byly zadány přes produkční formuláře. Kampaně uživatele a nasazený web nebyly použity.
+
+## Předání a otevřený rozsah
+
+PATCH je určen pro FULL v94.434. Manifest `HMK-Fishing-CF-a-Stalking-v94.435.sha256` uvádí SHA-256 všech změněných a přidaných souborů. Po aplikaci PATCH na přesný výchozí FULL souhlasí cesty i SHA-256 každého souboru s novým FULL.
+
+V izolovaném Chromium byly dokončeny požadované scénáře. Živé nasazení a cloudová synchronizace v této etapě zůstávají neověřené. Z předchozí etapy zůstává otevřený svislý skok při záporném SV a pád z výšky po Stumble F až po zranění.

@@ -11498,7 +11498,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
       ["Slan\xE1 voda", "CS p\u0159id\xE1 +2 SV m\xEDsto obvykl\xE9 +1."],
       ["Hlubok\xE9 vody mimo pob\u0159e\u017E\xED", "Dvojn\xE1sobek celkov\xE9ho \xFAlovku. Spolu se s\xEDt\xED jde o \u010Dty\u0159n\xE1sobek."]
     ])}
-    <p>Po CF n\xE1sleduje test Dexterity (CF 0) nebo Agility (CF 5). F v n\xE1sledn\xE9m testu znamen\xE1 ztr\xE1tu nebo po\u0161kozen\xED vybaven\xED. CF v n\u011Bm znamen\xE1 n\xE1hodn\xFD z\xE1sah s Impact d10 Edge. ${source("71")}</p>
+    <p>Po CF n\xE1sleduje test Dexterity (CF 0) nebo Agility (CF 5). F v n\xE1sledn\xE9m testu znamen\xE1 ztr\xE1tu nebo po\u0161kozen\xED vybaven\xED. CF v n\u011Bm znamen\xE1 n\xE1hodnou zasa\u017Eenou lokaci s Impactem d10 Edge. P\u0159i S nebo CS se \u017E\xE1dn\xFD z t\u011Bchto n\xE1sledk\u016F nep\u0159id\xE1. ${source("71")}</p>
     ${heading("skok", "Jumping \xB7 vzd\xE1lenost a dosah")}
     ${table2("V\xFDpo\u010Det skoku \xB7 HMK 77, 160", ["Zp\u016Fsob", "V\xFDpo\u010Det ve stop\xE1ch", "Dal\u0161\xED podm\xEDnky"], [
       ["Vodorovn\u011B", "SV + 5 ft, +1 ft za ka\u017Ed\xFDch pln\xFDch 5 ft rozb\u011Bhu", "Pro bonus se po\u010D\xEDt\xE1 nejv\xFD\u0161 d\xE9lka Full Move."],
@@ -11636,7 +11636,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     ${table2("Podm\xEDnky hled\xE1n\xED podle sez\xF3ny", ["Ter\xE9n", "Jaro", "L\xE9to", "Podzim", "Zima"], FORAGE_SEASONS)}
     <div class="hmk-ency-grid-table">${table2("V\xFDsledky hled\xE1n\xED", ["d10", "Stop.", "Slab\xE9", "P\u0159ij.", "Pr\u016Fm.", "Dobr\xE9", "V\xFDb."], FORAGE_RESULTS)}</div>
     <p>V mok\u0159adech pou\u017Eij prost\u0159ed\xED, kter\xE9 v okol\xED p\u0159eva\u017Euje. Ve sm\xED\u0161en\xE9m lese na ja\u0159e daj\xED dva Foraging hody 3 a 7 v sou\u010Dtu jeden osoboden j\xEDdla a dva vody. Rybolov m\xE1 vlastn\xED ${link("rybolov", "\u010Dty\u0159hodinov\xFD postup")}. ${source("70\u201371, 147")}</p>
-    <p>Tracking vy\u017Eaduje z\xEDskan\xFD Stalking Mode a samostatn\xFD test \u010Dlena dru\u017Einy. P\u0159ed vyhodnocen\xEDm stopy uprav SV podle dolo\u017Een\xFDch podm\xEDnek. ${source("147")}</p>
+    <p>V pochodu se Tracking zp\u0159\xEDstupn\xED po z\xEDsk\xE1n\xED Stalking Mode. Hod m\u016F\u017Ee prov\xE9st kter\xFDkoliv \u010Dlen dru\u017Einy s osvojen\xFDm Tracking, nap\u0159\xEDklad stopa\u0159, kter\xFD nen\xED pr\u016Fvodcem. Keeper\u2019s Ledger p\u0159i v\xFDm\u011Bn\u011B stopa\u0159e vy\u017Eaduje nov\xFD test. P\u0159ed vyhodnocen\xEDm stopy uprav SV podle dolo\u017Een\xFDch podm\xEDnek. ${source("147")}</p>
     ${table2("Podm\xEDnky sledov\xE1n\xED \xB7 HMK 147", ["Podm\xEDnka", "\xDAprava SV"], [
       ["Trval\xE9 sn\u011B\u017Een\xED", "+4"],
       ["Trval\xFD d\xE9\u0161\u0165", "\u22121"],
@@ -18361,8 +18361,8 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     if (!original || !["CF", "F"].includes(original.level) || original.forcedCF === true) return null;
     const r = skillFollowupActivities(skill6, original.level, context2).find((x) => x.id === activity);
     if (!r) return null;
-    const unit = original.roll % 10, cf0 = unit === 0, cf5 = unit === 5;
-    const t = r.mode === "split" || r.mode === "split-fishing" ? cf0 ? "Fumble" : "Stumble" : r.test;
+    const cf0 = original.roll % 10 === 0;
+    const t = r.mode === "split" ? cf0 ? "Fumble" : "Stumble" : r.test;
     if (r.mode === "decision") return { ...r, requiresRoll: false, detail: r.id === "climb-easy-turn-failure" ? "Easy Climbing F: lezen\xED selhalo po jednom turnu, bez nov\xE9ho d100." : r.id === "climb-difficult-failure" ? "Difficult Climbing F: pokra\u010Dujte p\u016Fvodn\xEDm Success Value a jeho minutovou evidenc\xED; \u017E\xE1dn\xFD nov\xFD d100 nelze p\u0159idat automaticky." : "Balance F: bez zvl\xE1\u0161tn\xEDho dal\u0161\xEDho testu; GM vyhodnot\xED p\u016Fvodn\xED ne\xFAsp\u011Bch a pohyb." };
     if (r.mode === "prone") return { ...r, requiresRoll: false, detail: "CF: man\xE9vr selhal; postava pad\xE1 prone. Dal\u0161\xED hod pravidlo nevy\u017Eaduje." };
     if (r.mode === "animal-training") return { ...r, requiresRoll: false, detail: "HMK 65: ji\u017E proveden\xE1 Animal Training Routine (6 m\u011Bs\xEDc\u016F p\u0159i ~1 hodin\u011B denn\u011B) s CF prodlu\u017Euje v\xFDcvik o skute\u010Dn\xFD d3 m\u011Bs\xEDc\u016F. Potvr\u010Fte zv\xED\u0159e, v\xFDcvik a fyzick\xFD d3; p\u0159esn\xFD den dokon\u010Den\xED vy\u017Eaduje skute\u010Dn\xFD kalend\xE1\u0159n\xED pl\xE1n." };
@@ -18371,7 +18371,7 @@ Tr\xEDerz\xF2n|Ub\xE1rian|2`
     if (r.mode === "split-fishing") return {
       ...r,
       requiresRoll: true,
-      test: t,
+      test: cf0 ? "Dexterity" : "Agility",
       detail: cf0 ? "Fishing CF0: test Dexterity. F po\u0161kod\xED nebo ztrat\xED v\xFDbavu, CF vyvol\xE1 n\xE1hodn\xE9 zran\u011Bn\xED d10e." : "Fishing CF5: test Agility. F po\u0161kod\xED nebo ztrat\xED v\xFDbavu, CF vyvol\xE1 n\xE1hodn\xE9 zran\u011Bn\xED d10e."
     };
     return { ...r, requiresRoll: true, test: t, detail: t === "Fumble" ? "Test Dexterity nebo dolo\u017Een\xE9 Legerdemain." : t === "Stumble" ? "Test Agility nebo dolo\u017Een\xE9 Acrobatics." : `N\xE1sleduje test ${t}.` };
@@ -109564,7 +109564,7 @@ ${item6 ? item6.snapshot.name + ": " : ""}${description} \xB7 ${reason.trim()}` 
   }
   var CRAFT_KIND_LIST_600 = Object.keys(CRAFT_WORK_6003);
   var CRAFT_TIMED_LIST_600 = [...Object.keys(WORKSHOP_CRAFT_PROJECTS), "drawing", "cookery", "glassworking", "woodworking", "jewelcraft", ...Object.keys(MILLING_PROJECTS3), ...CRAFT_KIND_LIST_600];
-  var APP_VERSION = "94.434";
+  var APP_VERSION = "94.435";
   var DELETED_SKILL_HISTORY = "deletedSkillHistoryEntries";
   var projectCashScale = 1e6;
   var STORAGE = "hmk-keepers-ledger-v1";
@@ -132718,7 +132718,20 @@ Zru\u0161it = bez zm\u011Bny bojov\xE9ho stavu.`, "");
           return;
         }
       }
-      form.replaceWith(result4);
+      if (kind2 === "fishing-cf") {
+        result4.className = "notice";
+        result4.role = "status";
+        if (showHealth) {
+          const health2 = document.createElement("button");
+          health2.type = "button";
+          health2.className = "secondary hc-small";
+          health2.textContent = "Otev\u0159\xEDt Zdrav\xED & Expozici";
+          health2.addEventListener("click", () => openHealthPatient952(character(target.id) || target));
+          result4.append(" ", health2);
+        }
+        document.querySelector("main")?.prepend(result4);
+        result4.querySelector("button")?.focus();
+      } else form.replaceWith(result4);
     } catch (e) {
       if (out) out.textContent = "N\xE1sledek nebyl zaps\xE1n: " + e.message;
     }
@@ -158347,8 +158360,12 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const stars2 = current2 !== "" ? Number(current2) : remembered;
     if (!proofId || !Number.isSafeInteger(stars2) || stars2 < 1 || stars2 > 5) return null;
     const key7 = prefix + stars2;
-    if (episodeAllocationState93850.key !== key7) episodeAllocationState93850 = { key: key7, stars: stars2, mode: null, confirmed: false };
-    return { stars: stars2, key: key7 };
+    if (episodeAllocationState93850.key !== key7) {
+      const modes = JSON.parse(form.dataset.episodeOrientationModes || "{}");
+      const freeBearing = Number(!!modes.trackingForcedBearingSourceId);
+      episodeAllocationState93850 = { key: key7, stars: stars2, freeBearing, mode: null, confirmed: false };
+    }
+    return { stars: stars2, key: key7, freeBearing: episodeAllocationState93850.freeBearing || 0 };
   }
   function episodeDirectionConfirmationTask93850(form) {
     const hazard = form.querySelector("[data-episode-hazard-details]");
@@ -158414,6 +158431,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     if (message && state.confirmed && chosen === "manual" && laterEvidence)
       message.textContent += " Rozd\u011Blen\xED je po navazuj\xEDc\xEDch hodech uzam\u010Deno; pro jin\xE9 Modes zru\u0161te dosud neulo\u017Eenou epizodu.";
     if (!state.confirmed) {
+      for (const row of form.querySelectorAll("[data-episode-progress-row],[data-episode-direction-row]")) row.hidden = true;
       const checklist = document.querySelector(".hc-episode-spread-right [data-episode-checklist]");
       if (checklist) checklist.innerHTML = '<p class="hc-episode-task-lead">Aktu\xE1ln\xED povinn\xFD krok \xB7 potvrzen\xED z\xEDskan\xFDch \u2605</p><div class="hc-episode-task hc-episode-setup-task"><strong>Orienteering \xB7 rozd\u011Blen\xED ' + task.stars + ' \u2605</strong><p>Po dolo\u017Een\xE9m Survival SV nejprve potvr\u010Fte zp\u016Fsob p\u0159id\u011Blen\xED. Bez va\u0161eho kliknut\xED se \u017E\xE1dn\xFD re\u017Eim nep\u0159ijme. P\u0159ejd\u011Bte do odd\xEDlu 4 a vyberte automatick\xE9 nebo ru\u010Dn\xED rozd\u011Blen\xED.</p><button type="button" class="secondary" data-episode-jump="orientationAllocation">Otev\u0159\xEDt rozd\u011Blen\xED \u2605</button></div>';
       for (const b of document.querySelectorAll("[data-episode-finalize],[data-episode-window-stage]")) b.disabled = true;
@@ -159716,7 +159734,7 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
     const trackStatus = form.querySelector("[data-episode-tracker-status]");
     if (trackStatus) trackStatus.hidden = !trackChosen;
     const guidance = form.querySelector("[data-episode-tracking-choice-help]");
-    if (guidance) guidance.textContent = v.trackingUse === "none" ? "Pouze Stalking: \u017E\xE1dn\xFD Tracking test, Spoor ani nov\xE1 identifikace stopy." : v.trackingUse === "reuse" ? "Pouze bezprost\u0159edn\xED pokra\u010Dov\xE1n\xED t\xE9\u017Ee u\u017E potvrzen\xE9 stopy. P\u016Fvodn\xED Tracking SV mus\xED aplikace skute\u010Dn\u011B ov\u011B\u0159it; nov\xFD hod se nekon\xE1." : "Zvolte stopa\u0159e s Tracking ML nad 0 a napi\u0161te identitu stopy. Potom klikn\u011Bte na \u201EOtev\u0159\xEDt Tracking Skill Test\u201C.";
+    if (guidance) guidance.textContent = v.trackingUse === "none" ? "Pouze Stalking: \u017E\xE1dn\xFD Tracking test, Spoor ani nov\xE1 identifikace stopy." : v.trackingUse === "reuse" ? "Pouze bezprost\u0159edn\xED pokra\u010Dov\xE1n\xED t\xE9\u017Ee potvrzen\xE9 stopy se stejn\xFDm stopa\u0159em a platn\xFDm p\u016Fvodn\xEDm SV." : "Zvolte stopa\u0159e s Tracking ML nad 0 a napi\u0161te identitu stopy. Potom klikn\u011Bte na \u201EOtev\u0159\xEDt Tracking Skill Test\u201C.";
     for (const node of form.querySelectorAll("[data-episode-tracking-new]")) node.hidden = !episodeEvaluationRequested || v.trackingUse !== "new";
     const scentPanel = form.querySelector("[data-episode-scent-panel]");
     if (scentPanel) {
@@ -160382,7 +160400,9 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       const modeError = err2.message.match(/Orienteering SV ([-\d]+) dovoluje (\d+) Progress\/Bearing Modes, ale bylo použito (\d+)/);
       if (budget && modeError) budget.textContent = "Upraven\xE9 Orienteering SV " + modeError[1] + " dovoluje " + modeError[2] + " \u2605. P\u0159id\u011Bleno " + modeError[3] + " \u2605; upravte ru\u010Dn\xED rozd\u011Blen\xED a zkuste znovu.";
       else if (budget && form.dataset.episodeOrientationStars !== void 0) {
-        const stars2 = Number(form.dataset.episodeOrientationStars), spent = ["bearing", "progress", "foraging", "stalking", "vigilance"].reduce((n, k) => n + Number(form.elements.namedItem("mode_" + k)?.value || 0), 0);
+        const stars2 = Number(form.dataset.episodeOrientationStars);
+        const freeBearing = Number(!!JSON.parse(form.dataset.episodeOrientationModes || "{}").trackingForcedBearingSourceId);
+        const spent = ["bearing", "progress", "foraging", "stalking", "vigilance"].reduce((n, k) => n + Number(form.elements.namedItem("mode_" + k)?.value || 0), 0) - freeBearing;
         budget.textContent = "Upraven\xE9 SV " + form.dataset.episodeOrientationSv + " \u2192 " + stars2 + " \u2605. P\u0159id\u011Bleno " + spent + " \u2605, zb\xFDv\xE1 " + Math.max(0, stars2 - spent) + " \u2605.";
       }
       renderEpisodeEndError(form, err2);
@@ -160515,7 +160535,6 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       "trackingSnow",
       "trackingRain",
       "trackingAlpine",
-      "orientationAllocation",
       "orientationLowChoice"
     ];
     const draft2 = Object.fromEntries(keep.filter((k) => k in settings).map((k) => [k, settings[k]]));
@@ -161223,13 +161242,19 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
       state.mode = b.dataset.episodeAllocationSet;
       if (!["auto", "manual"].includes(state.mode)) return;
       state.confirmed = state.mode === "auto";
+      if (state.mode === "manual" && task.freeBearing) form.elements.namedItem("mode_bearing").value = String(task.freeBearing);
     } else if (b.hasAttribute("data-episode-allocation-edit")) {
       if (state.mode !== "manual" || !state.confirmed) return;
       state.confirmed = false;
     } else {
       if (state.mode !== "manual" || state.confirmed) return;
       const modeKeys = ["bearing", "progress", "foraging", "stalking", "vigilance"];
-      const spent = modeKeys.reduce((n, k) => n + Number(form.elements.namedItem("mode_" + k)?.value || 0), 0);
+      const bearing = Number(form.elements.namedItem("mode_bearing").value);
+      if (bearing < task.freeBearing) {
+        episodeShowSetupError(form, { field: "mode_bearing", message: "Bearing mus\xED zahrnout jeden bezplatn\xFD re\u017Eim po Tracking CF. Tento re\u017Eim se neode\u010D\xEDt\xE1 z hv\u011Bzd." });
+        return;
+      }
+      const spent = modeKeys.reduce((n, k) => n + Number(form.elements.namedItem("mode_" + k)?.value || 0), 0) - task.freeBearing;
       const over = spent > task.stars;
       const invalidKey = modeKeys.find((k) => {
         const x = Number(form.elements.namedItem("mode_" + k)?.value);
@@ -161282,6 +161307,18 @@ Existuj\xEDc\xED polo\u017Eky ani invent\xE1\u0159e se nezm\u011Bn\xED.`)) retur
           message: "Sledov\xE1n\xED konkr\xE9tn\xED stopy vy\u017Eaduje cel\xFD n\xE1zev a skute\u010Dn\xE9ho stopa\u0159e z t\xE9to skupiny s Tracking ML > 0."
         });
         return;
+      }
+      if (chosen.trackingUse === "reuse") {
+        const clock = data.campaignClock;
+        const previous = lastEpisodeBefore(data.journal, campaignKey4(clock), clock.minute, chosen.memberIds)?.calendarTimeEpisode;
+        const memory = previous?.trackingMemory;
+        if (previous?.endMinute === clock.minute && memory?.skillId && (memory.trackerId || memory.guideId) !== actor) {
+          episodeShowSetupError(form, {
+            field: "trackingUse",
+            message: "Vybran\xFD stopa\u0159 se zm\u011Bnil. Zvolte \u201EAno \xB7 prov\xE9st nov\xFD Tracking Skill Test\u201C, nebo vyberte p\u016Fvodn\xEDho stopa\u0159e."
+          });
+          return;
+        }
       }
       episodeEvaluatedIdentity = {
         ...episodeEvaluatedIdentity,

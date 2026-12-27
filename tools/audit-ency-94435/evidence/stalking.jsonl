@@ -1,0 +1,16 @@
+{"step": "orientationProofId", "message": "Pro nový Orienteering připojte skutečný Survival Success Value průvodce z aktuální minuty."}
+{"step": "progressD10", "message": "Přebytek Progress vyžaduje 2 skutečných d10. Zadejte je oddělené čárkami."}
+{"step": "trackingProofId", "message": "Tracking: vyberte skutečný nový Tracking SV, nebo souvislé pokračování téže stopy."}
+{"step": "end_b8138ce1-d075-44d9-8c45-25286e331fae", "message": "QA · Průvodce · Chybí platný END SR d10."}
+{"step": "end_ae3d3230-5bbc-459e-a56e-34357c0b7440", "message": "QA · Druhý stopař · Chybí platný END SR d10."}
+{"step": "end_abf1da2f-1883-4996-a8f5-cc54b041c27d", "message": "QA · Člen bez Tracking · Chybí platný END SR d10."}
+{"step": "trackingAwarenessProofId", "message": ""}
+{"step": "orientationProofId", "message": "Pro nový Orienteering připojte skutečný Survival Success Value průvodce z aktuální minuty."}
+{"step": "progressD10", "message": "Přebytek Progress vyžaduje 3 skutečných d10. Zadejte je oddělené čárkami."}
+{"invalidReuse": "Nedokončené nastavení\n\nVybraný stopař se změnil. Zvolte „Ano · provést nový Tracking Skill Test“, nebo vyberte původního stopaře.\n\nPřejít na chybějící údaj", "editable": true}
+{"step": "trackingProofId", "message": "Tracking: vyberte skutečný nový Tracking SV, nebo souvislé pokračování téže stopy."}
+{"step": "progressD10", "message": "Přebytek Progress vyžaduje 1 skutečných d10. Zadejte je oddělené čárkami."}
+{"step": "end_b8138ce1-d075-44d9-8c45-25286e331fae", "message": "QA · Průvodce · Chybí platný END SR d10."}
+{"step": "end_ae3d3230-5bbc-459e-a56e-34357c0b7440", "message": "QA · Druhý stopař · Chybí platný END SR d10."}
+{"step": "end_abf1da2f-1883-4996-a8f5-cc54b041c27d", "message": "QA · Člen bez Tracking · Chybí platný END SR d10."}
+{"status": "PASS", "members": 3, "tracking": ["CF", "CS"], "newTracker": "ae3d3230-5bbc-459e-a56e-34357c0b7440", "nextBearing": 1, "reload": true}

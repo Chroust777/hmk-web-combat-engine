@@ -1,0 +1,8 @@
+{"area": "Gymnastics", "result": "S", "difficultMovement": 1}
+{"area": "Gymnastics", "result": "CS", "difficultMovement": 0}
+{"area": "Balance", "skill": "Acrobatics", "sv": 5, "width": 3, "adjusted": 4, "will": 1, "feet": 5}
+{"area": "Balance", "skill": "Agility", "sv": 6, "width": 4, "adjusted": 6, "will": null, "feet": 10}
+{"area": "Balance", "original": "CF", "recovery": "S", "nextTurnNoMove": true}
+{"area": "Jumping", "original": "CF", "followup": "S", "mayLeap": true}
+{"area": "Jumping", "original": "CF", "followup": "F", "mayLeap": false}
+{"status": "PASS", "unchangedOriginalRolls": true, "reload": true, "errors": []}

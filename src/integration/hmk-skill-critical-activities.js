@@ -66,14 +66,14 @@ export function skillFailureGuidance(skill,level,{acrobaticsContext}={}){
 export function criticalFollowupPlan(skill,activity,original,context){
  if(!original||!['CF','F'].includes(original.level)||original.forcedCF===true)return null;
  const r=skillFollowupActivities(skill,original.level,context).find(x=>x.id===activity);if(!r)return null;
- const unit=original.roll%10,cf0=unit===0,cf5=unit===5;
- const t=r.mode==='split'||r.mode==='split-fishing'?(cf0?'Fumble':'Stumble'):r.test;
+ const cf0=original.roll%10===0;
+ const t=r.mode==='split'?(cf0?'Fumble':'Stumble'):r.test;
  if(r.mode==='decision')return {...r,requiresRoll:false,detail:r.id==='climb-easy-turn-failure'?'Easy Climbing F: lezení selhalo po jednom turnu, bez nového d100.':r.id==='climb-difficult-failure'?'Difficult Climbing F: pokračujte původním Success Value a jeho minutovou evidencí; žádný nový d100 nelze přidat automaticky.':'Balance F: bez zvláštního dalšího testu; GM vyhodnotí původní neúspěch a pohyb.'};
  if(r.mode==='prone')return {...r,requiresRoll:false,detail:'CF: manévr selhal; postava padá prone. Další hod pravidlo nevyžaduje.'};
  if(r.mode==='animal-training')return {...r,requiresRoll:false,detail:'HMK 65: již provedená Animal Training Routine (6 měsíců při ~1 hodině denně) s CF prodlužuje výcvik o skutečný d3 měsíců. Potvrďte zvíře, výcvik a fyzický d3; přesný den dokončení vyžaduje skutečný kalendářní plán.'};
  if(r.mode==='hazard')return {...r,requiresRoll:false,detail:'CF Trekking: vyhodnoťte Survival Hazard d10 (1–3 Equipment, 4–6 Accident, 7–10 Complication). Accident vyžaduje Agility test náhodně určené postavy a při neúspěchu skutečné zranění d6+4b.'};
  if(r.mode==='lock')return {...r,requiresRoll:false,detail:'CF: zámek se neotevře; další pokusy mají kumulativní postih −20 ML. Bez dalšího d100.'};
- if(r.mode==='split-fishing')return {...r,requiresRoll:true,test:t,
+ if(r.mode==='split-fishing')return {...r,requiresRoll:true,test:cf0?'Dexterity':'Agility',
   detail:cf0?'Fishing CF0: test Dexterity. F poškodí nebo ztratí výbavu, CF vyvolá náhodné zranění d10e.':
    'Fishing CF5: test Agility. F poškodí nebo ztratí výbavu, CF vyvolá náhodné zranění d10e.'};
  return {...r,requiresRoll:true,test:t,detail:t==='Fumble'?'Test Dexterity nebo doložené Legerdemain.':t==='Stumble'?'Test Agility nebo doložené Acrobatics.':`Následuje test ${t}.`};

@@ -447,7 +447,7 @@ function ArmourArticle({id=kernelUUID(),definitionId,ownerId=null,locations={},a
 // HMK Keeper’s Ledger v93.446 — visible release identification and cache-busted entry assets; user storage unchanged.
 const CRAFT_KIND_LIST_600=Object.keys(CRAFT_WORK_600);
 const CRAFT_TIMED_LIST_600=[...Object.keys(WORKSHOP_CRAFT_PROJECTS),'drawing','cookery','glassworking','woodworking','jewelcraft',...Object.keys(MILLING_PROJECTS),...CRAFT_KIND_LIST_600];
-const APP_VERSION='94.434';
+const APP_VERSION='94.435';
 const DELETED_SKILL_HISTORY='deletedSkillHistoryEntries';
 const projectCashScale=1_000_000;
 const STORAGE='hmk-keepers-ledger-v1';
@@ -21247,7 +21247,20 @@ document.addEventListener('submit',async event=>{
     return;
    }
   }
-  form.replaceWith(result);
+  if(kind==='fishing-cf'){
+   result.className='notice';
+   result.role='status';
+   if(showHealth){
+    const health=document.createElement('button');
+    health.type='button';
+    health.className='secondary hc-small';
+    health.textContent='Otevřít Zdraví & Expozici';
+    health.addEventListener('click',()=>openHealthPatient952(character(target.id)||target));
+    result.append(' ',health);
+   }
+   document.querySelector('main')?.prepend(result);
+   result.querySelector('button')?.focus();
+  }else form.replaceWith(result);
  }catch(e){if(out)out.textContent='Následek nebyl zapsán: '+e.message;}
 },true);
 /** Sequential Swimming evidence: original Swimming d100 is never rerolled.
@@ -38840,8 +38853,12 @@ function episodeAllocationTask93850(form){
  const stars=current!==''?Number(current):remembered;
  if(!proofId||!Number.isSafeInteger(stars)||stars<1||stars>5)return null;
  const key=prefix+stars;
- if(episodeAllocationState93850.key!==key)episodeAllocationState93850={key,stars,mode:null,confirmed:false};
- return {stars,key};
+ if(episodeAllocationState93850.key!==key){
+  const modes=JSON.parse(form.dataset.episodeOrientationModes||'{}');
+  const freeBearing=Number(!!modes.trackingForcedBearingSourceId);
+  episodeAllocationState93850={key,stars,freeBearing,mode:null,confirmed:false};
+ }
+ return {stars,key,freeBearing:episodeAllocationState93850.freeBearing||0};
 }
 function episodeDirectionConfirmationTask93850(form){
  const hazard=form.querySelector('[data-episode-hazard-details]');
@@ -38923,6 +38940,9 @@ function episodeUpdateAllocationGate93850(form){
  if(message&&state.confirmed&&chosen==='manual'&&laterEvidence)
   message.textContent+=' Rozdělení je po navazujících hodech uzamčeno; pro jiné Modes zrušte dosud neuloženou epizodu.';
  if(!state.confirmed){
+  // These rolls depend on the final Modes. The preview may already contain
+  // a tentative distribution, but no roll is due for that distribution.
+  for(const row of form.querySelectorAll('[data-episode-progress-row],[data-episode-direction-row]'))row.hidden=true;
   const checklist=document.querySelector('.hc-episode-spread-right [data-episode-checklist]');
   if(checklist)checklist.innerHTML='<p class="hc-episode-task-lead">Aktuální povinný krok · potvrzení získaných ★</p>'+ 
    '<div class="hc-episode-task hc-episode-setup-task"><strong>Orienteering · rozdělení '+task.stars+' ★</strong><p>Po doloženém Survival SV nejprve potvrďte způsob přidělení. Bez vašeho kliknutí se žádný režim nepřijme. Přejděte do oddílu 4 a vyberte automatické nebo ruční rozdělení.</p>'+ 
@@ -40199,7 +40219,7 @@ function updateEpisodePreview(form){
  const trackStatus=form.querySelector('[data-episode-tracker-status]');if(trackStatus)trackStatus.hidden=!trackChosen;
  const guidance=form.querySelector('[data-episode-tracking-choice-help]');
  if(guidance)guidance.textContent=v.trackingUse==='none'?'Pouze Stalking: žádný Tracking test, Spoor ani nová identifikace stopy.':
-  v.trackingUse==='reuse'?'Pouze bezprostřední pokračování téže už potvrzené stopy. Původní Tracking SV musí aplikace skutečně ověřit; nový hod se nekoná.':
+  v.trackingUse==='reuse'?'Pouze bezprostřední pokračování téže potvrzené stopy se stejným stopařem a platným původním SV.':
   'Zvolte stopaře s Tracking ML nad 0 a napište identitu stopy. Potom klikněte na „Otevřít Tracking Skill Test“.';
  for(const node of form.querySelectorAll('[data-episode-tracking-new]'))node.hidden=!episodeEvaluationRequested||v.trackingUse!=='new';
  const scentPanel=form.querySelector('[data-episode-scent-panel]');
@@ -40797,7 +40817,9 @@ function updateEpisodePreview(form){
   const modeError=err.message.match(/Orienteering SV ([-\d]+) dovoluje (\d+) Progress\/Bearing Modes, ale bylo použito (\d+)/);
   if(budget&&modeError)budget.textContent='Upravené Orienteering SV '+modeError[1]+' dovoluje '+modeError[2]+' ★. Přiděleno '+modeError[3]+' ★; upravte ruční rozdělení a zkuste znovu.';
   else if(budget&&form.dataset.episodeOrientationStars!==undefined){
-   const stars=Number(form.dataset.episodeOrientationStars),spent=['bearing','progress','foraging','stalking','vigilance'].reduce((n,k)=>n+Number(form.elements.namedItem('mode_'+k)?.value||0),0);
+   const stars=Number(form.dataset.episodeOrientationStars);
+   const freeBearing=Number(!!JSON.parse(form.dataset.episodeOrientationModes||'{}').trackingForcedBearingSourceId);
+   const spent=['bearing','progress','foraging','stalking','vigilance'].reduce((n,k)=>n+Number(form.elements.namedItem('mode_'+k)?.value||0),0)-freeBearing;
    budget.textContent='Upravené SV '+form.dataset.episodeOrientationSv+' → '+stars+' ★. Přiděleno '+spent+' ★, zbývá '+Math.max(0,stars-spent)+' ★.';
   }
   renderEpisodeEndError(form,err);
@@ -40885,7 +40907,7 @@ function episodeCarrySettingsFromLast(){
  const keep=['kind','memberIds','animalIds','stableAnimalIds','guideId','weatherSource','area','topography','terrain','conveyance','mapScale',
   'travelRideAnimalId','travelRideRiderId','droverActorId','season','climate','alpine','aridDesert','lightPeriod','lightCalculation','latitudeBand','sunriseMinute','twilightMinutes','daylightSeason','environ','environOverride','environReason','habitat','forageTarget','herbName','orientationPriority',
   'orientationFamiliar','orientationTorch','orientationMoon','orientationSnow','trackingTrail',
-  'trackingLight','trackingRoad','trackingPartyTracked','trackingSnow','trackingRain','trackingAlpine','orientationAllocation','orientationLowChoice'];
+  'trackingLight','trackingRoad','trackingPartyTracked','trackingSnow','trackingRain','trackingAlpine','orientationLowChoice'];
  const draft=Object.fromEntries(keep.filter(k=>k in settings).map(k=>[k,settings[k]]));
  // The legacy default was stored alongside explicit settings. Replace it
  // only when prefilling a new episode from history.
@@ -41385,13 +41407,19 @@ document.addEventListener('click',e=>{
   state.mode=b.dataset.episodeAllocationSet;
   if(!['auto','manual'].includes(state.mode))return;
   state.confirmed=state.mode==='auto';
+  if(state.mode==='manual'&&task.freeBearing)form.elements.namedItem('mode_bearing').value=String(task.freeBearing);
  }else if(b.hasAttribute('data-episode-allocation-edit')){
   if(state.mode!=='manual'||!state.confirmed)return;
   state.confirmed=false;
  }else{
   if(state.mode!=='manual'||state.confirmed)return;
   const modeKeys=['bearing','progress','foraging','stalking','vigilance'];
-  const spent=modeKeys.reduce((n,k)=>n+Number(form.elements.namedItem('mode_'+k)?.value||0),0);
+  const bearing=Number(form.elements.namedItem('mode_bearing').value);
+  if(bearing<task.freeBearing){
+   episodeShowSetupError(form,{field:'mode_bearing',message:'Bearing musí zahrnout jeden bezplatný režim po Tracking CF. Tento režim se neodečítá z hvězd.'});
+   return;
+  }
+  const spent=modeKeys.reduce((n,k)=>n+Number(form.elements.namedItem('mode_'+k)?.value||0),0)-task.freeBearing;
   const over=spent>task.stars;
   const invalidKey=modeKeys.find(k=>{
    const x=Number(form.elements.namedItem('mode_'+k)?.value);return !Number.isSafeInteger(x)||x<0||(k==='stalking'||k==='vigilance'?x>1:x>5);
@@ -41432,6 +41460,16 @@ document.addEventListener('click',e=>{
   if(!name||!chosen.memberIds.includes(actor)||!availableMasteries(character(actor)).some(m=>m.name==='Tracking'&&m.ml>0)){
    episodeShowSetupError(form,{field:!name?'trackingTrail':'trackingActorId',
     message:'Sledování konkrétní stopy vyžaduje celý název a skutečného stopaře z této skupiny s Tracking ML > 0.'});return;
+  }
+  if(chosen.trackingUse==='reuse'){
+   const clock=data.campaignClock;
+   const previous=lastEpisodeBefore(data.journal,campaignKey(clock),clock.minute,chosen.memberIds)?.calendarTimeEpisode;
+   const memory=previous?.trackingMemory;
+   if(previous?.endMinute===clock.minute&&memory?.skillId&&(memory.trackerId||memory.guideId)!==actor){
+    episodeShowSetupError(form,{field:'trackingUse',
+     message:'Vybraný stopař se změnil. Zvolte „Ano · provést nový Tracking Skill Test“, nebo vyberte původního stopaře.'});
+    return;
+   }
   }
   episodeEvaluatedIdentity={...episodeEvaluatedIdentity,trackingUse:chosen.trackingUse,
    trackingActorId:actor,trackingTrail:name,trackingConfirmed:true};

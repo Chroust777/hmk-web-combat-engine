@@ -270,7 +270,7 @@ function tests() {
       ['Slaná voda','CS přidá +2 SV místo obvyklé +1.'],
       ['Hluboké vody mimo pobřeží','Dvojnásobek celkového úlovku. Spolu se sítí jde o čtyřnásobek.'],
     ])}
-    <p>Po CF následuje test Dexterity (CF 0) nebo Agility (CF 5). F v následném testu znamená ztrátu nebo poškození vybavení. CF v něm znamená náhodný zásah s Impact d10 Edge. ${source('71')}</p>
+    <p>Po CF následuje test Dexterity (CF 0) nebo Agility (CF 5). F v následném testu znamená ztrátu nebo poškození vybavení. CF v něm znamená náhodnou zasaženou lokaci s Impactem d10 Edge. Při S nebo CS se žádný z těchto následků nepřidá. ${source('71')}</p>
     ${heading('skok','Jumping · vzdálenost a dosah')}
     ${table('Výpočet skoku · HMK 77, 160', ['Způsob','Výpočet ve stopách','Další podmínky'], [
       ['Vodorovně','SV + 5 ft, +1 ft za každých plných 5 ft rozběhu','Pro bonus se počítá nejvýš délka Full Move.'],
@@ -390,7 +390,7 @@ function travel() {
     ${table('Podmínky hledání podle sezóny', ['Terén','Jaro','Léto','Podzim','Zima'], FORAGE_SEASONS)}
     <div class="hmk-ency-grid-table">${table('Výsledky hledání', ['d10','Stop.','Slabé','Přij.','Prům.','Dobré','Výb.'], FORAGE_RESULTS)}</div>
     <p>V mokřadech použij prostředí, které v okolí převažuje. Ve smíšeném lese na jaře dají dva Foraging hody 3 a 7 v součtu jeden osoboden jídla a dva vody. Rybolov má vlastní ${link('rybolov','čtyřhodinový postup')}. ${source('70–71, 147')}</p>
-    <p>Tracking vyžaduje získaný Stalking Mode a samostatný test člena družiny. Před vyhodnocením stopy uprav SV podle doložených podmínek. ${source('147')}</p>
+    <p>V pochodu se Tracking zpřístupní po získání Stalking Mode. Hod může provést kterýkoliv člen družiny s osvojeným Tracking, například stopař, který není průvodcem. Keeper’s Ledger při výměně stopaře vyžaduje nový test. Před vyhodnocením stopy uprav SV podle doložených podmínek. ${source('147')}</p>
     ${table('Podmínky sledování · HMK 147', ['Podmínka','Úprava SV'], [
       ['Trvalé sněžení','+4'],['Trvalý déšť','−1'],['Velikost sledované skupiny','+1 za každých plných 5 osob'],
       ['Alpská vegetace','−1'],['Soumrak','−1'],['Noc','−3'],['Nezpevněná cesta','−2'],['Zpevněná cesta','−4'],

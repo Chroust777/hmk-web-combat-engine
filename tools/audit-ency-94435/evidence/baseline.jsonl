@@ -1,0 +1,4 @@
+{"build": "v94.434", "original": 100, "availableTechniques": ["Dexterity", "Legerdemain"]}
+{"build": "v94.434", "original": 95, "availableTechniques": ["Agility", "Acrobatics"]}
+{"build": "v94.434", "step": "", "message": "Chybí povinný Bearing po Tracking CF", "allocationUiAvailable": false}
+{"build": "v94.435 před opravou převzetí SV", "invalidReuse": "Další povinný krok (1 z 4). Po potvrzení se určí další návaznost:\n\n1\nTracking · QA · Druhý stopař\n\nTracking: vyberte skutečný nový Tracking SV, nebo souvislé pokračování téže stopy.\n\nOtevřít Tracking Skill Test", "editable": false}

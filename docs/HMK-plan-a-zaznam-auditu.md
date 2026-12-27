@@ -857,3 +857,9 @@ Publikovány Tvorba postavy, Dovednosti a Skill Checky, Cestování, Zdraví & E
 - Doplněny tabulky šířky a pohybu Balance, Will při SV 3–4, následný Agility Test a krátké gymnastické manévry. Acrobatics SV nyní nabízí vlastní volbu Balance. Gymnastický pohybový manévr zůstává u obyčejného Acrobatics Testu a běžný SV vyhodnocuje hvězdy bez pohybových důsledků.
 - Živě ověřeny obě šířkové větve Balance, Gymnastics S/CS, Balance CF s následným Agility S a Jumping CF s následným Stumble S i F. U cestování ověřen samostatný Tracking CF → jeden bezplatný Bearing v příštím pochodu → bez dalšího přenosu. V Encyklopedii upraven popis bezplatného režimu podle HMK 147.
 - Otevřeno zůstává Stalking a výměna stopaře v družině, Fishing CF a záporný SV u svislého dosahu. [Pravidla, reprodukce a testovací důkazy](HMK-audit-Encyklopedie-Rovnovaha-a-Stopy-v94.434.md).
+
+## Encyklopedie · Fishing CF a výměna stopaře při Stalking · v94.435
+
+- **Fishing CF · PASS Chromium, HMK 71.** CF0 otevírá Dexterity a CF5 Agility. Ověřeno poškození a ztráta inventárního kusu při následném F, rána Edge a přechod do Zdraví & Expozice při následném CF a uzavření následku při S/CS. Původní hod, čas i výsledky přežily reload.
+- **Stalking · PASS Chromium, HMK 147–148.** Tříčlenná družina dokončila dva navazující pochody. Výměna stopaře vyžádala jeho vlastní Tracking, nesprávný pokus převzít SV ponechal výběr otevřený a zvýrazněný. Opraveno ruční přidělení hvězd po Tracking CF. Bezplatný Bearing pokryl terénní požadavek bez Direction Hazard.
+- **Encyklopedie · PASS Chromium.** Upřesněny oba postupy a zkontrolovány odkazy při šířkách 1510 a 390 px. Živý cloud a nasazení se v této etapě neověřovaly. Otevřený zůstává svislý skok při záporném SV a dokončení pádu z výšky po Stumble F až po zranění. [Audit, reprodukce a snímky](HMK-audit-Fishing-CF-a-Stalking-v94.435.md).

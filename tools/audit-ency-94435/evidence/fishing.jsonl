@@ -1,0 +1,10 @@
+{"original": 100, "availableTechniques": ["Dexterity"]}
+{"original": 100, "technique": "Dexterity", "followRoll": 99, "result": "F", "consequence": "fishing-gear-consequence", "gearOutcome": "damaged", "reload": true}
+{"original": 95, "availableTechniques": ["Agility"]}
+{"original": 95, "technique": "Agility", "followRoll": 99, "result": "F", "consequence": "fishing-gear-consequence", "gearOutcome": "lost", "reload": true}
+{"original": 95, "availableTechniques": ["Agility"]}
+{"original": 95, "technique": "Agility", "followRoll": 100, "result": "CF", "consequence": "skill-physical-consequence", "gearOutcome": null, "reload": true}
+{"original": 95, "availableTechniques": ["Agility"]}
+{"original": 95, "technique": "Agility", "followRoll": 1, "result": "S", "consequence": null, "gearOutcome": null, "reload": true}
+{"original": 100, "availableTechniques": ["Dexterity"]}
+{"original": 100, "technique": "Dexterity", "followRoll": 5, "result": "CS", "consequence": null, "gearOutcome": null, "reload": true}
